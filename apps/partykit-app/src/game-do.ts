@@ -2,10 +2,11 @@ import { call, EventPublisher } from "@orpc/server";
 import { experimental_RPCHandler as RPCHandler } from "@orpc/server/websocket";
 import { DurableObject } from "cloudflare:workers";
 import { appRouter } from "./app.router";
+import { AppGlobalEvents } from "./common/orpc";
 
 export class GameDO extends DurableObject {
   private logger = console;
-  private eventPublisher = new EventPublisher<any>();
+  private eventPublisher = new EventPublisher<AppGlobalEvents>();
   private handler = new RPCHandler(appRouter);
   private userIds = new Map<WebSocket, string>();
 
@@ -41,10 +42,10 @@ export class GameDO extends DurableObject {
               logger: this.logger,
               eventPublisher: this.eventPublisher,
             },
-          }
+          },
         );
       },
-      { once: true }
+      { once: true },
     );
 
     await call(
@@ -57,7 +58,7 @@ export class GameDO extends DurableObject {
           logger: this.logger,
           eventPublisher: this.eventPublisher,
         },
-      }
+      },
     );
 
     return new Response(null, {

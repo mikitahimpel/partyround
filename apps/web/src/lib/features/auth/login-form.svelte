@@ -68,7 +68,7 @@
                 }}
               />
               {#if field.state.meta.isTouched}
-                {#each field.state.meta.errors as error}
+                {#each field.state.meta.errors as error (error?.message)}
                   <p class="text-sm text-red-500" role="alert">
                     {error?.message}
                   </p>
@@ -99,7 +99,7 @@
                 }}
               />
               {#if field.state.meta.isTouched}
-                {#each field.state.meta.errors as error}
+                {#each field.state.meta.errors as error (error?.message)}
                   <p class="text-sm text-red-500" role="alert">{error?.message}</p>
                 {/each}
               {/if}

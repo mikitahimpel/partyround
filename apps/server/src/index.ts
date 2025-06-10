@@ -9,7 +9,7 @@ import { auth } from "./lib/auth";
 
 const handler = new RPCHandler(appRouter);
 
-const app = new Elysia({ adapter: node() })
+export const app = new Elysia({ adapter: node() })
   .use(
     cors({
       origin: process.env.CORS_ORIGIN || "",
@@ -25,12 +25,12 @@ const app = new Elysia({ adapter: node() })
     }
     context.error(405);
   })
-  .all('/rpc*', async (context) => {
+  .all("/rpc*", async (context) => {
     const { response } = await handler.handle(context.request, {
-      prefix: '/rpc',
-      context: await createContext({ context })
-    })
-    return response ?? new Response('Not Found', { status: 404 })
+      prefix: "/rpc",
+      context: await createContext({ context }),
+    });
+    return response ?? new Response("Not Found", { status: 404 });
   })
   .get("/", () => "OK")
   .listen(3000, () => {

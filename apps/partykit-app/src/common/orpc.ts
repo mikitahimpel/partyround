@@ -6,10 +6,12 @@ type Context = {
   userId: string;
   storage: Party.Storage;
   logger: Logger;
-  eventPublisher: EventPublisher<{
-    "game-updated": {};
-    "players-updated": {};
-  }>;
+  eventPublisher: EventPublisher<AppGlobalEvents>;
+};
+
+export type AppGlobalEvents = {
+  "game-updated": NonNullable<unknown>;
+  "players-updated": NonNullable<unknown>;
 };
 
 export const o = os.$context<Context>();
@@ -29,5 +31,5 @@ export const protectedProcedure = publicProcedure.use(
       },
     });
     return result;
-  }
+  },
 );

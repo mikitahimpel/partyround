@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@internationalized/date": "^3.8.2",
@@ -22,6 +23,7 @@
     "@tanstack/svelte-query-devtools": "^5.74.6",
     "bits-ui": "^2.5.0",
     "clsx": "^2.1.1",
+    "eslint-plugin-svelte": "^3.0.0",
     "svelte": "^5.28.2",
     "svelte-check": "^4.1.6",
     "tailwind-merge": "^3.3.1",

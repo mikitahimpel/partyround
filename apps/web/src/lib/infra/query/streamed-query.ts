@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createQuery, type CreateQueryResult } from "@tanstack/svelte-query";
 import type {
   ProcedureUtils,
