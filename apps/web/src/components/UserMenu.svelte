@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client';
 	import { goto } from '$app/navigation';
-	import { queryClient } from '$lib/orpc';
+	import { queryClient } from '$lib/infra/query';
 
 	const sessionQuery = authClient.useSession();
 
