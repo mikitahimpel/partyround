@@ -6,7 +6,7 @@ import type { AppRouter } from "../../../../../partykit-app/src/app.router";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 
 const websocket = new WebSocket(
-  `${PUBLIC_SERVER_URL}/session/123?userId=${Math.random()}`
+  `${PUBLIC_SERVER_URL}/session/123?userId=${Math.random()}`,
 );
 
 export const link = new RPCLink({
@@ -14,6 +14,5 @@ export const link = new RPCLink({
 });
 
 export const client: RouterClient<AppRouter> = createORPCClient(link);
-
 
 export const api = createTanstackQueryUtils(client);

@@ -7,10 +7,7 @@ export interface Env {
 export { GameDO };
 
 export default {
-  async fetch(
-    request: Request,
-    env: Env,
-  ): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
     // Route to the appropriate Durable Object

@@ -12,7 +12,7 @@ export function createStreamedQuery<
   TOutput,
   TError,
   TQueryFnData = experimental_StreamedQueryOutput<TOutput>,
-  TSelectData = TQueryFnData
+  TSelectData = TQueryFnData,
 >(
   procedure: ProcedureUtils<TClientContext, TInput, TOutput, TError>,
   ...rest: Parameters<
