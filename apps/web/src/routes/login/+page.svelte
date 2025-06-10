@@ -1,12 +1,7 @@
 <script lang="ts">
-	import SignInForm from '../../components/SignInForm.svelte';
-	import SignUpForm from '../../components/SignUpForm.svelte';
-
-	let showSignIn = $state(true);
+	import LoginForm from "$lib/features/auth/login-form.svelte";
 </script>
 
-{#if showSignIn}
-	<SignInForm switchToSignUp={() => showSignIn = false} />
-{:else}
-	<SignUpForm switchToSignIn={() => showSignIn = true} />
-{/if}
+<div class="flex h-screen w-full items-center justify-center px-4">
+	<LoginForm />
+</div>
