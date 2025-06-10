@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createForm } from '@tanstack/svelte-form';
 	import z from 'zod/v4';
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '$lib/infra/auth';
 	import { goto } from '$app/navigation';
 
 	let { switchToSignUp } = $props<{ switchToSignUp: () => void }>();

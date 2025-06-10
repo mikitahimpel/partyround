@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '$lib/infra/auth';
 	import { goto } from '$app/navigation';
 	import { queryClient } from '$lib/infra/query';
 

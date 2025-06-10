@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '$lib/infra/auth';
 	import { get } from 'svelte/store';
 
 	const sessionQuery = authClient.useSession();
