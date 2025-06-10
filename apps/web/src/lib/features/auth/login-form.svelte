@@ -22,10 +22,10 @@
           onSuccess: () => goto("/dashboard"),
           onError: (error) => {
             console.log(
-              error.error.message || "Sign in failed. Please try again."
+              error.error.message || "Sign in failed. Please try again.",
             );
           },
-        }
+        },
       );
     },
     validators: {
@@ -100,7 +100,9 @@
               />
               {#if field.state.meta.isTouched}
                 {#each field.state.meta.errors as error (error?.message)}
-                  <p class="text-sm text-red-500" role="alert">{error?.message}</p>
+                  <p class="text-sm text-red-500" role="alert">
+                    {error?.message}
+                  </p>
                 {/each}
               {/if}
             </div>

@@ -18,19 +18,19 @@
     defaultValues: { name: "", email: "", password: "" },
     onSubmit: async ({ value }) => {
       await authClient.signUp.email(
-        { 
-          email: value.email, 
+        {
+          email: value.email,
           password: value.password,
-          name: value.name 
+          name: value.name,
         },
         {
           onSuccess: () => goto("/dashboard"),
           onError: (error) => {
             console.log(
-              error.error.message || "Sign up failed. Please try again."
+              error.error.message || "Sign up failed. Please try again.",
             );
           },
-        }
+        },
       );
     },
     validators: {
@@ -42,9 +42,7 @@
 <Card.Root class="mx-auto w-full max-w-sm">
   <Card.Header>
     <Card.Title class="text-2xl">Sign Up</Card.Title>
-    <Card.Description>
-      Create a new account to get started
-    </Card.Description>
+    <Card.Description>Create a new account to get started</Card.Description>
   </Card.Header>
   <Card.Content>
     <form
@@ -126,7 +124,9 @@
               />
               {#if field.state.meta.isTouched}
                 {#each field.state.meta.errors as error (error?.message)}
-                  <p class="text-sm text-red-500" role="alert">{error?.message}</p>
+                  <p class="text-sm text-red-500" role="alert">
+                    {error?.message}
+                  </p>
                 {/each}
               {/if}
             </div>
@@ -149,4 +149,4 @@
       <a href="/login" class="underline">Login</a>
     </div>
   </Card.Content>
-</Card.Root> 
+</Card.Root>
