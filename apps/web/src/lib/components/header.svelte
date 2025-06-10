@@ -1,6 +1,6 @@
 <script lang="ts">
 
-	import UserMenu from './UserMenu.svelte';
+	import UserMenu from '../../components/UserMenu.svelte';
     const links = [
         { to: "/", label: "Home" },
         { to: "/dashboard", label: "Dashboard" },
