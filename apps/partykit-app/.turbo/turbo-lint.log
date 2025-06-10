@@ -1,0 +1,5 @@
+
+
+> partykit-app@0.0.1 lint /Users/mikitahimpel/Documents/workspace/who-am-i-1/apps/partykit-app
+> eslint . --ext .ts
+
