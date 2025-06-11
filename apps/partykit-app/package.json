@@ -11,7 +11,7 @@
     "lint:fix": "eslint . --ext .ts --fix"
   },
   "dependencies": {
-    "@orpc/server": "^1.4.4",
+    "@orpc/server": "^1.5.0",
     "zod": "^3.25.56"
   },
   "devDependencies": {
