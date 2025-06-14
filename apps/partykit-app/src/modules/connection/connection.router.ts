@@ -14,16 +14,14 @@ export const connectionRouter = protectedProcedure.router({
       const isFirst = players.length === 0;
       const userId = context.user.id;
       if (players.some((player) => player.userId === userId)) {
-        await createUpdatePlayerStatus(context)({
+        const player = await createUpdatePlayerStatus(context)({
           userId: context.user.id,
           status: "connected",
         });
-        context.eventPublisher.publish("players-updated", {
-          source: "connect",
-        });
+        context.reactiveEndpointsHandler.publish("player-updated", player);
         return;
       }
-      await Promise.all([
+      const [player] = await Promise.all([
         createCreatePlayer({ ...context, storage: tx })({
           userId,
           isAdmin: isFirst,
@@ -32,15 +30,16 @@ export const connectionRouter = protectedProcedure.router({
           ? createCreateGame({ ...context, storage: tx })()
           : Promise.resolve(),
       ]);
-      context.eventPublisher.publish("players-updated", { source: "connect" });
+      context.reactiveEndpointsHandler.publish("player-added", player);
     });
     context.logger.info("Connection completed");
   }),
   disconnect: protectedProcedure.handler(async ({ context }) => {
-    await createUpdatePlayerStatus(context)({
+    const player = await createUpdatePlayerStatus(context)({
       userId: context.user.id,
       status: "disconnected",
     });
-    context.eventPublisher.publish("players-updated", { source: "disconnect" });
+    context.reactiveEndpointsHandler.publish("player-updated", player);
+    context.logger.info("Disconnection completed");
   }),
 });

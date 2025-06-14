@@ -21,18 +21,18 @@ export const createStartGame =
   async ({ playerId }: { playerId: number }) => {
     logger.info("Start to start game");
     const player = (await storage.get(`player:${playerId}`)) as Player;
-
     if (!player.isAdmin) {
       logger.warn("Can not start game");
       return;
     }
-
-    storage.transaction(async (tx) => {
+    const game = await storage.transaction(async (tx) => {
       const game = (await tx.get("game")) as Game;
       game.status = "playing";
       await tx.put(game);
+      return game;
     });
     logger.info("Game started");
+    return game;
   };
 
 export const createGetGame =

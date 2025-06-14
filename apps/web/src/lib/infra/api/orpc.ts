@@ -15,4 +15,4 @@ export const link = new RPCLink({
 
 export const client: RouterClient<AppRouter> = createORPCClient(link);
 
-export const api = createTanstackQueryUtils(client);
+export const orpc = createTanstackQueryUtils(client);

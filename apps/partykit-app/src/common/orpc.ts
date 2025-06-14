@@ -1,17 +1,20 @@
-import { os, EventPublisher } from "@orpc/server";
+import { os } from "@orpc/server";
 import type * as Party from "partykit/server";
 import { Logger } from "../core/infra";
+import { ReactiveEndpointsHandler } from "./reactive-endpoint";
+import { Game, Player } from "../core/domain";
 
 type Context = {
   userId: string;
   storage: Party.Storage;
   logger: Logger;
-  eventPublisher: EventPublisher<AppGlobalEvents>;
+  reactiveEndpointsHandler: ReactiveEndpointsHandler<AppReactiveEndpoints>;
 };
 
-export type AppGlobalEvents = {
-  "game-updated": NonNullable<unknown>;
-  "players-updated": NonNullable<unknown>;
+export type AppReactiveEndpoints = {
+  "game-updated": Game;
+  "player-added": Player;
+  "player-updated": Player;
 };
 
 export const o = os.$context<Context>();

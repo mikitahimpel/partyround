@@ -1,13 +1,17 @@
-import { call, EventPublisher } from "@orpc/server";
+import { call } from "@orpc/server";
 import { experimental_RPCHandler as RPCHandler } from "@orpc/server/websocket";
+import { experimental_HibernationPlugin as HibernationPlugin } from "@orpc/server/hibernation";
 import { DurableObject } from "cloudflare:workers";
 import { appRouter } from "./app.router";
-import { AppGlobalEvents } from "./common/orpc";
+import { connectionRouter } from "./modules/connection";
+import { createReactiveEndpointsHandler } from "./common/reactive-endpoint";
+import { AppReactiveEndpoints } from "./common/orpc";
 
 export class GameDO extends DurableObject {
   private logger = console;
-  private eventPublisher = new EventPublisher<AppGlobalEvents>();
-  private handler = new RPCHandler(appRouter);
+  private handler = new RPCHandler(appRouter, {
+    plugins: [new HibernationPlugin()],
+  });
   private userIds = new Map<WebSocket, string>();
 
   async fetch(request: Request) {
@@ -17,53 +21,64 @@ export class GameDO extends DurableObject {
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    server.accept();
     const userId = request.url?.split("?userId=")[1] as string;
     this.userIds.set(server, userId);
-    this.handler.upgrade(server, {
-      context: {
-        userId,
-        storage: this.ctx.storage,
-        logger: this.logger,
-        eventPublisher: this.eventPublisher,
-      },
-    });
-
-    server.addEventListener(
-      "close",
-      () => {
-        call(
-          appRouter.connection.disconnect,
-          {},
-          {
-            context: {
-              userId,
-              storage: this.ctx.storage,
-              logger: this.logger,
-              eventPublisher: this.eventPublisher,
-            },
-          },
-        );
-      },
-      { once: true },
-    );
+    this.ctx.acceptWebSocket(server);
 
     await call(
-      appRouter.connection.connect,
+      connectionRouter.connect,
       {},
       {
         context: {
           userId,
           storage: this.ctx.storage,
           logger: this.logger,
-          eventPublisher: this.eventPublisher,
+          reactiveEndpointsHandler: createReactiveEndpointsHandler<AppReactiveEndpoints>(server, () =>
+            this.ctx.getWebSockets(),
+          ),
         },
       },
     );
+    this.logger.info("Connection completed");
 
     return new Response(null, {
       status: 101,
       webSocket: client,
     });
+  }
+
+  async webSocketMessage(
+    ws: WebSocket,
+    message: string | ArrayBuffer,
+  ): Promise<void> {
+    await this.handler.message(ws, message, {
+      context: {
+        userId: this.userIds.get(ws) as string,
+        storage: this.ctx.storage,
+        logger: this.logger,
+        reactiveEndpointsHandler: createReactiveEndpointsHandler(ws, () =>
+          this.ctx.getWebSockets(),
+        ),
+      },
+    });
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    this.logger.info("Web socket closed");
+    this.handler.close(ws);
+    await call(
+      connectionRouter.disconnect,
+      {},
+      {
+        context: {
+          userId: this.userIds.get(ws) as string,
+          storage: this.ctx.storage,
+          logger: this.logger,
+          reactiveEndpointsHandler: createReactiveEndpointsHandler<AppReactiveEndpoints>(ws, () =>
+            this.ctx.getWebSockets(),
+          ),
+        },
+      },
+    );
   }
 }

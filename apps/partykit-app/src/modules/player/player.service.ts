@@ -29,12 +29,14 @@ export const createUpdatePlayerStatus =
   ({ storage, logger }: { storage: CoreStorage; logger: Logger }) =>
   async ({ userId, status }: { userId: string; status: PlayerStatus }) => {
     logger.info("Start to update player status");
-    storage.transaction(async (tx) => {
+    const player = await storage.transaction(async (tx) => {
       const player = (await tx.get(`player:${userId}`)) as Player;
       player.status = status;
       await tx.put(`player:${userId}`, player);
+      return player;
     });
     logger.info("Player status updated");
+    return player;
   };
 
 export const createGetAllPlayers =
