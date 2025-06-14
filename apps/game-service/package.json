@@ -1,5 +1,5 @@
 {
-  "name": "partykit-app",
+  "name": "game-service",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@orpc/server": "^1.5.0",
+    "@who-am-i/core": "workspace:*",
     "zod": "^3.25.56"
   },
   "devDependencies": {

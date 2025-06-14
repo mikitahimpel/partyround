@@ -1,12 +1,11 @@
 import { os } from "@orpc/server";
-import type * as Party from "partykit/server";
+import { Game, Player } from "@who-am-i/core";
 import { Logger } from "../core/infra";
 import { ReactiveEndpointsHandler } from "./reactive-endpoint";
-import { Game, Player } from "../core/domain";
 
 type Context = {
   userId: string;
-  storage: Party.Storage;
+  storage: DurableObjectStorage;
   logger: Logger;
   reactiveEndpointsHandler: ReactiveEndpointsHandler<AppReactiveEndpoints>;
 };

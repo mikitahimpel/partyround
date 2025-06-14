@@ -1,5 +1,3 @@
-import type * as Party from "partykit/server";
-
 export type Logger = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   info: (message: string, ...args: any[]) => void;
@@ -7,6 +5,6 @@ export type Logger = {
   warn: (message: string) => void;
 };
 
-export type Storage = Pick<Party.Storage, "get" | "list" | "delete" | "put">;
+export type Storage = Pick<DurableObjectStorage, "get" | "list" | "delete" | "put">;
 
-export type CoreStorage = Party.Storage;
+export type CoreStorage = DurableObjectStorage;

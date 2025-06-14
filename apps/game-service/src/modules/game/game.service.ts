@@ -1,4 +1,4 @@
-import { Game, Player } from "../../core/domain";
+import { Game, Player } from "@who-am-i/core";
 import { Storage, Logger, CoreStorage } from "../../core/infra";
 
 export const buildCreateGame =
