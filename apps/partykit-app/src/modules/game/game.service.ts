@@ -1,7 +1,7 @@
 import { Game, Player } from "../../core/domain";
 import { Storage, Logger, CoreStorage } from "../../core/infra";
 
-export const createCreateGame =
+export const buildCreateGame =
   ({ storage, logger }: { storage: Storage; logger: Logger }) =>
   async () => {
     logger.info("Start to create game");
@@ -16,7 +16,7 @@ export const createCreateGame =
     logger.info("Game created");
   };
 
-export const createStartGame =
+export const buildStartGame =
   ({ storage, logger }: { storage: CoreStorage; logger: Logger }) =>
   async ({ playerId }: { playerId: number }) => {
     logger.info("Start to start game");
@@ -35,7 +35,7 @@ export const createStartGame =
     return game;
   };
 
-export const createGetGame =
+export const buildGetGame =
   ({ storage }: { storage: Storage }) =>
   async () =>
     (await storage.get("game")) as Game;

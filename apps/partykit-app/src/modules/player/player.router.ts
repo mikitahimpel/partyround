@@ -1,9 +1,9 @@
 import { protectedProcedure } from "../../common/orpc";
-import { createGetAllPlayers } from "./player.service";
+import { buildGetAllPlayers } from "./player.service";
 
 export const playerRouter = protectedProcedure.router({
   all: protectedProcedure.handler(({ context }) =>
-    createGetAllPlayers(context)(),
+    buildGetAllPlayers(context)(),
   ),
   onAdded: protectedProcedure.handler(({ context }) =>
     context.reactiveEndpointsHandler.define("player-added"),

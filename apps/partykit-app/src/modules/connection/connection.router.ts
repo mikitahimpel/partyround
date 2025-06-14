@@ -1,20 +1,20 @@
 import { protectedProcedure } from "../../common/orpc";
 import {
-  createCreatePlayer,
-  createUpdatePlayerStatus,
-  createGetAllPlayers,
+  buildCreatePlayer,
+  buildUpdatePlayerStatus,
+  buildGetAllPlayers,
 } from "../player";
-import { createCreateGame } from "../game";
+import { buildCreateGame } from "../game";
 
 export const connectionRouter = protectedProcedure.router({
   connect: protectedProcedure.handler(async ({ context }) => {
     context.logger.info("Connect");
     await context.storage.transaction(async (tx) => {
-      const players = await createGetAllPlayers({ ...context, storage: tx })();
+      const players = await buildGetAllPlayers({ ...context, storage: tx })();
       const isFirst = players.length === 0;
       const userId = context.user.id;
       if (players.some((player) => player.userId === userId)) {
-        const player = await createUpdatePlayerStatus(context)({
+        const player = await buildUpdatePlayerStatus(context)({
           userId: context.user.id,
           status: "connected",
         });
@@ -22,12 +22,12 @@ export const connectionRouter = protectedProcedure.router({
         return;
       }
       const [player] = await Promise.all([
-        createCreatePlayer({ ...context, storage: tx })({
+        buildCreatePlayer({ ...context, storage: tx })({
           userId,
           isAdmin: isFirst,
         }),
         isFirst
-          ? createCreateGame({ ...context, storage: tx })()
+          ? buildCreateGame({ ...context, storage: tx })()
           : Promise.resolve(),
       ]);
       context.reactiveEndpointsHandler.publish("player-added", player);
@@ -35,7 +35,7 @@ export const connectionRouter = protectedProcedure.router({
     context.logger.info("Connection completed");
   }),
   disconnect: protectedProcedure.handler(async ({ context }) => {
-    const player = await createUpdatePlayerStatus(context)({
+    const player = await buildUpdatePlayerStatus(context)({
       userId: context.user.id,
       status: "disconnected",
     });

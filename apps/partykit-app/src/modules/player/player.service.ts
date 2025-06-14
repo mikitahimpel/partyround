@@ -1,7 +1,7 @@
 import { Player, PlayerStatus } from "../../core/domain";
 import { Logger, Storage, CoreStorage } from "../../core/infra";
 
-export const createCreatePlayer =
+export const buildCreatePlayer =
   ({ storage, logger }: { storage: Storage; logger: Logger }) =>
   async ({ userId, isAdmin }: { userId: string; isAdmin: boolean }) => {
     logger.info("Start to create player");
@@ -17,7 +17,7 @@ export const createCreatePlayer =
     return player;
   };
 
-export const createDeletePlayer =
+export const buildDeletePlayer =
   ({ storage, logger }: { storage: Storage; logger: Logger }) =>
   async (userId: string) => {
     logger.info("Start to delete player");
@@ -25,7 +25,7 @@ export const createDeletePlayer =
     logger.info("Player deleted");
   };
 
-export const createUpdatePlayerStatus =
+export const buildUpdatePlayerStatus =
   ({ storage, logger }: { storage: CoreStorage; logger: Logger }) =>
   async ({ userId, status }: { userId: string; status: PlayerStatus }) => {
     logger.info("Start to update player status");
@@ -39,7 +39,7 @@ export const createUpdatePlayerStatus =
     return player;
   };
 
-export const createGetAllPlayers =
+export const buildGetAllPlayers =
   ({ storage }: { storage: Storage }) =>
   () =>
     storage
