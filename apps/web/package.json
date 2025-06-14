@@ -42,6 +42,7 @@
     "@orpc/tanstack-query": "^1.4.1",
     "@tanstack/svelte-form": "^1.7.0",
     "@tanstack/svelte-query": "^5.74.4",
+    "@who-am-i/core": "workspace:*",
     "better-auth": "^1.2.8",
     "zod": "^3.25.16"
   }

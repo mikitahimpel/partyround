@@ -36,7 +36,7 @@ function getSubscriptions<TEndpoint>(
 }
 
 export type ReactiveEndpointsHandler<TEndpointDefinition extends Record<string, unknown>> = {
-  define(endpoint: keyof TEndpointDefinition): HibernationEventIterator<TEndpointDefinition[keyof TEndpointDefinition]>;
+  define<TEndpoint extends keyof TEndpointDefinition>(endpoint: TEndpoint): HibernationEventIterator<TEndpointDefinition[TEndpoint]>;
   publish(endpoint: keyof TEndpointDefinition, message: TEndpointDefinition[keyof TEndpointDefinition]): void;
 };
 
@@ -45,8 +45,8 @@ export function createReactiveEndpointsHandler<TEndpointDefinition extends Recor
   getWebsockets: () => WebSocket[],
 ): ReactiveEndpointsHandler<TEndpointDefinition> {
   return {
-    define<TPayload>(endpoint: keyof TEndpointDefinition) {
-      return new HibernationEventIterator<TPayload>((id) => {
+    define<TEndpoint extends keyof TEndpointDefinition>(endpoint: TEndpoint) {
+      return new HibernationEventIterator<TEndpointDefinition[TEndpoint]>((id) => {
         const attachment = ws.deserializeAttachment();
         ws.serializeAttachment(
           createSubscribedAttachment(attachment, { id, endpoint }),

@@ -1,6 +1,7 @@
 import { QueryCache, QueryClient } from "@tanstack/svelte-query";
-import { orpc } from "../api";
+import type { Player } from "@who-am-i/core";
 import { isArraysEqual } from "$lib/common/array";
+import { orpc } from "../api";
 
 const queryCache = new QueryCache();
 
@@ -18,8 +19,8 @@ queryCache.subscribe(async ({ type, query }) => {
           undefined,
         )) {
           query.setData(
-            query.state.data.map((player) =>
-              player.id === message.id ? message : player,
+            query.state.data.map((player: Player) =>
+              player.userId === message.userId ? message : player,
             ),
           );
         }

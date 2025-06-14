@@ -118,6 +118,9 @@ importers:
       '@tanstack/svelte-query':
         specifier: ^5.74.4
         version: 5.80.6(svelte@5.33.17)
+      '@who-am-i/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       better-auth:
         specifier: ^1.2.8
         version: 1.2.8
