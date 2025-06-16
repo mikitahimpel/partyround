@@ -1,16 +1,15 @@
 <script lang="ts">
-  import { createQuery } from '@tanstack/svelte-query';
-  import { orpc } from '$lib/infra/api';
-  import PlayerCard from '$lib/features/game/player-card.svelte';
+  import { createQuery } from "@tanstack/svelte-query";
+  import { injectORPC } from "$lib/infra/api";
+  import PlayerCard from "$lib/features/game/player-card.svelte";
 
   const players = createQuery(
-    orpc.player.all.queryOptions({ initialData: [] }),
+    injectORPC().player.all.queryOptions({ initialData: [] }),
   );
 </script>
 
 <div class="game-container">
   <h1>Game Room</h1>
-  
   <div class="players-list">
     {#if $players.isLoading}
       <p>Loading players...</p>

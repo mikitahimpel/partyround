@@ -5,8 +5,9 @@
   import * as Card from "$lib/ui/components/card";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
-  import { authClient } from "$lib/infra/auth";
+  import { authClient, extractSessionToken } from "$lib/infra/auth";
   import { goto } from "$app/navigation";
+  import { setSessionToken } from "$lib/infra/system-repository";
 
   const validationSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -24,11 +25,15 @@
           name: value.name,
         },
         {
-          onSuccess: () => goto("/dashboard"),
-          onError: (error) => {
-            console.log(
-              error.error.message || "Sign up failed. Please try again.",
-            );
+          onSuccess: (ctx) => {
+            const authToken = extractSessionToken(ctx.response);
+            if (authToken) {
+              setSessionToken(authToken);
+            }
+            goto("/app");
+          },
+          onError: ({ error }) => {
+            console.log(error.message || "Sign up failed. Please try again.");
           },
         },
       );

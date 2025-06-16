@@ -19,11 +19,9 @@
       await authClient.signIn.email(
         { email: value.email, password: value.password },
         {
-          onSuccess: () => goto("/dashboard"),
-          onError: (error) => {
-            console.log(
-              error.error.message || "Sign in failed. Please try again.",
-            );
+          onSuccess: () => goto("/app"),
+          onError: ({ error }) => {
+            console.log(error.message || "Sign in failed. Please try again.");
           },
         },
       );
