@@ -1,0 +1,9 @@
+name = "common-service"
+main = "src/index.ts"
+compatibility_date = "2024-02-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "who-am-i-db"
+database_id = "948fd089-7b60-4890-9758-c46efddde9c9"
+migrations_dir = "drizzle"
