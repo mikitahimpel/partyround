@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --port 8080",
     "deploy": "wrangler deploy",
     "build": "tsc",
     "lint": "eslint . --ext .ts",

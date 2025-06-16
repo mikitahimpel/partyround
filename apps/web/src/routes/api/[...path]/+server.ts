@@ -1,9 +1,9 @@
-import { PUBLIC_COMMON_SERVER_URL } from "$env/static/public";
+import { PUBLIC_ORIGINAL_COMMON_SERVER_URL } from "$env/static/public";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ params, url, request }) => {
   const response = await fetch(
-    `${PUBLIC_COMMON_SERVER_URL}/api/${params.path + url.search}`,
+    `${PUBLIC_ORIGINAL_COMMON_SERVER_URL}/api/${params.path + url.search}`,
     {
       headers: {
         "user-agent": request.headers.get("user-agent") ?? "",
@@ -15,6 +15,7 @@ export const GET: RequestHandler = async ({ params, url, request }) => {
   return new Response(response.body, {
     status: response.status,
     headers: {
+      "content-type": response.headers.get("content-type") ?? "",
       "set-cookie": response.headers.get("set-cookie") ?? "",
     },
   });
@@ -23,11 +24,11 @@ export const GET: RequestHandler = async ({ params, url, request }) => {
 export const POST: RequestHandler = async ({ request, params, url }) => {
   const body = await request.json();
   const response = await fetch(
-    `${PUBLIC_COMMON_SERVER_URL}/api/${params.path + url.search}`,
+    `${PUBLIC_ORIGINAL_COMMON_SERVER_URL}/api/${params.path + url.search}`,
     {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "content-type": "application/json",
       },
       body: JSON.stringify(body),
     },
