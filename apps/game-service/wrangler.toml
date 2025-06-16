@@ -15,8 +15,12 @@ new_classes = ["GameDO"]
 command = "pnpm run build"
 watch_dir = "src"
 
-[env.development]
-vars = { ENVIRONMENT = "development" }
+[vars]
+ENVIRONMENT = "development"
+COMMON_SERVER_URL="http://localhost:8787"
 
-[env.production]
-vars = { ENVIRONMENT = "production" } 
+[env.staging.vars]
+API_HOST = "staging.example.com"
+
+[env.production.vars]
+ENVIRONMENT = "production"

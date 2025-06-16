@@ -6,6 +6,7 @@ import { appRouter } from "./app.router";
 import { connectionRouter } from "./modules/connection";
 import { createReactiveEndpointsHandler } from "./common/reactive-endpoint";
 import { AppReactiveEndpoints } from "./common/orpc";
+import { extractUserId } from "./common/url";
 
 export class GameDO extends DurableObject {
   private logger = console;
@@ -18,13 +19,11 @@ export class GameDO extends DurableObject {
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("Expected WebSocket", { status: 400 });
     }
-
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    const userId = request.url?.split("?userId=")[1] as string;
+    const userId = extractUserId(request.url);
     this.userIds.set(server, userId);
     this.ctx.acceptWebSocket(server);
-
     await call(
       connectionRouter.connect,
       {},
@@ -33,14 +32,14 @@ export class GameDO extends DurableObject {
           userId,
           storage: this.ctx.storage,
           logger: this.logger,
-          reactiveEndpointsHandler: createReactiveEndpointsHandler<AppReactiveEndpoints>(server, () =>
-            this.ctx.getWebSockets(),
-          ),
+          reactiveEndpointsHandler:
+            createReactiveEndpointsHandler<AppReactiveEndpoints>(server, () =>
+              this.ctx.getWebSockets(),
+            ),
         },
       },
     );
     this.logger.info("Connection completed");
-
     return new Response(null, {
       status: 101,
       webSocket: client,
@@ -74,9 +73,10 @@ export class GameDO extends DurableObject {
           userId: this.userIds.get(ws) as string,
           storage: this.ctx.storage,
           logger: this.logger,
-          reactiveEndpointsHandler: createReactiveEndpointsHandler<AppReactiveEndpoints>(ws, () =>
-            this.ctx.getWebSockets(),
-          ),
+          reactiveEndpointsHandler:
+            createReactiveEndpointsHandler<AppReactiveEndpoints>(ws, () =>
+              this.ctx.getWebSockets(),
+            ),
         },
       },
     );
