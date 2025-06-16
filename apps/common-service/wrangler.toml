@@ -1,4 +1,4 @@
-name = "common-service"
+name = "who-am-i-common-service"
 main = "src/index.ts"
 compatibility_date = "2024-02-20"
 
