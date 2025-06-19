@@ -1,4 +1,4 @@
-import { Role } from "./role";
+import type { Role } from "./role";
 
 export type Round = {
   roles: Role[];
