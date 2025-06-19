@@ -1,11 +1,13 @@
 import { os } from "@orpc/server";
-import { Game, Player } from "@who-am-i/core";
-import { Logger } from "../core/infra";
-import { ReactiveEndpointsHandler } from "./reactive-endpoint";
+import type { Game, Player } from "@who-am-i/core";
+import type { Logger } from "../logger";
+import type { ReactiveEndpointsHandler } from "./reactive-endpoint";
+import type { CoreDatabase } from "../db";
 
 type Context = {
   userId: string;
   storage: DurableObjectStorage;
+  db: CoreDatabase;
   logger: Logger;
   reactiveEndpointsHandler: ReactiveEndpointsHandler<AppReactiveEndpoints>;
 };
@@ -19,7 +21,7 @@ export type AppReactiveEndpoints = {
 export const o = os.$context<Context>();
 
 export const publicProcedure = o.use(async ({ next, context, path }) => {
-  context.logger.info("Request received", { path });
+  context.logger.info("Request received", { path: path.join("/") });
   const result = await next();
   context.logger.info("Request completed");
   return result;

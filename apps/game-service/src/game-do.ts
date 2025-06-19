@@ -2,18 +2,31 @@ import { call } from "@orpc/server";
 import { experimental_RPCHandler as RPCHandler } from "@orpc/server/websocket";
 import { experimental_HibernationPlugin as HibernationPlugin } from "@orpc/server/hibernation";
 import { DurableObject } from "cloudflare:workers";
+import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import { appRouter } from "./app.router";
 import { connectionRouter } from "./modules/connection";
-import { createReactiveEndpointsHandler } from "./common/reactive-endpoint";
-import { AppReactiveEndpoints } from "./common/orpc";
+import { createReactiveEndpointsHandler } from "./infra/orpc";
+import { AppReactiveEndpoints } from "./infra/orpc";
 import { extractUserId } from "./common/url";
+import migrations from '../drizzle/migrations';
+import { buildDatabase, CoreDatabase } from "./infra/db/db.service";
 
 export class GameDO extends DurableObject {
-  private logger = console;
-  private handler = new RPCHandler(appRouter, {
+  #logger = console;
+  #handler = new RPCHandler(appRouter, {
     plugins: [new HibernationPlugin()],
   });
-  private userIds = new Map<WebSocket, string>();
+  #userIds = new Map<WebSocket, string>();
+  #db: CoreDatabase;
+
+  constructor(ctx: DurableObjectState, env: unknown) {
+    super(ctx, env);
+    this.#db = buildDatabase({ storage: ctx.storage });
+    console.log(this.#db);
+    ctx.blockConcurrencyWhile(async () => {
+      await this.#migrate();
+    });
+  }
 
   async fetch(request: Request) {
     if (request.headers.get("Upgrade") !== "websocket") {
@@ -22,7 +35,7 @@ export class GameDO extends DurableObject {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const userId = extractUserId(request.url);
-    this.userIds.set(server, userId);
+    this.#userIds.set(server, userId);
     this.ctx.acceptWebSocket(server);
     await call(
       connectionRouter.connect,
@@ -31,7 +44,8 @@ export class GameDO extends DurableObject {
         context: {
           userId,
           storage: this.ctx.storage,
-          logger: this.logger,
+          db: this.#db,
+          logger: this.#logger,
           reactiveEndpointsHandler:
             createReactiveEndpointsHandler<AppReactiveEndpoints>(server, () =>
               this.ctx.getWebSockets(),
@@ -39,7 +53,7 @@ export class GameDO extends DurableObject {
         },
       },
     );
-    this.logger.info("Connection completed");
+    this.#logger.info("Connection completed");
     return new Response(null, {
       status: 101,
       webSocket: client,
@@ -50,11 +64,12 @@ export class GameDO extends DurableObject {
     ws: WebSocket,
     message: string | ArrayBuffer,
   ): Promise<void> {
-    await this.handler.message(ws, message, {
+    await this.#handler.message(ws, message, {
       context: {
-        userId: this.userIds.get(ws) as string,
+        userId: this.#userIds.get(ws) as string,
         storage: this.ctx.storage,
-        logger: this.logger,
+        db: this.#db,
+        logger: this.#logger,
         reactiveEndpointsHandler: createReactiveEndpointsHandler(ws, () =>
           this.ctx.getWebSockets(),
         ),
@@ -63,16 +78,17 @@ export class GameDO extends DurableObject {
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    this.logger.info("Web socket closed");
-    this.handler.close(ws);
+    this.#logger.info("Web socket closed");
+    this.#handler.close(ws);
     await call(
       connectionRouter.disconnect,
       {},
       {
         context: {
-          userId: this.userIds.get(ws) as string,
+          userId: this.#userIds.get(ws) as string,
           storage: this.ctx.storage,
-          logger: this.logger,
+          db: this.#db,
+          logger: this.#logger,
           reactiveEndpointsHandler:
             createReactiveEndpointsHandler<AppReactiveEndpoints>(ws, () =>
               this.ctx.getWebSockets(),
@@ -80,5 +96,9 @@ export class GameDO extends DurableObject {
         },
       },
     );
+  }
+
+  #migrate() {
+    migrate(this.#db, migrations);
   }
 }

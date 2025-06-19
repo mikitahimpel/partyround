@@ -1,47 +1,47 @@
-import { Player, PlayerStatus } from "@who-am-i/core";
-import { Logger, Storage, CoreStorage } from "../../core/infra";
+import type { Player, PlayerStatus } from "@who-am-i/core";
+import type { Logger } from "../../infra/logger";
+import { type Database, schema } from "../../infra/db";
+import { eq } from "drizzle-orm";
 
 export const buildCreatePlayer =
-  ({ storage, logger }: { storage: Storage; logger: Logger }) =>
+  ({ db, logger }: { db: Database; logger: Logger }) =>
   async ({ userId, isAdmin }: { userId: string; isAdmin: boolean }) => {
     logger.info("Start to create player");
     const player = {
       userId,
       isAdmin,
-      name: `Player ${userId}`,
       status: "connected",
     } satisfies Player;
-    await storage.put(`player:${userId}`, player);
+    await db.insert(schema.player).values(player);
     logger.info("Player created");
-
     return player;
   };
 
 export const buildDeletePlayer =
-  ({ storage, logger }: { storage: Storage; logger: Logger }) =>
+  ({ db, logger }: { db: Database; logger: Logger }) =>
   async (userId: string) => {
     logger.info("Start to delete player");
-    await storage.delete(`player:${userId}`);
+    db.delete(schema.player).where(eq(schema.player.userId, userId));
     logger.info("Player deleted");
   };
 
 export const buildUpdatePlayerStatus =
-  ({ storage, logger }: { storage: CoreStorage; logger: Logger }) =>
+  ({ db, logger }: { db: Database; logger: Logger }) =>
   async ({ userId, status }: { userId: string; status: PlayerStatus }) => {
     logger.info("Start to update player status");
-    const player = await storage.transaction(async (tx) => {
-      const player = (await tx.get(`player:${userId}`)) as Player;
-      player.status = status;
-      await tx.put(`player:${userId}`, player);
-      return player;
-    });
+    const player = (await db
+      .update(schema.player)
+      .set({ status })
+      .where(eq(schema.player.userId, userId))
+      .returning())[0];
     logger.info("Player status updated");
     return player;
   };
 
 export const buildGetAllPlayers =
-  ({ storage }: { storage: Storage }) =>
+  ({ db }: { db: Database }) =>
   () =>
-    storage
-      .list({ prefix: "player:" })
-      .then((result) => Array.from(result.values()) as Player[]);
+    db.query.player.findMany().catch((e) => {
+      console.error(e);
+      return [];
+    });

@@ -1,4 +1,4 @@
-import { publicProcedure } from "./common/orpc";
+import { publicProcedure } from "./infra/orpc";
 import { gameRouter } from "./modules/game";
 import { playerRouter } from "./modules/player";
 

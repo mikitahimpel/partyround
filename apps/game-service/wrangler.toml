@@ -9,7 +9,12 @@ bindings = [
 
 [[migrations]]
 tag = "v1"
-new_classes = ["GameDO"]
+new_sqlite_classes = ["GameDO"]
+
+[[rules]] 
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
 
 [build]
 command = "pnpm run build"

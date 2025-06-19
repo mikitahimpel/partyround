@@ -1,41 +1,43 @@
-import { Game, Player } from "@who-am-i/core";
-import { Storage, Logger, CoreStorage } from "../../core/infra";
+import type { Logger } from "../../infra/logger";
+import { type Database, schema } from "../../infra/db";
+import { eq } from "drizzle-orm";
 
 export const buildCreateGame =
-  ({ storage, logger }: { storage: Storage; logger: Logger }) =>
+  ({ db, logger }: { db: Database; logger: Logger }) =>
   async () => {
     logger.info("Start to create game");
-    const game = {
-      id: "1",
+    await db.insert(schema.game).values({
       status: "waiting",
       connectionString: "hello",
-      players: [],
-      rounds: [],
-    } satisfies Game;
-    await storage.put(`game`, game);
+    });
     logger.info("Game created");
   };
 
 export const buildStartGame =
-  ({ storage, logger }: { storage: CoreStorage; logger: Logger }) =>
-  async ({ playerId }: { playerId: number }) => {
+  ({ db, logger }: { db: Database; logger: Logger }) =>
+  async ({ userId }: { userId: string }) => {
     logger.info("Start to start game");
-    const player = (await storage.get(`player:${playerId}`)) as Player;
+    const player = (
+      await db
+        .select()
+        .from(schema.player)
+        .where(eq(schema.player.userId, userId))
+    )[0];
     if (!player.isAdmin) {
       logger.warn("Can not start game");
       return;
     }
-    const game = await storage.transaction(async (tx) => {
-      const game = (await tx.get("game")) as Game;
-      game.status = "playing";
-      await tx.put(game);
-      return game;
-    });
+    const game = (await db
+      .update(schema.game)
+      .set({
+        status: "playing",
+      })
+      .returning())[0];
     logger.info("Game started");
     return game;
   };
 
 export const buildGetGame =
-  ({ storage }: { storage: Storage }) =>
+  ({ db }: { db: Database }) =>
   async () =>
-    (await storage.get("game")) as Game;
+    db.query.game.findFirst();

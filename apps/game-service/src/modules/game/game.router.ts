@@ -1,4 +1,4 @@
-import { protectedProcedure } from "../../common/orpc";
+import { protectedProcedure } from "../../infra/orpc";
 import { buildStartGame, buildGetGame } from "./game.service";
 
 export const gameRouter = protectedProcedure.router({
@@ -7,7 +7,9 @@ export const gameRouter = protectedProcedure.router({
     context.reactiveEndpointsHandler.define("game-updated"),
   ),
   start: protectedProcedure.handler(async ({ context }) => {
-    const game = await buildStartGame(context)({ playerId: 123 });
+    const game = await context.db.transaction((tx) =>
+      buildStartGame({ ...context, db: tx })({ userId: context.user.id }),
+    );
     context.reactiveEndpointsHandler.publish("game-updated", game!);
   }),
 });

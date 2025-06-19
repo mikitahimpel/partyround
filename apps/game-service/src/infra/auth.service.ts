@@ -9,9 +9,4 @@ export const buildGetSession =
       headers: {
         Authorization: `Bearer ${sessionToken}`,
       },
-    })
-      .then((res) => {
-        console.log("res", res);
-        return res;
-      })
-      .then((response) => response.json<{ user: { id: string } }>());
+    }).then((response) => response.json<{ user: { id: string } }>());
