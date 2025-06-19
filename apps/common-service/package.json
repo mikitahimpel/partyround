@@ -9,7 +9,9 @@
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:migrate": "wrangler d1 migrations apply who-am-i-db"
+    "db:migrate": "wrangler d1 migrations apply who-am-i-db",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix"
   },
   "dependencies": {
     "@orpc/client": "^1.4.1",

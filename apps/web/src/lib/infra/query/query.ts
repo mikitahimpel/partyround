@@ -1,6 +1,6 @@
 import { QueryCache, QueryClient } from "@tanstack/svelte-query";
 import type { Player } from "@who-am-i/core";
-import { isArraysEqual } from "$lib/common/array";
+import { isArraysEqual } from "$lib/common/array-utils";
 import { injectORPC } from "../api";
 
 const queryCache = new QueryCache();
