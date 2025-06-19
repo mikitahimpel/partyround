@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { provideORPC, provideORPCClient } from '$lib/infra/api';
+  import { provideORPC, provideORPCClient } from "$lib/infra/api";
 
   let { children } = $props();
 

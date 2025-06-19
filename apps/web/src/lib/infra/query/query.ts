@@ -10,9 +10,7 @@ queryCache.subscribe(async ({ type, query }) => {
     if (type === "added") {
       const orpc = injectORPC();
       if (isArraysEqual(orpc.player.all.key()[0], query.queryKey[0])) {
-        for await (const message of await orpc.player.onAdded.call(
-          undefined,
-        )) {
+        for await (const message of await orpc.player.onAdded.call(undefined)) {
           query.setData([...query.state.data, message]);
         }
 

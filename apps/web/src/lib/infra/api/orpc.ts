@@ -36,4 +36,5 @@ const ORPC_QUERY_TOKEN = Symbol("ORPC_QUERY_TOKEN");
 export const provideORPC = () =>
   setContext(ORPC_QUERY_TOKEN, buildORPCQueryClient());
 
-export const injectORPC = () => getContext<ReturnType<typeof buildORPCQueryClient>>(ORPC_QUERY_TOKEN);
+export const injectORPC = () =>
+  getContext<ReturnType<typeof buildORPCQueryClient>>(ORPC_QUERY_TOKEN);

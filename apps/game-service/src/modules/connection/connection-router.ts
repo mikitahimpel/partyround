@@ -26,9 +26,7 @@ export const connectionRouter = protectedProcedure.router({
           userId,
           isAdmin: isFirst,
         }),
-        isFirst
-          ? buildCreateGame({ ...context, db: tx })()
-          : Promise.resolve(),
+        isFirst ? buildCreateGame({ ...context, db: tx })() : Promise.resolve(),
       ]);
       context.reactiveEndpointsHandler.publish("player-added", player);
     });

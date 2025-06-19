@@ -1,15 +1,19 @@
 <script lang="ts">
-  import type { Player } from './types';
-  import { Card } from '$lib/ui/components/card';
+  import type { Player } from "./types";
+  import { Card } from "$lib/ui/components/card";
 
   export let player: Player;
 </script>
 
-<Card >
+<Card>
   <div class="player-info">
     <span class="player-name">{player.name}</span>
-    <span class="player-status" class:connected={player.status === 'connected'} class:disconnected={player.status === 'disconnected'}>
-      {player.status === 'connected' ? 'Online' : 'Offline'}
+    <span
+      class="player-status"
+      class:connected={player.status === "connected"}
+      class:disconnected={player.status === "disconnected"}
+    >
+      {player.status === "connected" ? "Online" : "Offline"}
     </span>
   </div>
 </Card>
@@ -48,4 +52,4 @@
     background-color: #fbe9e7;
     color: #d32f2f;
   }
-</style> 
+</style>

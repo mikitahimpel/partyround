@@ -6,7 +6,13 @@ type Bindings = {
   DB: D1Database;
 };
 
-export const createContext = async ({ request, env }: { request: Request; env: Bindings }) => {
+export const createContext = async ({
+  request,
+  env,
+}: {
+  request: Request;
+  env: Bindings;
+}) => {
   const db = buildDatabase({ db: env.DB });
   const authClient = buildAuthClient({ db });
   const session = await authClient.api.getSession({
@@ -16,7 +22,7 @@ export const createContext = async ({ request, env }: { request: Request; env: B
     db,
     authClient,
     session,
-    request
+    request,
   };
 };
 

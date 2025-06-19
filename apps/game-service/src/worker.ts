@@ -1,4 +1,8 @@
-import { extractGameId, extractSessionToken, insertUserId } from "./common/url-utils";
+import {
+  extractGameId,
+  extractSessionToken,
+  insertUserId,
+} from "./common/url-utils";
 import { GameDO } from "./game-do";
 import { buildGetSession } from "./infra/auth-service";
 
@@ -15,7 +19,9 @@ export default {
     if (!url.pathname.startsWith("/session/")) {
       return new Response("Not found", { status: 404 });
     }
-    const session = await buildGetSession({ baseUrl: env.COMMON_SERVER_URL })(extractSessionToken(request.url));
+    const session = await buildGetSession({ baseUrl: env.COMMON_SERVER_URL })(
+      extractSessionToken(request.url),
+    );
     if (session === null) {
       return new Response("Unauthorized", { status: 401 });
     }
@@ -24,6 +30,6 @@ export default {
     const doObj = env.GAME_DO.get(doId);
     const newUrl = new URL(request.url);
     insertUserId(newUrl, session.user.id);
-    return doObj.fetch(new Request(newUrl, request))
+    return doObj.fetch(new Request(newUrl, request));
   },
 };

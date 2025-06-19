@@ -8,7 +8,7 @@ import { connectionRouter } from "./modules/connection";
 import { createReactiveEndpointsHandler } from "./infra/orpc";
 import { AppReactiveEndpoints } from "./infra/orpc";
 import { extractUserId } from "./common/url-utils";
-import migrations from '../drizzle/migrations';
+import migrations from "../drizzle/migrations";
 import { buildDatabase, CoreDatabase } from "./infra/db/db";
 
 export class GameDO extends DurableObject {

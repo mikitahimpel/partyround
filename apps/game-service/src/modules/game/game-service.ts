@@ -27,12 +27,14 @@ export const buildStartGame =
       logger.warn("Can not start game");
       return;
     }
-    const game = (await db
-      .update(schema.game)
-      .set({
-        status: "playing",
-      })
-      .returning())[0];
+    const game = (
+      await db
+        .update(schema.game)
+        .set({
+          status: "playing",
+        })
+        .returning()
+    )[0];
     logger.info("Game started");
     return game;
   };

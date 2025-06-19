@@ -35,25 +35,39 @@ function getSubscriptions<TEndpoint>(
   return attachment.subscriptions;
 }
 
-export type ReactiveEndpointsHandler<TEndpointDefinition extends Record<string, unknown>> = {
-  define<TEndpoint extends keyof TEndpointDefinition>(endpoint: TEndpoint): HibernationEventIterator<TEndpointDefinition[TEndpoint]>;
-  publish(endpoint: keyof TEndpointDefinition, message: TEndpointDefinition[keyof TEndpointDefinition]): void;
+export type ReactiveEndpointsHandler<
+  TEndpointDefinition extends Record<string, unknown>,
+> = {
+  define<TEndpoint extends keyof TEndpointDefinition>(
+    endpoint: TEndpoint,
+  ): HibernationEventIterator<TEndpointDefinition[TEndpoint]>;
+  publish(
+    endpoint: keyof TEndpointDefinition,
+    message: TEndpointDefinition[keyof TEndpointDefinition],
+  ): void;
 };
 
-export function createReactiveEndpointsHandler<TEndpointDefinition extends Record<string, unknown>>(
+export function createReactiveEndpointsHandler<
+  TEndpointDefinition extends Record<string, unknown>,
+>(
   ws: WebSocket,
   getWebsockets: () => WebSocket[],
 ): ReactiveEndpointsHandler<TEndpointDefinition> {
   return {
     define<TEndpoint extends keyof TEndpointDefinition>(endpoint: TEndpoint) {
-      return new HibernationEventIterator<TEndpointDefinition[TEndpoint]>((id) => {
-        const attachment = ws.deserializeAttachment();
-        ws.serializeAttachment(
-          createSubscribedAttachment(attachment, { id, endpoint }),
-        );
-      });
+      return new HibernationEventIterator<TEndpointDefinition[TEndpoint]>(
+        (id) => {
+          const attachment = ws.deserializeAttachment();
+          ws.serializeAttachment(
+            createSubscribedAttachment(attachment, { id, endpoint }),
+          );
+        },
+      );
     },
-    publish(endpoint: keyof TEndpointDefinition, message: TEndpointDefinition[keyof TEndpointDefinition]) {
+    publish(
+      endpoint: keyof TEndpointDefinition,
+      message: TEndpointDefinition[keyof TEndpointDefinition],
+    ) {
       getWebsockets().forEach((ws) => {
         const subscirption = getSubscriptions<keyof TEndpointDefinition>(
           ws.deserializeAttachment(),

@@ -29,11 +29,13 @@ export const buildUpdatePlayerStatus =
   ({ db, logger }: { db: Database; logger: Logger }) =>
   async ({ userId, status }: { userId: string; status: PlayerStatus }) => {
     logger.info("Start to update player status");
-    const player = (await db
-      .update(schema.player)
-      .set({ status })
-      .where(eq(schema.player.userId, userId))
-      .returning())[0];
+    const player = (
+      await db
+        .update(schema.player)
+        .set({ status })
+        .where(eq(schema.player.userId, userId))
+        .returning()
+    )[0];
     logger.info("Player status updated");
     return player;
   };
