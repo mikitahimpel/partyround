@@ -1,2 +1,2 @@
-export * from "./orpc.service";
+export * from "./orpc";
 export * from "./reactive-endpoint";

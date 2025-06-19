@@ -1,6 +1,6 @@
-import { extractGameId, extractSessionToken, insertUserId } from "./common/url";
+import { extractGameId, extractSessionToken, insertUserId } from "./common/url-utils";
 import { GameDO } from "./game-do";
-import { buildGetSession } from "./infra/auth.service";
+import { buildGetSession } from "./infra/auth-service";
 
 export interface Env {
   GAME_DO: DurableObjectNamespace;

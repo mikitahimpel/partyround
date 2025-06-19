@@ -1,1 +1,1 @@
-export * from "./connection.router";
+export * from "./connection-router";

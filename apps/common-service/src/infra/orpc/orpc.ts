@@ -1,6 +1,6 @@
 import { ORPCError, os } from "@orpc/server";
 import { buildDatabase } from "../db";
-import { buildAuthClient } from "../auth.service";
+import { buildAuthClient } from "../auth-service";
 
 type Bindings = {
   DB: D1Database;

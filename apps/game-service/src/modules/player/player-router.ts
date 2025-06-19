@@ -1,5 +1,5 @@
 import { protectedProcedure } from "../../infra/orpc";
-import { buildGetAllPlayers } from "./player.service";
+import { buildGetAllPlayers } from "./player-service";
 
 export const playerRouter = protectedProcedure.router({
   all: protectedProcedure.handler(({ context }) =>

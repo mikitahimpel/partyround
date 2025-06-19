@@ -1,5 +1,5 @@
 import { protectedProcedure } from "../../infra/orpc";
-import { buildStartGame, buildGetGame } from "./game.service";
+import { buildStartGame, buildGetGame } from "./game-service";
 
 export const gameRouter = protectedProcedure.router({
   value: protectedProcedure.handler(({ context }) => buildGetGame(context)()),

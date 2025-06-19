@@ -1,1 +1,1 @@
-export * from "./orpc.service";
+export * from "./orpc";

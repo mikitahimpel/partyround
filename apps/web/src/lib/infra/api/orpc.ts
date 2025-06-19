@@ -4,7 +4,7 @@ import { createORPCClient } from "@orpc/client";
 import { experimental_RPCLink as RPCLink } from "@orpc/client/websocket";
 import type { RouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import type { AppRouter } from "../../../../../game-service/src/app.router";
+import type { AppRouter } from "../../../../../game-service/src/app-router";
 import { getSessionToken } from "../system-repository";
 
 function buildORPCClient() {

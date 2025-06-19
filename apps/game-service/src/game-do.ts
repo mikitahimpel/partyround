@@ -3,13 +3,13 @@ import { experimental_RPCHandler as RPCHandler } from "@orpc/server/websocket";
 import { experimental_HibernationPlugin as HibernationPlugin } from "@orpc/server/hibernation";
 import { DurableObject } from "cloudflare:workers";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
-import { appRouter } from "./app.router";
+import { appRouter } from "./app-router";
 import { connectionRouter } from "./modules/connection";
 import { createReactiveEndpointsHandler } from "./infra/orpc";
 import { AppReactiveEndpoints } from "./infra/orpc";
-import { extractUserId } from "./common/url";
+import { extractUserId } from "./common/url-utils";
 import migrations from '../drizzle/migrations';
-import { buildDatabase, CoreDatabase } from "./infra/db/db.service";
+import { buildDatabase, CoreDatabase } from "./infra/db/db";
 
 export class GameDO extends DurableObject {
   #logger = console;

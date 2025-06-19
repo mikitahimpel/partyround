@@ -1,2 +1,2 @@
-export * from "./game.router";
-export * from "./game.service";
+export * from "./game-router";
+export * from "./game-service";
