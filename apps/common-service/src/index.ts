@@ -1,5 +1,5 @@
 import { RPCHandler } from '@orpc/server/fetch';
-import { createContext } from "./infra/orpc.service";
+import { createContext } from "./infra/orpc";
 
 type Bindings = {
   DB: D1Database;
