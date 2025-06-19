@@ -1,6 +1,7 @@
 import { ORPCError, os } from "@orpc/server";
 import { buildDatabase } from "../db";
 import { buildAuthClient } from "../auth-service";
+import { buildLogger } from "../logger";
 
 type Bindings = {
   DB: D1Database;
@@ -19,6 +20,7 @@ export const createContext = async ({
     headers: request.headers,
   });
   return {
+    logger: buildLogger(),
     db,
     authClient,
     session,

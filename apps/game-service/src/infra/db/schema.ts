@@ -12,5 +12,4 @@ export const game = sqliteTable("game", {
   status: text("status", {
     enum: ["waiting", "playing", "paused", "finished"],
   }).notNull(),
-  connectionString: text("connection_string").notNull(),
 });

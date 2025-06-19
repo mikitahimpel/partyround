@@ -1,3 +1,4 @@
+import { generateRandomString } from "better-auth/crypto";
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
@@ -52,4 +53,17 @@ export const verification = sqliteTable("verification", {
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
   createdAt: integer("created_at", { mode: "timestamp" }),
   updatedAt: integer("updated_at", { mode: "timestamp" }),
+});
+
+export const gameSession = sqliteTable("game_session", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => generateRandomString(16)),
+  name: text("name").notNull(),
+  connectionString: text("connection_string").notNull().unique(),
+  createdBy: text("created_by")
+    .notNull()
+    .references(() => user.id),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });

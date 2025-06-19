@@ -1,11 +1,12 @@
 import { RPCHandler } from "@orpc/server/fetch";
 import { createContext } from "./infra/orpc";
+import { appRouter } from "./app-router";
 
 type Bindings = {
   DB: D1Database;
 };
 
-const handler = new RPCHandler({});
+const handler = new RPCHandler(appRouter);
 
 export default {
   async fetch(request: Request, env: Bindings): Promise<Response> {
