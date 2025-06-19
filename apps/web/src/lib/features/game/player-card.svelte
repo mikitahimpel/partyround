@@ -1,10 +1,12 @@
 <script lang="ts">
-  import type { Player } from "./types";
   import * as Card from "$lib/ui/components/card";
   import * as Avatar from "$lib/ui/components/avatar";
 
-  export let player: Player;
-  export let rolename: string | undefined = undefined;
+  const { name, status, role } = $props();
+
+  $effect(() => {
+    console.log("name", name);
+  })
 </script>
 
 <Card.Root class="w-[250px]">
@@ -12,29 +14,27 @@
     <div class="flex flex-col items-center gap-4">
       <Avatar.Root class="w-24 h-24">
         <Avatar.Image
-          src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${player.userId}`}
-          alt={player.userId}
+          src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`}
+          alt={name}
         />
-        <Avatar.Fallback
-          >{player.userId.slice(0, 2).toUpperCase()}</Avatar.Fallback
-        >
+        <Avatar.Fallback>{name}</Avatar.Fallback>
       </Avatar.Root>
       <div class="w-full">
         <div
           class="text-sm px-3 py-1 rounded-full text-center"
-          class:bg-green-100={player.status === "connected"}
-          class:text-green-700={player.status === "connected"}
-          class:bg-red-100={player.status === "disconnected"}
-          class:text-red-700={player.status === "disconnected"}
+          class:bg-green-100={status === "connected"}
+          class:text-green-700={status === "connected"}
+          class:bg-red-100={status === "disconnected"}
+          class:text-red-700={status === "disconnected"}
         >
-          {player.status === "connected" ? "Online" : "Offline"}
+          {status === "connected" ? "Online" : "Offline"}
         </div>
       </div>
     </div>
     <div class="flex flex-col items-center gap-1">
-      <span class="text-lg font-semibold">{player.userId}</span>
-      {#if rolename}
-        <span class="text-sm text-muted-foreground">{rolename}</span>
+      <span class="text-lg font-semibold">{name}</span>
+      {#if role}
+        <span class="text-sm text-muted-foreground">{role}</span>
       {/if}
     </div>
   </Card.Content>

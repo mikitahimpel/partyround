@@ -1,1 +1,2 @@
-export * from "./orpc";
+export * from "./common-service";
+export * from "./game-service";

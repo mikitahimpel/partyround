@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { provideORPC, provideORPCClient } from "$lib/infra/api";
+  import { provideGameServiceClient, provideGameServiceQueryClient } from "$lib/infra/api";
 
   let { children } = $props();
 
-  provideORPCClient();
-  provideORPC();
+  provideGameServiceClient();
+  provideGameServiceQueryClient();
 </script>
 
 {@render children()}
