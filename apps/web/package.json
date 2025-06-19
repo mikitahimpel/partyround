@@ -40,6 +40,7 @@
     "@orpc/client": "^1.4.1",
     "@orpc/server": "^1.4.1",
     "@orpc/tanstack-query": "^1.4.1",
+    "@tabler/icons-svelte": "^3.34.0",
     "@tanstack/svelte-form": "^1.7.0",
     "@tanstack/svelte-query": "^5.74.4",
     "@who-am-i/core": "workspace:*",

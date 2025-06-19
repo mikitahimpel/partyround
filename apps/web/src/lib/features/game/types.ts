@@ -1,6 +1,7 @@
 export type PlayerStatus = "connected" | "disconnected";
 
 export interface Player {
-  name: string;
+  userId: string;
   status: PlayerStatus;
+  isAdmin: boolean;
 }
