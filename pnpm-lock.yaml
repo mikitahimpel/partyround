@@ -72,6 +72,9 @@ importers:
       '@who-am-i/core':
         specifier: workspace:*
         version: link:../../packages/core
+      drizzle-orm:
+        specifier: ^0.44.2
+        version: 0.44.2(@cloudflare/workers-types@4.20250607.0)(@libsql/client@0.14.0)(kysely@0.28.2)
       zod:
         specifier: ^3.25.56
         version: 3.25.56
@@ -79,6 +82,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20250607.0
         version: 4.20250607.0
+      drizzle-kit:
+        specifier: ^0.31.1
+        version: 0.31.1
       typescript:
         specifier: ^5.0.0
         version: 5.8.3
@@ -3636,7 +3642,7 @@ snapshots:
 
   '@types/ws@8.18.1':
     dependencies:
-      '@types/node': 20.19.0
+      '@types/node': 22.15.30
     optional: true
 
   '@typescript-eslint/eslint-plugin@8.34.0(@typescript-eslint/parser@8.34.0(eslint@9.28.0(jiti@2.4.2))(typescript@5.8.3))(eslint@9.28.0(jiti@2.4.2))(typescript@5.8.3)':
@@ -3915,6 +3921,12 @@ snapshots:
       esbuild-register: 3.6.0(esbuild@0.25.5)
     transitivePeerDependencies:
       - supports-color
+
+  drizzle-orm@0.44.2(@cloudflare/workers-types@4.20250607.0)(@libsql/client@0.14.0)(kysely@0.28.2):
+    optionalDependencies:
+      '@cloudflare/workers-types': 4.20250607.0
+      '@libsql/client': 0.14.0
+      kysely: 0.28.2
 
   drizzle-orm@0.44.2(@cloudflare/workers-types@4.20250614.0)(@libsql/client@0.14.0)(kysely@0.28.2):
     optionalDependencies:
