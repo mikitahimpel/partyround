@@ -11,5 +11,5 @@ export const player = sqliteTable("player", {
 export const game = sqliteTable("game", {
   status: text("status", {
     enum: ["waiting", "playing", "paused", "finished"],
-  }).notNull(),
+  }).notNull().default("waiting"),
 });

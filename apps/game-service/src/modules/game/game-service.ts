@@ -6,10 +6,7 @@ export const buildCreateGame =
   ({ db, logger }: { db: Database; logger: Logger }) =>
   async () => {
     logger.info("Start to create game");
-    await db.insert(schema.game).values({
-      status: "waiting",
-      connectionString: "hello",
-    });
+    await db.insert(schema.game);
     logger.info("Game created");
   };
 
