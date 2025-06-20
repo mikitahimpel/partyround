@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { provideCommonServiceClient, provideCommonServiceQueryClient } from "$lib/infra/api";
-  import { authClient } from "$lib/infra/auth";
-  import { beforeNavigate, goto } from "$app/navigation";
-  import { onMount } from "svelte";
+  import {
+    provideCommonServiceClient,
+    provideCommonServiceQueryClient,
+  } from "$lib/infra/api";
 
   let { children } = $props();
 
