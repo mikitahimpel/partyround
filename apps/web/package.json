@@ -45,6 +45,7 @@
     "@tanstack/svelte-query": "^5.74.4",
     "@who-am-i/core": "workspace:*",
     "better-auth": "^1.2.8",
+    "partysocket": "^1.1.4",
     "zod": "^3.25.16"
   }
 }
