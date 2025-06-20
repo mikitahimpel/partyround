@@ -9,7 +9,8 @@
     "build": "tsc",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:studio": "LOCAL_DB_PATH=$(find .wrangler/state/v3/do/who-am-i-game-service-GameDO -type f -name '*.sqlite' -print -quit) drizzle-kit studio"
   },
   "dependencies": {
     "@orpc/server": "^1.5.0",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250607.0",
+    "@types/node": "^20.19.0",
     "drizzle-kit": "^0.31.1",
     "typescript": "^5.0.0",
     "wrangler": "^4.19.1"
