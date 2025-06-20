@@ -42,32 +42,32 @@
   };
 </script>
 
-<div class="container mx-auto px-4 py-8">
-  <div class="flex flex-col gap-8">
-    <h1 class="text-4xl font-bold text-center text-foreground">
+<div class="container mx-auto px-4 py-8 font-clash max-w-[400px]">
+  <div class="flex flex-col gap-8 items-center">
+    <h1 class="text-5xl font-bold text-center text-white title-shadow truncate max-w-[80%]">
       {$gameSession.data?.name}
     </h1>
-    <div class="grid grid-cols-3 gap-4 bg-muted/50 rounded-lg p-4">
-      <div class="flex flex-col">
-        <span class="text-sm text-muted-foreground">Turn</span>
-        <span class="font-semibold">{currentTurn.nickname}</span>
+    <div class="grid bg-white grid-cols-3 gap-4 rounded-2xl p-4 border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] w-full">
+      <div class="flex flex-col items-center">
+        <span class="text-lg font-bold">Turn</span>
+        <span class="text-lg font-semibold">{currentTurn.nickname}</span>
       </div>
-      <div class="flex flex-col">
-        <span class="text-sm text-muted-foreground">Status</span>
-        <span class="font-semibold">{currentTurn.status}</span>
+      <div class="flex flex-col items-center">
+        <span class="text-lg font-bold">Status</span>
+        <span class="text-lg font-semibold">{currentTurn.status}</span>
       </div>
-      <div class="flex flex-col">
-        <span class="text-sm text-muted-foreground">Round</span>
-        <span class="font-semibold">{currentTurn.round}</span>
+      <div class="flex flex-col items-center">
+        <span class="text-lg font-bold">Round</span>
+        <span class="text-lg font-semibold">{currentTurn.round}</span>
       </div>
     </div>
 
     <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 justify-items-center"
+      class="grid grid-cols-2 gap-4 justify-items-center w-full"
     >
       {#if players.isLoading}
         <div class="col-span-full text-center">
-          <span class="text-muted-foreground">Loading players...</span>
+          <span class="text-white">Loading players...</span>
         </div>
       {:else if players.error}
         <div
