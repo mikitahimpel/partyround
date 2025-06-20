@@ -28,9 +28,12 @@ export class GameDO extends DurableObject {
   }
 
   async fetch(request: Request) {
+    this.#logger.info("Incoming request in Game DO", { url: request.url });
     if (request.headers.get("Upgrade") !== "websocket") {
+      this.#logger.warn("Upgrade header is not websocket in Game DO", { url: request.url });
       return new Response("Expected WebSocket", { status: 400 });
     }
+    this.#logger.info("Processing request in Game DO");
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const userId = extractUserId(request.url);

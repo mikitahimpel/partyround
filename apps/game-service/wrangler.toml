@@ -7,6 +7,9 @@ bindings = [
   { name = "GAME_DO", class_name = "GameDO" }
 ]
 
+[observability.logs]
+enabled = true
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GameDO"]
