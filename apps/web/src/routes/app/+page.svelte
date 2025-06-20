@@ -18,7 +18,7 @@
       Who am I?
     </h1>
     <Avatar
-      class="w-48 h-48 mt-20 mb-12"
+      class="w-48 h-48 mt-20 mb-6"
       style="filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.5));"
     >
       <AvatarImage
@@ -26,10 +26,10 @@
         height={144}
         src="https://github.com/shadcn.png"
       />
-      <AvatarFallback class="text-7xl font-clash">?</AvatarFallback>
+      <AvatarFallback>?</AvatarFallback>
     </Avatar>
     <h2
-      class="text-2xl font-bold text-white filter drop-shadow-lg md:text-3xl font-clash title"
+      class="text-2xl font-bold text-white filter drop-shadow-lg md:text-3xl font-clash title-shadow"
     >
       {$session.data?.user.name}
     </h2>
@@ -37,7 +37,7 @@
   <Button
     size="lg"
     variant="secondary"
-    class="w-full h-16 text-2xl font-bold rounded-2xl hover:scale-105 transition-transform font-clash border-2 border-black mt-6"
+    class="w-full"
     href="/app/create-game"
   >
     Create game

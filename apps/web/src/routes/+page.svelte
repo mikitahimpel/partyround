@@ -24,7 +24,7 @@
     <Button
       size="lg"
       variant="secondary"
-      class="w-64 h-16 text-2xl font-bold rounded-2xl hover:scale-105 transition-transform font-clash border-2 border-black mt-6"
+      class="w-64 mt-6"
       href="/app"
     >
       Play

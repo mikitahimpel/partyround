@@ -41,24 +41,24 @@
     form.handleSubmit();
   }}
 >
-  <div class="flex flex-col items-center">
+  <div class="flex flex-col items-center w-full">
     <h1
       class="text-5xl font-bold text-white filter drop-shadow-lg md:text-6xl font-clash title-shadow mb-16"
     >
       Create game
     </h1>
     <img class="w-64 h-64" src="/images/game-room.png" alt="Create game" />
-    <div class="mt-8">
+    <div class="mt-8 w-full">
       <form.Field name="gameName">
         {#snippet children(field)}
           <Label
-            class="font-medium text-xl font-clash md:w-128 text-white filter filter drop-shadow-lg font-bold ml-3  title-shadow"
+            class="md:w-128 ml-3 mb-1"
             for={field.name}>Game name</Label
           >
           <Input
             id={field.name}
             name={field.name}
-            class="w-full h-16 text-2xl font-bold rounded-2xl hover:scale-105 active:scale-95 outline-none transition-transform font-clash border-2 border-black"
+            class="w-full"
             onblur={field.handleBlur}
             value={field.state.value}
             oninput={(e: Event) => {
@@ -80,7 +80,7 @@
   <Button
     size="lg"
     variant="secondary"
-    class="w-full h-16 text-2xl font-bold rounded-2xl hover:scale-105 active:scale-95 transition-transform font-clash border-2 border-black mt-6"
+    class="w-full mt-6"
     type="submit"
     disabled={!form.state.isValid}
   >
