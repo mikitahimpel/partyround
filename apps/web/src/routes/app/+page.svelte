@@ -10,7 +10,7 @@
   const session = authClient.useSession();
 </script>
 
-<div class="h-dvh py-8 px-8 flex flex-col items-center justify-between">
+<div class="h-dvh py-8 px-8 flex flex-col items-center justify-between max-w-md mx-auto">
   <div class="flex flex-col items-center justify-center w-full">
     <h1
       class="text-5xl font-bold text-white filter drop-shadow-lg md:text-6xl font-clash title-shadow"

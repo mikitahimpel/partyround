@@ -34,7 +34,7 @@
 </script>
 
 <form
-  class="flex flex-col items-center justify-between h-dvh py-8 px-8"
+  class="flex flex-col items-center justify-between h-dvh py-8 px-8 max-w-md mx-auto"
   onsubmit={(e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -43,7 +43,7 @@
 >
   <div class="flex flex-col items-center w-full">
     <h1
-      class="text-5xl font-bold text-white filter drop-shadow-lg md:text-6xl font-clash title-shadow mb-16"
+      class="text-5xl font-bold text-white filter drop-shadow-lg font-clash title-shadow mb-16"
     >
       Create game
     </h1>

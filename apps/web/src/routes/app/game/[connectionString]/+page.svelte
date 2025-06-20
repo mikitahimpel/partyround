@@ -91,7 +91,7 @@
   };
 </script>
 
-<div class="container mx-auto px-4 py-8 font-clash max-w-[400px]">
+<div class="container mx-auto px-4 py-8 font-clash max-w-md">
   <div class="flex flex-col gap-8 items-center">
     <h1
       class="text-5xl font-bold text-center text-white title-shadow truncate max-w-[80%]"
