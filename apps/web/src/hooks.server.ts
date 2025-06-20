@@ -6,8 +6,8 @@ export const handle: Handle = async ({ event, resolve }) => {
     return resolve(event);
   }
   const session = await authClient.getSession();
-  if (event.url.pathname.startsWith("/app") && !session.data) {
-    redirect(303, "/login");
-  }
+  // if (event.url.pathname.startsWith("/app") && !session.data) {
+    // redirect(303, "/login");
+  // }
   return resolve(event);
 };

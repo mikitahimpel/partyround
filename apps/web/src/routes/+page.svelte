@@ -2,13 +2,6 @@
   import { Button } from "$lib/ui/components/button";
 </script>
 
-<svelte:head>
-  <link
-    href="https://api.fontshare.com/v2/css?f[]=clash-display@400,700,500,600&display=swap"
-    rel="stylesheet"
-  />
-</svelte:head>
-
 <div class="min-h-screen wrapper flex flex-col items-center justify-center px-4">
   <div class="text-center space-y-12 max-w-2xl mx-auto flex flex-col items-center">
     <h1 class="text-6xl font-bold text-white filter drop-shadow-lg md:text-8xl font-clash title">
@@ -23,7 +16,8 @@
       <img
         src="/landing-mask.png"
         alt="Anonymous mask"
-        class="w-full h-full object-contain drop-shadow-2xl"
+        class="w-full h-full object-contain"
+        style="filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.5));"
       />
     </div>
 
@@ -55,13 +49,5 @@
      2px -2px 0 black,
     -2px  2px 0 black,
      2px  2px 0 black;
-  }
-
-  :global(body) {
-    background: rgb(44, 44, 58);
-  }
-
-  :global(.font-clash) {
-    font-family: 'Clash Display', sans-serif;
   }
 </style>

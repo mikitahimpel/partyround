@@ -1,29 +1,52 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
   import { authClient } from "$lib/infra/auth";
-  import { get } from "svelte/store";
+  import {
+    Avatar,
+    AvatarImage,
+    AvatarFallback,
+  } from "$lib/ui/components/avatar";
+  import { Button } from "$lib/ui/components/button";
 
-  const sessionQuery = authClient.useSession();
-
-  // const privateDataQuery = createQuery(api.privateData.queryOptions());
-
-  onMount(() => {
-    const { data: session, isPending } = get(sessionQuery);
-    if (!session && !isPending) {
-      goto("/login");
-    }
-  });
+  const session = authClient.useSession();
 </script>
 
-{#if $sessionQuery.isPending}
-  <div>Loading...</div>
-{:else if !$sessionQuery.data}
-  <!-- Redirecting... -->
-{:else}
-  <div>
-    <h1>Dashboard</h1>
-    <p>Welcome {$sessionQuery.data.user.name}</p>
-    <!-- <p>privateData: {$privateDataQuery.data?.message}</p> -->
+<div class="h-full py-8 px-8">
+  <div class="flex flex-col items-center justify-center w-full">
+    <h1
+      class="text-5xl font-bold text-white filter drop-shadow-lg md:text-6xl font-clash title"
+    >
+      Who am I?
+    </h1>
+    <Avatar class="w-36 h-36 m-8">
+      <AvatarImage
+        width={144}
+        height={144}
+        src="https://github.com/shadcn.png"
+      />
+      <AvatarFallback class="text-7xl font-clash">?</AvatarFallback>
+    </Avatar>
+    <h1
+      class="text-2xl font-bold text-white filter drop-shadow-lg md:text-3xl font-clash title"
+    >
+      {$session.data?.user.name}
+    </h1>
+    <Button
+      size="lg"
+      variant="secondary"
+      class="w-full h-16 text-2xl font-bold rounded-2xl hover:scale-105 transition-transform font-clash border-2 border-black mt-6"
+      href="/app"
+    >
+      Create game
+    </Button>
   </div>
-{/if}
+</div>
+
+<style>
+  .title {
+    text-shadow:
+      -2px -2px 0 black,
+      2px -2px 0 black,
+      -2px 2px 0 black,
+      2px 2px 0 black;
+  }
+</style>
