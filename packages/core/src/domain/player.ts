@@ -4,4 +4,4 @@ export type Player = {
   status: PlayerStatus;
 };
 
-export type PlayerStatus = "connected" | "disconnected";
+export type PlayerStatus = "not ready" | "ready" | "disconnected";

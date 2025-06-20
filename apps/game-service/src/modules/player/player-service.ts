@@ -10,7 +10,7 @@ export const buildCreatePlayer =
     const player = {
       userId,
       isAdmin,
-      status: "connected",
+      status: "not ready",
     } satisfies Player;
     await db.insert(schema.player).values(player);
     logger.info("Player created");

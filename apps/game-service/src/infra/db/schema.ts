@@ -3,7 +3,7 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 export const player = sqliteTable("player", {
   userId: text("user_id").notNull(),
   status: text("status", {
-    enum: ["connected", "disconnected"],
+    enum: ["not ready", "ready", "disconnected"],
   }).notNull(),
   isAdmin: integer("is_admin", { mode: "boolean" }).notNull(),
 });

@@ -1,22 +1,31 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { createQuery } from "@tanstack/svelte-query";
+  import { createMutation, createQuery } from "@tanstack/svelte-query";
   import {
     injectGameServiceQueryClient,
     injectCommonServiceQueryClient,
   } from "$lib/infra/api";
   import PlayerCard from "$lib/features/game/player-card.svelte";
+  import Button from "$lib/ui/components/button/button.svelte";
+  import { authClient } from "$lib/infra/auth";
 
-  const gameSession = createQuery(injectCommonServiceQueryClient().gameSession.byConnectionString.queryOptions({
-    input: {
-      connectionString: page.params.connectionString,
-    },
-  }))
-  const gameSessionPlayers = $derived.by(() => createQuery(
-    injectGameServiceQueryClient().player.all.queryOptions({ 
-      initialData: [],
-    }),
-  ));
+  const session = authClient.useSession();
+  const gameSession = createQuery(
+    injectCommonServiceQueryClient().gameSession.byConnectionString.queryOptions(
+      {
+        input: {
+          connectionString: page.params.connectionString,
+        },
+      },
+    ),
+  );
+  const gameSessionPlayers = $derived.by(() =>
+    createQuery(
+      injectGameServiceQueryClient().player.all.queryOptions({
+        initialData: [],
+      }),
+    ),
+  );
   const users = $derived.by(() =>
     createQuery(
       injectCommonServiceQueryClient().user.all.queryOptions({
@@ -31,10 +40,30 @@
     isError: $gameSessionPlayers.isError || $users.isError,
     data: $gameSessionPlayers.data.map((player) => ({
       ...player,
-      name: $users.data.find((user) => user.id === player.userId)?.name,
+      name: $users.data.find((user) => user.id === player.userId)?.name || "Unknown",
     })),
     error: $gameSessionPlayers.error || $users.error,
   });
+  const updatePlayerStatusMutation = createMutation(
+    injectGameServiceQueryClient().player.changeStatus.mutationOptions(),
+  );
+  const currentPlayerStatus = $derived.by(() => {
+    const player = $gameSessionPlayers.data.find(
+      (player) => player.userId === $session.data?.user.id,
+    );
+    if (!player) {
+      return "not ready";
+    }
+    if (player.status === "disconnected") {
+      return "not ready";
+    }
+    return player.status;
+  });
+  const updatePlayerStatus = () => {
+    $updatePlayerStatusMutation.mutate({
+      status: currentPlayerStatus === "ready" ? "not ready" : "ready",
+    });
+  };
   let currentTurn = {
     nickname: "Nickname",
     status: "Waiting",
@@ -44,10 +73,14 @@
 
 <div class="container mx-auto px-4 py-8 font-clash max-w-[400px]">
   <div class="flex flex-col gap-8 items-center">
-    <h1 class="text-5xl font-bold text-center text-white title-shadow truncate max-w-[80%]">
+    <h1
+      class="text-5xl font-bold text-center text-white title-shadow truncate max-w-[80%]"
+    >
       {$gameSession.data?.name}
     </h1>
-    <div class="grid bg-white grid-cols-3 gap-4 rounded-2xl p-4 border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] w-full">
+    <div
+      class="grid bg-white grid-cols-3 gap-4 rounded-2xl p-4 border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] w-full"
+    >
       <div class="flex flex-col items-center">
         <span class="text-lg font-bold">Turn</span>
         <span class="text-lg font-semibold">{currentTurn.nickname}</span>
@@ -61,10 +94,13 @@
         <span class="text-lg font-semibold">{currentTurn.round}</span>
       </div>
     </div>
+    <div class="flex gap-4 w-full">
+      <Button disabled={$updatePlayerStatusMutation.isPending} onclick={updatePlayerStatus} variant="secondary" class="flex-1"
+        >{currentPlayerStatus === "ready" ? "Not ready" : "Ready"}</Button
+      >
+    </div>
 
-    <div
-      class="grid grid-cols-2 gap-4 justify-items-center w-full"
-    >
+    <div class="grid grid-cols-2 gap-4 justify-items-center w-full">
       {#if players.isLoading}
         <div class="col-span-full text-center">
           <span class="text-white">Loading players...</span>
@@ -80,7 +116,6 @@
           <PlayerCard
             name={player.name}
             status={player.status}
-            role="Rolename"
           />
         {/each}
       {/if}

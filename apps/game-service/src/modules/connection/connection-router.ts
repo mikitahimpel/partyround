@@ -16,7 +16,7 @@ export const connectionRouter = protectedProcedure.router({
       if (players.some((player) => player.userId === userId)) {
         const player = await buildUpdatePlayerStatus(context)({
           userId: context.user.id,
-          status: "connected",
+          status: "not ready",
         });
         context.reactiveEndpointsHandler.publish("player-updated", player);
         return;
