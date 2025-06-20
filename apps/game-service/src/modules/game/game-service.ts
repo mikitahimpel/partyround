@@ -21,8 +21,14 @@ export const buildStartGame =
         .where(eq(schema.player.userId, userId))
     )[0];
     if (!player.isAdmin) {
-      logger.warn("Can not start game");
-      return;
+      throw new Error("User is not admin");
+    }
+    const allPlayers = await db.query.player.findMany();
+    if (allPlayers.length < 2) {
+      throw new Error("Not enough players to start game");
+    }
+    if (allPlayers.some((player) => player.status !== "ready")) {
+      throw new Error("Players are not ready");
     }
     const game = (
       await db

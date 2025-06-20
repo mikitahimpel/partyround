@@ -8,6 +8,7 @@
   import PlayerCard from "$lib/features/game/player-card.svelte";
   import Button from "$lib/ui/components/button/button.svelte";
   import { authClient } from "$lib/infra/auth";
+  import { capitalize } from "$lib/common/string-utils";
 
   const session = authClient.useSession();
   const gameSession = createQuery(
@@ -74,9 +75,18 @@
   const game = createQuery(
     injectGameServiceQueryClient().game.value.queryOptions(),
   );
+  const isAllPlayersReady = $derived.by(() =>
+    $gameSessionPlayers.data.every((player) => player.status === "ready"),
+  );
+  const isMoreThanOnePlayer = $derived.by(
+    () => $gameSessionPlayers.data.length > 1,
+  );
+  const isStartGameAvailable = $derived.by(
+    () =>
+      $startGameMutation.isPending && !isAllPlayersReady && isMoreThanOnePlayer,
+  );
   let currentTurn = {
     nickname: "Nickname",
-    status: "Waiting",
     round: 2,
   };
 </script>
@@ -98,7 +108,11 @@
         </div>
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Status</span>
-          <span class="text-lg font-semibold">{currentTurn.status}</span>
+          <span class="text-lg font-semibold"
+            >{$game.data?.status
+              ? capitalize($game.data?.status)
+              : "Loading..."}</span
+          >
         </div>
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Round</span>
@@ -116,6 +130,7 @@
         >
         {#if currentPlayer?.isAdmin}
           <Button
+            disabled={!isStartGameAvailable}
             onclick={() => $startGameMutation.mutate({})}
             variant="secondary"
             class="flex-1">Start</Button
