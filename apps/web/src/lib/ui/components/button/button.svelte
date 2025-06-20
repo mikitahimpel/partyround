@@ -7,17 +7,17 @@
   import { type VariantProps, tv } from "tailwind-variants";
 
   export const buttonVariants = tv({
-    base: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-clash font-bold outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    base: "focus-visible:border-ring active:scale-95 focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-clash font-bold outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]",
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 rounded-2xl hover:scale-105 transition-transform",
+          "bg-primary text-primary-foreground hover:bg-primary/90 rounded-2xl hover:scale-105 transition-transform",
         destructive:
-          "bg-destructive shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60 text-white rounded-2xl hover:scale-105 transition-transform",
+          "bg-destructive hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60 text-white rounded-2xl hover:scale-105 transition-transform",
         outline:
-          "bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 border rounded-2xl hover:scale-105 transition-transform",
+          "bg-background hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 border rounded-2xl hover:scale-105 transition-transform",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] hover:bg-secondary/80 rounded-2xl hover:scale-105 transition-transform border-2 border-black",
+          "bg-background text-secondary-foreground hover:bg-secondary/80 rounded-2xl hover:scale-105 transition-transform border-2 border-black",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 rounded-2xl hover:scale-105 transition-transform",
         link: "text-primary underline-offset-4 hover:underline",

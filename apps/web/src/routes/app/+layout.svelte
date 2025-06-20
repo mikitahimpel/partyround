@@ -7,18 +7,8 @@
   provideCommonServiceQueryClient();
 </script>
 
-<div class="grid h-svh grid-rows-[auto_1fr] wrapper">
+<div class="grid h-svh grid-rows-[auto_1fr]">
   <main class="overflow-y-auto">
     {@render children()}
   </main>
 </div>
-
-<style>
-  .wrapper {
-    background: linear-gradient(
-      180deg,
-      rgb(44, 44, 58) 0%,
-      rgb(217, 119, 6) 100%
-    );
-  }
-</style>

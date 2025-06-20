@@ -33,10 +33,6 @@
 </div>
 
 <style>
-  .wrapper {
-    background: linear-gradient(180deg, rgb(44, 44, 58) 0%, rgb(217, 119, 6) 100%);
-  }
-
   .subtitle{ 
     text-shadow: -2px -2px 0 black,  
      2px -2px 0 black,
