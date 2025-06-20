@@ -34,12 +34,7 @@
       {$session.data?.user.name}
     </h2>
   </div>
-  <Button
-    size="lg"
-    variant="secondary"
-    class="w-full"
-    href="/app/create-game"
-  >
+  <Button size="lg" variant="secondary" class="w-full" href="/app/create-game">
     Create game
   </Button>
 </div>
