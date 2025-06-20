@@ -28,6 +28,7 @@ export default {
     const session = await buildGetSession({
       commonServerUrl: env.COMMON_SERVER_URL,
     })(extractSessionToken(request.url));
+    logger.info("Session received");
     if (session === null) {
       logger.error("Session not found");
       return new Response("Unauthorized", { status: 401 });
@@ -40,6 +41,7 @@ export default {
       connectionString,
       extractSessionToken(request.url),
     );
+    logger.info("Connection string validated");
     if (response.status !== 200) {
       logger.error("Connection string not found", { connectionString });
       return new Response("Unauthorized", { status: 401 });
