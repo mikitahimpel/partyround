@@ -30,9 +30,9 @@
       class:bg-red-300={status === "disconnected"}
     ></div>
   </Card.Header>
-  <Card.Content class="text-center pb-6">
+  <Card.Content class="text-center pb-6 px-4">
     <div class="flex flex-col items-center gap-1 mt-4">
-      <span class="text-xl font-bold">{name}</span>
+      <div class="text-xl font-bold truncate w-full">{name}</div>
       {#if role}
         <span class="text-md text-muted-foreground font-semibold">{role}</span>
       {:else}
