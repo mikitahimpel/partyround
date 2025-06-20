@@ -43,7 +43,4 @@ export const buildUpdatePlayerStatus =
 export const buildGetAllPlayers =
   ({ db }: { db: Database }) =>
   () =>
-    db.query.player.findMany().catch((e) => {
-      console.error(e);
-      return [];
-    });
+    db.query.player.findMany();
