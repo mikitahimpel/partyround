@@ -121,6 +121,7 @@
 }
 
 body {
+  min-height: 100dvh;
   background: linear-gradient(
     180deg,
     rgb(44, 44, 58) 0%,

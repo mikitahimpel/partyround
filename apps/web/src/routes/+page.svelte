@@ -12,7 +12,7 @@
       Guess the guessed role faster than your opponent
     </p>
 
-    <div class="w-64 h-64 mx-auto md:w-128 md:h-128">
+    <div class="w-72 h-72 mx-auto md:w-128 md:h-128">
       <img
         src="/images/landing-mask.png"
         alt="Anonymous mask"
