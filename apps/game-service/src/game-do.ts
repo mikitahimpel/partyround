@@ -22,7 +22,6 @@ export class GameDO extends DurableObject {
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env);
     this.#db = buildDatabase({ storage: ctx.storage });
-    console.log(this.#db);
     ctx.blockConcurrencyWhile(async () => {
       await this.#migrate();
     });
