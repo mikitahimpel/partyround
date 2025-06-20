@@ -10,14 +10,14 @@
   const session = authClient.useSession();
 </script>
 
-<div class="h-full py-8 px-8">
+<div class="h-dvh py-8 px-8 flex flex-col items-center justify-between">
   <div class="flex flex-col items-center justify-center w-full">
     <h1
       class="text-5xl font-bold text-white filter drop-shadow-lg md:text-6xl font-clash title"
     >
       Who am I?
     </h1>
-    <Avatar class="w-36 h-36 m-8">
+    <Avatar class="w-48 h-48 mt-20 mb-12" style="filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.5));">
       <AvatarImage
         width={144}
         height={144}
@@ -30,15 +30,15 @@
     >
       {$session.data?.user.name}
     </h1>
-    <Button
-      size="lg"
-      variant="secondary"
-      class="w-full h-16 text-2xl font-bold rounded-2xl hover:scale-105 transition-transform font-clash border-2 border-black mt-6"
-      href="/app"
-    >
-      Create game
-    </Button>
   </div>
+  <Button
+  size="lg"
+  variant="secondary"
+  class="w-full h-16 text-2xl font-bold rounded-2xl hover:scale-105 transition-transform font-clash border-2 border-black mt-6"
+  href="/app"
+>
+  Create game
+</Button>
 </div>
 
 <style>
