@@ -120,6 +120,13 @@
   }
 }
 
+.title-shadow {
+  text-shadow: -2px -2px 0 black,  
+   2px -2px 0 black,
+  -2px  2px 0 black,
+   2px  2px 0 black;
+}
+
 .font-clash {
   font-family: 'ClashDisplay-Variable', sans-serif;
 }
