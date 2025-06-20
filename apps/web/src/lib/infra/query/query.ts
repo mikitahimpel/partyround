@@ -23,7 +23,6 @@ queryCache.subscribe(async ({ type, query }) => {
           for await (const message of await gameServiceClient.player.onUpdated.call(
             undefined,
           )) {
-            console.log("onUpdated", message);
             query.setData(
               query.state.data.map((player: Player) =>
                 player.userId === message.userId ? message : player,
