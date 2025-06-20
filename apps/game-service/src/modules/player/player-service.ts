@@ -28,7 +28,7 @@ export const buildDeletePlayer =
 export const buildUpdatePlayerStatus =
   ({ db, logger }: { db: Database; logger: Logger }) =>
   async ({ userId, status }: { userId: string; status: PlayerStatus }) => {
-    logger.info("Start to update player status");
+    logger.info("Start to update player status", { userId, status });
     const player = (
       await db
         .update(schema.player)

@@ -77,8 +77,6 @@ export class GameDO extends DurableObject {
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    this.#logger.info("Web socket closed");
-    this.#handler.close(ws);
     await call(
       connectionRouter.disconnect,
       {},
@@ -95,6 +93,12 @@ export class GameDO extends DurableObject {
         },
       },
     );
+    this.#handler.close(ws);
+    this.#logger.info("Web socket closed");
+  }
+
+  webSocketError(ws: WebSocket, error: unknown): void | Promise<void> {
+    this.#logger.error("Web socket error", { error });
   }
 
   #migrate() {
