@@ -6,7 +6,7 @@ export const buildCreateGame =
   ({ db, logger }: { db: Database; logger: Logger }) =>
   async () => {
     logger.info("Start to create game");
-    await db.insert(schema.game);
+    await db.insert(schema.game).values({});
     logger.info("Game created");
   };
 
@@ -38,5 +38,11 @@ export const buildStartGame =
 
 export const buildGetGame =
   ({ db }: { db: Database }) =>
-  async () =>
-    db.query.game.findFirst();
+  async () => {
+    const game = await db.query.game.findFirst();
+    console.log("game", game);
+    if (!game) {
+      return null;
+    }
+    return game;
+  };

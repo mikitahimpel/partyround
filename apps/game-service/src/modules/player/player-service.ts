@@ -21,7 +21,7 @@ export const buildDeletePlayer =
   ({ db, logger }: { db: Database; logger: Logger }) =>
   async (userId: string) => {
     logger.info("Start to delete player");
-    db.delete(schema.player).where(eq(schema.player.userId, userId));
+    await db.delete(schema.player).where(eq(schema.player.userId, userId));
     logger.info("Player deleted");
   };
 

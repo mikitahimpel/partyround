@@ -19,10 +19,6 @@ export const playerRouter = protectedProcedure.router({
       }),
     )
     .handler(async ({ context, input }) => {
-      context.logger.info("Change player status", {
-        userId: context.user.id,
-        status: input.status,
-      });
       const player = await buildUpdatePlayerStatus(context)({
         userId: context.user.id,
         status: input.status,

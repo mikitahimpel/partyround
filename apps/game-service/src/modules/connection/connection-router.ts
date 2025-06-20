@@ -19,6 +19,7 @@ export const connectionRouter = protectedProcedure.router({
           status: "not ready",
         });
         context.reactiveEndpointsHandler.publish("player-updated", player);
+        context.logger.info("Connection completed");
         return;
       }
       const [player] = await Promise.all([

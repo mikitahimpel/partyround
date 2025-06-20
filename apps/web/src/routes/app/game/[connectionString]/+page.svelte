@@ -40,7 +40,9 @@
     isError: $gameSessionPlayers.isError || $users.isError,
     data: $gameSessionPlayers.data.map((player) => ({
       ...player,
-      name: $users.data.find((user) => user.id === player.userId)?.name || "Unknown",
+      name:
+        $users.data.find((user) => user.id === player.userId)?.name ||
+        "Unknown",
     })),
     error: $gameSessionPlayers.error || $users.error,
   });
@@ -64,6 +66,9 @@
       status: currentPlayerStatus === "ready" ? "not ready" : "ready",
     });
   };
+  const game = createQuery(
+    injectGameServiceQueryClient().game.value.queryOptions(),
+  );
   let currentTurn = {
     nickname: "Nickname",
     status: "Waiting",
@@ -78,27 +83,34 @@
     >
       {$gameSession.data?.name}
     </h1>
-    <div
-      class="grid bg-white grid-cols-3 gap-4 rounded-2xl p-4 border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] w-full"
-    >
-      <div class="flex flex-col items-center">
-        <span class="text-lg font-bold">Turn</span>
-        <span class="text-lg font-semibold">{currentTurn.nickname}</span>
-      </div>
-      <div class="flex flex-col items-center">
-        <span class="text-lg font-bold">Status</span>
-        <span class="text-lg font-semibold">{currentTurn.status}</span>
-      </div>
-      <div class="flex flex-col items-center">
-        <span class="text-lg font-bold">Round</span>
-        <span class="text-lg font-semibold">{currentTurn.round}</span>
-      </div>
-    </div>
-    <div class="flex gap-4 w-full">
-      <Button disabled={$updatePlayerStatusMutation.isPending} onclick={updatePlayerStatus} variant="secondary" class="flex-1"
-        >{currentPlayerStatus === "ready" ? "Not ready" : "Ready"}</Button
+    {#if $game.data?.status !== "waiting"}
+      <div
+        class="grid bg-white grid-cols-3 gap-4 rounded-2xl p-4 border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] w-full"
       >
-    </div>
+        <div class="flex flex-col items-center">
+          <span class="text-lg font-bold">Turn</span>
+          <span class="text-lg font-semibold">{currentTurn.nickname}</span>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-lg font-bold">Status</span>
+          <span class="text-lg font-semibold">{currentTurn.status}</span>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-lg font-bold">Round</span>
+          <span class="text-lg font-semibold">{currentTurn.round}</span>
+        </div>
+      </div>
+    {:else}
+      <div class="flex gap-4 w-full">
+        <Button
+          disabled={$updatePlayerStatusMutation.isPending}
+          onclick={updatePlayerStatus}
+          variant="secondary"
+          class="flex-1"
+          >{currentPlayerStatus === "ready" ? "Not ready" : "Ready"}</Button
+        >
+      </div>
+    {/if}
 
     <div class="grid grid-cols-2 gap-4 justify-items-center w-full">
       {#if players.isLoading}
@@ -113,10 +125,7 @@
         </div>
       {:else}
         {#each players.data as player (player.userId)}
-          <PlayerCard
-            name={player.name}
-            status={player.status}
-          />
+          <PlayerCard name={player.name} status={player.status} />
         {/each}
       {/if}
     </div>
