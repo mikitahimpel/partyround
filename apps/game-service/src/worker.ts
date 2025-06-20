@@ -19,7 +19,7 @@ const logger = buildLogger();
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    logger.info("Incoming request", { url: request.url });
+    logger.info("Incoming request", { url: request.url, commonServerUrl: env.COMMON_SERVER_URL });
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/session/")) {
       logger.warn("Incorrect path", { path: url.pathname });
