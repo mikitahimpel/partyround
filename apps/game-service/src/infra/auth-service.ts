@@ -1,11 +1,11 @@
 export type GetSessionDeps = {
-  baseUrl: string;
+  commonServerUrl: string;
 };
 
 export const buildGetSession =
-  ({ baseUrl }: GetSessionDeps) =>
+  ({ commonServerUrl }: GetSessionDeps) =>
   (sessionToken: string) =>
-    fetch(`${baseUrl}/api/auth/get-session`, {
+    fetch(`${commonServerUrl}/api/auth/get-session`, {
       headers: {
         Authorization: `Bearer ${sessionToken}`,
       },

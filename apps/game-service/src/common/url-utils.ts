@@ -7,7 +7,7 @@ export function extractSessionToken(url: string) {
   return sessionToken;
 }
 
-export function extractGameId(pathname: string) {
+export function extractConnectionString(pathname: string) {
   const gameId = pathname.split("/")[2];
   if (!gameId) {
     throw new Error("No game id found");
