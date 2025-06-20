@@ -8,19 +8,6 @@
 
   provideCommonServiceClient();
   provideCommonServiceQueryClient();
-
-  // TODO rework
-  const session = authClient.useSession();
-  const handleNavigation = (...params: any[]) => {
-    console.log(params);
-    if (!session.value?.data) {
-      goto("/login");
-    }
-  }
-  onMount(() => {
-    handleNavigation();
-  });
-  beforeNavigate(handleNavigation);
 </script>
 
 <div class="grid h-svh grid-rows-[auto_1fr]">

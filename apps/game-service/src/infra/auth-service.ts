@@ -1,9 +1,7 @@
-export type GetSessionDeps = {
-  commonServerUrl: string;
-};
-
 export const buildGetSession =
-  ({ commonServerUrl }: GetSessionDeps) =>
+  ({ commonServerUrl }: {
+    commonServerUrl: string;
+  }) =>
   (sessionToken: string) =>
     fetch(`${commonServerUrl}/api/auth/get-session`, {
       headers: {
