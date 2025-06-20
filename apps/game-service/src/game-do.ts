@@ -10,9 +10,10 @@ import { AppReactiveEndpoints } from "./infra/orpc";
 import { extractUserId } from "./common/url-utils";
 import migrations from "../drizzle/migrations";
 import { buildDatabase, CoreDatabase } from "./infra/db/db";
+import { buildLogger } from "./infra/logger";
 
 export class GameDO extends DurableObject {
-  #logger = console;
+  #logger = buildLogger();
   #handler = new RPCHandler(appRouter, {
     plugins: [new HibernationPlugin()],
   });

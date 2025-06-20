@@ -1,6 +1,9 @@
 name = "who-am-i-game-service"
 main = "src/worker.ts"
-compatibility_date = "2024-02-20"
+compatibility_date = "2024-04-03"
+services = [
+  { binding = "COMMON_SERVICE", service = "who-am-i-common-service" }
+]
 
 [durable_objects]
 bindings = [
@@ -25,7 +28,6 @@ watch_dir = "src"
 
 [vars]
 ENVIRONMENT = "development"
-COMMON_SERVER_URL="http://localhost:8787"
 
 [env.staging.vars]
 API_HOST = "staging.example.com"

@@ -4,13 +4,14 @@ import {
   insertUserId,
 } from "./common/url-utils";
 import { GameDO } from "./game-do";
-import { buildGetSession } from "./infra/auth-service";
-import { buildValidateConnection } from "./infra/connection-validator";
 import { buildLogger } from "./infra/logger";
 
 export interface Env {
   GAME_DO: DurableObjectNamespace;
-  COMMON_SERVER_URL: string;
+  COMMON_SERVICE: {
+    validateConnection: (connectionString: string) => Promise<boolean>;
+    getSession: (sessionToken: string) => Promise<{ user: { id: string } }>;
+  };
 }
 
 export { GameDO };
@@ -19,30 +20,24 @@ const logger = buildLogger();
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    logger.info("Incoming request", { url: request.url, commonServerUrl: env.COMMON_SERVER_URL });
+    logger.info("Incoming request", { url: request.url });
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/session/")) {
       logger.warn("Incorrect path", { path: url.pathname });
       return new Response("Not found", { status: 404 });
     }
-    const session = await buildGetSession({
-      commonServerUrl: env.COMMON_SERVER_URL,
-    })(extractSessionToken(request.url));
+    const session = await env.COMMON_SERVICE.getSession(
+      extractSessionToken(request.url),
+    );
     logger.info("Session received");
     if (session === null) {
       logger.error("Session not found");
       return new Response("Unauthorized", { status: 401 });
     }
     const connectionString = extractConnectionString(url.pathname);
-    const validateConnection = buildValidateConnection({
-      commonServerUrl: env.COMMON_SERVER_URL,
-    });
-    const response = await validateConnection(
-      connectionString,
-      extractSessionToken(request.url),
-    );
-    logger.info("Connection string validated");
-    if (response.status !== 200) {
+    const isValid =
+      await env.COMMON_SERVICE.validateConnection(connectionString);
+    if (!isValid) {
       logger.error("Connection string not found", { connectionString });
       return new Response("Unauthorized", { status: 401 });
     }
