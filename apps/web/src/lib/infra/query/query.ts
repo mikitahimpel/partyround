@@ -31,6 +31,17 @@ queryCache.subscribe(async ({ type, query }) => {
           }
         })();
       }
+      if (
+        isArraysEqual(gameServiceClient.game.value.key()[0], query.queryKey[0])
+      ) {
+        (async () => {
+          for await (const message of await gameServiceClient.game.onUpdated.call(
+            undefined,
+          )) {
+            query.setData(message);
+          }
+        })();
+      }
     }
   } catch (error) {
     console.error(error);

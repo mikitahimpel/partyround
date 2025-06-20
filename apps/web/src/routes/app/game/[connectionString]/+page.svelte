@@ -49,17 +49,22 @@
   const updatePlayerStatusMutation = createMutation(
     injectGameServiceQueryClient().player.changeStatus.mutationOptions(),
   );
-  const currentPlayerStatus = $derived.by(() => {
-    const player = $gameSessionPlayers.data.find(
+  const startGameMutation = createMutation(
+    injectGameServiceQueryClient().game.start.mutationOptions(),
+  );
+  const currentPlayer = $derived.by(() =>
+    $gameSessionPlayers.data.find(
       (player) => player.userId === $session.data?.user.id,
-    );
-    if (!player) {
+    ),
+  );
+  const currentPlayerStatus = $derived.by(() => {
+    if (!currentPlayer) {
       return "not ready";
     }
-    if (player.status === "disconnected") {
+    if (currentPlayer.status === "disconnected") {
       return "not ready";
     }
-    return player.status;
+    return currentPlayer.status;
   });
   const updatePlayerStatus = () => {
     $updatePlayerStatusMutation.mutate({
@@ -109,6 +114,13 @@
           class="flex-1"
           >{currentPlayerStatus === "ready" ? "Not ready" : "Ready"}</Button
         >
+        {#if currentPlayer?.isAdmin}
+          <Button
+            onclick={() => $startGameMutation.mutate({})}
+            variant="secondary"
+            class="flex-1">Start</Button
+          >
+        {/if}
       </div>
     {/if}
 
