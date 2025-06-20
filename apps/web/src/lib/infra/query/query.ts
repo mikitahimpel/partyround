@@ -12,21 +12,24 @@ queryCache.subscribe(async ({ type, query }) => {
       if (
         isArraysEqual(gameServiceClient.player.all.key()[0], query.queryKey[0])
       ) {
-        for await (const message of await gameServiceClient.player.onAdded.call(
-          undefined,
-        )) {
-          query.setData([...query.state.data, message]);
-        }
-
-        for await (const message of await gameServiceClient.player.onUpdated.call(
-          undefined,
-        )) {
-          query.setData(
-            query.state.data.map((player: Player) =>
-              player.userId === message.userId ? message : player,
-            ),
-          );
-        }
+        (async () => {
+          for await (const message of await gameServiceClient.player.onAdded.call(
+            undefined,
+          )) {
+            query.setData([...query.state.data, message]);
+          }
+        })();
+        (async () => {
+          for await (const message of await gameServiceClient.player.onUpdated.call(
+            undefined,
+          )) {
+            query.setData(
+              query.state.data.map((player: Player) =>
+                player.userId === message.userId ? message : player,
+              ),
+            );
+          }
+        })();
       }
     }
   } catch (error) {
