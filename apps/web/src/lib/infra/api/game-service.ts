@@ -7,9 +7,9 @@ import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import type { AppRouter } from "../../../../../game-service/src/app-router";
 import { getSessionToken } from "../system-repository";
 
-function buildGameServiceClient() {
+function buildGameServiceClient(connectionString: string) {
   const websocket = new WebSocket(
-    `${PUBLIC_GAME_SERVER_URL}/session/123?sessionToken=${getSessionToken()}`,
+    `${PUBLIC_GAME_SERVER_URL}/session/${connectionString}?sessionToken=${getSessionToken()}`,
   );
   const client: RouterClient<AppRouter> = createORPCClient(
     new RPCLink({
@@ -21,8 +21,8 @@ function buildGameServiceClient() {
 
 const GAME_SERVICE_CLIENT_TOKEN = Symbol("GAME_SERVICE_CLIENT_TOKEN");
 
-export const provideGameServiceClient = () =>
-  setContext(GAME_SERVICE_CLIENT_TOKEN, buildGameServiceClient());
+export const provideGameServiceClient = (connectionString: string) =>
+  setContext(GAME_SERVICE_CLIENT_TOKEN, buildGameServiceClient(connectionString));
 
 export const injectGameServiceClient = () =>
   getContext<ReturnType<typeof buildGameServiceClient>>(GAME_SERVICE_CLIENT_TOKEN);

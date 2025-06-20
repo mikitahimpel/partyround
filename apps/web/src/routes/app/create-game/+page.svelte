@@ -11,7 +11,7 @@
   const createGameMutation = createMutation(
     injectCommonServiceQueryClient().gameSession.create.mutationOptions({
       onSuccess(data) {
-        goto("/app/game")
+        goto(`/app/game/${data.connectionString}`)
       }
     }),
   );

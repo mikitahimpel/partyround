@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { createQuery } from "@tanstack/svelte-query";
   import {
     injectGameServiceQueryClient,
@@ -6,8 +7,15 @@
   } from "$lib/infra/api";
   import PlayerCard from "$lib/features/game/player-card.svelte";
 
+  const gameSession = createQuery(injectCommonServiceQueryClient().gameSession.byConnectionString.queryOptions({
+    input: {
+      connectionString: page.params.connectionString,
+    },
+  }))
   const gameSessionPlayers = $derived.by(() => createQuery(
-    injectGameServiceQueryClient().player.all.queryOptions({ initialData: [] }),
+    injectGameServiceQueryClient().player.all.queryOptions({ 
+      initialData: [],
+    }),
   ));
   const users = $derived.by(() =>
     createQuery(
@@ -27,7 +35,6 @@
     })),
     error: $gameSessionPlayers.error || $users.error,
   });
-  let gameSessionName = "Game Session Name";
   let currentTurn = {
     nickname: "Nickname",
     status: "Waiting",
@@ -38,7 +45,7 @@
 <div class="container mx-auto px-4 py-8">
   <div class="flex flex-col gap-8">
     <h1 class="text-4xl font-bold text-center text-foreground">
-      {gameSessionName}
+      {$gameSession.data?.name}
     </h1>
     <div class="grid grid-cols-3 gap-4 bg-muted/50 rounded-lg p-4">
       <div class="flex flex-col">

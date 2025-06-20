@@ -13,4 +13,4 @@ export const generateConnectionString = () =>
     separator: "-",
     style: "lowerCase",
     length: 5,
-  });
+  }).replace(' ', '-');
