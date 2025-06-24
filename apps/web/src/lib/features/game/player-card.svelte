@@ -20,7 +20,7 @@
 
 <Card.Root class="w-[50%] bg-white font-clash py-0 gap-0 min-w-[160px]">
   <Card.Header class="px-0 aspect-square h-full relative">
-    <Avatar class="w-full h-full">
+    <Avatar class="w-full h-full rounded-b-none">
       <AvatarImage src="https://github.com/shadcn.png" alt={name} />
       <AvatarFallback>{name}</AvatarFallback>
     </Avatar>
