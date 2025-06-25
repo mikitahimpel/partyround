@@ -9,6 +9,7 @@
   import Button from "$lib/ui/components/button/button.svelte";
   import { authClient } from "$lib/infra/auth";
   import { capitalize } from "$lib/common/string-utils";
+  import { goto } from "$app/navigation";
 
   const session = authClient.useSession();
   const gameSession = createQuery(
@@ -75,6 +76,11 @@
   const game = createQuery(
     injectGameServiceQueryClient().game.value.queryOptions(),
   );
+  game.subscribe(({error}) => {
+    if (error) {
+      goto("/app");
+    }
+  })
   const isAllPlayersReady = $derived.by(() =>
     $gameSessionPlayers.data.every((player) => player.status === "ready"),
   );
