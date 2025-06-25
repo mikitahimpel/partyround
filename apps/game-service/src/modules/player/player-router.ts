@@ -4,7 +4,7 @@ import { buildGetAllPlayers, buildUpdatePlayerStatus } from "./player-service";
 
 export const playerRouter = protectedProcedure.router({
   all: protectedProcedure.handler(({ context }) =>
-    buildGetAllPlayers(context)(),
+    buildGetAllPlayers(context)().unwrapOr([]),
   ),
   onAdded: protectedProcedure.handler(({ context }) =>
     context.reactiveEndpointsHandler.define("player-added"),
@@ -18,11 +18,14 @@ export const playerRouter = protectedProcedure.router({
         status: z.union([z.literal("not ready"), z.literal("ready")]),
       }),
     )
-    .handler(async ({ context, input }) => {
-      const player = await buildUpdatePlayerStatus(context)({
+    .handler(({ context, input }) =>
+      buildUpdatePlayerStatus(context)({
         userId: context.user.id,
         status: input.status,
-      });
-      context.reactiveEndpointsHandler.publish("player-updated", player);
-    }),
+      })
+        .andTee((player) => {
+          context.reactiveEndpointsHandler.publish("player-updated", player);
+        })
+        .map(() => null),
+    ),
 });

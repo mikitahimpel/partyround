@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
 export const player = sqliteTable("player", {
-  userId: text("user_id").notNull(),
+  userId: text("user_id").primaryKey(),
   status: text("status", {
     enum: ["not ready", "ready", "disconnected"],
   }).notNull(),
@@ -12,4 +12,12 @@ export const game = sqliteTable("game", {
   status: text("status", {
     enum: ["waiting", "playing", "paused", "finished"],
   }).notNull().default("waiting"),
+  activeRound: integer("active_round", { mode: "number" }),
+});
+
+export const role = sqliteTable("role", {
+  name: text("name"),
+  createdBy: text("created_by").notNull().references(() => player.userId),
+  createdTo: text("created_to").notNull().references(() => player.userId),
+  round: integer("round", { mode: "number" }).notNull(),
 });

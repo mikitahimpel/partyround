@@ -1,54 +1,110 @@
+import { eq } from "drizzle-orm";
+import { ok, err, ResultAsync } from "neverthrow";
 import type { Logger } from "../../infra/logger";
 import { type Database, schema } from "../../infra/db";
-import { eq } from "drizzle-orm";
+import type { Player } from "@who-am-i/core";
+import { UnknownError } from "../../common/errors";
+import {
+  PlayerNotAdminError,
+  NotEnoughPlayersError,
+  PlayersNotReadyError,
+  GameNotFoundError,
+  PlayerNotFoundError,
+} from "./game-errors";
 
 export const buildCreateGame =
   ({ db, logger }: { db: Database; logger: Logger }) =>
-  async () => {
+  () => {
     logger.info("Start to create game");
-    await db.insert(schema.game).values({});
-    logger.info("Game created");
+    return ResultAsync.fromPromise(
+      db
+        .insert(schema.game)
+        .values({})
+        .returning()
+        .then(([game]) => game),
+      (error) => (error instanceof Error ? error : new UnknownError()),
+    )
+      .andTee(() => logger.info("Game created"))
+      .orTee((error) =>
+        logger.error("Failed to create game", { error: error.message }),
+      );
   };
 
 export const buildStartGame =
-  ({ db, logger }: { db: Database; logger: Logger }) =>
-  async ({ userId }: { userId: string }) => {
+  ({
+    db,
+    logger,
+    getAllPlayers,
+  }: {
+    db: Database;
+    logger: Logger;
+    getAllPlayers: () => ResultAsync<Player[], Error>;
+  }) =>
+  ({ userId }: { userId: string }) => {
     logger.info("Start to start game");
-    const player = (
-      await db
+    return ResultAsync.fromPromise(
+      db
         .select()
         .from(schema.player)
         .where(eq(schema.player.userId, userId))
-    )[0];
-    if (!player.isAdmin) {
-      throw new Error("User is not admin");
-    }
-    const allPlayers = await db.query.player.findMany();
-    if (allPlayers.length < 2) {
-      throw new Error("Not enough players to start game");
-    }
-    if (allPlayers.some((player) => player.status !== "ready")) {
-      throw new Error("Players are not ready");
-    }
-    const game = (
-      await db
-        .update(schema.game)
-        .set({
-          status: "playing",
-        })
-        .returning()
-    )[0];
-    logger.info("Game started");
-    return game;
+        .then(([player]) => player),
+      (error) => (error instanceof Error ? error : new UnknownError()),
+    )
+      .andThen((player) => {
+        if (!player) {
+          return err(new PlayerNotFoundError());
+        }
+        if (!player.isAdmin) {
+          return err(new PlayerNotAdminError());
+        }
+        return ok(player);
+      })
+      .andThen(() => getAllPlayers())
+      .andThen((players) => {
+        if (players.length < 2) {
+          return err(new NotEnoughPlayersError());
+        }
+        if (players.some((player) => player.status !== "ready")) {
+          return err(new PlayersNotReadyError());
+        }
+        return ok(players);
+      })
+      .andThen(() =>
+        ResultAsync.fromPromise(
+          db
+            .update(schema.game)
+            .set({ status: "playing" })
+            .returning()
+            .then(([game]) => game),
+          () => new UnknownError(),
+        ),
+      )
+      .andThen((game) => {
+        logger.info("Game started");
+        return ok(game);
+      });
   };
 
 export const buildGetGame =
+  ({ db, logger }: { db: Database; logger: Logger }) =>
+  () =>
+    ResultAsync.fromPromise(db.query.game.findFirst(), (error) =>
+      error instanceof Error ? error : new UnknownError(),
+    )
+      .andThen((game) => {
+        if (!game) {
+          return err(new GameNotFoundError());
+        }
+        return ok(game);
+      })
+      .orTee((error) => {
+        logger.error("Failed to get game", { error });
+      });
+
+export const buildUpdateActiveGameRound =
   ({ db }: { db: Database }) =>
-  async () => {
-    const game = await db.query.game.findFirst();
-    console.log("game", game);
-    if (!game) {
-      return null;
-    }
-    return game;
-  };
+  (activeRound: number) =>
+    ResultAsync.fromPromise(
+      db.update(schema.game).set({ activeRound }),
+      (error) => (error instanceof Error ? error : new UnknownError()),
+    );
