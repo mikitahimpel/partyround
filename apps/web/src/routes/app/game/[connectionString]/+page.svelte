@@ -89,7 +89,7 @@
   );
   const isStartGameAvailable = $derived.by(
     () =>
-      $startGameMutation.isPending && !isAllPlayersReady && isMoreThanOnePlayer,
+      !$startGameMutation.isPending && isAllPlayersReady && isMoreThanOnePlayer,
   );
   let currentTurn = {
     nickname: "Nickname",
