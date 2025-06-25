@@ -5,12 +5,14 @@ import { appRouter } from "./app-router";
 import { buildDatabase } from "./infra/db";
 import { buildAuthClient } from "./infra/auth-service";
 import { buildGetGameSessionByConnectionString } from "./modules/game-session/game-session-service";
+import { buildLogger } from "./infra/logger";
 
 type Bindings = {
   DB: D1Database;
 };
 
 const handler = new RPCHandler(appRouter);
+const logger = buildLogger();
 
 export default class CommonService extends WorkerEntrypoint<Bindings> {
   async fetch(request: Request): Promise<Response> {
@@ -29,7 +31,7 @@ export default class CommonService extends WorkerEntrypoint<Bindings> {
     if (url.pathname.startsWith("/rpc")) {
       const { response } = await handler.handle(request, {
         prefix: "/rpc",
-        context: await createContext({ request, env }),
+        context: await createContext({ request, env, logger }),
       });
       return response ?? new Response("Not Found", { status: 404 });
     }
@@ -37,7 +39,7 @@ export default class CommonService extends WorkerEntrypoint<Bindings> {
       url.pathname.startsWith("/api/auth") &&
       ["POST", "GET"].includes(request.method)
     ) {
-      const { authClient } = await createContext({ request, env });
+      const { authClient } = await createContext({ request, env, logger });
       return authClient.handler(request);
     }
     return new Response("Not Found", { status: 404 });
@@ -55,7 +57,9 @@ export default class CommonService extends WorkerEntrypoint<Bindings> {
 
   async validateConnection(connectionString: string) {
     const db = buildDatabase({ db: this.env.DB });
-    await buildGetGameSessionByConnectionString({ db })(connectionString);
+    await buildGetGameSessionByConnectionString({ db, logger })(
+      connectionString,
+    );
     return true;
   }
 }

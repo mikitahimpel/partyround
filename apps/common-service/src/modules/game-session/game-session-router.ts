@@ -12,19 +12,19 @@ export const gameSessionRouter = protectedProcedure.router({
         name: z.string(),
       }),
     )
-    .handler(async ({ context, input }) => {
-      return buildCreateGameSession(context)({
+    .handler(({ context, input }) =>
+      buildCreateGameSession(context)({
         name: input.name,
         userId: context.session.user.id,
-      });
-    }),
+      }),
+    ),
   byConnectionString: protectedProcedure
     .input(
       z.object({
         connectionString: z.string(),
       }),
     )
-    .handler(async ({ context, input }) => {
-      return buildGetGameSessionByConnectionString(context)(input.connectionString);
-    }),
+    .handler(({ context, input }) =>
+      buildGetGameSessionByConnectionString(context)(input.connectionString),
+    ),
 });

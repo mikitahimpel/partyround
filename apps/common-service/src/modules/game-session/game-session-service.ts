@@ -24,12 +24,13 @@ export const buildCreateGameSession =
   };
 
 export const buildGetGameSessionByConnectionString =
-  ({ db }: { db: Database }) =>
+  ({ db, logger }: { db: Database; logger: Logger }) =>
   async (connectionString: string) => {
     const gameSession = await db.query.gameSession.findFirst({
       where: eq(schema.gameSession.connectionString, connectionString),
     });
     if (!gameSession) {
+      logger.error("Game session not found", { connectionString });
       throw new Error("Game session not found");
     }
     return gameSession;
