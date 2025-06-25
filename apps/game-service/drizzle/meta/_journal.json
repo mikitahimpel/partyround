@@ -15,6 +15,20 @@
       "when": 1750423266480,
       "tag": "0001_quiet_hobgoblin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1750879143940,
+      "tag": "0002_aspiring_meggan",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1750879735319,
+      "tag": "0003_remarkable_jazinda",
+      "breakpoints": true
     }
   ]
 }

@@ -24,6 +24,7 @@ export const playerRouter = protectedProcedure.router({
         status: input.status,
       })
         .andTee((player) => {
+          context.logger.info("Publishing player updated", { player });
           context.reactiveEndpointsHandler.publish("player-updated", player);
         })
         .map(() => null),

@@ -1,0 +1,68 @@
+import { Game, Player, Role, StartedGame } from "@who-am-i/core";
+import { ResultAsync } from "neverthrow";
+import { Logger } from "../../infra/logger";
+import { generateRandomPairs } from "./random-id-pairs-service";
+import { DatabaseError, UnknownError } from "../../common/errors";
+
+type StartRoundWithPlayersDeps = {
+  logger: Logger;
+  getGame: () => ResultAsync<Game, Error>;
+  updateActiveGameRound: (
+    round: number,
+  ) => ResultAsync<StartedGame, UnknownError | DatabaseError>;
+  createRole: (args: {
+    createdBy: string;
+    createdTo: string;
+    round: number;
+  }) => ResultAsync<Role, Error>;
+};
+
+export const buildStartRoundWithPlayers =
+  ({
+    logger,
+    getGame,
+    updateActiveGameRound,
+    createRole,
+  }: StartRoundWithPlayersDeps) =>
+  ({ players }: { players: Player[] }) => {
+    logger.info("Starting round with provided players");
+    return getGame()
+      .andThen((game) => {
+        const activeRound =
+          game.activeRound === null ? 1 : game.activeRound + 1;
+        return updateActiveGameRound(activeRound);
+      })
+      .andThen((game) =>
+        generateRandomPairs(players.map((player) => player.userId)).map(
+          (pairs) => ({ game, pairs }),
+        ),
+      )
+      .andThen(({ game, pairs }) =>
+        ResultAsync.combine(
+          pairs.map((pair) =>
+            createRole({
+              createdBy: pair.from,
+              createdTo: pair.to,
+              round: game.activeRound,
+            }),
+          ),
+        ).map(() => game),
+      );
+  };
+
+type StartRoundDeps = {
+  logger: Logger;
+  getAllPlayers: () => ResultAsync<Player[], Error>;
+  startRoundWithPlayers: (args: {
+    players: Player[];
+  }) => ResultAsync<unknown, Error>;
+};
+
+export const buildStartRound =
+  ({ logger, getAllPlayers, startRoundWithPlayers }: StartRoundDeps) =>
+  () => {
+    logger.info("Starting round by fetching all players");
+    return getAllPlayers().andThen((players) =>
+      startRoundWithPlayers({ players }),
+    );
+  };

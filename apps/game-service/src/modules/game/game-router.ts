@@ -1,7 +1,13 @@
 import { ORPCError } from "@orpc/server";
 import { protectedProcedure } from "../../infra/orpc";
-import { buildStartGame, buildGetGame } from "./game-service";
+import {
+  buildStartGame,
+  buildGetGame,
+  buildUpdateActiveGameRound,
+} from "./game-service";
 import { buildGetAllPlayers } from "../player";
+import { buildStartRoundWithPlayers } from "../round/round-service";
+import { buildCreateRole } from "../role/role.service";
 
 export const gameRouter = protectedProcedure.router({
   value: protectedProcedure.handler(async ({ context }) => {
@@ -17,14 +23,27 @@ export const gameRouter = protectedProcedure.router({
     context.reactiveEndpointsHandler.define("game-updated"),
   ),
   start: protectedProcedure.handler(async ({ context }) =>
-    context.db.transaction((tx) =>
-      buildStartGame({
+    context.db.transaction((tx) => {
+      const newContext = { ...context, db: tx };
+      const getGame = buildGetGame(newContext);
+      const updateActiveGameRound = buildUpdateActiveGameRound(newContext);
+      const createRole = buildCreateRole(newContext);
+      const startRound = buildStartRoundWithPlayers({
+        ...newContext,
+        getGame,
+        updateActiveGameRound,
+        createRole,
+      });
+      return buildStartGame({
         ...context,
         getAllPlayers: buildGetAllPlayers(context),
+        startRound,
         db: tx,
-      })({ userId: context.user.id }).andTee((game) =>
-        context.reactiveEndpointsHandler.publish("game-updated", game),
-      ).map(() => null),
-    ),
+      })({ userId: context.user.id })
+        .andTee((game) =>
+          context.reactiveEndpointsHandler.publish("game-updated", game),
+        )
+        .map(() => null);
+    }),
   ),
 });

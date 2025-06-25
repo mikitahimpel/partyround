@@ -1,4 +1,5 @@
 export type Role = {
-  playerId: string;
-  name: string;
+  createdBy: string;
+  createdTo: string;
+  name: string | null;
 };

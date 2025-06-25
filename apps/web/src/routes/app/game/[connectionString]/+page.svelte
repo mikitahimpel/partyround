@@ -76,11 +76,11 @@
   const game = createQuery(
     injectGameServiceQueryClient().game.value.queryOptions(),
   );
-  game.subscribe(({error}) => {
+  game.subscribe(({ error }) => {
     if (error) {
       goto("/app");
     }
-  })
+  });
   const isAllPlayersReady = $derived.by(() =>
     $gameSessionPlayers.data.every((player) => player.status === "ready"),
   );
@@ -122,7 +122,7 @@
         </div>
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Round</span>
-          <span class="text-lg font-semibold">{currentTurn.round}</span>
+          <span class="text-lg font-semibold">{$game.data?.activeRound ? $game.data?.activeRound : "Loading..."}</span>
         </div>
       </div>
     {:else}
