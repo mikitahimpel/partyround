@@ -1,9 +1,9 @@
+import { eq } from "drizzle-orm";
+import { ResultAsync } from "neverthrow";
 import type { PlayerStatus } from "@who-am-i/core";
 import type { Logger } from "../../infra/logger";
 import { type Database, schema } from "../../infra/db";
-import { eq } from "drizzle-orm";
-import { ResultAsync } from "neverthrow";
-import { UnknownError } from "../../common/errors";
+import { createDatabaseError } from "../../common/errors";
 
 export const buildCreatePlayer =
   ({ db, logger }: { db: Database; logger: Logger }) =>
@@ -19,7 +19,7 @@ export const buildCreatePlayer =
         })
         .returning()
         .then(([player]) => player),
-      (error) => (error instanceof Error ? error : new UnknownError()),
+      createDatabaseError,
     )
       .andTee(() => logger.info("Player created"))
       .orTee((error) =>
@@ -33,7 +33,7 @@ export const buildDeletePlayer =
     logger.info("Start to delete player");
     return ResultAsync.fromPromise(
       db.delete(schema.player).where(eq(schema.player.userId, userId)),
-      (error) => (error instanceof Error ? error : new UnknownError()),
+      createDatabaseError,
     ).andTee(() => logger.info("Player deleted"));
   };
 
@@ -48,15 +48,16 @@ export const buildUpdatePlayerStatus =
         .where(eq(schema.player.userId, userId))
         .returning()
         .then((player) => player[0]),
-      (error) => (error instanceof Error ? error : new UnknownError()),
+      createDatabaseError,
     ).andTee(() => logger.info("Player status updated"));
   };
 
 export const buildGetAllPlayers =
   ({ db, logger }: { db: Database; logger: Logger }) =>
   () =>
-    ResultAsync.fromPromise(db.query.player.findMany(), (error) =>
-      error instanceof Error ? error : new UnknownError(),
+    ResultAsync.fromPromise(
+      db.query.player.findMany(),
+      createDatabaseError,
     ).orTee((error) =>
       logger.error("Failed to get all players", { error: error.message }),
     );

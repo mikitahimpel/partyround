@@ -3,7 +3,11 @@ import { ok, err, ResultAsync } from "neverthrow";
 import type { Logger } from "../../infra/logger";
 import { type Database, schema } from "../../infra/db";
 import type { Player } from "@who-am-i/core";
-import { UnknownError } from "../../common/errors";
+import {
+  createDatabaseError,
+  DatabaseError,
+  UnknownError,
+} from "../../common/errors";
 import {
   PlayerNotAdminError,
   NotEnoughPlayersError,
@@ -22,7 +26,7 @@ export const buildCreateGame =
         .values({})
         .returning()
         .then(([game]) => game),
-      (error) => (error instanceof Error ? error : new UnknownError()),
+      createDatabaseError,
     )
       .andTee(() => logger.info("Game created"))
       .orTee((error) =>
@@ -35,10 +39,14 @@ export const buildStartGame =
     db,
     logger,
     getAllPlayers,
+    startRound,
   }: {
     db: Database;
     logger: Logger;
-    getAllPlayers: () => ResultAsync<Player[], Error>;
+    getAllPlayers: () => ResultAsync<Player[], UnknownError | DatabaseError>;
+    startRound: (args: {
+      players: Player[];
+    }) => ResultAsync<unknown, UnknownError | DatabaseError>;
   }) =>
   ({ userId }: { userId: string }) => {
     logger.info("Start to start game");
@@ -48,7 +56,7 @@ export const buildStartGame =
         .from(schema.player)
         .where(eq(schema.player.userId, userId))
         .then(([player]) => player),
-      (error) => (error instanceof Error ? error : new UnknownError()),
+      createDatabaseError,
     )
       .andThen((player) => {
         if (!player) {
@@ -69,28 +77,28 @@ export const buildStartGame =
         }
         return ok(players);
       })
-      .andThen(() =>
-        ResultAsync.fromPromise(
+      .andThen((players) => {
+        const updateGameStatusResult = ResultAsync.fromPromise(
           db
             .update(schema.game)
             .set({ status: "playing" })
             .returning()
             .then(([game]) => game),
-          () => new UnknownError(),
-        ),
-      )
-      .andThen((game) => {
-        logger.info("Game started");
-        return ok(game);
-      });
+          createDatabaseError,
+        );
+        return ResultAsync.combine([
+          updateGameStatusResult,
+          startRound({ players }),
+        ]);
+      })
+      .map(([game]) => game)
+      .andTee(() => logger.info("Game started"));
   };
 
 export const buildGetGame =
   ({ db, logger }: { db: Database; logger: Logger }) =>
   () =>
-    ResultAsync.fromPromise(db.query.game.findFirst(), (error) =>
-      error instanceof Error ? error : new UnknownError(),
-    )
+    ResultAsync.fromPromise(db.query.game.findFirst(), createDatabaseError)
       .andThen((game) => {
         if (!game) {
           return err(new GameNotFoundError());
@@ -106,5 +114,5 @@ export const buildUpdateActiveGameRound =
   (activeRound: number) =>
     ResultAsync.fromPromise(
       db.update(schema.game).set({ activeRound }),
-      (error) => (error instanceof Error ? error : new UnknownError()),
+      createDatabaseError,
     );
