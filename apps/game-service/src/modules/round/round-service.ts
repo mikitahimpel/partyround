@@ -3,6 +3,7 @@ import { ResultAsync } from "neverthrow";
 import { Logger } from "../../infra/logger";
 import { generateRandomPairs } from "./random-id-pairs-service";
 import { DatabaseError, UnknownError } from "../../common/errors";
+import { generateRandomArray } from "../../common/array-utils";
 
 type StartRoundWithPlayersDeps = {
   logger: Logger;
@@ -14,6 +15,7 @@ type StartRoundWithPlayersDeps = {
     createdBy: string;
     createdTo: string;
     round: number;
+    position: number;
   }) => ResultAsync<Role, Error>;
 };
 
@@ -37,17 +39,19 @@ export const buildStartRoundWithPlayers =
           (pairs) => ({ game, pairs }),
         ),
       )
-      .andThen(({ game, pairs }) =>
-        ResultAsync.combine(
-          pairs.map((pair) =>
+      .andThen(({ game, pairs }) => {
+        const positions = generateRandomArray(pairs.length);
+        return ResultAsync.combine(
+          pairs.map((pair, index) =>
             createRole({
               createdBy: pair.from,
               createdTo: pair.to,
               round: game.activeRound,
+              position: positions[index],
             }),
           ),
-        ).map(() => game),
-      );
+        ).map(() => game);
+      });
   };
 
 type StartRoundDeps = {
@@ -61,7 +65,7 @@ type StartRoundDeps = {
 export const buildStartRound =
   ({ logger, getAllPlayers, startRoundWithPlayers }: StartRoundDeps) =>
   () => {
-    logger.info("Starting round by fetching all players");
+    logger.info("Starting round with fetching all players");
     return getAllPlayers().andThen((players) =>
       startRoundWithPlayers({ players }),
     );

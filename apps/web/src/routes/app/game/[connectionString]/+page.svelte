@@ -91,10 +91,22 @@
     () =>
       !$startGameMutation.isPending && isAllPlayersReady && isMoreThanOnePlayer,
   );
-  let currentTurn = {
-    nickname: "Nickname",
-    round: 2,
-  };
+  const roles = $derived.by(() =>
+    createQuery(
+      injectGameServiceQueryClient().role.allByRound.queryOptions({
+        enabled: $game.data?.activeRound !== null,
+        input: { round: $game.data?.activeRound ?? 0 },
+      }),
+    ),
+  );
+  const activeRole = $derived.by(() =>
+    $roles.data?.find(
+      (role) => role.position === $game.data?.activeRolePosition,
+    ),
+  );
+  const activeRoleUser = $derived.by(() =>
+    $users.data.find((user) => user.id === activeRole?.createdTo),
+  );
 </script>
 
 <div class="container mx-auto px-4 py-8 font-clash max-w-md">
@@ -110,7 +122,7 @@
       >
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Turn</span>
-          <span class="text-lg font-semibold">{currentTurn.nickname}</span>
+          <span class="text-lg font-semibold">{activeRoleUser?.name}</span>
         </div>
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Status</span>
@@ -122,7 +134,11 @@
         </div>
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Round</span>
-          <span class="text-lg font-semibold">{$game.data?.activeRound ? $game.data?.activeRound : "Loading..."}</span>
+          <span class="text-lg font-semibold"
+            >{$game.data?.activeRound
+              ? $game.data?.activeRound
+              : "Loading..."}</span
+          >
         </div>
       </div>
     {:else}

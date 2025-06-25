@@ -13,6 +13,7 @@ export const game = sqliteTable("game", {
     enum: ["waiting", "playing", "paused", "finished"],
   }).notNull().default("waiting"),
   activeRound: integer("active_round", { mode: "number" }),
+  activeRolePosition: integer("active_role_position", { mode: "number" }),
 });
 
 export const role = sqliteTable("role", {
@@ -20,4 +21,5 @@ export const role = sqliteTable("role", {
   createdBy: text("created_by").notNull().references(() => player.userId),
   createdTo: text("created_to").notNull().references(() => player.userId),
   round: integer("round", { mode: "number" }).notNull(),
+  position: integer("position", { mode: "number" }).notNull(),
 });

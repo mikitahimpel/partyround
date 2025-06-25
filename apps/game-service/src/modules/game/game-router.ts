@@ -6,8 +6,8 @@ import {
   buildUpdateActiveGameRound,
 } from "./game-service";
 import { buildGetAllPlayers } from "../player";
-import { buildStartRoundWithPlayers } from "../round/round-service";
-import { buildCreateRole } from "../role/role.service";
+import { buildStartRoundWithPlayers } from "../round";
+import { buildCreateRole } from "../role";
 
 export const gameRouter = protectedProcedure.router({
   value: protectedProcedure.handler(async ({ context }) => {

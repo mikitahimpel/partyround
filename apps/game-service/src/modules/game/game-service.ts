@@ -115,7 +115,7 @@ export const buildUpdateActiveGameRound =
     ResultAsync.fromPromise(
       db
         .update(schema.game)
-        .set({ activeRound })
+        .set({ activeRound, activeRolePosition: 0 })
         .returning()
         .then(([game]) => game as StartedGame),
       createDatabaseError,
