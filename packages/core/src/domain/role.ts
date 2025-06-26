@@ -3,3 +3,5 @@ export type Role = {
   createdTo: string;
   name: string | null;
 };
+
+export type SettledRole = Omit<Role, "name"> & { name: string };

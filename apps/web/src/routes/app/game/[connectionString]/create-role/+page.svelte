@@ -4,27 +4,28 @@
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
-  import { injectCommonServiceQueryClient } from "$lib/infra/api";
+  import { injectGameServiceQueryClient } from "$lib/infra/api";
   import { createMutation } from "@tanstack/svelte-query";
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
 
   const createRoleMutation = createMutation(
-    injectCommonServiceQueryClient().gameSession.create.mutationOptions({
-      onSuccess(data) {
-        goto(`/app/game/${data.connectionString}`)
-      }
+    injectGameServiceQueryClient().role.setupRoleName.mutationOptions({
+      onSuccess() {
+        goto(`/app/game/${page.params.connectionString}`);
+      },
     }),
   );
 
   const validationSchema = z.object({
-    gameName: z.string().min(3, "Game name must be at least 3 characters"),
+    roleName: z.string().min(3, "Role name must be at least 3 characters"),
   });
 
   const form = createForm(() => ({
-    defaultValues: { gameName: "" },
+    defaultValues: { roleName: "" },
     onSubmit: async ({ value }) => {
       $createRoleMutation.mutate({
-        name: value.gameName,
+        name: value.roleName,
       });
     },
     validators: {
@@ -45,16 +46,13 @@
     <h1
       class="text-5xl font-bold text-white filter drop-shadow-lg font-clash title-shadow mb-16"
     >
-      Create game
+      Create role
     </h1>
-    <img class="w-64 h-64" src="/images/game-room.png" alt="Create game" />
+    <img class="w-64 h-64" src="/images/landing-mask.png" alt="Create role" />
     <div class="mt-8 w-full">
-      <form.Field name="gameName">
+      <form.Field name="roleName">
         {#snippet children(field)}
-          <Label
-            class="md:w-128 ml-3 mb-1"
-            for={field.name}>Game name</Label
-          >
+          <Label class="md:w-128 ml-3 mb-1" for={field.name}>Role name</Label>
           <Input
             id={field.name}
             name={field.name}

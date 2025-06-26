@@ -1,5 +1,5 @@
 import { os } from "@orpc/server";
-import type { Game, Player } from "@who-am-i/core";
+import type { Game, Player, Role } from "@who-am-i/core";
 import type { Logger } from "../logger";
 import type { ReactiveEndpointsHandler } from "./reactive-endpoint";
 import type { CoreDatabase } from "../db";
@@ -16,6 +16,7 @@ export type AppReactiveEndpoints = {
   "game-updated": Game;
   "player-added": Player;
   "player-updated": Player;
+  "role-updated": Role;
 };
 
 export const o = os.$context<Context>();

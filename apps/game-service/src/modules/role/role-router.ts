@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import { protectedProcedure } from "../../infra/orpc";
-import { buildGetAllByRound } from "./role-service";
+import { buildGetAllByRound, buildSetupRoleName } from "./role-service";
 
 export const roleRouter = protectedProcedure.router({
   allByRound: protectedProcedure
@@ -10,5 +10,18 @@ export const roleRouter = protectedProcedure.router({
         round: input.round,
         userId: context.user.id,
       }).unwrapOr([]),
+    ),
+  onUpdated: protectedProcedure.handler(({ context }) =>
+    context.reactiveEndpointsHandler.define("role-updated"),
+  ),
+  setupRoleName: protectedProcedure
+    .input(z.object({ name: z.string() }))
+    .handler(({ context, input }) =>
+      buildSetupRoleName(context)({
+        name: input.name,
+        userId: context.user.id,
+      })
+      .andTee((role) => context.reactiveEndpointsHandler.publish("role-updated", role))
+      .unwrapOr(null),
     ),
 });

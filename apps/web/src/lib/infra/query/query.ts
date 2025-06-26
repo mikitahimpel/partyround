@@ -1,5 +1,5 @@
 import { QueryCache, QueryClient } from "@tanstack/svelte-query";
-import type { Player } from "@who-am-i/core";
+import type { Player, Role } from "@who-am-i/core";
 import { isArraysEqual } from "$lib/common/array-utils";
 import { injectGameServiceQueryClient } from "../api";
 
@@ -39,6 +39,24 @@ queryCache.subscribe(async ({ type, query }) => {
             undefined,
           )) {
             query.setData(message);
+          }
+        })();
+      }
+      if (
+        isArraysEqual(
+          gameServiceClient.role.allByRound.key()[0],
+          query.queryKey[0],
+        )
+      ) {
+        (async () => {
+          for await (const message of await gameServiceClient.role.onUpdated.call(
+            undefined,
+          )) {
+            query.setData(
+              query.state.data.map((role: Role) =>
+                role.createdTo === message.createdTo ? message : role,
+              ),
+            );
           }
         })();
       }

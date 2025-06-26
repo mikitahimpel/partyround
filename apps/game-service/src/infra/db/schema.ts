@@ -10,7 +10,7 @@ export const player = sqliteTable("player", {
 
 export const game = sqliteTable("game", {
   status: text("status", {
-    enum: ["waiting", "playing", "paused", "finished"],
+    enum: ["waiting", "playing", "planning", "paused", "finished"],
   }).notNull().default("waiting"),
   activeRound: integer("active_round", { mode: "number" }),
   activeRolePosition: integer("active_role_position", { mode: "number" }),

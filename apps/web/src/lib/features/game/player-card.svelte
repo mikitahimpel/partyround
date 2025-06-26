@@ -6,15 +6,16 @@
     AvatarImage,
   } from "$lib/ui/components/avatar";
   import type { PlayerStatus } from "@who-am-i/core";
+  import type { Snippet } from "svelte";
 
   const {
     name,
     status,
-    role,
+    children,
   }: {
     name: string;
     status: PlayerStatus;
-    role?: string;
+    children: Snippet;
   } = $props();
 </script>
 
@@ -33,16 +34,7 @@
   <Card.Content class="text-center pb-6 px-4">
     <div class="flex flex-col items-center gap-1 mt-4">
       <div class="text-xl font-bold truncate w-full">{name}</div>
-      {#if role}
-        <span class="text-md text-muted-foreground font-semibold">{role}</span>
-      {:else}
-        <span
-          class:text-green-400={status === "ready"}
-          class:text-red-400={status !== "ready"}
-          class="text-md font-semibold"
-          >{status === "ready" ? "Ready" : "Not ready"}</span
-        >
-      {/if}
+      {@render children()}
     </div>
   </Card.Content>
 </Card.Root>

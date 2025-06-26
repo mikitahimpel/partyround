@@ -6,10 +6,12 @@
     injectCommonServiceQueryClient,
   } from "$lib/infra/api";
   import PlayerCard from "$lib/features/game/player-card.svelte";
-  import Button from "$lib/ui/components/button/button.svelte";
+  import { Button } from "$lib/ui/components/button";
   import { authClient } from "$lib/infra/auth";
   import { capitalize } from "$lib/common/string-utils";
   import { goto } from "$app/navigation";
+  import PlayerCardPreparationContent from "$lib/features/game/player-card-preparation-content.svelte";
+  import PlayerCardPlayingContent from "$lib/features/game/player-card-playing-content.svelte";
 
   const session = authClient.useSession();
   const gameSession = createQuery(
@@ -37,14 +39,29 @@
       }),
     ),
   );
+  const roles = $derived.by(() =>
+    createQuery(
+      injectGameServiceQueryClient().role.allByRound.queryOptions({
+        enabled: $game.data?.activeRound !== null,
+        input: { round: $game.data?.activeRound ?? 0 },
+        initialData: [],
+      }),
+    ),
+  );
+  const game = createQuery(
+    injectGameServiceQueryClient().game.value.queryOptions(),
+  );
   const players = $derived({
     isLoading: $gameSessionPlayers.isLoading || $users.isLoading,
     isError: $gameSessionPlayers.isError || $users.isError,
     data: $gameSessionPlayers.data.map((player) => ({
       ...player,
       name:
-        $users.data.find((user) => user.id === player.userId)?.name ||
+        $users.data.find((user) => user.id === player.userId)?.name ??
         "Unknown",
+      role:
+        $roles.data.find((role) => role.createdTo === player.userId)?.name ??
+        null,
     })),
     error: $gameSessionPlayers.error || $users.error,
   });
@@ -73,9 +90,6 @@
       status: currentPlayerStatus === "ready" ? "not ready" : "ready",
     });
   };
-  const game = createQuery(
-    injectGameServiceQueryClient().game.value.queryOptions(),
-  );
   game.subscribe(({ error }) => {
     if (error) {
       goto("/app");
@@ -91,22 +105,28 @@
     () =>
       !$startGameMutation.isPending && isAllPlayersReady && isMoreThanOnePlayer,
   );
-  const roles = $derived.by(() =>
-    createQuery(
-      injectGameServiceQueryClient().role.allByRound.queryOptions({
-        enabled: $game.data?.activeRound !== null,
-        input: { round: $game.data?.activeRound ?? 0 },
-      }),
-    ),
-  );
   const activeRole = $derived.by(() =>
-    $roles.data?.find(
+    $roles.data.find(
       (role) => role.position === $game.data?.activeRolePosition,
     ),
   );
   const activeRoleUser = $derived.by(() =>
     $users.data.find((user) => user.id === activeRole?.createdTo),
   );
+  $effect(() => {
+    if ($roles.isLoading) {
+      return;
+    }
+    const roleForMySpecification = $roles.data.find(
+      (role) => role.createdBy === $session.data?.user.id,
+    );
+    if (!roleForMySpecification) {
+      throw new Error("Role for my specification not found");
+    }
+    if (!roleForMySpecification?.name) {
+      goto(`/app/game/${page.params.connectionString}/create-role`);
+    }
+  });
 </script>
 
 <div class="container mx-auto px-4 py-8 font-clash max-w-md">
@@ -122,7 +142,9 @@
       >
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Turn</span>
-          <span class="text-lg font-semibold">{activeRoleUser?.name}</span>
+          <span class="text-lg font-semibold"
+            >{activeRoleUser?.name ? activeRoleUser?.name : "Loading..."}</span
+          >
         </div>
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Status</span>
@@ -174,7 +196,13 @@
         </div>
       {:else}
         {#each players.data as player (player.userId)}
-          <PlayerCard name={player.name} status={player.status} />
+          <PlayerCard name={player.name} status={player.status}>
+            {#if $game.data?.status === "waiting"}
+              <PlayerCardPreparationContent status={player.status} />
+            {:else}
+              <PlayerCardPlayingContent role={player.role ?? "Waiting..."} />
+            {/if}
+          </PlayerCard>
         {/each}
       {/if}
     </div>

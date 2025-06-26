@@ -1,7 +1,7 @@
 import { ResultAsync } from "neverthrow";
 import { Database, schema } from "../../infra/db";
 import { createDatabaseError } from "../../common/errors";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 export const buildCreateRole =
   ({ db }: { db: Database }) =>
@@ -25,9 +25,10 @@ export const buildCreateRole =
           round,
           position,
         })
-        .returning(),
+        .returning()
+        .then(([role]) => role),
       createDatabaseError,
-    ).map(([role]) => role);
+    );
 
 export const buildGetAllByRound =
   ({ db }: { db: Database }) =>
@@ -39,4 +40,17 @@ export const buildGetAllByRound =
       roles.map((role) =>
         role.createdTo === userId ? { ...role, name: "Unknown" } : role,
       ),
+    );
+
+export const buildSetupRoleName =
+  ({ db }: { db: Database }) =>
+  ({ name, userId }: { name: string; userId: string }) =>
+    ResultAsync.fromPromise(
+      db
+        .update(schema.role)
+        .set({ name })
+        .where(and(eq(schema.role.createdBy, userId), isNull(schema.role.name)))
+        .returning()
+        .then(([role]) => role),
+      createDatabaseError,
     );

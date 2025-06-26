@@ -81,7 +81,7 @@ export const buildStartGame =
         const updateGameStatusResult = ResultAsync.fromPromise(
           db
             .update(schema.game)
-            .set({ status: "playing" })
+            .set({ status: "planning" })
             .returning()
             .then(([game]) => game),
           createDatabaseError,

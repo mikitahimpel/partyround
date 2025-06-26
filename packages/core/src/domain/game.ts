@@ -1,4 +1,4 @@
-export type GameStatus = "waiting" | "playing" | "paused" | "finished";
+export type GameStatus = "waiting" | "playing" | "planning" | "paused" | "finished";
 
 export type Game = {
   status: GameStatus;
