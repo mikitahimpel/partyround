@@ -7,17 +7,20 @@ import { appRouter } from "./app-router";
 import { connectionRouter } from "./modules/connection";
 import { createReactiveEndpointsHandler } from "./infra/orpc";
 import { AppReactiveEndpoints } from "./infra/orpc";
-import { extractUserId } from "./common/url-utils";
+import { extractUserIdFromUrl } from "./common/url-utils";
 import migrations from "../drizzle/migrations";
 import { buildDatabase, CoreDatabase } from "./infra/db/db";
 import { buildLogger } from "./infra/logger";
+import {
+  createUserIdAttachment,
+  extractUserIdFromAttachment,
+} from "./infra/connection";
 
 export class GameDO extends DurableObject {
   #logger = buildLogger();
   #handler = new RPCHandler(appRouter, {
     plugins: [new HibernationPlugin()],
   });
-  #userIds = new Map<WebSocket, string>();
   #db: CoreDatabase;
 
   constructor(ctx: DurableObjectState, env: unknown) {
@@ -31,14 +34,18 @@ export class GameDO extends DurableObject {
   async fetch(request: Request) {
     this.#logger.info("Incoming request in Game DO", { url: request.url });
     if (request.headers.get("Upgrade") !== "websocket") {
-      this.#logger.warn("Upgrade header is not websocket in Game DO", { url: request.url });
+      this.#logger.warn("Upgrade header is not websocket in Game DO", {
+        url: request.url,
+      });
       return new Response("Expected WebSocket", { status: 400 });
     }
     this.#logger.info("Processing request in Game DO");
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    const userId = extractUserId(request.url);
-    this.#userIds.set(server, userId);
+    const userId = extractUserIdFromUrl(request.url);
+    server.serializeAttachment(
+      createUserIdAttachment(server.deserializeAttachment(), userId),
+    );
     this.ctx.acceptWebSocket(server);
     await call(
       connectionRouter.connect,
@@ -69,7 +76,7 @@ export class GameDO extends DurableObject {
   ): Promise<void> {
     await this.#handler.message(ws, message, {
       context: {
-        userId: this.#userIds.get(ws) as string,
+        userId: extractUserIdFromAttachment(ws.deserializeAttachment()),
         storage: this.ctx.storage,
         db: this.#db,
         logger: this.#logger,
@@ -86,7 +93,7 @@ export class GameDO extends DurableObject {
       {},
       {
         context: {
-          userId: this.#userIds.get(ws) as string,
+          userId: extractUserIdFromAttachment(ws.deserializeAttachment()),
           storage: this.ctx.storage,
           db: this.#db,
           logger: this.#logger,

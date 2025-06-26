@@ -9,7 +9,7 @@ type Subscription<TEndpoint> = {
 };
 
 type Attachment<TEndpoint> = {
-  subscriptions: Subscription<TEndpoint>[];
+  subscriptions?: Subscription<TEndpoint>[];
 };
 
 function createSubscribedAttachment<TEndpoint>(
@@ -21,7 +21,8 @@ function createSubscribedAttachment<TEndpoint>(
   }
 
   return {
-    subscriptions: [...attachment.subscriptions, { id, endpoint }],
+    ...attachment,
+    subscriptions: [...(attachment.subscriptions || []), { id, endpoint }],
   };
 }
 
@@ -32,7 +33,7 @@ function getSubscriptions<TEndpoint>(
     return [];
   }
 
-  return attachment.subscriptions;
+  return attachment.subscriptions || [];
 }
 
 export type ReactiveEndpointsHandler<

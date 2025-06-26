@@ -47,9 +47,9 @@ export const buildUpdatePlayerStatus =
         .set({ status })
         .where(eq(schema.player.userId, userId))
         .returning()
-        .then((player) => player[0]),
+        .then(([player]) => player),
       createDatabaseError,
-    ).andTee(() => logger.info("Player status updated"));
+    ).andTee((player) => logger.info("Player status updated", { player }));
   };
 
 export const buildGetAllPlayers =

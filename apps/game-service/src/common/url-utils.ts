@@ -15,7 +15,7 @@ export function extractConnectionString(pathname: string) {
   return gameId;
 }
 
-export function extractUserId(url: string) {
+export function extractUserIdFromUrl(url: string) {
   const urlObj = new URL(url);
   const userId = urlObj.searchParams.get("userId");
   if (!userId) {
