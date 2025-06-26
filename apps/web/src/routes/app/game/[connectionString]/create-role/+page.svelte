@@ -5,22 +5,72 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { injectGameServiceQueryClient } from "$lib/infra/api";
-  import { createMutation } from "@tanstack/svelte-query";
+  import {
+    createMutation,
+    createQuery,
+    useQueryClient,
+  } from "@tanstack/svelte-query";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
+  import type { Role } from "@who-am-i/core";
+  import { authClient } from "$lib/infra/auth";
 
+  const queryClient = useQueryClient();
+  const gameServiceQueryClient = injectGameServiceQueryClient();
+  const game = createQuery(gameServiceQueryClient.game.value.queryOptions());
   const createRoleMutation = createMutation(
     injectGameServiceQueryClient().role.setupRoleName.mutationOptions({
-      onSuccess() {
+      onSuccess(data) {
+        const activeRound = $game.data?.activeRound;
+        if (!activeRound) {
+          throw new Error("Game is not started");
+        }
+        // TODO: rework on BE to error
+        if (!data) {
+          throw new Error("Role is not created");
+        }
+        queryClient.setQueryData(
+          gameServiceQueryClient.role.allByRound.key({
+            input: { round: activeRound },
+          }),
+          (oldValue: Role[]) =>
+            oldValue.map((role) =>
+              role.createdBy === data.createdBy
+                ? { ...role, name: data.name }
+                : role,
+            ),
+        );
         goto(`/app/game/${page.params.connectionString}`);
       },
     }),
   );
-
+  const session = authClient.useSession();
+  const roles = $derived.by(() =>
+    createQuery(
+      gameServiceQueryClient.role.allByRound.queryOptions({
+        enabled: $game.data?.activeRound !== null,
+        input: { round: $game.data?.activeRound ?? 0 },
+        initialData: [],
+      }),
+    ),
+  );
+  $effect(() => {
+    if (!$roles.isFetched || $session.isPending) {
+      return;
+    }
+    const roleForMySpecification = $roles.data.find(
+      (role) => role.createdBy === $session.data?.user.id,
+    );
+    if (!roleForMySpecification) {
+      throw new Error("Role for my specification not found");
+    }
+    if (roleForMySpecification?.name) {
+      goto(`/app/game/${page.params.connectionString}`);
+    }
+  });
   const validationSchema = z.object({
     roleName: z.string().min(3, "Role name must be at least 3 characters"),
   });
-
   const form = createForm(() => ({
     defaultValues: { roleName: "" },
     onSubmit: async ({ value }) => {
@@ -48,7 +98,11 @@
     >
       Create role
     </h1>
-    <img class="w-64 h-64 rounded-b-4xl" src="/images/thinker.png" alt="Create role" />
+    <img
+      class="w-64 h-64 rounded-b-4xl"
+      src="/images/thinker.png"
+      alt="Create role"
+    />
     <div class="mt-8 w-full">
       <form.Field name="roleName">
         {#snippet children(field)}
