@@ -114,7 +114,7 @@
     $users.data.find((user) => user.id === activeRole?.createdTo),
   );
   $effect(() => {
-    if ($roles.isLoading) {
+    if (!$roles.isFetched || $session.isPending) {
       return;
     }
     const roleForMySpecification = $roles.data.find(

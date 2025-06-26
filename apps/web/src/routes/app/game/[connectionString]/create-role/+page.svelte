@@ -48,7 +48,7 @@
     >
       Create role
     </h1>
-    <img class="w-64 h-64" src="/images/landing-mask.png" alt="Create role" />
+    <img class="w-64 h-64 rounded-b-4xl" src="/images/thinker.png" alt="Create role" />
     <div class="mt-8 w-full">
       <form.Field name="roleName">
         {#snippet children(field)}
