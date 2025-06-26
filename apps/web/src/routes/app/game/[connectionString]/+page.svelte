@@ -39,6 +39,9 @@
       }),
     ),
   );
+  const game = createQuery(
+    injectGameServiceQueryClient().game.value.queryOptions(),
+  );
   const roles = $derived.by(() =>
     createQuery(
       injectGameServiceQueryClient().role.allByRound.queryOptions({
@@ -47,9 +50,6 @@
         initialData: [],
       }),
     ),
-  );
-  const game = createQuery(
-    injectGameServiceQueryClient().game.value.queryOptions(),
   );
   const players = $derived({
     isLoading: $gameSessionPlayers.isLoading || $users.isLoading,
@@ -142,7 +142,7 @@
       >
         <div class="flex flex-col items-center">
           <span class="text-lg font-bold">Turn</span>
-          <span class="text-lg font-semibold"
+          <span class="text-lg font-semibold truncate max-w-full"
             >{activeRoleUser?.name ? activeRoleUser?.name : "Loading..."}</span
           >
         </div>
