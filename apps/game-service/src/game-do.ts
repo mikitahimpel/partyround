@@ -4,7 +4,7 @@ import { experimental_HibernationPlugin as HibernationPlugin } from "@orpc/serve
 import { DurableObject } from "cloudflare:workers";
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import { appRouter } from "./app-router";
-import { connectionRouter } from "./modules/connection";
+import { ConnectionNotAllowedError, connectionRouter } from "./modules/connection";
 import { createReactiveEndpointsHandler } from "./infra/orpc";
 import { AppReactiveEndpoints } from "./infra/orpc";
 import { extractUserIdFromUrl } from "./common/url-utils";
@@ -47,27 +47,39 @@ export class GameDO extends DurableObject {
       createUserIdAttachment(server.deserializeAttachment(), userId),
     );
     this.ctx.acceptWebSocket(server);
-    await call(
-      connectionRouter.connect,
-      {},
-      {
-        context: {
-          userId,
-          storage: this.ctx.storage,
-          db: this.#db,
-          logger: this.#logger,
-          reactiveEndpointsHandler:
-            createReactiveEndpointsHandler<AppReactiveEndpoints>(server, () =>
-              this.ctx.getWebSockets(),
-            ),
+    
+    try {
+      await call(
+        connectionRouter.connect,
+        {},
+        {
+          context: {
+            userId,
+            storage: this.ctx.storage,
+            db: this.#db,
+            logger: this.#logger,
+            reactiveEndpointsHandler:
+              createReactiveEndpointsHandler<AppReactiveEndpoints>(server, () =>
+                this.ctx.getWebSockets(),
+              ),
+          },
         },
-      },
-    );
-    this.#logger.info("Connection completed");
-    return new Response(null, {
-      status: 101,
-      webSocket: client,
-    });
+      );
+      this.#logger.info("Connection completed in GameDO");
+      return new Response(null, {
+        status: 101,
+        webSocket: client,
+      });
+    } catch (error) {
+      this.#logger.error("Connection failed", { error });
+      server.close();
+      if (error instanceof ConnectionNotAllowedError) {
+        return new Response(error.message, { 
+          status: 403 
+        });
+      }
+      return new Response("Internal server error", { status: 500 });
+    }
   }
 
   async webSocketMessage(
