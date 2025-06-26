@@ -40,7 +40,10 @@ export const gameRouter = protectedProcedure.router({
         startRound,
         db: tx,
       })({ userId: context.user.id })
-        .andTee((game) =>
+        .andTee(({ roles }) =>
+          context.reactiveEndpointsHandler.publish("all-roles-updated", roles),
+        )
+        .andTee(({ game }) =>
           context.reactiveEndpointsHandler.publish("game-updated", game),
         )
         .map(() => null);

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { ok, err, ResultAsync } from "neverthrow";
 import type { Logger } from "../../infra/logger";
 import { type Database, schema } from "../../infra/db";
-import type { Player, StartedGame } from "@who-am-i/core";
+import type { Player, Role, StartedGame } from "@who-am-i/core";
 import {
   createDatabaseError,
   DatabaseError,
@@ -46,7 +46,10 @@ export const buildStartGame =
     getAllPlayers: () => ResultAsync<Player[], UnknownError | DatabaseError>;
     startRound: (args: {
       players: Player[];
-    }) => ResultAsync<StartedGame, UnknownError | DatabaseError>;
+    }) => ResultAsync<
+      { game: StartedGame; roles: Role[] },
+      UnknownError | DatabaseError
+    >;
   }) =>
   ({ userId }: { userId: string }) => {
     logger.info("Start to start game");
@@ -91,8 +94,8 @@ export const buildStartGame =
           startRound({ players }),
         ]);
       })
-      .map(([_, updatedGame]) => updatedGame)
-      .andTee((game) => logger.info("Game started", { game }));
+      .map(([_, updatedGameAndCreatedRoles]) => updatedGameAndCreatedRoles)
+      .andTee(({ game }) => logger.info("Game started", { game }));
   };
 
 export const buildGetGame =

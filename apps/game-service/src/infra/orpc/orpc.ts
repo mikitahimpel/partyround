@@ -17,6 +17,7 @@ export type AppReactiveEndpoints = {
   "player-added": Player;
   "player-updated": Player;
   "role-updated": Role;
+  "all-roles-updated": Role[];
 };
 
 export const o = os.$context<Context>();

@@ -14,6 +14,9 @@ export const roleRouter = protectedProcedure.router({
   onUpdated: protectedProcedure.handler(({ context }) =>
     context.reactiveEndpointsHandler.define("role-updated"),
   ),
+  onAllUpdated: protectedProcedure.handler(({ context }) =>
+    context.reactiveEndpointsHandler.define("all-roles-updated"),
+  ),
   setupRoleName: protectedProcedure
     .input(z.object({ name: z.string() }))
     .handler(({ context, input }) =>

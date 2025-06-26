@@ -50,7 +50,7 @@ export const buildStartRoundWithPlayers =
               position: positions[index],
             }),
           ),
-        ).map(() => game);
+        ).map((roles) => ({ game, roles }));
       });
   };
 
