@@ -19,7 +19,7 @@
   const gameServiceQueryClient = injectGameServiceQueryClient();
   const game = createQuery(gameServiceQueryClient.game.value.queryOptions());
   const createRoleMutation = createMutation(
-    injectGameServiceQueryClient().role.setupRoleName.mutationOptions({
+    gameServiceQueryClient.role.setupRoleName.mutationOptions({
       onSuccess(data) {
         const activeRound = $game.data?.activeRound;
         if (!activeRound) {
