@@ -4,6 +4,7 @@ import m0001 from "./0001_quiet_hobgoblin.sql";
 import m0002 from "./0002_aspiring_meggan.sql";
 import m0003 from "./0003_remarkable_jazinda.sql";
 import m0004 from "./0004_omniscient_quasar.sql";
+import m0005 from "./0005_unusual_blob.sql";
 
 export default {
   journal,
@@ -13,5 +14,6 @@ export default {
     m0002,
     m0003,
     m0004,
+    m0005,
   },
 };

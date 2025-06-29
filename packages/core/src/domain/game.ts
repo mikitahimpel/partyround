@@ -1,10 +1,18 @@
-export type GameStatus = "waiting" | "playing" | "planning" | "paused" | "finished";
+export type GameStatus =
+  | "waiting"
+  | "playing"
+  | "planning"
+  | "paused"
+  | "finished";
 
 export type Game = {
   status: GameStatus;
   activeRound: number | null;
+  activeRolePosition: number | null;
 };
 
-export type StartedGame = Omit<Game, "activeRound"> & {
+export type StartedGame = {
+  status: Exclude<GameStatus, "waiting">;
   activeRound: number;
+  activeRolePosition: number;
 };

@@ -38,3 +38,10 @@ export class FailedToCreateGameError extends Error {
     super("Failed to create game");
   }
 }
+
+export class GameNotStartedError extends Error {
+  name = "GameNotStartedError";
+  constructor() {
+    super("Game is not in playing status");
+  }
+}

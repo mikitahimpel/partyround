@@ -22,4 +22,5 @@ export const role = sqliteTable("role", {
   createdTo: text("created_to").notNull().references(() => player.userId),
   round: integer("round", { mode: "number" }).notNull(),
   position: integer("position", { mode: "number" }).notNull(),
+  isGuessed: integer("is_guessed", { mode: "boolean" }).notNull().default(false),
 });

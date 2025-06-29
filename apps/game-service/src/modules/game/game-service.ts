@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { ok, err, ResultAsync } from "neverthrow";
 import type { Logger } from "../../infra/logger";
 import { type Database, schema } from "../../infra/db";
-import type { Player, Role, StartedGame } from "@who-am-i/core";
+import type { Game, Player, Role, StartedGame } from "@who-am-i/core";
 import {
   createDatabaseError,
   DatabaseError,
@@ -14,6 +14,7 @@ import {
   PlayersNotReadyError,
   GameNotFoundError,
   PlayerNotFoundError,
+  GameNotStartedError,
 } from "./game-errors";
 
 export const buildCreateGame =
@@ -111,6 +112,16 @@ export const buildGetGame =
       .orTee((error) => {
         logger.error("Failed to get game", { error });
       });
+
+export const buildGetStartedGame =
+  ({ getGame }: { getGame: () => ResultAsync<Game, Error> }) =>
+  () =>
+    getGame().andThen((game) => {
+      if (game.status === "waiting") {
+        return err(new GameNotStartedError());
+      }
+      return ok(game as StartedGame);
+    });
 
 export const buildUpdateActiveGameRound =
   ({ db }: { db: Database }) =>

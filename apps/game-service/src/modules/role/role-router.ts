@@ -1,6 +1,13 @@
 import { z } from "zod/v4";
 import { protectedProcedure } from "../../infra/orpc";
-import { buildGetAllByRound, buildSetupRoleName } from "./role-service";
+import {
+  buildGetAllByRound,
+  buildSetupRoleName,
+  buildGuessRole,
+  buildGetNextUnguessedRolePosition,
+} from "./role-service";
+import { buildGetGame, buildGetStartedGame } from "../game";
+import { ok } from "neverthrow";
 
 export const roleRouter = protectedProcedure.router({
   allByRound: protectedProcedure
@@ -24,7 +31,55 @@ export const roleRouter = protectedProcedure.router({
         name: input.name,
         userId: context.user.id,
       })
-      .andTee((role) => context.reactiveEndpointsHandler.publish("role-updated", role))
-      .unwrapOr(null),
+        .andTee((role) =>
+          context.reactiveEndpointsHandler.publish("role-updated", role),
+        )
+        .andTee((role) => {
+          // Check if all roles have names and notify about game start
+          return buildGetAllByRound(context)({
+            round: role.round,
+            userId: context.user.id,
+          }).andThen((roles) => {
+            const allRolesHaveNames =
+              roles.length > 0 && roles.every((r) => r.name);
+            if (allRolesHaveNames) {
+              // Get current game state and update it
+              return buildGetGame(context)().andThen((game) => {
+                const updatedGame = { ...game, status: "playing" as const };
+                context.reactiveEndpointsHandler.publish(
+                  "game-updated",
+                  updatedGame,
+                );
+                return ok(role);
+              });
+            }
+            return ok(role);
+          });
+        })
+        .unwrapOr(null),
     ),
+  guessRole: protectedProcedure
+    .input(z.object({ guess: z.string() }))
+    .handler(async ({ context, input }) => {
+      const getGame = buildGetGame(context);
+      const getStartedGame = buildGetStartedGame({ getGame });
+      const getNextUnguessedRolePosition =
+        buildGetNextUnguessedRolePosition(context);
+      const guessRole = buildGuessRole({
+        db: context.db,
+        getNextUnguessedRolePosition,
+        getGame: getStartedGame,
+      });
+      return guessRole({
+        guess: input.guess,
+        userId: context.user.id,
+      })
+        .andTee(({ game, role }) => {
+          context.reactiveEndpointsHandler.publish("game-updated", game);
+          if (role) {
+            context.reactiveEndpointsHandler.publish("role-updated", role);
+          }
+        })
+        .unwrapOr(null);
+    }),
 });

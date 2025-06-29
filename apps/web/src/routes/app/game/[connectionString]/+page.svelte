@@ -113,6 +113,17 @@
   const activeRoleUser = $derived.by(() =>
     $users.data.find((user) => user.id === activeRole?.createdTo),
   );
+  
+  // Check if all roles have names (planning phase complete)
+  const allRolesHaveNames = $derived.by(() =>
+    $roles.data.length > 0 && $roles.data.every((role) => role.name)
+  );
+  
+  // Check if it's the current user's turn to guess
+  const isMyTurnToGuess = $derived.by(() =>
+    activeRole?.createdTo === $session.data?.user.id
+  );
+  
   $effect(() => {
     if (!$roles.isFetched || $session.isPending) {
       return;
@@ -125,6 +136,18 @@
     }
     if (!roleForMySpecification?.name) {
       goto(`/app/game/${page.params.connectionString}/create-role`);
+    }
+  });
+  
+  // Handle game flow transitions
+  $effect(() => {
+    if (!$game.isFetched || !$roles.isFetched || $session.isPending) {
+      return;
+    }
+    
+    // If game is playing and it's my turn to guess, go to guessing page
+    if ($game.data?.status === "playing" && isMyTurnToGuess) {
+      goto(`/app/game/${page.params.connectionString}/guess-role`);
     }
   });
 </script>
@@ -163,6 +186,31 @@
           >
         </div>
       </div>
+      
+      {#if $game.data?.status === "planning" && allRolesHaveNames && currentPlayer?.isAdmin}
+        <div class="w-full">
+          <p class="text-white text-lg text-center">
+            All roles have been created! The game will start automatically.
+          </p>
+        </div>
+      {/if}
+      
+      {#if $game.data?.status === "playing" && !isMyTurnToGuess}
+        <div class="w-full text-center">
+          <p class="text-white text-lg">
+            Waiting for {activeRoleUser?.name ?? "someone"} to guess their role...
+          </p>
+        </div>
+      {/if}
+      
+      {#if $game.data?.status === "finished"}
+        <div class="w-full text-center">
+          <div class="bg-green-100 border border-green-400 text-green-700 p-4 rounded-lg">
+            <h2 class="text-2xl font-bold mb-2">Round Complete!</h2>
+            <p class="text-lg">All players have guessed their roles.</p>
+          </div>
+        </div>
+      {/if}
     {:else}
       <div class="flex gap-4 w-full">
         <Button
