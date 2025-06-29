@@ -55,26 +55,33 @@ export const buildSetupRoleName =
         .returning()
         .then(([role]) => role),
       createDatabaseError,
-    ).andThen((role) => {
-      return ResultAsync.fromPromise(
-        db.select().from(schema.role).where(eq(schema.role.round, role.round)),
-        createDatabaseError,
-      ).andThen((roles) => {
-        const isAllRolesHaveNames =
-          roles.length > 0 && roles.every((r) => r.name);
-        if (isAllRolesHaveNames) {
-          return ResultAsync.fromPromise(
-            db
-              .update(schema.game)
-              .set({ status: "playing" })
-              .returning()
-              .then(() => role),
-            createDatabaseError,
-          );
-        }
-        return ok(role);
-      });
-    });
+    )
+      .andThen((role) =>
+        role === undefined ? errAsync(new RoleNotFoundError()) : ok(role),
+      )
+      .andThen((role) =>
+        ResultAsync.fromPromise(
+          db
+            .select()
+            .from(schema.role)
+            .where(eq(schema.role.round, role.round)),
+          createDatabaseError,
+        ).andThen((roles) => {
+          const isAllRolesHaveNames =
+            roles.length > 0 && roles.every((r) => r.name);
+          if (isAllRolesHaveNames) {
+            return ResultAsync.fromPromise(
+              db
+                .update(schema.game)
+                .set({ status: "playing" })
+                .returning()
+                .then(([game]) => game),
+              createDatabaseError,
+            ).map((game) => ({ role, game }));
+          }
+          return okAsync({ role });
+        }),
+      );
 
 export const buildGetNextUnguessedRolePosition =
   ({ db }: { db: Database }) =>

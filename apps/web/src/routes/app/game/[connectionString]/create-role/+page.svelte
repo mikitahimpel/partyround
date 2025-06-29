@@ -35,8 +35,8 @@
           }),
           (oldValue: Role[]) =>
             oldValue.map((role) =>
-              role.createdBy === data.createdBy
-                ? { ...role, name: data.name }
+              role.createdBy === data.role.createdBy
+                ? { ...role, name: data.role.name }
                 : role,
             ),
         );

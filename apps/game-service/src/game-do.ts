@@ -124,7 +124,9 @@ export class GameDO extends DurableObject {
     this.#logger.error("Web socket error", { error });
   }
 
-  #migrate() {
-    migrate(this.#db, migrations);
+  async #migrate() {
+    this.#logger.info("Migrating database");
+    await migrate(this.#db, migrations);
+    this.#logger.info("Database migrated");
   }
 }

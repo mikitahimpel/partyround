@@ -113,19 +113,14 @@
   const activeRoleUser = $derived.by(() =>
     $users.data.find((user) => user.id === activeRole?.createdTo),
   );
-  
-  // Check if all roles have names (planning phase complete)
   const allRolesHaveNames = $derived.by(() =>
     $roles.data.length > 0 && $roles.data.every((role) => role.name)
   );
-  
-  // Check if it's the current user's turn to guess
   const isMyTurnToGuess = $derived.by(() =>
     activeRole?.createdTo === $session.data?.user.id
   );
-  
   $effect(() => {
-    if (!$roles.isFetched || $session.isPending) {
+    if (!$roles.isFetched || $session.isPending || !$game.isFetched || $game.data?.status === "waiting") {
       return;
     }
     const roleForMySpecification = $roles.data.find(
@@ -138,14 +133,10 @@
       goto(`/app/game/${page.params.connectionString}/create-role`);
     }
   });
-  
-  // Handle game flow transitions
   $effect(() => {
     if (!$game.isFetched || !$roles.isFetched || $session.isPending) {
       return;
     }
-    
-    // If game is playing and it's my turn to guess, go to guessing page
     if ($game.data?.status === "playing" && isMyTurnToGuess) {
       goto(`/app/game/${page.params.connectionString}/guess-role`);
     }

@@ -7,7 +7,8 @@ import {
   buildGetNextUnguessedRolePosition,
 } from "./role-service";
 import { buildGetGame, buildGetStartedGame } from "../game";
-import { ok } from "neverthrow";
+import { ORPCError } from "@orpc/server";
+import { RoleNotFoundError } from "./role-errors";
 
 export const roleRouter = protectedProcedure.router({
   allByRound: protectedProcedure
@@ -26,38 +27,25 @@ export const roleRouter = protectedProcedure.router({
   ),
   setupRoleName: protectedProcedure
     .input(z.object({ name: z.string() }))
-    .handler(({ context, input }) =>
-      buildSetupRoleName(context)({
+    .handler(async ({ context, input }) => {
+      const result = await buildSetupRoleName(context)({
         name: input.name,
         userId: context.user.id,
-      })
-        .andTee((role) =>
-          context.reactiveEndpointsHandler.publish("role-updated", role),
-        )
-        .andTee((role) => {
-          // Check if all roles have names and notify about game start
-          return buildGetAllByRound(context)({
-            round: role.round,
-            userId: context.user.id,
-          }).andThen((roles) => {
-            const allRolesHaveNames =
-              roles.length > 0 && roles.every((r) => r.name);
-            if (allRolesHaveNames) {
-              // Get current game state and update it
-              return buildGetGame(context)().andThen((game) => {
-                const updatedGame = { ...game, status: "playing" as const };
-                context.reactiveEndpointsHandler.publish(
-                  "game-updated",
-                  updatedGame,
-                );
-                return ok(role);
-              });
-            }
-            return ok(role);
-          });
-        })
-        .unwrapOr(null),
-    ),
+      }).andTee((result) => {
+        const { role } = result;
+        if ("game" in result && result.game) {
+          context.reactiveEndpointsHandler.publish("game-updated", result.game);
+        }
+        context.reactiveEndpointsHandler.publish("role-updated", role);
+      });
+      if (result.isErr()) {
+        if (result.error instanceof RoleNotFoundError) {
+          throw new ORPCError("NOT_FOUND");
+        }
+        throw new ORPCError("INTERNAL_SERVER_ERROR");
+      }
+      return result.value;
+    }),
   guessRole: protectedProcedure
     .input(z.object({ guess: z.string() }))
     .handler(async ({ context, input }) => {
