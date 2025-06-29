@@ -11,3 +11,10 @@ export class RoleOutOfTurnError extends Error {
     this.name = "RoleOutOfTurnError";
   }
 }
+
+export class IncorrectRoleGuessError extends Error {
+  constructor() {
+    super("Incorrect role guess");
+    this.name = "IncorrectRoleGuessError";
+  }
+}

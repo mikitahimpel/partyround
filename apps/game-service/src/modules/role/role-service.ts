@@ -2,8 +2,13 @@ import { errAsync, ok, okAsync, ResultAsync } from "neverthrow";
 import { Database, schema } from "../../infra/db";
 import { createDatabaseError } from "../../common/errors";
 import { and, eq, isNull } from "drizzle-orm";
-import { RoleNotFoundError, RoleOutOfTurnError } from "./role-errors";
-import { StartedGame } from "@who-am-i/core";
+import {
+  IncorrectRoleGuessError,
+  RoleNotFoundError,
+  RoleOutOfTurnError,
+} from "./role-errors";
+import { Game, Role, StartedGame } from "@who-am-i/core";
+import { Logger } from "../../infra/logger";
 
 export const buildCreateRole =
   ({ db }: { db: Database }) =>
@@ -85,7 +90,7 @@ export const buildSetupRoleName =
 
 export const buildGetNextUnguessedRolePosition =
   ({ db }: { db: Database }) =>
-  ({ round }: { round: number }) =>
+  ({ round, activePosition }: { round: number; activePosition: number }) =>
     ResultAsync.fromPromise(
       db
         .select()
@@ -95,19 +100,118 @@ export const buildGetNextUnguessedRolePosition =
         )
         .orderBy(schema.role.position),
       createDatabaseError,
-    ).map((roles) => roles[0]?.position ?? null);
+    ).map(
+      (unguessedRoles) => unguessedRoles[activePosition + 1]?.position ?? 0,
+    );
+
+// export function getNextUnguessedRolePosition({
+//   activePosition,
+//   roleQuantity,
+// }: {
+//   activePosition: number;
+//   roleQuantity: number;
+// }) {
+//   const nextPosition = activePosition + 1;
+//   if (nextPosition >= roleQuantity) {
+//     return 0;
+//   }
+//   return nextPosition;
+// }
+
+export const buildUpdateActiveRole =
+  ({
+    db,
+    logger,
+    getNextUnguessedRolePosition,
+  }: {
+    db: Database;
+    logger: Logger;
+    getNextUnguessedRolePosition: (args: {
+      round: number;
+      activePosition: number;
+    }) => ResultAsync<number, Error>;
+  }) =>
+  ({ round, activePosition }: { round: number; activePosition: number }) =>
+    getNextUnguessedRolePosition({ round, activePosition })
+      .andThen((nextPosition) =>
+        ResultAsync.fromPromise(
+          db
+            .update(schema.game)
+            .set({
+              activeRolePosition: nextPosition ?? 0,
+              status: nextPosition !== null ? "playing" : "finished",
+            })
+            .returning()
+            .then(([updatedGame]) => updatedGame),
+          createDatabaseError,
+        ),
+      )
+      .andTee((game) =>
+        logger.info("Game active role position and status updated", {
+          game,
+        }),
+      );
+
+export const buildGuessRoleBase =
+  ({ db }: { db: Database }) =>
+  ({
+    role,
+    game,
+    userId,
+    guess,
+  }: {
+    role: Role;
+    game: StartedGame;
+    userId: string;
+    guess: string;
+  }) => {
+    if (!role) {
+      return errAsync(new RoleNotFoundError());
+    }
+    if (role.position !== game.activeRolePosition) {
+      return errAsync(new RoleOutOfTurnError());
+    }
+    const isCorrect =
+      role.name?.toLowerCase().trim() === guess.toLowerCase().trim();
+    if (!isCorrect) {
+      return errAsync(new IncorrectRoleGuessError());
+    }
+    return ResultAsync.fromPromise(
+      db
+        .update(schema.role)
+        .set({ isGuessed: true })
+        .where(
+          and(
+            eq(schema.role.createdTo, userId),
+            eq(schema.role.round, game.activeRound),
+          ),
+        )
+        .returning()
+        .then(([role]) => role),
+      createDatabaseError,
+    );
+  };
 
 export const buildGuessRole =
   ({
     db,
-    getNextUnguessedRolePosition,
+    updateActiveRole,
     getGame,
+    guessRoleBase,
   }: {
     db: Database;
-    getNextUnguessedRolePosition: (args: {
+    logger: Logger;
+    updateActiveRole: (args: {
       round: number;
-    }) => ResultAsync<number | null, Error>;
+      activePosition: number;
+    }) => ResultAsync<Game, Error>;
     getGame: () => ResultAsync<StartedGame, Error>;
+    guessRoleBase: (args: {
+      role: Role;
+      game: StartedGame;
+      userId: string;
+      guess: string;
+    }) => ResultAsync<Role, Error>;
   }) =>
   ({ guess, userId }: { guess: string; userId: string }) =>
     getGame().andThen((game) =>
@@ -123,51 +227,11 @@ export const buildGuessRole =
           )
           .then(([role]) => role),
         createDatabaseError,
-      )
-        .andThen((role) => {
-          if (!role) {
-            return errAsync(new RoleNotFoundError());
-          }
-          if (role.position !== game.activeRolePosition) {
-            return errAsync(new RoleOutOfTurnError());
-          }
-          const isCorrect =
-            role.name?.toLowerCase().trim() === guess.toLowerCase().trim();
-          if (isCorrect) {
-            return ResultAsync.fromPromise(
-              db
-                .update(schema.role)
-                .set({ isGuessed: true })
-                .where(
-                  and(
-                    eq(schema.role.createdTo, userId),
-                    eq(schema.role.round, game.activeRound),
-                  ),
-                )
-                .returning()
-                .then(([role]) => ({ role, isCorrect })),
-              createDatabaseError,
-            );
-          }
-          return okAsync({ isCorrect });
-        })
-        .andThen((result) =>
-          getNextUnguessedRolePosition({ round: game.activeRound }).andThen(
-            (nextPosition) => {
-              return ResultAsync.fromPromise(
-                db
-                  .update(schema.game)
-                  .set({
-                    activeRolePosition: nextPosition ?? 0,
-                    status: nextPosition !== null ? "playing" : "finished",
-                  })
-                  .returning()
-                  .then(([updatedGame]) => updatedGame),
-                createDatabaseError,
-              ).map((game) =>
-                result.isCorrect ? { game, role: result.role } : { game },
-              );
-            },
-          ),
-        ),
+      ).map((role) => ({
+        roleResult: guessRoleBase({ role, game, userId, guess }),
+        gameResult: updateActiveRole({
+          round: game.activeRound,
+          activePosition: game.activeRolePosition,
+        }),
+      })),
     );

@@ -5,6 +5,8 @@ import {
   buildSetupRoleName,
   buildGuessRole,
   buildGetNextUnguessedRolePosition,
+  buildGuessRoleBase,
+  buildUpdateActiveRole,
 } from "./role-service";
 import { buildGetGame, buildGetStartedGame } from "../game";
 import { ORPCError } from "@orpc/server";
@@ -53,20 +55,29 @@ export const roleRouter = protectedProcedure.router({
       const getStartedGame = buildGetStartedGame({ getGame });
       const getNextUnguessedRolePosition =
         buildGetNextUnguessedRolePosition(context);
+      const guessRoleBase = buildGuessRoleBase(context);
+      const updateActiveRole = buildUpdateActiveRole({
+        ...context,
+        getNextUnguessedRolePosition,
+      });
       const guessRole = buildGuessRole({
         db: context.db,
-        getNextUnguessedRolePosition,
+        guessRoleBase,
         getGame: getStartedGame,
+        logger: context.logger,
+        updateActiveRole,
       });
       return guessRole({
         guess: input.guess,
         userId: context.user.id,
       })
-        .andTee(({ game, role }) => {
-          context.reactiveEndpointsHandler.publish("game-updated", game);
-          if (role) {
-            context.reactiveEndpointsHandler.publish("role-updated", role);
-          }
+        .andTee(({ gameResult, roleResult }) => {
+          gameResult.andTee((game) =>
+            context.reactiveEndpointsHandler.publish("game-updated", game),
+          );
+          roleResult.andTee((role) =>
+            context.reactiveEndpointsHandler.publish("role-updated", role),
+          );
         })
         .unwrapOr(null);
     }),

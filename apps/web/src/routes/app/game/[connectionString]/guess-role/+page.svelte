@@ -5,35 +5,21 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { injectGameServiceQueryClient } from "$lib/infra/api";
-  import {
-    createMutation,
-    createQuery,
-  } from "@tanstack/svelte-query";
+  import { createMutation } from "@tanstack/svelte-query";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { authClient } from "$lib/infra/auth";
 
   const gameServiceQueryClient = injectGameServiceQueryClient();
-  const game = createQuery(gameServiceQueryClient.game.value.queryOptions());
-  const session = authClient.useSession();  
   const guessRoleMutation = createMutation(
     gameServiceQueryClient.role.guessRole.mutationOptions({
       onSuccess(data) {
         if (!data) {
           throw new Error("Failed to guess role");
         }
-        goto(`/app/game/${page.params.connectionString}`)
+        goto(`/app/game/${page.params.connectionString}`);
       },
     }),
   );
-  $effect(() => {
-    if (!$game.isFetched || $session.isPending) {
-      return;
-    }
-    if ($game.data?.status !== "playing") {
-      goto(`/app/game/${page.params.connectionString}`);
-    }
-  });
   const validationSchema = z.object({
     roleGuess: z.string().min(1, "Please enter a role name"),
   });
@@ -69,11 +55,13 @@
       src="/images/thinker.png"
       alt="Guess role"
     />
-    
+
     <div class="mt-8 w-full">
       <form.Field name="roleGuess">
         {#snippet children(field)}
-          <Label class="md:w-128 ml-3 mb-1" for={field.name}>What's your role?</Label>
+          <Label class="md:w-128 ml-3 mb-1" for={field.name}
+            >What's your role?</Label
+          >
           <Input
             id={field.name}
             name={field.name}
@@ -110,4 +98,4 @@
       Guess
     {/if}
   </Button>
-</form> 
+</form>
