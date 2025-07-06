@@ -4,7 +4,7 @@ import { createDatabaseError } from "../../common/errors";
 import { and, eq, isNull } from "drizzle-orm";
 import {
   IncorrectRoleGuessError,
-  RoleNotFoundError,
+  CannotUpdateRoleError,
   RoleOutOfTurnError,
 } from "./role-errors";
 import { Game, Role, StartedGame } from "@who-am-i/core";
@@ -62,7 +62,7 @@ export const buildSetupRoleName =
       createDatabaseError,
     )
       .andThen((role) =>
-        role === undefined ? errAsync(new RoleNotFoundError()) : ok(role),
+        role === undefined ? errAsync(new CannotUpdateRoleError()) : ok(role),
       )
       .andThen((role) =>
         ResultAsync.fromPromise(
@@ -166,7 +166,7 @@ export const buildGuessRoleBase =
     guess: string;
   }) => {
     if (!role) {
-      return errAsync(new RoleNotFoundError());
+      return errAsync(new CannotUpdateRoleError());
     }
     if (role.position !== game.activeRolePosition) {
       return errAsync(new RoleOutOfTurnError());

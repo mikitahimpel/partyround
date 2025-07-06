@@ -1,7 +1,7 @@
-export class RoleNotFoundError extends Error {
+export class CannotUpdateRoleError extends Error {
   constructor() {
-    super('Role not found');
-    this.name = "RoleNotFoundError";
+    super('Cannot update role');
+    this.name = "CannotUpdateRoleError";
   }
 }
 

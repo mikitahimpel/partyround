@@ -10,7 +10,7 @@ import {
 } from "./role-service";
 import { buildGetGame, buildGetStartedGame } from "../game";
 import { ORPCError } from "@orpc/server";
-import { RoleNotFoundError } from "./role-errors";
+import { CannotUpdateRoleError } from "./role-errors";
 
 export const roleRouter = protectedProcedure.router({
   allByRound: protectedProcedure
@@ -41,7 +41,7 @@ export const roleRouter = protectedProcedure.router({
         context.reactiveEndpointsHandler.publish("role-updated", role);
       });
       if (result.isErr()) {
-        if (result.error instanceof RoleNotFoundError) {
+        if (result.error instanceof CannotUpdateRoleError) {
           throw new ORPCError("NOT_FOUND");
         }
         throw new ORPCError("INTERNAL_SERVER_ERROR");
