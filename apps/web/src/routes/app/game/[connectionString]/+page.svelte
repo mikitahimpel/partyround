@@ -56,9 +56,7 @@
     isError: $gameSessionPlayers.isError || $users.isError,
     data: $gameSessionPlayers.data.map((player) => ({
       ...player,
-      name:
-        $users.data.find((user) => user.id === player.userId)?.name ??
-        "Unknown",
+      name: $users.data.find((user) => user.id === player.userId)?.name,
       role:
         $roles.data.find((role) => role.createdTo === player.userId)?.name ??
         null,
@@ -113,14 +111,16 @@
   const activeRoleUser = $derived.by(() =>
     $users.data.find((user) => user.id === activeRole?.createdTo),
   );
-  const allRolesHaveNames = $derived.by(() =>
-    $roles.data.length > 0 && $roles.data.every((role) => role.name)
-  );
-  const isMyTurnToGuess = $derived.by(() =>
-    activeRole?.createdTo === $session.data?.user.id
+  const isMyTurnToGuess = $derived.by(
+    () => activeRole?.createdTo === $session.data?.user.id,
   );
   $effect(() => {
-    if (!$roles.isFetched || $session.isPending || !$game.isFetched || $game.data?.status === "waiting") {
+    if (
+      !$roles.isFetched ||
+      $session.isPending ||
+      !$game.isFetched ||
+      $game.data?.status === "waiting"
+    ) {
       return;
     }
     const roleForMySpecification = $roles.data.find(
@@ -177,15 +177,7 @@
           >
         </div>
       </div>
-      
-      {#if $game.data?.status === "planning" && allRolesHaveNames && currentPlayer?.isAdmin}
-        <div class="w-full">
-          <p class="text-white text-lg text-center">
-            All roles have been created! The game will start automatically.
-          </p>
-        </div>
-      {/if}
-      
+
       {#if $game.data?.status === "playing" && !isMyTurnToGuess}
         <div class="w-full text-center">
           <p class="text-white text-lg">
@@ -193,10 +185,12 @@
           </p>
         </div>
       {/if}
-      
+
       {#if $game.data?.status === "finished"}
         <div class="w-full text-center">
-          <div class="bg-green-100 border border-green-400 text-green-700 p-4 rounded-lg">
+          <div
+            class="bg-green-100 border border-green-400 text-green-700 p-4 rounded-lg"
+          >
             <h2 class="text-2xl font-bold mb-2">Round Complete!</h2>
             <p class="text-lg">All players have guessed their roles.</p>
           </div>
@@ -235,7 +229,7 @@
         </div>
       {:else}
         {#each players.data as player (player.userId)}
-          <PlayerCard name={player.name} status={player.status}>
+          <PlayerCard name={player.name || "Not set"} status={player.status}>
             {#if $game.data?.status === "waiting"}
               <PlayerCardPreparationContent status={player.status} />
             {:else}
