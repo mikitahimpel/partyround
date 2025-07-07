@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createForm } from "@tanstack/svelte-form";
+  import { useQueryClient } from "@tanstack/svelte-query";
   import z from "zod";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
@@ -10,12 +11,15 @@
   import { page } from "$app/state";
 
   const gameServiceQueryClient = injectGameServiceQueryClient();
+  const queryClient = useQueryClient();
   const guessRoleMutation = createMutation(
     gameServiceQueryClient.role.guessRole.mutationOptions({
       onSuccess(data) {
         if (!data) {
           throw new Error("Failed to guess role");
         }
+        queryClient.setQueryData(gameServiceQueryClient.game.value.key(), data);
+
         goto(`/app/game/${page.params.connectionString}`);
       },
     }),

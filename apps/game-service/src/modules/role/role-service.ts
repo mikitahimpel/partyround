@@ -1,13 +1,17 @@
 import { errAsync, ok, okAsync, ResultAsync } from "neverthrow";
 import { Database, schema } from "../../infra/db";
-import { createDatabaseError } from "../../common/errors";
+import {
+  createDatabaseError,
+  DatabaseError,
+  UnknownError,
+} from "../../common/errors";
 import { and, eq, isNull } from "drizzle-orm";
 import {
   IncorrectRoleGuessError,
   CannotUpdateRoleError,
   RoleOutOfTurnError,
 } from "./role-errors";
-import { Game, Role, StartedGame } from "@who-am-i/core";
+import { Role, StartedGame } from "@who-am-i/core";
 import { Logger } from "../../infra/logger";
 
 export const buildCreateRole =
@@ -104,20 +108,6 @@ export const buildGetNextUnguessedRolePosition =
       (unguessedRoles) => unguessedRoles[activePosition + 1]?.position ?? 0,
     );
 
-// export function getNextUnguessedRolePosition({
-//   activePosition,
-//   roleQuantity,
-// }: {
-//   activePosition: number;
-//   roleQuantity: number;
-// }) {
-//   const nextPosition = activePosition + 1;
-//   if (nextPosition >= roleQuantity) {
-//     return 0;
-//   }
-//   return nextPosition;
-// }
-
 export const buildUpdateActiveRole =
   ({
     db,
@@ -142,7 +132,7 @@ export const buildUpdateActiveRole =
               status: nextPosition !== null ? "playing" : "finished",
             })
             .returning()
-            .then(([updatedGame]) => updatedGame),
+            .then(([updatedGame]) => updatedGame as StartedGame),
           createDatabaseError,
         ),
       )
@@ -165,9 +155,6 @@ export const buildGuessRoleBase =
     userId: string;
     guess: string;
   }) => {
-    if (!role) {
-      return errAsync(new CannotUpdateRoleError());
-    }
     if (role.position !== game.activeRolePosition) {
       return errAsync(new RoleOutOfTurnError());
     }
@@ -204,14 +191,20 @@ export const buildGuessRole =
     updateActiveRole: (args: {
       round: number;
       activePosition: number;
-    }) => ResultAsync<Game, Error>;
+    }) => ResultAsync<StartedGame, Error>;
     getGame: () => ResultAsync<StartedGame, Error>;
     guessRoleBase: (args: {
       role: Role;
       game: StartedGame;
       userId: string;
       guess: string;
-    }) => ResultAsync<Role, Error>;
+    }) => ResultAsync<
+      Role,
+      | DatabaseError
+      | UnknownError
+      | RoleOutOfTurnError
+      | IncorrectRoleGuessError
+    >;
   }) =>
   ({ guess, userId }: { guess: string; userId: string }) =>
     getGame().andThen((game) =>

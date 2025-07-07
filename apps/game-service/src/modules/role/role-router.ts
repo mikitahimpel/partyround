@@ -10,7 +10,8 @@ import {
 } from "./role-service";
 import { buildGetGame, buildGetStartedGame } from "../game";
 import { ORPCError } from "@orpc/server";
-import { CannotUpdateRoleError } from "./role-errors";
+import { CannotUpdateRoleError, IncorrectRoleGuessError } from "./role-errors";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
 
 export const roleRouter = protectedProcedure.router({
   allByRound: protectedProcedure
@@ -67,7 +68,7 @@ export const roleRouter = protectedProcedure.router({
         logger: context.logger,
         updateActiveRole,
       });
-      return guessRole({
+      const guessRoleResult = await guessRole({
         guess: input.guess,
         userId: context.user.id,
       })
@@ -79,6 +80,22 @@ export const roleRouter = protectedProcedure.router({
             context.reactiveEndpointsHandler.publish("role-updated", role),
           );
         })
-        .unwrapOr(null);
+        .andThen(({ gameResult, roleResult }) =>
+          ResultAsync.combine([
+            gameResult,
+            roleResult.orElse((error) =>
+              error instanceof IncorrectRoleGuessError
+                ? okAsync(null)
+                : errAsync(error),
+            ),
+          ]).map(([game, role]) => ({ game, role })),
+        );
+      if (guessRoleResult.isErr()) {
+        throw new ORPCError("INTERNAL_SERVER_ERROR");
+      }
+      return {
+        game: guessRoleResult.value.game,
+        role: guessRoleResult.value.role,
+      };
     }),
 });
