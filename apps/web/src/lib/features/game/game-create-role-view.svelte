@@ -1,35 +1,29 @@
 <script lang="ts">
   import { createForm } from "@tanstack/svelte-form";
+  import { createMutation, useQueryClient } from "@tanstack/svelte-query";
+  import { injectGameServiceQueryClient } from "$lib/infra/api";
   import z from "zod";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
-  import { injectGameServiceQueryClient } from "$lib/infra/api";
-  import {
-    createMutation,
-    createQuery,
-    useQueryClient,
-  } from "@tanstack/svelte-query";
-  import { goto } from "$app/navigation";
-  import { page } from "$app/state";
-  import type { Role } from "@who-am-i/core";
-  import { authClient } from "$lib/infra/auth";
+  import type { Role, Game } from "@who-am-i/core";
+
+  type Props = {
+    game: Game;
+  };
+
+  let { game }: Props = $props();
 
   const queryClient = useQueryClient();
   const gameServiceQueryClient = injectGameServiceQueryClient();
-  const game = createQuery(gameServiceQueryClient.game.value.queryOptions());
+
   const createRoleMutation = createMutation(
     gameServiceQueryClient.role.setupRoleName.mutationOptions({
       onSuccess(data) {
-        const activeRound = $game.data?.activeRound;
-        if (!activeRound) {
-          throw new Error("Game is not started");
-        }
-        // TODO: rework on BE to error
-        if (!data) {
-          throw new Error("Role is not created");
-        }
-        queryClient.setQueryData(
+        const activeRound = game?.activeRound;
+        if (!activeRound || !data) return;
+
+        queryClient?.setQueryData(
           gameServiceQueryClient.role.allByRound.key({
             input: { round: activeRound },
           }),
@@ -40,43 +34,18 @@
                 : role,
             ),
         );
-        goto(`/app/game/${page.params.connectionString}`);
       },
     }),
   );
-  const session = authClient.useSession();
-  const roles = $derived.by(() =>
-    createQuery(
-      gameServiceQueryClient.role.allByRound.queryOptions({
-        enabled: $game.data?.activeRound !== null,
-        input: { round: $game.data?.activeRound ?? 0 },
-        initialData: [],
-      }),
-    ),
-  );
-  $effect(() => {
-    if (!$roles.isFetched || $session.isPending) {
-      return;
-    }
-    const roleForMySpecification = $roles.data.find(
-      (role) => role.createdBy === $session.data?.user.id,
-    );
-    if (!roleForMySpecification) {
-      throw new Error("Role for my specification not found");
-    }
-    if (roleForMySpecification?.name) {
-      goto(`/app/game/${page.params.connectionString}`);
-    }
-  });
+
   const validationSchema = z.object({
     roleName: z.string().min(3, "Role name must be at least 3 characters"),
   });
+
   const form = createForm(() => ({
     defaultValues: { roleName: "" },
     onSubmit: async ({ value }) => {
-      $createRoleMutation.mutate({
-        name: value.roleName,
-      });
+      $createRoleMutation.mutate({ name: value.roleName });
     },
     validators: {
       onSubmit: validationSchema,
@@ -85,7 +54,7 @@
 </script>
 
 <form
-  class="flex flex-col items-center justify-between h-dvh py-8 px-8 max-w-md mx-auto"
+  class="flex flex-col items-center justify-between h-full py-8 px-8"
   onsubmit={(e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -134,8 +103,12 @@
     variant="secondary"
     class="w-full mt-6"
     type="submit"
-    disabled={!form.state.isValid}
+    disabled={!form.state.isValid || $createRoleMutation.isPending}
   >
-    Create
+    {#if $createRoleMutation.isPending}
+      Creating...
+    {:else}
+      Create
+    {/if}
   </Button>
 </form>

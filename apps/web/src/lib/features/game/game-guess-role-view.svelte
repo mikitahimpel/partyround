@@ -1,38 +1,35 @@
 <script lang="ts">
   import { createForm } from "@tanstack/svelte-form";
-  import { useQueryClient } from "@tanstack/svelte-query";
+  import { createMutation, useQueryClient } from "@tanstack/svelte-query";
+  import { injectGameServiceQueryClient } from "$lib/infra/api";
   import z from "zod";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
-  import { injectGameServiceQueryClient } from "$lib/infra/api";
-  import { createMutation } from "@tanstack/svelte-query";
-  import { goto } from "$app/navigation";
-  import { page } from "$app/state";
 
-  const gameServiceQueryClient = injectGameServiceQueryClient();
   const queryClient = useQueryClient();
+  const gameServiceQueryClient = injectGameServiceQueryClient();
+
   const guessRoleMutation = createMutation(
     gameServiceQueryClient.role.guessRole.mutationOptions({
       onSuccess(data) {
-        if (!data) {
-          throw new Error("Failed to guess role");
-        }
-        queryClient.setQueryData(gameServiceQueryClient.game.value.key(), data);
-
-        goto(`/app/game/${page.params.connectionString}`);
+        if (!data) return;
+        queryClient?.setQueryData(
+          gameServiceQueryClient.game.value.key(),
+          data.game,
+        );
       },
     }),
   );
+
   const validationSchema = z.object({
     roleGuess: z.string().min(1, "Please enter a role name"),
   });
+
   const form = createForm(() => ({
     defaultValues: { roleGuess: "" },
     onSubmit: async ({ value }) => {
-      $guessRoleMutation.mutate({
-        guess: value.roleGuess,
-      });
+      $guessRoleMutation.mutate({ guess: value.roleGuess });
     },
     validators: {
       onSubmit: validationSchema,
@@ -41,7 +38,7 @@
 </script>
 
 <form
-  class="flex flex-col items-center justify-between h-dvh py-8 px-8 max-w-md mx-auto"
+  class="flex flex-col items-center justify-between h-full py-8 px-8"
   onsubmit={(e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -49,9 +46,7 @@
   }}
 >
   <div class="flex flex-col items-center w-full">
-    <h1
-      class="text-5xl font-bold text-white filter drop-shadow-lg font-clash title-shadow mb-16"
-    >
+    <h1 class="text-5xl font-bold text-white filter drop-shadow-lg font-clash title-shadow mb-16">
       Guess your role
     </h1>
     <img
@@ -63,9 +58,9 @@
     <div class="mt-8 w-full">
       <form.Field name="roleGuess">
         {#snippet children(field)}
-          <Label class="md:w-128 ml-3 mb-1" for={field.name}
-            >What's your role?</Label
-          >
+          <Label class="md:w-128 ml-3 mb-1" for={field.name}>
+            What's your role?
+          </Label>
           <Input
             id={field.name}
             name={field.name}

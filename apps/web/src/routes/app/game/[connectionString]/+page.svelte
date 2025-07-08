@@ -1,144 +1,82 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { createMutation, createQuery } from "@tanstack/svelte-query";
+  import { createQuery } from "@tanstack/svelte-query";
   import {
     injectGameServiceQueryClient,
     injectCommonServiceQueryClient,
   } from "$lib/infra/api";
-  import PlayerCard from "$lib/features/game/player-card.svelte";
-  import { Button } from "$lib/ui/components/button";
   import { authClient } from "$lib/infra/auth";
-  import { capitalize } from "$lib/common/string-utils";
   import { goto } from "$app/navigation";
-  import PlayerCardPreparationContent from "$lib/features/game/player-card-preparation-content.svelte";
-  import PlayerCardPlayingContent from "$lib/features/game/player-card-playing-content.svelte";
+  import {
+    createPlayersWithUserData,
+    createGameViewState,
+  } from "$lib/features/game/game-service";
+  import GameWaitingView from "$lib/features/game/game-waiting-view.svelte";
+  import GameCreateRoleView from "$lib/features/game/game-create-role-view.svelte";
+  import GameGuessRoleView from "$lib/features/game/game-guess-role-view.svelte";
+  import GamePlayingView from "$lib/features/game/game-playing-view.svelte";
 
   const session = authClient.useSession();
+  const gameServiceQueryClient = injectGameServiceQueryClient();
+  const commonServiceQueryClient = injectCommonServiceQueryClient();
+
   const gameSession = createQuery(
-    injectCommonServiceQueryClient().gameSession.byConnectionString.queryOptions(
-      {
-        input: {
-          connectionString: page.params.connectionString,
-        },
+    commonServiceQueryClient.gameSession.byConnectionString.queryOptions({
+      input: {
+        connectionString: page.params.connectionString,
       },
-    ),
+    }),
   );
-  const gameSessionPlayers = $derived.by(() =>
-    createQuery(
-      injectGameServiceQueryClient().player.all.queryOptions({
-        initialData: [],
-      }),
-    ),
+
+  const gameSessionPlayers = createQuery(
+    gameServiceQueryClient.player.all.queryOptions({
+      initialData: [],
+    }),
   );
+
   const users = $derived.by(() =>
     createQuery(
-      injectCommonServiceQueryClient().user.all.queryOptions({
+      commonServiceQueryClient.user.all.queryOptions({
         enabled: $gameSessionPlayers.data.length > 0,
         input: { ids: $gameSessionPlayers.data.map((player) => player.userId) },
         initialData: [],
       }),
     ),
   );
-  const game = createQuery(
-    injectGameServiceQueryClient().game.value.queryOptions(),
-  );
+
+  const game = createQuery(gameServiceQueryClient.game.value.queryOptions());
+
   const roles = $derived.by(() =>
     createQuery(
-      injectGameServiceQueryClient().role.allByRound.queryOptions({
+      gameServiceQueryClient.role.allByRound.queryOptions({
         enabled: $game.data?.activeRound !== null,
         input: { round: $game.data?.activeRound ?? 0 },
         initialData: [],
       }),
     ),
   );
-  const players = $derived({
-    isLoading: $gameSessionPlayers.isLoading || $users.isLoading,
-    isError: $gameSessionPlayers.isError || $users.isError,
-    data: $gameSessionPlayers.data.map((player) => ({
-      ...player,
-      name: $users.data.find((user) => user.id === player.userId)?.name,
-      role:
-        $roles.data.find((role) => role.createdTo === player.userId)?.name ??
-        null,
-    })),
-    error: $gameSessionPlayers.error || $users.error,
-  });
-  const updatePlayerStatusMutation = createMutation(
-    injectGameServiceQueryClient().player.changeStatus.mutationOptions(),
+
+  const gameViewState = $derived.by(() =>
+    $game.data && $roles.data && $session.data
+      ? createGameViewState($game.data, $roles.data, $session.data.user.id)
+      : null,
   );
-  const startGameMutation = createMutation(
-    injectGameServiceQueryClient().game.start.mutationOptions(),
+
+  const players = $derived.by(() =>
+    $gameSessionPlayers.data.length > 0 &&
+    $users.data.length > 0 &&
+    $roles.data.length > 0
+      ? createPlayersWithUserData(
+          $gameSessionPlayers.data,
+          $users.data,
+          $roles.data,
+        )
+      : null,
   );
-  const currentPlayer = $derived.by(() =>
-    $gameSessionPlayers.data.find(
-      (player) => player.userId === $session.data?.user.id,
-    ),
-  );
-  const currentPlayerStatus = $derived.by(() => {
-    if (!currentPlayer) {
-      return "not ready";
-    }
-    if (currentPlayer.status === "disconnected") {
-      return "not ready";
-    }
-    return currentPlayer.status;
-  });
-  const updatePlayerStatus = () => {
-    $updatePlayerStatusMutation.mutate({
-      status: currentPlayerStatus === "ready" ? "not ready" : "ready",
-    });
-  };
+
   game.subscribe(({ error }) => {
     if (error) {
       goto("/app");
-    }
-  });
-  const isAllPlayersReady = $derived.by(() =>
-    $gameSessionPlayers.data.every((player) => player.status === "ready"),
-  );
-  const isMoreThanOnePlayer = $derived.by(
-    () => $gameSessionPlayers.data.length > 1,
-  );
-  const isStartGameAvailable = $derived.by(
-    () =>
-      !$startGameMutation.isPending && isAllPlayersReady && isMoreThanOnePlayer,
-  );
-  const activeRole = $derived.by(() =>
-    $roles.data.find(
-      (role) => role.position === $game.data?.activeRolePosition,
-    ),
-  );
-  const activeRoleUser = $derived.by(() =>
-    $users.data.find((user) => user.id === activeRole?.createdTo),
-  );
-  const isMyTurnToGuess = $derived.by(
-    () => activeRole?.createdTo === $session.data?.user.id,
-  );
-  $effect(() => {
-    if (
-      !$roles.isFetched ||
-      $session.isPending ||
-      !$game.isFetched ||
-      $game.data?.status === "waiting"
-    ) {
-      return;
-    }
-    const roleForMySpecification = $roles.data.find(
-      (role) => role.createdBy === $session.data?.user.id,
-    );
-    if (!roleForMySpecification) {
-      throw new Error("Role for my specification not found");
-    }
-    if (!roleForMySpecification?.name) {
-      goto(`/app/game/${page.params.connectionString}/create-role`);
-    }
-  });
-  $effect(() => {
-    if (!$game.isFetched || !$roles.isFetched || $session.isPending) {
-      return;
-    }
-    if ($game.data?.status === "playing" && isMyTurnToGuess) {
-      goto(`/app/game/${page.params.connectionString}/guess-role`);
     }
   });
 </script>
@@ -150,94 +88,27 @@
     >
       {$gameSession.data?.name}
     </h1>
-    {#if $game.data?.status !== "waiting"}
-      <div
-        class="grid bg-white grid-cols-3 gap-4 rounded-2xl p-4 border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] w-full"
-      >
-        <div class="flex flex-col items-center">
-          <span class="text-lg font-bold">Turn</span>
-          <span class="text-lg font-semibold truncate max-w-full"
-            >{activeRoleUser?.name ? activeRoleUser?.name : "Loading..."}</span
-          >
-        </div>
-        <div class="flex flex-col items-center">
-          <span class="text-lg font-bold">Status</span>
-          <span class="text-lg font-semibold"
-            >{$game.data?.status
-              ? capitalize($game.data?.status)
-              : "Loading..."}</span
-          >
-        </div>
-        <div class="flex flex-col items-center">
-          <span class="text-lg font-bold">Round</span>
-          <span class="text-lg font-semibold"
-            >{$game.data?.activeRound
-              ? $game.data?.activeRound
-              : "Loading..."}</span
-          >
-        </div>
-      </div>
 
-      {#if $game.data?.status === "playing" && !isMyTurnToGuess}
-        <div class="w-full text-center">
-          <p class="text-white text-lg">
-            Waiting for {activeRoleUser?.name ?? "someone"} to guess their role...
-          </p>
-        </div>
-      {/if}
-
-      {#if $game.data?.status === "finished"}
-        <div class="w-full text-center">
-          <div
-            class="bg-green-100 border border-green-400 text-green-700 p-4 rounded-lg"
-          >
-            <h2 class="text-2xl font-bold mb-2">Round Complete!</h2>
-            <p class="text-lg">All players have guessed their roles.</p>
-          </div>
-        </div>
+    {#if $game.data && players && $roles.data && $users.data && $gameSessionPlayers.data}
+      {#if gameViewState === "waiting"}
+        <GameWaitingView
+          {players}
+          gameSessionPlayers={$gameSessionPlayers.data}
+        />
+      {:else if gameViewState === "create-role"}
+        <GameCreateRoleView game={$game.data} />
+      {:else if gameViewState === "guess-role"}
+        <GameGuessRoleView />
+      {:else if gameViewState === "playing" || gameViewState === "finished"}
+        <GamePlayingView
+          game={$game.data}
+          {players}
+          roles={$roles.data}
+          users={$users.data}
+        />
       {/if}
     {:else}
-      <div class="flex gap-4 w-full">
-        <Button
-          disabled={$updatePlayerStatusMutation.isPending}
-          onclick={updatePlayerStatus}
-          variant="secondary"
-          class="flex-1"
-          >{currentPlayerStatus === "ready" ? "Not ready" : "Ready"}</Button
-        >
-        {#if currentPlayer?.isAdmin}
-          <Button
-            disabled={!isStartGameAvailable}
-            onclick={() => $startGameMutation.mutate({})}
-            variant="secondary"
-            class="flex-1">Start</Button
-          >
-        {/if}
-      </div>
+      Loading...
     {/if}
-
-    <div class="grid grid-cols-2 gap-4 justify-items-center w-full">
-      {#if players.isLoading}
-        <div class="col-span-full text-center">
-          <span class="text-white">Loading players...</span>
-        </div>
-      {:else if players.error}
-        <div
-          class="col-span-full text-center bg-destructive/10 text-destructive p-4 rounded-lg"
-        >
-          Error loading players: {players.error.message}
-        </div>
-      {:else}
-        {#each players.data as player (player.userId)}
-          <PlayerCard name={player.name || "Not set"} status={player.status}>
-            {#if $game.data?.status === "waiting"}
-              <PlayerCardPreparationContent status={player.status} />
-            {:else}
-              <PlayerCardPlayingContent role={player.role ?? "Waiting..."} />
-            {/if}
-          </PlayerCard>
-        {/each}
-      {/if}
-    </div>
   </div>
 </div>
