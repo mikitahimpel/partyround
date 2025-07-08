@@ -28,10 +28,12 @@ export const buildStartRoundWithPlayers =
   }: StartRoundWithPlayersDeps) =>
   ({ players }: { players: Player[] }) => {
     logger.info("Starting round with provided players");
+
     return getGame()
       .andThen((game) => {
         const activeRound =
           game.activeRound === null ? 1 : game.activeRound + 1;
+
         return updateActiveGameRound(activeRound);
       })
       .andThen((game) =>
@@ -41,6 +43,7 @@ export const buildStartRoundWithPlayers =
       )
       .andThen(({ game, pairs }) => {
         const positions = generateRandomArray(pairs.length);
+
         return ResultAsync.combine(
           pairs.map((pair, index) =>
             createRole({
@@ -66,6 +69,7 @@ export const buildStartRound =
   ({ logger, getAllPlayers, startRoundWithPlayers }: StartRoundDeps) =>
   () => {
     logger.info("Starting round with fetching all players");
+
     return getAllPlayers().andThen((players) =>
       startRoundWithPlayers({ players }),
     );

@@ -18,6 +18,7 @@ export const roundRouter = protectedProcedure.router({
         updateActiveGameRound,
         createRole,
       });
+
       return buildStartRound({
         ...newContext,
         getAllPlayers,

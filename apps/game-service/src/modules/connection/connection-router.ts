@@ -24,6 +24,7 @@ export const connectionRouter = protectedProcedure.router({
           });
         }
         const isFirst = players.length === 0;
+
         if (!isFirst) {
           return buildGetGame({ ...context })()
             .andThen((game) => {
@@ -31,6 +32,7 @@ export const connectionRouter = protectedProcedure.router({
                 context.logger.info("Game is not in waiting status to connect");
                 return err(new ConnectionNotAllowedError());
               }
+
               return ok(game);
             })
             .andThen(() =>

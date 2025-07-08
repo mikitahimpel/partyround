@@ -36,17 +36,21 @@ export const roleRouter = protectedProcedure.router({
         userId: context.user.id,
       }).andTee((result) => {
         const { role } = result;
+
         if ("game" in result && result.game) {
           context.reactiveEndpointsHandler.publish("game-updated", result.game);
         }
+
         context.reactiveEndpointsHandler.publish("role-updated", role);
       });
       if (result.isErr()) {
         if (result.error instanceof CannotUpdateRoleError) {
           throw new ORPCError("NOT_FOUND");
         }
+
         throw new ORPCError("INTERNAL_SERVER_ERROR");
       }
+
       return result.value;
     }),
   guessRole: protectedProcedure
@@ -97,6 +101,7 @@ export const roleRouter = protectedProcedure.router({
 
         throw new ORPCError("INTERNAL_SERVER_ERROR");
       }
+
       return {
         game: guessRoleResult.value.game,
         role: guessRoleResult.value.role,

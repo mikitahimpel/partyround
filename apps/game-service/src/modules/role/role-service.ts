@@ -79,6 +79,7 @@ export const buildSetupRoleName =
         ).andThen((roles) => {
           const isAllRolesHaveNames =
             roles.length > 0 && roles.every((r) => r.name);
+
           if (isAllRolesHaveNames) {
             return ResultAsync.fromPromise(
               db
@@ -89,6 +90,7 @@ export const buildSetupRoleName =
               createDatabaseError,
             ).map((game) => ({ role, game }));
           }
+
           return okAsync({ role });
         }),
       );
@@ -175,9 +177,11 @@ export const buildGuessRoleBase =
     }
     const isCorrect =
       role.name?.toLowerCase().trim() === guess.toLowerCase().trim();
+
     if (!isCorrect) {
       return errAsync(new IncorrectRoleGuessError());
     }
+
     return ResultAsync.fromPromise(
       db
         .update(schema.role)

@@ -20,6 +20,7 @@ export const buildCreateGameSession =
         .returning()
     )[0];
     logger.info("Game session created", { gameSession });
+
     return gameSession;
   };
 
@@ -31,7 +32,9 @@ export const buildGetGameSessionByConnectionString =
     });
     if (!gameSession) {
       logger.error("Game session not found", { connectionString });
+
       throw new Error("Game session not found");
     }
+
     return gameSession;
   };

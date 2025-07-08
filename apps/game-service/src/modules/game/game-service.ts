@@ -66,9 +66,11 @@ export const buildStartGame =
         if (!player) {
           return err(new PlayerNotFoundError());
         }
+
         if (!player.isAdmin) {
           return err(new PlayerNotAdminError());
         }
+
         return ok(player);
       })
       .andThen(() => getAllPlayers())
@@ -76,9 +78,11 @@ export const buildStartGame =
         if (players.length < 2) {
           return err(new NotEnoughPlayersError());
         }
+
         if (players.some((player) => player.status !== "ready")) {
           return err(new PlayersNotReadyError());
         }
+
         return ok(players);
       })
       .andThen((players) => {
@@ -107,6 +111,7 @@ export const buildGetGame =
         if (!game) {
           return err(new GameNotFoundError());
         }
+
         return ok(game);
       })
       .orTee((error) => {
@@ -120,6 +125,7 @@ export const buildGetStartedGame =
       if (game.status === "waiting") {
         return err(new GameNotStartedError());
       }
+
       return ok(game as StartedGame);
     });
 
