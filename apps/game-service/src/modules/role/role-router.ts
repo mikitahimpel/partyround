@@ -91,6 +91,10 @@ export const roleRouter = protectedProcedure.router({
           ]).map(([game, role]) => ({ game, role })),
         );
       if (guessRoleResult.isErr()) {
+        context.logger.error("Guess role error", {
+          error: guessRoleResult.error.message,
+        });
+
         throw new ORPCError("INTERNAL_SERVER_ERROR");
       }
       return {

@@ -1,4 +1,4 @@
-import { errAsync, ok, okAsync, ResultAsync } from "neverthrow";
+import { err, errAsync, ok, okAsync, ResultAsync } from "neverthrow";
 import { Database, schema } from "../../infra/db";
 import {
   createDatabaseError,
@@ -10,6 +10,7 @@ import {
   IncorrectRoleGuessError,
   CannotUpdateRoleError,
   RoleOutOfTurnError,
+  AllRolesAreGuessedError,
 } from "./role-errors";
 import { Role, StartedGame } from "@who-am-i/core";
 import { Logger } from "../../infra/logger";
@@ -104,9 +105,23 @@ export const buildGetNextUnguessedRolePosition =
         )
         .orderBy(schema.role.position),
       createDatabaseError,
-    ).map(
-      (unguessedRoles) => unguessedRoles[activePosition + 1]?.position ?? 0,
-    );
+    )
+      .andThen((unguessedRoles) => {
+        if (unguessedRoles.length === 0) {
+          return err(new AllRolesAreGuessedError());
+        }
+
+        const nextRole = unguessedRoles.find(
+          ({ position }) => position > activePosition,
+        );
+
+        if (!nextRole) {
+          return ok(unguessedRoles[0]);
+        }
+
+        return ok(nextRole);
+      })
+      .map(({ position }) => position);
 
 export const buildUpdateActiveRole =
   ({

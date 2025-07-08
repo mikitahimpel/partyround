@@ -18,3 +18,10 @@ export class IncorrectRoleGuessError extends Error {
     this.name = "IncorrectRoleGuessError";
   }
 }
+
+export class AllRolesAreGuessedError extends Error {
+  constructor() {
+    super("All roles are guessed");
+    this.name = "AllRolesAreGuessedError";
+  }
+}
