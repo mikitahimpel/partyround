@@ -5,13 +5,21 @@ import {
   buildUpdatePlayerStatus,
   buildGetAllPlayers,
 } from "../player";
-import { buildCreateGame, buildGetGame } from "../game";
+import {
+  buildCreateGame,
+  buildCreateGameRepo,
+  buildGetGame,
+  buildGetGameRepo,
+} from "../game";
 import { ConnectionNotAllowedError } from "./connection-errors";
 
 export const connectionRouter = protectedProcedure.router({
   // TODO: rework to transaction but it has some bugs https://github.com/drizzle-team/drizzle-orm/issues/2275
   connect: protectedProcedure.handler(async ({ context }) => {
     context.logger.info("Connect");
+    const getGameRepo = buildGetGameRepo(context);
+    const createGameRepo = buildCreateGameRepo(context);
+
     const result = await buildGetAllPlayers({ ...context })()
       .andThen((players) => {
         const userId = context.user.id;
@@ -26,7 +34,7 @@ export const connectionRouter = protectedProcedure.router({
         const isFirst = players.length === 0;
 
         if (!isFirst) {
-          return buildGetGame({ ...context })()
+          return buildGetGame({ ...context, getGame: getGameRepo })()
             .andThen((game) => {
               if (game.status !== "waiting") {
                 context.logger.info("Game is not in waiting status to connect");
@@ -52,7 +60,7 @@ export const connectionRouter = protectedProcedure.router({
             userId,
             isAdmin: true,
           }),
-          buildCreateGame({ ...context })(),
+          buildCreateGame({ ...context, createGame: createGameRepo })(),
         ]).andTee(([player]) => {
           context.reactiveEndpointsHandler.publish("player-added", player);
         });

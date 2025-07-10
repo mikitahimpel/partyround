@@ -17,7 +17,7 @@ export const player = sqliteTable("player", {
 export const game = sqliteTable("game", {
   id: int("id").primaryKey({ autoIncrement: true }),
   status: text("status", {
-    enum: ["waiting", "playing", "planning", "paused", "finished"],
+    enum: ["waiting", "playing", "planning", "paused", "finished", "round-ended"],
   })
     .notNull()
     .default("waiting"),

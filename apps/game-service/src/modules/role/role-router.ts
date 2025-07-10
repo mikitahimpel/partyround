@@ -1,4 +1,6 @@
 import { z } from "zod/v4";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
+import { ORPCError } from "@orpc/server";
 import { protectedProcedure } from "../../infra/orpc";
 import {
   buildGetAllByRound,
@@ -8,20 +10,32 @@ import {
   buildGuessRoleBase,
   buildUpdateActiveRole,
 } from "./role-service";
-import { buildGetGame, buildGetStartedGame } from "../game";
-import { ORPCError } from "@orpc/server";
+import {
+  buildGetAllRolesByRound,
+  buildUpdateRoleName,
+  buildGetUnguessedRolesByRound,
+  buildMarkRoleAsGuessed,
+  buildGetRoleByUserAndRound,
+} from "./role-repo";
+import {
+  buildGetGame,
+  buildGetStartedGame,
+  buildUpdateGameStatusRepo,
+  buildUpdateGameActiveRoleRepo,
+  buildGetGameRepo,
+} from "../game";
 import { CannotUpdateRoleError, IncorrectRoleGuessError } from "./role-errors";
-import { errAsync, okAsync, ResultAsync } from "neverthrow";
 
 export const roleRouter = protectedProcedure.router({
   allByRound: protectedProcedure
     .input(z.object({ round: z.number() }))
-    .handler(({ context, input }) =>
-      buildGetAllByRound(context)({
+    .handler(({ context, input }) => {
+      const getAllRolesByRound = buildGetAllRolesByRound(context);
+      return buildGetAllByRound({ getAllRolesByRound })({
         round: input.round,
         userId: context.user.id,
-      }).unwrapOr([]),
-    ),
+      }).unwrapOr([]);
+    }),
   onUpdated: protectedProcedure.handler(({ context }) =>
     context.reactiveEndpointsHandler.define("role-updated"),
   ),
@@ -31,7 +45,15 @@ export const roleRouter = protectedProcedure.router({
   setupRoleName: protectedProcedure
     .input(z.object({ name: z.string() }))
     .handler(async ({ context, input }) => {
-      const result = await buildSetupRoleName(context)({
+      const updateRoleName = buildUpdateRoleName(context);
+      const getAllRolesByRound = buildGetAllRolesByRound(context);
+      const updateGameStatus = buildUpdateGameStatusRepo(context);
+
+      const result = await buildSetupRoleName({
+        updateRoleName,
+        getAllRolesByRound,
+        updateGameStatus,
+      })({
         name: input.name,
         userId: context.user.id,
       }).andTee((result) => {
@@ -56,21 +78,30 @@ export const roleRouter = protectedProcedure.router({
   guessRole: protectedProcedure
     .input(z.object({ guess: z.string() }))
     .handler(async ({ context, input }) => {
-      const getGame = buildGetGame(context);
+      const getGameRepo = buildGetGameRepo(context);
+      const getGame = buildGetGame({ ...context, getGame: getGameRepo });
       const getStartedGame = buildGetStartedGame({ getGame });
-      const getNextUnguessedRolePosition =
-        buildGetNextUnguessedRolePosition(context);
-      const guessRoleBase = buildGuessRoleBase(context);
+      const getUnguessedRolesByRound = buildGetUnguessedRolesByRound(context);
+      const updateGameActiveRole = buildUpdateGameActiveRoleRepo(context);
+      const markRoleAsGuessed = buildMarkRoleAsGuessed(context);
+      const getRoleByUserAndRound = buildGetRoleByUserAndRound(context);
+      const updateGameStatus = buildUpdateGameStatusRepo(context);
+
+      const getNextUnguessedRolePosition = buildGetNextUnguessedRolePosition({
+        getUnguessedRolesByRound,
+      });
+      const guessRoleBase = buildGuessRoleBase({ markRoleAsGuessed });
       const updateActiveRole = buildUpdateActiveRole({
-        ...context,
+        logger: context.logger,
         getNextUnguessedRolePosition,
+        updateGameActiveRole,
+        updateGameStatus,
       });
       const guessRole = buildGuessRole({
-        db: context.db,
         guessRoleBase,
         getGame: getStartedGame,
-        logger: context.logger,
         updateActiveRole,
+        getRoleByUserAndRound,
       });
       const guessRoleResult = await guessRole({
         guess: input.guess,

@@ -1,4 +1,4 @@
-import { Game, Player, Role, StartedGame } from "@who-am-i/core";
+import { Game, GameStatus, Player, Role, StartedGame } from "@who-am-i/core";
 import { ResultAsync } from "neverthrow";
 import { Logger } from "../../infra/logger";
 import { generateRandomPairs } from "./random-id-pairs-service";
@@ -8,9 +8,10 @@ import { generateRandomArray } from "../../common/array-utils";
 type StartRoundWithPlayersDeps = {
   logger: Logger;
   getGame: () => ResultAsync<Game, Error>;
-  updateActiveGameRound: (
-    round: number,
-  ) => ResultAsync<StartedGame, UnknownError | DatabaseError>;
+  updateActiveRoundAndStatus: (args: {
+    activeRound: number;
+    status: GameStatus;
+  }) => ResultAsync<StartedGame, UnknownError | DatabaseError>;
   createRole: (args: {
     createdBy: string;
     createdTo: string;
@@ -23,7 +24,7 @@ export const buildStartRoundWithPlayers =
   ({
     logger,
     getGame,
-    updateActiveGameRound,
+    updateActiveRoundAndStatus,
     createRole,
   }: StartRoundWithPlayersDeps) =>
   ({ players }: { players: Player[] }) => {
@@ -34,7 +35,10 @@ export const buildStartRoundWithPlayers =
         const activeRound =
           game.activeRound === null ? 1 : game.activeRound + 1;
 
-        return updateActiveGameRound(activeRound);
+        return updateActiveRoundAndStatus({
+          activeRound,
+          status: "planning",
+        });
       })
       .andThen((game) =>
         generateRandomPairs(players.map((player) => player.userId)).map(
@@ -60,9 +64,13 @@ export const buildStartRoundWithPlayers =
 type StartRoundDeps = {
   logger: Logger;
   getAllPlayers: () => ResultAsync<Player[], Error>;
-  startRoundWithPlayers: (args: {
-    players: Player[];
-  }) => ResultAsync<unknown, Error>;
+  startRoundWithPlayers: (args: { players: Player[] }) => ResultAsync<
+    {
+      game: StartedGame;
+      roles: Role[];
+    },
+    Error
+  >;
 };
 
 export const buildStartRound =
