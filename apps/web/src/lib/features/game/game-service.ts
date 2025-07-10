@@ -99,6 +99,7 @@ export function computeGameViewState(
   roles: Role[],
   currentUserId: string,
   showGuessSuccess?: boolean,
+  showGuessFailure?: boolean,
 ) {
   if (game.status === "waiting") {
     return "waiting";
@@ -127,6 +128,10 @@ export function computeGameViewState(
   if (game.status === "playing") {
     if (showGuessSuccess) {
       return "guess-success";
+    }
+
+    if (showGuessFailure) {
+      return "guess-failure";
     }
 
     const activeRole = roles.find(

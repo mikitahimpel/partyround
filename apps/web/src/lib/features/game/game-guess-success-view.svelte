@@ -21,8 +21,8 @@
     src="/images/done.png"
     alt="Success"
   />
-  <Card class="flex flex-col items-center w-full font-bold px-5 text-center mt-8">
-    <p class="text-2xl mb-2">You correctly guessed your role: {guessedRole}</p>
+  <Card class="flex flex-col items-center w-full font-bold px-5 py-4 text-center mt-8">
+    <p class="text-2xl">You correctly guessed your role: {guessedRole}</p>
   </Card>
 
   <Button

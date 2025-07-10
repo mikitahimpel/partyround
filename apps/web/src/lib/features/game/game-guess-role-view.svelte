@@ -9,9 +9,10 @@
 
   type Props = {
     onGuessSuccess: () => void;
+    onGuessFailure: () => void;
   };
 
-  let { onGuessSuccess }: Props = $props();
+  let { onGuessSuccess, onGuessFailure }: Props = $props();
 
   const queryClient = useQueryClient();
   const gameServiceQueryClient = injectGameServiceQueryClient();
@@ -26,6 +27,8 @@
         
         if (data.role) {
           onGuessSuccess();
+        } else {
+          onGuessFailure();
         }
       },
     }),

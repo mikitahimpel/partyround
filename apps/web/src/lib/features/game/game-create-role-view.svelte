@@ -21,7 +21,7 @@
     gameServiceQueryClient.role.setupRoleName.mutationOptions({
       onSuccess(data) {
         const activeRound = game?.activeRound;
-        if (!activeRound || !data) return;
+        if (!activeRound) return;
 
         queryClient?.setQueryData(
           gameServiceQueryClient.role.allByRound.key({
@@ -72,7 +72,7 @@
       src="/images/thinker.png"
       alt="Create role"
     />
-    <div class="mt-8 w-full">
+    <div class="mt-12 w-full">
       <form.Field name="roleName">
         {#snippet children(field)}
           <Label class="md:w-128 ml-3 mb-1" for={field.name}>Role name</Label>

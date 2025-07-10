@@ -34,39 +34,35 @@
   };
 </script>
 
-<div class="w-full space-y-6">
-  <div class="text-center">
+<div class="w-full space-y-6 flex items-center flex-col">
+  <div class="text-center mb-8">
     <h2 class="text-4xl font-bold text-white mb-4 title-shadow">
       Round {game.activeRound} Completed!
     </h2>
   </div>
 
-<div class="w-full flex justify-center">
   <img
-  class="w-72 h-72 rounded-b-4xl"
-  src="/images/hourglass.png"
-  alt="Hourglass"
-/>
-</div>
+    class="w-72 h-72 rounded-b-4xl mb-10"
+    src="/images/hourglass.png"
+    alt="Hourglass"
+  />
 
   {#if currentPlayer?.isAdmin}
-    <div class="text-center">
-      <Button
-        size="lg"
-        variant="secondary"
-        class="w-full"
-        onclick={handleStartNewRound}
-        disabled={$startNewRoundMutation.isPending}
-      >
-        {#if $startNewRoundMutation.isPending}
-          Starting New Round...
-        {:else}
-          Start New Round
-        {/if}
-      </Button>
-    </div>
+    <Button
+      size="lg"
+      variant="secondary"
+      class="w-full"
+      onclick={handleStartNewRound}
+      disabled={$startNewRoundMutation.isPending}
+    >
+      {#if $startNewRoundMutation.isPending}
+        Starting New Round...
+      {:else}
+        Start New Round
+      {/if}
+    </Button>
   {:else}
-    <Card class="text-center text-xl font-bold px-5">
+    <Card class="text-center text-xl font-bold px-5 py-4">
       Waiting for the game creator to start the next round...
     </Card>
   {/if}

@@ -16,6 +16,7 @@
   import GameCreateRoleView from "$lib/features/game/game-create-role-view.svelte";
   import GameGuessRoleView from "$lib/features/game/game-guess-role-view.svelte";
   import GameGuessSuccessView from "$lib/features/game/game-guess-success-view.svelte";
+  import GameGuessFailureView from "$lib/features/game/game-guess-failure-view.svelte";
   import GamePlayingView from "$lib/features/game/game-playing-view.svelte";
   import GameRoundRecapView from "$lib/features/game/game-round-recap-view.svelte";
 
@@ -24,6 +25,7 @@
   const commonServiceQueryClient = injectCommonServiceQueryClient();
 
   let showGuessSuccess = $state(false);
+  let showGuessFailure = $state(false);
 
   const gameSession = createQuery(
     commonServiceQueryClient.gameSession.byConnectionString.queryOptions({
@@ -68,6 +70,7 @@
           $roles.data,
           $session.data.user.id,
           showGuessSuccess,
+          showGuessFailure,
         )
       : null,
   );
@@ -88,6 +91,14 @@
 
   const handleContinueFromSuccess = () => {
     showGuessSuccess = false;
+  };
+
+  const handleGuessFailure = () => {
+    showGuessFailure = true;
+  };
+
+  const handleTryAgain = () => {
+    showGuessFailure = false;
   };
 
   const myRoleName = $derived.by(() => {
@@ -118,12 +129,17 @@
       {:else if gameViewState === "create-role"}
         <GameCreateRoleView game={$game.data} />
       {:else if gameViewState === "guess-role"}
-        <GameGuessRoleView onGuessSuccess={handleGuessSuccess} />
+        <GameGuessRoleView 
+          onGuessSuccess={handleGuessSuccess} 
+          onGuessFailure={handleGuessFailure}
+        />
       {:else if gameViewState === "guess-success"}
         <GameGuessSuccessView
           guessedRole={myRoleName}
           onContinue={handleContinueFromSuccess}
         />
+      {:else if gameViewState === "guess-failure"}
+        <GameGuessFailureView onTryAgain={handleTryAgain} />
       {:else if gameViewState === "round-ended"}
         <GameRoundRecapView
           game={$game.data}
