@@ -7,17 +7,26 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
 
+  type Props = {
+    onGuessSuccess: () => void;
+  };
+
+  let { onGuessSuccess }: Props = $props();
+
   const queryClient = useQueryClient();
   const gameServiceQueryClient = injectGameServiceQueryClient();
 
   const guessRoleMutation = createMutation(
     gameServiceQueryClient.role.guessRole.mutationOptions({
       onSuccess(data) {
-        if (!data) return;
         queryClient?.setQueryData(
           gameServiceQueryClient.game.value.key(),
           data.game,
         );
+        
+        if (data.role) {
+          onGuessSuccess();
+        }
       },
     }),
   );
@@ -38,7 +47,7 @@
 </script>
 
 <form
-  class="flex flex-col items-center justify-between h-full py-8 px-8"
+  class="flex flex-col items-center justify-between h-full w-full"
   onsubmit={(e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -46,7 +55,7 @@
   }}
 >
   <div class="flex flex-col items-center w-full">
-    <h1 class="text-5xl font-bold text-white filter drop-shadow-lg font-clash title-shadow mb-16">
+    <h1 class="text-5xl font-bold text-white filter drop-shadow-lg font-clash title-shadow mb-16 text-center">
       Guess your role
     </h1>
     <img

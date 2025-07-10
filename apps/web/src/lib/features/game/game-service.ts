@@ -16,11 +16,19 @@ function findRoleByCreatedTo(id: string, roles: Role[]) {
   return role;
 }
 
-export function createPlayersWithUserData(
+export function computePlayersWithUserData(
   players: Player[],
   users: { id: string; name?: string }[],
   roles: Role[],
 ) {
+  if (roles.length === 0) {
+    return players.map((player) => ({
+      ...player,
+      name: findUserById(player.userId, users).name,
+      role: null,
+    }));
+  }
+
   return players.map((player) => ({
     ...player,
     name: findUserById(player.userId, users).name,
@@ -86,10 +94,11 @@ export function isMyTurnToGuess(
   return activeRole?.createdTo === userId;
 }
 
-export function createGameViewState(
+export function computeGameViewState(
   game: Game,
   roles: Role[],
   currentUserId: string,
+  showGuessSuccess?: boolean,
 ) {
   if (game.status === "waiting") {
     return "waiting";
@@ -97,6 +106,10 @@ export function createGameViewState(
 
   if (game.status === "finished") {
     return "finished";
+  }
+
+  if (game.status === "round-ended") {
+    return "round-ended";
   }
 
   if (game.status === "planning") {
@@ -112,6 +125,10 @@ export function createGameViewState(
   }
 
   if (game.status === "playing") {
+    if (showGuessSuccess) {
+      return "guess-success";
+    }
+
     const activeRole = roles.find(
       (role) => role.position === game?.activeRolePosition,
     );
@@ -126,4 +143,14 @@ export function createGameViewState(
   }
 
   return "playing";
+}
+
+export function findMyRole(roles: Role[], currentUserId: string) {
+  const myRole = roles.find((role) => role.createdTo === currentUserId);
+  
+  if (!myRole) {
+    throw new Error("My role not found");
+  }
+  
+  return myRole;
 }

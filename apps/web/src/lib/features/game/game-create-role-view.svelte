@@ -54,7 +54,7 @@
 </script>
 
 <form
-  class="flex flex-col items-center justify-between h-full py-8 px-8"
+  class="flex flex-col items-center justify-between h-full py-8 w-full"
   onsubmit={(e) => {
     e.preventDefault();
     e.stopPropagation();

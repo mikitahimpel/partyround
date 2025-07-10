@@ -3,7 +3,8 @@ export type GameStatus =
   | "playing"
   | "planning"
   | "paused"
-  | "finished";
+  | "finished"
+  | "round-ended";
 
 export type Game = {
   status: GameStatus;

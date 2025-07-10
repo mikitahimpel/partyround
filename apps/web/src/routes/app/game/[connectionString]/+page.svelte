@@ -8,17 +8,22 @@
   import { authClient } from "$lib/infra/auth";
   import { goto } from "$app/navigation";
   import {
-    createPlayersWithUserData,
-    createGameViewState,
+    computePlayersWithUserData,
+    computeGameViewState,
+    findMyRole,
   } from "$lib/features/game/game-service";
   import GameWaitingView from "$lib/features/game/game-waiting-view.svelte";
   import GameCreateRoleView from "$lib/features/game/game-create-role-view.svelte";
   import GameGuessRoleView from "$lib/features/game/game-guess-role-view.svelte";
+  import GameGuessSuccessView from "$lib/features/game/game-guess-success-view.svelte";
   import GamePlayingView from "$lib/features/game/game-playing-view.svelte";
+  import GameRoundRecapView from "$lib/features/game/game-round-recap-view.svelte";
 
   const session = authClient.useSession();
   const gameServiceQueryClient = injectGameServiceQueryClient();
   const commonServiceQueryClient = injectCommonServiceQueryClient();
+
+  let showGuessSuccess = $state(false);
 
   const gameSession = createQuery(
     commonServiceQueryClient.gameSession.byConnectionString.queryOptions({
@@ -57,22 +62,43 @@
   );
 
   const gameViewState = $derived.by(() =>
-    $game.data && $roles.data && $session.data
-      ? createGameViewState($game.data, $roles.data, $session.data.user.id)
+    $game.data && $roles.data.length && $session.data
+      ? computeGameViewState(
+          $game.data,
+          $roles.data,
+          $session.data.user.id,
+          showGuessSuccess,
+        )
       : null,
   );
 
   const players = $derived.by(() =>
-    $gameSessionPlayers.data.length > 0 &&
-    $users.data.length > 0 &&
-    $roles.data.length > 0
-      ? createPlayersWithUserData(
+    $gameSessionPlayers.data.length > 0 && $users.data.length > 0
+      ? computePlayersWithUserData(
           $gameSessionPlayers.data,
           $users.data,
           $roles.data,
         )
       : null,
   );
+
+  const handleGuessSuccess = () => {
+    showGuessSuccess = true;
+  };
+
+  const handleContinueFromSuccess = () => {
+    showGuessSuccess = false;
+  };
+
+  const myRoleName = $derived.by(() => {
+    if (!$session.data || !$roles.data) return "";
+    try {
+      const myRole = findMyRole($roles.data, $session.data.user.id);
+      return myRole.name || "";
+    } catch {
+      return "";
+    }
+  });
 
   game.subscribe(({ error }) => {
     if (error) {
@@ -81,15 +107,9 @@
   });
 </script>
 
-<div class="container mx-auto px-4 py-8 font-clash max-w-md">
+<div class="container mx-auto p-8 font-clash max-w-md">
   <div class="flex flex-col gap-8 items-center">
-    <h1
-      class="text-5xl font-bold text-center text-white title-shadow truncate max-w-[80%]"
-    >
-      {$gameSession.data?.name}
-    </h1>
-
-    {#if $game.data && players && $roles.data && $users.data && $gameSessionPlayers.data}
+    {#if $game.data && players && $roles.data && $users.data && $gameSessionPlayers.data && $gameSession.data}
       {#if gameViewState === "waiting"}
         <GameWaitingView
           {players}
@@ -98,9 +118,20 @@
       {:else if gameViewState === "create-role"}
         <GameCreateRoleView game={$game.data} />
       {:else if gameViewState === "guess-role"}
-        <GameGuessRoleView />
+        <GameGuessRoleView onGuessSuccess={handleGuessSuccess} />
+      {:else if gameViewState === "guess-success"}
+        <GameGuessSuccessView
+          guessedRole={myRoleName}
+          onContinue={handleContinueFromSuccess}
+        />
+      {:else if gameViewState === "round-ended"}
+        <GameRoundRecapView
+          game={$game.data}
+          gameSessionPlayers={$gameSessionPlayers.data}
+        />
       {:else if gameViewState === "playing" || gameViewState === "finished"}
         <GamePlayingView
+          gameName={$gameSession.data.name}
           game={$game.data}
           {players}
           roles={$roles.data}

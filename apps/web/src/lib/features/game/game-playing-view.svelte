@@ -11,6 +11,7 @@
   } from "./game-service";
 
   type Props = {
+    gameName: string;
     game: Game;
     players: {
       userId: string;
@@ -22,7 +23,7 @@
     users: { id: string; name?: string }[];
   };
 
-  let { game, players, roles, users }: Props = $props();
+  let { gameName, game, players, roles, users }: Props = $props();
 
   const session = authClient.useSession();
 
@@ -37,6 +38,11 @@
   );
 </script>
 
+<h1
+  class="text-6xl font-bold text-center text-white title-shadow truncate max-w-[92%]"
+>
+  {gameName}
+</h1>
 <div
   class="grid bg-white grid-cols-3 gap-4 rounded-2xl p-4 border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] w-full"
 >
