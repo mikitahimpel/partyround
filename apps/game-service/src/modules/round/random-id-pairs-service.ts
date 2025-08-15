@@ -32,7 +32,7 @@ export function generateRandomPairs<T>(ids: T[]) {
     toList = shuffle([...ids]);
     attempts++;
     if (attempts > 1000) {
-      err(new CouldNotGeneratePairsError());
+      return err(new CouldNotGeneratePairsError());
     }
   }
 

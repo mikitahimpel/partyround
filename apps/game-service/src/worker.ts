@@ -45,6 +45,10 @@ export default {
     const doObj = env.GAME_DO.get(doId);
     const newUrl = new URL(request.url);
     insertUserId(newUrl, session.user.id);
-    return doObj.fetch(new Request(newUrl, request));
+    const forwardedRequest = new Request(newUrl.toString(), {
+      method: request.method,
+      headers: request.headers,
+    });
+    return doObj.fetch(forwardedRequest);
   },
 };
