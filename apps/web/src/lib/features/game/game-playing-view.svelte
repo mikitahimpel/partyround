@@ -85,7 +85,7 @@
   </div>
 {/if}
 
-<div class="grid grid-cols-2 gap-4 justify-items-center w-full">
+<div class="grid grid-cols-2 gap-4 w-full">
   {#each players as player (player.userId)}
     <PlayerCard name={player.name || "Not set"} status={player.status}>
       <PlayerCardPlayingContent role={player.role ?? "Waiting..."} />
