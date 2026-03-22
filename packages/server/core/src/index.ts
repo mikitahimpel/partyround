@@ -1,1 +1,1 @@
-export { GameEngine, GameError, type GameAction, type GameStateChange } from "./game-mode.js"
+export { GameEngine, GameError, stateChange, type GameAction, type GameStateChange } from "./game-mode"

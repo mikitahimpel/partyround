@@ -1,6 +1,6 @@
 import { Schema } from "effect"
-import { GameModeId } from "./game-state.js"
-import { QuizConfig, QuizTeamMode } from "./quiz.js"
+import { GameModeId } from "./game-state"
+import { QuizConfig, QuizTeamMode } from "./quiz"
 
 export const RoomStatus = Schema.Literal(
   "created",

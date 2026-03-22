@@ -1,6 +1,6 @@
 import { Effect } from "effect"
-import { GameService } from "./game-service.js"
-import { PlayerService } from "./player-service.js"
+import { GameService } from "./game-service"
+import { PlayerService } from "./player-service"
 
 export const getInitialState = Effect.gen(function* () {
   const gameService = yield* GameService

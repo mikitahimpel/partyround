@@ -1,11 +1,11 @@
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { Layer } from "effect"
-import type { Env } from "./worker.js"
-import { authRoutes } from "./lib/modules/auth/auth-routes.js"
-import { roomRoutes } from "./lib/modules/room/room-routes.js"
-import { userRoutes } from "./lib/modules/user/user-routes.js"
-import { buildWorkerLayer } from "./lib/layers.js"
+import type { Env } from "./worker"
+import { authRoutes } from "./lib/modules/auth/auth-routes"
+import { roomRoutes } from "./lib/modules/room/room-routes"
+import { userRoutes } from "./lib/modules/user/user-routes"
+import { buildWorkerLayer } from "./lib/layers"
 
 type HonoEnv = { Bindings: Env; Variables: { layer: Layer.Layer<any, any, any> } }
 

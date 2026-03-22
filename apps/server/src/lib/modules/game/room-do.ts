@@ -1,14 +1,14 @@
 import { DurableObject } from "cloudflare:workers"
 import { Layer } from "effect"
-import { PlayerServiceLive } from "./player-service.js"
-import { GameServiceLive } from "./game-service.js"
-import { RoleRepositoryLive } from "./role-repository.js"
-import { QuizRepositoryLive } from "./quiz-repository.js"
-import { makeWsBroadcastLayer } from "./ws-broadcast.js"
-import { WhoAmIEngineLive } from "./engine/who-am-i.js"
-import { handleConnect, handleDisconnect, handleWsMessage } from "./ws-handler.js"
-import { getInitialState } from "./state-routes.js"
-import { runWithLayer } from "../../run-effect.js"
+import { PlayerServiceLive } from "./player-service"
+import { GameServiceLive } from "./game-service"
+import { RoleRepositoryLive } from "./role-repository"
+import { QuizRepositoryLive } from "./quiz-repository"
+import { makeWsBroadcastLayer } from "./ws-broadcast"
+import { WhoAmIEngineLive } from "./engine/who-am-i"
+import { handleConnect, handleDisconnect, handleWsMessage } from "./ws-handler"
+import { getInitialState } from "./state-routes"
+import { runWithLayer } from "../../run-effect"
 
 export class RoomDO extends DurableObject {
   #getLayer() {

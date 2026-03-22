@@ -1,8 +1,8 @@
 import { Effect, Schema } from "effect"
 import { GameEngine, GameError } from "@party-games/server-core"
-import { PlayerService } from "./player-service.js"
-import { GameService } from "./game-service.js"
-import { WsBroadcast } from "./ws-broadcast.js"
+import { PlayerService } from "./player-service"
+import { GameService } from "./game-service"
+import { WsBroadcast } from "./ws-broadcast"
 import { ClientMessage } from "@party-games/schema/ws/client-message"
 
 export const handleWsMessage = (userId: string, raw: string) =>

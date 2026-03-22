@@ -1,12 +1,12 @@
 // D1 schemas (main Worker)
-export * from "./schema/user.js"
-export * from "./schema/room.js"
+export * from "./schema/user"
+export * from "./schema/room"
 
 // DO SQLite schemas (per-room Durable Object)
-export * from "./schema/player.js"
-export * from "./schema/game.js"
-export * from "./schema/role.js"
-export * from "./schema/quiz.js"
+export * from "./schema/player"
+export * from "./schema/game"
+export * from "./schema/role"
+export * from "./schema/quiz"
 
 // Effect SQL layers
-export { makeD1Layer } from "./layers/d1.js"
+export { makeD1Layer } from "./layers/d1"

@@ -1,8 +1,8 @@
 import { Hono } from "hono"
 import { Effect } from "effect"
-import type { Env } from "../../../worker.js"
-import { UserService } from "./user-service.js"
-import { runWithLayer } from "../../run-effect.js"
+import type { Env } from "../../../worker"
+import { UserService } from "./user-service"
+import { runWithLayer } from "../../run-effect"
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } }
 

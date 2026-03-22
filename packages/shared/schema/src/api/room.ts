@@ -1,6 +1,6 @@
 import { Schema } from "effect"
-import { Room, RoomSettings } from "../domain/room.js"
-import { GameModeId } from "../domain/game-state.js"
+import { Room, RoomSettings } from "../domain/room"
+import { GameModeId } from "../domain/game-state"
 
 export const CreateRoom = {
   path: "/api/rooms" as const,

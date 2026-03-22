@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
-import { RoomService, RoomServiceLive } from "../room-service.js"
+import { RoomService, RoomServiceLive } from "../room-service"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 
 const rooms: any[] = []

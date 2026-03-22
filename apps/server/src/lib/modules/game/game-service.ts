@@ -28,9 +28,16 @@ export const GameServiceLive = Layer.effect(
     const db = yield* SqliteDrizzle
 
     const mapRow = (row: typeof game.$inferSelect): Game => ({
+      // Drizzle enum columns type as string union at definition, safe to assign
       status: row.status as GameStatus,
       activeRound: row.activeRound ?? null,
       activeRolePosition: row.activeRolePosition ?? null,
+    })
+
+    const toStartedGame = (g: Game): StartedGame => ({
+      status: g.status as StartedGame["status"],
+      activeRound: g.activeRound!,
+      activeRolePosition: g.activeRolePosition!,
     })
 
     return {
@@ -67,7 +74,7 @@ export const GameServiceLive = Layer.effect(
         return Effect.flatMap(query, (g): Effect.Effect<StartedGame, GameNotFoundError | GameNotStartedError> => {
           if (g === undefined) return Effect.fail(new GameNotFoundError())
           if (g.status === "waiting") return Effect.fail(new GameNotStartedError())
-          return Effect.succeed(g as StartedGame)
+          return Effect.succeed(toStartedGame(g))
         })
       },
 
@@ -77,25 +84,25 @@ export const GameServiceLive = Layer.effect(
             const [row] = await db.update(game).set({ status }).returning()
             return mapRow(row)
           },
-          catch: (e) => new DbError({ message: String(e) }),
+          catch: (e): DbError => new DbError({ message: String(e) }),
         }),
 
       updateActiveRound: ({ activeRound, status }) =>
         Effect.tryPromise({
           try: async () => {
             const [row] = await db.update(game).set({ activeRound, status }).returning()
-            return mapRow(row) as StartedGame
+            return toStartedGame(mapRow(row))
           },
-          catch: (e) => new DbError({ message: String(e) }),
+          catch: (e): DbError => new DbError({ message: String(e) }),
         }),
 
       updateActiveRolePosition: (position) =>
         Effect.tryPromise({
           try: async () => {
             const [row] = await db.update(game).set({ activeRolePosition: position }).returning()
-            return mapRow(row) as StartedGame
+            return toStartedGame(mapRow(row))
           },
-          catch: (e) => new DbError({ message: String(e) }),
+          catch: (e): DbError => new DbError({ message: String(e) }),
         }),
     }
   }),

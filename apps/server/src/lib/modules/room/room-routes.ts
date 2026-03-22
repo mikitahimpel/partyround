@@ -1,10 +1,10 @@
 import { Hono } from "hono"
 import { Effect, Schema } from "effect"
-import type { Env } from "../../../worker.js"
-import { RoomService } from "./room-service.js"
-import { AuthService } from "../auth/auth-service.js"
+import type { Env } from "../../../worker"
+import { RoomService } from "./room-service"
+import { AuthService } from "../auth/auth-service"
 import { CreateRoom } from "@party-games/schema/api/room"
-import { runWithLayer } from "../../run-effect.js"
+import { runWithLayer } from "../../run-effect"
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } }
 

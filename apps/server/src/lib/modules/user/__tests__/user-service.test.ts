@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
-import { UserService, UserServiceLive } from "../user-service.js"
+import { UserService, UserServiceLive } from "../user-service"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 
 const mockUsers = [

@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
-import { GameService, GameServiceLive, GameNotFoundError } from "../game-service.js"
+import { GameService, GameServiceLive, GameNotFoundError } from "../game-service"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 
 let gameRows: any[] = []

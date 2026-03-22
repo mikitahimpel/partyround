@@ -1,9 +1,9 @@
 import { Effect, Layer } from "effect"
-import { GameService } from "../game-service.js"
-import { PlayerService } from "../player-service.js"
-import { RoleRepository } from "../role-repository.js"
-import { WsBroadcast } from "../ws-broadcast.js"
-import { GameEngine, GameError, type GameAction, type GameStateChange } from "@party-games/server-core"
+import { GameService } from "../game-service"
+import { PlayerService } from "../player-service"
+import { RoleRepository } from "../role-repository"
+import { WsBroadcast } from "../ws-broadcast"
+import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core"
 import type { Role } from "@party-games/schema"
 
 type Pair = { from: string; to: string }
@@ -85,7 +85,7 @@ export const WhoAmIEngineLive = Layer.effect(
                 ? yield* gameService.updateStatus("playing").pipe(mapGameError)
                 : yield* gameService.get().pipe(mapGameError)
               if (allNamed) yield* broadcastSync("game", "update", game)
-              return { game, events: [{ entity: "role", action: "update" as const, data: updated }] } as GameStateChange
+              return stateChange(game, [{ entity: "role", action: "update" as const, data: updated }])
             }
 
             case "guess-role": {
@@ -107,20 +107,20 @@ export const WhoAmIEngineLive = Layer.effect(
               if (unguessed.length === 0) {
                 const endedGame = yield* gameService.updateStatus("round-ended").pipe(mapGameError)
                 yield* broadcastSync("game", "update", endedGame)
-                return { game: endedGame, events: [{ entity: "role", action: "update" as const, data: guessedRole }] } as GameStateChange
+                return stateChange(endedGame, [{ entity: "role", action: "update" as const, data: guessedRole }])
               }
 
               const next = unguessed.find((r) => r.position > game.activeRolePosition) ?? unguessed[0]
               const updatedGame = yield* gameService.updateActiveRolePosition(next.position).pipe(mapGameError)
               yield* broadcastSync("game", "update", updatedGame)
-              return { game: updatedGame, events: [{ entity: "role", action: "update" as const, data: guessedRole }] } as GameStateChange
+              return stateChange(updatedGame, [{ entity: "role", action: "update" as const, data: guessedRole }])
             }
 
             case "ready": {
               const updated = yield* playerService.updateStatus({ userId: action.userId, status: "ready" }).pipe(mapGameError)
               yield* broadcastSync("player", "update", updated)
               const game = yield* gameService.get().pipe(mapGameError)
-              return { game, events: [{ entity: "player", action: "update" as const, data: updated }] } as GameStateChange
+              return stateChange(game, [{ entity: "player", action: "update" as const, data: updated }])
             }
 
             case "start": {

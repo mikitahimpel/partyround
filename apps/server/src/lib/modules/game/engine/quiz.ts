@@ -1,9 +1,9 @@
 import { Effect, Layer } from "effect"
-import { GameService } from "../game-service.js"
-import { PlayerService } from "../player-service.js"
-import { QuizRepository } from "../quiz-repository.js"
-import { WsBroadcast } from "../ws-broadcast.js"
-import { GameEngine, GameError, type GameAction, type GameStateChange } from "@party-games/server-core"
+import { GameService } from "../game-service"
+import { PlayerService } from "../player-service"
+import { QuizRepository } from "../quiz-repository"
+import { WsBroadcast } from "../ws-broadcast"
+import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core"
 
 const mapGameError = Effect.mapError((e: any) =>
   new GameError({ message: e.message ?? String(e), code: e._tag ?? "UNKNOWN" }),
@@ -27,7 +27,7 @@ export const QuizEngineLive = Layer.effect(
           const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1
           const game = yield* gameService.updateActiveRound({ activeRound, status: "planning" }).pipe(mapGameError)
           yield* broadcastSync("game", "update", game)
-          return { game, events: [] } as GameStateChange
+          return stateChange(game)
         }),
 
       handleAction: (action: GameAction) =>
@@ -52,14 +52,14 @@ export const QuizEngineLive = Layer.effect(
                 questions.map((q, i) => ({ ...q, round: game.activeRound, position: i })),
               ).pipe(mapGameError)
               for (const q of questions) yield* broadcastSync("question", "insert", q)
-              return { game, events: questions.map((q) => ({ entity: "question", action: "insert" as const, data: q })) } as GameStateChange
+              return stateChange(game, questions.map((q) => ({ entity: "question", action: "insert" as const, data: q })))
             }
 
             case "start-quiz": {
               const game = yield* gameService.updateStatus("playing").pipe(mapGameError)
               yield* gameService.updateActiveRolePosition(0).pipe(mapGameError)
               yield* broadcastSync("game", "update", game)
-              return { game, events: [] } as GameStateChange
+              return stateChange(game)
             }
 
             case "submit-answer": {
@@ -96,20 +96,20 @@ export const QuizEngineLive = Layer.effect(
                 if (nextIndex >= questions.length) {
                   const endedGame = yield* gameService.updateStatus("round-ended").pipe(mapGameError)
                   yield* broadcastSync("game", "update", endedGame)
-                  return { game: endedGame, events: [] } as GameStateChange
+                  return stateChange(endedGame)
                 }
                 const updatedGame = yield* gameService.updateActiveRolePosition(nextIndex).pipe(mapGameError)
                 yield* broadcastSync("game", "update", updatedGame)
-                return { game: updatedGame, events: [] } as GameStateChange
+                return stateChange(updatedGame)
               }
-              return { game, events: [] } as GameStateChange
+              return stateChange(game)
             }
 
             case "ready": {
               const updated = yield* playerService.updateStatus({ userId: action.userId, status: "ready" }).pipe(mapGameError)
               yield* broadcastSync("player", "update", updated)
               const game = yield* gameService.get().pipe(mapGameError)
-              return { game, events: [{ entity: "player", action: "update" as const, data: updated }] } as GameStateChange
+              return stateChange(game, [{ entity: "player", action: "update" as const, data: updated }])
             }
 
             case "start": {

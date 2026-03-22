@@ -1,5 +1,5 @@
 import { sqliteTable, text, integer, primaryKey } from "drizzle-orm/sqlite-core"
-import { player } from "./player.js"
+import { player } from "./player"
 
 export const quizQuestion = sqliteTable("quiz_question", {
   id: text("id").primaryKey(),

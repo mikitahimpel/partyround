@@ -21,6 +21,11 @@ export class GameError extends Data.TaggedError("GameError")<{
   readonly code: string
 }> {}
 
+export const stateChange = (
+  game: Game,
+  events: GameStateChange["events"] = [],
+): GameStateChange => ({ game, events })
+
 export class GameEngine extends Context.Tag("GameEngine")<
   GameEngine,
   {
