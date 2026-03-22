@@ -1,20 +1,10 @@
-import { Context, Data, Effect, Layer } from "effect"
+import { Context, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { eq } from "drizzle-orm"
 import { room } from "@party-games/db/schema/room"
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema"
-
-export class RoomNotFoundError extends Data.TaggedError("RoomNotFoundError")<{
-  readonly code: string
-}> {}
-
-export class RoomFullError extends Data.TaggedError("RoomFullError")<{
-  readonly code: string
-}> {}
-
-export class DatabaseError extends Data.TaggedError("DatabaseError")<{
-  readonly message: string
-}> {}
+import { RoomNotFoundError } from "./room-errors"
+import { DatabaseError } from "../../core"
 
 const generateRoomCode = (): string => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -34,9 +24,7 @@ export class RoomService extends Context.Tag("RoomService")<
       settings: RoomSettings
       createdBy: string
     }) => Effect.Effect<Room, DatabaseError>
-
     readonly getByCode: (code: string) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>
-
     readonly listByUser: (userId: string) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>
   }
 >() {}
@@ -80,7 +68,7 @@ export const RoomServiceLive = Layer.effect(
               .returning()
             return mapRow(row)
           },
-          catch: (e) => new DatabaseError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getByCode: (code) =>
@@ -108,7 +96,7 @@ export const RoomServiceLive = Layer.effect(
             const rows = await db.select().from(room).where(eq(room.createdBy, userId))
             return rows.map(mapRow)
           },
-          catch: (e) => new DatabaseError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
     }
   }),

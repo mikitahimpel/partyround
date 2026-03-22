@@ -1,5 +1,5 @@
 import { app } from "./app"
-import { RoomDO } from "./lib/modules/game/room-do"
+import { RoomDO } from "./room-do"
 
 export { RoomDO }
 

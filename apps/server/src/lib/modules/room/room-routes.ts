@@ -1,8 +1,8 @@
 import { Hono } from "hono"
 import { Effect, Schema } from "effect"
 import type { Env } from "../../../worker"
-import { RoomService } from "./room-service"
-import { AuthService } from "../auth/auth-service"
+import { RoomService } from "."
+import { AuthService } from "../auth"
 import { CreateRoom } from "@party-games/schema/api/room"
 import { runWithLayer } from "../../run-effect"
 

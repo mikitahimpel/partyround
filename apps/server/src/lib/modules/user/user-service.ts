@@ -1,7 +1,8 @@
-import { Context, Data, Effect, Layer } from "effect"
+import { Context, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { inArray } from "drizzle-orm"
 import { user } from "@party-games/db/schema/user"
+import { DatabaseError } from "../../core"
 
 export interface UserInfo {
   readonly id: string
@@ -9,10 +10,6 @@ export interface UserInfo {
   readonly email: string | null
   readonly isGuest: boolean
 }
-
-export class DatabaseError extends Data.TaggedError("DatabaseError")<{
-  readonly message: string
-}> {}
 
 export class UserService extends Context.Tag("UserService")<
   UserService,
@@ -42,7 +39,7 @@ export const UserServiceLive = Layer.effect(
               isGuest: Boolean(r.isGuest),
             }))
           },
-          catch: (e) => new DatabaseError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
     }
   }),

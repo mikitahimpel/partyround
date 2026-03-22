@@ -1,12 +1,10 @@
-import { Context, Data, Effect, Layer } from "effect"
+import { DatabaseError } from "../../core"
+import { Context, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { eq, and, isNull } from "drizzle-orm"
 import { role } from "@party-games/db/schema/role"
 import type { Role } from "@party-games/schema"
 
-export class DbError extends Data.TaggedError("DbError")<{
-  readonly message: string
-}> {}
 
 const mapRow = (row: typeof role.$inferSelect): Role => ({
   createdBy: row.createdBy,
@@ -25,12 +23,12 @@ export class RoleRepository extends Context.Tag("RoleRepository")<
       createdTo: string
       round: number
       position: number
-    }) => Effect.Effect<Role, DbError>
-    readonly getAllByRound: (round: number) => Effect.Effect<ReadonlyArray<Role>, DbError>
-    readonly getUnguessedByRound: (round: number) => Effect.Effect<ReadonlyArray<Role>, DbError>
-    readonly getByUserAndRound: (userId: string, round: number) => Effect.Effect<Role | undefined, DbError>
-    readonly updateName: (userId: string, name: string) => Effect.Effect<Role | undefined, DbError>
-    readonly markAsGuessed: (userId: string, round: number) => Effect.Effect<Role, DbError>
+    }) => Effect.Effect<Role, DatabaseError>
+    readonly getAllByRound: (round: number) => Effect.Effect<ReadonlyArray<Role>, DatabaseError>
+    readonly getUnguessedByRound: (round: number) => Effect.Effect<ReadonlyArray<Role>, DatabaseError>
+    readonly getByUserAndRound: (userId: string, round: number) => Effect.Effect<Role | undefined, DatabaseError>
+    readonly updateName: (userId: string, name: string) => Effect.Effect<Role | undefined, DatabaseError>
+    readonly markAsGuessed: (userId: string, round: number) => Effect.Effect<Role, DatabaseError>
   }
 >() {}
 
@@ -46,7 +44,7 @@ export const RoleRepositoryLive = Layer.effect(
             const [row] = await db.insert(role).values({ createdBy, createdTo, round, position }).returning()
             return mapRow(row)
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getAllByRound: (round) =>
@@ -55,7 +53,7 @@ export const RoleRepositoryLive = Layer.effect(
             const rows = await db.select().from(role).where(eq(role.round, round))
             return rows.map(mapRow)
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getUnguessedByRound: (round) =>
@@ -70,7 +68,7 @@ export const RoleRepositoryLive = Layer.effect(
               return mapRow(r)
             }
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getByUserAndRound: (userId, round) =>
@@ -81,7 +79,7 @@ export const RoleRepositoryLive = Layer.effect(
               .where(and(eq(role.createdTo, userId), eq(role.round, round)))
             return rows.length > 0 ? mapRow(rows[0]) : undefined
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       updateName: (userId, name) =>
@@ -93,7 +91,7 @@ export const RoleRepositoryLive = Layer.effect(
               .returning()
             return rows.length > 0 ? mapRow(rows[0]) : undefined
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       markAsGuessed: (userId, round) =>
@@ -105,7 +103,7 @@ export const RoleRepositoryLive = Layer.effect(
               .returning()
             return mapRow(row)
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
     }
   }),

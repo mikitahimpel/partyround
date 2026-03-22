@@ -1,10 +1,11 @@
-import { Context, Data, Effect, Layer } from "effect"
+import { Context, Effect, Layer } from "effect"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { bearer } from "better-auth/plugins"
 import type { SqliteRemoteDatabase } from "drizzle-orm/sqlite-proxy"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import * as schema from "@party-games/db/schema/user"
+import { AuthError } from "./auth-errors"
 
 export interface AuthClient {
   readonly handler: (request: Request) => Promise<Response>
@@ -17,10 +18,6 @@ export interface AuthClient {
     AuthError
   >
 }
-
-export class AuthError extends Data.TaggedError("AuthError")<{
-  readonly message: string
-}> {}
 
 export class AuthService extends Context.Tag("AuthService")<
   AuthService,
@@ -64,11 +61,31 @@ export const AuthServiceLive = Layer.effect(
               },
             }
           },
-          catch: (e) => new AuthError({ message: String(e) }),
+          catch: (e): AuthError => new AuthError({ message: String(e) }),
         }),
 
-      createGuestSession: (_displayName: string) =>
-        Effect.fail(new AuthError({ message: "Guest sessions not yet implemented" })),
+      createGuestSession: (displayName: string) =>
+        Effect.tryPromise({
+          try: async () => {
+            const guestId = crypto.randomUUID()
+            const guestEmail = `guest-${guestId}@party-games.local`
+            const guestPassword = crypto.randomUUID()
+
+            const signUpResponse = await auth.api.signUpEmail({
+              body: { name: displayName, email: guestEmail, password: guestPassword },
+            })
+
+            if (!signUpResponse?.token) {
+              throw new Error("Failed to create guest session")
+            }
+
+            return {
+              userId: signUpResponse.user.id,
+              sessionToken: signUpResponse.token,
+            }
+          },
+          catch: (e): AuthError => new AuthError({ message: String(e) }),
+        }),
     }
   }),
 )

@@ -1,24 +1,19 @@
-import { Context, Data, Effect, Layer } from "effect"
+import { Context, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { game } from "@party-games/db/schema/game"
 import type { Game, GameStatus, StartedGame } from "@party-games/schema"
-
-export class GameNotFoundError extends Data.TaggedError("GameNotFoundError")<{}> {}
-export class GameNotStartedError extends Data.TaggedError("GameNotStartedError")<{}> {}
-export class NotEnoughPlayersError extends Data.TaggedError("NotEnoughPlayersError")<{}> {}
-export class PlayersNotReadyError extends Data.TaggedError("PlayersNotReadyError")<{}> {}
-export class PlayerNotAdminError extends Data.TaggedError("PlayerNotAdminError")<{}> {}
-export class DbError extends Data.TaggedError("DbError")<{ readonly message: string }> {}
+import { GameNotFoundError, GameNotStartedError } from "./game-errors"
+import { DatabaseError } from "../../core"
 
 export class GameService extends Context.Tag("GameService")<
   GameService,
   {
-    readonly create: () => Effect.Effect<Game, DbError>
-    readonly get: () => Effect.Effect<Game, GameNotFoundError | DbError>
-    readonly getStarted: () => Effect.Effect<StartedGame, GameNotFoundError | GameNotStartedError | DbError>
-    readonly updateStatus: (status: GameStatus) => Effect.Effect<Game, DbError>
-    readonly updateActiveRound: (args: { activeRound: number; status: GameStatus }) => Effect.Effect<StartedGame, DbError>
-    readonly updateActiveRolePosition: (position: number) => Effect.Effect<StartedGame, DbError>
+    readonly create: () => Effect.Effect<Game, DatabaseError>
+    readonly get: () => Effect.Effect<Game, GameNotFoundError | DatabaseError>
+    readonly getStarted: () => Effect.Effect<StartedGame, GameNotFoundError | GameNotStartedError | DatabaseError>
+    readonly updateStatus: (status: GameStatus) => Effect.Effect<Game, DatabaseError>
+    readonly updateActiveRound: (args: { activeRound: number; status: GameStatus }) => Effect.Effect<StartedGame, DatabaseError>
+    readonly updateActiveRolePosition: (position: number) => Effect.Effect<StartedGame, DatabaseError>
   }
 >() {}
 
@@ -47,7 +42,7 @@ export const GameServiceLive = Layer.effect(
             const [row] = await db.insert(game).values({}).returning()
             return mapRow(row)
           },
-          catch: (e) => new DbError({ message: String(e) }),
+          catch: (e) => new DatabaseError({ message: String(e) }),
         }),
 
       get: () => {
@@ -56,7 +51,7 @@ export const GameServiceLive = Layer.effect(
             const rows = await db.select().from(game)
             return rows.length === 0 ? undefined : mapRow(rows[0])
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         })
         return Effect.flatMap(query, (g): Effect.Effect<Game, GameNotFoundError> =>
           g === undefined ? Effect.fail(new GameNotFoundError()) : Effect.succeed(g),
@@ -69,7 +64,7 @@ export const GameServiceLive = Layer.effect(
             const rows = await db.select().from(game)
             return rows.length === 0 ? undefined : mapRow(rows[0])
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         })
         return Effect.flatMap(query, (g): Effect.Effect<StartedGame, GameNotFoundError | GameNotStartedError> => {
           if (g === undefined) return Effect.fail(new GameNotFoundError())
@@ -84,7 +79,7 @@ export const GameServiceLive = Layer.effect(
             const [row] = await db.update(game).set({ status }).returning()
             return mapRow(row)
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       updateActiveRound: ({ activeRound, status }) =>
@@ -93,7 +88,7 @@ export const GameServiceLive = Layer.effect(
             const [row] = await db.update(game).set({ activeRound, status }).returning()
             return toStartedGame(mapRow(row))
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       updateActiveRolePosition: (position) =>
@@ -102,7 +97,7 @@ export const GameServiceLive = Layer.effect(
             const [row] = await db.update(game).set({ activeRolePosition: position }).returning()
             return toStartedGame(mapRow(row))
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
     }
   }),

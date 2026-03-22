@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
-import { PlayerService, PlayerServiceLive } from "../player-service"
+import { PlayerService, PlayerServiceLive } from "./player-service"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 
 let playerRows: any[] = []

@@ -1,12 +1,10 @@
-import { Context, Data, Effect, Layer } from "effect"
+import { DatabaseError } from "../../core"
+import { Context, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { eq, and, inArray } from "drizzle-orm"
 import { quizQuestion, quizAnswer, quizTeam, questionHistory } from "@party-games/db/schema/quiz"
 import type { QuizQuestion, QuizAnswer, QuizTeam } from "@party-games/schema"
 
-export class DbError extends Data.TaggedError("DbError")<{
-  readonly message: string
-}> {}
 
 export class QuizRepository extends Context.Tag("QuizRepository")<
   QuizRepository,
@@ -24,10 +22,10 @@ export class QuizRepository extends Context.Tag("QuizRepository")<
       timeLimit?: number
       points?: number
       uiSpec?: Record<string, unknown>
-    }>) => Effect.Effect<void, DbError>
+    }>) => Effect.Effect<void, DatabaseError>
 
     readonly getQuestionsByRound: (round: number) => Effect.Effect<
-      ReadonlyArray<typeof quizQuestion.$inferSelect>, DbError
+      ReadonlyArray<typeof quizQuestion.$inferSelect>, DatabaseError
     >
 
     readonly createAnswer: (args: {
@@ -38,25 +36,25 @@ export class QuizRepository extends Context.Tag("QuizRepository")<
       answeredAt: number
       isCorrect: boolean
       points: number
-    }) => Effect.Effect<typeof quizAnswer.$inferSelect, DbError>
+    }) => Effect.Effect<typeof quizAnswer.$inferSelect, DatabaseError>
 
     readonly getAnswersByQuestion: (questionId: string) => Effect.Effect<
-      ReadonlyArray<typeof quizAnswer.$inferSelect>, DbError
+      ReadonlyArray<typeof quizAnswer.$inferSelect>, DatabaseError
     >
 
     readonly createTeams: (teams: ReadonlyArray<{
       id: string
       name: string
       playerIds: string[]
-    }>) => Effect.Effect<void, DbError>
+    }>) => Effect.Effect<void, DatabaseError>
 
     readonly getTeams: () => Effect.Effect<
-      ReadonlyArray<typeof quizTeam.$inferSelect>, DbError
+      ReadonlyArray<typeof quizTeam.$inferSelect>, DatabaseError
     >
 
-    readonly recordSeenQuestions: (userId: string, questionHashes: string[]) => Effect.Effect<void, DbError>
+    readonly recordSeenQuestions: (userId: string, questionHashes: string[]) => Effect.Effect<void, DatabaseError>
 
-    readonly getSeenQuestionHashes: (userId: string) => Effect.Effect<ReadonlyArray<string>, DbError>
+    readonly getSeenQuestionHashes: (userId: string) => Effect.Effect<ReadonlyArray<string>, DatabaseError>
   }
 >() {}
 
@@ -86,13 +84,13 @@ export const QuizRepositoryLive = Layer.effect(
               })
             }
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getQuestionsByRound: (round) =>
         Effect.tryPromise({
           try: async () => db.select().from(quizQuestion).where(eq(quizQuestion.round, round)),
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       createAnswer: (args) =>
@@ -109,13 +107,13 @@ export const QuizRepositoryLive = Layer.effect(
             }).returning()
             return row
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getAnswersByQuestion: (questionId) =>
         Effect.tryPromise({
           try: async () => db.select().from(quizAnswer).where(eq(quizAnswer.questionId, questionId)),
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       createTeams: (teams) =>
@@ -129,13 +127,13 @@ export const QuizRepositoryLive = Layer.effect(
               })
             }
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getTeams: () =>
         Effect.tryPromise({
           try: async () => db.select().from(quizTeam),
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       recordSeenQuestions: (userId, questionHashes) =>
@@ -150,7 +148,7 @@ export const QuizRepositoryLive = Layer.effect(
               }).onConflictDoNothing()
             }
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       getSeenQuestionHashes: (userId) =>
@@ -161,7 +159,7 @@ export const QuizRepositoryLive = Layer.effect(
               .where(eq(questionHistory.userId, userId))
             return rows.map((r) => r.hash)
           },
-          catch: (e): DbError => new DbError({ message: String(e) }),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
     }
   }),

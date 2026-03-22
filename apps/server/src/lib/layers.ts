@@ -1,8 +1,8 @@
 import { Layer } from "effect"
 import { makeD1Layer } from "@party-games/db"
-import { AuthServiceLive } from "./modules/auth/auth-service"
-import { RoomServiceLive } from "./modules/room/room-service"
-import { UserServiceLive } from "./modules/user/user-service"
+import { AuthServiceLive } from "./modules/auth"
+import { RoomServiceLive } from "./modules/room"
+import { UserServiceLive } from "./modules/user"
 import type { Env } from "../worker"
 
 export const buildWorkerLayer = (env: Env) => {
