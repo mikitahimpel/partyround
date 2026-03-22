@@ -1,23 +1,20 @@
-import { Context, Effect, Layer } from "effect"
+import { Context, Data, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { eq } from "drizzle-orm"
 import { room } from "@party-games/db/schema/room"
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema"
 
-export class RoomNotFoundError {
-  readonly _tag = "RoomNotFoundError"
-  constructor(readonly code: string) {}
-}
+export class RoomNotFoundError extends Data.TaggedError("RoomNotFoundError")<{
+  readonly code: string
+}> {}
 
-export class RoomFullError {
-  readonly _tag = "RoomFullError"
-  constructor(readonly code: string) {}
-}
+export class RoomFullError extends Data.TaggedError("RoomFullError")<{
+  readonly code: string
+}> {}
 
-export class DatabaseError {
-  readonly _tag = "DatabaseError"
-  constructor(readonly message: string) {}
-}
+export class DatabaseError extends Data.TaggedError("DatabaseError")<{
+  readonly message: string
+}> {}
 
 const generateRoomCode = (): string => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -68,14 +65,10 @@ export const RoomServiceLive = Layer.effect(
             const id = crypto.randomUUID()
             const code = generateRoomCode()
             const now = new Date()
-
             const [row] = await db
               .insert(room)
               .values({
-                id,
-                code,
-                name,
-                mode,
+                id, code, name, mode,
                 status: "created",
                 maxPlayers: settings.maxPlayers,
                 createdBy,
@@ -85,22 +78,21 @@ export const RoomServiceLive = Layer.effect(
                 updatedAt: now,
               })
               .returning()
-
             return mapRow(row)
           },
-          catch: (e) => new DatabaseError(String(e)),
+          catch: (e) => new DatabaseError({ message: String(e) }),
         }),
 
       getByCode: (code) =>
         Effect.tryPromise({
           try: async () => {
             const rows = await db.select().from(room).where(eq(room.code, code))
-            if (rows.length === 0) throw new RoomNotFoundError(code)
+            if (rows.length === 0) throw new RoomNotFoundError({ code })
             return mapRow(rows[0])
           },
           catch: (e) => {
             if (e instanceof RoomNotFoundError) return e
-            return new DatabaseError(String(e))
+            return new DatabaseError({ message: String(e) })
           },
         }).pipe(
           Effect.flatMap((result) =>
@@ -113,13 +105,10 @@ export const RoomServiceLive = Layer.effect(
       listByUser: (userId) =>
         Effect.tryPromise({
           try: async () => {
-            const rows = await db
-              .select()
-              .from(room)
-              .where(eq(room.createdBy, userId))
+            const rows = await db.select().from(room).where(eq(room.createdBy, userId))
             return rows.map(mapRow)
           },
-          catch: (e) => new DatabaseError(String(e)),
+          catch: (e) => new DatabaseError({ message: String(e) }),
         }),
     }
   }),

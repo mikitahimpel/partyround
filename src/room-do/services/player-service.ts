@@ -1,18 +1,16 @@
-import { Context, Effect, Layer } from "effect"
+import { Context, Data, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { eq } from "drizzle-orm"
 import { player } from "@party-games/db/schema/player"
 import type { Player, PlayerStatus } from "@party-games/schema"
 
-export class PlayerNotFoundError {
-  readonly _tag = "PlayerNotFoundError"
-  constructor(readonly userId: string) {}
-}
+export class PlayerNotFoundError extends Data.TaggedError("PlayerNotFoundError")<{
+  readonly userId: string
+}> {}
 
-export class DbError {
-  readonly _tag = "DbError"
-  constructor(readonly message: string) {}
-}
+export class DbError extends Data.TaggedError("DbError")<{
+  readonly message: string
+}> {}
 
 export class PlayerService extends Context.Tag("PlayerService")<
   PlayerService,
@@ -40,13 +38,10 @@ export const PlayerServiceLive = Layer.effect(
       create: ({ userId, isAdmin }) =>
         Effect.tryPromise({
           try: async () => {
-            const [row] = await db
-              .insert(player)
-              .values({ userId, isAdmin, status: "not-ready" })
-              .returning()
+            const [row] = await db.insert(player).values({ userId, isAdmin, status: "not-ready" }).returning()
             return mapRow(row)
           },
-          catch: (e) => new DbError(String(e)),
+          catch: (e) => new DbError({ message: String(e) }),
         }),
 
       getAll: () =>
@@ -55,7 +50,7 @@ export const PlayerServiceLive = Layer.effect(
             const rows = await db.select().from(player)
             return rows.map(mapRow)
           },
-          catch: (e) => new DbError(String(e)),
+          catch: (e) => new DbError({ message: String(e) }),
         }),
 
       getByUserId: (userId) =>
@@ -64,28 +59,22 @@ export const PlayerServiceLive = Layer.effect(
             const rows = await db.select().from(player).where(eq(player.userId, userId))
             return rows.length > 0 ? mapRow(rows[0]) : undefined
           },
-          catch: (e) => new DbError(String(e)),
+          catch: (e) => new DbError({ message: String(e) }),
         }),
 
       updateStatus: ({ userId, status }) =>
         Effect.tryPromise({
           try: async () => {
-            const [row] = await db
-              .update(player)
-              .set({ status })
-              .where(eq(player.userId, userId))
-              .returning()
+            const [row] = await db.update(player).set({ status }).where(eq(player.userId, userId)).returning()
             return mapRow(row)
           },
-          catch: (e) => new DbError(String(e)),
+          catch: (e) => new DbError({ message: String(e) }),
         }),
 
       remove: (userId) =>
         Effect.tryPromise({
-          try: async () => {
-            await db.delete(player).where(eq(player.userId, userId))
-          },
-          catch: (e) => new DbError(String(e)),
+          try: async () => { await db.delete(player).where(eq(player.userId, userId)) },
+          catch: (e) => new DbError({ message: String(e) }),
         }),
     }
   }),

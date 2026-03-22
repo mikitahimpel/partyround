@@ -1,23 +1,20 @@
 import { Effect, Layer } from "effect"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
-import { eq } from "drizzle-orm"
-import { quizQuestion, quizAnswer } from "@party-games/db/schema/quiz"
 import { GameService } from "../game-service.js"
 import { PlayerService } from "../player-service.js"
+import { QuizRepository } from "../quiz-repository.js"
 import { WsBroadcast } from "../ws-broadcast.js"
 import { GameEngine, GameError, type GameAction, type GameStateChange } from "@party-games/server-core"
 
-const dbQuery = <A>(fn: () => Promise<A>) =>
-  Effect.tryPromise({ try: fn, catch: (e) => new GameError(String(e), "DB_ERROR") })
-
-const mapGameError = Effect.mapError((e: any) => new GameError(e.message ?? String(e), e._tag ?? "UNKNOWN"))
+const mapGameError = Effect.mapError((e: any) =>
+  new GameError({ message: e.message ?? String(e), code: e._tag ?? "UNKNOWN" }),
+)
 
 export const QuizEngineLive = Layer.effect(
   GameEngine,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle
     const gameService = yield* GameService
     const playerService = yield* PlayerService
+    const quizRepository = yield* QuizRepository
     const broadcast = yield* WsBroadcast
 
     const broadcastSync = (entity: string, action: "insert" | "update", data: unknown) =>
@@ -42,15 +39,12 @@ export const QuizEngineLive = Layer.effect(
               }
               const game = yield* gameService.getStarted().pipe(mapGameError)
               const id = crypto.randomUUID()
-
-              const rows = yield* dbQuery(() =>
-                db.insert(quizQuestion).values({
-                  id, question, options: options as any, correctOptionIndex,
-                  round: game.activeRound, timeLimit: timeLimit ?? null,
-                }).returning(),
-              )
-              yield* broadcastSync("question", "insert", rows[0])
-              return { game, events: [{ entity: "question", action: "insert" as const, data: rows[0] }] } as GameStateChange
+              const row = yield* quizRepository.createQuestion({
+                id, question, options, correctOptionIndex,
+                round: game.activeRound, timeLimit: timeLimit ?? null,
+              }).pipe(mapGameError)
+              yield* broadcastSync("question", "insert", row)
+              return { game, events: [{ entity: "question", action: "insert" as const, data: row }] } as GameStateChange
             }
 
             case "start-quiz": {
@@ -64,24 +58,18 @@ export const QuizEngineLive = Layer.effect(
               const { questionId, selectedOptionIndex } = action.payload as {
                 questionId: string; selectedOptionIndex: number
               }
-              const rows = yield* dbQuery(() =>
-                db.insert(quizAnswer).values({
-                  questionId, userId: action.userId, selectedOptionIndex, answeredAt: Date.now(),
-                }).returning(),
-              )
-              yield* broadcastSync("answer", "insert", rows[0])
+              const row = yield* quizRepository.createAnswer({
+                questionId, userId: action.userId, selectedOptionIndex, answeredAt: Date.now(),
+              }).pipe(mapGameError)
+              yield* broadcastSync("answer", "insert", row)
 
               const players = yield* playerService.getAll().pipe(mapGameError)
               const activePlayers = players.filter((p) => p.status !== "disconnected")
-              const answers = yield* dbQuery(() =>
-                db.select().from(quizAnswer).where(eq(quizAnswer.questionId, questionId)),
-              )
+              const answers = yield* quizRepository.getAnswersByQuestion(questionId).pipe(mapGameError)
 
               if (answers.length >= activePlayers.length) {
                 const game = yield* gameService.getStarted().pipe(mapGameError)
-                const questions = yield* dbQuery(() =>
-                  db.select().from(quizQuestion).where(eq(quizQuestion.round, game.activeRound)),
-                )
+                const questions = yield* quizRepository.getQuestionsByRound(game.activeRound).pipe(mapGameError)
                 const nextIndex = (game.activeRolePosition ?? 0) + 1
                 if (nextIndex >= questions.length) {
                   const endedGame = yield* gameService.updateStatus("round-ended").pipe(mapGameError)
@@ -106,10 +94,10 @@ export const QuizEngineLive = Layer.effect(
 
             case "start": {
               const allPlayers = yield* playerService.getAll().pipe(mapGameError)
-              if (allPlayers.length < 2) return yield* Effect.fail(new GameError("Not enough players", "NOT_ENOUGH_PLAYERS"))
-              if (allPlayers.some((p) => p.status !== "ready")) return yield* Effect.fail(new GameError("Not all ready", "PLAYERS_NOT_READY"))
+              if (allPlayers.length < 2) return yield* Effect.fail(new GameError({ message: "Not enough players", code: "NOT_ENOUGH_PLAYERS" }))
+              if (allPlayers.some((p) => p.status !== "ready")) return yield* Effect.fail(new GameError({ message: "Not all ready", code: "PLAYERS_NOT_READY" }))
               const caller = allPlayers.find((p) => p.userId === action.userId)
-              if (!caller?.isAdmin) return yield* Effect.fail(new GameError("Not admin", "NOT_ADMIN"))
+              if (!caller?.isAdmin) return yield* Effect.fail(new GameError({ message: "Not admin", code: "NOT_ADMIN" }))
               return yield* self.setup(allPlayers)
             }
 
@@ -119,7 +107,7 @@ export const QuizEngineLive = Layer.effect(
             }
 
             default:
-              return yield* Effect.fail(new GameError(`Unknown action: ${action.action}`, "UNKNOWN_ACTION"))
+              return yield* Effect.fail(new GameError({ message: `Unknown action: ${action.action}`, code: "UNKNOWN_ACTION" }))
           }
         }),
 

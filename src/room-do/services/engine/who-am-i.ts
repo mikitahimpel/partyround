@@ -1,9 +1,7 @@
 import { Effect, Layer } from "effect"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
-import { eq, and, isNull } from "drizzle-orm"
-import { role } from "@party-games/db/schema/role"
 import { GameService } from "../game-service.js"
 import { PlayerService } from "../player-service.js"
+import { RoleRepository } from "../role-repository.js"
 import { WsBroadcast } from "../ws-broadcast.js"
 import { GameEngine, GameError, type GameAction, type GameStateChange } from "@party-games/server-core"
 import type { Role } from "@party-games/schema"
@@ -30,30 +28,20 @@ const shuffle = <T>(arr: T[]): T[] => {
   return arr
 }
 
-const mapRole = (row: typeof role.$inferSelect): Role => ({
-  createdBy: row.createdBy,
-  createdTo: row.createdTo,
-  name: row.name,
-  position: row.position,
-  round: row.round,
-  isGuessed: Boolean(row.isGuessed),
-})
-
-const dbQuery = <A>(fn: () => Promise<A>) =>
-  Effect.tryPromise({ try: fn, catch: (e) => new GameError(String(e), "DB_ERROR") })
+const mapGameError = Effect.mapError((e: any) =>
+  new GameError({ message: e.message ?? String(e), code: e._tag ?? "UNKNOWN" }),
+)
 
 export const WhoAmIEngineLive = Layer.effect(
   GameEngine,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle
     const gameService = yield* GameService
     const playerService = yield* PlayerService
+    const roleRepository = yield* RoleRepository
     const broadcast = yield* WsBroadcast
 
     const broadcastSync = (entity: string, action: "insert" | "update", data: unknown) =>
       broadcast.broadcast({ type: "sync", entity, action, data })
-
-    const mapGameError = Effect.mapError((e: any) => new GameError(e.message ?? String(e), e._tag ?? "UNKNOWN"))
 
     const self = {
       setup: (players: ReadonlyArray<any>) =>
@@ -67,15 +55,13 @@ export const WhoAmIEngineLive = Layer.effect(
 
           const roles: Role[] = []
           for (let i = 0; i < pairs.length; i++) {
-            const rows = yield* dbQuery(() =>
-              db.insert(role).values({
-                createdBy: pairs[i].from,
-                createdTo: pairs[i].to,
-                round: activeRound,
-                position: positions[i],
-              }).returning(),
-            )
-            roles.push(mapRole(rows[0]))
+            const created = yield* roleRepository.create({
+              createdBy: pairs[i].from,
+              createdTo: pairs[i].to,
+              round: activeRound,
+              position: positions[i],
+            }).pipe(mapGameError)
+            roles.push(created)
           }
 
           yield* broadcastSync("game", "update", game)
@@ -89,78 +75,60 @@ export const WhoAmIEngineLive = Layer.effect(
           switch (action.action) {
             case "setup-role-name": {
               const { name } = action.payload as { name: string }
-              const rows = yield* dbQuery(() =>
-                db.update(role).set({ name }).where(and(eq(role.createdBy, action.userId), isNull(role.name))).returning(),
-              )
-              if (rows.length === 0) return yield* Effect.fail(new GameError("Cannot update role", "CANNOT_UPDATE_ROLE"))
-              const updatedRole = mapRole(rows[0])
-              yield* broadcastSync("role", "update", updatedRole)
+              const updated = yield* roleRepository.updateName(action.userId, name).pipe(mapGameError)
+              if (!updated) return yield* Effect.fail(new GameError({ message: "Cannot update role", code: "CANNOT_UPDATE_ROLE" }))
+              yield* broadcastSync("role", "update", updated)
 
-              const allRoles = yield* dbQuery(() => db.select().from(role).where(eq(role.round, updatedRole.round)))
+              const allRoles = yield* roleRepository.getAllByRound(updated.round).pipe(mapGameError)
               const allNamed = allRoles.length > 0 && allRoles.every((r) => r.name)
-
               const game = allNamed
                 ? yield* gameService.updateStatus("playing").pipe(mapGameError)
                 : yield* gameService.get().pipe(mapGameError)
-
               if (allNamed) yield* broadcastSync("game", "update", game)
-              return { game, events: [{ entity: "role", action: "update" as const, data: updatedRole }] } as GameStateChange
+              return { game, events: [{ entity: "role", action: "update" as const, data: updated }] } as GameStateChange
             }
 
             case "guess-role": {
               const { guess } = action.payload as { guess: string }
               const game = yield* gameService.getStarted().pipe(mapGameError)
-
-              const userRoles = yield* dbQuery(() =>
-                db.select().from(role).where(and(eq(role.createdTo, action.userId), eq(role.round, game.activeRound))),
-              )
-              if (userRoles.length === 0) return yield* Effect.fail(new GameError("Role not found", "ROLE_NOT_FOUND"))
-              const userRole = mapRole(userRoles[0])
-
+              const userRole = yield* roleRepository.getByUserAndRound(action.userId, game.activeRound).pipe(mapGameError)
+              if (!userRole) return yield* Effect.fail(new GameError({ message: "Role not found", code: "ROLE_NOT_FOUND" }))
               if (userRole.position !== game.activeRolePosition) {
-                return yield* Effect.fail(new GameError("Not your turn", "ROLE_OUT_OF_TURN"))
+                return yield* Effect.fail(new GameError({ message: "Not your turn", code: "ROLE_OUT_OF_TURN" }))
               }
               if (userRole.name?.toLowerCase().trim() !== guess.toLowerCase().trim()) {
-                return yield* Effect.fail(new GameError("Incorrect guess", "INCORRECT_GUESS"))
+                return yield* Effect.fail(new GameError({ message: "Incorrect guess", code: "INCORRECT_GUESS" }))
               }
 
-              const guessedRows = yield* dbQuery(() =>
-                db.update(role).set({ isGuessed: true })
-                  .where(and(eq(role.createdTo, action.userId), eq(role.round, game.activeRound))).returning(),
-              )
-              const guessedRole = mapRole(guessedRows[0])
+              const guessedRole = yield* roleRepository.markAsGuessed(action.userId, game.activeRound).pipe(mapGameError)
               yield* broadcastSync("role", "update", guessedRole)
 
-              const unguessed = yield* dbQuery(() =>
-                db.select().from(role).where(and(eq(role.round, game.activeRound), eq(role.isGuessed, false))),
-              )
-
+              const unguessed = yield* roleRepository.getUnguessedByRound(game.activeRound).pipe(mapGameError)
               if (unguessed.length === 0) {
                 const endedGame = yield* gameService.updateStatus("round-ended").pipe(mapGameError)
                 yield* broadcastSync("game", "update", endedGame)
                 return { game: endedGame, events: [{ entity: "role", action: "update" as const, data: guessedRole }] } as GameStateChange
               }
 
-              const sorted = [...unguessed].sort((a, b) => a.position - b.position)
-              const next = sorted.find((r) => r.position > game.activeRolePosition) ?? sorted[0]
+              const next = unguessed.find((r) => r.position > game.activeRolePosition) ?? unguessed[0]
               const updatedGame = yield* gameService.updateActiveRolePosition(next.position).pipe(mapGameError)
               yield* broadcastSync("game", "update", updatedGame)
               return { game: updatedGame, events: [{ entity: "role", action: "update" as const, data: guessedRole }] } as GameStateChange
             }
 
             case "ready": {
-              const players = yield* playerService.updateStatus({ userId: action.userId, status: "ready" }).pipe(mapGameError)
-              yield* broadcastSync("player", "update", players)
+              const updated = yield* playerService.updateStatus({ userId: action.userId, status: "ready" }).pipe(mapGameError)
+              yield* broadcastSync("player", "update", updated)
               const game = yield* gameService.get().pipe(mapGameError)
-              return { game, events: [{ entity: "player", action: "update" as const, data: players }] } as GameStateChange
+              return { game, events: [{ entity: "player", action: "update" as const, data: updated }] } as GameStateChange
             }
 
             case "start": {
               const allPlayers = yield* playerService.getAll().pipe(mapGameError)
-              if (allPlayers.length < 2) return yield* Effect.fail(new GameError("Not enough players", "NOT_ENOUGH_PLAYERS"))
-              if (allPlayers.some((p) => p.status !== "ready")) return yield* Effect.fail(new GameError("Not all ready", "PLAYERS_NOT_READY"))
+              if (allPlayers.length < 2) return yield* Effect.fail(new GameError({ message: "Not enough players", code: "NOT_ENOUGH_PLAYERS" }))
+              if (allPlayers.some((p) => p.status !== "ready")) return yield* Effect.fail(new GameError({ message: "Not all ready", code: "PLAYERS_NOT_READY" }))
               const caller = allPlayers.find((p) => p.userId === action.userId)
-              if (!caller?.isAdmin) return yield* Effect.fail(new GameError("Not admin", "NOT_ADMIN"))
+              if (!caller?.isAdmin) return yield* Effect.fail(new GameError({ message: "Not admin", code: "NOT_ADMIN" }))
               return yield* self.setup(allPlayers)
             }
 
@@ -170,7 +138,7 @@ export const WhoAmIEngineLive = Layer.effect(
             }
 
             default:
-              return yield* Effect.fail(new GameError(`Unknown action: ${action.action}`, "UNKNOWN_ACTION"))
+              return yield* Effect.fail(new GameError({ message: `Unknown action: ${action.action}`, code: "UNKNOWN_ACTION" }))
           }
         }),
 

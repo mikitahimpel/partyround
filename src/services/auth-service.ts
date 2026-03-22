@@ -1,4 +1,4 @@
-import { Context, Effect, Layer } from "effect"
+import { Context, Data, Effect, Layer } from "effect"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { bearer } from "better-auth/plugins"
@@ -18,10 +18,9 @@ export interface AuthClient {
   >
 }
 
-export class AuthError {
-  readonly _tag = "AuthError"
-  constructor(readonly message: string) {}
-}
+export class AuthError extends Data.TaggedError("AuthError")<{
+  readonly message: string
+}> {}
 
 export class AuthService extends Context.Tag("AuthService")<
   AuthService,
@@ -44,7 +43,6 @@ export const AuthServiceLive = Layer.effect(
   AuthService,
   Effect.gen(function* () {
     const db = yield* SqliteDrizzle
-
     const auth = buildBetterAuth(db as any)
 
     return {
@@ -66,18 +64,11 @@ export const AuthServiceLive = Layer.effect(
               },
             }
           },
-          catch: (e) => new AuthError(String(e)),
+          catch: (e) => new AuthError({ message: String(e) }),
         }),
 
-      createGuestSession: (displayName: string) =>
-        Effect.tryPromise({
-          try: async () => {
-            // TODO: Implement guest session creation
-            // For now, create a temporary user + session
-            throw new Error("Guest sessions not yet implemented")
-          },
-          catch: (e) => new AuthError(String(e)),
-        }),
+      createGuestSession: (_displayName: string) =>
+        Effect.fail(new AuthError({ message: "Guest sessions not yet implemented" })),
     }
   }),
 )

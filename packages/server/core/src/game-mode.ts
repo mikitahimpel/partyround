@@ -1,5 +1,5 @@
-import { Context, Effect } from "effect"
-import type { GameModeId, Game, Player } from "@party-games/schema"
+import { Context, Data, Effect } from "effect"
+import type { Game, Player } from "@party-games/schema"
 
 export interface GameStateChange {
   readonly game: Game
@@ -16,13 +16,10 @@ export interface GameAction {
   readonly userId: string
 }
 
-export class GameError {
-  readonly _tag = "GameError"
-  constructor(
-    readonly message: string,
-    readonly code: string,
-  ) {}
-}
+export class GameError extends Data.TaggedError("GameError")<{
+  readonly message: string
+  readonly code: string
+}> {}
 
 export class GameEngine extends Context.Tag("GameEngine")<
   GameEngine,

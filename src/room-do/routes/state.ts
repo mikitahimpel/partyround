@@ -2,18 +2,12 @@ import { Effect } from "effect"
 import { GameService } from "../services/game-service.js"
 import { PlayerService } from "../services/player-service.js"
 
-/**
- * Returns the full room state for initial TanStack DB hydration.
- */
 export const getInitialState = Effect.gen(function* () {
-  const gameSvc = yield* GameService
-  const playerSvc = yield* PlayerService
+  const gameService = yield* GameService
+  const playerService = yield* PlayerService
 
-  const game = yield* gameSvc.get().pipe(Effect.catchAll(() => Effect.succeed(null)))
-  const players = yield* playerSvc.getAll()
+  const game = yield* gameService.get().pipe(Effect.catchAll(() => Effect.succeed(null)))
+  const players = yield* playerService.getAll()
 
-  return {
-    game,
-    players,
-  }
+  return { game, players }
 })

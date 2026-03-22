@@ -22,8 +22,8 @@ describe("UserService", () => {
   test("getByIds returns users", async () => {
     const result = await Effect.runPromise(
       Effect.gen(function* () {
-        const svc = yield* UserService
-        return yield* svc.getByIds(["u1", "u2"])
+        const userService = yield* UserService
+        return yield* userService.getByIds(["u1", "u2"])
       }).pipe(Effect.provide(TestLayer)),
     )
 
@@ -38,8 +38,8 @@ describe("UserService", () => {
   test("getByIds with empty array returns empty", async () => {
     const result = await Effect.runPromise(
       Effect.gen(function* () {
-        const svc = yield* UserService
-        return yield* svc.getByIds([])
+        const userService = yield* UserService
+        return yield* userService.getByIds([])
       }).pipe(Effect.provide(TestLayer)),
     )
 

@@ -1,9 +1,8 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
-import { RoomService, RoomServiceLive, RoomNotFoundError } from "../../services/room-service.js"
+import { RoomService, RoomServiceLive } from "../../services/room-service.js"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 
-// Mock SqliteDrizzle with in-memory store
 const rooms: any[] = []
 
 const MockDrizzle = Layer.succeed(SqliteDrizzle, {
@@ -17,10 +16,7 @@ const MockDrizzle = Layer.succeed(SqliteDrizzle, {
   }),
   select: () => ({
     from: () => ({
-      where: (condition: any) => {
-        // Simple mock — returns all or filtered
-        return Promise.resolve(rooms)
-      },
+      where: () => Promise.resolve(rooms),
     }),
   }),
 } as any)
@@ -31,8 +27,8 @@ describe("RoomService", () => {
   test("create returns a room with generated code", async () => {
     const result = await Effect.runPromise(
       Effect.gen(function* () {
-        const svc = yield* RoomService
-        return yield* svc.create({
+        const roomService = yield* RoomService
+        return yield* roomService.create({
           name: "Test Room",
           mode: "quiz",
           settings: { maxPlayers: 8 },

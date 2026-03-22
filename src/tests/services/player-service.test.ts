@@ -23,9 +23,7 @@ const MockDrizzle = Layer.succeed(SqliteDrizzle, {
     set: (values: any) => ({
       where: () => ({
         returning: () => {
-          if (playerRows.length > 0) {
-            playerRows[0] = { ...playerRows[0], ...values }
-          }
+          if (playerRows.length > 0) playerRows[0] = { ...playerRows[0], ...values }
           return Promise.resolve([playerRows[0]])
         },
       }),
@@ -44,14 +42,12 @@ const TestLayer = PlayerServiceLive.pipe(Layer.provide(MockDrizzle))
 describe("PlayerService", () => {
   test("create returns a new player", async () => {
     playerRows = []
-
     const result = await Effect.runPromise(
       Effect.gen(function* () {
-        const svc = yield* PlayerService
-        return yield* svc.create({ userId: "user-1", isAdmin: true })
+        const playerService = yield* PlayerService
+        return yield* playerService.create({ userId: "user-1", isAdmin: true })
       }).pipe(Effect.provide(TestLayer)),
     )
-
     expect(result.userId).toBe("user-1")
     expect(result.isAdmin).toBe(true)
     expect(result.status).toBe("not-ready")
@@ -62,7 +58,6 @@ describe("PlayerService", () => {
       { userId: "u1", isAdmin: true, status: "ready" },
       { userId: "u2", isAdmin: false, status: "not-ready" },
     ]
-
     const MockDrizzleAll = Layer.succeed(SqliteDrizzle, {
       select: () => ({
         from: () => Promise.resolve([...playerRows]),
@@ -71,11 +66,10 @@ describe("PlayerService", () => {
 
     const result = await Effect.runPromise(
       Effect.gen(function* () {
-        const svc = yield* PlayerService
-        return yield* svc.getAll()
+        const playerService = yield* PlayerService
+        return yield* playerService.getAll()
       }).pipe(Effect.provide(PlayerServiceLive.pipe(Layer.provide(MockDrizzleAll)))),
     )
-
     expect(result).toHaveLength(2)
     expect(result[0].userId).toBe("u1")
     expect(result[1].status).toBe("not-ready")
@@ -83,14 +77,12 @@ describe("PlayerService", () => {
 
   test("updateStatus changes player status", async () => {
     playerRows = [{ userId: "u1", isAdmin: true, status: "not-ready" }]
-
     const result = await Effect.runPromise(
       Effect.gen(function* () {
-        const svc = yield* PlayerService
-        return yield* svc.updateStatus({ userId: "u1", status: "ready" })
+        const playerService = yield* PlayerService
+        return yield* playerService.updateStatus({ userId: "u1", status: "ready" })
       }).pipe(Effect.provide(TestLayer)),
     )
-
     expect(result.status).toBe("ready")
   })
 })

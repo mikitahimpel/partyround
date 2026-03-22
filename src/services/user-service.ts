@@ -1,4 +1,4 @@
-import { Context, Effect, Layer } from "effect"
+import { Context, Data, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
 import { inArray } from "drizzle-orm"
 import { user } from "@party-games/db/schema/user"
@@ -10,17 +10,16 @@ export interface UserInfo {
   readonly isGuest: boolean
 }
 
+export class DatabaseError extends Data.TaggedError("DatabaseError")<{
+  readonly message: string
+}> {}
+
 export class UserService extends Context.Tag("UserService")<
   UserService,
   {
     readonly getByIds: (ids: ReadonlyArray<string>) => Effect.Effect<ReadonlyArray<UserInfo>, DatabaseError>
   }
 >() {}
-
-export class DatabaseError {
-  readonly _tag = "DatabaseError"
-  constructor(readonly message: string) {}
-}
 
 export const UserServiceLive = Layer.effect(
   UserService,
@@ -33,15 +32,9 @@ export const UserServiceLive = Layer.effect(
           try: async () => {
             if (ids.length === 0) return []
             const rows = await db
-              .select({
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                isGuest: user.isGuest,
-              })
+              .select({ id: user.id, name: user.name, email: user.email, isGuest: user.isGuest })
               .from(user)
               .where(inArray(user.id, [...ids]))
-
             return rows.map((r) => ({
               id: r.id,
               name: r.name,
@@ -49,7 +42,7 @@ export const UserServiceLive = Layer.effect(
               isGuest: Boolean(r.isGuest),
             }))
           },
-          catch: (e) => new DatabaseError(String(e)),
+          catch: (e) => new DatabaseError({ message: String(e) }),
         }),
     }
   }),
