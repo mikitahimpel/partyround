@@ -1,40 +1,51 @@
 <script lang="ts">
   import { page } from "$app/stores";
   import { onDestroy } from "svelte";
-  import { createWsConnection, sendAction as sendWsAction } from "$lib/core";
+  import { createWsClient } from "$lib/core";
   import {
-    setGameContext,
+    setPlayersContext,
+    setGameStateContext,
+    setRolesContext,
+    setActionsContext,
     createPlayersCollection,
     createGameStateCollection,
     createRolesCollection,
   } from "$lib/modules/game";
+  import { fetchRoomState } from "$lib/modules/game/room-state-fetcher";
   import { RoomLobby } from "$lib/modules/room";
   import { useLiveQuery } from "@tanstack/svelte-db";
 
   const roomCode = $page.params.roomCode;
   const userId = localStorage.getItem("userId") ?? "anonymous";
-  const stateUrl = `/api/ws/room/${roomCode}/state`;
+  const wsClient = createWsClient(roomCode, userId);
 
-  const ws = createWsConnection(roomCode, userId);
+  let statePromise: ReturnType<typeof fetchRoomState> | undefined;
 
-  const playersCollection = createPlayersCollection(ws, stateUrl);
-  const gameStateCollection = createGameStateCollection(ws, stateUrl);
-  const rolesCollection = createRolesCollection(ws);
+  const getState = () => {
+    if (!statePromise) statePromise = fetchRoomState(roomCode);
+    return statePromise;
+  };
 
-  setGameContext({
-    playersCollection,
-    gameStateCollection,
-    rolesCollection,
-    ws,
-    userId,
-    sendAction: (action, payload) => sendWsAction(ws, action, payload),
+  const playersCollection = createPlayersCollection({
+    wsClient,
+    fetchInitial: () => getState().then((s) => s.players),
   });
+
+  const gameStateCollection = createGameStateCollection({
+    wsClient,
+    fetchInitial: () => getState().then((s) => s.game),
+  });
+
+  const rolesCollection = createRolesCollection({ wsClient });
+
+  setPlayersContext({ collection: playersCollection, userId });
+  setGameStateContext({ collection: gameStateCollection });
+  setRolesContext({ collection: rolesCollection });
+  setActionsContext(wsClient);
 
   const gameState = useLiveQuery((q) => q.from({ game: gameStateCollection }));
 
-  onDestroy(() => {
-    ws.close();
-  });
+  onDestroy(() => wsClient.close());
 </script>
 
 <div class="min-h-screen p-6">
@@ -50,7 +61,6 @@
       <RoomLobby />
     {:else}
       <p class="text-white/60">Game in progress: {gameState.data[0]?.status}</p>
-      <!-- TODO: Render game mode views based on room mode -->
     {/if}
   </div>
 </div>

@@ -1,33 +1,36 @@
 import { createCollection } from "@tanstack/svelte-db";
 import type { Game } from "@party-games/schema";
+import type { WsClient } from "$lib/core";
 
-export function createGameStateCollection(ws: WebSocket, fetchUrl: string) {
+interface GameStateCollectionDeps {
+  readonly wsClient: WsClient;
+  readonly fetchInitial: () => Promise<Game | null>;
+}
+
+export function createGameStateCollection({ wsClient, fetchInitial }: GameStateCollectionDeps) {
   return createCollection<Game & { id: string }>({
     id: "game-state",
     indexes: { id: "id" },
     sync: {
       sync: ({ begin, write, commit, markReady }) => {
-        ws.addEventListener("message", (event) => {
-          const msg = JSON.parse(event.data);
-          if (msg.type !== "sync" || msg.entity !== "game") return;
+        const unsubscribe = wsClient.onEntity<Game>("game", (event) => {
           begin();
-          write({ type: "update", value: { ...msg.data, id: "current" } });
+          write({ type: "update", value: { ...event.data, id: "current" } });
           commit();
         });
 
-        fetch(fetchUrl)
-          .then((r) => r.json())
-          .then((state: { game: Game | null }) => {
+        fetchInitial()
+          .then((game) => {
             begin();
-            if (state.game) {
-              write({ type: "insert", value: { ...state.game, id: "current" } });
+            if (game) {
+              write({ type: "insert", value: { ...game, id: "current" } });
             }
             commit();
             markReady();
           })
           .catch(() => markReady());
 
-        return () => {};
+        return unsubscribe;
       },
     },
   });

@@ -2,27 +2,18 @@
   import { useLiveQuery } from "@tanstack/svelte-db";
   import { Button } from "$lib/ui/components/button";
   import * as Card from "$lib/ui/components/card";
-  import { getGameContext } from "$lib/modules/game";
+  import { getPlayersContext, getActionsContext } from "$lib/modules/game";
 
-  const { playersCollection, gameStateCollection, userId, sendAction } = getGameContext();
+  const { collection: playersCollection, userId } = getPlayersContext();
+  const { sendAction } = getActionsContext();
 
   const players = useLiveQuery((q) => q.from({ players: playersCollection }));
-
-  const gameState = useLiveQuery((q) => q.from({ game: gameStateCollection }));
 
   const currentPlayer = $derived(players.data.find((p) => p.userId === userId));
   const isAdmin = $derived(currentPlayer?.isAdmin ?? false);
   const allReady = $derived(
     players.data.length >= 2 && players.data.every((p) => p.status === "ready"),
   );
-
-  function toggleReady() {
-    sendAction("ready", {});
-  }
-
-  function startGame() {
-    sendAction("start", {});
-  }
 </script>
 
 <div class="space-y-6">
@@ -31,7 +22,7 @@
       Lobby ({players.data.length} players)
     </h2>
     {#if isAdmin}
-      <Button onclick={startGame} disabled={!allReady}>
+      <Button onclick={() => sendAction("start", {})} disabled={!allReady}>
         Start Game
       </Button>
     {/if}
@@ -39,9 +30,7 @@
 
   <div class="grid gap-3 md:grid-cols-2">
     {#each players.data as player}
-      <Card.Root
-        class={player.userId === userId ? "border-blue-500" : ""}
-      >
+      <Card.Root class={player.userId === userId ? "border-blue-500" : ""}>
         <Card.Content class="p-4 flex justify-between items-center">
           <div>
             <span class="font-medium text-white">{player.userId}</span>
@@ -66,7 +55,7 @@
   </div>
 
   {#if currentPlayer && currentPlayer.status !== "ready"}
-    <Button onclick={toggleReady} class="w-full" size="lg">
+    <Button onclick={() => sendAction("ready", {})} class="w-full" size="lg">
       Ready
     </Button>
   {/if}

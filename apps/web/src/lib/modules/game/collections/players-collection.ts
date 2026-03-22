@@ -1,8 +1,14 @@
 import { createCollection } from "@tanstack/svelte-db";
 import type { Player } from "@party-games/schema";
+import type { WsClient } from "$lib/core";
 
-export function createPlayersCollection(ws: WebSocket, fetchUrl: string) {
-  const buffer: any[] = [];
+interface PlayersCollectionDeps {
+  readonly wsClient: WsClient;
+  readonly fetchInitial: () => Promise<ReadonlyArray<Player>>;
+}
+
+export function createPlayersCollection({ wsClient, fetchInitial }: PlayersCollectionDeps) {
+  const buffer: Array<{ action: string; data: Player }> = [];
   let ready = false;
 
   return createCollection<Player>({
@@ -10,29 +16,27 @@ export function createPlayersCollection(ws: WebSocket, fetchUrl: string) {
     indexes: { userId: "userId" },
     sync: {
       sync: ({ begin, write, commit, markReady }) => {
-        ws.addEventListener("message", (event) => {
-          const msg = JSON.parse(event.data);
-          if (msg.type !== "sync" || msg.entity !== "player") return;
+        const unsubscribe = wsClient.onEntity<Player>("player", (event) => {
           if (!ready) {
-            buffer.push(msg);
+            buffer.push({ action: event.action, data: event.data });
             return;
           }
           begin();
-          write({ type: msg.action, value: msg.data });
+          write({ type: event.action, value: event.data });
           commit();
         });
 
-        fetch(fetchUrl)
-          .then((r) => r.json())
-          .then((state: { players: Player[] }) => {
+        fetchInitial()
+          .then((players) => {
             begin();
-            for (const player of state.players) {
+            for (const player of players) {
               write({ type: "insert", value: player });
             }
             commit();
-            for (const msg of buffer) {
+
+            for (const buffered of buffer) {
               begin();
-              write({ type: msg.action, value: msg.data });
+              write({ type: buffered.action, value: buffered.data });
               commit();
             }
             ready = true;
@@ -40,7 +44,7 @@ export function createPlayersCollection(ws: WebSocket, fetchUrl: string) {
           })
           .catch(() => markReady());
 
-        return () => {};
+        return unsubscribe;
       },
     },
   });

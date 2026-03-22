@@ -1,24 +1,27 @@
 import { createCollection } from "@tanstack/svelte-db";
 import type { Role } from "@party-games/schema";
+import type { WsClient } from "$lib/core";
 
-export function createRolesCollection(ws: WebSocket) {
+interface RolesCollectionDeps {
+  readonly wsClient: WsClient;
+}
+
+export function createRolesCollection({ wsClient }: RolesCollectionDeps) {
   return createCollection<Role & { id: string }>({
     id: "roles",
     indexes: { id: "id" },
     sync: {
       sync: ({ begin, write, commit, markReady }) => {
-        ws.addEventListener("message", (event) => {
-          const msg = JSON.parse(event.data);
-          if (msg.type !== "sync" || msg.entity !== "role") return;
-          const role = msg.data as Role;
+        const unsubscribe = wsClient.onEntity<Role>("role", (event) => {
+          const role = event.data;
           const id = `${role.createdBy}-${role.createdTo}-${role.round}`;
           begin();
-          write({ type: msg.action, value: { ...role, id } });
+          write({ type: event.action, value: { ...role, id } });
           commit();
         });
 
         markReady();
-        return () => {};
+        return unsubscribe;
       },
     },
   });
