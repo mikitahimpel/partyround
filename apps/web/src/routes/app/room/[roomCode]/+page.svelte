@@ -2,6 +2,7 @@
   import { onDestroy } from "svelte";
   import { page } from "$app/state";
   import { createWsClient } from "$lib/core/ws-client";
+  import { getSessionStore } from "$lib/core";
   import {
     setPlayersContext,
     setGameStateContext,
@@ -14,8 +15,9 @@
   } from "$lib/modules/game";
   import { useLiveQuery } from "@tanstack/svelte-db";
 
+  const sessionStore = getSessionStore();
   const roomCode = page.params.roomCode ?? "";
-  const userId = localStorage.getItem("userId") ?? "anonymous";
+  const userId = sessionStore.getUserId() ?? "anonymous";
   const wsClient = createWsClient(roomCode, userId);
 
   let statePromise: ReturnType<typeof fetchRoomState> | undefined;

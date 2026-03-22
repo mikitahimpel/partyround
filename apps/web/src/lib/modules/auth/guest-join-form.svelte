@@ -3,6 +3,9 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { joinRoomAsGuest } from "$lib/modules/room";
+  import { getSessionStore } from "$lib/core";
+
+  const sessionStore = getSessionStore();
 
   interface Props {
     roomCode: string;
@@ -15,7 +18,7 @@
   async function handleSubmit() {
     joining = true;
     try {
-      await joinRoomAsGuest(roomCode, displayName);
+      await joinRoomAsGuest(sessionStore, roomCode, displayName);
     } finally {
       joining = false;
     }

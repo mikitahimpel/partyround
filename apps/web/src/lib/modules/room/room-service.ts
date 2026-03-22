@@ -1,5 +1,6 @@
 import { goto } from "$app/navigation";
 import type { ApiClient } from "$lib/core";
+import type { SessionStore } from "$lib/core";
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
 
 export interface CreateRoomParams {
@@ -18,14 +19,18 @@ export async function fetchRoomByCode(apiClient: ApiClient, code: string): Promi
   return apiClient.get<Room>(`/rooms/${code}`);
 }
 
-export async function joinRoomAsGuest(code: string, displayName: string): Promise<void> {
+export async function joinRoomAsGuest(
+  sessionStore: SessionStore,
+  code: string,
+  displayName: string,
+): Promise<void> {
   const response = await fetch(`/api/rooms/${code}/join`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code, displayName }),
   });
   const data: { sessionToken?: string; room?: { id?: string } } = await response.json();
-  if (data.sessionToken) localStorage.setItem("token", data.sessionToken);
-  localStorage.setItem("userId", data.room?.id ?? "guest");
+  if (data.sessionToken) sessionStore.setToken(data.sessionToken);
+  sessionStore.setUserId(data.room?.id ?? "guest");
   goto(`/app/room/${code}`);
 }

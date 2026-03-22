@@ -6,7 +6,9 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { goto } from "$app/navigation";
+  import { getSessionStore } from "$lib/core";
 
+  const sessionStore = getSessionStore();
   const LoginSchema = Schema.Struct({
     email: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Email is required" })),
     password: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Password is required" })),
@@ -31,7 +33,7 @@
       });
       if (response.ok) {
         const data: { token?: string } = await response.json();
-        if (data.token) localStorage.setItem("token", data.token);
+        if (data.token) sessionStore.setToken(data.token);
         goto("/app/dashboard");
       }
     },
