@@ -1,16 +1,15 @@
 import { getContext, setContext } from "svelte";
 import { hc } from "hono/client";
-import type { app } from "@party-games/server";
+import type { AppType } from "@party-games/server";
 
 const API_CTX = Symbol("api-client");
 
-type App = typeof app;
-export type ApiClient = ReturnType<typeof hc<App>>;
+export type ApiClient = ReturnType<typeof hc<AppType>>;
 
 export type TokenProvider = () => string | null;
 
 export function createApiClient(baseUrl: string, getToken: TokenProvider): ApiClient {
-  return hc<App>(baseUrl, {
+  return hc<AppType>(baseUrl, {
     headers: () => {
       const token = getToken();
       return token ? { Authorization: `Bearer ${token}` } : {};

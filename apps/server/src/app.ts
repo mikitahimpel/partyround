@@ -8,20 +8,20 @@ import { buildWorkerLayer } from "./lib/layers";
 
 export type HonoEnv = { Bindings: Env; Variables: { layer: Layer.Layer<any, any, any> } };
 
-export const app = new Hono<HonoEnv>();
+const base = new Hono<HonoEnv>()
+  .use("/*", async (c, next) => {
+    c.set("layer", buildWorkerLayer(c.env));
+    await next();
+  })
+  .route("/auth", authRoutes)
+  .route("/rooms", roomRoutes)
+  .route("/users", userRoutes)
+  .get("/ws/room/:roomCode", async (c) => {
+    const roomCode = c.req.param("roomCode");
+    const id = c.env.ROOM_DO.idFromName(roomCode);
+    const stub = c.env.ROOM_DO.get(id);
+    return stub.fetch(c.req.raw);
+  });
 
-app.use("/*", async (c, next) => {
-  c.set("layer", buildWorkerLayer(c.env));
-  await next();
-});
-
-app.route("/auth", authRoutes);
-app.route("/rooms", roomRoutes);
-app.route("/users", userRoutes);
-
-app.get("/ws/room/:roomCode", async (c) => {
-  const roomCode = c.req.param("roomCode");
-  const id = c.env.ROOM_DO.idFromName(roomCode);
-  const stub = c.env.ROOM_DO.get(id);
-  return stub.fetch(c.req.raw);
-});
+export const app = base;
+export type AppType = typeof base;
