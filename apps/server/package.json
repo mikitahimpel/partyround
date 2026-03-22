@@ -3,6 +3,11 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
+  "exports": {
+    ".": "./src/app.ts",
+    "./room-do": "./src/room-do.ts",
+    "./env": "./src/worker.ts"
+  },
   "scripts": {
     "dev": "wrangler dev src/worker.ts",
     "test": "vitest run"

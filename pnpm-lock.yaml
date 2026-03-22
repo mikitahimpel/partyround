@@ -84,6 +84,9 @@ importers:
       '@party-games/schema':
         specifier: workspace:*
         version: link:../../packages/shared/schema
+      '@party-games/server':
+        specifier: workspace:*
+        version: link:../server
       '@tabler/icons-svelte':
         specifier: ^3.34.0
         version: 3.40.0(svelte@5.54.1)

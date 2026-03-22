@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@party-games/schema": "workspace:*",
+    "@party-games/server": "workspace:*",
     "@tabler/icons-svelte": "^3.34.0",
     "@tanstack/svelte-db": "^0.1.76",
     "@tanstack/svelte-form": "^1.7.0",
