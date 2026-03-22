@@ -1,0 +1,17 @@
+{
+  "name": "@party-games/server-core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@party-games/schema": "workspace:*",
+    "effect": "^3.21.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}
