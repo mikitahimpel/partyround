@@ -17,10 +17,10 @@
     "@tanstack/svelte-form": "^1.28.5",
     "@tanstack/svelte-query": "^6.1.8",
     "better-auth": "^1.5.6",
-    "effect": "catalog:",
-    "hono": "catalog:"
+    "effect": "catalog:"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
     "@internationalized/date": "^3.8.2",
     "@lucide/svelte": "^0.515.0",
     "@sveltejs/adapter-cloudflare": "^7.2.8",

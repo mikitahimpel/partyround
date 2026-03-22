@@ -6,7 +6,7 @@
   import { Label } from "$lib/ui/components/label";
   import { joinRoomAsGuest } from "$lib/modules/room";
 
-  const roomCode = page.params.roomCode;
+  const roomCode = page.params.roomCode ?? "";
   let displayName = $state("");
   let joining = $state(false);
 

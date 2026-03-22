@@ -1,5 +1,5 @@
 import type { ApiClient } from "$lib/core";
-import type { GameModeId, RoomSettings } from "@party-games/schema";
+import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
 
 export interface CreateRoomParams {
   readonly name: string;
@@ -7,14 +7,12 @@ export interface CreateRoomParams {
   readonly settings: RoomSettings;
 }
 
-export async function createRoom(apiClient: ApiClient, params: CreateRoomParams) {
-  const response = await apiClient.rooms.$post({ json: params });
-  return response.json();
+export async function createRoom(apiClient: ApiClient, params: CreateRoomParams): Promise<Room> {
+  return apiClient.post<Room>("/rooms", params);
 }
 
-export async function fetchRoomByCode(apiClient: ApiClient, code: string) {
-  const response = await apiClient.rooms[":code"].$get({ param: { code } });
-  return response.json();
+export async function fetchRoomByCode(apiClient: ApiClient, code: string): Promise<Room> {
+  return apiClient.get<Room>(`/rooms/${code}`);
 }
 
 export interface JoinRoomResult {
@@ -28,9 +26,9 @@ export async function joinRoomAsGuest(code: string, displayName: string): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code, displayName }),
   });
-  const data = await response.json();
+  const data: { sessionToken?: string; room?: { id?: string } } = await response.json();
   return {
-    sessionToken: data.sessionToken,
+    sessionToken: data.sessionToken ?? "",
     userId: data.room?.id ?? "guest",
   };
 }

@@ -9,6 +9,5 @@ export const handle: Handle = async ({ event, resolve }) => {
     return resolve(event);
   }
 
-  // TODO: Check session cookie for /app routes
   return resolve(event);
 };

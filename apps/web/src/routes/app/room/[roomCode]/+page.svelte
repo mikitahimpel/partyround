@@ -12,10 +12,9 @@
     createRolesCollection,
     fetchRoomState,
   } from "$lib/modules/game";
-  import { RoomLobby } from "$lib/modules/room";
   import { useLiveQuery } from "@tanstack/svelte-db";
 
-  const roomCode = page.params.roomCode;
+  const roomCode = page.params.roomCode ?? "";
   const userId = localStorage.getItem("userId") ?? "anonymous";
   const wsClient = createWsClient(roomCode, userId);
 
@@ -42,7 +41,10 @@
   setRolesContext({ collection: rolesCollection });
   setActionsContext(wsClient);
 
-  const gameState = useLiveQuery((q) => q.from({ game: gameStateCollection }));
+  const players = useLiveQuery((q) => q.from({ p: playersCollection }));
+  const gameState = useLiveQuery((q) => q.from({ g: gameStateCollection }));
+
+  const currentStatus = $derived(gameState.data?.[0]?.status ?? "waiting");
 
   onDestroy(() => wsClient.close());
 </script>
@@ -51,15 +53,15 @@
   <div class="max-w-4xl mx-auto">
     <div class="flex justify-between items-center mb-8">
       <h1 class="text-3xl font-bold text-white">Room: {roomCode}</h1>
-      <a href="/app/dashboard" class="text-white/60 hover:text-white">← Back</a>
+      <a href="/app/dashboard" class="text-white/60 hover:text-white">Back</a>
     </div>
 
     {#if !gameState.isReady}
       <p class="text-white/60">Connecting...</p>
-    {:else if !gameState.data || gameState.data.status === "waiting"}
-      <RoomLobby />
+    {:else if currentStatus === "waiting"}
+      <p class="text-white">Lobby — {players.data.length} players</p>
     {:else}
-      <p class="text-white/60">Game in progress: {gameState.data.status}</p>
+      <p class="text-white/60">Game in progress: {currentStatus}</p>
     {/if}
   </div>
 </div>

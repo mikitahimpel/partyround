@@ -12,3 +12,5 @@ export {
   createRolesCollection,
 } from "./collections";
 export { fetchRoomState, type RoomState } from "./room-state-fetcher";
+export { default as PlayerList } from "./player-list.svelte";
+export { default as RoleCard } from "./role-card.svelte";

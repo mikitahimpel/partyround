@@ -1,5 +1,5 @@
 export { default as RoomCreateForm } from "./room-create-form.svelte";
-export { default as RoomLobby } from "./room-lobby.svelte";
+export { default as RoomCard } from "./room-card.svelte";
 export {
   createRoom,
   fetchRoomByCode,

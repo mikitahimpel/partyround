@@ -15,7 +15,13 @@
   const form = createForm(() => ({
     defaultValues: { email: "", password: "" },
     validators: {
-      onSubmit: LoginSchema,
+      onSubmit: ({ value }: { value: { email: string; password: string } }) => {
+        const result = Schema.decodeUnknownEither(LoginSchema)(value);
+        if (result._tag === "Left") {
+          return "Validation failed";
+        }
+        return undefined;
+      },
     },
     onSubmit: async ({ value }) => {
       const response = await fetch("/api/auth/sign-in/email", {
@@ -24,7 +30,7 @@
         body: JSON.stringify(value),
       });
       if (response.ok) {
-        const data = await response.json();
+        const data: { token?: string } = await response.json();
         if (data.token) localStorage.setItem("token", data.token);
         goto("/app/dashboard");
       }

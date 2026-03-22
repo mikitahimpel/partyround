@@ -10,7 +10,7 @@ export async function fetchRoomState(roomCode: string): Promise<RoomState> {
   if (!response.ok) {
     return { game: null, players: [] };
   }
-  const data = await response.json();
+  const data: { game?: Game | null; players?: Player[] } = await response.json();
   return {
     game: data.game ?? null,
     players: data.players ?? [],

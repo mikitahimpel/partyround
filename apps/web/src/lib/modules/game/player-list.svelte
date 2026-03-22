@@ -1,0 +1,29 @@
+<script lang="ts">
+  import * as Card from "$lib/ui/components/card";
+  import type { Player } from "@party-games/schema";
+
+  interface Props {
+    players: ReadonlyArray<Player>;
+    currentUserId: string;
+  }
+
+  let { players, currentUserId }: Props = $props();
+</script>
+
+<div class="grid gap-3 md:grid-cols-2">
+  {#each players as player}
+    <Card.Root class={player.userId === currentUserId ? "border-blue-500" : ""}>
+      <Card.Content class="p-4 flex justify-between items-center">
+        <div>
+          <span class="font-medium text-white">{player.userId}</span>
+          {#if player.isAdmin}
+            <span class="ml-2 text-xs bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded">Admin</span>
+          {/if}
+        </div>
+        <span class="text-sm px-2 py-1 rounded {player.status === 'ready' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}">
+          {player.status}
+        </span>
+      </Card.Content>
+    </Card.Root>
+  {/each}
+</div>
