@@ -2,7 +2,6 @@
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
-  import { goto } from "$app/navigation";
   import { getApiClient } from "$lib/core";
   import { createRoom } from "./room-service";
 
@@ -16,12 +15,7 @@
   async function handleSubmit() {
     submitting = true;
     try {
-      const room = await createRoom(apiClient, {
-        name,
-        mode,
-        settings: { maxPlayers },
-      });
-      goto(`/app/room/${room.code}`);
+      await createRoom(apiClient, { name, mode, settings: { maxPlayers } });
     } finally {
       submitting = false;
     }

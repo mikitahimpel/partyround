@@ -2,20 +2,20 @@
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
+  import { joinRoomAsGuest } from "$lib/modules/room";
 
   interface Props {
     roomCode: string;
-    onJoin: (displayName: string) => Promise<void>;
   }
 
-  let { roomCode, onJoin }: Props = $props();
+  let { roomCode }: Props = $props();
   let displayName = $state("");
   let joining = $state(false);
 
   async function handleSubmit() {
     joining = true;
     try {
-      await onJoin(displayName);
+      await joinRoomAsGuest(roomCode, displayName);
     } finally {
       joining = false;
     }
