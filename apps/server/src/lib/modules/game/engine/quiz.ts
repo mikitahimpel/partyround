@@ -21,7 +21,7 @@ export const QuizEngineLive = Layer.effect(
       broadcast.broadcast({ type: "sync", entity, action, data });
 
     const self = {
-      setup: (players: ReadonlyArray<any>) =>
+      setup: (_players: ReadonlyArray<any>) =>
         Effect.gen(function* () {
           const currentGame = yield* gameService.get().pipe(mapGameError);
           const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;

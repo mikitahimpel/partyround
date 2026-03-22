@@ -1,9 +1,8 @@
 import { DatabaseError } from "../../core";
 import { Context, Effect, Layer } from "effect";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { quizQuestion, quizAnswer, quizTeam, questionHistory } from "@party-games/db/schema/quiz";
-import type { QuizQuestion, QuizAnswer, QuizTeam } from "@party-games/schema";
 
 export class QuizRepository extends Context.Tag("QuizRepository")<
   QuizRepository,
