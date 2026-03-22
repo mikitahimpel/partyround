@@ -23,15 +23,10 @@ function buildGameServiceClient(connectionString: string) {
 const GAME_SERVICE_CLIENT_TOKEN = Symbol("GAME_SERVICE_CLIENT_TOKEN");
 
 export const provideGameServiceClient = (connectionString: string) =>
-  setContext(
-    GAME_SERVICE_CLIENT_TOKEN,
-    buildGameServiceClient(connectionString),
-  );
+  setContext(GAME_SERVICE_CLIENT_TOKEN, buildGameServiceClient(connectionString));
 
 export const injectGameServiceClient = () =>
-  getContext<ReturnType<typeof buildGameServiceClient>>(
-    GAME_SERVICE_CLIENT_TOKEN,
-  );
+  getContext<ReturnType<typeof buildGameServiceClient>>(GAME_SERVICE_CLIENT_TOKEN);
 
 function buildGameServiceQueryClient() {
   return createTanstackQueryUtils(injectGameServiceClient());
@@ -43,6 +38,4 @@ export const provideGameServiceQueryClient = () =>
   setContext(GAME_SERVICE_QUERY_TOKEN, buildGameServiceQueryClient());
 
 export const injectGameServiceQueryClient = () =>
-  getContext<ReturnType<typeof buildGameServiceQueryClient>>(
-    GAME_SERVICE_QUERY_TOKEN,
-  );
+  getContext<ReturnType<typeof buildGameServiceQueryClient>>(GAME_SERVICE_QUERY_TOKEN);

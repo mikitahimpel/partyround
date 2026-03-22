@@ -1,17 +1,17 @@
-import { app } from "./app"
-import { RoomDO } from "./room-do"
+import { app } from "./app";
+import { RoomDO } from "./room-do";
 
-export { RoomDO }
+export { RoomDO };
 
 export interface Env {
-  DB: D1Database
-  ROOM_DO: DurableObjectNamespace
-  IMAGES: R2Bucket
-  ANTHROPIC_API_KEY: string
+  DB: D1Database;
+  ROOM_DO: DurableObjectNamespace;
+  IMAGES: R2Bucket;
+  ANTHROPIC_API_KEY: string;
 }
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return app.fetch(request, env, ctx)
+    return app.fetch(request, env, ctx);
   },
-}
+};

@@ -1,33 +1,35 @@
-import { Effect, Layer } from "effect"
-import { GameService } from "../game-service"
-import { PlayerService } from "../player-service"
-import { QuizRepository } from "../quiz-repository"
-import { WsBroadcast } from "../ws-broadcast"
-import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core"
+import { Effect, Layer } from "effect";
+import { GameService } from "../game-service";
+import { PlayerService } from "../player-service";
+import { QuizRepository } from "../quiz-repository";
+import { WsBroadcast } from "../ws-broadcast";
+import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core";
 
-const mapGameError = Effect.mapError((e: any) =>
-  new GameError({ message: e.message ?? String(e), code: e._tag ?? "UNKNOWN" }),
-)
+const mapGameError = Effect.mapError(
+  (e: any) => new GameError({ message: e.message ?? String(e), code: e._tag ?? "UNKNOWN" }),
+);
 
 export const QuizEngineLive = Layer.effect(
   GameEngine,
   Effect.gen(function* () {
-    const gameService = yield* GameService
-    const playerService = yield* PlayerService
-    const quizRepository = yield* QuizRepository
-    const broadcast = yield* WsBroadcast
+    const gameService = yield* GameService;
+    const playerService = yield* PlayerService;
+    const quizRepository = yield* QuizRepository;
+    const broadcast = yield* WsBroadcast;
 
     const broadcastSync = (entity: string, action: "insert" | "update", data: unknown) =>
-      broadcast.broadcast({ type: "sync", entity, action, data })
+      broadcast.broadcast({ type: "sync", entity, action, data });
 
     const self = {
       setup: (players: ReadonlyArray<any>) =>
         Effect.gen(function* () {
-          const currentGame = yield* gameService.get().pipe(mapGameError)
-          const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1
-          const game = yield* gameService.updateActiveRound({ activeRound, status: "planning" }).pipe(mapGameError)
-          yield* broadcastSync("game", "update", game)
-          return stateChange(game)
+          const currentGame = yield* gameService.get().pipe(mapGameError);
+          const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;
+          const game = yield* gameService
+            .updateActiveRound({ activeRound, status: "planning" })
+            .pipe(mapGameError);
+          yield* broadcastSync("game", "update", game);
+          return stateChange(game);
         }),
 
       handleAction: (action: GameAction) =>
@@ -36,103 +38,146 @@ export const QuizEngineLive = Layer.effect(
             case "load-questions": {
               const { questions } = action.payload as {
                 questions: Array<{
-                  id: string
-                  question: string
-                  controlType: "single-select" | "multi-select" | "text-input"
-                  options: Array<{ id: string; label: string }>
-                  correctAnswers: string[]
-                  difficulty: "easy" | "medium" | "hard" | "mixed"
-                  explanation?: string
-                  timeLimit?: number
-                  points?: number
-                }>
-              }
-              const game = yield* gameService.getStarted().pipe(mapGameError)
-              yield* quizRepository.insertQuestions(
-                questions.map((q, i) => ({ ...q, round: game.activeRound, position: i })),
-              ).pipe(mapGameError)
-              for (const q of questions) yield* broadcastSync("question", "insert", q)
-              return stateChange(game, questions.map((q) => ({ entity: "question", action: "insert" as const, data: q })))
+                  id: string;
+                  question: string;
+                  controlType: "single-select" | "multi-select" | "text-input";
+                  options: Array<{ id: string; label: string }>;
+                  correctAnswers: string[];
+                  difficulty: "easy" | "medium" | "hard" | "mixed";
+                  explanation?: string;
+                  timeLimit?: number;
+                  points?: number;
+                }>;
+              };
+              const game = yield* gameService.getStarted().pipe(mapGameError);
+              yield* quizRepository
+                .insertQuestions(
+                  questions.map((q, i) => ({ ...q, round: game.activeRound, position: i })),
+                )
+                .pipe(mapGameError);
+              for (const q of questions) yield* broadcastSync("question", "insert", q);
+              return stateChange(
+                game,
+                questions.map((q) => ({ entity: "question", action: "insert" as const, data: q })),
+              );
             }
 
             case "start-quiz": {
-              const game = yield* gameService.updateStatus("playing").pipe(mapGameError)
-              yield* gameService.updateActiveRolePosition(0).pipe(mapGameError)
-              yield* broadcastSync("game", "update", game)
-              return stateChange(game)
+              const game = yield* gameService.updateStatus("playing").pipe(mapGameError);
+              yield* gameService.updateActiveRolePosition(0).pipe(mapGameError);
+              yield* broadcastSync("game", "update", game);
+              return stateChange(game);
             }
 
             case "submit-answer": {
               const { questionId, selectedOptionIds, textAnswer } = action.payload as {
-                questionId: string
-                selectedOptionIds?: string[]
-                textAnswer?: string
-              }
-              const game = yield* gameService.getStarted().pipe(mapGameError)
-              const questions = yield* quizRepository.getQuestionsByRound(game.activeRound).pipe(mapGameError)
-              const question = questions.find((q) => q.id === questionId)
-              if (!question) return yield* Effect.fail(new GameError({ message: "Question not found", code: "QUESTION_NOT_FOUND" }))
+                questionId: string;
+                selectedOptionIds?: string[];
+                textAnswer?: string;
+              };
+              const game = yield* gameService.getStarted().pipe(mapGameError);
+              const questions = yield* quizRepository
+                .getQuestionsByRound(game.activeRound)
+                .pipe(mapGameError);
+              const question = questions.find((q) => q.id === questionId);
+              if (!question)
+                return yield* Effect.fail(
+                  new GameError({ message: "Question not found", code: "QUESTION_NOT_FOUND" }),
+                );
 
-              const correctAnswers = question.correctAnswers as string[]
-              const submitted = selectedOptionIds ?? (textAnswer ? [textAnswer.toLowerCase().trim()] : [])
-              const isCorrect = question.controlType === "text-input"
-                ? correctAnswers.some((a) => a.toLowerCase().trim() === submitted[0])
-                : submitted.length === correctAnswers.length && submitted.every((id) => correctAnswers.includes(id))
-              const points = isCorrect ? (question.points ?? 10) : 0
+              const correctAnswers = question.correctAnswers as string[];
+              const submitted =
+                selectedOptionIds ?? (textAnswer ? [textAnswer.toLowerCase().trim()] : []);
+              const isCorrect =
+                question.controlType === "text-input"
+                  ? correctAnswers.some((a) => a.toLowerCase().trim() === submitted[0])
+                  : submitted.length === correctAnswers.length &&
+                    submitted.every((id) => correctAnswers.includes(id));
+              const points = isCorrect ? (question.points ?? 10) : 0;
 
-              const row = yield* quizRepository.createAnswer({
-                questionId, userId: action.userId,
-                selectedOptionIds: submitted, textAnswer,
-                answeredAt: Date.now(), isCorrect, points,
-              }).pipe(mapGameError)
-              yield* broadcastSync("answer", "insert", row)
+              const row = yield* quizRepository
+                .createAnswer({
+                  questionId,
+                  userId: action.userId,
+                  selectedOptionIds: submitted,
+                  textAnswer,
+                  answeredAt: Date.now(),
+                  isCorrect,
+                  points,
+                })
+                .pipe(mapGameError);
+              yield* broadcastSync("answer", "insert", row);
 
-              const players = yield* playerService.getAll().pipe(mapGameError)
-              const activePlayers = players.filter((p) => p.status !== "disconnected")
-              const answers = yield* quizRepository.getAnswersByQuestion(questionId).pipe(mapGameError)
+              const players = yield* playerService.getAll().pipe(mapGameError);
+              const activePlayers = players.filter((p) => p.status !== "disconnected");
+              const answers = yield* quizRepository
+                .getAnswersByQuestion(questionId)
+                .pipe(mapGameError);
 
               if (answers.length >= activePlayers.length) {
-                const nextIndex = (game.activeRolePosition ?? 0) + 1
+                const nextIndex = (game.activeRolePosition ?? 0) + 1;
                 if (nextIndex >= questions.length) {
-                  const endedGame = yield* gameService.updateStatus("round-ended").pipe(mapGameError)
-                  yield* broadcastSync("game", "update", endedGame)
-                  return stateChange(endedGame)
+                  const endedGame = yield* gameService
+                    .updateStatus("round-ended")
+                    .pipe(mapGameError);
+                  yield* broadcastSync("game", "update", endedGame);
+                  return stateChange(endedGame);
                 }
-                const updatedGame = yield* gameService.updateActiveRolePosition(nextIndex).pipe(mapGameError)
-                yield* broadcastSync("game", "update", updatedGame)
-                return stateChange(updatedGame)
+                const updatedGame = yield* gameService
+                  .updateActiveRolePosition(nextIndex)
+                  .pipe(mapGameError);
+                yield* broadcastSync("game", "update", updatedGame);
+                return stateChange(updatedGame);
               }
-              return stateChange(game)
+              return stateChange(game);
             }
 
             case "ready": {
-              const updated = yield* playerService.updateStatus({ userId: action.userId, status: "ready" }).pipe(mapGameError)
-              yield* broadcastSync("player", "update", updated)
-              const game = yield* gameService.get().pipe(mapGameError)
-              return stateChange(game, [{ entity: "player", action: "update" as const, data: updated }])
+              const updated = yield* playerService
+                .updateStatus({ userId: action.userId, status: "ready" })
+                .pipe(mapGameError);
+              yield* broadcastSync("player", "update", updated);
+              const game = yield* gameService.get().pipe(mapGameError);
+              return stateChange(game, [
+                { entity: "player", action: "update" as const, data: updated },
+              ]);
             }
 
             case "start": {
-              const allPlayers = yield* playerService.getAll().pipe(mapGameError)
-              if (allPlayers.length < 2) return yield* Effect.fail(new GameError({ message: "Not enough players", code: "NOT_ENOUGH_PLAYERS" }))
-              if (allPlayers.some((p) => p.status !== "ready")) return yield* Effect.fail(new GameError({ message: "Not all ready", code: "PLAYERS_NOT_READY" }))
-              const caller = allPlayers.find((p) => p.userId === action.userId)
-              if (!caller?.isAdmin) return yield* Effect.fail(new GameError({ message: "Not admin", code: "NOT_ADMIN" }))
-              return yield* self.setup(allPlayers)
+              const allPlayers = yield* playerService.getAll().pipe(mapGameError);
+              if (allPlayers.length < 2)
+                return yield* Effect.fail(
+                  new GameError({ message: "Not enough players", code: "NOT_ENOUGH_PLAYERS" }),
+                );
+              if (allPlayers.some((p) => p.status !== "ready"))
+                return yield* Effect.fail(
+                  new GameError({ message: "Not all ready", code: "PLAYERS_NOT_READY" }),
+                );
+              const caller = allPlayers.find((p) => p.userId === action.userId);
+              if (!caller?.isAdmin)
+                return yield* Effect.fail(
+                  new GameError({ message: "Not admin", code: "NOT_ADMIN" }),
+                );
+              return yield* self.setup(allPlayers);
             }
 
             case "next-round": {
-              const allPlayers = yield* playerService.getAll().pipe(mapGameError)
-              return yield* self.setup(allPlayers)
+              const allPlayers = yield* playerService.getAll().pipe(mapGameError);
+              return yield* self.setup(allPlayers);
             }
 
             default:
-              return yield* Effect.fail(new GameError({ message: `Unknown action: ${action.action}`, code: "UNKNOWN_ACTION" }))
+              return yield* Effect.fail(
+                new GameError({
+                  message: `Unknown action: ${action.action}`,
+                  code: "UNKNOWN_ACTION",
+                }),
+              );
           }
         }),
 
       getState: () => gameService.get().pipe(mapGameError),
-    }
-    return self
+    };
+    return self;
   }),
-)
+);

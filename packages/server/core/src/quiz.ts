@@ -9,4 +9,4 @@
  *
  * TODO: Implement as GameEngine Layer once services are migrated
  */
-export {}
+export {};

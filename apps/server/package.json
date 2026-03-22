@@ -1,7 +1,7 @@
 {
   "name": "@party-games/server",
-  "private": true,
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "exports": {
     ".": "./src/app.ts",
@@ -13,10 +13,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@party-games/schema": "workspace:*",
-    "@party-games/db": "workspace:*",
-    "@party-games/server-core": "workspace:*",
     "@effect/sql-drizzle": "^0.50.0",
+    "@party-games/db": "workspace:*",
+    "@party-games/schema": "workspace:*",
+    "@party-games/server-core": "workspace:*",
     "better-auth": "^1.2.9",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",

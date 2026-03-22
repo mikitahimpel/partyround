@@ -1,4 +1,4 @@
-import { Schema } from "effect"
+import { Schema } from "effect";
 
 export const Role = Schema.Struct({
   createdBy: Schema.String,
@@ -7,8 +7,8 @@ export const Role = Schema.Struct({
   position: Schema.Number,
   round: Schema.Number,
   isGuessed: Schema.Boolean,
-})
-export type Role = typeof Role.Type
+});
+export type Role = typeof Role.Type;
 
 export const SettledRole = Schema.Struct({
   createdBy: Schema.String,
@@ -17,10 +17,10 @@ export const SettledRole = Schema.Struct({
   position: Schema.Number,
   round: Schema.Number,
   isGuessed: Schema.Boolean,
-})
-export type SettledRole = typeof SettledRole.Type
+});
+export type SettledRole = typeof SettledRole.Type;
 
 export const Round = Schema.Struct({
   roles: Schema.Array(Role),
-})
-export type Round = typeof Round.Type
+});
+export type Round = typeof Round.Type;

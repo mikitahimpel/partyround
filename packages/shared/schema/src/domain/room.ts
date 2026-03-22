@@ -1,15 +1,9 @@
-import { Schema } from "effect"
-import { GameModeId } from "./game-state"
-import { QuizConfig, QuizTeamMode } from "./quiz"
+import { Schema } from "effect";
+import { GameModeId } from "./game-state";
+import { QuizConfig, QuizTeamMode } from "./quiz";
 
-export const RoomStatus = Schema.Literal(
-  "created",
-  "open",
-  "active",
-  "completed",
-  "archived",
-)
-export type RoomStatus = typeof RoomStatus.Type
+export const RoomStatus = Schema.Literal("created", "open", "active", "completed", "archived");
+export type RoomStatus = typeof RoomStatus.Type;
 
 export const RoomSettings = Schema.Struct({
   maxPlayers: Schema.Number,
@@ -17,8 +11,8 @@ export const RoomSettings = Schema.Struct({
   timerSeconds: Schema.optional(Schema.Number),
   teamMode: Schema.optional(QuizTeamMode),
   quizConfig: Schema.optional(QuizConfig),
-})
-export type RoomSettings = typeof RoomSettings.Type
+});
+export type RoomSettings = typeof RoomSettings.Type;
 
 export const Room = Schema.Struct({
   id: Schema.String,
@@ -30,5 +24,5 @@ export const Room = Schema.Struct({
   createdBy: Schema.String,
   coverImageUrl: Schema.NullOr(Schema.String),
   settings: RoomSettings,
-})
-export type Room = typeof Room.Type
+});
+export type Room = typeof Room.Type;

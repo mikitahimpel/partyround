@@ -1,5 +1,5 @@
-import { sqliteTable, text, integer, primaryKey } from "drizzle-orm/sqlite-core"
-import { player } from "./player"
+import { sqliteTable, text, integer, primaryKey } from "drizzle-orm/sqlite-core";
+import { player } from "./player";
 
 export const role = sqliteTable(
   "role",
@@ -13,11 +13,7 @@ export const role = sqliteTable(
       .references(() => player.userId),
     round: integer("round", { mode: "number" }).notNull(),
     position: integer("position", { mode: "number" }).notNull(),
-    isGuessed: integer("is_guessed", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    isGuessed: integer("is_guessed", { mode: "boolean" }).notNull().default(false),
   },
-  (table) => [
-    primaryKey({ columns: [table.createdBy, table.createdTo, table.round] }),
-  ],
-)
+  (table) => [primaryKey({ columns: [table.createdBy, table.createdTo, table.round] })],
+);

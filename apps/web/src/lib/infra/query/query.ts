@@ -1,8 +1,4 @@
-import {
-  QueryCache,
-  QueryClient,
-  useQueryClient,
-} from "@tanstack/svelte-query";
+import { QueryCache, QueryClient, useQueryClient } from "@tanstack/svelte-query";
 import type { Player, Role } from "@who-am-i/core";
 import { isArraysEqual } from "$lib/common/array-utils";
 import { injectGameServiceQueryClient } from "../api";
@@ -16,23 +12,14 @@ export const provideCacheInvalidator = () => {
   queryClient.getQueryCache().subscribe(async ({ type, query }) => {
     try {
       if (type === "added") {
-        if (
-          isArraysEqual(
-            gameServiceClient.player.all.key()[0],
-            query.queryKey[0],
-          )
-        ) {
+        if (isArraysEqual(gameServiceClient.player.all.key()[0], query.queryKey[0])) {
           (async () => {
-            for await (const message of await gameServiceClient.player.onAdded.call(
-              undefined,
-            )) {
+            for await (const message of await gameServiceClient.player.onAdded.call(undefined)) {
               query.setData([...query.state.data, message]);
             }
           })();
           (async () => {
-            for await (const message of await gameServiceClient.player.onUpdated.call(
-              undefined,
-            )) {
+            for await (const message of await gameServiceClient.player.onUpdated.call(undefined)) {
               query.setData(
                 query.state.data.map((player: Player) =>
                   player.userId === message.userId ? message : player,
@@ -41,30 +28,16 @@ export const provideCacheInvalidator = () => {
             }
           })();
         }
-        if (
-          isArraysEqual(
-            gameServiceClient.game.value.key()[0],
-            query.queryKey[0],
-          )
-        ) {
+        if (isArraysEqual(gameServiceClient.game.value.key()[0], query.queryKey[0])) {
           (async () => {
-            for await (const message of await gameServiceClient.game.onUpdated.call(
-              undefined,
-            )) {
+            for await (const message of await gameServiceClient.game.onUpdated.call(undefined)) {
               query.setData(message);
             }
           })();
         }
-        if (
-          isArraysEqual(
-            gameServiceClient.role.allByRound.key()[0],
-            query.queryKey[0],
-          )
-        ) {
+        if (isArraysEqual(gameServiceClient.role.allByRound.key()[0], query.queryKey[0])) {
           (async () => {
-            for await (const message of await gameServiceClient.role.onUpdated.call(
-              undefined,
-            )) {
+            for await (const message of await gameServiceClient.role.onUpdated.call(undefined)) {
               query.setData(
                 query.state.data.map((role: Role) =>
                   role.createdTo === message.createdTo ? message : role,

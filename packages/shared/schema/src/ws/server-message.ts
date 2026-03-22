@@ -1,25 +1,25 @@
-import { Schema } from "effect"
+import { Schema } from "effect";
 
 export const SyncMessage = Schema.Struct({
   type: Schema.Literal("sync"),
   entity: Schema.String,
   action: Schema.Literal("insert", "update", "delete"),
   data: Schema.Unknown,
-})
-export type SyncMessage = typeof SyncMessage.Type
+});
+export type SyncMessage = typeof SyncMessage.Type;
 
 export const AckMessage = Schema.Struct({
   type: Schema.Literal("ack"),
   transactionId: Schema.String,
-})
-export type AckMessage = typeof AckMessage.Type
+});
+export type AckMessage = typeof AckMessage.Type;
 
 export const AiChatMessage = Schema.Struct({
   type: Schema.Literal("ai-chat"),
   content: Schema.String,
   role: Schema.Literal("assistant"),
-})
-export type AiChatMessage = typeof AiChatMessage.Type
+});
+export type AiChatMessage = typeof AiChatMessage.Type;
 
-export const ServerMessage = Schema.Union(SyncMessage, AckMessage, AiChatMessage)
-export type ServerMessage = typeof ServerMessage.Type
+export const ServerMessage = Schema.Union(SyncMessage, AckMessage, AiChatMessage);
+export type ServerMessage = typeof ServerMessage.Type;

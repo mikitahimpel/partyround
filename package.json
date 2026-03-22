@@ -9,9 +9,10 @@
     "test": "vp test"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@cloudflare/workers-types": "catalog:"
+    "vite-plus": "^0.1.13",
+    "vitest": "catalog:"
   },
   "packageManager": "pnpm@10.11.1",
   "pnpm": {

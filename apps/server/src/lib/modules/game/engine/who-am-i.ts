@@ -3,12 +3,7 @@ import { GameService } from "../game-service";
 import { PlayerService } from "../player-service";
 import { RoleRepository } from "../role-repository";
 import { WsBroadcast } from "../ws-broadcast";
-import {
-  GameEngine,
-  GameError,
-  stateChange,
-  type GameAction,
-} from "@party-games/server-core";
+import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core";
 import type { Role } from "@party-games/schema";
 
 type Pair = { from: string; to: string };
@@ -49,26 +44,20 @@ export const WhoAmIEngineLive = Layer.effect(
     const roleRepository = yield* RoleRepository;
     const broadcast = yield* WsBroadcast;
 
-    const broadcastSync = (
-      entity: string,
-      action: "insert" | "update",
-      data: unknown,
-    ) => broadcast.broadcast({ type: "sync", entity, action, data });
+    const broadcastSync = (entity: string, action: "insert" | "update", data: unknown) =>
+      broadcast.broadcast({ type: "sync", entity, action, data });
 
     const self = {
       setup: (players: ReadonlyArray<any>) =>
         Effect.gen(function* () {
           const currentGame = yield* gameService.get().pipe(mapGameError);
-          const activeRound =
-            currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;
+          const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;
           const game = yield* gameService
             .updateActiveRound({ activeRound, status: "planning" })
             .pipe(mapGameError);
 
           const pairs = generateRandomPairs(players.map((p) => p.userId));
-          const positions = shuffle(
-            Array.from({ length: pairs.length }, (_, i) => i),
-          );
+          const positions = shuffle(Array.from({ length: pairs.length }, (_, i) => i));
 
           const roles: Role[] = [];
           for (let i = 0; i < pairs.length; i++) {
@@ -116,8 +105,7 @@ export const WhoAmIEngineLive = Layer.effect(
               const allRoles = yield* roleRepository
                 .getAllByRound(updated.round)
                 .pipe(mapGameError);
-              const allNamed =
-                allRoles.length > 0 && allRoles.every((r) => r.name);
+              const allNamed = allRoles.length > 0 && allRoles.every((r) => r.name);
               const game = allNamed
                 ? yield* gameService.updateStatus("playing").pipe(mapGameError)
                 : yield* gameService.get().pipe(mapGameError);
@@ -148,10 +136,7 @@ export const WhoAmIEngineLive = Layer.effect(
                   }),
                 );
               }
-              if (
-                userRole.name?.toLowerCase().trim() !==
-                guess.toLowerCase().trim()
-              ) {
+              if (userRole.name?.toLowerCase().trim() !== guess.toLowerCase().trim()) {
                 return yield* Effect.fail(
                   new GameError({
                     message: "Incorrect guess",
@@ -169,9 +154,7 @@ export const WhoAmIEngineLive = Layer.effect(
                 .getUnguessedByRound(game.activeRound)
                 .pipe(mapGameError);
               if (unguessed.length === 0) {
-                const endedGame = yield* gameService
-                  .updateStatus("round-ended")
-                  .pipe(mapGameError);
+                const endedGame = yield* gameService.updateStatus("round-ended").pipe(mapGameError);
                 yield* broadcastSync("game", "update", endedGame);
                 return stateChange(endedGame, [
                   {
@@ -183,8 +166,7 @@ export const WhoAmIEngineLive = Layer.effect(
               }
 
               const next =
-                unguessed.find((r) => r.position > game.activeRolePosition) ??
-                unguessed[0];
+                unguessed.find((r) => r.position > game.activeRolePosition) ?? unguessed[0];
               const updatedGame = yield* gameService
                 .updateActiveRolePosition(next.position)
                 .pipe(mapGameError);
@@ -210,9 +192,7 @@ export const WhoAmIEngineLive = Layer.effect(
             }
 
             case "start": {
-              const allPlayers = yield* playerService
-                .getAll()
-                .pipe(mapGameError);
+              const allPlayers = yield* playerService.getAll().pipe(mapGameError);
               if (allPlayers.length < 2)
                 return yield* Effect.fail(
                   new GameError({
@@ -236,9 +216,7 @@ export const WhoAmIEngineLive = Layer.effect(
             }
 
             case "next-round": {
-              const allPlayers = yield* playerService
-                .getAll()
-                .pipe(mapGameError);
+              const allPlayers = yield* playerService.getAll().pipe(mapGameError);
               return yield* self.setup(allPlayers);
             }
 

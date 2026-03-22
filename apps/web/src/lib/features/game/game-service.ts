@@ -53,19 +53,14 @@ export function findCurrentPlayerStatus(player: Player) {
 }
 
 export function findActiveRole(roles: Role[], game: Game) {
-  const activeRole = roles.find(
-    (role) => role.position === game.activeRolePosition,
-  );
+  const activeRole = roles.find((role) => role.position === game.activeRolePosition);
 
   if (!activeRole) throw new Error(`Active role not found`);
 
   return activeRole;
 }
 
-export function findActiveRoleUser(
-  activeRole: Role,
-  users: Array<{ id: string; name?: string }>,
-) {
+export function findActiveRoleUser(activeRole: Role, users: Array<{ id: string; name?: string }>) {
   const user = users.find((user) => user.id === activeRole.createdTo);
 
   if (!user) throw new Error(`User with id ${activeRole.createdTo} not found`);
@@ -82,15 +77,10 @@ export function isMoreThanOnePlayer(players: Player[]) {
 }
 
 export function isStartGameAvailable(players: Player[], isPending: boolean) {
-  return (
-    !isPending && isAllPlayersReady(players) && isMoreThanOnePlayer(players)
-  );
+  return !isPending && isAllPlayersReady(players) && isMoreThanOnePlayer(players);
 }
 
-export function isMyTurnToGuess(
-  activeRole: Role | null,
-  userId: string | undefined,
-) {
+export function isMyTurnToGuess(activeRole: Role | null, userId: string | undefined) {
   return activeRole?.createdTo === userId;
 }
 
@@ -134,9 +124,7 @@ export function computeGameViewState(
       return "guess-failure";
     }
 
-    const activeRole = roles.find(
-      (role) => role.position === game?.activeRolePosition,
-    );
+    const activeRole = roles.find((role) => role.position === game?.activeRolePosition);
 
     if (!activeRole) {
       throw new Error("Active role not found");
@@ -152,10 +140,10 @@ export function computeGameViewState(
 
 export function findMyRole(roles: Role[], currentUserId: string) {
   const myRole = roles.find((role) => role.createdTo === currentUserId);
-  
+
   if (!myRole) {
     throw new Error("My role not found");
   }
-  
+
   return myRole;
 }

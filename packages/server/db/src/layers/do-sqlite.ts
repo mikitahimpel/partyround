@@ -6,4 +6,4 @@
  */
 // TODO: Implement using @effect/sql-sqlite-do once we verify the API
 // For now, we'll use drizzle-orm/durable-sqlite directly wrapped in Effect
-export {}
+export {};

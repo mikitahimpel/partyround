@@ -1,4 +1,4 @@
-import { Schema } from "effect"
+import { Schema } from "effect";
 
 export const QuizUIElement = Schema.Union(
   Schema.Struct({
@@ -17,20 +17,24 @@ export const QuizUIElement = Schema.Union(
   Schema.Struct({
     type: Schema.Literal("single-select"),
     props: Schema.Struct({
-      options: Schema.Array(Schema.Struct({
-        id: Schema.String,
-        label: Schema.String,
-      })),
+      options: Schema.Array(
+        Schema.Struct({
+          id: Schema.String,
+          label: Schema.String,
+        }),
+      ),
     }),
     children: Schema.Array(Schema.String),
   }),
   Schema.Struct({
     type: Schema.Literal("multi-select"),
     props: Schema.Struct({
-      options: Schema.Array(Schema.Struct({
-        id: Schema.String,
-        label: Schema.String,
-      })),
+      options: Schema.Array(
+        Schema.Struct({
+          id: Schema.String,
+          label: Schema.String,
+        }),
+      ),
       minSelect: Schema.optional(Schema.Number),
       maxSelect: Schema.optional(Schema.Number),
     }),
@@ -60,11 +64,11 @@ export const QuizUIElement = Schema.Union(
     }),
     children: Schema.Array(Schema.String),
   }),
-)
-export type QuizUIElement = typeof QuizUIElement.Type
+);
+export type QuizUIElement = typeof QuizUIElement.Type;
 
 export const QuizUISpec = Schema.Struct({
   root: Schema.String,
   elements: Schema.Record({ key: Schema.String, value: QuizUIElement }),
-})
-export type QuizUISpec = typeof QuizUISpec.Type
+});
+export type QuizUISpec = typeof QuizUISpec.Type;

@@ -1,29 +1,29 @@
-import { Context, Effect, Layer } from "effect"
-import type { Room, GameModeId, RoomSettings } from "@party-games/schema"
-import { DatabaseError } from "../../core"
-import { RoomNotFoundError } from "./room-errors"
-import { RoomRepository } from "./room-repository"
+import { Context, Effect, Layer } from "effect";
+import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
+import { DatabaseError } from "../../core";
+import { RoomNotFoundError } from "./room-errors";
+import { RoomRepository } from "./room-repository";
 
 const generateRoomCode = (): string => {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-  let code = ""
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
   for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)]
+    code += chars[Math.floor(Math.random() * chars.length)];
   }
-  return code
-}
+  return code;
+};
 
 export class RoomService extends Context.Tag("RoomService")<
   RoomService,
   {
     readonly create: (args: {
-      name: string
-      mode: GameModeId
-      settings: RoomSettings
-      createdBy: string
-    }) => Effect.Effect<Room, DatabaseError>
-    readonly getByCode: (code: string) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>
-    readonly listByUser: (userId: string) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>
+      name: string;
+      mode: GameModeId;
+      settings: RoomSettings;
+      createdBy: string;
+    }) => Effect.Effect<Room, DatabaseError>;
+    readonly getByCode: (code: string) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>;
+    readonly listByUser: (userId: string) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>;
   }
 >() {}
 
@@ -37,17 +37,17 @@ const mapRow = (row: any): Room => ({
   createdBy: row.createdBy,
   coverImageUrl: row.coverImageUrl,
   settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
-})
+});
 
 export const RoomServiceLive = Layer.effect(
   RoomService,
   Effect.gen(function* () {
-    const repository = yield* RoomRepository
+    const repository = yield* RoomRepository;
 
     return {
       create: ({ name, mode, settings, createdBy }) =>
         Effect.gen(function* () {
-          const now = new Date()
+          const now = new Date();
           const row = yield* repository.insert({
             id: crypto.randomUUID(),
             code: generateRoomCode(),
@@ -60,19 +60,19 @@ export const RoomServiceLive = Layer.effect(
             settings: settings as any,
             createdAt: now,
             updatedAt: now,
-          })
-          return mapRow(row)
+          });
+          return mapRow(row);
         }),
 
       getByCode: (code) =>
         Effect.gen(function* () {
-          const row = yield* repository.findByCode(code)
-          if (!row) return yield* Effect.fail(new RoomNotFoundError({ code }))
-          return mapRow(row)
+          const row = yield* repository.findByCode(code);
+          if (!row) return yield* Effect.fail(new RoomNotFoundError({ code }));
+          return mapRow(row);
         }),
 
       listByUser: (userId) =>
         Effect.map(repository.findByCreatedBy(userId), (rows) => rows.map(mapRow)),
-    }
+    };
   }),
-)
+);

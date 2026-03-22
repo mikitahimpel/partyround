@@ -1,5 +1,5 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core"
-import { user } from "./user"
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { user } from "./user";
 
 export const room = sqliteTable("room", {
   id: text("id").primaryKey(),
@@ -8,7 +8,9 @@ export const room = sqliteTable("room", {
   mode: text("mode", { enum: ["who-am-i", "quiz"] }).notNull(),
   status: text("status", {
     enum: ["created", "open", "active", "completed", "archived"],
-  }).notNull().default("created"),
+  })
+    .notNull()
+    .default("created"),
   maxPlayers: integer("max_players", { mode: "number" }).notNull().default(10),
   createdBy: text("created_by")
     .notNull()
@@ -17,4 +19,4 @@ export const room = sqliteTable("room", {
   settings: text("settings", { mode: "json" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-})
+});

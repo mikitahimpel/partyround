@@ -1,1 +1,1 @@
-export { DatabaseError } from "./core-errors"
+export { DatabaseError } from "./core-errors";

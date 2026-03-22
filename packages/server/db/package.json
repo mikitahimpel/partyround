@@ -9,11 +9,11 @@
     "./layers/*": "./src/layers/*.ts"
   },
   "dependencies": {
-    "@party-games/schema": "workspace:*",
     "@effect/sql": "^0.51.0",
     "@effect/sql-d1": "^0.49.0",
     "@effect/sql-drizzle": "^0.50.0",
     "@effect/sql-sqlite-do": "^0.29.0",
+    "@party-games/schema": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"
   },

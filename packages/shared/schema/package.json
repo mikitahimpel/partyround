@@ -6,7 +6,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./domain/*": "./src/domain/*.ts",
-    "./api/*": "./src/api/*.ts",
     "./ws/*": "./src/ws/*.ts",
     "./quiz-ui/*": "./src/quiz-ui/*.ts"
   },

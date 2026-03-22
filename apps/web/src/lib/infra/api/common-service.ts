@@ -1,7 +1,7 @@
 import { getContext, setContext } from "svelte";
 import { PUBLIC_COMMON_SERVER_URL } from "$env/static/public";
 import { createORPCClient } from "@orpc/client";
-import {  RPCLink } from "@orpc/client/fetch";
+import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import type { AppRouter } from "../../../../../common-service/src/app-router";
@@ -9,7 +9,7 @@ import type { AppRouter } from "../../../../../common-service/src/app-router";
 function buildCommonServiceClient() {
   const client: RouterClient<AppRouter> = createORPCClient(
     new RPCLink({
-      url: `${PUBLIC_COMMON_SERVER_URL}/api`
+      url: `${PUBLIC_COMMON_SERVER_URL}/api`,
     }),
   );
   return client;

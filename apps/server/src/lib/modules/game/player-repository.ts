@@ -1,32 +1,41 @@
-import { Context, Effect, Layer } from "effect"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
-import { eq } from "drizzle-orm"
-import { player } from "@party-games/db/schema/player"
-import { DatabaseError } from "../../core"
-import type { PlayerStatus } from "@party-games/schema"
+import { Context, Effect, Layer } from "effect";
+import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { eq } from "drizzle-orm";
+import { player } from "@party-games/db/schema/player";
+import { DatabaseError } from "../../core";
+import type { PlayerStatus } from "@party-games/schema";
 
 export class PlayerRepository extends Context.Tag("PlayerRepository")<
   PlayerRepository,
   {
-    readonly insert: (args: { userId: string; isAdmin: boolean; status: PlayerStatus }) => Effect.Effect<typeof player.$inferSelect, DatabaseError>
-    readonly findAll: () => Effect.Effect<ReadonlyArray<typeof player.$inferSelect>, DatabaseError>
-    readonly findByUserId: (userId: string) => Effect.Effect<typeof player.$inferSelect | undefined, DatabaseError>
-    readonly updateStatus: (userId: string, status: PlayerStatus) => Effect.Effect<typeof player.$inferSelect, DatabaseError>
-    readonly remove: (userId: string) => Effect.Effect<void, DatabaseError>
+    readonly insert: (args: {
+      userId: string;
+      isAdmin: boolean;
+      status: PlayerStatus;
+    }) => Effect.Effect<typeof player.$inferSelect, DatabaseError>;
+    readonly findAll: () => Effect.Effect<ReadonlyArray<typeof player.$inferSelect>, DatabaseError>;
+    readonly findByUserId: (
+      userId: string,
+    ) => Effect.Effect<typeof player.$inferSelect | undefined, DatabaseError>;
+    readonly updateStatus: (
+      userId: string,
+      status: PlayerStatus,
+    ) => Effect.Effect<typeof player.$inferSelect, DatabaseError>;
+    readonly remove: (userId: string) => Effect.Effect<void, DatabaseError>;
   }
 >() {}
 
 export const PlayerRepositoryLive = Layer.effect(
   PlayerRepository,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle
+    const db = yield* SqliteDrizzle;
 
     return {
       insert: (args) =>
         Effect.tryPromise({
           try: async () => {
-            const [row] = await db.insert(player).values(args).returning()
-            return row
+            const [row] = await db.insert(player).values(args).returning();
+            return row;
           },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
@@ -40,8 +49,8 @@ export const PlayerRepositoryLive = Layer.effect(
       findByUserId: (userId) =>
         Effect.tryPromise({
           try: async () => {
-            const rows = await db.select().from(player).where(eq(player.userId, userId))
-            return rows[0]
+            const rows = await db.select().from(player).where(eq(player.userId, userId));
+            return rows[0];
           },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
@@ -49,17 +58,23 @@ export const PlayerRepositoryLive = Layer.effect(
       updateStatus: (userId, status) =>
         Effect.tryPromise({
           try: async () => {
-            const [row] = await db.update(player).set({ status }).where(eq(player.userId, userId)).returning()
-            return row
+            const [row] = await db
+              .update(player)
+              .set({ status })
+              .where(eq(player.userId, userId))
+              .returning();
+            return row;
           },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       remove: (userId) =>
         Effect.tryPromise({
-          try: async () => { await db.delete(player).where(eq(player.userId, userId)) },
+          try: async () => {
+            await db.delete(player).where(eq(player.userId, userId));
+          },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
-    }
+    };
   }),
-)
+);

@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core"
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
 export const player = sqliteTable("player", {
   userId: text("user_id").primaryKey(),
@@ -6,4 +6,4 @@ export const player = sqliteTable("player", {
     enum: ["not-ready", "ready", "disconnected"],
   }).notNull(),
   isAdmin: integer("is_admin", { mode: "boolean" }).notNull(),
-})
+});
