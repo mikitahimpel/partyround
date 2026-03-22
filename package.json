@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "pnpm -r dev",
     "build": "pnpm -r build",
-    "check-types": "pnpm -r check-types",
-    "test": "pnpm -r test"
+    "check": "vp check",
+    "test": "vp test"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@cloudflare/workers-types": "catalog:"
   },
   "packageManager": "pnpm@10.11.1",
   "pnpm": {

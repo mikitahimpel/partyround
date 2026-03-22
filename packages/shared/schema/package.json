@@ -7,12 +7,13 @@
     ".": "./src/index.ts",
     "./domain/*": "./src/domain/*.ts",
     "./api/*": "./src/api/*.ts",
-    "./ws/*": "./src/ws/*.ts"
+    "./ws/*": "./src/ws/*.ts",
+    "./quiz-ui/*": "./src/quiz-ui/*.ts"
   },
   "dependencies": {
-    "effect": "^3.21.0"
+    "effect": "catalog:"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "typescript": "catalog:"
   }
 }

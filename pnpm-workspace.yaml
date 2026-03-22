@@ -2,3 +2,11 @@ packages:
   - "apps/*"
   - "packages/shared/*"
   - "packages/server/*"
+
+catalog:
+  effect: "^3.21.0"
+  typescript: "^5.8.3"
+  "@cloudflare/workers-types": "^4.20250515.0"
+  "drizzle-orm": "^0.44.2"
+  "hono": "^4.7.0"
+  "vitest": "^3.2.1"

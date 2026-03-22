@@ -9,9 +9,9 @@
   },
   "dependencies": {
     "@party-games/schema": "workspace:*",
-    "effect": "^3.21.0"
+    "effect": "catalog:"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "typescript": "catalog:"
   }
 }
