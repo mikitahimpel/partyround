@@ -1,7 +1,8 @@
 import { Context, Data, Effect, Layer } from "effect"
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
-import { eq } from "drizzle-orm"
-import { quizQuestion, quizAnswer } from "@party-games/db/schema/quiz"
+import { eq, and, inArray } from "drizzle-orm"
+import { quizQuestion, quizAnswer, quizTeam, questionHistory } from "@party-games/db/schema/quiz"
+import type { QuizQuestion, QuizAnswer, QuizTeam } from "@party-games/schema"
 
 export class DbError extends Data.TaggedError("DbError")<{
   readonly message: string
@@ -10,14 +11,20 @@ export class DbError extends Data.TaggedError("DbError")<{
 export class QuizRepository extends Context.Tag("QuizRepository")<
   QuizRepository,
   {
-    readonly createQuestion: (args: {
+    readonly insertQuestions: (questions: ReadonlyArray<{
       id: string
       question: string
-      options: string[]
-      correctOptionIndex: number
+      controlType: "single-select" | "multi-select" | "text-input"
+      options: Array<{ id: string; label: string }>
+      correctAnswers: string[]
+      difficulty: "easy" | "medium" | "hard" | "mixed"
+      explanation?: string
       round: number
-      timeLimit: number | null
-    }) => Effect.Effect<typeof quizQuestion.$inferSelect, DbError>
+      position: number
+      timeLimit?: number
+      points?: number
+      uiSpec?: Record<string, unknown>
+    }>) => Effect.Effect<void, DbError>
 
     readonly getQuestionsByRound: (round: number) => Effect.Effect<
       ReadonlyArray<typeof quizQuestion.$inferSelect>, DbError
@@ -26,13 +33,30 @@ export class QuizRepository extends Context.Tag("QuizRepository")<
     readonly createAnswer: (args: {
       questionId: string
       userId: string
-      selectedOptionIndex: number
+      selectedOptionIds: string[]
+      textAnswer?: string
       answeredAt: number
+      isCorrect: boolean
+      points: number
     }) => Effect.Effect<typeof quizAnswer.$inferSelect, DbError>
 
     readonly getAnswersByQuestion: (questionId: string) => Effect.Effect<
       ReadonlyArray<typeof quizAnswer.$inferSelect>, DbError
     >
+
+    readonly createTeams: (teams: ReadonlyArray<{
+      id: string
+      name: string
+      playerIds: string[]
+    }>) => Effect.Effect<void, DbError>
+
+    readonly getTeams: () => Effect.Effect<
+      ReadonlyArray<typeof quizTeam.$inferSelect>, DbError
+    >
+
+    readonly recordSeenQuestions: (userId: string, questionHashes: string[]) => Effect.Effect<void, DbError>
+
+    readonly getSeenQuestionHashes: (userId: string) => Effect.Effect<ReadonlyArray<string>, DbError>
   }
 >() {}
 
@@ -42,14 +66,25 @@ export const QuizRepositoryLive = Layer.effect(
     const db = yield* SqliteDrizzle
 
     return {
-      createQuestion: (args) =>
+      insertQuestions: (questions) =>
         Effect.tryPromise({
           try: async () => {
-            const [row] = await db.insert(quizQuestion).values({
-              ...args,
-              options: args.options as any,
-            }).returning()
-            return row
+            for (const q of questions) {
+              await db.insert(quizQuestion).values({
+                id: q.id,
+                question: q.question,
+                controlType: q.controlType,
+                options: q.options as any,
+                correctAnswers: q.correctAnswers as any,
+                difficulty: q.difficulty,
+                explanation: q.explanation ?? null,
+                round: q.round,
+                position: q.position,
+                timeLimit: q.timeLimit ?? null,
+                points: q.points ?? 10,
+                uiSpec: q.uiSpec as any ?? null,
+              })
+            }
           },
           catch: (e): DbError => new DbError({ message: String(e) }),
         }),
@@ -63,7 +98,15 @@ export const QuizRepositoryLive = Layer.effect(
       createAnswer: (args) =>
         Effect.tryPromise({
           try: async () => {
-            const [row] = await db.insert(quizAnswer).values(args).returning()
+            const [row] = await db.insert(quizAnswer).values({
+              questionId: args.questionId,
+              userId: args.userId,
+              selectedOptionIds: args.selectedOptionIds as any,
+              textAnswer: args.textAnswer ?? null,
+              answeredAt: args.answeredAt,
+              isCorrect: args.isCorrect,
+              points: args.points,
+            }).returning()
             return row
           },
           catch: (e): DbError => new DbError({ message: String(e) }),
@@ -72,6 +115,52 @@ export const QuizRepositoryLive = Layer.effect(
       getAnswersByQuestion: (questionId) =>
         Effect.tryPromise({
           try: async () => db.select().from(quizAnswer).where(eq(quizAnswer.questionId, questionId)),
+          catch: (e): DbError => new DbError({ message: String(e) }),
+        }),
+
+      createTeams: (teams) =>
+        Effect.tryPromise({
+          try: async () => {
+            for (const t of teams) {
+              await db.insert(quizTeam).values({
+                id: t.id,
+                name: t.name,
+                playerIds: t.playerIds as any,
+              })
+            }
+          },
+          catch: (e): DbError => new DbError({ message: String(e) }),
+        }),
+
+      getTeams: () =>
+        Effect.tryPromise({
+          try: async () => db.select().from(quizTeam),
+          catch: (e): DbError => new DbError({ message: String(e) }),
+        }),
+
+      recordSeenQuestions: (userId, questionHashes) =>
+        Effect.tryPromise({
+          try: async () => {
+            const now = Date.now()
+            for (const hash of questionHashes) {
+              await db.insert(questionHistory).values({
+                questionHash: hash,
+                userId,
+                seenAt: now,
+              }).onConflictDoNothing()
+            }
+          },
+          catch: (e): DbError => new DbError({ message: String(e) }),
+        }),
+
+      getSeenQuestionHashes: (userId) =>
+        Effect.tryPromise({
+          try: async () => {
+            const rows = await db.select({ hash: questionHistory.questionHash })
+              .from(questionHistory)
+              .where(eq(questionHistory.userId, userId))
+            return rows.map((r) => r.hash)
+          },
           catch: (e): DbError => new DbError({ message: String(e) }),
         }),
     }

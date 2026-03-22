@@ -33,18 +33,26 @@ export const QuizEngineLive = Layer.effect(
       handleAction: (action: GameAction) =>
         Effect.gen(function* () {
           switch (action.action) {
-            case "add-question": {
-              const { question, options, correctOptionIndex, timeLimit } = action.payload as {
-                question: string; options: string[]; correctOptionIndex: number; timeLimit?: number
+            case "load-questions": {
+              const { questions } = action.payload as {
+                questions: Array<{
+                  id: string
+                  question: string
+                  controlType: "single-select" | "multi-select" | "text-input"
+                  options: Array<{ id: string; label: string }>
+                  correctAnswers: string[]
+                  difficulty: "easy" | "medium" | "hard" | "mixed"
+                  explanation?: string
+                  timeLimit?: number
+                  points?: number
+                }>
               }
               const game = yield* gameService.getStarted().pipe(mapGameError)
-              const id = crypto.randomUUID()
-              const row = yield* quizRepository.createQuestion({
-                id, question, options, correctOptionIndex,
-                round: game.activeRound, timeLimit: timeLimit ?? null,
-              }).pipe(mapGameError)
-              yield* broadcastSync("question", "insert", row)
-              return { game, events: [{ entity: "question", action: "insert" as const, data: row }] } as GameStateChange
+              yield* quizRepository.insertQuestions(
+                questions.map((q, i) => ({ ...q, round: game.activeRound, position: i })),
+              ).pipe(mapGameError)
+              for (const q of questions) yield* broadcastSync("question", "insert", q)
+              return { game, events: questions.map((q) => ({ entity: "question", action: "insert" as const, data: q })) } as GameStateChange
             }
 
             case "start-quiz": {
@@ -55,11 +63,27 @@ export const QuizEngineLive = Layer.effect(
             }
 
             case "submit-answer": {
-              const { questionId, selectedOptionIndex } = action.payload as {
-                questionId: string; selectedOptionIndex: number
+              const { questionId, selectedOptionIds, textAnswer } = action.payload as {
+                questionId: string
+                selectedOptionIds?: string[]
+                textAnswer?: string
               }
+              const game = yield* gameService.getStarted().pipe(mapGameError)
+              const questions = yield* quizRepository.getQuestionsByRound(game.activeRound).pipe(mapGameError)
+              const question = questions.find((q) => q.id === questionId)
+              if (!question) return yield* Effect.fail(new GameError({ message: "Question not found", code: "QUESTION_NOT_FOUND" }))
+
+              const correctAnswers = question.correctAnswers as string[]
+              const submitted = selectedOptionIds ?? (textAnswer ? [textAnswer.toLowerCase().trim()] : [])
+              const isCorrect = question.controlType === "text-input"
+                ? correctAnswers.some((a) => a.toLowerCase().trim() === submitted[0])
+                : submitted.length === correctAnswers.length && submitted.every((id) => correctAnswers.includes(id))
+              const points = isCorrect ? (question.points ?? 10) : 0
+
               const row = yield* quizRepository.createAnswer({
-                questionId, userId: action.userId, selectedOptionIndex, answeredAt: Date.now(),
+                questionId, userId: action.userId,
+                selectedOptionIds: submitted, textAnswer,
+                answeredAt: Date.now(), isCorrect, points,
               }).pipe(mapGameError)
               yield* broadcastSync("answer", "insert", row)
 
@@ -68,8 +92,6 @@ export const QuizEngineLive = Layer.effect(
               const answers = yield* quizRepository.getAnswersByQuestion(questionId).pipe(mapGameError)
 
               if (answers.length >= activePlayers.length) {
-                const game = yield* gameService.getStarted().pipe(mapGameError)
-                const questions = yield* quizRepository.getQuestionsByRound(game.activeRound).pipe(mapGameError)
                 const nextIndex = (game.activeRolePosition ?? 0) + 1
                 if (nextIndex >= questions.length) {
                   const endedGame = yield* gameService.updateStatus("round-ended").pipe(mapGameError)
@@ -80,8 +102,6 @@ export const QuizEngineLive = Layer.effect(
                 yield* broadcastSync("game", "update", updatedGame)
                 return { game: updatedGame, events: [] } as GameStateChange
               }
-
-              const game = yield* gameService.get().pipe(mapGameError)
               return { game, events: [] } as GameStateChange
             }
 

@@ -1,5 +1,6 @@
 import { Schema } from "effect"
 import { GameModeId } from "./game-state.js"
+import { QuizConfig, QuizTeamMode } from "./quiz.js"
 
 export const RoomStatus = Schema.Literal(
   "created",
@@ -14,6 +15,8 @@ export const RoomSettings = Schema.Struct({
   maxPlayers: Schema.Number,
   rounds: Schema.optional(Schema.Number),
   timerSeconds: Schema.optional(Schema.Number),
+  teamMode: Schema.optional(QuizTeamMode),
+  quizConfig: Schema.optional(QuizConfig),
 })
 export type RoomSettings = typeof RoomSettings.Type
 

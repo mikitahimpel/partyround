@@ -1,27 +1,93 @@
 import { Schema } from "effect"
 
+export const QuizDifficulty = Schema.Literal("easy", "medium", "hard", "mixed")
+export type QuizDifficulty = typeof QuizDifficulty.Type
+
+export const QuizCategory = Schema.Literal(
+  "geography",
+  "history",
+  "science",
+  "nature",
+  "sports",
+  "entertainment",
+  "art",
+  "literature",
+  "music",
+  "technology",
+  "economy",
+  "politics",
+  "persons",
+  "food",
+  "languages",
+  "general",
+)
+export type QuizCategory = typeof QuizCategory.Type
+
+export const QuizTeamMode = Schema.Literal("ffa", "teams")
+export type QuizTeamMode = typeof QuizTeamMode.Type
+
+export const QuizControlType = Schema.Literal("single-select", "multi-select", "text-input")
+export type QuizControlType = typeof QuizControlType.Type
+
+export const QuizOption = Schema.Struct({
+  id: Schema.String,
+  label: Schema.String,
+})
+export type QuizOption = typeof QuizOption.Type
+
 export const QuizQuestion = Schema.Struct({
   id: Schema.String,
   question: Schema.String,
-  options: Schema.Array(Schema.String),
-  correctOptionIndex: Schema.Number,
-  round: Schema.Number,
+  controlType: QuizControlType,
+  options: Schema.Array(QuizOption),
+  correctAnswers: Schema.Array(Schema.String),
+  difficulty: QuizDifficulty,
+  explanation: Schema.optional(Schema.String),
   timeLimit: Schema.optional(Schema.Number),
+  points: Schema.optional(Schema.Number),
 })
 export type QuizQuestion = typeof QuizQuestion.Type
+
+export const QuizConfig = Schema.Struct({
+  primaryTheme: Schema.String,
+  secondaryTheme: Schema.optional(Schema.String),
+  category: QuizCategory,
+  difficulty: QuizDifficulty,
+  teamMode: QuizTeamMode,
+  questionCount: Schema.Number,
+  defaultTimeLimit: Schema.optional(Schema.Number),
+})
+export type QuizConfig = typeof QuizConfig.Type
+
+export const QuizTeam = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  playerIds: Schema.Array(Schema.String),
+})
+export type QuizTeam = typeof QuizTeam.Type
 
 export const QuizAnswer = Schema.Struct({
   questionId: Schema.String,
   userId: Schema.String,
-  selectedOptionIndex: Schema.Number,
+  selectedOptionIds: Schema.Array(Schema.String),
+  textAnswer: Schema.optional(Schema.String),
   answeredAt: Schema.Number,
+  isCorrect: Schema.Boolean,
+  points: Schema.Number,
 })
 export type QuizAnswer = typeof QuizAnswer.Type
 
 export const QuizScore = Schema.Struct({
-  userId: Schema.String,
+  entityId: Schema.String,
+  entityType: Schema.Literal("player", "team"),
   score: Schema.Number,
   correctCount: Schema.Number,
   totalCount: Schema.Number,
 })
 export type QuizScore = typeof QuizScore.Type
+
+export const QuizGeneratedSpec = Schema.Struct({
+  questions: Schema.Array(QuizQuestion),
+  coverImagePrompt: Schema.optional(Schema.String),
+})
+export type QuizGeneratedSpec = typeof QuizGeneratedSpec.Type
