@@ -28,8 +28,11 @@
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
     "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/svelte": "^5.3.1",
     "bits-ui": "^2.8.2",
     "clsx": "^2.1.1",
+    "jsdom": "^29.0.1",
     "svelte": "^5.54.1",
     "svelte-check": "^4.1.6",
     "tailwind-merge": "^3.3.1",
@@ -37,6 +40,7 @@
     "tailwindcss": "^4.2.2",
     "tw-animate-css": "^1.3.4",
     "typescript": "catalog:",
-    "vite": "^6.3.3"
+    "vite": "^6.3.3",
+    "vitest": "catalog:"
   }
 }
