@@ -1,28 +1,27 @@
 <script lang="ts">
+  import { createMutation } from "@tanstack/svelte-query";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getApiClient } from "$lib/core";
-  import { createRoom } from "./room-service";
+  import { createRoom, type CreateRoomParams } from "./room-service";
 
   const apiClient = getApiClient();
 
   let name = $state("");
   let mode = $state<"who-am-i" | "quiz">("who-am-i");
   let maxPlayers = $state(8);
-  let submitting = $state(false);
 
-  async function handleSubmit() {
-    submitting = true;
-    try {
-      await createRoom(apiClient, { name, mode, settings: { maxPlayers } });
-    } finally {
-      submitting = false;
-    }
+  const mutation = createMutation(() => ({
+    mutationFn: (params: CreateRoomParams) => createRoom(apiClient, params),
+  }));
+
+  function handleSubmit() {
+    mutation.mutate({ name, mode, settings: { maxPlayers } });
   }
 </script>
 
-<form onsubmit={handleSubmit} class="space-y-6 max-w-md">
+<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-6 max-w-md">
   <div class="space-y-2">
     <Label for="name">Room Name</Label>
     <Input id="name" bind:value={name} placeholder="Friday Game Night" required />
@@ -53,7 +52,11 @@
     <Input id="maxPlayers" type="number" bind:value={maxPlayers} min={2} max={20} />
   </div>
 
-  <Button type="submit" disabled={submitting || !name} class="w-full">
-    {submitting ? "Creating..." : "Create Room"}
+  {#if mutation.isError}
+    <p class="text-sm text-red-500">Failed to create room. Please try again.</p>
+  {/if}
+
+  <Button type="submit" disabled={mutation.isPending || !name} class="w-full">
+    {mutation.isPending ? "Creating..." : "Create Room"}
   </Button>
 </form>
