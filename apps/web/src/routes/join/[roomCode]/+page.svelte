@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
 
-  const roomCode = $page.params.roomCode;
+  const roomCode = page.params.roomCode;
   let displayName = $state("");
   let joining = $state(false);
 

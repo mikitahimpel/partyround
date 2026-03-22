@@ -1,11 +1,10 @@
 import { getContext, setContext } from "svelte";
-import type { Collection } from "@tanstack/svelte-db";
-import type { Player } from "@party-games/schema";
+import type { createPlayersCollection } from "./collections";
 
 const PLAYERS_CTX = Symbol("players-context");
 
 export interface PlayersContext {
-  readonly collection: Collection<Player>;
+  readonly collection: ReturnType<typeof createPlayersCollection>;
   readonly userId: string;
 }
 

@@ -8,24 +8,25 @@ interface GameStateCollectionDeps {
 }
 
 export function createGameStateCollection({ wsClient, fetchInitial }: GameStateCollectionDeps) {
-  return createCollection<Game & { id: string }>({
+  return createCollection({
     id: "game-state",
-    indexes: { id: "id" },
+    getKey: (_item: Game) => "current",
+    singleResult: true,
     sync: {
       sync: ({ begin, write, commit, markReady }) => {
         const unsubscribe = wsClient.onEntity<Game>("game", (event) => {
           begin();
-          write({ type: "update", value: { ...event.data, id: "current" } });
+          write({ type: "update", value: event.data });
           commit();
         });
 
         fetchInitial()
           .then((game) => {
-            begin();
             if (game) {
-              write({ type: "insert", value: { ...game, id: "current" } });
+              begin();
+              write({ type: "insert", value: game });
+              commit();
             }
-            commit();
             markReady();
           })
           .catch(() => markReady());

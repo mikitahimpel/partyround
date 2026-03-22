@@ -1,11 +1,10 @@
 import { getContext, setContext } from "svelte";
-import type { Collection } from "@tanstack/svelte-db";
-import type { Game } from "@party-games/schema";
+import type { createGameStateCollection } from "./collections";
 
 const GAME_STATE_CTX = Symbol("game-state-context");
 
 export interface GameStateContext {
-  readonly collection: Collection<Game & { id: string }>;
+  readonly collection: ReturnType<typeof createGameStateCollection>;
 }
 
 export const setGameStateContext = (ctx: GameStateContext) => setContext(GAME_STATE_CTX, ctx);

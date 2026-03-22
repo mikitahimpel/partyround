@@ -1,6 +1,6 @@
 import { createCollection } from "@tanstack/svelte-db";
 import type { Player } from "@party-games/schema";
-import type { WsClient } from "$lib/core";
+import type { WsClient, SyncAction } from "$lib/core";
 
 interface PlayersCollectionDeps {
   readonly wsClient: WsClient;
@@ -8,12 +8,12 @@ interface PlayersCollectionDeps {
 }
 
 export function createPlayersCollection({ wsClient, fetchInitial }: PlayersCollectionDeps) {
-  const buffer: Array<{ action: string; data: Player }> = [];
+  const buffer: Array<{ action: SyncAction; data: Player }> = [];
   let ready = false;
 
-  return createCollection<Player>({
+  return createCollection({
     id: "players",
-    indexes: { userId: "userId" },
+    getKey: (item: Player) => item.userId,
     sync: {
       sync: ({ begin, write, commit, markReady }) => {
         const unsubscribe = wsClient.onEntity<Player>("player", (event) => {

@@ -6,17 +6,17 @@ interface RolesCollectionDeps {
   readonly wsClient: WsClient;
 }
 
+const getRoleKey = (role: Role) => `${role.createdBy}-${role.createdTo}-${role.round}`;
+
 export function createRolesCollection({ wsClient }: RolesCollectionDeps) {
-  return createCollection<Role & { id: string }>({
+  return createCollection({
     id: "roles",
-    indexes: { id: "id" },
+    getKey: (item: Role) => getRoleKey(item),
     sync: {
       sync: ({ begin, write, commit, markReady }) => {
         const unsubscribe = wsClient.onEntity<Role>("role", (event) => {
-          const role = event.data;
-          const id = `${role.createdBy}-${role.createdTo}-${role.round}`;
           begin();
-          write({ type: event.action, value: { ...role, id } });
+          write({ type: event.action, value: event.data });
           commit();
         });
 

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { page } from "$app/stores";
   import { onDestroy } from "svelte";
-  import { createWsClient } from "$lib/core";
+  import { page } from "$app/state";
+  import { createWsClient } from "$lib/core/ws-client";
   import {
     setPlayersContext,
     setGameStateContext,
@@ -10,17 +10,16 @@
     createPlayersCollection,
     createGameStateCollection,
     createRolesCollection,
+    fetchRoomState,
   } from "$lib/modules/game";
-  import { fetchRoomState } from "$lib/modules/game/room-state-fetcher";
   import { RoomLobby } from "$lib/modules/room";
   import { useLiveQuery } from "@tanstack/svelte-db";
 
-  const roomCode = $page.params.roomCode;
+  const roomCode = page.params.roomCode;
   const userId = localStorage.getItem("userId") ?? "anonymous";
   const wsClient = createWsClient(roomCode, userId);
 
   let statePromise: ReturnType<typeof fetchRoomState> | undefined;
-
   const getState = () => {
     if (!statePromise) statePromise = fetchRoomState(roomCode);
     return statePromise;
@@ -57,10 +56,10 @@
 
     {#if !gameState.isReady}
       <p class="text-white/60">Connecting...</p>
-    {:else if gameState.data.length === 0 || gameState.data[0]?.status === "waiting"}
+    {:else if !gameState.data || gameState.data.status === "waiting"}
       <RoomLobby />
     {:else}
-      <p class="text-white/60">Game in progress: {gameState.data[0]?.status}</p>
+      <p class="text-white/60">Game in progress: {gameState.data.status}</p>
     {/if}
   </div>
 </div>
