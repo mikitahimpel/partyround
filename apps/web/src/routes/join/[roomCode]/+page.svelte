@@ -4,6 +4,7 @@
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
+  import { joinRoomAsGuest } from "$lib/modules/room/room-service";
 
   const roomCode = page.params.roomCode;
   let displayName = $state("");
@@ -12,14 +13,9 @@
   async function handleJoin() {
     joining = true;
     try {
-      const response = await fetch(`/api/rooms/${roomCode}/join`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: roomCode, displayName }),
-      });
-      const data = await response.json();
-      localStorage.setItem("token", data.sessionToken);
-      localStorage.setItem("userId", data.room?.id ?? "guest");
+      const result = await joinRoomAsGuest(roomCode, displayName);
+      localStorage.setItem("token", result.sessionToken);
+      localStorage.setItem("userId", result.userId);
       goto(`/app/room/${roomCode}`);
     } finally {
       joining = false;

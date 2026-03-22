@@ -16,7 +16,8 @@
     "@tanstack/svelte-db": "^0.1.76",
     "@tanstack/svelte-form": "^1.7.0",
     "better-auth": "^1.2.8",
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "hono": "catalog:"
   },
   "devDependencies": {
     "@internationalized/date": "^3.8.2",

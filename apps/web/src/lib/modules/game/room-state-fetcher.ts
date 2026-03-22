@@ -7,7 +7,10 @@ export interface RoomState {
 
 export async function fetchRoomState(roomCode: string): Promise<RoomState> {
   const response = await fetch(`/api/ws/room/${roomCode}/state`);
-  const data: RoomState = await response.json();
+  if (!response.ok) {
+    return { game: null, players: [] };
+  }
+  const data = await response.json();
   return {
     game: data.game ?? null,
     players: data.players ?? [],

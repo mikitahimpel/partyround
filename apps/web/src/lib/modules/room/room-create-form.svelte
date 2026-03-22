@@ -3,6 +3,10 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { goto } from "$app/navigation";
+  import { getApiClient } from "$lib/core";
+  import { createRoom } from "./room-service";
+
+  const apiClient = getApiClient();
 
   let name = $state("");
   let mode = $state<"who-am-i" | "quiz">("who-am-i");
@@ -12,19 +16,11 @@
   async function handleSubmit() {
     submitting = true;
     try {
-      const response = await fetch("/api/rooms", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
-          name,
-          mode,
-          settings: { maxPlayers },
-        }),
+      const room = await createRoom(apiClient, {
+        name,
+        mode,
+        settings: { maxPlayers },
       });
-      const room = await response.json();
       goto(`/app/room/${room.code}`);
     } finally {
       submitting = false;

@@ -4,7 +4,7 @@
 
   let { children } = $props();
 
-  setApiClient(createApiClient("/api"));
+  setApiClient(createApiClient("/api", () => localStorage.getItem("token")));
 </script>
 
 {@render children()}

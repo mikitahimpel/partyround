@@ -105,6 +105,9 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 3.21.0
+      hono:
+        specifier: 'catalog:'
+        version: 4.12.8
     devDependencies:
       '@internationalized/date':
         specifier: ^3.8.2

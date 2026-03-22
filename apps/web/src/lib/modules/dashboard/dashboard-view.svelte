@@ -1,24 +1,17 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
   import * as Card from "$lib/ui/components/card";
+  import { getApiClient } from "$lib/core";
+  import { fetchMyRooms } from "./dashboard-service";
+  import type { Room } from "@party-games/schema";
 
-  interface Room {
-    id: string;
-    code: string;
-    name: string;
-    mode: string;
-    status: string;
-    maxPlayers: number;
-  }
+  const apiClient = getApiClient();
 
-  let rooms: Room[] = $state([]);
+  let rooms: ReadonlyArray<Room> = $state([]);
   let loading = $state(true);
 
   $effect(() => {
-    fetch("/api/rooms", {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    })
-      .then((r) => r.json())
+    fetchMyRooms(apiClient)
       .then((data) => {
         rooms = data;
         loading = false;
