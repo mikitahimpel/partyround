@@ -17,7 +17,7 @@
     "@party-games/db": "workspace:*",
     "@party-games/schema": "workspace:*",
     "@party-games/server-core": "workspace:*",
-    "better-auth": "^1.2.9",
+    "better-auth": "^1.5.6",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
     "hono": "catalog:"
@@ -26,6 +26,6 @@
     "@cloudflare/workers-types": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.76.0"
   }
 }

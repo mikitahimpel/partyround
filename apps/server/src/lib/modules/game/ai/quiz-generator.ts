@@ -1,5 +1,5 @@
 import { Context, Data, Effect, Layer, Schema } from "effect";
-import { QuizGeneratedSpec, QuizQuestion, type QuizConfig } from "@party-games/schema";
+import { QuizGeneratedSpec, type QuizConfig } from "@party-games/schema";
 
 export class AiGenerationError extends Data.TaggedError("AiGenerationError")<{
   readonly message: string;

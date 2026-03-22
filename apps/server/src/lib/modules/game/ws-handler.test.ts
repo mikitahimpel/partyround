@@ -4,7 +4,6 @@ import { handleConnect, handleDisconnect } from "./ws-handler";
 import { PlayerService } from "./player-service";
 import { GameService } from "./game-service";
 import { WsBroadcast } from "./ws-broadcast";
-import { GameEngine } from "@party-games/server-core";
 
 let players: any[] = [];
 let gameCreated = false;

@@ -4,7 +4,7 @@
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
-  import { joinRoomAsGuest } from "$lib/modules/room/room-service";
+  import { joinRoomAsGuest } from "$lib/modules/room";
 
   const roomCode = page.params.roomCode;
   let displayName = $state("");
