@@ -1,22 +1,19 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
 import { UserService, UserServiceLive } from "./user-service"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
+import { UserRepository } from "./user-repository"
 
 const mockUsers = [
   { id: "u1", name: "Alice", email: "alice@test.com", isGuest: false },
   { id: "u2", name: "Bob", email: null, isGuest: true },
 ]
 
-const MockDrizzle = Layer.succeed(SqliteDrizzle, {
-  select: () => ({
-    from: () => ({
-      where: () => Promise.resolve(mockUsers),
-    }),
-  }),
-} as any)
+const MockUserRepository = Layer.succeed(UserRepository, {
+  findByIds: (ids) =>
+    Effect.succeed(ids.length === 0 ? [] : mockUsers),
+})
 
-const TestLayer = UserServiceLive.pipe(Layer.provide(MockDrizzle))
+const TestLayer = UserServiceLive.pipe(Layer.provide(MockUserRepository))
 
 describe("UserService", () => {
   test("getByIds returns users", async () => {

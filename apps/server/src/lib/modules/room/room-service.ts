@@ -1,10 +1,8 @@
 import { Context, Effect, Layer } from "effect"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
-import { eq } from "drizzle-orm"
-import { room } from "@party-games/db/schema/room"
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema"
-import { RoomNotFoundError } from "./room-errors"
 import { DatabaseError } from "../../core"
+import { RoomNotFoundError } from "./room-errors"
+import { RoomRepository } from "./room-repository"
 
 const generateRoomCode = (): string => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -29,75 +27,52 @@ export class RoomService extends Context.Tag("RoomService")<
   }
 >() {}
 
+const mapRow = (row: any): Room => ({
+  id: row.id,
+  code: row.code,
+  name: row.name,
+  mode: row.mode as GameModeId,
+  status: row.status as Room["status"],
+  maxPlayers: row.maxPlayers,
+  createdBy: row.createdBy,
+  coverImageUrl: row.coverImageUrl,
+  settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
+})
+
 export const RoomServiceLive = Layer.effect(
   RoomService,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle
-
-    const mapRow = (row: typeof room.$inferSelect): Room => ({
-      id: row.id,
-      code: row.code,
-      name: row.name,
-      mode: row.mode as GameModeId,
-      status: row.status as Room["status"],
-      maxPlayers: row.maxPlayers,
-      createdBy: row.createdBy,
-      coverImageUrl: row.coverImageUrl,
-      settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
-    })
+    const repository = yield* RoomRepository
 
     return {
       create: ({ name, mode, settings, createdBy }) =>
-        Effect.tryPromise({
-          try: async () => {
-            const id = crypto.randomUUID()
-            const code = generateRoomCode()
-            const now = new Date()
-            const [row] = await db
-              .insert(room)
-              .values({
-                id, code, name, mode,
-                status: "created",
-                maxPlayers: settings.maxPlayers,
-                createdBy,
-                coverImageUrl: null,
-                settings: settings as any,
-                createdAt: now,
-                updatedAt: now,
-              })
-              .returning()
-            return mapRow(row)
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        Effect.gen(function* () {
+          const now = new Date()
+          const row = yield* repository.insert({
+            id: crypto.randomUUID(),
+            code: generateRoomCode(),
+            name,
+            mode,
+            status: "created",
+            maxPlayers: settings.maxPlayers,
+            createdBy,
+            coverImageUrl: null,
+            settings: settings as any,
+            createdAt: now,
+            updatedAt: now,
+          })
+          return mapRow(row)
         }),
 
       getByCode: (code) =>
-        Effect.tryPromise({
-          try: async () => {
-            const rows = await db.select().from(room).where(eq(room.code, code))
-            if (rows.length === 0) throw new RoomNotFoundError({ code })
-            return mapRow(rows[0])
-          },
-          catch: (e) => {
-            if (e instanceof RoomNotFoundError) return e
-            return new DatabaseError({ message: String(e) })
-          },
-        }).pipe(
-          Effect.flatMap((result) =>
-            result instanceof RoomNotFoundError
-              ? Effect.fail(result)
-              : Effect.succeed(result),
-          ),
-        ),
+        Effect.gen(function* () {
+          const row = yield* repository.findByCode(code)
+          if (!row) return yield* Effect.fail(new RoomNotFoundError({ code }))
+          return mapRow(row)
+        }),
 
       listByUser: (userId) =>
-        Effect.tryPromise({
-          try: async () => {
-            const rows = await db.select().from(room).where(eq(room.createdBy, userId))
-            return rows.map(mapRow)
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
+        Effect.map(repository.findByCreatedBy(userId), (rows) => rows.map(mapRow)),
     }
   }),
 )

@@ -1,11 +1,6 @@
 import { Context, Effect, Layer } from "effect"
-import { betterAuth } from "better-auth"
-import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { bearer } from "better-auth/plugins"
-import type { SqliteRemoteDatabase } from "drizzle-orm/sqlite-proxy"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
-import * as schema from "@party-games/db/schema/user"
 import { AuthError } from "./auth-errors"
+import { AuthAdapter } from "./auth-adapter"
 
 export interface AuthClient {
   readonly handler: (request: Request) => Promise<Response>
@@ -24,23 +19,10 @@ export class AuthService extends Context.Tag("AuthService")<
   AuthClient
 >() {}
 
-const buildBetterAuth = (db: SqliteRemoteDatabase<any>) =>
-  betterAuth({
-    database: drizzleAdapter(db, {
-      provider: "sqlite",
-      schema,
-    }),
-    emailAndPassword: {
-      enabled: true,
-    },
-    plugins: [bearer()],
-  })
-
 export const AuthServiceLive = Layer.effect(
   AuthService,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle
-    const auth = buildBetterAuth(db as any)
+    const auth = yield* AuthAdapter
 
     return {
       handler: (request: Request) => auth.handler(request),

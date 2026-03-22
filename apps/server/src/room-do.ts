@@ -1,13 +1,19 @@
 import { DurableObject } from "cloudflare:workers"
 import { Layer } from "effect"
-import { PlayerServiceLive } from "./lib/modules/game/player-service"
-import { GameServiceLive } from "./lib/modules/game/game-service"
-import { RoleRepositoryLive } from "./lib/modules/game/role-repository"
-import { QuizRepositoryLive } from "./lib/modules/game/quiz-repository"
-import { makeWsBroadcastLayer } from "./lib/modules/game/ws-broadcast"
-import { WhoAmIEngineLive } from "./lib/modules/game/engine/who-am-i"
-import { handleConnect, handleDisconnect, handleWsMessage } from "./lib/modules/game/ws-handler"
-import { getInitialState } from "./lib/modules/game/state-routes"
+import {
+  PlayerServiceLive,
+  PlayerRepositoryLive,
+  GameServiceLive,
+  GameRepositoryLive,
+  RoleRepositoryLive,
+  QuizRepositoryLive,
+  makeWsBroadcastLayer,
+  WhoAmIEngineLive,
+  handleConnect,
+  handleDisconnect,
+  handleWsMessage,
+  getInitialState,
+} from "./lib/modules/game"
 import { runWithLayer } from "./lib/run-effect"
 
 export class RoomDO extends DurableObject {
@@ -16,13 +22,21 @@ export class RoomDO extends DurableObject {
       this.ctx.getWebSockets() as unknown as WebSocket[],
     )
 
-    return Layer.mergeAll(
-      PlayerServiceLive,
-      GameServiceLive,
+    const repositories = Layer.mergeAll(
+      PlayerRepositoryLive,
+      GameRepositoryLive,
       RoleRepositoryLive,
       QuizRepositoryLive,
+    )
+
+    const services = Layer.mergeAll(
+      PlayerServiceLive,
+      GameServiceLive,
       WhoAmIEngineLive,
-    ).pipe(
+    )
+
+    return services.pipe(
+      Layer.provide(repositories),
       Layer.provideMerge(broadcastLayer),
     )
   }

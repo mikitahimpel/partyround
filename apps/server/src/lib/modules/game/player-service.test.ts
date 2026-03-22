@@ -1,43 +1,26 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
 import { PlayerService, PlayerServiceLive } from "./player-service"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
+import { PlayerRepository } from "./player-repository"
 
 let playerRows: any[] = []
 
-const MockDrizzle = Layer.succeed(SqliteDrizzle, {
-  insert: () => ({
-    values: (row: any) => ({
-      returning: () => {
-        playerRows.push(row)
-        return Promise.resolve([row])
-      },
-    }),
-  }),
-  select: () => ({
-    from: () => ({
-      where: () => Promise.resolve([...playerRows]),
-    }),
-  }),
-  update: () => ({
-    set: (values: any) => ({
-      where: () => ({
-        returning: () => {
-          if (playerRows.length > 0) playerRows[0] = { ...playerRows[0], ...values }
-          return Promise.resolve([playerRows[0]])
-        },
-      }),
-    }),
-  }),
-  delete: () => ({
-    where: () => {
-      playerRows = []
-      return Promise.resolve()
-    },
-  }),
-} as any)
+const MockPlayerRepository = Layer.succeed(PlayerRepository, {
+  insert: (args) => {
+    playerRows.push(args)
+    return Effect.succeed(args)
+  },
+  findAll: () => Effect.succeed([...playerRows]),
+  findByUserId: (userId) => Effect.succeed(playerRows.find((r) => r.userId === userId)),
+  updateStatus: (userId, status) => {
+    const idx = playerRows.findIndex((r) => r.userId === userId)
+    if (idx >= 0) playerRows[idx] = { ...playerRows[idx], status }
+    return Effect.succeed(playerRows[idx])
+  },
+  remove: () => Effect.succeed(undefined as void),
+})
 
-const TestLayer = PlayerServiceLive.pipe(Layer.provide(MockDrizzle))
+const TestLayer = PlayerServiceLive.pipe(Layer.provide(MockPlayerRepository))
 
 describe("PlayerService", () => {
   test("create returns a new player", async () => {
@@ -58,17 +41,11 @@ describe("PlayerService", () => {
       { userId: "u1", isAdmin: true, status: "ready" },
       { userId: "u2", isAdmin: false, status: "not-ready" },
     ]
-    const MockDrizzleAll = Layer.succeed(SqliteDrizzle, {
-      select: () => ({
-        from: () => Promise.resolve([...playerRows]),
-      }),
-    } as any)
-
     const result = await Effect.runPromise(
       Effect.gen(function* () {
         const playerService = yield* PlayerService
         return yield* playerService.getAll()
-      }).pipe(Effect.provide(PlayerServiceLive.pipe(Layer.provide(MockDrizzleAll)))),
+      }).pipe(Effect.provide(TestLayer)),
     )
     expect(result).toHaveLength(2)
     expect(result[0].userId).toBe("u1")

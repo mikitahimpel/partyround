@@ -1,35 +1,34 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
 import { GameService, GameServiceLive } from "./game-service"
-import { GameNotFoundError } from "./game-errors"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
+import { GameRepository } from "./game-repository"
 
 let gameRows: any[] = []
 
-const MockDrizzle = Layer.succeed(SqliteDrizzle, {
-  insert: () => ({
-    values: (row: any) => ({
-      returning: () => {
-        const newRow = { id: 1, status: "waiting", activeRound: null, activeRolePosition: null, ...row }
-        gameRows.push(newRow)
-        return Promise.resolve([newRow])
-      },
-    }),
-  }),
-  select: () => ({
-    from: () => Promise.resolve([...gameRows]),
-  }),
-  update: () => ({
-    set: (values: any) => ({
-      returning: () => {
-        if (gameRows.length > 0) gameRows[0] = { ...gameRows[0], ...values }
-        return Promise.resolve([gameRows[0]])
-      },
-    }),
-  }),
-} as any)
+const MockGameRepository = Layer.succeed(GameRepository, {
+  insert: () =>
+    Effect.succeed({ id: 1, status: "waiting", activeRound: null, activeRolePosition: null }),
 
-const TestLayer = GameServiceLive.pipe(Layer.provide(MockDrizzle))
+  findFirst: () =>
+    Effect.succeed(gameRows[0]),
+
+  updateStatus: (status) => {
+    if (gameRows[0]) gameRows[0] = { ...gameRows[0], status }
+    return Effect.succeed(gameRows[0])
+  },
+
+  updateActiveRound: ({ activeRound, status }) => {
+    if (gameRows[0]) gameRows[0] = { ...gameRows[0], activeRound, status }
+    return Effect.succeed(gameRows[0])
+  },
+
+  updateActiveRolePosition: (position) => {
+    if (gameRows[0]) gameRows[0] = { ...gameRows[0], activeRolePosition: position }
+    return Effect.succeed(gameRows[0])
+  },
+})
+
+const TestLayer = GameServiceLive.pipe(Layer.provide(MockGameRepository))
 
 describe("GameService", () => {
   test("create returns a game in waiting status", async () => {

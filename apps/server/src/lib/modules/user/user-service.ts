@@ -1,8 +1,6 @@
 import { Context, Effect, Layer } from "effect"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
-import { inArray } from "drizzle-orm"
-import { user } from "@party-games/db/schema/user"
 import { DatabaseError } from "../../core"
+import { UserRepository } from "./user-repository"
 
 export interface UserInfo {
   readonly id: string
@@ -21,26 +19,18 @@ export class UserService extends Context.Tag("UserService")<
 export const UserServiceLive = Layer.effect(
   UserService,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle
+    const repository = yield* UserRepository
 
     return {
       getByIds: (ids) =>
-        Effect.tryPromise({
-          try: async () => {
-            if (ids.length === 0) return []
-            const rows = await db
-              .select({ id: user.id, name: user.name, email: user.email, isGuest: user.isGuest })
-              .from(user)
-              .where(inArray(user.id, [...ids]))
-            return rows.map((r) => ({
-              id: r.id,
-              name: r.name,
-              email: r.email ?? null,
-              isGuest: Boolean(r.isGuest),
-            }))
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
+        Effect.map(repository.findByIds(ids), (rows) =>
+          rows.map((r) => ({
+            id: r.id,
+            name: r.name,
+            email: r.email ?? null,
+            isGuest: Boolean(r.isGuest),
+          })),
+        ),
     }
   }),
 )

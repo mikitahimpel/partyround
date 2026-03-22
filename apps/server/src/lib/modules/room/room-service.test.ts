@@ -1,27 +1,15 @@
 import { describe, test, expect } from "vitest"
 import { Effect, Layer } from "effect"
 import { RoomService, RoomServiceLive } from "./room-service"
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite"
+import { RoomRepository } from "./room-repository"
 
-const rooms: any[] = []
+const MockRoomRepository = Layer.succeed(RoomRepository, {
+  insert: (values) => Effect.succeed(values as any),
+  findByCode: () => Effect.succeed(undefined),
+  findByCreatedBy: () => Effect.succeed([]),
+})
 
-const MockDrizzle = Layer.succeed(SqliteDrizzle, {
-  insert: () => ({
-    values: (row: any) => ({
-      returning: () => {
-        rooms.push(row)
-        return Promise.resolve([row])
-      },
-    }),
-  }),
-  select: () => ({
-    from: () => ({
-      where: () => Promise.resolve(rooms),
-    }),
-  }),
-} as any)
-
-const TestLayer = RoomServiceLive.pipe(Layer.provide(MockDrizzle))
+const TestLayer = RoomServiceLive.pipe(Layer.provide(MockRoomRepository))
 
 describe("RoomService", () => {
   test("create returns a room with generated code", async () => {

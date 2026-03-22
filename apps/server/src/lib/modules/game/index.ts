@@ -1,5 +1,7 @@
 export { GameService, GameServiceLive } from "./game-service"
+export { GameRepository, GameRepositoryLive } from "./game-repository"
 export { PlayerService, PlayerServiceLive } from "./player-service"
+export { PlayerRepository, PlayerRepositoryLive } from "./player-repository"
 export { RoleRepository, RoleRepositoryLive } from "./role-repository"
 export { QuizRepository, QuizRepositoryLive } from "./quiz-repository"
 export { WsBroadcast, makeWsBroadcastLayer } from "./ws-broadcast"
