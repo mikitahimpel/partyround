@@ -1,5 +1,5 @@
 {
-  "name": "web",
+  "name": "@party-games/web",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -8,10 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "lint": "eslint .",
-    "format": "prettier --write ."
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
     "@internationalized/date": "^3.8.2",
@@ -21,12 +18,8 @@
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
     "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "^4.0.0",
-    "@tanstack/svelte-query-devtools": "^5.74.6",
     "bits-ui": "^2.8.2",
     "clsx": "^2.1.1",
-    "eslint-plugin-svelte": "^3.0.0",
-    "prettier": "^3.4.2",
-    "prettier-plugin-svelte": "^3.3.3",
     "svelte": "^5.28.2",
     "svelte-check": "^4.1.6",
     "tailwind-merge": "^3.3.1",
@@ -37,15 +30,11 @@
     "vite": "^6.3.3"
   },
   "dependencies": {
-    "@orpc/client": "^1.4.1",
-    "@orpc/server": "^1.4.1",
-    "@orpc/tanstack-query": "^1.4.1",
+    "@party-games/schema": "workspace:*",
     "@tabler/icons-svelte": "^3.34.0",
+    "@tanstack/svelte-db": "^0.1.76",
     "@tanstack/svelte-form": "^1.7.0",
-    "@tanstack/svelte-query": "^5.74.4",
-    "@who-am-i/core": "workspace:*",
     "better-auth": "^1.2.8",
-    "partysocket": "^1.1.4",
-    "zod": "^3.25.16"
+    "effect": "^3.21.0"
   }
 }

@@ -1,1 +1,0 @@
-ALTER TABLE `role` ADD `is_guessed` integer DEFAULT false NOT NULL;

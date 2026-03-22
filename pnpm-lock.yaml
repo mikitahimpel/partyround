@@ -7,19 +7,25 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+
+  apps/server:
     dependencies:
       '@effect/sql-drizzle':
         specifier: ^0.50.0
         version: 0.50.0(@effect/sql@0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(drizzle-orm@0.44.2(@cloudflare/workers-types@4.20250614.0)(@libsql/client@0.14.0)(kysely@0.28.2))(effect@3.21.0)
       '@party-games/db':
         specifier: workspace:*
-        version: link:packages/server/db
+        version: link:../../packages/server/db
       '@party-games/schema':
         specifier: workspace:*
-        version: link:packages/shared/schema
+        version: link:../../packages/shared/schema
       '@party-games/server-core':
         specifier: workspace:*
-        version: link:packages/server/core
+        version: link:../../packages/server/core
       better-auth:
         specifier: ^1.2.9
         version: 1.2.9
@@ -46,64 +52,7 @@ importers:
         specifier: ^4.0.0
         version: 4.20.0(@cloudflare/workers-types@4.20250614.0)
 
-  packages/server/core:
-    dependencies:
-      '@party-games/schema':
-        specifier: workspace:*
-        version: link:../../shared/schema
-      effect:
-        specifier: ^3.21.0
-        version: 3.21.0
-    devDependencies:
-      typescript:
-        specifier: ^5.8.3
-        version: 5.8.3
-
-  packages/server/db:
-    dependencies:
-      '@effect/sql':
-        specifier: ^0.51.0
-        version: 0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0)
-      '@effect/sql-d1':
-        specifier: ^0.49.0
-        version: 0.49.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(@effect/sql@0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(effect@3.21.0)
-      '@effect/sql-drizzle':
-        specifier: ^0.50.0
-        version: 0.50.0(@effect/sql@0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(drizzle-orm@0.44.2(@cloudflare/workers-types@4.20250614.0)(@libsql/client@0.14.0)(kysely@0.28.2))(effect@3.21.0)
-      '@effect/sql-sqlite-do':
-        specifier: ^0.29.0
-        version: 0.29.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/sql@0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(effect@3.21.0)
-      '@party-games/schema':
-        specifier: workspace:*
-        version: link:../../shared/schema
-      drizzle-orm:
-        specifier: ^0.44.2
-        version: 0.44.2(@cloudflare/workers-types@4.20250614.0)(@libsql/client@0.14.0)(kysely@0.28.2)
-      effect:
-        specifier: ^3.21.0
-        version: 3.21.0
-    devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^4.20250515.0
-        version: 4.20250614.0
-      drizzle-kit:
-        specifier: ^0.31.0
-        version: 0.31.1
-      typescript:
-        specifier: ^5.8.3
-        version: 5.8.3
-
-  packages/shared/schema:
-    dependencies:
-      effect:
-        specifier: ^3.21.0
-        version: 3.21.0
-    devDependencies:
-      typescript:
-        specifier: ^5.8.3
-        version: 5.8.3
-
-  src/client:
+  apps/web:
     dependencies:
       '@party-games/schema':
         specifier: workspace:*
@@ -175,6 +124,63 @@ importers:
       vite:
         specifier: ^6.3.3
         version: 6.3.5(@types/node@22.15.30)(jiti@2.4.2)(lightningcss@1.30.1)(tsx@4.19.4)
+
+  packages/server/core:
+    dependencies:
+      '@party-games/schema':
+        specifier: workspace:*
+        version: link:../../shared/schema
+      effect:
+        specifier: ^3.21.0
+        version: 3.21.0
+    devDependencies:
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+
+  packages/server/db:
+    dependencies:
+      '@effect/sql':
+        specifier: ^0.51.0
+        version: 0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0)
+      '@effect/sql-d1':
+        specifier: ^0.49.0
+        version: 0.49.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(@effect/sql@0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(effect@3.21.0)
+      '@effect/sql-drizzle':
+        specifier: ^0.50.0
+        version: 0.50.0(@effect/sql@0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(drizzle-orm@0.44.2(@cloudflare/workers-types@4.20250614.0)(@libsql/client@0.14.0)(kysely@0.28.2))(effect@3.21.0)
+      '@effect/sql-sqlite-do':
+        specifier: ^0.29.0
+        version: 0.29.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/sql@0.51.0(@effect/experimental@0.60.0(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(@effect/platform@0.96.0(effect@3.21.0))(effect@3.21.0))(effect@3.21.0)
+      '@party-games/schema':
+        specifier: workspace:*
+        version: link:../../shared/schema
+      drizzle-orm:
+        specifier: ^0.44.2
+        version: 0.44.2(@cloudflare/workers-types@4.20250614.0)(@libsql/client@0.14.0)(kysely@0.28.2)
+      effect:
+        specifier: ^3.21.0
+        version: 3.21.0
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20250515.0
+        version: 4.20250614.0
+      drizzle-kit:
+        specifier: ^0.31.0
+        version: 0.31.1
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+
+  packages/shared/schema:
+    dependencies:
+      effect:
+        specifier: ^3.21.0
+        version: 3.21.0
+    devDependencies:
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
 
 packages:
 

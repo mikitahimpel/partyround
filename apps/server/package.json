@@ -1,0 +1,27 @@
+{
+  "name": "@party-games/server",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev src/worker.ts",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@party-games/schema": "workspace:*",
+    "@party-games/db": "workspace:*",
+    "@party-games/server-core": "workspace:*",
+    "@effect/sql-drizzle": "^0.50.0",
+    "better-auth": "^1.2.9",
+    "drizzle-orm": "^0.44.2",
+    "effect": "^3.21.0",
+    "hono": "^4.7.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250515.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.1",
+    "wrangler": "^4.0.0"
+  }
+}

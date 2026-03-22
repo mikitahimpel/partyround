@@ -3,26 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev src/worker.ts",
+    "dev": "pnpm -r dev",
     "build": "pnpm -r build",
-    "check-types": "tsc --noEmit",
-    "test": "vitest"
-  },
-  "dependencies": {
-    "@party-games/schema": "workspace:*",
-    "@party-games/db": "workspace:*",
-    "@party-games/server-core": "workspace:*",
-    "@effect/sql-drizzle": "^0.50.0",
-    "better-auth": "^1.2.9",
-    "drizzle-orm": "^0.44.2",
-    "effect": "^3.21.0",
-    "hono": "^4.7.0"
+    "check-types": "pnpm -r check-types",
+    "test": "pnpm -r test"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20250515.0",
-    "typescript": "^5.8.3",
-    "vitest": "^3.2.1",
-    "wrangler": "^4.0.0"
+    "typescript": "^5.8.3"
   },
   "packageManager": "pnpm@10.11.1",
   "pnpm": {
