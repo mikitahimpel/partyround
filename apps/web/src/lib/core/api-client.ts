@@ -10,9 +10,10 @@ export type TokenProvider = () => string | null;
 
 export function createApiClient(baseUrl: string, getToken: TokenProvider): ApiClient {
   return hc<AppType>(baseUrl, {
-    headers: () => {
+    headers: (): Record<string, string> => {
       const token = getToken();
-      return token ? { Authorization: `Bearer ${token}` } : {};
+      if (token) return { Authorization: `Bearer ${token}` };
+      return {};
     },
   });
 }

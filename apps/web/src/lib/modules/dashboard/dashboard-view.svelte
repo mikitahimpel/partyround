@@ -1,24 +1,15 @@
 <script lang="ts">
+  import { createQuery } from "@tanstack/svelte-query";
   import { Button } from "$lib/ui/components/button";
   import * as Card from "$lib/ui/components/card";
   import { getApiClient } from "$lib/core";
   import { fetchMyRooms } from "./dashboard-service";
-  import type { Room } from "@party-games/schema";
 
   const apiClient = getApiClient();
 
-  let rooms: ReadonlyArray<Room> = $state([]);
-  let loading = $state(true);
-
-  $effect(() => {
-    fetchMyRooms(apiClient)
-      .then((data) => {
-        rooms = data;
-        loading = false;
-      })
-      .catch(() => {
-        loading = false;
-      });
+  const roomsQuery = createQuery({
+    queryKey: ["rooms"],
+    queryFn: () => fetchMyRooms(apiClient),
   });
 </script>
 
@@ -28,9 +19,11 @@
     <Button href="/app/room/create">Create Room</Button>
   </div>
 
-  {#if loading}
+  {#if $roomsQuery.isLoading}
     <p class="text-white/60">Loading...</p>
-  {:else if rooms.length === 0}
+  {:else if $roomsQuery.isError}
+    <p class="text-red-500">Failed to load rooms</p>
+  {:else if !$roomsQuery.data || $roomsQuery.data.length === 0}
     <Card.Root>
       <Card.Content class="p-8 text-center">
         <p class="text-lg text-white/60">No rooms yet. Create one to get started!</p>
@@ -38,7 +31,7 @@
     </Card.Root>
   {:else}
     <div class="grid gap-4 md:grid-cols-2">
-      {#each rooms as room}
+      {#each $roomsQuery.data as room}
         <a href="/app/room/{room.code}" class="block">
           <Card.Root class="hover:border-white/30 transition-colors">
             <Card.Header>

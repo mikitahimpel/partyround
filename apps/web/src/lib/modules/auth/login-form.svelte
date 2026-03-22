@@ -1,54 +1,35 @@
 <script lang="ts">
+  import { createForm } from "@tanstack/svelte-form";
+  import { Schema } from "effect";
   import { Button } from "$lib/ui/components/button";
   import * as Card from "$lib/ui/components/card";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { goto } from "$app/navigation";
-  import { Schema } from "effect";
 
   const LoginSchema = Schema.Struct({
     email: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Email is required" })),
     password: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Password is required" })),
   });
 
-  let email = $state("");
-  let password = $state("");
-  let errors = $state<Record<string, string>>({});
-  let submitting = $state(false);
-
-  function validate() {
-    const result = Schema.decodeUnknownEither(LoginSchema)({ email, password });
-    if (result._tag === "Left") {
-      const issues = result.left.message.split(",");
-      errors = {};
-      if (!email) errors.email = "Email is required";
-      if (!password) errors.password = "Password is required";
-      return false;
-    }
-    errors = {};
-    return true;
-  }
-
-  async function handleSubmit() {
-    if (!validate()) return;
-    submitting = true;
-    try {
+  const form = createForm(() => ({
+    defaultValues: { email: "", password: "" },
+    validators: {
+      onSubmit: LoginSchema,
+    },
+    onSubmit: async ({ value }) => {
       const response = await fetch("/api/auth/sign-in/email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(value),
       });
       if (response.ok) {
         const data = await response.json();
         if (data.token) localStorage.setItem("token", data.token);
         goto("/app/dashboard");
-      } else {
-        errors.form = "Invalid email or password";
       }
-    } finally {
-      submitting = false;
-    }
-  }
+    },
+  }));
 </script>
 
 <Card.Root class="mx-auto w-full max-w-md">
@@ -57,28 +38,50 @@
     <Card.Description>Enter your email below to login to your account</Card.Description>
   </Card.Header>
   <Card.Content>
-    <form class="space-y-4" onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+    <form
+      class="space-y-4"
+      onsubmit={(e) => {
+        e.preventDefault();
+        form.handleSubmit();
+      }}
+    >
       <div class="grid gap-4">
-        <div class="grid gap-2">
-          <Label for="email">Email</Label>
-          <Input id="email" type="email" placeholder="m@example.com" bind:value={email} />
-          {#if errors.email}
-            <p class="text-sm text-red-500">{errors.email}</p>
-          {/if}
-        </div>
-        <div class="grid gap-2">
-          <Label for="password">Password</Label>
-          <Input id="password" type="password" bind:value={password} />
-          {#if errors.password}
-            <p class="text-sm text-red-500">{errors.password}</p>
-          {/if}
-        </div>
-        {#if errors.form}
-          <p class="text-sm text-red-500 text-center">{errors.form}</p>
-        {/if}
-        <Button variant="secondary" type="submit" class="w-full" disabled={submitting}>
-          {submitting ? "Signing in..." : "Login"}
-        </Button>
+        <form.Field name="email">
+          {#snippet children(field)}
+            <div class="grid gap-2">
+              <Label for={field.name}>Email</Label>
+              <Input
+                id={field.name}
+                type="email"
+                placeholder="m@example.com"
+                value={field.state.value}
+                onblur={field.handleBlur}
+                oninput={(e: Event) => field.handleChange((e.target as HTMLInputElement).value)}
+              />
+              {#each field.state.meta.errors as error}
+                <p class="text-sm text-red-500">{error}</p>
+              {/each}
+            </div>
+          {/snippet}
+        </form.Field>
+        <form.Field name="password">
+          {#snippet children(field)}
+            <div class="grid gap-2">
+              <Label for={field.name}>Password</Label>
+              <Input
+                id={field.name}
+                type="password"
+                value={field.state.value}
+                onblur={field.handleBlur}
+                oninput={(e: Event) => field.handleChange((e.target as HTMLInputElement).value)}
+              />
+              {#each field.state.meta.errors as error}
+                <p class="text-sm text-red-500">{error}</p>
+              {/each}
+            </div>
+          {/snippet}
+        </form.Field>
+        <Button variant="secondary" type="submit" class="w-full">Login</Button>
       </div>
     </form>
     <div class="mt-6 text-center text-lg text-muted-foreground">
