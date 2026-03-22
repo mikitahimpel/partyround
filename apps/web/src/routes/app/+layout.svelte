@@ -1,16 +1,11 @@
 <script lang="ts">
-  import {
-    provideCommonServiceClient,
-    provideCommonServiceQueryClient,
-  } from "$lib/infra/api";
+  import Header from "$lib/components/header.svelte";
 
   let { children } = $props();
-
-  provideCommonServiceClient();
-  provideCommonServiceQueryClient();
 </script>
 
 <div class="grid h-svh grid-rows-[auto_1fr]">
+  <Header />
   <main class="overflow-y-auto">
     {@render children()}
   </main>

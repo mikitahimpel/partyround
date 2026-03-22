@@ -1,13 +1,10 @@
 <script lang="ts">
-  import { QueryClientProvider } from "@tanstack/svelte-query";
-  import { SvelteQueryDevtools } from "@tanstack/svelte-query-devtools";
   import "../app.css";
-  import { queryClient } from "$lib/infra/query";
+  import { setApiClient, createApiClient } from "$lib/core";
 
   let { children } = $props();
+
+  setApiClient(createApiClient("/api"));
 </script>
 
-<QueryClientProvider client={queryClient}>
-  {@render children()}
-  <SvelteQueryDevtools />
-</QueryClientProvider>
+{@render children()}
