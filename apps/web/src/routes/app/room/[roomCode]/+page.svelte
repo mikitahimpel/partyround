@@ -1,39 +1,29 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { getSessionStore } from "$lib/core";
+  import { getSessionStore, getApiClient } from "$lib/core";
   import {
     getPlayersContext,
     getGameStateContext,
-    getRolesContext,
     getActionsContext,
     LobbyPhase,
-    RoundEndedPhase,
-    CreateRoleForm,
-    GuessRoleForm,
-    RoleCard,
-    QuizConfigForm,
-    QuizPlayingPhase,
-    Scoreboard,
-  } from "$lib/modules/game";
+    FinishedPhase,
+  } from "$lib/modules/game/core";
+  import { WhoAmIGame } from "$lib/modules/game/who-am-i";
+  import { QuizGame } from "$lib/modules/game/quiz";
   import { fetchRoomByCode } from "$lib/modules/room";
-  import { getApiClient } from "$lib/core";
-  import { Button } from "$lib/ui/components/button";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import type { GameModeId } from "@party-games/schema";
 
   const roomCode = page.params.roomCode ?? "";
-  const sessionStore = getSessionStore();
+  const userId = getSessionStore().getUserId() ?? "anonymous";
   const apiClient = getApiClient();
-  const userId = sessionStore.getUserId() ?? "anonymous";
 
   const { collection: playersCollection } = getPlayersContext();
   const { collection: gameStateCollection } = getGameStateContext();
-  const { collection: rolesCollection } = getRolesContext();
   const { sendAction } = getActionsContext();
 
   const players = useLiveQuery((q) => q.from({ p: playersCollection }));
   const gameState = useLiveQuery((q) => q.from({ g: gameStateCollection }));
-  const roles = useLiveQuery((q) => q.from({ r: rolesCollection }));
 
   const currentStatus = $derived(gameState.data?.[0]?.status ?? "waiting");
   const currentPlayer = $derived(players.data.find((p) => p.userId === userId));
@@ -43,9 +33,7 @@
   );
 
   let roomMode = $state<GameModeId>("who-am-i");
-  fetchRoomByCode(apiClient, roomCode).then((room) => {
-    roomMode = room.mode;
-  });
+  fetchRoomByCode(apiClient, roomCode).then((room) => { roomMode = room.mode; });
 </script>
 
 {#if !gameState.isReady}
@@ -62,51 +50,19 @@
     onStart={() => sendAction("start", {})}
   />
 
-{:else if currentStatus === "planning"}
-  {#if roomMode === "quiz"}
-    <h2 class="text-2xl font-bold text-white">Quiz Setup</h2>
-    {#if isAdmin}
-      <QuizConfigForm {roomCode} />
-    {:else}
-      <p class="text-white/60 text-center">Waiting for the host to configure the quiz...</p>
-    {/if}
-  {:else}
-    <h2 class="text-2xl font-bold text-white">Assign Roles</h2>
-    <CreateRoleForm />
-  {/if}
+{:else if currentStatus === "finished"}
+  <FinishedPhase players={players.data} />
 
-{:else if currentStatus === "playing"}
-  {#if roomMode === "quiz"}
-    <QuizPlayingPhase
-      currentQuestion={undefined}
-      questionIndex={gameState.data?.[0]?.activeRolePosition ?? 0}
-      totalQuestions={0}
-      onSubmitAnswer={(answer) => sendAction("submit-answer", answer)}
-    />
-  {:else}
-    <h2 class="text-2xl font-bold text-white">Who Am I?</h2>
-    <div class="grid gap-3 md:grid-cols-2">
-      {#each roles.data as role}
-        <RoleCard {role} isCurrentUser={role.createdTo === userId} />
-      {/each}
-    </div>
-    <GuessRoleForm />
-  {/if}
-
-{:else if currentStatus === "round-ended"}
-  <RoundEndedPhase
-    mode={roomMode}
-    players={players.data}
-    roles={roles.data}
-    currentUserId={userId}
+{:else if roomMode === "quiz"}
+  <QuizGame
+    status={currentStatus}
+    {roomCode}
     {isAdmin}
-    onNextRound={() => sendAction("next-round", {})}
+    questionIndex={gameState.data?.[0]?.activeRolePosition ?? 0}
+    totalQuestions={0}
+    currentQuestion={undefined}
   />
 
-{:else if currentStatus === "finished"}
-  <h2 class="text-2xl font-bold text-white">Game Over</h2>
-  <Scoreboard entries={players.data.map((p) => ({
-    name: p.userId, score: 0, correctCount: 0, totalCount: 0,
-  }))} />
-  <Button href="/app/dashboard" class="w-full" size="lg">Back to Dashboard</Button>
+{:else}
+  <WhoAmIGame status={currentStatus} {isAdmin} />
 {/if}

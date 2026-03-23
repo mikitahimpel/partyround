@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { setActionsContext, setPlayersContext } from "$lib/modules/game";
+  import { setActionsContext } from "$lib/modules/game/core";
   import type { WsClient } from "$lib/core";
-  import CreateRoleView from "../create-role-view.svelte";
+  import GuessRoleView from "./guess-role-view.svelte";
 
   type Props = {
     sendAction: (action: string, payload: unknown) => void;
-    userId?: string;
   };
   const props: Props = $props();
 
@@ -16,7 +15,6 @@
   };
 
   setActionsContext(mockClient);
-  setPlayersContext({ userId: props.userId ?? "test-user", collection: { list: [] } as any });
 </script>
 
-<CreateRoleView />
+<GuessRoleView />

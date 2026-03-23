@@ -3,7 +3,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import * as Card from "$lib/ui/components/card";
-  import { getActionsContext, getPlayersContext } from "$lib/modules/game";
+  import { getActionsContext, getPlayersContext } from "$lib/modules/game/core";
 
   const { sendAction } = getActionsContext();
   const { userId } = getPlayersContext();

@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { page } from "$app/state";
-  import { createWsClient, getSessionStore, getApiClient } from "$lib/core";
-  import type { WsClient } from "$lib/core/ws-client";
+  import { createWsClient, getSessionStore, getApiClient, type WsClient } from "$lib/core";
   import {
     setPlayersContext,
     setGameStateContext,
@@ -13,7 +12,7 @@
     createRolesCollection,
     createQuestionsCollection,
     fetchRoomState,
-  } from "$lib/modules/game";
+  } from "$lib/modules/game/core";
   import { fetchRoomByCode } from "$lib/modules/room";
   import type { GameModeId } from "@party-games/schema";
 

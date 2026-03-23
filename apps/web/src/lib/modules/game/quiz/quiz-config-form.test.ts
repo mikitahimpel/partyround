@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/svelte";
-import QuizConfigFormWrapper from "./__test__/quiz-config-form-wrapper.svelte";
+import QuizConfigFormWrapper from "./quiz-config-form-wrapper.svelte";
 import type { ApiClient } from "$lib/core/api-client";
 
 function createMockApiClient(): ApiClient {

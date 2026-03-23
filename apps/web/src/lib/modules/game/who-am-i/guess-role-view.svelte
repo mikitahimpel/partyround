@@ -2,7 +2,7 @@
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import * as Card from "$lib/ui/components/card";
-  import { getActionsContext } from "$lib/modules/game";
+  import { getActionsContext } from "$lib/modules/game/core";
 
   const { sendAction } = getActionsContext();
 

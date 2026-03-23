@@ -1,11 +1,10 @@
 <script lang="ts">
   import { setApiClient } from "$lib/core";
   import type { ApiClient } from "$lib/core";
-  import QuizConfigForm from "../quiz-config-form.svelte";
+  import RoomCreateForm from "./room-create-form.svelte";
   import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query";
 
   type Props = {
-    roomCode: string;
     apiClient: ApiClient;
   };
   const props: Props = $props();
@@ -18,5 +17,5 @@
 </script>
 
 <QueryClientProvider client={queryClient}>
-  <QuizConfigForm roomCode={props.roomCode} />
+  <RoomCreateForm />
 </QueryClientProvider>

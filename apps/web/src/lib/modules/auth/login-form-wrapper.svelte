@@ -1,7 +1,7 @@
 <script lang="ts">
   import { setSessionStore, setApiClient } from "$lib/core";
   import type { SessionStore, ApiClient } from "$lib/core";
-  import LoginForm from "../login-form.svelte";
+  import LoginForm from "./login-form.svelte";
 
   type Props = {
     sessionStore: SessionStore;
