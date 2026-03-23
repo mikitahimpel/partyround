@@ -103,6 +103,7 @@
     {#if !wsClient}
       <p class="text-white/60">Connecting...</p>
     {:else}
+      {@const ws = wsClient}
       {@const players = playersCollection ? useLiveQuery((q) => q.from({ p: playersCollection })) : { data: [], isReady: false }}
       {@const gameState = gameStateCollection ? useLiveQuery((q) => q.from({ g: gameStateCollection })) : { data: [], isReady: false }}
       {@const roles = rolesCollection ? useLiveQuery((q) => q.from({ r: rolesCollection })) : { data: [], isReady: false }}
@@ -122,12 +123,12 @@
         <PlayerList players={players.data} currentUserId={userId} />
         <div class="flex gap-4">
           {#if currentPlayer && currentPlayer.status !== "ready"}
-            <Button onclick={() => wsClient.sendAction("ready", {})} class="flex-1" size="lg">
+            <Button onclick={() => ws.sendAction("ready", {})} class="flex-1" size="lg">
               Ready
             </Button>
           {/if}
           {#if isAdmin}
-            <Button onclick={() => wsClient.sendAction("start", {})} disabled={!allReady} class="flex-1" size="lg">
+            <Button onclick={() => ws.sendAction("start", {})} disabled={!allReady} class="flex-1" size="lg">
               Start Game
             </Button>
           {/if}
@@ -166,7 +167,7 @@
                 <div class="mt-4">
                   <Button onclick={() => {
                     if (selectedOption) {
-                      wsClient.sendAction("submit-answer", {
+                      ws.sendAction("submit-answer", {
                         questionId: currentQuestion.id,
                         selectedOptionIds: [selectedOption],
                       });
@@ -191,7 +192,7 @@
                 <div class="mt-4">
                   <Button onclick={() => {
                     if (selectedOptions.length > 0) {
-                      wsClient.sendAction("submit-answer", {
+                      ws.sendAction("submit-answer", {
                         questionId: currentQuestion.id,
                         selectedOptionIds: selectedOptions,
                       });
@@ -206,7 +207,7 @@
                   bind:value={textAnswer}
                   onSubmit={() => {
                     if (textAnswer.trim()) {
-                      wsClient.sendAction("submit-answer", {
+                      ws.sendAction("submit-answer", {
                         questionId: currentQuestion.id,
                         textAnswer: textAnswer.trim(),
                         selectedOptionIds: [],
@@ -240,7 +241,7 @@
             totalCount: 0,
           }))} />
           {#if isAdmin}
-            <Button onclick={() => wsClient.sendAction("next-round", {})} class="w-full" size="lg">
+            <Button onclick={() => ws.sendAction("next-round", {})} class="w-full" size="lg">
               Next Round
             </Button>
           {/if}
@@ -252,7 +253,7 @@
             {/each}
           </div>
           {#if isAdmin}
-            <Button onclick={() => wsClient.sendAction("next-round", {})} class="w-full" size="lg">
+            <Button onclick={() => ws.sendAction("next-round", {})} class="w-full" size="lg">
               Next Round
             </Button>
           {/if}

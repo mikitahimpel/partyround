@@ -19,11 +19,13 @@
   }));
 
   function handleSubmit() {
-    const settings: CreateRoomParams["settings"] = { maxPlayers };
-    if (mode === "quiz") {
-      settings.teamMode = teamMode;
-    }
-    mutation.mutate({ name, mode, settings });
+    mutation.mutate({
+      name,
+      mode,
+      settings: mode === "quiz"
+        ? { maxPlayers, teamMode }
+        : { maxPlayers },
+    });
   }
 </script>
 
