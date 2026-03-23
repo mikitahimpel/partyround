@@ -70,3 +70,30 @@ roomRoutes.get("/", async (c) => {
 
   return c.json(result);
 });
+
+roomRoutes.post("/:code/join", async (c) => {
+  const code = c.req.param("code");
+  const body = await c.req.json();
+  const displayName = body.displayName ?? "Guest";
+
+  const result = await runWithLayer(
+    Effect.gen(function* () {
+      yield* Effect.log(`Guest joining room ${code} as "${displayName}"`);
+
+      const auth = yield* AuthService;
+      const guestSession = yield* auth.createGuestSession(displayName);
+
+      const roomService = yield* RoomService;
+      const room = yield* roomService.getByCode(code);
+
+      return {
+        room,
+        sessionToken: guestSession.sessionToken,
+        userId: guestSession.userId,
+      };
+    }),
+    c.get("layer"),
+  );
+
+  return c.json(result);
+});

@@ -11,9 +11,10 @@ export interface WsClient {
   readonly close: () => void;
 }
 
-export function createWsClient(roomCode: string, userId: string): WsClient {
+export function createWsClient(roomCode: string, userId: string, mode?: string): WsClient {
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  const url = `${protocol}//${location.host}/api/ws/room/${roomCode}?userId=${userId}`;
+  const modeParam = mode ? `&mode=${mode}` : "";
+  const url = `${protocol}//${location.host}/api/ws/room/${roomCode}?userId=${userId}${modeParam}`;
   const ws = new WebSocket(url);
 
   const listeners = new Map<string, Set<(event: SyncEvent) => void>>();

@@ -10,6 +10,7 @@ export {
   createPlayersCollection,
   createGameStateCollection,
   createRolesCollection,
+  createQuestionsCollection,
 } from "./collections";
 export { fetchRoomState, type RoomState } from "./room-state-fetcher";
 export { default as PlayerList } from "./player-list.svelte";

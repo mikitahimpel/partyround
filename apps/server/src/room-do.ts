@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { Layer } from "effect";
+import { makeDoSqliteLayer } from "@party-games/db";
 import {
   PlayerServiceLive,
   PlayerRepositoryLive,
@@ -9,6 +10,7 @@ import {
   QuizRepositoryLive,
   makeWsBroadcastLayer,
   WhoAmIEngineLive,
+  QuizEngineLive,
   handleConnect,
   handleDisconnect,
   handleWsMessage,
@@ -17,25 +19,35 @@ import {
 import { runWithLayer } from "./lib/run-effect";
 
 export class RoomDO extends DurableObject {
+  #mode: "who-am-i" | "quiz" = "who-am-i";
+
   #getLayer() {
     const broadcastLayer = makeWsBroadcastLayer(
       () => this.ctx.getWebSockets() as unknown as WebSocket[],
     );
+
+    const dbLayer = makeDoSqliteLayer(this.ctx.storage.sql);
 
     const repositories = Layer.mergeAll(
       PlayerRepositoryLive,
       GameRepositoryLive,
       RoleRepositoryLive,
       QuizRepositoryLive,
-    );
+    ).pipe(Layer.provide(dbLayer));
 
-    const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive, WhoAmIEngineLive);
+    const engineLayer = this.#mode === "quiz" ? QuizEngineLive : WhoAmIEngineLive;
+    const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive, engineLayer);
 
     return services.pipe(Layer.provide(repositories), Layer.provideMerge(broadcastLayer));
   }
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+
+    const mode = url.searchParams.get("mode");
+    if (mode === "quiz" || mode === "who-am-i") {
+      this.#mode = mode;
+    }
 
     if (request.headers.get("Upgrade") === "websocket") {
       const userId = url.searchParams.get("userId");
@@ -61,7 +73,7 @@ export class RoomDO extends DurableObject {
         const state = await runWithLayer(getInitialState, this.#getLayer());
         return Response.json(state);
       } catch {
-        return Response.json({ game: null, players: [] });
+        return Response.json({ game: null, players: [], roles: [] });
       }
     }
 
@@ -90,7 +102,7 @@ export class RoomDO extends DurableObject {
     try {
       await runWithLayer(handleDisconnect(userId), this.#getLayer());
     } catch {
-      // ignore disconnect errors
+      // swallow disconnect errors
     }
   }
 

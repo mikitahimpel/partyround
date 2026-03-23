@@ -60,7 +60,14 @@ describe("RoleRepository", () => {
   test("getAllByRound returns roles for the round", async () => {
     roles.length = 0;
     roles.push(
-      { createdBy: "u1", createdTo: "u2", round: 1, position: 0, name: "Einstein", isGuessed: false },
+      {
+        createdBy: "u1",
+        createdTo: "u2",
+        round: 1,
+        position: 0,
+        name: "Einstein",
+        isGuessed: false,
+      },
       { createdBy: "u2", createdTo: "u1", round: 1, position: 1, name: "Mozart", isGuessed: false },
     );
 

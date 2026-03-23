@@ -10,3 +10,4 @@ export * from "./schema/quiz";
 
 // Effect SQL layers
 export { makeD1Layer } from "./layers/d1";
+export { makeDoSqliteLayer } from "./layers/do-sqlite";

@@ -1,9 +1,7 @@
-/**
- * Effect SQL layer for Durable Object SQLite storage.
- *
- * Uses @effect/sql-sqlite-do which wraps ctx.storage.sql
- * into the @effect/sql SqlClient interface.
- */
-// TODO: Implement using @effect/sql-sqlite-do once we verify the API
-// For now, we'll use drizzle-orm/durable-sqlite directly wrapped in Effect
-export {};
+import { SqliteClient } from "@effect/sql-sqlite-do";
+import { layer as drizzleSqliteLayer } from "@effect/sql-drizzle/Sqlite";
+import * as Layer from "effect/Layer";
+import type { SqlStorage } from "@cloudflare/workers-types";
+
+export const makeDoSqliteLayer = (storage: SqlStorage) =>
+  drizzleSqliteLayer.pipe(Layer.provide(SqliteClient.layer({ db: storage })));
