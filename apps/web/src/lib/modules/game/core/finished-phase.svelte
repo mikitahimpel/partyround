@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
-  import Scoreboard from "$lib/modules/game/quiz/scoreboard.svelte";
+  import { Scoreboard } from "$lib/modules/game/quiz";
   import type { Player } from "@party-games/schema";
 
   type Props = {

@@ -33,7 +33,7 @@
 
   let statePromise: ReturnType<typeof fetchRoomState> | undefined;
   const getState = () => {
-    if (!statePromise) statePromise = fetchRoomState(roomCode);
+    if (!statePromise) statePromise = fetchRoomState(apiClient, roomCode);
     return statePromise;
   };
 

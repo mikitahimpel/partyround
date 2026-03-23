@@ -1,3 +1,4 @@
+import type { ApiClient } from "$lib/core";
 import type { Player, Game, Role, QuizQuestion } from "@party-games/schema";
 
 export type RoomState = {
@@ -7,21 +8,21 @@ export type RoomState = {
   readonly questions: ReadonlyArray<QuizQuestion>;
 };
 
-export async function fetchRoomState(roomCode: string): Promise<RoomState> {
-  const response = await fetch(`/api/ws/room/${roomCode}/state`);
-  if (!response.ok) {
+export async function fetchRoomState(apiClient: ApiClient, roomCode: string): Promise<RoomState> {
+  try {
+    const data = await apiClient.get<{
+      game?: Game | null;
+      players?: Player[];
+      roles?: Role[];
+      questions?: QuizQuestion[];
+    }>(`/ws/room/${roomCode}/state`);
+    return {
+      game: data.game ?? null,
+      players: data.players ?? [],
+      roles: data.roles ?? [],
+      questions: data.questions ?? [],
+    };
+  } catch {
     return { game: null, players: [], roles: [], questions: [] };
   }
-  const data: {
-    game?: Game | null;
-    players?: Player[];
-    roles?: Role[];
-    questions?: QuizQuestion[];
-  } = await response.json();
-  return {
-    game: data.game ?? null,
-    players: data.players ?? [],
-    roles: data.roles ?? [],
-    questions: data.questions ?? [],
-  };
 }
