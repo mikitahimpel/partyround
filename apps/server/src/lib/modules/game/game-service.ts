@@ -1,11 +1,8 @@
 import { Context, Effect, Layer } from "effect";
 import type { Game, GameStatus, StartedGame } from "@party-games/schema";
-import type { game } from "@party-games/db/schema/game";
 import { DatabaseError } from "../../core";
 import { GameNotFoundError, GameNotStartedError } from "./game-errors";
 import { GameRepository } from "./game-repository";
-
-type GameRow = typeof game.$inferSelect;
 
 export class GameService extends Context.Tag("GameService")<
   GameService,
@@ -27,12 +24,6 @@ export class GameService extends Context.Tag("GameService")<
   }
 >() {}
 
-const mapRow = (row: GameRow): Game => ({
-  status: row.status as GameStatus,
-  activeRound: row.activeRound ?? null,
-  activeRolePosition: row.activeRolePosition ?? null,
-});
-
 const toStartedGame = (g: Game): StartedGame => ({
   status: g.status as StartedGame["status"],
   activeRound: g.activeRound!,
@@ -45,35 +36,32 @@ export const GameServiceLive = Layer.effect(
     const repository = yield* GameRepository;
 
     return {
-      create: () => Effect.map(repository.insert(), mapRow),
+      create: () => repository.insert(),
 
       get: () =>
         Effect.flatMap(
           repository.findFirst(),
-          (row): Effect.Effect<Game, GameNotFoundError> =>
-            row === undefined ? Effect.fail(new GameNotFoundError()) : Effect.succeed(mapRow(row)),
+          (g): Effect.Effect<Game, GameNotFoundError> =>
+            g === undefined ? Effect.fail(new GameNotFoundError()) : Effect.succeed(g),
         ),
 
       getStarted: () =>
         Effect.flatMap(
           repository.findFirst(),
-          (row): Effect.Effect<StartedGame, GameNotFoundError | GameNotStartedError> => {
-            if (row === undefined) return Effect.fail(new GameNotFoundError());
-            const g = mapRow(row);
+          (g): Effect.Effect<StartedGame, GameNotFoundError | GameNotStartedError> => {
+            if (g === undefined) return Effect.fail(new GameNotFoundError());
             if (g.status === "waiting") return Effect.fail(new GameNotStartedError());
             return Effect.succeed(toStartedGame(g));
           },
         ),
 
-      updateStatus: (status) => Effect.map(repository.updateStatus(status), mapRow),
+      updateStatus: (status) => repository.updateStatus(status),
 
       updateActiveRound: (args) =>
-        Effect.map(repository.updateActiveRound(args), (row) => toStartedGame(mapRow(row))),
+        Effect.map(repository.updateActiveRound(args), toStartedGame),
 
       updateActiveRolePosition: (position) =>
-        Effect.map(repository.updateActiveRolePosition(position), (row) =>
-          toStartedGame(mapRow(row)),
-        ),
+        Effect.map(repository.updateActiveRolePosition(position), toStartedGame),
     };
   }),
 );

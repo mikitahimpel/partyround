@@ -3,23 +3,34 @@ import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import { eq } from "drizzle-orm";
 import { room } from "@party-games/db/schema/room";
 import { DatabaseError } from "../../core";
+import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
 
 export class RoomRepository extends Context.Tag("RoomRepository")<
   RoomRepository,
   {
-    readonly insert: (
-      values: typeof room.$inferInsert,
-    ) => Effect.Effect<typeof room.$inferSelect, DatabaseError>;
+    readonly insert: (values: {
+      id: string;
+      code: string;
+      name: string;
+      mode: string;
+      status: string;
+      maxPlayers: number;
+      createdBy: string;
+      coverImageUrl: string | null;
+      settings: unknown;
+      createdAt: Date;
+      updatedAt: Date;
+    }) => Effect.Effect<Room, DatabaseError>;
     readonly findByCode: (
       code: string,
-    ) => Effect.Effect<typeof room.$inferSelect | undefined, DatabaseError>;
+    ) => Effect.Effect<Room | undefined, DatabaseError>;
     readonly findByCreatedBy: (
       userId: string,
-    ) => Effect.Effect<ReadonlyArray<typeof room.$inferSelect>, DatabaseError>;
+    ) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>;
     readonly update: (
       code: string,
-      values: Partial<Pick<typeof room.$inferInsert, "name" | "status" | "settings">>,
-    ) => Effect.Effect<typeof room.$inferSelect | undefined, DatabaseError>;
+      values: Partial<{ name: string; status: string; settings: unknown }>,
+    ) => Effect.Effect<Room | undefined, DatabaseError>;
   }
 >() {}
 

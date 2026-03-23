@@ -1,10 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import type { Player, PlayerStatus } from "@party-games/schema";
-import type { player } from "@party-games/db/schema/player";
 import { DatabaseError } from "../../core";
 import { PlayerRepository } from "./player-repository";
-
-type PlayerRow = typeof player.$inferSelect;
 
 export class PlayerService extends Context.Tag("PlayerService")<
   PlayerService,
@@ -23,12 +20,6 @@ export class PlayerService extends Context.Tag("PlayerService")<
   }
 >() {}
 
-const mapRow = (row: PlayerRow): Player => ({
-  userId: row.userId,
-  isAdmin: Boolean(row.isAdmin),
-  status: row.status as PlayerStatus,
-});
-
 export const PlayerServiceLive = Layer.effect(
   PlayerService,
   Effect.gen(function* () {
@@ -36,15 +27,14 @@ export const PlayerServiceLive = Layer.effect(
 
     return {
       create: ({ userId, isAdmin }) =>
-        Effect.map(repository.insert({ userId, isAdmin, status: "not-ready" }), mapRow),
+        repository.insert({ userId, isAdmin, status: "not-ready" }),
 
-      getAll: () => Effect.map(repository.findAll(), (rows) => rows.map(mapRow)),
+      getAll: () => repository.findAll(),
 
-      getByUserId: (userId) =>
-        Effect.map(repository.findByUserId(userId), (row) => (row ? mapRow(row) : undefined)),
+      getByUserId: (userId) => repository.findByUserId(userId),
 
       updateStatus: ({ userId, status }) =>
-        Effect.map(repository.updateStatus(userId, status), mapRow),
+        repository.updateStatus(userId, status),
 
       remove: (userId) => repository.remove(userId),
     };

@@ -3,7 +3,7 @@ import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import { eq } from "drizzle-orm";
 import { player } from "@party-games/db/schema/player";
 import { DatabaseError } from "../../core";
-import type { PlayerStatus } from "@party-games/schema";
+import type { Player, PlayerStatus } from "@party-games/schema";
 
 export class PlayerRepository extends Context.Tag("PlayerRepository")<
   PlayerRepository,
@@ -12,18 +12,24 @@ export class PlayerRepository extends Context.Tag("PlayerRepository")<
       userId: string;
       isAdmin: boolean;
       status: PlayerStatus;
-    }) => Effect.Effect<typeof player.$inferSelect, DatabaseError>;
-    readonly findAll: () => Effect.Effect<ReadonlyArray<typeof player.$inferSelect>, DatabaseError>;
+    }) => Effect.Effect<Player, DatabaseError>;
+    readonly findAll: () => Effect.Effect<ReadonlyArray<Player>, DatabaseError>;
     readonly findByUserId: (
       userId: string,
-    ) => Effect.Effect<typeof player.$inferSelect | undefined, DatabaseError>;
+    ) => Effect.Effect<Player | undefined, DatabaseError>;
     readonly updateStatus: (
       userId: string,
       status: PlayerStatus,
-    ) => Effect.Effect<typeof player.$inferSelect, DatabaseError>;
+    ) => Effect.Effect<Player, DatabaseError>;
     readonly remove: (userId: string) => Effect.Effect<void, DatabaseError>;
   }
 >() {}
+
+const mapRow = (row: typeof player.$inferSelect): Player => ({
+  userId: row.userId,
+  isAdmin: Boolean(row.isAdmin),
+  status: row.status as PlayerStatus,
+});
 
 export const PlayerRepositoryLive = Layer.effect(
   PlayerRepository,
@@ -35,14 +41,17 @@ export const PlayerRepositoryLive = Layer.effect(
         Effect.tryPromise({
           try: async () => {
             const [row] = await db.insert(player).values(args).returning();
-            return row;
+            return mapRow(row);
           },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
       findAll: () =>
         Effect.tryPromise({
-          try: async () => db.select().from(player),
+          try: async () => {
+            const rows = await db.select().from(player);
+            return rows.map(mapRow);
+          },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
 
@@ -50,7 +59,7 @@ export const PlayerRepositoryLive = Layer.effect(
         Effect.tryPromise({
           try: async () => {
             const rows = await db.select().from(player).where(eq(player.userId, userId));
-            return rows[0];
+            return rows[0] ? mapRow(rows[0]) : undefined;
           },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
@@ -63,7 +72,7 @@ export const PlayerRepositoryLive = Layer.effect(
               .set({ status })
               .where(eq(player.userId, userId))
               .returning();
-            return row;
+            return mapRow(row);
           },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
