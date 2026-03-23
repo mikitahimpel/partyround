@@ -4,6 +4,7 @@ import type { Env } from "../../../worker";
 import { RoomService } from ".";
 import { AuthService } from "../auth";
 import { runWithLayer } from "../../run-effect";
+import { QuizGeneratorService, makeQuizGeneratorLayer } from "../game/ai/quiz-generator";
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
@@ -93,6 +94,26 @@ roomRoutes.post("/:code/join", async (c) => {
       };
     }),
     c.get("layer"),
+  );
+
+  return c.json(result);
+});
+
+roomRoutes.post("/:code/generate-quiz", async (c) => {
+  const code = c.req.param("code");
+  const body = await c.req.json();
+  const config = body.config;
+
+  const quizLayer = makeQuizGeneratorLayer(c.env.ANTHROPIC_API_KEY);
+
+  const result = await runWithLayer(
+    Effect.gen(function* () {
+      yield* Effect.log(`Generating quiz for room ${code}`);
+      const generator = yield* QuizGeneratorService;
+      const spec = yield* generator.generate({ config, excludeHashes: [] });
+      return { questions: spec.questions, coverImagePrompt: spec.coverImagePrompt };
+    }),
+    quizLayer,
   );
 
   return c.json(result);
