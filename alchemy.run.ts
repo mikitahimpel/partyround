@@ -12,6 +12,7 @@ const _app = await Worker("party-games", {
   entrypoint: "./apps/server/src/worker.ts",
   bindings: { DB: db, IMAGES: images },
   durableObjects: { ROOM_DO: { className: "RoomDO" } },
+  compatibilityFlags: ["nodejs_compat"],
 });
 
 await app.finalize();
