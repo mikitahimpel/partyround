@@ -6,10 +6,14 @@
     "dev": "pnpm -r dev",
     "build": "pnpm -r build",
     "check": "vp check",
-    "test": "vp test"
+    "test": "vp test",
+    "deploy": "npx alchemy deploy",
+    "destroy": "npx alchemy destroy",
+    "db:generate": "cd packages/server/db && npx drizzle-kit generate"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
+    "alchemy": "^0.90.0",
     "typescript": "catalog:",
     "vite-plus": "^0.1.13",
     "vitest": "catalog:"
