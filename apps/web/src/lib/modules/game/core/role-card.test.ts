@@ -1,0 +1,56 @@
+import { describe, test, expect } from "vitest";
+import { render, screen } from "@testing-library/svelte";
+import RoleCard from "./role-card.svelte";
+
+describe("RoleCard", () => {
+  const baseRole = {
+    createdBy: "u1",
+    createdTo: "u2",
+    name: "Einstein",
+    round: 1,
+    position: 0,
+    isGuessed: false,
+  };
+
+  test("renders the createdTo user id", () => {
+    render(RoleCard, {
+      props: { role: baseRole, isCurrentUser: false },
+    });
+
+    expect(screen.getByText("u2")).toBeTruthy();
+  });
+
+  test("shows ??? when role is not guessed", () => {
+    render(RoleCard, {
+      props: { role: { ...baseRole, isGuessed: false }, isCurrentUser: false },
+    });
+
+    expect(screen.getByText("???")).toBeTruthy();
+  });
+
+  test("shows role name when guessed", () => {
+    render(RoleCard, {
+      props: { role: { ...baseRole, isGuessed: true }, isCurrentUser: false },
+    });
+
+    expect(screen.getByText("Einstein")).toBeTruthy();
+  });
+
+  test("applies blue border for current user", () => {
+    const { container } = render(RoleCard, {
+      props: { role: baseRole, isCurrentUser: true },
+    });
+
+    const card = container.querySelector(".border-blue-500");
+    expect(card).toBeTruthy();
+  });
+
+  test("does not apply blue border for non-current user", () => {
+    const { container } = render(RoleCard, {
+      props: { role: baseRole, isCurrentUser: false },
+    });
+
+    const card = container.querySelector(".border-blue-500");
+    expect(card).toBeNull();
+  });
+});
