@@ -2,12 +2,12 @@ import { Context, Effect, Layer } from "effect";
 import { DatabaseError } from "../../core";
 import { UserRepository } from "./user-repository";
 
-export interface UserInfo {
+export type UserInfo = {
   readonly id: string;
   readonly name: string;
   readonly email: string | null;
   readonly isGuest: boolean;
-}
+};
 
 export class UserService extends Context.Tag("UserService")<
   UserService,

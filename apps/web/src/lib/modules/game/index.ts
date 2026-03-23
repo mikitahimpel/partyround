@@ -1,17 +1,18 @@
-export { setPlayersContext, getPlayersContext, type PlayersContext } from "./players-context";
+// Core: contexts, collections, shared components
+export * from "./core";
+
+// Who Am I submodule
+export { CreateRoleForm, GuessRoleForm, RoleSuggestions } from "./who-am-i";
+
+// Quiz submodule
 export {
-  setGameStateContext,
-  getGameStateContext,
-  type GameStateContext,
-} from "./game-state-context";
-export { setRolesContext, getRolesContext, type RolesContext } from "./roles-context";
-export { setActionsContext, getActionsContext, type ActionsContext } from "./actions-context";
-export {
-  createPlayersCollection,
-  createGameStateCollection,
-  createRolesCollection,
-  createQuestionsCollection,
-} from "./collections";
-export { fetchRoomState, type RoomState } from "./room-state-fetcher";
-export { default as PlayerList } from "./player-list.svelte";
-export { default as RoleCard } from "./role-card.svelte";
+  QuestionCard,
+  SingleSelectControl,
+  MultiSelectControl,
+  TextInputControl,
+  Scoreboard,
+  QuizConfigForm,
+  TeamList,
+  TeamScoreboard,
+  QuizRenderer,
+} from "./quiz";

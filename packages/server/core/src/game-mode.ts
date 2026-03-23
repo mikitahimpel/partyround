@@ -1,20 +1,20 @@
 import { Context, Data, Effect } from "effect";
 import type { Game, Player } from "@party-games/schema";
 
-export interface GameStateChange {
+export type GameStateChange = {
   readonly game: Game;
   readonly events: ReadonlyArray<{
     entity: string;
     action: "insert" | "update" | "delete";
     data: unknown;
   }>;
-}
+};
 
-export interface GameAction {
+export type GameAction = {
   readonly action: string;
   readonly payload: unknown;
   readonly userId: string;
-}
+};
 
 export class GameError extends Data.TaggedError("GameError")<{
   readonly message: string;

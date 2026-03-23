@@ -3,11 +3,11 @@ import type { ApiClient } from "$lib/core";
 import type { SessionStore } from "$lib/core";
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
 
-export interface CreateRoomParams {
+export type CreateRoomParams = {
   readonly name: string;
   readonly mode: GameModeId;
   readonly settings: RoomSettings;
-}
+};
 
 export async function createRoom(apiClient: ApiClient, params: CreateRoomParams): Promise<Room> {
   const room = await apiClient.post<Room>("/rooms", params);

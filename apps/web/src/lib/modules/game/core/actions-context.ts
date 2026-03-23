@@ -3,9 +3,9 @@ import type { WsClient } from "$lib/core";
 
 const ACTIONS_CTX = Symbol("actions-context");
 
-export interface ActionsContext {
+export type ActionsContext = {
   readonly sendAction: (action: string, payload: unknown) => void;
-}
+};
 
 export const setActionsContext = (wsClient: WsClient) =>
   setContext(ACTIONS_CTX, {

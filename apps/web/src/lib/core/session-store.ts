@@ -2,13 +2,13 @@ import { getContext, setContext } from "svelte";
 
 const SESSION_CTX = Symbol("session-store");
 
-export interface SessionStore {
+export type SessionStore = {
   readonly getToken: () => string | null;
   readonly setToken: (token: string) => void;
   readonly getUserId: () => string | null;
   readonly setUserId: (userId: string) => void;
   readonly clear: () => void;
-}
+};
 
 export function createSessionStore(): SessionStore {
   return {

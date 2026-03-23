@@ -4,11 +4,11 @@ const API_CTX = Symbol("api-client");
 
 export type TokenProvider = () => string | null;
 
-export interface ApiClient {
+export type ApiClient = {
   readonly fetch: (path: string, init?: RequestInit) => Promise<Response>;
   readonly get: <T = unknown>(path: string) => Promise<T>;
   readonly post: <T = unknown>(path: string, body: unknown) => Promise<T>;
-}
+};
 
 export function createApiClient(baseUrl: string, getToken: TokenProvider): ApiClient {
   const authFetch = (path: string, init?: RequestInit): Promise<Response> => {

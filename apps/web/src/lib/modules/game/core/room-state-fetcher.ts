@@ -1,11 +1,11 @@
 import type { Player, Game, Role } from "@party-games/schema";
 
-export interface RoomState {
+export type RoomState = {
   readonly game: Game | null;
   readonly players: ReadonlyArray<Player>;
   readonly roles: ReadonlyArray<Role>;
   readonly questions: ReadonlyArray<unknown>;
-}
+};
 
 export async function fetchRoomState(roomCode: string): Promise<RoomState> {
   const response = await fetch(`/api/ws/room/${roomCode}/state`);

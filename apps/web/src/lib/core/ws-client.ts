@@ -1,15 +1,15 @@
 export type SyncAction = "insert" | "update" | "delete";
 
-export interface SyncEvent<T = unknown> {
+export type SyncEvent<T = unknown> = {
   readonly action: SyncAction;
   readonly data: T;
-}
+};
 
-export interface WsClient {
+export type WsClient = {
   readonly sendAction: (action: string, payload: unknown) => void;
   readonly onEntity: <T>(entity: string, callback: (event: SyncEvent<T>) => void) => () => void;
   readonly close: () => void;
-}
+};
 
 export function createWsClient(roomCode: string, userId: string, mode?: string): WsClient {
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";

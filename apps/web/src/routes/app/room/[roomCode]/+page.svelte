@@ -9,7 +9,6 @@
     setRolesContext,
     setActionsContext,
     getActionsContext,
-    getPlayersContext,
     createPlayersCollection,
     createGameStateCollection,
     createRolesCollection,
@@ -17,17 +16,16 @@
     fetchRoomState,
     PlayerList,
     RoleCard,
-  } from "$lib/modules/game";
-  import { CreateRoleForm, GuessRoleForm } from "$lib/modules/game/who-am-i";
-  import {
+    CreateRoleForm,
+    GuessRoleForm,
     Scoreboard,
     QuestionCard,
     SingleSelectControl,
     MultiSelectControl,
     TextInputControl,
     QuizConfigForm,
-  } from "$lib/modules/game/quiz";
-  import { fetchRoomByCode } from "$lib/modules/room/room-service";
+  } from "$lib/modules/game";
+  import { fetchRoomByCode } from "$lib/modules/room";
   import { Button } from "$lib/ui/components/button";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import type { GameModeId } from "@party-games/schema";

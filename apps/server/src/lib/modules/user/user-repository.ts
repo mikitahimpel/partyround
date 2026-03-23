@@ -4,12 +4,12 @@ import { inArray } from "drizzle-orm";
 import { user } from "@party-games/db/schema/user";
 import { DatabaseError } from "../../core";
 
-export interface UserRow {
+export type UserRow = {
   readonly id: string;
   readonly name: string;
   readonly email: string | null;
   readonly isGuest: boolean | null;
-}
+};
 
 export class UserRepository extends Context.Tag("UserRepository")<
   UserRepository,

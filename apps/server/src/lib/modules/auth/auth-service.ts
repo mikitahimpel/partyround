@@ -2,7 +2,7 @@ import { Context, Effect, Layer } from "effect";
 import { AuthError } from "./auth-errors";
 import { AuthAdapter } from "./auth-adapter";
 
-export interface AuthClient {
+export type AuthClient = {
   readonly handler: (request: Request) => Promise<Response>;
   readonly getSession: (
     token: string,
@@ -13,7 +13,7 @@ export interface AuthClient {
   readonly createGuestSession: (
     displayName: string,
   ) => Effect.Effect<{ userId: string; sessionToken: string }, AuthError>;
-}
+};
 
 export class AuthService extends Context.Tag("AuthService")<AuthService, AuthClient>() {}
 
