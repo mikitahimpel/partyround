@@ -5,10 +5,11 @@
   import * as Card from "$lib/ui/components/card";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
-  import { goto } from "$app/navigation";
-  import { getSessionStore } from "$lib/core";
+  import { getSessionStore, getApiClient } from "$lib/core";
+  import { signup } from "./auth-service";
 
   const sessionStore = getSessionStore();
+  const apiClient = getApiClient();
   const SignupSchema = Schema.Struct({
     name: Schema.String.pipe(Schema.minLength(2, { message: () => "Name must be at least 2 characters" })),
     email: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Email is required" })),
@@ -25,16 +26,7 @@
       },
     },
     onSubmit: async ({ value }) => {
-      const response = await fetch("/api/auth/sign-up/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(value),
-      });
-      if (response.ok) {
-        const data: { token?: string } = await response.json();
-        if (data.token) sessionStore.setToken(data.token);
-        goto("/app/dashboard");
-      }
+      await signup(apiClient, sessionStore, value.name, value.email, value.password);
     },
   }));
 </script>
