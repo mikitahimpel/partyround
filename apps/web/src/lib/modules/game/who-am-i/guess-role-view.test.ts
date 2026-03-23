@@ -18,7 +18,7 @@ describe("GuessRoleView", () => {
       props: { sendAction: vi.fn() },
     });
 
-    expect(screen.getByText("Guess")).toBeDisabled();
+    expect(screen.getByText("Guess")).toHaveProperty("disabled", true);
   });
 
   test("submits the guess", async () => {

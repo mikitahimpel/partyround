@@ -19,7 +19,7 @@ describe("CreateRoleView", () => {
       props: { sendAction: vi.fn() },
     });
 
-    expect(screen.getByText("Submit Role")).toBeDisabled();
+    expect(screen.getByText("Submit Role")).toHaveProperty("disabled", true);
   });
 
   test("submits the role name", async () => {
