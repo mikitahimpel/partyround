@@ -1,6 +1,7 @@
 node_modules
 .wrangler
 .svelte-kit
+.alchemy
 
 # OS
 .DS_Store

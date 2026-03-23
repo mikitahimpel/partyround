@@ -2,8 +2,22 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { QuizGeneratedSpec, type QuizConfig } from "@party-games/schema";
 import { AiGenerationError } from "../game-errors";
 
+export type AiProvider = "anthropic" | "google";
+
+export type AiModelConfig = {
+  readonly provider: AiProvider;
+  readonly apiKey: string;
+  readonly model?: string;
+};
+
 type AnthropicResponse = {
   content?: ReadonlyArray<{ text?: string }>;
+};
+
+type GoogleResponse = {
+  candidates?: ReadonlyArray<{
+    content?: { parts?: ReadonlyArray<{ text?: string }> };
+  }>;
 };
 
 export class QuizGeneratorService extends Context.Tag("QuizGeneratorService")<
@@ -83,37 +97,78 @@ const hashQuestion = (q: string): string => {
   return Math.abs(hash).toString(36);
 };
 
-export const makeQuizGeneratorLayer = (apiKey: string) =>
-  Layer.succeed(QuizGeneratorService, {
-    generate: ({ config, excludeHashes }) => {
-      const prompt = buildPrompt(config, excludeHashes);
+async function callAnthropic(apiKey: string, model: string, prompt: string): Promise<string> {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: 4096,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Anthropic API error: ${response.status} ${await response.text()}`);
+  }
+
+  const data = (await response.json()) as AnthropicResponse;
+  const text = data.content?.[0]?.text;
+  if (!text) throw new Error("Empty Anthropic response");
+  return text;
+}
+
+async function callGoogle(apiKey: string, model: string, prompt: string): Promise<string> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { maxOutputTokens: 4096 },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Google AI API error: ${response.status} ${await response.text()}`);
+  }
+
+  const data = (await response.json()) as GoogleResponse;
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error("Empty Google AI response");
+  return text;
+}
+
+const DEFAULT_MODELS: Record<AiProvider, string> = {
+  anthropic: "claude-sonnet-4-20250514",
+  google: "gemini-2.0-flash",
+};
+
+export const makeQuizGeneratorLayer = (apiKeyOrConfig: string | AiModelConfig) => {
+  const config: AiModelConfig =
+    typeof apiKeyOrConfig === "string"
+      ? { provider: "anthropic", apiKey: apiKeyOrConfig }
+      : apiKeyOrConfig;
+
+  const model = config.model ?? DEFAULT_MODELS[config.provider];
+
+  return Layer.succeed(QuizGeneratorService, {
+    generate: ({ config: quizConfig, excludeHashes }) => {
+      const prompt = buildPrompt(quizConfig, excludeHashes);
 
       const attempt = (
         n: number,
       ): Effect.Effect<typeof QuizGeneratedSpec.Type, AiGenerationError> =>
         Effect.tryPromise({
           try: async () => {
-            const response = await fetch("https://api.anthropic.com/v1/messages", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-api-key": apiKey,
-                "anthropic-version": "2023-06-01",
-              },
-              body: JSON.stringify({
-                model: "claude-sonnet-4-20250514",
-                max_tokens: 4096,
-                messages: [{ role: "user", content: prompt }],
-              }),
-            });
-
-            if (!response.ok) {
-              throw new Error(`API error: ${response.status} ${await response.text()}`);
-            }
-
-            const data = (await response.json()) as AnthropicResponse;
-            const text = data.content?.[0]?.text;
-            if (!text) throw new Error("Empty AI response");
+            const text =
+              config.provider === "google"
+                ? await callGoogle(config.apiKey, model, prompt)
+                : await callAnthropic(config.apiKey, model, prompt);
 
             const jsonMatch = text.match(/\{[\s\S]*\}/);
             if (!jsonMatch) throw new Error("No JSON found in response");
@@ -142,5 +197,6 @@ export const makeQuizGeneratorLayer = (apiKey: string) =>
       return attempt(1);
     },
   });
+};
 
 export { hashQuestion };

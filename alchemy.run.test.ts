@@ -4,8 +4,13 @@ import { readFileSync } from "node:fs";
 describe("alchemy.run.ts", () => {
   const content = readFileSync(new URL("./alchemy.run.ts", import.meta.url), "utf-8");
 
-  test("imports Worker, D1Database, and R2Bucket from alchemy/cloudflare", () => {
+  test("imports alchemy default and cloudflare resources", () => {
+    expect(content).toContain('import alchemy from "alchemy"');
     expect(content).toContain('import { Worker, D1Database, R2Bucket } from "alchemy/cloudflare"');
+  });
+
+  test("initialises alchemy app with party-games scope", () => {
+    expect(content).toContain('alchemy("party-games"');
   });
 
   test("creates a D1Database named party-games-db", () => {
@@ -27,5 +32,9 @@ describe("alchemy.run.ts", () => {
 
   test("configures ROOM_DO durable object", () => {
     expect(content).toContain('ROOM_DO: { className: "RoomDO" }');
+  });
+
+  test("calls app.finalize()", () => {
+    expect(content).toContain("app.finalize()");
   });
 });

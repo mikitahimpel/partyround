@@ -27,6 +27,10 @@ export class RoomService extends Context.Tag("RoomService")<
     }) => Effect.Effect<Room, DatabaseError>;
     readonly getByCode: (code: string) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>;
     readonly listByUser: (userId: string) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>;
+    readonly update: (
+      code: string,
+      values: { name?: string; status?: Room["status"]; settings?: RoomSettings },
+    ) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>;
   }
 >() {}
 
@@ -76,6 +80,19 @@ export const RoomServiceLive = Layer.effect(
 
       listByUser: (userId) =>
         Effect.map(repository.findByCreatedBy(userId), (rows) => rows.map(mapRow)),
+
+      update: (code, values) =>
+        Effect.gen(function* () {
+          const updateData: Record<string, unknown> = {};
+          if (values.name !== undefined) updateData.name = values.name;
+          if (values.status !== undefined) updateData.status = values.status;
+          if (values.settings !== undefined)
+            updateData.settings = JSON.parse(JSON.stringify(values.settings));
+
+          const row = yield* repository.update(code, updateData as any);
+          if (!row) return yield* Effect.fail(new RoomNotFoundError({ code }));
+          return mapRow(row);
+        }),
     };
   }),
 );

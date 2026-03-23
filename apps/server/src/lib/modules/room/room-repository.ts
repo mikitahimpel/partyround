@@ -16,6 +16,10 @@ export class RoomRepository extends Context.Tag("RoomRepository")<
     readonly findByCreatedBy: (
       userId: string,
     ) => Effect.Effect<ReadonlyArray<typeof room.$inferSelect>, DatabaseError>;
+    readonly update: (
+      code: string,
+      values: Partial<Pick<typeof room.$inferInsert, "name" | "status" | "settings">>,
+    ) => Effect.Effect<typeof room.$inferSelect | undefined, DatabaseError>;
   }
 >() {}
 
@@ -46,6 +50,20 @@ export const RoomRepositoryLive = Layer.effect(
       findByCreatedBy: (userId) =>
         Effect.tryPromise({
           try: async () => db.select().from(room).where(eq(room.createdBy, userId)),
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        }),
+
+      update: (code, values) =>
+        Effect.tryPromise({
+          try: async () => {
+            const updateData: Record<string, unknown> = { ...values, updatedAt: new Date() };
+            const [row] = await db
+              .update(room)
+              .set(updateData)
+              .where(eq(room.code, code))
+              .returning();
+            return row;
+          },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
         }),
     };

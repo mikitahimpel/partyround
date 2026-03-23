@@ -12,6 +12,12 @@ const MockRoomRepository = Layer.succeed(RoomRepository, {
   },
   findByCode: (code) => Effect.succeed(storedRooms.find((r) => r.code === code)),
   findByCreatedBy: (userId) => Effect.succeed(storedRooms.filter((r) => r.createdBy === userId)),
+  update: (code, values) => {
+    const idx = storedRooms.findIndex((r) => r.code === code);
+    if (idx === -1) return Effect.succeed(undefined);
+    storedRooms[idx] = { ...storedRooms[idx], ...values };
+    return Effect.succeed(storedRooms[idx] as any);
+  },
 });
 
 const TestLayer = RoomServiceLive.pipe(Layer.provide(MockRoomRepository));

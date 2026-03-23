@@ -19,6 +19,16 @@ const MockDrizzle = Layer.succeed(SqliteDrizzle, {
       where: () => Promise.resolve([...rooms]),
     }),
   }),
+  update: () => ({
+    set: () => ({
+      where: () => ({
+        returning: () => {
+          const updated = rooms[0] ? { ...rooms[0] } : undefined;
+          return Promise.resolve(updated ? [updated] : []);
+        },
+      }),
+    }),
+  }),
 } as any);
 
 const TestLayer = RoomRepositoryLive.pipe(Layer.provide(MockDrizzle));

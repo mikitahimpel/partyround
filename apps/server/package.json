@@ -9,7 +9,7 @@
     "./env": "./src/worker.ts"
   },
   "scripts": {
-    "dev": "wrangler dev src/worker.ts",
+    "dev": "alchemy dev ../../alchemy.run.ts",
     "test": "vitest run"
   },
   "dependencies": {

@@ -5,19 +5,25 @@
   import { Label } from "$lib/ui/components/label";
   import { getApiClient } from "$lib/core";
   import { createRoom, type CreateRoomParams } from "./room-service";
+  import type { QuizTeamMode } from "@party-games/schema";
 
   const apiClient = getApiClient();
 
   let name = $state("");
   let mode = $state<"who-am-i" | "quiz">("who-am-i");
   let maxPlayers = $state(8);
+  let teamMode = $state<QuizTeamMode>("ffa");
 
   const mutation = createMutation(() => ({
     mutationFn: (params: CreateRoomParams) => createRoom(apiClient, params),
   }));
 
   function handleSubmit() {
-    mutation.mutate({ name, mode, settings: { maxPlayers } });
+    const settings: CreateRoomParams["settings"] = { maxPlayers };
+    if (mode === "quiz") {
+      settings.teamMode = teamMode;
+    }
+    mutation.mutate({ name, mode, settings });
   }
 </script>
 
@@ -51,6 +57,20 @@
     <Label for="maxPlayers">Max Players</Label>
     <Input id="maxPlayers" type="number" bind:value={maxPlayers} min={2} max={20} />
   </div>
+
+  {#if mode === "quiz"}
+    <div class="space-y-2">
+      <Label for="teamMode">Team Mode</Label>
+      <select
+        id="teamMode"
+        bind:value={teamMode}
+        class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      >
+        <option value="ffa">Free For All</option>
+        <option value="teams">Teams</option>
+      </select>
+    </div>
+  {/if}
 
   {#if mutation.isError}
     <p class="text-sm text-red-500">Failed to create room. Please try again.</p>

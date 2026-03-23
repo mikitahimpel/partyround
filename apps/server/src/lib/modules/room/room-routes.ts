@@ -81,6 +81,33 @@ roomRoutes.get("/", async (c) => {
   return c.json(result);
 });
 
+roomRoutes.put("/:code", async (c) => {
+  const code = c.req.param("code");
+  const body = await c.req.json();
+  const token = c.req.header("Authorization")?.replace("Bearer ", "");
+
+  const result = await runWithLayer(
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      if (!token) return yield* Effect.fail(new Error("Unauthorized"));
+      const session = yield* auth.getSession(token);
+      if (!session) return yield* Effect.fail(new Error("Unauthorized"));
+
+      yield* Effect.log(`Updating room ${code} by user ${session.user.id}`);
+
+      const roomService = yield* RoomService;
+      return yield* roomService.update(code, {
+        name: body.name,
+        status: body.status,
+        settings: body.settings,
+      });
+    }),
+    c.get("layer"),
+  );
+
+  return c.json(result);
+});
+
 roomRoutes.post("/:code/join", async (c) => {
   const code = c.req.param("code");
   const body = await c.req.json();

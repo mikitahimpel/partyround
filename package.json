@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm -r dev",
+    "dev": "alchemy dev alchemy.run.ts",
     "build": "pnpm -r build",
     "check": "vp check",
     "test": "vp test",

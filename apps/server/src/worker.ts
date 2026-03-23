@@ -8,6 +8,7 @@ export type Env = {
   ROOM_DO: DurableObjectNamespace;
   IMAGES: R2Bucket;
   ANTHROPIC_API_KEY: string;
+  GOOGLE_AI_API_KEY?: string;
 };
 
 export default {
