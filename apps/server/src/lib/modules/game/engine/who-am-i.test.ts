@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { GameEngine } from "@party-games/server-core";
+import { GameEngine } from "@party-games/schema";
 import { WhoAmIEngineLive } from "./who-am-i";
 import { GameServiceLive } from "../game-service";
 import { GameRepository } from "../game-repository";

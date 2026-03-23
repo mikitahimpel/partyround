@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { Effect, Layer } from "effect";
 import type { Env } from "../../../worker";
+import type { AiModelConfig } from "../game";
 import { RoomService } from ".";
 import { AuthService } from "../auth";
 import { runWithLayer } from "../../run-effect";
@@ -16,6 +17,13 @@ import {
 } from "../game";
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
+
+function getAiConfig(env: Env): AiModelConfig {
+  if (env.GOOGLE_AI_API_KEY) {
+    return { provider: "google", apiKey: env.GOOGLE_AI_API_KEY };
+  }
+  return { provider: "anthropic", apiKey: env.ANTHROPIC_API_KEY };
+}
 
 export const roomRoutes = new Hono<HonoEnv>();
 
@@ -139,7 +147,7 @@ roomRoutes.post("/:code/suggest-roles", async (c) => {
   const body = await c.req.json();
   const theme: string | undefined = body.theme;
 
-  const suggesterLayer = makeRoleSuggesterLayer(c.env.ANTHROPIC_API_KEY);
+  const suggesterLayer = makeRoleSuggesterLayer(getAiConfig(c.env).apiKey);
 
   const result = await runWithLayer(
     Effect.gen(function* () {
@@ -160,8 +168,9 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
   const config = body.config;
   const token = c.req.header("Authorization")?.replace("Bearer ", "");
 
-  const quizLayer = makeQuizGeneratorLayer(c.env.ANTHROPIC_API_KEY);
-  const coverLayer = makeCoverImageLayer(c.env.ANTHROPIC_API_KEY, c.env.IMAGES);
+  const aiConfig = getAiConfig(c.env);
+  const quizLayer = makeQuizGeneratorLayer(aiConfig);
+  const coverLayer = makeCoverImageLayer(aiConfig.apiKey, c.env.IMAGES);
   const combinedLayer = Layer.merge(Layer.merge(quizLayer, coverLayer), c.get("layer"));
 
   const result = await runWithLayer(

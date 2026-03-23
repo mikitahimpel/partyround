@@ -1,5 +1,6 @@
 import { Context, Data, Effect } from "effect";
-import type { Game, Player } from "@party-games/schema";
+import type { Game } from "./game-state";
+import type { Player } from "./player";
 
 export type GameStateChange = {
   readonly game: Game;

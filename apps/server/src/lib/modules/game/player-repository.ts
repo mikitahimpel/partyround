@@ -14,9 +14,7 @@ export class PlayerRepository extends Context.Tag("PlayerRepository")<
       status: PlayerStatus;
     }) => Effect.Effect<Player, DatabaseError>;
     readonly findAll: () => Effect.Effect<ReadonlyArray<Player>, DatabaseError>;
-    readonly findByUserId: (
-      userId: string,
-    ) => Effect.Effect<Player | undefined, DatabaseError>;
+    readonly findByUserId: (userId: string) => Effect.Effect<Player | undefined, DatabaseError>;
     readonly updateStatus: (
       userId: string,
       status: PlayerStatus,

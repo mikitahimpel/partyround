@@ -3,8 +3,13 @@ import { GameService } from "../game-service";
 import { PlayerService } from "../player-service";
 import { QuizRepository } from "../quiz-repository";
 import { WsBroadcast } from "../ws-broadcast";
-import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core";
-import type { Player } from "@party-games/schema";
+import {
+  GameEngine,
+  GameError,
+  stateChange,
+  type GameAction,
+  type Player,
+} from "@party-games/schema";
 
 const mapGameError = Effect.mapError(
   (e: { message?: string; _tag?: string }) =>

@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect";
-import { GameEngine, GameError } from "@party-games/server-core";
+import { GameEngine, GameError } from "@party-games/schema";
 import { PlayerService } from "./player-service";
 import { GameService } from "./game-service";
 import { WsBroadcast } from "./ws-broadcast";

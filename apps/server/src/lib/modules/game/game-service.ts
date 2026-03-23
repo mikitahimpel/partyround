@@ -57,8 +57,7 @@ export const GameServiceLive = Layer.effect(
 
       updateStatus: (status) => repository.updateStatus(status),
 
-      updateActiveRound: (args) =>
-        Effect.map(repository.updateActiveRound(args), toStartedGame),
+      updateActiveRound: (args) => Effect.map(repository.updateActiveRound(args), toStartedGame),
 
       updateActiveRolePosition: (position) =>
         Effect.map(repository.updateActiveRolePosition(position), toStartedGame),

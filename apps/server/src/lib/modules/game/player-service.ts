@@ -26,15 +26,13 @@ export const PlayerServiceLive = Layer.effect(
     const repository = yield* PlayerRepository;
 
     return {
-      create: ({ userId, isAdmin }) =>
-        repository.insert({ userId, isAdmin, status: "not-ready" }),
+      create: ({ userId, isAdmin }) => repository.insert({ userId, isAdmin, status: "not-ready" }),
 
       getAll: () => repository.findAll(),
 
       getByUserId: (userId) => repository.findByUserId(userId),
 
-      updateStatus: ({ userId, status }) =>
-        repository.updateStatus(userId, status),
+      updateStatus: ({ userId, status }) => repository.updateStatus(userId, status),
 
       remove: (userId) => repository.remove(userId),
     };

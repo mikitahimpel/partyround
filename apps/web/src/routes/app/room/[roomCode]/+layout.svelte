@@ -37,30 +37,27 @@
     return statePromise;
   };
 
-  const playersCollection = $derived.by(() => {
-    if (!wsClient) return undefined;
-    return createPlayersCollection({
+  let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
+  let gameStateCollection = $state<ReturnType<typeof createGameStateCollection> | undefined>();
+  let rolesCollection = $state<ReturnType<typeof createRolesCollection> | undefined>();
+  let questionsCollection = $state<ReturnType<typeof createQuestionsCollection> | undefined>();
+
+  $effect(() => {
+    if (!wsClient) return;
+
+    playersCollection = createPlayersCollection({
       wsClient,
       fetchInitial: () => getState().then((s) => s.players),
     });
-  });
 
-  const gameStateCollection = $derived.by(() => {
-    if (!wsClient) return undefined;
-    return createGameStateCollection({
+    gameStateCollection = createGameStateCollection({
       wsClient,
       fetchInitial: () => getState().then((s) => s.game),
     });
-  });
 
-  const rolesCollection = $derived.by(() => {
-    if (!wsClient) return undefined;
-    return createRolesCollection({ wsClient });
-  });
+    rolesCollection = createRolesCollection({ wsClient });
 
-  const questionsCollection = $derived.by(() => {
-    if (!wsClient) return undefined;
-    return createQuestionsCollection({
+    questionsCollection = createQuestionsCollection({
       wsClient,
       fetchInitial: () => getState().then((s) => s.questions),
     });

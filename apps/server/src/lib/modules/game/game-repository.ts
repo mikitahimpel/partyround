@@ -9,16 +9,12 @@ export class GameRepository extends Context.Tag("GameRepository")<
   {
     readonly insert: () => Effect.Effect<Game, DatabaseError>;
     readonly findFirst: () => Effect.Effect<Game | undefined, DatabaseError>;
-    readonly updateStatus: (
-      status: GameStatus,
-    ) => Effect.Effect<Game, DatabaseError>;
+    readonly updateStatus: (status: GameStatus) => Effect.Effect<Game, DatabaseError>;
     readonly updateActiveRound: (args: {
       activeRound: number;
       status: GameStatus;
     }) => Effect.Effect<Game, DatabaseError>;
-    readonly updateActiveRolePosition: (
-      position: number,
-    ) => Effect.Effect<Game, DatabaseError>;
+    readonly updateActiveRolePosition: (position: number) => Effect.Effect<Game, DatabaseError>;
   }
 >() {}
 

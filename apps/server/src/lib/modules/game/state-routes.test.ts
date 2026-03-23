@@ -64,7 +64,14 @@ const MockQuizRepo = Layer.succeed(QuizRepository, {
   insertQuestions: () => Effect.void,
   getQuestionsByRound: () => Effect.succeed([]),
   createAnswer: () =>
-    Effect.succeed({} as typeof import("@party-games/db/schema/quiz").quizAnswer.$inferSelect),
+    Effect.succeed({
+      questionId: "q1",
+      userId: "u1",
+      selectedOptionIds: [],
+      answeredAt: 0,
+      isCorrect: false,
+      points: 0,
+    }),
   getAnswersByQuestion: () => Effect.succeed([]),
   createTeams: () => Effect.void,
   getTeams: () => Effect.succeed([]),

@@ -1,11 +1,8 @@
 import { Context, Effect, Layer } from "effect";
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
-import type { room } from "@party-games/db/schema/room";
 import { DatabaseError } from "../../core";
 import { RoomNotFoundError } from "./room-errors";
 import { RoomRepository } from "./room-repository";
-
-type RoomRow = typeof room.$inferSelect;
 
 const generateRoomCode = (): string => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -34,18 +31,6 @@ export class RoomService extends Context.Tag("RoomService")<
   }
 >() {}
 
-const mapRow = (row: RoomRow): Room => ({
-  id: row.id,
-  code: row.code,
-  name: row.name,
-  mode: row.mode as GameModeId,
-  status: row.status as Room["status"],
-  maxPlayers: row.maxPlayers,
-  createdBy: row.createdBy,
-  coverImageUrl: row.coverImageUrl ?? null,
-  settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
-});
-
 export const RoomServiceLive = Layer.effect(
   RoomService,
   Effect.gen(function* () {
@@ -55,7 +40,7 @@ export const RoomServiceLive = Layer.effect(
       create: ({ name, mode, settings, createdBy }) =>
         Effect.gen(function* () {
           const now = new Date();
-          const row = yield* repository.insert({
+          return yield* repository.insert({
             id: crypto.randomUUID(),
             code: generateRoomCode(),
             name,
@@ -68,30 +53,28 @@ export const RoomServiceLive = Layer.effect(
             createdAt: now,
             updatedAt: now,
           });
-          return mapRow(row);
         }),
 
       getByCode: (code) =>
         Effect.gen(function* () {
-          const row = yield* repository.findByCode(code);
-          if (!row) return yield* Effect.fail(new RoomNotFoundError({ code }));
-          return mapRow(row);
+          const room = yield* repository.findByCode(code);
+          if (!room) return yield* Effect.fail(new RoomNotFoundError({ code }));
+          return room;
         }),
 
-      listByUser: (userId) =>
-        Effect.map(repository.findByCreatedBy(userId), (rows) => rows.map(mapRow)),
+      listByUser: (userId) => repository.findByCreatedBy(userId),
 
       update: (code, values) =>
         Effect.gen(function* () {
-          const row = yield* repository.update(code, {
+          const room = yield* repository.update(code, {
             ...(values.name !== undefined && { name: values.name }),
             ...(values.status !== undefined && { status: values.status }),
             ...(values.settings !== undefined && {
               settings: JSON.parse(JSON.stringify(values.settings)),
             }),
           });
-          if (!row) return yield* Effect.fail(new RoomNotFoundError({ code }));
-          return mapRow(row);
+          if (!room) return yield* Effect.fail(new RoomNotFoundError({ code }));
+          return room;
         }),
     };
   }),

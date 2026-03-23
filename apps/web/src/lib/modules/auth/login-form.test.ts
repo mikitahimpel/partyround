@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/svelte";
-import LoginFormWrapper from "./login-form-wrapper.svelte";
+import LoginFormWrapper from "./login-form.test-wrapper.svelte";
 import type { SessionStore } from "$lib/core/session-store";
 import type { ApiClient } from "$lib/core/api-client";
 

@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
-import RoomCreateFormWrapper from "./room-create-form-wrapper.svelte";
+import RoomCreateFormWrapper from "./room-create-form.test-wrapper.svelte";
 import type { ApiClient } from "$lib/core/api-client";
 
 vi.mock("$app/navigation", () => ({

@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
-import GuessRoleWrapper from "./guess-role-wrapper.svelte";
+import GuessRoleWrapper from "./guess-role-view.test-wrapper.svelte";
 
 describe("GuessRoleView", () => {
   test("renders the form", () => {

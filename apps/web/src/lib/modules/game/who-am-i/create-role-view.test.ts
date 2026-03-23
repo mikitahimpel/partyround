@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
-import CreateRoleWrapper from "./create-role-wrapper.svelte";
+import CreateRoleWrapper from "./create-role-view.test-wrapper.svelte";
 
 describe("CreateRoleView", () => {
   test("renders the form", () => {

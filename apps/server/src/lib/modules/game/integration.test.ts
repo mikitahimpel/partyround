@@ -7,7 +7,7 @@ import { GameRepository } from "./game-repository";
 import { PlayerRepository } from "./player-repository";
 import { RoleRepository } from "./role-repository";
 import { WsBroadcast } from "./ws-broadcast";
-import { GameEngine } from "@party-games/server-core";
+import { GameEngine } from "@party-games/schema";
 import { WhoAmIEngineLive } from "./engine/who-am-i";
 
 // In-memory stores for mock repositories

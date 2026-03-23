@@ -3,8 +3,14 @@ import { GameService } from "../game-service";
 import { PlayerService } from "../player-service";
 import { RoleRepository } from "../role-repository";
 import { WsBroadcast } from "../ws-broadcast";
-import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core";
-import type { Player, Role } from "@party-games/schema";
+import {
+  GameEngine,
+  GameError,
+  stateChange,
+  type GameAction,
+  type Player,
+  type Role,
+} from "@party-games/schema";
 
 type Pair = { from: string; to: string };
 

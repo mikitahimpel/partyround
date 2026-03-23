@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
-import GuestJoinFormWrapper from "./guest-join-form-wrapper.svelte";
+import GuestJoinFormWrapper from "./guest-join-form.test-wrapper.svelte";
 import type { SessionStore, ApiClient } from "$lib/core";
 
 vi.mock("$app/navigation", () => ({
