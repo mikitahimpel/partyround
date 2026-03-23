@@ -35,4 +35,37 @@ describe("RoomCard", () => {
     const link = screen.getByRole("link");
     expect(link.getAttribute("href")).toBe("/app/room/ABC123");
   });
+
+  test("shows who-am-i mode label", () => {
+    render(RoomCard, {
+      props: { room: { ...mockRoom, mode: "who-am-i" as const } },
+    });
+    expect(screen.getByText(/Who Am I/)).toBeTruthy();
+  });
+
+  test("displays max players count", () => {
+    render(RoomCard, { props: { room: mockRoom } });
+    expect(screen.getByText(/max 8 players/)).toBeTruthy();
+  });
+
+  test("displays room status", () => {
+    render(RoomCard, { props: { room: mockRoom } });
+    expect(screen.getByText(/open/)).toBeTruthy();
+  });
+
+  test("renders correctly with completed status", () => {
+    render(RoomCard, {
+      props: { room: { ...mockRoom, status: "completed" as const } },
+    });
+    expect(screen.getByText(/completed/)).toBeTruthy();
+  });
+
+  test("renders with different room code in link", () => {
+    render(RoomCard, {
+      props: { room: { ...mockRoom, code: "XYZ789" } },
+    });
+    const link = screen.getByRole("link");
+    expect(link.getAttribute("href")).toBe("/app/room/XYZ789");
+    expect(screen.getByText("Code: XYZ789")).toBeTruthy();
+  });
 });

@@ -4,3 +4,6 @@ export { default as MultiSelectControl } from "./multi-select-control.svelte";
 export { default as TextInputControl } from "./text-input-control.svelte";
 export { default as Scoreboard } from "./scoreboard.svelte";
 export { default as QuizConfigForm } from "./quiz-config-form.svelte";
+export { default as TeamList } from "./team-list.svelte";
+export { default as TeamScoreboard } from "./team-scoreboard.svelte";
+export { default as QuizRenderer } from "./quiz-renderer.svelte";
