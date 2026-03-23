@@ -12,4 +12,5 @@ export {
   TeamList,
   TeamScoreboard,
   QuizRenderer,
+  QuizPlayingPhase,
 } from "./quiz";

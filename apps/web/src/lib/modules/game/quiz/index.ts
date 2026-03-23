@@ -7,3 +7,4 @@ export { default as QuizConfigForm } from "./quiz-config-form.svelte";
 export { default as TeamList } from "./team-list.svelte";
 export { default as TeamScoreboard } from "./team-scoreboard.svelte";
 export { default as QuizRenderer } from "./quiz-renderer.svelte";
+export { default as QuizPlayingPhase } from "./quiz-playing-phase.svelte";
