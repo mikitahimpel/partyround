@@ -5,15 +5,29 @@ import { room } from "@party-games/db/schema/room";
 import { DatabaseError } from "../../core";
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
 
+export type RoomInsert = {
+  id: string;
+  code: string;
+  name: string;
+  mode: GameModeId;
+  status: Room["status"];
+  maxPlayers: number;
+  createdBy: string;
+  coverImageUrl: string | null;
+  settings: RoomSettings;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 export class RoomRepository extends Context.Tag("RoomRepository")<
   RoomRepository,
   {
-    readonly insert: (values: typeof room.$inferInsert) => Effect.Effect<Room, DatabaseError>;
+    readonly insert: (values: RoomInsert) => Effect.Effect<Room, DatabaseError>;
     readonly findByCode: (code: string) => Effect.Effect<Room | undefined, DatabaseError>;
     readonly findByCreatedBy: (userId: string) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>;
     readonly update: (
       code: string,
-      values: Partial<Pick<typeof room.$inferInsert, "name" | "status" | "settings">>,
+      values: Partial<{ name: string; status: string; settings: unknown }>,
     ) => Effect.Effect<Room | undefined, DatabaseError>;
   }
 >() {}
@@ -39,7 +53,11 @@ export const RoomRepositoryLive = Layer.effect(
       insert: (values) =>
         Effect.tryPromise({
           try: async () => {
-            const [row] = await db.insert(room).values(values).returning();
+            const dbValues: typeof room.$inferInsert = {
+              ...values,
+              settings: JSON.parse(JSON.stringify(values.settings)),
+            };
+            const [row] = await db.insert(room).values(dbValues).returning();
             return mapRow(row);
           },
           catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),

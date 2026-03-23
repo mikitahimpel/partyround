@@ -49,7 +49,7 @@ export const RoomServiceLive = Layer.effect(
             maxPlayers: settings.maxPlayers,
             createdBy,
             coverImageUrl: null,
-            settings: JSON.parse(JSON.stringify(settings)),
+            settings,
             createdAt: now,
             updatedAt: now,
           });
