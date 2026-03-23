@@ -2,13 +2,12 @@
   import { Input } from "$lib/ui/components/input";
   import { Button } from "$lib/ui/components/button";
 
-  interface Props {
+  type Props = {
     value: string;
     onSubmit: (value: string) => void;
     placeholder?: string;
     disabled?: boolean;
-  }
-
+  };
   let { value = $bindable(""), onSubmit, placeholder = "Type your answer...", disabled = false }: Props = $props();
 </script>
 

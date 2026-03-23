@@ -1,10 +1,10 @@
-import type { Player, Game, Role } from "@party-games/schema";
+import type { Player, Game, Role, QuizQuestion } from "@party-games/schema";
 
 export type RoomState = {
   readonly game: Game | null;
   readonly players: ReadonlyArray<Player>;
   readonly roles: ReadonlyArray<Role>;
-  readonly questions: ReadonlyArray<unknown>;
+  readonly questions: ReadonlyArray<QuizQuestion>;
 };
 
 export async function fetchRoomState(roomCode: string): Promise<RoomState> {
@@ -16,7 +16,7 @@ export async function fetchRoomState(roomCode: string): Promise<RoomState> {
     game?: Game | null;
     players?: Player[];
     roles?: Role[];
-    questions?: unknown[];
+    questions?: QuizQuestion[];
   } = await response.json();
   return {
     game: data.game ?? null,

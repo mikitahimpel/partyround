@@ -30,7 +30,7 @@ export function createWsClient(roomCode: string, userId: string, mode?: string):
         cb(syncEvent);
       }
     } catch {
-      // ignore malformed messages
+      /* malformed message */
     }
   });
 

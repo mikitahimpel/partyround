@@ -1,6 +1,10 @@
 import { Context, Effect, Layer } from "effect";
 import { AiGenerationError } from "../game-errors";
 
+type AnthropicResponse = {
+  content?: ReadonlyArray<{ text?: string }>;
+};
+
 export class RoleSuggesterService extends Context.Tag("RoleSuggesterService")<
   RoleSuggesterService,
   {
@@ -52,7 +56,7 @@ export const makeRoleSuggesterLayer = (apiKey: string) =>
               throw new Error(`API error: ${response.status} ${await response.text()}`);
             }
 
-            const data = (await response.json()) as any;
+            const data = (await response.json()) as AnthropicResponse;
             const text = data.content?.[0]?.text;
             if (!text) throw new Error("Empty AI response");
 

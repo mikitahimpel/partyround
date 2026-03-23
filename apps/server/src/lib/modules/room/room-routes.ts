@@ -8,10 +8,12 @@ import {
   QuizGeneratorService,
   makeQuizGeneratorLayer,
   hashQuestion,
-} from "../game/ai/quiz-generator";
-import { QuizRepository } from "../game/quiz-repository";
-import { RoleSuggesterService, makeRoleSuggesterLayer } from "../game/ai/role-suggester";
-import { CoverImageService, makeCoverImageLayer } from "../game/ai/cover-image";
+  QuizRepository,
+  RoleSuggesterService,
+  makeRoleSuggesterLayer,
+  CoverImageService,
+  makeCoverImageLayer,
+} from "../game";
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 

@@ -1,8 +1,11 @@
 import { Context, Effect, Layer } from "effect";
 import type { Game, GameStatus, StartedGame } from "@party-games/schema";
+import type { game } from "@party-games/db/schema/game";
 import { DatabaseError } from "../../core";
 import { GameNotFoundError, GameNotStartedError } from "./game-errors";
 import { GameRepository } from "./game-repository";
+
+type GameRow = typeof game.$inferSelect;
 
 export class GameService extends Context.Tag("GameService")<
   GameService,
@@ -24,7 +27,7 @@ export class GameService extends Context.Tag("GameService")<
   }
 >() {}
 
-const mapRow = (row: any): Game => ({
+const mapRow = (row: GameRow): Game => ({
   status: row.status as GameStatus,
   activeRound: row.activeRound ?? null,
   activeRolePosition: row.activeRolePosition ?? null,

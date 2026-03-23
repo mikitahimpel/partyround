@@ -3,15 +3,14 @@
   import type { SessionStore, ApiClient } from "$lib/core";
   import SignupForm from "../signup-form.svelte";
 
-  interface Props {
+  type Props = {
     sessionStore: SessionStore;
     apiClient: ApiClient;
-  }
+  };
+  const props: Props = $props();
 
-  let { sessionStore, apiClient }: Props = $props();
-
-  setSessionStore(sessionStore);
-  setApiClient(apiClient);
+  setSessionStore(props.sessionStore);
+  setApiClient(props.apiClient);
 </script>
 
 <SignupForm />

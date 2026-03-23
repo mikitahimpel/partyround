@@ -9,4 +9,7 @@ export { WhoAmIEngineLive } from "./engine/who-am-i";
 export { QuizEngineLive } from "./engine/quiz";
 export { handleConnect, handleDisconnect, handleWsMessage } from "./ws-handler";
 export { getInitialState } from "./state-routes";
+export { QuizGeneratorService, makeQuizGeneratorLayer, hashQuestion } from "./ai/quiz-generator";
+export { RoleSuggesterService, makeRoleSuggesterLayer } from "./ai/role-suggester";
+export { CoverImageService, makeCoverImageLayer } from "./ai/cover-image";
 export * from "./game-errors";

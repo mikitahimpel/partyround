@@ -1,10 +1,9 @@
 <script lang="ts">
-  interface Props {
+  type Props = {
     suggestions: string[];
     onSelect: (role: string) => void;
     loading: boolean;
-  }
-
+  };
   let { suggestions, onSelect, loading }: Props = $props();
 </script>
 

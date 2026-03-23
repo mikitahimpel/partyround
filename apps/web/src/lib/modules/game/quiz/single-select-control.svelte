@@ -6,13 +6,12 @@
     label: string;
   }
 
-  interface Props {
+  type Props = {
     options: ReadonlyArray<Option>;
     selected: string | null;
     onSelect: (optionId: string) => void;
     disabled?: boolean;
-  }
-
+  };
   let { options, selected, onSelect, disabled = false }: Props = $props();
 </script>
 

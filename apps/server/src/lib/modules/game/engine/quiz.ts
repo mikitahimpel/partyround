@@ -4,9 +4,11 @@ import { PlayerService } from "../player-service";
 import { QuizRepository } from "../quiz-repository";
 import { WsBroadcast } from "../ws-broadcast";
 import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core";
+import type { Player } from "@party-games/schema";
 
 const mapGameError = Effect.mapError(
-  (e: any) => new GameError({ message: e.message ?? String(e), code: e._tag ?? "UNKNOWN" }),
+  (e: { message?: string; _tag?: string }) =>
+    new GameError({ message: e.message ?? String(e), code: e._tag ?? "UNKNOWN" }),
 );
 
 export const QuizEngineLive = Layer.effect(
@@ -21,7 +23,7 @@ export const QuizEngineLive = Layer.effect(
       broadcast.broadcast({ type: "sync", entity, action, data });
 
     const self = {
-      setup: (_players: ReadonlyArray<any>) =>
+      setup: (_players: ReadonlyArray<Player>) =>
         Effect.gen(function* () {
           const currentGame = yield* gameService.get().pipe(mapGameError);
           const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;
@@ -134,7 +136,6 @@ export const QuizEngineLive = Layer.effect(
                     .updateStatus("round-ended")
                     .pipe(mapGameError);
 
-                  // Calculate team scores if teams exist
                   const teams = yield* quizRepository.getTeams().pipe(mapGameError);
                   if (teams.length > 0) {
                     const allAnswers: Array<{ userId: string; points: number }> = [];

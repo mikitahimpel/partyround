@@ -2,10 +2,9 @@
   import * as Card from "$lib/ui/components/card";
   import type { Room } from "@party-games/schema";
 
-  interface Props {
+  type Props = {
     room: Room;
-  }
-
+  };
   let { room }: Props = $props();
 </script>
 

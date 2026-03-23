@@ -5,7 +5,7 @@ import { bearer } from "better-auth/plugins";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import * as schema from "@party-games/db/schema/user";
 
-interface BetterAuthInstance {
+type BetterAuthInstance = {
   readonly handler: (request: Request) => Promise<Response>;
   readonly api: {
     readonly getSession: (args: {
@@ -15,7 +15,7 @@ interface BetterAuthInstance {
       body: { name: string; email: string; password: string };
     }) => Promise<{ user: { id: string }; token: string } | null>;
   };
-}
+};
 
 export class AuthAdapter extends Context.Tag("AuthAdapter")<AuthAdapter, BetterAuthInstance>() {}
 

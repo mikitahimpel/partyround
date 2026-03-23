@@ -7,10 +7,10 @@
   import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion } from "@party-games/schema";
 
-  interface Props {
+  type Props = {
     roomCode: string;
     onGenerated?: (questions: ReadonlyArray<QuizQuestion>) => void;
-  }
+  };
 
   let { roomCode, onGenerated }: Props = $props();
 

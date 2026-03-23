@@ -33,7 +33,10 @@ export const handleWsMessage = (userId: string, raw: string) =>
       };
     }
 
-    return { type: "ack" as const, transactionId: (msg as any).transactionId ?? "unknown" };
+    return {
+      type: "ack" as const,
+      transactionId: msg.type === "mutation" ? msg.transactionId : "unknown",
+    };
   });
 
 export const handleConnect = (userId: string) =>

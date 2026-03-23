@@ -1,10 +1,10 @@
-import { Context, Data, Effect, Layer, Schema } from "effect";
+import { Context, Effect, Layer, Schema } from "effect";
 import { QuizGeneratedSpec, type QuizConfig } from "@party-games/schema";
+import { AiGenerationError } from "../game-errors";
 
-export class AiGenerationError extends Data.TaggedError("AiGenerationError")<{
-  readonly message: string;
-  readonly attempt: number;
-}> {}
+type AnthropicResponse = {
+  content?: ReadonlyArray<{ text?: string }>;
+};
 
 export class QuizGeneratorService extends Context.Tag("QuizGeneratorService")<
   QuizGeneratorService,
@@ -111,7 +111,7 @@ export const makeQuizGeneratorLayer = (apiKey: string) =>
               throw new Error(`API error: ${response.status} ${await response.text()}`);
             }
 
-            const data = (await response.json()) as any;
+            const data = (await response.json()) as AnthropicResponse;
             const text = data.content?.[0]?.text;
             if (!text) throw new Error("Empty AI response");
 

@@ -1,11 +1,10 @@
 import { goto } from "$app/navigation";
-import type { ApiClient } from "$lib/core/api-client";
-import type { SessionStore } from "$lib/core/session-store";
+import type { ApiClient, SessionStore } from "$lib/core";
 
-interface AuthResponse {
+type AuthResponse = {
   token?: string;
   user?: { id: string };
-}
+};
 
 export async function login(
   apiClient: ApiClient,

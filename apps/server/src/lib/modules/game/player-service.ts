@@ -1,7 +1,10 @@
 import { Context, Effect, Layer } from "effect";
 import type { Player, PlayerStatus } from "@party-games/schema";
+import type { player } from "@party-games/db/schema/player";
 import { DatabaseError } from "../../core";
 import { PlayerRepository } from "./player-repository";
+
+type PlayerRow = typeof player.$inferSelect;
 
 export class PlayerService extends Context.Tag("PlayerService")<
   PlayerService,
@@ -20,7 +23,7 @@ export class PlayerService extends Context.Tag("PlayerService")<
   }
 >() {}
 
-const mapRow = (row: any): Player => ({
+const mapRow = (row: PlayerRow): Player => ({
   userId: row.userId,
   isAdmin: Boolean(row.isAdmin),
   status: row.status as PlayerStatus,

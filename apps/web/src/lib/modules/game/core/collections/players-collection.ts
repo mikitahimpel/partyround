@@ -2,10 +2,10 @@ import { createCollection } from "@tanstack/svelte-db";
 import type { Player } from "@party-games/schema";
 import type { WsClient, SyncAction } from "$lib/core";
 
-interface PlayersCollectionDeps {
+type PlayersCollectionDeps = {
   readonly wsClient: WsClient;
   readonly fetchInitial: () => Promise<ReadonlyArray<Player>>;
-}
+};
 
 export function createPlayersCollection({ wsClient, fetchInitial }: PlayersCollectionDeps) {
   const buffer: Array<{ action: SyncAction; data: Player }> = [];

@@ -4,14 +4,13 @@
   import QuizConfigForm from "../quiz-config-form.svelte";
   import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query";
 
-  interface Props {
+  type Props = {
     roomCode: string;
     apiClient: ApiClient;
-  }
+  };
+  const props: Props = $props();
 
-  let { roomCode, apiClient }: Props = $props();
-
-  setApiClient(apiClient);
+  setApiClient(props.apiClient);
 
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -19,5 +18,5 @@
 </script>
 
 <QueryClientProvider client={queryClient}>
-  <QuizConfigForm {roomCode} />
+  <QuizConfigForm roomCode={props.roomCode} />
 </QueryClientProvider>

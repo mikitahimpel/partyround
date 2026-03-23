@@ -102,7 +102,7 @@ export class RoomDO extends DurableObject {
     try {
       await runWithLayer(handleDisconnect(userId), this.#getLayer());
     } catch {
-      // swallow disconnect errors
+      /* disconnect errors are non-actionable */
     }
   }
 

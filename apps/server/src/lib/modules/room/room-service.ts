@@ -1,8 +1,11 @@
 import { Context, Effect, Layer } from "effect";
 import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
+import type { room } from "@party-games/db/schema/room";
 import { DatabaseError } from "../../core";
 import { RoomNotFoundError } from "./room-errors";
 import { RoomRepository } from "./room-repository";
+
+type RoomRow = typeof room.$inferSelect;
 
 const generateRoomCode = (): string => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -27,7 +30,7 @@ export class RoomService extends Context.Tag("RoomService")<
   }
 >() {}
 
-const mapRow = (row: any): Room => ({
+const mapRow = (row: RoomRow): Room => ({
   id: row.id,
   code: row.code,
   name: row.name,
@@ -35,7 +38,7 @@ const mapRow = (row: any): Room => ({
   status: row.status as Room["status"],
   maxPlayers: row.maxPlayers,
   createdBy: row.createdBy,
-  coverImageUrl: row.coverImageUrl,
+  coverImageUrl: row.coverImageUrl ?? null,
   settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
 });
 
@@ -57,7 +60,7 @@ export const RoomServiceLive = Layer.effect(
             maxPlayers: settings.maxPlayers,
             createdBy,
             coverImageUrl: null,
-            settings: settings as any,
+            settings: JSON.parse(JSON.stringify(settings)),
             createdAt: now,
             updatedAt: now,
           });

@@ -5,7 +5,7 @@
   import MultiSelectControl from "./multi-select-control.svelte";
   import TextInputControl from "./text-input-control.svelte";
 
-  interface Props {
+  type Props = {
     spec: QuizUISpec;
     selected?: string | null;
     selectedMulti?: ReadonlyArray<string>;
@@ -14,8 +14,7 @@
     onToggle?: (optionId: string) => void;
     onSubmit?: (value: string) => void;
     disabled?: boolean;
-  }
-
+  };
   let {
     spec,
     selected = null,

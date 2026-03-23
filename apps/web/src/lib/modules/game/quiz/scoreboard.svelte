@@ -8,11 +8,10 @@
     totalCount: number;
   }
 
-  interface Props {
+  type Props = {
     entries: ReadonlyArray<ScoreEntry>;
     title?: string;
-  }
-
+  };
   let { entries, title = "Scoreboard" }: Props = $props();
 
   const sorted = $derived([...entries].sort((a, b) => b.score - a.score));

@@ -4,13 +4,12 @@
   import RoomCreateForm from "../room-create-form.svelte";
   import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query";
 
-  interface Props {
+  type Props = {
     apiClient: ApiClient;
-  }
+  };
+  const props: Props = $props();
 
-  let { apiClient }: Props = $props();
-
-  setApiClient(apiClient);
+  setApiClient(props.apiClient);
 
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },

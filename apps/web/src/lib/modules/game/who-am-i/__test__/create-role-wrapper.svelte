@@ -3,21 +3,20 @@
   import type { WsClient } from "$lib/core";
   import CreateRoleView from "../create-role-view.svelte";
 
-  interface Props {
+  type Props = {
     sendAction: (action: string, payload: unknown) => void;
     userId?: string;
-  }
-
-  let { sendAction, userId = "test-user" }: Props = $props();
+  };
+  const props: Props = $props();
 
   const mockClient: WsClient = {
-    sendAction,
+    sendAction: props.sendAction,
     onEntity: () => () => {},
     close: () => {},
   };
 
   setActionsContext(mockClient);
-  setPlayersContext({ userId, collection: { list: [] } as any });
+  setPlayersContext({ userId: props.userId ?? "test-user", collection: { list: [] } as any });
 </script>
 
 <CreateRoleView />

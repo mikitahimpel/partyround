@@ -2,11 +2,10 @@
   import * as Card from "$lib/ui/components/card";
   import type { Player } from "@party-games/schema";
 
-  interface Props {
+  type Props = {
     players: ReadonlyArray<Player>;
     currentUserId: string;
-  }
-
+  };
   let { players, currentUserId }: Props = $props();
 </script>
 

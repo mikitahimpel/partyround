@@ -1,9 +1,8 @@
 <script lang="ts">
-  interface Props {
+  type Props = {
     url: string | null;
     alt?: string;
-  }
-
+  };
   let { url, alt = "Room cover" }: Props = $props();
   let mouseX = $state(0.5);
   let mouseY = $state(0.5);
@@ -38,7 +37,7 @@
       class="w-full h-full object-cover transition-transform duration-300 ease-out animate-breathe"
       style="transform: {transform}"
     />
-    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent animate-gradient" />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent animate-gradient"></div>
   </div>
 {:else}
   <div class="relative overflow-hidden rounded-xl aspect-video bg-gradient-to-br from-purple-900/40 to-blue-900/40 animate-breathe">

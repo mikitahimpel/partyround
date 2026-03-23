@@ -1,19 +1,11 @@
 import { createCollection } from "@tanstack/svelte-db";
+import type { QuizQuestion } from "@party-games/schema";
 import type { WsClient, SyncAction } from "$lib/core";
 
-interface QuizQuestion {
-  id: string;
-  question: string;
-  controlType: "single-select" | "multi-select" | "text-input";
-  options: Array<{ id: string; label: string }>;
-  difficulty: string;
-  points?: number;
-}
-
-interface QuestionsCollectionDeps {
+type QuestionsCollectionDeps = {
   readonly wsClient: WsClient;
   readonly fetchInitial: () => Promise<ReadonlyArray<QuizQuestion>>;
-}
+};
 
 export function createQuestionsCollection({ wsClient, fetchInitial }: QuestionsCollectionDeps) {
   const buffer: Array<{ action: SyncAction; data: QuizQuestion }> = [];

@@ -18,7 +18,6 @@ const MockDrizzle = Layer.succeed(SqliteDrizzle, {
   select: () => ({
     from: () => {
       const result = Promise.resolve([...players]);
-      // Drizzle queries are thenable AND have .where()
       (result as any).where = () => Promise.resolve([...players]);
       return result;
     },
@@ -50,21 +49,21 @@ describe("PlayerRepository", () => {
         return yield* repo.insert({
           userId: "u1",
           isAdmin: true,
-          status: "connected",
+          status: "ready",
         });
       }).pipe(Effect.provide(TestLayer)),
     );
 
     expect(result.userId).toBe("u1");
     expect(result.isAdmin).toBe(true);
-    expect(result.status).toBe("connected");
+    expect(result.status).toBe("ready");
   });
 
   test("findAll returns all players", async () => {
     players.length = 0;
     players.push(
-      { userId: "u1", isAdmin: true, status: "connected" },
-      { userId: "u2", isAdmin: false, status: "connected" },
+      { userId: "u1", isAdmin: true, status: "ready" },
+      { userId: "u2", isAdmin: false, status: "ready" },
     );
 
     const result = await Effect.runPromise(
@@ -79,7 +78,7 @@ describe("PlayerRepository", () => {
 
   test("updateStatus updates the player status", async () => {
     players.length = 0;
-    players.push({ userId: "u1", isAdmin: true, status: "connected" });
+    players.push({ userId: "u1", isAdmin: true, status: "ready" });
 
     const result = await Effect.runPromise(
       Effect.gen(function* () {

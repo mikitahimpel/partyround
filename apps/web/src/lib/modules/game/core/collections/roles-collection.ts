@@ -2,9 +2,9 @@ import { createCollection } from "@tanstack/svelte-db";
 import type { Role } from "@party-games/schema";
 import type { WsClient } from "$lib/core";
 
-interface RolesCollectionDeps {
+type RolesCollectionDeps = {
   readonly wsClient: WsClient;
-}
+};
 
 const getRoleKey = (role: Role) => `${role.createdBy}-${role.createdTo}-${role.round}`;
 

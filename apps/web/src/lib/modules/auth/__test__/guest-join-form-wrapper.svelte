@@ -1,16 +1,17 @@
 <script lang="ts">
-  import { setSessionStore } from "$lib/core";
-  import type { SessionStore } from "$lib/core";
+  import { setSessionStore, setApiClient } from "$lib/core";
+  import type { SessionStore, ApiClient } from "$lib/core";
   import GuestJoinForm from "../guest-join-form.svelte";
 
-  interface Props {
+  type Props = {
     roomCode: string;
     sessionStore: SessionStore;
-  }
+    apiClient: ApiClient;
+  };
+  const props: Props = $props();
 
-  let { roomCode, sessionStore }: Props = $props();
-
-  setSessionStore(sessionStore);
+  setSessionStore(props.sessionStore);
+  setApiClient(props.apiClient);
 </script>
 
-<GuestJoinForm {roomCode} />
+<GuestJoinForm roomCode={props.roomCode} />

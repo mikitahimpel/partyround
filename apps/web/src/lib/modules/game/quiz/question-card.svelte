@@ -2,15 +2,14 @@
   import * as Card from "$lib/ui/components/card";
   import type { Snippet } from "svelte";
 
-  interface Props {
+  type Props = {
     questionText: string;
     questionNumber: number;
     totalQuestions: number;
     difficulty: string;
     points?: number;
     children: Snippet;
-  }
-
+  };
   let { questionText, questionNumber, totalQuestions, difficulty, points, children }: Props = $props();
 
   const difficultyColor: Record<string, string> = {

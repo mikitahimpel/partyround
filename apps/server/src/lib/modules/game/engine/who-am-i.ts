@@ -4,7 +4,7 @@ import { PlayerService } from "../player-service";
 import { RoleRepository } from "../role-repository";
 import { WsBroadcast } from "../ws-broadcast";
 import { GameEngine, GameError, stateChange, type GameAction } from "@party-games/server-core";
-import type { Role } from "@party-games/schema";
+import type { Player, Role } from "@party-games/schema";
 
 type Pair = { from: string; to: string };
 
@@ -29,7 +29,7 @@ const shuffle = <T>(arr: T[]): T[] => {
 };
 
 const mapGameError = Effect.mapError(
-  (e: any) =>
+  (e: { message?: string; _tag?: string }) =>
     new GameError({
       message: e.message ?? String(e),
       code: e._tag ?? "UNKNOWN",
@@ -48,7 +48,7 @@ export const WhoAmIEngineLive = Layer.effect(
       broadcast.broadcast({ type: "sync", entity, action, data });
 
     const self = {
-      setup: (players: ReadonlyArray<any>) =>
+      setup: (players: ReadonlyArray<Player>) =>
         Effect.gen(function* () {
           const currentGame = yield* gameService.get().pipe(mapGameError);
           const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;

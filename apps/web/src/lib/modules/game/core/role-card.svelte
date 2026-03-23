@@ -2,11 +2,10 @@
   import * as Card from "$lib/ui/components/card";
   import type { Role } from "@party-games/schema";
 
-  interface Props {
+  type Props = {
     role: Role;
     isCurrentUser: boolean;
-  }
-
+  };
   let { role, isCurrentUser }: Props = $props();
 </script>
 

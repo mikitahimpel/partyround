@@ -7,11 +7,10 @@
     playerNames: string[];
   }
 
-  interface Props {
+  type Props = {
     teams: ReadonlyArray<Team>;
     title?: string;
-  }
-
+  };
   let { teams, title = "Teams" }: Props = $props();
 </script>
 

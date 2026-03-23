@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { page } from "$app/state";
-  import { createWsClient } from "$lib/core/ws-client";
-  import { getSessionStore, getApiClient } from "$lib/core";
+  import { createWsClient, getSessionStore, getApiClient } from "$lib/core";
   import {
     setPlayersContext,
     setGameStateContext,
@@ -37,7 +36,6 @@
 
   let roomMode = $state<GameModeId>("who-am-i");
 
-  // Fetch room metadata to determine game mode
   fetchRoomByCode(apiClient, roomCode).then((room) => {
     roomMode = room.mode;
   });
@@ -65,13 +63,14 @@
   const questionsCollection = createQuestionsCollection({
     wsClient,
     fetchInitial: () =>
-      getState().then((s) => s.questions as any[]),
+      getState().then((s) => s.questions),
   });
 
   setPlayersContext({ collection: playersCollection, userId });
   setGameStateContext({ collection: gameStateCollection });
   setRolesContext({ collection: rolesCollection });
   setActionsContext(wsClient);
+  const actionsContext = getActionsContext();
 
   const players = useLiveQuery((q) => q.from({ p: playersCollection }));
   const gameState = useLiveQuery((q) => q.from({ g: gameStateCollection }));
@@ -96,9 +95,9 @@
 
   function handleQuizAnswer() {
     if (!currentQuestion) return;
-    const { sendAction } = getActionsContext();
+    const { sendAction } = actionsContext;
     if (currentQuestion.controlType === "single-select" && selectedOption) {
-      sendAction("answer", {
+      sendAction("submit-answer", {
         questionId: currentQuestion.id,
         selectedOptionIds: [selectedOption],
       });
@@ -107,7 +106,7 @@
       currentQuestion.controlType === "multi-select" &&
       selectedOptions.length > 0
     ) {
-      sendAction("answer", {
+      sendAction("submit-answer", {
         questionId: currentQuestion.id,
         selectedOptionIds: selectedOptions,
       });
@@ -116,7 +115,7 @@
       currentQuestion.controlType === "text-input" &&
       textAnswer.trim()
     ) {
-      sendAction("answer", {
+      sendAction("submit-answer", {
         questionId: currentQuestion.id,
         textAnswer: textAnswer.trim(),
         selectedOptionIds: [],

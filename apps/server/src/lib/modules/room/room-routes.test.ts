@@ -1,8 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { QuizGeneratorService } from "../game/ai/quiz-generator";
-import { hashQuestion } from "../game/ai/quiz-generator";
-import { QuizRepository } from "../game/quiz-repository";
+import { QuizGeneratorService, hashQuestion, QuizRepository } from "../game";
 import { AuthService } from "../auth";
 
 const seenHashes: string[] = [];

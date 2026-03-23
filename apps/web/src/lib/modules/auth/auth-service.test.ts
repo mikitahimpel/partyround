@@ -1,7 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { login, signup, logout } from "./auth-service";
-import type { ApiClient } from "$lib/core/api-client";
-import type { SessionStore } from "$lib/core/session-store";
+import type { ApiClient, SessionStore } from "$lib/core";
 
 vi.mock("$app/navigation", () => ({
   goto: vi.fn(),

@@ -8,11 +8,10 @@
     members: ReadonlyArray<{ name: string; score: number }>;
   }
 
-  interface Props {
+  type Props = {
     teams: ReadonlyArray<TeamScore>;
     title?: string;
-  }
-
+  };
   let { teams, title = "Team Scoreboard" }: Props = $props();
 
   const sorted = $derived([...teams].sort((a, b) => b.score - a.score));

@@ -3,14 +3,13 @@
   import type { WsClient } from "$lib/core";
   import GuessRoleView from "../guess-role-view.svelte";
 
-  interface Props {
+  type Props = {
     sendAction: (action: string, payload: unknown) => void;
-  }
-
-  let { sendAction }: Props = $props();
+  };
+  const props: Props = $props();
 
   const mockClient: WsClient = {
-    sendAction,
+    sendAction: props.sendAction,
     onEntity: () => () => {},
     close: () => {},
   };

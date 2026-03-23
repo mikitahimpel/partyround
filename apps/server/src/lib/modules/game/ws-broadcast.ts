@@ -18,7 +18,7 @@ export const makeWsBroadcastLayer = (getWebSockets: () => WebSocket[]) =>
           try {
             ws.send(data);
           } catch {
-            /* closed socket */
+            /* socket already closed */
           }
         }
       }),

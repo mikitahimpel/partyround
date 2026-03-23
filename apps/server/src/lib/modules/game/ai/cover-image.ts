@@ -8,10 +8,6 @@ export class CoverImageService extends Context.Tag("CoverImageService")<
   }
 >() {}
 
-/**
- * Generates a deterministic gradient SVG data URL based on the prompt.
- * This is a placeholder; real image API integration will replace it.
- */
 const generateGradientSvg = (prompt: string): string => {
   let hash = 0;
   for (let i = 0; i < prompt.length; i++) {
@@ -47,7 +43,6 @@ export const makeCoverImageLayer = (apiKey: string, imagesBucket: R2Bucket) =>
     generate: (prompt: string) =>
       Effect.tryPromise({
         try: async () => {
-          // Placeholder: generate gradient SVG and store in R2
           const dataUrl = generateGradientSvg(prompt);
 
           const key = `covers/${crypto.randomUUID()}.svg`;
@@ -57,7 +52,6 @@ export const makeCoverImageLayer = (apiKey: string, imagesBucket: R2Bucket) =>
             httpMetadata: { contentType: "image/svg+xml" },
           });
 
-          // Return the R2 key; the consumer maps it to a public URL
           return key;
         },
         catch: (e) => new AiGenerationError({ message: String(e), attempt: 1 }),

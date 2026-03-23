@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
 import GuestJoinFormWrapper from "./__test__/guest-join-form-wrapper.svelte";
-import type { SessionStore } from "$lib/core/session-store";
+import type { SessionStore, ApiClient } from "$lib/core";
 
 vi.mock("$app/navigation", () => ({
   goto: vi.fn(),
@@ -26,10 +26,22 @@ function createMockSessionStore(): SessionStore {
   };
 }
 
+function createMockApiClient(): ApiClient {
+  return {
+    fetch: vi.fn(),
+    get: vi.fn(),
+    post: vi.fn().mockResolvedValue({}),
+  };
+}
+
 describe("GuestJoinForm", () => {
   test("renders the form with input and button", () => {
     render(GuestJoinFormWrapper, {
-      props: { roomCode: "ABC123", sessionStore: createMockSessionStore() },
+      props: {
+        roomCode: "ABC123",
+        sessionStore: createMockSessionStore(),
+        apiClient: createMockApiClient(),
+      },
     });
 
     expect(screen.getByLabelText("Your Name")).toBeTruthy();
@@ -39,7 +51,11 @@ describe("GuestJoinForm", () => {
 
   test("submit button is disabled when input is empty", () => {
     render(GuestJoinFormWrapper, {
-      props: { roomCode: "ABC123", sessionStore: createMockSessionStore() },
+      props: {
+        roomCode: "ABC123",
+        sessionStore: createMockSessionStore(),
+        apiClient: createMockApiClient(),
+      },
     });
 
     const button = screen.getByText("Join Game");
@@ -48,7 +64,11 @@ describe("GuestJoinForm", () => {
 
   test("submit button is enabled when name is entered", async () => {
     render(GuestJoinFormWrapper, {
-      props: { roomCode: "ABC123", sessionStore: createMockSessionStore() },
+      props: {
+        roomCode: "ABC123",
+        sessionStore: createMockSessionStore(),
+        apiClient: createMockApiClient(),
+      },
     });
 
     const input = screen.getByLabelText("Your Name");
