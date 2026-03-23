@@ -1,10 +1,17 @@
 import { Hono } from "hono";
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import type { Env } from "../../../worker";
 import { RoomService } from ".";
 import { AuthService } from "../auth";
 import { runWithLayer } from "../../run-effect";
-import { QuizGeneratorService, makeQuizGeneratorLayer } from "../game/ai/quiz-generator";
+import {
+  QuizGeneratorService,
+  makeQuizGeneratorLayer,
+  hashQuestion,
+} from "../game/ai/quiz-generator";
+import { QuizRepository } from "../game/quiz-repository";
+import { RoleSuggesterService, makeRoleSuggesterLayer } from "../game/ai/role-suggester";
+import { CoverImageService, makeCoverImageLayer } from "../game/ai/cover-image";
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
@@ -99,21 +106,66 @@ roomRoutes.post("/:code/join", async (c) => {
   return c.json(result);
 });
 
+roomRoutes.post("/:code/suggest-roles", async (c) => {
+  const body = await c.req.json();
+  const theme: string | undefined = body.theme;
+
+  const suggesterLayer = makeRoleSuggesterLayer(c.env.ANTHROPIC_API_KEY);
+
+  const result = await runWithLayer(
+    Effect.gen(function* () {
+      yield* Effect.log(`Suggesting roles for room ${c.req.param("code")}`);
+      const suggester = yield* RoleSuggesterService;
+      const suggestions = yield* suggester.suggest(theme);
+      return { suggestions };
+    }),
+    suggesterLayer,
+  );
+
+  return c.json(result);
+});
+
 roomRoutes.post("/:code/generate-quiz", async (c) => {
   const code = c.req.param("code");
   const body = await c.req.json();
   const config = body.config;
+  const token = c.req.header("Authorization")?.replace("Bearer ", "");
 
   const quizLayer = makeQuizGeneratorLayer(c.env.ANTHROPIC_API_KEY);
+  const coverLayer = makeCoverImageLayer(c.env.ANTHROPIC_API_KEY, c.env.IMAGES);
+  const combinedLayer = Layer.merge(Layer.merge(quizLayer, coverLayer), c.get("layer"));
 
   const result = await runWithLayer(
     Effect.gen(function* () {
       yield* Effect.log(`Generating quiz for room ${code}`);
+
+      const auth = yield* AuthService;
+      let userId: string | undefined;
+      if (token) {
+        const session = yield* auth.getSession(token);
+        if (session) userId = session.user.id;
+      }
+
+      const quizRepo = yield* QuizRepository;
+      const excludeHashes = userId ? yield* quizRepo.getSeenQuestionHashes(userId) : [];
+
       const generator = yield* QuizGeneratorService;
-      const spec = yield* generator.generate({ config, excludeHashes: [] });
-      return { questions: spec.questions, coverImagePrompt: spec.coverImagePrompt };
+      const spec = yield* generator.generate({ config, excludeHashes });
+
+      if (userId && spec.questions.length > 0) {
+        const hashes = spec.questions.map((q) => hashQuestion(q.question));
+        yield* quizRepo.recordSeenQuestions(userId, hashes);
+      }
+
+      let coverImageUrl: string | undefined;
+      if (spec.coverImagePrompt) {
+        const coverService = yield* CoverImageService;
+        coverImageUrl = yield* coverService.generate(spec.coverImagePrompt);
+      }
+
+      return { questions: spec.questions, coverImagePrompt: spec.coverImagePrompt, coverImageUrl };
     }),
-    quizLayer,
+    combinedLayer,
   );
 
   return c.json(result);
