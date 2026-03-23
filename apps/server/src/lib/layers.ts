@@ -6,7 +6,7 @@ import { UserRepositoryLive, UserServiceLive } from "./modules/user";
 import type { Env } from "../worker";
 
 export const buildWorkerLayer = (env: Env) => {
-  const dbLayer = makeD1Layer(env.DB as any);
+  const dbLayer = makeD1Layer(env.DB);
 
   const repositories = Layer.mergeAll(RoomRepositoryLive, UserRepositoryLive, AuthAdapterLive).pipe(
     Layer.provide(dbLayer),

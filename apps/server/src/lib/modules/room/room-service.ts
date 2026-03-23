@@ -83,13 +83,13 @@ export const RoomServiceLive = Layer.effect(
 
       update: (code, values) =>
         Effect.gen(function* () {
-          const updateData: Record<string, unknown> = {};
-          if (values.name !== undefined) updateData.name = values.name;
-          if (values.status !== undefined) updateData.status = values.status;
-          if (values.settings !== undefined)
-            updateData.settings = JSON.parse(JSON.stringify(values.settings));
-
-          const row = yield* repository.update(code, updateData as any);
+          const row = yield* repository.update(code, {
+            ...(values.name !== undefined && { name: values.name }),
+            ...(values.status !== undefined && { status: values.status }),
+            ...(values.settings !== undefined && {
+              settings: JSON.parse(JSON.stringify(values.settings)),
+            }),
+          });
           if (!row) return yield* Effect.fail(new RoomNotFoundError({ code }));
           return mapRow(row);
         }),

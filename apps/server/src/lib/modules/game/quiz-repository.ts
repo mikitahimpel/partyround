@@ -80,15 +80,15 @@ export const QuizRepositoryLive = Layer.effect(
                 id: q.id,
                 question: q.question,
                 controlType: q.controlType,
-                options: q.options as any,
-                correctAnswers: q.correctAnswers as any,
+                options: q.options,
+                correctAnswers: q.correctAnswers,
                 difficulty: q.difficulty,
                 explanation: q.explanation ?? null,
                 round: q.round,
                 position: q.position,
                 timeLimit: q.timeLimit ?? null,
                 points: q.points ?? 10,
-                uiSpec: (q.uiSpec as any) ?? null,
+                uiSpec: q.uiSpec ?? null,
               });
             }
           },
@@ -109,7 +109,7 @@ export const QuizRepositoryLive = Layer.effect(
               .values({
                 questionId: args.questionId,
                 userId: args.userId,
-                selectedOptionIds: args.selectedOptionIds as any,
+                selectedOptionIds: args.selectedOptionIds,
                 textAnswer: args.textAnswer ?? null,
                 answeredAt: args.answeredAt,
                 isCorrect: args.isCorrect,
@@ -135,7 +135,7 @@ export const QuizRepositoryLive = Layer.effect(
               await db.insert(quizTeam).values({
                 id: t.id,
                 name: t.name,
-                playerIds: t.playerIds as any,
+                playerIds: t.playerIds,
               });
             }
           },

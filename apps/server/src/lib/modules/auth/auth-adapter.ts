@@ -5,7 +5,7 @@ import { bearer } from "better-auth/plugins";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import * as schema from "@party-games/db/schema/user";
 
-type BetterAuthInstance = {
+export type BetterAuthInstance = {
   readonly handler: (request: Request) => Promise<Response>;
   readonly api: {
     readonly getSession: (args: {
@@ -22,14 +22,15 @@ export class AuthAdapter extends Context.Tag("AuthAdapter")<AuthAdapter, BetterA
 export const AuthAdapterLive = Layer.effect(
   AuthAdapter,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle;
-    return betterAuth({
-      database: drizzleAdapter(db as any, {
+    const db: unknown = yield* SqliteDrizzle;
+    const auth = betterAuth({
+      database: drizzleAdapter(db as Parameters<typeof drizzleAdapter>[0], {
         provider: "sqlite",
         schema,
       }),
       emailAndPassword: { enabled: true },
       plugins: [bearer()],
-    }) as unknown as BetterAuthInstance;
+    });
+    return auth as unknown as BetterAuthInstance;
   }),
 );
