@@ -13,6 +13,7 @@ const broadcasts: any[] = [];
 let gameRow: any = { id: 1, status: "waiting", activeRound: null, activeRolePosition: null };
 const storedQuestions: any[] = [];
 const storedAnswers: any[] = [];
+const storedTeams: any[] = [];
 
 const MockGameRepo = Layer.succeed(GameRepository, {
   insert: () => Effect.succeed(gameRow),
@@ -57,8 +58,11 @@ const MockQuizRepo = Layer.succeed(QuizRepository, {
   },
   getAnswersByQuestion: (questionId) =>
     Effect.succeed(storedAnswers.filter((a) => a.questionId === questionId)),
-  createTeams: () => Effect.void,
-  getTeams: () => Effect.succeed([]),
+  createTeams: (teams) => {
+    storedTeams.push(...teams);
+    return Effect.void;
+  },
+  getTeams: () => Effect.succeed(storedTeams as any),
   recordSeenQuestions: () => Effect.void,
   getSeenQuestionHashes: () => Effect.succeed([]),
 });
@@ -259,5 +263,96 @@ describe("Quiz Engine", () => {
 
     expect(error._tag).toBe("GameError");
     expect(error.code).toBe("NOT_ADMIN");
+  });
+
+  test("create-teams action stores teams and broadcasts them", async () => {
+    gameRow = { id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 };
+    storedTeams.length = 0;
+    broadcasts.length = 0;
+
+    const teams = [
+      { id: "t1", name: "Team Alpha", playerIds: ["u1"] },
+      { id: "t2", name: "Team Beta", playerIds: ["u2"] },
+    ];
+
+    const result = await Effect.runPromise(
+      Effect.gen(function* () {
+        const engine = yield* GameEngine;
+        return yield* engine.handleAction({
+          action: "create-teams",
+          payload: { teams },
+          userId: "u1",
+        });
+      }).pipe(Effect.provide(makeTestLayer())),
+    );
+
+    expect(storedTeams).toHaveLength(2);
+    expect(storedTeams[0].name).toBe("Team Alpha");
+    expect(storedTeams[1].name).toBe("Team Beta");
+    expect(result.events).toHaveLength(2);
+    expect(result.events[0].entity).toBe("team");
+    expect(result.events[0].action).toBe("insert");
+    expect(broadcasts.some((b) => b.entity === "team")).toBe(true);
+  });
+
+  test("submit-answer calculates team scores at round end", async () => {
+    gameRow = { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 };
+    storedQuestions.length = 0;
+    storedAnswers.length = 0;
+    storedTeams.length = 0;
+    broadcasts.length = 0;
+
+    storedTeams.push(
+      { id: "t1", name: "Team Alpha", playerIds: ["u1"] },
+      { id: "t2", name: "Team Beta", playerIds: ["u2"] },
+    );
+
+    storedQuestions.push({
+      id: "q1",
+      question: "What is 2+2?",
+      controlType: "single-select",
+      options: [
+        { id: "a", label: "3" },
+        { id: "b", label: "4" },
+      ],
+      correctAnswers: ["b"],
+      difficulty: "easy",
+      round: 1,
+      position: 0,
+      points: 10,
+    });
+
+    // First player answers correctly
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const engine = yield* GameEngine;
+        return yield* engine.handleAction({
+          action: "submit-answer",
+          payload: { questionId: "q1", selectedOptionIds: ["b"] },
+          userId: "u1",
+        });
+      }).pipe(Effect.provide(makeTestLayer())),
+    );
+
+    // Second player answers incorrectly (triggers round end with 1 question)
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const engine = yield* GameEngine;
+        return yield* engine.handleAction({
+          action: "submit-answer",
+          payload: { questionId: "q1", selectedOptionIds: ["a"] },
+          userId: "u2",
+        });
+      }).pipe(Effect.provide(makeTestLayer())),
+    );
+
+    const teamScoreBroadcast = broadcasts.find((b) => b.entity === "teamScores");
+    expect(teamScoreBroadcast).toBeDefined();
+    expect(teamScoreBroadcast.data).toHaveLength(2);
+
+    const alphaScore = teamScoreBroadcast.data.find((t: any) => t.teamId === "t1");
+    const betaScore = teamScoreBroadcast.data.find((t: any) => t.teamId === "t2");
+    expect(alphaScore.score).toBe(10);
+    expect(betaScore.score).toBe(0);
   });
 });

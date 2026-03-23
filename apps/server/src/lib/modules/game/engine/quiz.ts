@@ -35,6 +35,19 @@ export const QuizEngineLive = Layer.effect(
       handleAction: (action: GameAction) =>
         Effect.gen(function* () {
           switch (action.action) {
+            case "create-teams": {
+              const { teams } = action.payload as {
+                teams: Array<{ id: string; name: string; playerIds: string[] }>;
+              };
+              yield* quizRepository.createTeams(teams).pipe(mapGameError);
+              for (const t of teams) yield* broadcastSync("team", "insert", t);
+              const game = yield* gameService.get().pipe(mapGameError);
+              return stateChange(
+                game,
+                teams.map((t) => ({ entity: "team", action: "insert" as const, data: t })),
+              );
+            }
+
             case "load-questions": {
               const { questions } = action.payload as {
                 questions: Array<{
@@ -120,6 +133,31 @@ export const QuizEngineLive = Layer.effect(
                   const endedGame = yield* gameService
                     .updateStatus("round-ended")
                     .pipe(mapGameError);
+
+                  // Calculate team scores if teams exist
+                  const teams = yield* quizRepository.getTeams().pipe(mapGameError);
+                  if (teams.length > 0) {
+                    const allAnswers: Array<{ userId: string; points: number }> = [];
+                    for (const q of questions) {
+                      const qAnswers = yield* quizRepository
+                        .getAnswersByQuestion(q.id)
+                        .pipe(mapGameError);
+                      allAnswers.push(
+                        ...qAnswers.map((a) => ({ userId: a.userId, points: a.points })),
+                      );
+                    }
+                    const teamScores = teams.map((t) => {
+                      const memberIds = t.playerIds as string[];
+                      const memberAnswers = allAnswers.filter((a) => memberIds.includes(a.userId));
+                      return {
+                        teamId: t.id,
+                        teamName: t.name,
+                        score: memberAnswers.reduce((sum, a) => sum + a.points, 0),
+                      };
+                    });
+                    yield* broadcastSync("teamScores", "update", teamScores);
+                  }
+
                   yield* broadcastSync("game", "update", endedGame);
                   return stateChange(endedGame);
                 }
