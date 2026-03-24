@@ -1,5 +1,10 @@
 import alchemy from "alchemy";
-import { SvelteKit, D1Database, R2Bucket } from "alchemy/cloudflare";
+import {
+  SvelteKit,
+  D1Database,
+  R2Bucket,
+  DurableObjectNamespace,
+} from "alchemy/cloudflare";
 
 const app = await alchemy("party-games", {
   phase: process.argv.includes("--destroy") ? "destroy" : "up",
@@ -10,8 +15,11 @@ const images = await R2Bucket("party-games-images");
 
 await SvelteKit("party-games", {
   cwd: "./apps/web",
-  bindings: { DB: db, IMAGES: images },
-  durableObjects: { ROOM_DO: { className: "RoomDO" } },
+  bindings: {
+    DB: db,
+    IMAGES: images,
+    ROOM_DO: DurableObjectNamespace("room-do", { className: "RoomDO" }),
+  },
 });
 
 await app.finalize();
