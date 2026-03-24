@@ -1,20 +1,18 @@
 import { Effect } from "effect";
-import { AuthService } from "../modules/auth";
-import { UnauthorizedError } from "../modules/auth";
+import { AuthService, UnauthorizedError } from "../modules/auth";
 
-export const requireAuth = (token: string | null | undefined) =>
+export const requireAuth = (headers: Headers) =>
   Effect.gen(function* () {
-    if (!token) return yield* Effect.fail(new UnauthorizedError({ message: "Missing token" }));
     const auth = yield* AuthService;
-    const session = yield* auth.getSession(token);
-    if (!session) return yield* Effect.fail(new UnauthorizedError({ message: "Invalid session" }));
+    const session = yield* auth.getSession(headers);
+    if (!session)
+      return yield* Effect.fail(new UnauthorizedError({ message: "Not authenticated" }));
     return session.user;
   });
 
-export const optionalAuth = (token: string | null | undefined) =>
+export const optionalAuth = (headers: Headers) =>
   Effect.gen(function* () {
-    if (!token) return undefined;
     const auth = yield* AuthService;
-    const session = yield* auth.getSession(token);
+    const session = yield* auth.getSession(headers);
     return session?.user;
   });

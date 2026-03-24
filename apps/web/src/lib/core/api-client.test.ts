@@ -13,7 +13,7 @@ describe("createApiClient", () => {
 
   test("get sends GET request and returns JSON", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({ id: 1 }));
-    const client = createApiClient("http://localhost:3000", () => null);
+    const client = createApiClient("http://localhost:3000");
 
     const result = await client.get<{ id: number }>("/users");
 
@@ -25,7 +25,7 @@ describe("createApiClient", () => {
 
   test("post sends POST request with body", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({ ok: true }));
-    const client = createApiClient("http://localhost:3000", () => null);
+    const client = createApiClient("http://localhost:3000");
 
     const result = await client.post<{ ok: boolean }>("/rooms", { name: "Test" });
 
@@ -37,31 +37,19 @@ describe("createApiClient", () => {
     expect(result).toEqual({ ok: true });
   });
 
-  test("includes Authorization header when token is present", async () => {
+  test("sends credentials include for cookies", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
-    const client = createApiClient("http://localhost:3000", () => "my-token");
+    const client = createApiClient("http://localhost:3000");
 
     await client.get("/test");
 
     const [, init] = fetchSpy.mock.calls[0];
-    const headers = init?.headers as Headers;
-    expect(headers.get("Authorization")).toBe("Bearer my-token");
-  });
-
-  test("does not include Authorization header when token is null", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
-    const client = createApiClient("http://localhost:3000", () => null);
-
-    await client.get("/test");
-
-    const [, init] = fetchSpy.mock.calls[0];
-    const headers = init?.headers as Headers;
-    expect(headers.get("Authorization")).toBeNull();
+    expect(init?.credentials).toBe("include");
   });
 
   test("always sets Content-Type to application/json", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
-    const client = createApiClient("http://localhost:3000", () => null);
+    const client = createApiClient("http://localhost:3000");
 
     await client.get("/test");
 

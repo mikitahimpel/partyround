@@ -46,12 +46,15 @@ const MockQuizGenerator = Layer.succeed(QuizGeneratorService, {
 
 const MockAuth = Layer.succeed(AuthService, {
   handler: async () => new Response("ok"),
-  getSession: (token: string) => {
-    if (token === "valid-token")
-      return Effect.succeed({ user: { id: "user-1", name: "Test", email: "t@t.com" } });
+  getSession: (headers: Headers) => {
+    const cookie = headers.get("cookie") ?? "";
+    if (cookie.includes("valid-session"))
+      return Effect.succeed({
+        user: { id: "user-1", name: "Test", email: "t@t.com", isGuest: false },
+      });
     return Effect.succeed(null);
   },
-  createGuestSession: () => Effect.succeed({ userId: "guest-1", sessionToken: "guest-token" }),
+  createGuestSession: () => Effect.succeed({ userId: "guest-1" }),
 } as any);
 
 const TestLayer = Layer.mergeAll(MockQuizRepo, MockQuizGenerator, MockAuth);
@@ -65,7 +68,9 @@ describe("generate-quiz question history wiring", () => {
     const result = await Effect.runPromise(
       Effect.gen(function* () {
         const auth = yield* AuthService;
-        const session = yield* auth.getSession("valid-token");
+        const session = yield* auth.getSession(
+          new Headers({ cookie: "better-auth.session_token=valid-session" }),
+        );
         const userId = session?.user.id;
 
         const quizRepo = yield* QuizRepository;
@@ -108,7 +113,7 @@ describe("generate-quiz question history wiring", () => {
     const result = await Effect.runPromise(
       Effect.gen(function* () {
         const auth = yield* AuthService;
-        const session = yield* auth.getSession("invalid-token");
+        const session = yield* auth.getSession(new Headers());
         const userId = session?.user.id;
 
         const quizRepo = yield* QuizRepository;

@@ -24,14 +24,10 @@ export async function joinRoomAsGuest(
   code: string,
   displayName: string,
 ): Promise<void> {
-  const data = await apiClient.post<{ sessionToken?: string; userId?: string }>(
-    `/rooms/${code}/join`,
-    {
-      code,
-      displayName,
-    },
-  );
-  if (data.sessionToken) sessionStore.setToken(data.sessionToken);
+  const data = await apiClient.post<{ userId?: string }>(`/rooms/${code}/join`, {
+    code,
+    displayName,
+  });
   sessionStore.setUserId(data.userId ?? "guest");
   goto(`/app/room/${code}`);
 }

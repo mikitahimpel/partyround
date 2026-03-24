@@ -6,17 +6,6 @@ describe("SessionStore", () => {
     localStorage.clear();
   });
 
-  test("getToken returns null when no token is set", () => {
-    const store = createSessionStore();
-    expect(store.getToken()).toBe(null);
-  });
-
-  test("setToken and getToken round-trip", () => {
-    const store = createSessionStore();
-    store.setToken("my-token");
-    expect(store.getToken()).toBe("my-token");
-  });
-
   test("getUserId returns null when no userId is set", () => {
     const store = createSessionStore();
     expect(store.getUserId()).toBe(null);
@@ -28,14 +17,10 @@ describe("SessionStore", () => {
     expect(store.getUserId()).toBe("user-42");
   });
 
-  test("clear removes token and userId", () => {
+  test("clear removes userId", () => {
     const store = createSessionStore();
-    store.setToken("tok");
     store.setUserId("uid");
-
     store.clear();
-
-    expect(store.getToken()).toBe(null);
     expect(store.getUserId()).toBe(null);
   });
 });

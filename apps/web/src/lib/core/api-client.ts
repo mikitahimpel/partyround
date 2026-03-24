@@ -2,21 +2,21 @@ import { getContext, setContext } from "svelte";
 
 const API_CTX = Symbol("api-client");
 
-export type TokenProvider = () => string | null;
-
 export type ApiClient = {
   readonly fetch: (path: string, init?: RequestInit) => Promise<Response>;
   readonly get: <T = unknown>(path: string) => Promise<T>;
   readonly post: <T = unknown>(path: string, body: unknown) => Promise<T>;
 };
 
-export function createApiClient(baseUrl: string, getToken: TokenProvider): ApiClient {
+export function createApiClient(baseUrl: string): ApiClient {
   const authFetch = (path: string, init?: RequestInit): Promise<Response> => {
-    const token = getToken();
     const headers = new Headers(init?.headers);
     headers.set("Content-Type", "application/json");
-    if (token) headers.set("Authorization", `Bearer ${token}`);
-    return globalThis.fetch(`${baseUrl}${path}`, { ...init, headers });
+    return globalThis.fetch(`${baseUrl}${path}`, {
+      ...init,
+      headers,
+      credentials: "include",
+    });
   };
 
   return {

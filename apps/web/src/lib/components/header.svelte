@@ -1,12 +1,13 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
-  import { getSessionStore } from "$lib/core";
+  import { getSessionStore, getApiClient } from "$lib/core";
   import { logout } from "$lib/modules/auth/auth-service";
 
   const sessionStore = getSessionStore();
+  const apiClient = getApiClient();
 
   function handleLogout() {
-    logout(sessionStore);
+    logout(apiClient, sessionStore);
   }
 </script>
 

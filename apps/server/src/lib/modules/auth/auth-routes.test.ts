@@ -4,15 +4,15 @@ import { AuthService } from "./auth-service";
 
 const MockAuth = Layer.succeed(AuthService, {
   handler: async (_request: Request) => new Response(JSON.stringify({ ok: true })),
-  getSession: (token: string) => {
-    if (token === "valid-token")
+  getSession: (headers: Headers) => {
+    const cookie = headers.get("cookie") ?? "";
+    if (cookie.includes("valid-session"))
       return Effect.succeed({
         user: { id: "user-1", name: "Test User", email: "test@example.com", isGuest: false },
       });
     return Effect.succeed(null);
   },
-  createGuestSession: (displayName: string) =>
-    Effect.succeed({ userId: `guest-${displayName}`, sessionToken: "guest-token" }),
+  createGuestSession: (displayName: string) => Effect.succeed({ userId: `guest-${displayName}` }),
 });
 
 describe("auth-routes logic", () => {
@@ -29,31 +29,32 @@ describe("auth-routes logic", () => {
     expect(body).toEqual({ ok: true });
   });
 
-  test("getSession with valid token returns user", async () => {
+  test("getSession with valid cookie returns user", async () => {
+    const headers = new Headers({ cookie: "better-auth.session_token=valid-session" });
     const result = await Effect.runPromise(
       Effect.gen(function* () {
         const auth = yield* AuthService;
-        return yield* auth.getSession("valid-token");
+        return yield* auth.getSession(headers);
       }).pipe(Effect.provide(MockAuth)),
     );
 
     expect(result).not.toBeNull();
     expect(result!.user.id).toBe("user-1");
-    expect(result!.user.name).toBe("Test User");
   });
 
-  test("getSession with invalid token returns null", async () => {
+  test("getSession with no cookie returns null", async () => {
+    const headers = new Headers();
     const result = await Effect.runPromise(
       Effect.gen(function* () {
         const auth = yield* AuthService;
-        return yield* auth.getSession("bad-token");
+        return yield* auth.getSession(headers);
       }).pipe(Effect.provide(MockAuth)),
     );
 
     expect(result).toBeNull();
   });
 
-  test("createGuestSession returns userId and token", async () => {
+  test("createGuestSession returns userId", async () => {
     const result = await Effect.runPromise(
       Effect.gen(function* () {
         const auth = yield* AuthService;
@@ -62,6 +63,5 @@ describe("auth-routes logic", () => {
     );
 
     expect(result.userId).toBe("guest-TestGuest");
-    expect(result.sessionToken).toBe("guest-token");
   });
 });

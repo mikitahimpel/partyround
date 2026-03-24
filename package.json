@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "cd apps/web && pnpm vite dev",
+    "dev:wrangler": "cd apps/web && pnpm build && npx wrangler pages dev .svelte-kit/cloudflare",
     "dev:alchemy": "alchemy dev alchemy.run.ts",
     "build": "pnpm -r build",
     "check": "vp check",

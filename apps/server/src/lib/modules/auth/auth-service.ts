@@ -5,14 +5,14 @@ import { AuthAdapter } from "./auth-adapter";
 export type AuthClient = {
   readonly handler: (request: Request) => Promise<Response>;
   readonly getSession: (
-    token: string,
+    headers: Headers,
   ) => Effect.Effect<
     { user: { id: string; name: string; email: string | null; isGuest: boolean } } | null,
     AuthError
   >;
   readonly createGuestSession: (
     displayName: string,
-  ) => Effect.Effect<{ userId: string; sessionToken: string }, AuthError>;
+  ) => Effect.Effect<{ userId: string }, AuthError>;
 };
 
 export class AuthService extends Context.Tag("AuthService")<AuthService, AuthClient>() {}
@@ -25,11 +25,9 @@ export const AuthServiceLive = Layer.effect(
     return {
       handler: (request: Request) => auth.handler(request),
 
-      getSession: (token: string) =>
+      getSession: (headers: Headers) =>
         Effect.tryPromise({
           try: async () => {
-            const headers = new Headers();
-            headers.set("Authorization", `Bearer ${token}`);
             const session = await auth.api.getSession({ headers });
             if (!session) return null;
             return {
@@ -55,14 +53,11 @@ export const AuthServiceLive = Layer.effect(
               body: { name: displayName, email: guestEmail, password: guestPassword },
             });
 
-            if (!signUpResponse?.token) {
+            if (!signUpResponse) {
               throw new Error("Failed to create guest session");
             }
 
-            return {
-              userId: signUpResponse.user.id,
-              sessionToken: signUpResponse.token,
-            };
+            return { userId: signUpResponse.user.id };
           },
           catch: (e): AuthError => new AuthError({ message: String(e) }),
         }),

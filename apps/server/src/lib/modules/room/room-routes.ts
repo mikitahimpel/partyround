@@ -22,12 +22,11 @@ export const roomRoutes = new Hono<HonoEnv>();
 
 roomRoutes.post("/", async (c) => {
   const body = await c.req.json();
-  const token = c.req.header("Authorization")?.replace("Bearer ", "");
 
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
-      const user = yield* requireAuth(token);
+      const user = yield* requireAuth(c.req.raw.headers);
       const roomService = yield* RoomService;
       return yield* roomService.create({
         name: body.name,
@@ -49,12 +48,10 @@ roomRoutes.get("/:code", async (c) =>
 );
 
 roomRoutes.get("/", async (c) => {
-  const token = c.req.header("Authorization")?.replace("Bearer ", "");
-
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
-      const user = yield* requireAuth(token);
+      const user = yield* requireAuth(c.req.raw.headers);
       const roomService = yield* RoomService;
       return yield* roomService.listByUser(user.id);
     }),
@@ -63,13 +60,12 @@ roomRoutes.get("/", async (c) => {
 });
 
 roomRoutes.put("/:code", async (c) => {
-  const token = c.req.header("Authorization")?.replace("Bearer ", "");
   const body = await c.req.json();
 
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
-      yield* requireAuth(token);
+      yield* requireAuth(c.req.raw.headers);
       const roomService = yield* RoomService;
       return yield* roomService.update(c.req.param("code"), body);
     }),
@@ -87,7 +83,7 @@ roomRoutes.post("/:code/join", async (c) => {
       const guestSession = yield* auth.createGuestSession(body.displayName ?? "Guest");
       const roomService = yield* RoomService;
       const room = yield* roomService.getByCode(c.req.param("code"));
-      return { room, sessionToken: guestSession.sessionToken, userId: guestSession.userId };
+      return { room, userId: guestSession.userId };
     }),
     c.get("layer"),
   );
@@ -106,7 +102,7 @@ roomRoutes.post("/:code/suggest-roles", async (c) => {
 
 roomRoutes.post("/:code/generate-quiz", async (c) => {
   const body = await c.req.json();
-  const token = c.req.header("Authorization")?.replace("Bearer ", "");
+
   const aiConfig = getAiConfig(c.env);
 
   const layer = Layer.merge(
@@ -120,7 +116,7 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
-      const user = yield* optionalAuth(token);
+      const user = yield* optionalAuth(c.req.raw.headers);
       const quizRepo = yield* QuizRepository;
 
       const excludeHashes = user ? yield* quizRepo.getSeenQuestionHashes(user.id) : [];

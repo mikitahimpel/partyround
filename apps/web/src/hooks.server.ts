@@ -9,12 +9,9 @@ export const handle: Handle = async ({ event, resolve }) => {
     return resolve(event);
   }
 
-  const token =
-    event.cookies.get("token") ??
-    event.request.headers.get("Authorization")?.replace("Bearer ", "") ??
-    null;
+  const sessionCookie = event.cookies.get("better-auth.session_token");
 
-  if (!token) {
+  if (!sessionCookie) {
     throw redirect(302, "/login");
   }
 

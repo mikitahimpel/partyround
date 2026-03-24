@@ -9,7 +9,7 @@
   const queryClient = new QueryClient();
 
   setSessionStore(sessionStore);
-  setApiClient(createApiClient("/api", sessionStore.getToken));
+  setApiClient(createApiClient("/api"));
 </script>
 
 <QueryClientProvider client={queryClient}>
