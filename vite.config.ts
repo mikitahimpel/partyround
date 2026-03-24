@@ -1,6 +1,17 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: "server",
+          include: ["apps/server/src/**/*.test.ts"],
+        },
+      },
+      "apps/web/vitest.config.ts",
+    ],
+  },
   fmt: {
     ignorePatterns: [
       "dist/**",

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { PlayerService, PlayerServiceLive } from "./player-service";
 import { PlayerRepository } from "./player-repository";
@@ -22,17 +22,19 @@ const makePlayerRepoLayer = (initialRows: any[] = []) => {
 };
 
 describe("PlayerService", () => {
-  it.effect("create returns a new player", () =>
+  it("create returns a new player", () =>
     Effect.gen(function* () {
       const playerService = yield* PlayerService;
       const result = yield* playerService.create({ userId: "user-1", isAdmin: true });
       expect(result.userId).toBe("user-1");
       expect(result.isAdmin).toBe(true);
       expect(result.status).toBe("not-ready");
-    }).pipe(Effect.provide(PlayerServiceLive.pipe(Layer.provide(makePlayerRepoLayer())))),
-  );
+    }).pipe(
+      Effect.provide(PlayerServiceLive.pipe(Layer.provide(makePlayerRepoLayer()))),
+      Effect.runPromise,
+    ));
 
-  it.effect("getAll returns all players", () =>
+  it("getAll returns all players", () =>
     Effect.gen(function* () {
       const playerService = yield* PlayerService;
       const result = yield* playerService.getAll();
@@ -50,10 +52,10 @@ describe("PlayerService", () => {
           ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 
-  it.effect("updateStatus changes player status", () =>
+  it("updateStatus changes player status", () =>
     Effect.gen(function* () {
       const playerService = yield* PlayerService;
       const result = yield* playerService.updateStatus({ userId: "u1", status: "ready" });
@@ -61,9 +63,11 @@ describe("PlayerService", () => {
     }).pipe(
       Effect.provide(
         PlayerServiceLive.pipe(
-          Layer.provide(makePlayerRepoLayer([{ userId: "u1", isAdmin: true, status: "not-ready" }])),
+          Layer.provide(
+            makePlayerRepoLayer([{ userId: "u1", isAdmin: true, status: "not-ready" }]),
+          ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 });

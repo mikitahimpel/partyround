@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { GameService, GameServiceLive } from "./game-service";
 import { GameRepository } from "./game-repository";
@@ -28,16 +28,18 @@ const makeGameRepoLayer = (initialRows: any[] = []) => {
 };
 
 describe("GameService", () => {
-  it.effect("create returns a game in waiting status", () =>
+  it("create returns a game in waiting status", () =>
     Effect.gen(function* () {
       const gameService = yield* GameService;
       const result = yield* gameService.create();
       expect(result.status).toBe("waiting");
       expect(result.activeRound).toBe(null);
-    }).pipe(Effect.provide(GameServiceLive.pipe(Layer.provide(makeGameRepoLayer())))),
-  );
+    }).pipe(
+      Effect.provide(GameServiceLive.pipe(Layer.provide(makeGameRepoLayer()))),
+      Effect.runPromise,
+    ));
 
-  it.effect("get returns the game", () =>
+  it("get returns the game", () =>
     Effect.gen(function* () {
       const gameService = yield* GameService;
       const result = yield* gameService.get();
@@ -47,22 +49,26 @@ describe("GameService", () => {
       Effect.provide(
         GameServiceLive.pipe(
           Layer.provide(
-            makeGameRepoLayer([{ id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 }]),
+            makeGameRepoLayer([
+              { id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 },
+            ]),
           ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 
-  it.effect("get fails when no game exists", () =>
+  it("get fails when no game exists", () =>
     Effect.gen(function* () {
       const gameService = yield* GameService;
       const error = yield* gameService.get().pipe(Effect.flip);
       expect(error._tag).toBe("GameNotFoundError");
-    }).pipe(Effect.provide(GameServiceLive.pipe(Layer.provide(makeGameRepoLayer())))),
-  );
+    }).pipe(
+      Effect.provide(GameServiceLive.pipe(Layer.provide(makeGameRepoLayer()))),
+      Effect.runPromise,
+    ));
 
-  it.effect("updateStatus changes game status", () =>
+  it("updateStatus changes game status", () =>
     Effect.gen(function* () {
       const gameService = yield* GameService;
       const result = yield* gameService.updateStatus("playing");
@@ -71,10 +77,12 @@ describe("GameService", () => {
       Effect.provide(
         GameServiceLive.pipe(
           Layer.provide(
-            makeGameRepoLayer([{ id: 1, status: "waiting", activeRound: null, activeRolePosition: null }]),
+            makeGameRepoLayer([
+              { id: 1, status: "waiting", activeRound: null, activeRolePosition: null },
+            ]),
           ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 });

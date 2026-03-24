@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { hashQuestion } from "./quiz-generator";
 
 describe("quiz-generator pure functions", () => {

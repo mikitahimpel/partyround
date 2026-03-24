@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { AuthService, AuthServiceLive } from "./auth-service";
 import { AuthAdapter } from "./auth-adapter";
@@ -23,7 +23,7 @@ const MockAuthAdapter = Layer.succeed(AuthAdapter, {
 const TestLayer = AuthServiceLive.pipe(Layer.provide(MockAuthAdapter));
 
 describe("AuthService", () => {
-  it.effect("getSession returns user for valid session cookie", () =>
+  it("getSession returns user for valid session cookie", () =>
     Effect.gen(function* () {
       const auth = yield* AuthService;
       const headers = new Headers({ cookie: "better-auth.session_token=valid-session" });
@@ -32,15 +32,13 @@ describe("AuthService", () => {
       expect(result!.user.id).toBe("user-1");
       expect(result!.user.name).toBe("Test User");
       expect(result!.user.isGuest).toBe(false);
-    }).pipe(Effect.provide(TestLayer)),
-  );
+    }).pipe(Effect.provide(TestLayer), Effect.runPromise));
 
-  it.effect("getSession returns null for no session", () =>
+  it("getSession returns null for no session", () =>
     Effect.gen(function* () {
       const auth = yield* AuthService;
       const headers = new Headers();
       const result = yield* auth.getSession(headers);
       expect(result).toBeNull();
-    }).pipe(Effect.provide(TestLayer)),
-  );
+    }).pipe(Effect.provide(TestLayer), Effect.runPromise));
 });

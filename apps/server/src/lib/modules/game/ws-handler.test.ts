@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { handleConnect, handleDisconnect } from "./ws-handler";
 import { PlayerService } from "./player-service";
@@ -29,7 +29,11 @@ const makeTestLayer = (initialPlayers: any[] = []) => {
   const MockGameService = Layer.sync(GameService, () => ({
     create: () => {
       gameCreated = true;
-      return Effect.succeed({ status: "waiting" as const, activeRound: null, activeRolePosition: null });
+      return Effect.succeed({
+        status: "waiting" as const,
+        activeRound: null,
+        activeRolePosition: null,
+      });
     },
     get: () =>
       Effect.succeed({ status: "waiting" as const, activeRound: null, activeRolePosition: null }),
@@ -59,7 +63,7 @@ const makeTestLayer = (initialPlayers: any[] = []) => {
 };
 
 describe("WS Handler", () => {
-  it.effect("first player connects as admin and creates game", () => {
+  it("first player connects as admin and creates game", () => {
     const { layer, broadcasts, isGameCreated } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -70,10 +74,10 @@ describe("WS Handler", () => {
       expect(broadcasts).toHaveLength(1);
       expect(broadcasts[0].entity).toBe("player");
       expect(broadcasts[0].action).toBe("insert");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("second player connects as non-admin", () => {
+  it("second player connects as non-admin", () => {
     const { layer, broadcasts } = makeTestLayer([
       { userId: "user-1", isAdmin: true, status: "ready" },
     ]);
@@ -84,10 +88,10 @@ describe("WS Handler", () => {
       expect(result.isAdmin).toBe(false);
       expect(broadcasts).toHaveLength(1);
       expect(broadcasts[0].action).toBe("insert");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("reconnecting player resets to not-ready", () => {
+  it("reconnecting player resets to not-ready", () => {
     const { layer, broadcasts } = makeTestLayer([
       { userId: "user-1", isAdmin: true, status: "ready" },
     ]);
@@ -96,10 +100,10 @@ describe("WS Handler", () => {
       const result = yield* handleConnect("user-1");
       expect(result.status).toBe("not-ready");
       expect(broadcasts[0].action).toBe("update");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("disconnect sets player to disconnected", () => {
+  it("disconnect sets player to disconnected", () => {
     const { layer, players, broadcasts } = makeTestLayer([
       { userId: "user-1", isAdmin: true, status: "ready" },
     ]);
@@ -108,6 +112,6 @@ describe("WS Handler", () => {
       yield* handleDisconnect("user-1");
       expect(players[0].status).toBe("disconnected");
       expect(broadcasts[0].action).toBe("update");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

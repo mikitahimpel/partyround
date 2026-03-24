@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { GameEngine } from "@party-games/schema";
 import { WhoAmIEngineLive } from "./who-am-i";
@@ -45,7 +45,8 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
     insert: (args: any) => Effect.succeed(args),
     findAll: () => Effect.succeed(players),
     findByUserId: () => Effect.succeed(undefined),
-    updateStatus: (userId: string, status: string) => Effect.succeed({ userId, isAdmin: false, status }),
+    updateStatus: (userId: string, status: string) =>
+      Effect.succeed({ userId, isAdmin: false, status }),
     remove: () => Effect.succeed(undefined as void),
   }));
 
@@ -95,7 +96,7 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
 };
 
 describe("Who Am I Engine", () => {
-  it.effect("setup creates roles for all players", () => {
+  it("setup creates roles for all players", () => {
     const { layer, roles, broadcasts } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -108,10 +109,10 @@ describe("Who Am I Engine", () => {
       expect(result.game.activeRound).toBe(1);
       expect(roles).toHaveLength(2);
       expect(broadcasts.length).toBeGreaterThan(0);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("handleAction ready updates player status", () => {
+  it("handleAction ready updates player status", () => {
     const { layer } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -119,10 +120,10 @@ describe("Who Am I Engine", () => {
       const result = yield* engine.handleAction({ action: "ready", payload: {}, userId: "u1" });
       expect(result.events.length).toBeGreaterThan(0);
       expect(result.events[0].entity).toBe("player");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("handleAction start fails with not enough players", () => {
+  it("handleAction start fails with not enough players", () => {
     const { layer } = makeTestLayer({
       players: [{ userId: "u1", isAdmin: true, status: "ready" as const }],
     });
@@ -134,6 +135,6 @@ describe("Who Am I Engine", () => {
         .pipe(Effect.flip);
       expect(error._tag).toBe("GameError");
       expect(error.code).toBe("NOT_ENOUGH_PLAYERS");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

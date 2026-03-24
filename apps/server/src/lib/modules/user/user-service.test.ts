@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { UserService, UserServiceLive } from "./user-service";
 import { UserRepository } from "./user-repository";
@@ -15,7 +15,7 @@ const MockUserRepository = Layer.succeed(UserRepository, {
 const TestLayer = UserServiceLive.pipe(Layer.provide(MockUserRepository));
 
 describe("UserService", () => {
-  it.effect("getByIds returns users", () =>
+  it("getByIds returns users", () =>
     Effect.gen(function* () {
       const userService = yield* UserService;
       const result = yield* userService.getByIds(["u1", "u2"]);
@@ -25,14 +25,12 @@ describe("UserService", () => {
       expect(result[0].isGuest).toBe(false);
       expect(result[1].id).toBe("u2");
       expect(result[1].isGuest).toBe(true);
-    }).pipe(Effect.provide(TestLayer)),
-  );
+    }).pipe(Effect.provide(TestLayer), Effect.runPromise));
 
-  it.effect("getByIds with empty array returns empty", () =>
+  it("getByIds with empty array returns empty", () =>
     Effect.gen(function* () {
       const userService = yield* UserService;
       const result = yield* userService.getByIds([]);
       expect(result).toHaveLength(0);
-    }).pipe(Effect.provide(TestLayer)),
-  );
+    }).pipe(Effect.provide(TestLayer), Effect.runPromise));
 });

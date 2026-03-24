@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { GameEngine } from "@party-games/schema";
 import { QuizEngineLive } from "./quiz";
@@ -98,7 +98,7 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
 };
 
 describe("Quiz Engine", () => {
-  it.effect("setup creates game in planning state", () => {
+  it("setup creates game in planning state", () => {
     const { layer, broadcasts } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -110,10 +110,10 @@ describe("Quiz Engine", () => {
       expect(result.game.status).toBe("planning");
       expect(result.game.activeRound).toBe(1);
       expect(broadcasts.length).toBeGreaterThan(0);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("load-questions action stores questions and broadcasts them", () => {
+  it("load-questions action stores questions and broadcasts them", () => {
     const { layer, storedQuestions } = makeTestLayer({
       initialGame: { id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 },
     });
@@ -157,10 +157,10 @@ describe("Quiz Engine", () => {
       expect(result.events).toHaveLength(2);
       expect(result.events[0].entity).toBe("question");
       expect(result.events[0].action).toBe("insert");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("submit-answer with correct answer scores points", () => {
+  it("submit-answer with correct answer scores points", () => {
     const { layer, storedQuestions, storedAnswers } = makeTestLayer({
       initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
     });
@@ -190,10 +190,10 @@ describe("Quiz Engine", () => {
       expect(storedAnswers).toHaveLength(1);
       expect(storedAnswers[0].isCorrect).toBe(true);
       expect(storedAnswers[0].points).toBe(10);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("submit-answer with incorrect answer scores 0 points", () => {
+  it("submit-answer with incorrect answer scores 0 points", () => {
     const { layer, storedQuestions, storedAnswers } = makeTestLayer({
       initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
     });
@@ -223,10 +223,10 @@ describe("Quiz Engine", () => {
       expect(storedAnswers).toHaveLength(1);
       expect(storedAnswers[0].isCorrect).toBe(false);
       expect(storedAnswers[0].points).toBe(0);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("start action fails with not enough players", () => {
+  it("start action fails with not enough players", () => {
     const { layer } = makeTestLayer({
       players: [{ userId: "u1", isAdmin: true, status: "ready" as const }],
     });
@@ -238,10 +238,10 @@ describe("Quiz Engine", () => {
         .pipe(Effect.flip);
       expect(error._tag).toBe("GameError");
       expect(error.code).toBe("NOT_ENOUGH_PLAYERS");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("start action fails when caller is not admin", () => {
+  it("start action fails when caller is not admin", () => {
     const { layer } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -251,10 +251,10 @@ describe("Quiz Engine", () => {
         .pipe(Effect.flip);
       expect(error._tag).toBe("GameError");
       expect(error.code).toBe("NOT_ADMIN");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("create-teams action stores teams and broadcasts them", () => {
+  it("create-teams action stores teams and broadcasts them", () => {
     const { layer, storedTeams, broadcasts } = makeTestLayer({
       initialGame: { id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 },
     });
@@ -278,10 +278,10 @@ describe("Quiz Engine", () => {
       expect(result.events[0].entity).toBe("team");
       expect(result.events[0].action).toBe("insert");
       expect(broadcasts.some((b: any) => b.entity === "team")).toBe(true);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("submit-answer calculates team scores at round end", () => {
+  it("submit-answer calculates team scores at round end", () => {
     const { layer, storedQuestions, storedTeams, broadcasts } = makeTestLayer({
       initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
     });
@@ -331,6 +331,6 @@ describe("Quiz Engine", () => {
       const betaScore = teamScoreBroadcast.data.find((t: any) => t.teamId === "t2");
       expect(alphaScore.score).toBe(10);
       expect(betaScore.score).toBe(0);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

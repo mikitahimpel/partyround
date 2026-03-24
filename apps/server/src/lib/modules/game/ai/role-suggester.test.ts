@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { RoleSuggesterService } from "./role-suggester";
 import { AiGenerationError } from "../game-errors";
@@ -19,30 +19,27 @@ const FailingRoleSuggesterLayer = Layer.succeed(RoleSuggesterService, {
 });
 
 describe("RoleSuggesterService", () => {
-  it.effect("returns suggestions without a theme", () =>
+  it("returns suggestions without a theme", () =>
     Effect.gen(function* () {
       const service = yield* RoleSuggesterService;
       const result = yield* service.suggest();
       expect(result).toEqual(mockSuggestions);
       expect(result.length).toBeGreaterThanOrEqual(5);
-    }).pipe(Effect.provide(MockRoleSuggesterLayer)),
-  );
+    }).pipe(Effect.provide(MockRoleSuggesterLayer), Effect.runPromise));
 
-  it.effect("returns themed suggestions", () =>
+  it("returns themed suggestions", () =>
     Effect.gen(function* () {
       const service = yield* RoleSuggesterService;
       const result = yield* service.suggest("science");
       expect(result).toContain("Marie Curie");
       expect(result).toContain("Isaac Newton");
-    }).pipe(Effect.provide(MockRoleSuggesterLayer)),
-  );
+    }).pipe(Effect.provide(MockRoleSuggesterLayer), Effect.runPromise));
 
-  it.effect("fails with AiGenerationError", () =>
+  it("fails with AiGenerationError", () =>
     Effect.gen(function* () {
       const service = yield* RoleSuggesterService;
       const error = yield* service.suggest().pipe(Effect.flip);
       expect(error._tag).toBe("AiGenerationError");
       expect(error.message).toBe("API unavailable");
-    }).pipe(Effect.provide(FailingRoleSuggesterLayer)),
-  );
+    }).pipe(Effect.provide(FailingRoleSuggesterLayer), Effect.runPromise));
 });
