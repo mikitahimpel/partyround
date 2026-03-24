@@ -10,7 +10,16 @@ const handler: RequestHandler = async ({ request, platform, params }) => {
   const url = new URL(request.url);
   url.pathname = `/${params.path}`;
   const rewrittenRequest = new Request(url.toString(), request);
-  return app.fetch(rewrittenRequest, env);
+
+  try {
+    return await app.fetch(rewrittenRequest, env);
+  } catch (error) {
+    console.error("API error:", error);
+    return new Response(JSON.stringify({ error: String(error) }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
 };
 
 export const GET = handler;
