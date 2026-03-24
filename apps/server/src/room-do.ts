@@ -9,8 +9,7 @@ import {
   RoleRepositoryLive,
   QuizRepositoryLive,
   makeWsBroadcastLayer,
-  WhoAmIEngineLive,
-  QuizEngineLive,
+  getEngineLayer,
   handleConnect,
   handleDisconnect,
   handleWsMessage,
@@ -20,6 +19,12 @@ import { runWithLayer } from "./lib/run-effect";
 
 export class RoomDO extends DurableObject {
   #mode: "who-am-i" | "quiz" = "who-am-i";
+  #lastActivity = Date.now();
+
+  #resetActivity() {
+    this.#lastActivity = Date.now();
+    this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
+  }
 
   constructor(ctx: DurableObjectState, env: Record<string, unknown>) {
     super(ctx, env);
@@ -33,6 +38,7 @@ export class RoomDO extends DurableObject {
           ctx.storage.sql.exec(`${stmt};`);
         }
       }
+      this.#resetActivity();
     });
   }
 
@@ -50,13 +56,14 @@ export class RoomDO extends DurableObject {
       QuizRepositoryLive,
     ).pipe(Layer.provide(dbLayer));
 
-    const engineLayer = this.#mode === "quiz" ? QuizEngineLive : WhoAmIEngineLive;
+    const engineLayer = getEngineLayer(this.#mode);
     const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive, engineLayer);
 
     return services.pipe(Layer.provide(repositories), Layer.provideMerge(broadcastLayer));
   }
 
   async fetch(request: Request): Promise<Response> {
+    this.#resetActivity();
     const url = new URL(request.url);
 
     const mode = url.searchParams.get("mode");
@@ -96,6 +103,7 @@ export class RoomDO extends DurableObject {
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    this.#resetActivity();
     if (typeof message !== "string") return;
     const attachment = ws.deserializeAttachment() as { userId?: string };
     const userId = attachment?.userId;
@@ -105,7 +113,7 @@ export class RoomDO extends DurableObject {
       const result = await runWithLayer(handleWsMessage(userId, message), this.#getLayer());
       if (result) ws.send(JSON.stringify(result));
     } catch (e) {
-      ws.send(JSON.stringify({ type: "error", message: String(e) }));
+      ws.send(JSON.stringify({ type: "error", code: "INTERNAL_ERROR", message: String(e) }));
     }
   }
 
@@ -123,5 +131,15 @@ export class RoomDO extends DurableObject {
 
   async webSocketError(_ws: WebSocket, error: unknown): Promise<void> {
     console.error("WebSocket error:", error);
+  }
+
+  async alarm(): Promise<void> {
+    const sockets = this.ctx.getWebSockets();
+    if (sockets.length === 0) {
+      await this.ctx.storage.deleteAll();
+      return;
+    }
+    // Still active, reschedule
+    this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
   }
 }

@@ -5,38 +5,136 @@ export type SyncEvent<T = unknown> = {
   readonly data: T;
 };
 
+export type WsError = {
+  readonly code: string;
+  readonly message: string;
+  readonly action?: string;
+};
+
 export type WsClient = {
   readonly sendAction: (action: string, payload: unknown) => void;
   readonly onEntity: <T>(entity: string, callback: (event: SyncEvent<T>) => void) => () => void;
+  readonly onConnectionChange: (callback: (connected: boolean) => void) => () => void;
+  readonly onError: (callback: (error: WsError) => void) => () => void;
   readonly close: () => void;
 };
+
+const INITIAL_BACKOFF_MS = 1000;
+const MAX_BACKOFF_MS = 30000;
 
 export function createWsClient(roomCode: string, userId: string, mode?: string): WsClient {
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
   const modeParam = mode ? `&mode=${mode}` : "";
   const url = `${protocol}//${location.host}/api/ws/room/${roomCode}?userId=${userId}${modeParam}`;
-  const ws = new WebSocket(url);
 
   const listeners = new Map<string, Set<(event: SyncEvent) => void>>();
+  const connectionListeners = new Set<(connected: boolean) => void>();
+  const errorListeners = new Set<(error: WsError) => void>();
+  const messageQueue: string[] = [];
 
-  ws.addEventListener("message", (event) => {
-    try {
-      const msg = JSON.parse(event.data);
-      if (msg.type !== "sync") return;
-      const entityListeners = listeners.get(msg.entity);
-      if (!entityListeners) return;
-      const syncEvent: SyncEvent = { action: msg.action, data: msg.data };
+  let ws: WebSocket | null = null;
+  let backoff = INITIAL_BACKOFF_MS;
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let closed = false;
+
+  function notifyConnection(connected: boolean) {
+    for (const cb of connectionListeners) {
+      cb(connected);
+    }
+  }
+
+  function notifyError(error: WsError) {
+    for (const cb of errorListeners) {
+      cb(error);
+    }
+  }
+
+  function flushQueue() {
+    while (messageQueue.length > 0 && ws?.readyState === WebSocket.OPEN) {
+      ws.send(messageQueue.shift()!);
+    }
+  }
+
+  function fireReconnectEvent() {
+    for (const [entity, entityListeners] of listeners) {
+      const syncEvent: SyncEvent = { action: "update", data: { __reconnect: true } };
       for (const cb of entityListeners) {
         cb(syncEvent);
       }
-    } catch {
-      /* malformed message */
     }
-  });
+  }
+
+  function connect(isReconnect: boolean) {
+    if (closed) return;
+
+    ws = new WebSocket(url);
+
+    ws.addEventListener("open", () => {
+      backoff = INITIAL_BACKOFF_MS;
+      notifyConnection(true);
+      flushQueue();
+      if (isReconnect) {
+        fireReconnectEvent();
+      }
+    });
+
+    ws.addEventListener("message", (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === "error") {
+          notifyError({
+            code: msg.code,
+            message: msg.message,
+            action: msg.action,
+          });
+          return;
+        }
+
+        if (msg.type !== "sync") return;
+        const entityListeners = listeners.get(msg.entity);
+        if (!entityListeners) return;
+        const syncEvent: SyncEvent = { action: msg.action, data: msg.data };
+        for (const cb of entityListeners) {
+          cb(syncEvent);
+        }
+      } catch {
+        /* malformed message */
+      }
+    });
+
+    ws.addEventListener("close", () => {
+      if (closed) return;
+      notifyConnection(false);
+      scheduleReconnect();
+    });
+
+    ws.addEventListener("error", () => {
+      /* error is always followed by close */
+    });
+  }
+
+  function scheduleReconnect() {
+    if (closed || reconnectTimer !== null) return;
+    const jitter = Math.random() * backoff * 0.5;
+    const delay = Math.min(backoff + jitter, MAX_BACKOFF_MS);
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
+      connect(true);
+    }, delay);
+  }
+
+  connect(false);
 
   return {
     sendAction: (action, payload) => {
-      ws.send(JSON.stringify({ type: "action", action, payload }));
+      const message = JSON.stringify({ type: "action", action, payload });
+      if (ws?.readyState === WebSocket.OPEN) {
+        ws.send(message);
+      } else {
+        messageQueue.push(message);
+      }
     },
 
     onEntity: <T>(entity: string, callback: (event: SyncEvent<T>) => void) => {
@@ -48,6 +146,23 @@ export function createWsClient(roomCode: string, userId: string, mode?: string):
       return () => set.delete(callback as (event: SyncEvent) => void);
     },
 
-    close: () => ws.close(),
+    onConnectionChange: (callback: (connected: boolean) => void) => {
+      connectionListeners.add(callback);
+      return () => connectionListeners.delete(callback);
+    },
+
+    onError: (callback: (error: WsError) => void) => {
+      errorListeners.add(callback);
+      return () => errorListeners.delete(callback);
+    },
+
+    close: () => {
+      closed = true;
+      if (reconnectTimer !== null) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      ws?.close();
+    },
   };
 }
