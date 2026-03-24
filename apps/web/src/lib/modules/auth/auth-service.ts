@@ -12,7 +12,7 @@ export async function login(
   email: string,
   password: string,
 ): Promise<void> {
-  const data = await apiClient.post<AuthResponse>("/api/auth/sign-in/email", { email, password });
+  const data = await apiClient.post<AuthResponse>("/auth/sign-in/email", { email, password });
   if (data.token) {
     sessionStore.setToken(data.token);
     if (data.user?.id) sessionStore.setUserId(data.user.id);
@@ -27,7 +27,7 @@ export async function signup(
   email: string,
   password: string,
 ): Promise<void> {
-  const data = await apiClient.post<AuthResponse>("/api/auth/sign-up/email", {
+  const data = await apiClient.post<AuthResponse>("/auth/sign-up/email", {
     name,
     email,
     password,

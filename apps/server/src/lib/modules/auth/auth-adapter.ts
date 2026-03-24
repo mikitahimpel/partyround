@@ -28,6 +28,8 @@ export const AuthAdapterLive = Layer.effect(
         provider: "sqlite",
         schema,
       }),
+      baseURL: "http://localhost:5173",
+      basePath: "/auth",
       emailAndPassword: { enabled: true },
       plugins: [bearer()],
     });
