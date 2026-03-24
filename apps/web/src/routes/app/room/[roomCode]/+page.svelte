@@ -39,30 +39,37 @@
 {#if !gameState.isReady}
   <p class="text-white/60">Loading game state...</p>
 
-{:else if currentStatus === "waiting"}
-  <LobbyPhase
-    players={players.data}
-    currentUserId={userId}
-    {isAdmin}
-    isReady={currentPlayer?.status === "ready"}
-    {allReady}
-    onReady={() => sendAction("ready", {})}
-    onStart={() => sendAction("start", {})}
-  />
-
-{:else if currentStatus === "finished"}
-  <FinishedPhase players={players.data} />
-
-{:else if roomMode === "quiz"}
-  <QuizGame
-    status={currentStatus}
-    {roomCode}
-    {isAdmin}
-    questionIndex={gameState.data?.[0]?.activeRolePosition ?? 0}
-    totalQuestions={0}
-    currentQuestion={undefined}
-  />
-
 {:else}
-  <WhoAmIGame status={currentStatus} {isAdmin} />
+  {#key currentStatus}
+    <div class="animate-fade-in">
+      {#if currentStatus === "waiting"}
+        <LobbyPhase
+          players={players.data}
+          currentUserId={userId}
+          {isAdmin}
+          isReady={currentPlayer?.status === "ready"}
+          {allReady}
+          {roomCode}
+          onReady={() => sendAction("ready", {})}
+          onStart={() => sendAction("start", {})}
+        />
+
+      {:else if currentStatus === "finished"}
+        <FinishedPhase players={players.data} />
+
+      {:else if roomMode === "quiz"}
+        <QuizGame
+          status={currentStatus}
+          {roomCode}
+          {isAdmin}
+          questionIndex={gameState.data?.[0]?.activeRolePosition ?? 0}
+          totalQuestions={0}
+          currentQuestion={undefined}
+        />
+
+      {:else}
+        <WhoAmIGame status={currentStatus} {isAdmin} />
+      {/if}
+    </div>
+  {/key}
 {/if}

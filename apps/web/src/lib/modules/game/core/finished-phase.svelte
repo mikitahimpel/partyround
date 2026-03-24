@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
   import { Scoreboard } from "$lib/modules/game/quiz";
+  import Confetti from "$lib/ui/components/confetti.svelte";
   import type { Player } from "@party-games/schema";
 
   type Props = {
@@ -10,6 +11,7 @@
   let { players }: Props = $props();
 </script>
 
+<Confetti />
 <div aria-live="assertive">
   <h2 class="text-2xl font-bold text-white">Game Over</h2>
 </div>

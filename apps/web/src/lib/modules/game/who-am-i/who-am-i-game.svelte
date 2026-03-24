@@ -17,29 +17,33 @@
   const roles = useLiveQuery((q) => q.from({ r: rolesCollection }));
 </script>
 
-{#if status === "planning"}
-  <h2 class="text-2xl font-bold text-white">Assign Roles</h2>
-  <CreateRoleForm />
+{#key status}
+  <div class="animate-fade-in space-y-6">
+    {#if status === "planning"}
+      <h2 class="text-2xl font-bold text-white">Assign Roles</h2>
+      <CreateRoleForm />
 
-{:else if status === "playing"}
-  <h2 class="text-2xl font-bold text-white">Who Am I?</h2>
-  <div class="grid gap-3 md:grid-cols-2">
-    {#each roles.data as role}
-      <RoleCard {role} isCurrentUser={role.createdTo === userId} />
-    {/each}
-  </div>
-  <GuessRoleForm />
+    {:else if status === "playing"}
+      <h2 class="text-2xl font-bold text-white">Who Am I?</h2>
+      <div class="grid gap-3 md:grid-cols-2">
+        {#each roles.data as role}
+          <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+        {/each}
+      </div>
+      <GuessRoleForm />
 
-{:else if status === "round-ended"}
-  <h2 class="text-2xl font-bold text-white">Round Complete</h2>
-  <div class="grid gap-3 md:grid-cols-2">
-    {#each roles.data as role}
-      <RoleCard {role} isCurrentUser={role.createdTo === userId} />
-    {/each}
+    {:else if status === "round-ended"}
+      <h2 class="text-2xl font-bold text-white">Round Complete</h2>
+      <div class="grid gap-3 md:grid-cols-2">
+        {#each roles.data as role}
+          <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+        {/each}
+      </div>
+      {#if isAdmin}
+        <button onclick={() => sendAction("next-round", {})} class="w-full text-lg font-semibold py-3 rounded-md bg-white text-black hover:bg-white/90">
+          Next Round
+        </button>
+      {/if}
+    {/if}
   </div>
-  {#if isAdmin}
-    <button onclick={() => sendAction("next-round", {})} class="w-full text-lg font-semibold py-3 rounded-md bg-white text-black hover:bg-white/90">
-      Next Round
-    </button>
-  {/if}
-{/if}
+{/key}

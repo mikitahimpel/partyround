@@ -17,3 +17,4 @@ export { default as PlayerList } from "./player-list.svelte";
 export { default as RoleCard } from "./role-card.svelte";
 export { default as LobbyPhase } from "./lobby-phase.svelte";
 export { default as FinishedPhase } from "./finished-phase.svelte";
+export { default as Podium } from "./podium.svelte";

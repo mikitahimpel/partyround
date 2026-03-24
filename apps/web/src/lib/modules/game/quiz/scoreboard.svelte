@@ -1,5 +1,7 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
+  import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
+  import { Podium } from "$lib/modules/game/core";
 
   interface ScoreEntry {
     name: string;
@@ -17,6 +19,8 @@
   const sorted = $derived([...entries].sort((a, b) => b.score - a.score));
 </script>
 
+<Podium entries={entries} />
+
 <Card.Root class="max-w-md mx-auto">
   <Card.Header>
     <Card.Title>{title}</Card.Title>
@@ -27,6 +31,7 @@
         <div class="flex justify-between items-center p-2 rounded {i === 0 ? 'bg-yellow-500/10' : ''}">
           <div class="flex items-center gap-3">
             <span class="text-lg font-bold text-white/40 w-6">{i + 1}</span>
+            <AvatarCircle name={entry.name} size="sm" />
             <span class="font-medium text-white">{entry.name}</span>
           </div>
           <div class="text-right">
