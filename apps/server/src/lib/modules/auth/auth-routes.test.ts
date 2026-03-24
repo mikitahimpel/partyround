@@ -1,4 +1,4 @@
-import { describe, test, expect } from "vitest";
+import { describe, it, expect } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { AuthService } from "./auth-service";
 
@@ -16,52 +16,40 @@ const MockAuth = Layer.succeed(AuthService, {
 });
 
 describe("auth-routes logic", () => {
-  test("handler returns a Response", async () => {
-    const auth = await Effect.runPromise(
-      Effect.gen(function* () {
-        return yield* AuthService;
-      }).pipe(Effect.provide(MockAuth)),
-    );
+  it.effect("handler returns a Response", () =>
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      const result = yield* Effect.promise(() => auth.handler(new Request("http://localhost/auth/test")));
+      expect(result).toBeInstanceOf(Response);
+      const body = yield* Effect.promise(() => result.json());
+      expect(body).toEqual({ ok: true });
+    }).pipe(Effect.provide(MockAuth)),
+  );
 
-    const result = await auth.handler(new Request("http://localhost/auth/test"));
-    expect(result).toBeInstanceOf(Response);
-    const body = await result.json();
-    expect(body).toEqual({ ok: true });
-  });
+  it.effect("getSession with valid cookie returns user", () =>
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      const headers = new Headers({ cookie: "better-auth.session_token=valid-session" });
+      const result = yield* auth.getSession(headers);
+      expect(result).not.toBeNull();
+      expect(result!.user.id).toBe("user-1");
+    }).pipe(Effect.provide(MockAuth)),
+  );
 
-  test("getSession with valid cookie returns user", async () => {
-    const headers = new Headers({ cookie: "better-auth.session_token=valid-session" });
-    const result = await Effect.runPromise(
-      Effect.gen(function* () {
-        const auth = yield* AuthService;
-        return yield* auth.getSession(headers);
-      }).pipe(Effect.provide(MockAuth)),
-    );
+  it.effect("getSession with no cookie returns null", () =>
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      const headers = new Headers();
+      const result = yield* auth.getSession(headers);
+      expect(result).toBeNull();
+    }).pipe(Effect.provide(MockAuth)),
+  );
 
-    expect(result).not.toBeNull();
-    expect(result!.user.id).toBe("user-1");
-  });
-
-  test("getSession with no cookie returns null", async () => {
-    const headers = new Headers();
-    const result = await Effect.runPromise(
-      Effect.gen(function* () {
-        const auth = yield* AuthService;
-        return yield* auth.getSession(headers);
-      }).pipe(Effect.provide(MockAuth)),
-    );
-
-    expect(result).toBeNull();
-  });
-
-  test("createGuestSession returns userId", async () => {
-    const result = await Effect.runPromise(
-      Effect.gen(function* () {
-        const auth = yield* AuthService;
-        return yield* auth.createGuestSession("TestGuest");
-      }).pipe(Effect.provide(MockAuth)),
-    );
-
-    expect(result.userId).toBe("guest-TestGuest");
-  });
+  it.effect("createGuestSession returns userId", () =>
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      const result = yield* auth.createGuestSession("TestGuest");
+      expect(result.userId).toBe("guest-TestGuest");
+    }).pipe(Effect.provide(MockAuth)),
+  );
 });

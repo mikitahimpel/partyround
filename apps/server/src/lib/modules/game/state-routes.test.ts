@@ -1,4 +1,4 @@
-import { describe, test, expect } from "vitest";
+import { describe, it, expect } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { GameService } from "./game-service";
 import { PlayerService } from "./player-service";
@@ -82,16 +82,17 @@ const MockQuizRepo = Layer.succeed(QuizRepository, {
 const TestLayer = Layer.mergeAll(MockGameService, MockPlayerService, MockRoleRepo, MockQuizRepo);
 
 describe("getInitialState", () => {
-  test("returns game, players, roles, and questions", async () => {
-    const result = await Effect.runPromise(getInitialState.pipe(Effect.provide(TestLayer)));
+  it.effect("returns game, players, roles, and questions", () =>
+    Effect.gen(function* () {
+      const result = yield* getInitialState;
+      expect(result.game).toEqual(mockGame);
+      expect(result.players).toEqual(mockPlayers);
+      expect(result.roles).toEqual(mockRoles);
+      expect(result.questions).toEqual([]);
+    }).pipe(Effect.provide(TestLayer)),
+  );
 
-    expect(result.game).toEqual(mockGame);
-    expect(result.players).toEqual(mockPlayers);
-    expect(result.roles).toEqual(mockRoles);
-    expect(result.questions).toEqual([]);
-  });
-
-  test("returns null game when game service fails", async () => {
+  it.effect("returns null game when game service fails", () => {
     const FailingGameService = Layer.succeed(GameService, {
       get: () => Effect.fail(new DatabaseError({ message: "no game" })),
       create: () => Effect.succeed(mockGame),
@@ -105,10 +106,11 @@ describe("getInitialState", () => {
 
     const layer = Layer.mergeAll(FailingGameService, MockPlayerService, MockRoleRepo, MockQuizRepo);
 
-    const result = await Effect.runPromise(getInitialState.pipe(Effect.provide(layer)));
-
-    expect(result.game).toBeNull();
-    expect(result.roles).toEqual([]);
-    expect(result.questions).toEqual([]);
+    return Effect.gen(function* () {
+      const result = yield* getInitialState;
+      expect(result.game).toBeNull();
+      expect(result.roles).toEqual([]);
+      expect(result.questions).toEqual([]);
+    }).pipe(Effect.provide(layer));
   });
 });
