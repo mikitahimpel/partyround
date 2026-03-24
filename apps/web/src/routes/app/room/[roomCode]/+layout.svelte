@@ -24,6 +24,7 @@
   const userId = sessionStore.getUserId() ?? "anonymous";
 
   let ready = $state(false);
+  let connected = $state(true);
   let wsClient = $state<WsClient | null>(null);
 
   let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
@@ -57,6 +58,10 @@
     const ws = createWsClient(roomCode, userId, room.mode);
     wsClient = ws;
 
+    ws.onConnectionChange((isConnected) => {
+      connected = isConnected;
+    });
+
     playersCollection = createPlayersCollection({
       wsClient: ws,
       fetchInitial: () => getState().then((s) => s.players),
@@ -82,6 +87,12 @@
         <a href="/app/dashboard" class="text-white/60 hover:text-white">Back</a>
       </div>
     </div>
+
+    {#if !connected}
+      <div class="rounded-lg bg-yellow-500/20 border border-yellow-500/40 px-4 py-2 text-yellow-200 text-sm" role="status" aria-live="assertive">
+        Reconnecting...
+      </div>
+    {/if}
 
     {#if !ready}
       <p class="text-white/60">Connecting...</p>

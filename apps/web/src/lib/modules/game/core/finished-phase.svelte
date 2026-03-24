@@ -12,7 +12,9 @@
 </script>
 
 <Confetti />
-<h2 class="text-2xl font-bold text-white">Game Over</h2>
+<div aria-live="assertive">
+  <h2 class="text-2xl font-bold text-white">Game Over</h2>
+</div>
 <Scoreboard entries={players.map((p) => ({
   name: p.userId, score: 0, correctCount: 0, totalCount: 0,
 }))} />

@@ -1,6 +1,6 @@
-import { createCollection } from "@tanstack/svelte-db";
 import type { QuizQuestion } from "@party-games/schema";
-import type { WsClient, SyncAction } from "$lib/core";
+import type { WsClient } from "$lib/core";
+import { createBufferedCollection } from "./create-buffered-collection";
 
 type QuestionsCollectionDeps = {
   readonly wsClient: WsClient;
@@ -8,41 +8,11 @@ type QuestionsCollectionDeps = {
 };
 
 export function createQuestionsCollection({ wsClient, fetchInitial }: QuestionsCollectionDeps) {
-  const buffer: Array<{ action: SyncAction; data: QuizQuestion }> = [];
-  let ready = false;
-
-  return createCollection({
+  return createBufferedCollection<QuizQuestion>({
     id: "questions",
-    getKey: (item: QuizQuestion) => item.id,
-    sync: {
-      sync: ({ begin, write, commit, markReady }) => {
-        const unsubscribe = wsClient.onEntity<QuizQuestion>("question", (event) => {
-          if (!ready) {
-            buffer.push({ action: event.action, data: event.data });
-            return;
-          }
-          begin();
-          write({ type: event.action, value: event.data });
-          commit();
-        });
-
-        fetchInitial()
-          .then((questions) => {
-            begin();
-            for (const q of questions) write({ type: "insert", value: q });
-            commit();
-            for (const b of buffer) {
-              begin();
-              write({ type: b.action, value: b.data });
-              commit();
-            }
-            ready = true;
-            markReady();
-          })
-          .catch(() => markReady());
-
-        return unsubscribe;
-      },
-    },
+    entity: "question",
+    getKey: (item) => item.id,
+    wsClient,
+    fetchInitial,
   });
 }

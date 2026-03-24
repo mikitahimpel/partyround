@@ -19,7 +19,7 @@
 </script>
 
 <div class="flex justify-between items-center">
-  <h2 class="text-2xl font-bold text-white">Lobby ({players.length} players)</h2>
+  <h2 class="text-2xl font-bold text-white" aria-live="polite">Lobby ({players.length} players)</h2>
   <InviteButton {roomCode} />
 </div>
 <PlayerList {players} {currentUserId} />
@@ -28,6 +28,12 @@
     <Button onclick={onReady} class="flex-1" size="lg">Ready</Button>
   {/if}
   {#if isAdmin}
-    <Button onclick={onStart} disabled={!allReady} class="flex-1" size="lg">Start Game</Button>
+    <Button
+      onclick={onStart}
+      disabled={!allReady}
+      class="flex-1"
+      size="lg"
+      aria-label={allReady ? "Start Game" : "Start Game (waiting for all players to be ready)"}
+    >Start Game</Button>
   {/if}
 </div>

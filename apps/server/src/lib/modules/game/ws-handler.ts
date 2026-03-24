@@ -5,6 +5,8 @@ import { GameService } from "./game-service";
 import { WsBroadcast } from "./ws-broadcast";
 import { ClientMessage } from "@party-games/schema/ws/client-message";
 
+const ADMIN_ACTIONS = new Set(["start", "next-round", "end-game", "configure-quiz"]);
+
 export const handleWsMessage = (userId: string, raw: string) =>
   Effect.gen(function* () {
     yield* Effect.logDebug(`WS message from ${userId}`);
@@ -13,12 +15,37 @@ export const handleWsMessage = (userId: string, raw: string) =>
 
     if (msg.type === "action") {
       yield* Effect.log(`Action: ${msg.action} from ${userId}`);
+
+      const playerService = yield* PlayerService;
+      const players = yield* playerService.getAll();
+      const player = players.find((p) => p.userId === userId);
+
+      if (!player || player.status === "disconnected") {
+        return {
+          type: "error" as const,
+          code: "PLAYER_NOT_FOUND",
+          message: "Player is not connected to the game",
+          action: msg.action,
+        };
+      }
+
+      if (ADMIN_ACTIONS.has(msg.action) && !player.isAdmin) {
+        return {
+          type: "error" as const,
+          code: "UNAUTHORIZED",
+          message: "Only the admin can perform this action",
+          action: msg.action,
+        };
+      }
+
       const engine = yield* GameEngine;
       return yield* engine.handleAction({ action: msg.action, payload: msg.payload, userId }).pipe(
         Effect.catchTag("GameError", (e) =>
           Effect.as(Effect.logError(`Game error: ${e.code} - ${e.message}`), {
-            error: e.message,
+            type: "error" as const,
             code: e.code,
+            message: e.message,
+            action: msg.action,
           }),
         ),
       );

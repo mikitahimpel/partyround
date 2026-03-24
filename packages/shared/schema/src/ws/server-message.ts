@@ -21,5 +21,13 @@ export const AiChatMessage = Schema.Struct({
 });
 export type AiChatMessage = typeof AiChatMessage.Type;
 
-export const ServerMessage = Schema.Union(SyncMessage, AckMessage, AiChatMessage);
+export const ErrorMessage = Schema.Struct({
+  type: Schema.Literal("error"),
+  code: Schema.String,
+  message: Schema.String,
+  action: Schema.optional(Schema.String),
+});
+export type ErrorMessage = typeof ErrorMessage.Type;
+
+export const ServerMessage = Schema.Union(SyncMessage, AckMessage, AiChatMessage, ErrorMessage);
 export type ServerMessage = typeof ServerMessage.Type;
