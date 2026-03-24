@@ -1,10 +1,9 @@
 <script lang="ts">
   import { createQuery } from "@tanstack/svelte-query";
   import { Button } from "$lib/ui/components/button";
-  import * as Card from "$lib/ui/components/card";
   import { getApiClient } from "$lib/core";
-  import { fetchMyRooms } from "$lib/modules/dashboard";
-  import { RoomCard } from "$lib/modules/room";
+  import { fetchMyRooms, EmptyRooms } from "$lib/modules/dashboard";
+  import { RoomCard, RoomCardSkeleton } from "$lib/modules/room";
 
   const apiClient = getApiClient();
 
@@ -21,15 +20,15 @@
   </div>
 
   {#if roomsQuery.isLoading}
-    <p class="text-white/60">Loading...</p>
+    <div class="grid gap-4 md:grid-cols-2">
+      {#each Array(4) as _}
+        <RoomCardSkeleton />
+      {/each}
+    </div>
   {:else if roomsQuery.isError}
     <p class="text-red-500">Failed to load rooms</p>
   {:else if !roomsQuery.data || roomsQuery.data.length === 0}
-    <Card.Root>
-      <Card.Content class="p-8 text-center">
-        <p class="text-lg text-white/60">No rooms yet. Create one to get started!</p>
-      </Card.Content>
-    </Card.Root>
+    <EmptyRooms />
   {:else}
     <div class="grid gap-4 md:grid-cols-2">
       {#each roomsQuery.data as room}

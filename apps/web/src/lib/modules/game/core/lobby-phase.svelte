@@ -2,6 +2,7 @@
   import { Button } from "$lib/ui/components/button";
   import type { Player } from "@party-games/schema";
   import PlayerList from "./player-list.svelte";
+  import { InviteButton } from "$lib/modules/room";
 
   type Props = {
     players: ReadonlyArray<Player>;
@@ -9,14 +10,18 @@
     isAdmin: boolean;
     isReady: boolean;
     allReady: boolean;
+    roomCode: string;
     onReady: () => void;
     onStart: () => void;
   };
 
-  let { players, currentUserId, isAdmin, isReady, allReady, onReady, onStart }: Props = $props();
+  let { players, currentUserId, isAdmin, isReady, allReady, roomCode, onReady, onStart }: Props = $props();
 </script>
 
-<h2 class="text-2xl font-bold text-white">Lobby ({players.length} players)</h2>
+<div class="flex justify-between items-center">
+  <h2 class="text-2xl font-bold text-white">Lobby ({players.length} players)</h2>
+  <InviteButton {roomCode} />
+</div>
 <PlayerList {players} {currentUserId} />
 <div class="flex gap-4">
   {#if !isReady}

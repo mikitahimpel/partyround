@@ -13,7 +13,7 @@
     createQuestionsCollection,
     fetchRoomState,
   } from "$lib/modules/game/core";
-  import { fetchRoomByCode } from "$lib/modules/room";
+  import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
   import type { GameModeId } from "@party-games/schema";
 
   let { children } = $props();
@@ -77,7 +77,10 @@
   <div class="max-w-4xl mx-auto space-y-6">
     <div class="flex justify-between items-center">
       <h1 class="text-3xl font-bold text-white">Room: {roomCode}</h1>
-      <a href="/app/dashboard" class="text-white/60 hover:text-white">Back</a>
+      <div class="flex items-center gap-3">
+        <InviteButton {roomCode} />
+        <a href="/app/dashboard" class="text-white/60 hover:text-white">Back</a>
+      </div>
     </div>
 
     {#if !ready}
