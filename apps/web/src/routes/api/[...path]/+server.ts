@@ -5,9 +5,12 @@ type CloudflarePlatform = {
   env?: Record<string, unknown>;
 };
 
-const handler: RequestHandler = async ({ request, platform }) => {
+const handler: RequestHandler = async ({ request, platform, params }) => {
   const env = (platform as CloudflarePlatform | undefined)?.env ?? {};
-  return app.fetch(request, env);
+  const url = new URL(request.url);
+  url.pathname = `/${params.path}`;
+  const rewrittenRequest = new Request(url.toString(), request);
+  return app.fetch(rewrittenRequest, env);
 };
 
 export const GET = handler;
