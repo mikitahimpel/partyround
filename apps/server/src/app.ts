@@ -10,6 +10,12 @@ export type HonoEnv = { Bindings: Env; Variables: { layer: Layer.Layer<any, any,
 
 const base = new Hono<HonoEnv>()
   .use("/*", async (c, next) => {
+    if (!c.env?.DB) {
+      return c.json(
+        { error: "Cloudflare bindings not available. Ensure platform.env is configured." },
+        503,
+      );
+    }
     c.set("layer", buildWorkerLayer(c.env));
     await next();
   })
