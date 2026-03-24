@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { RoomService, RoomServiceLive } from "./room-service";
 import { RoomRepository } from "./room-repository";
@@ -11,7 +11,8 @@ const makeRoomRepoLayer = (initialRooms: any[] = []) => {
       return Effect.succeed(values as any);
     },
     findByCode: (code: string) => Effect.succeed(rooms.find((r) => r.code === code)),
-    findByCreatedBy: (userId: string) => Effect.succeed(rooms.filter((r) => r.createdBy === userId)),
+    findByCreatedBy: (userId: string) =>
+      Effect.succeed(rooms.filter((r) => r.createdBy === userId)),
     update: (code: string, values: any) => {
       const idx = rooms.findIndex((r) => r.code === code);
       if (idx === -1) return Effect.succeed(undefined);
@@ -22,7 +23,7 @@ const makeRoomRepoLayer = (initialRooms: any[] = []) => {
 };
 
 describe("RoomService", () => {
-  it.effect("create returns a room with generated code", () =>
+  it("create returns a room with generated code", () =>
     Effect.gen(function* () {
       const roomService = yield* RoomService;
       const result = yield* roomService.create({
@@ -38,10 +39,12 @@ describe("RoomService", () => {
       expect(result.maxPlayers).toBe(8);
       expect(result.createdBy).toBe("user-1");
       expect(result.status).toBe("created");
-    }).pipe(Effect.provide(RoomServiceLive.pipe(Layer.provide(makeRoomRepoLayer())))),
-  );
+    }).pipe(
+      Effect.provide(RoomServiceLive.pipe(Layer.provide(makeRoomRepoLayer()))),
+      Effect.runPromise,
+    ));
 
-  it.effect("getByCode returns room when found", () =>
+  it("getByCode returns room when found", () =>
     Effect.gen(function* () {
       const roomService = yield* RoomService;
       const result = yield* roomService.getByCode("ABC123");
@@ -67,18 +70,20 @@ describe("RoomService", () => {
           ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 
-  it.effect("getByCode fails when not found", () =>
+  it("getByCode fails when not found", () =>
     Effect.gen(function* () {
       const roomService = yield* RoomService;
       const error = yield* roomService.getByCode("NOPE").pipe(Effect.flip);
       expect(error._tag).toBe("RoomNotFoundError");
-    }).pipe(Effect.provide(RoomServiceLive.pipe(Layer.provide(makeRoomRepoLayer())))),
-  );
+    }).pipe(
+      Effect.provide(RoomServiceLive.pipe(Layer.provide(makeRoomRepoLayer()))),
+      Effect.runPromise,
+    ));
 
-  it.effect("listByUser returns only user rooms", () =>
+  it("listByUser returns only user rooms", () =>
     Effect.gen(function* () {
       const roomService = yield* RoomService;
       const result = yield* roomService.listByUser("user-1");
@@ -115,6 +120,6 @@ describe("RoomService", () => {
           ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 });

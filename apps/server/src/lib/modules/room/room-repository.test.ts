@@ -1,39 +1,43 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { RoomRepository, RoomRepositoryLive } from "./room-repository";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 
 const makeMockDrizzle = (initialRooms: any[] = []) => {
   const rooms = [...initialRooms];
-  return Layer.sync(SqliteDrizzle, () => ({
-    insert: () => ({
-      values: (row: any) => ({
-        returning: () => {
-          rooms.push(row);
-          return Promise.resolve([row]);
-        },
-      }),
-    }),
-    select: () => ({
-      from: () => ({
-        where: () => Promise.resolve([...rooms]),
-      }),
-    }),
-    update: () => ({
-      set: () => ({
-        where: () => ({
-          returning: () => {
-            const updated = rooms[0] ? { ...rooms[0] } : undefined;
-            return Promise.resolve(updated ? [updated] : []);
-          },
+  return Layer.sync(
+    SqliteDrizzle,
+    () =>
+      ({
+        insert: () => ({
+          values: (row: any) => ({
+            returning: () => {
+              rooms.push(row);
+              return Promise.resolve([row]);
+            },
+          }),
         }),
-      }),
-    }),
-  }) as any);
+        select: () => ({
+          from: () => ({
+            where: () => Promise.resolve([...rooms]),
+          }),
+        }),
+        update: () => ({
+          set: () => ({
+            where: () => ({
+              returning: () => {
+                const updated = rooms[0] ? { ...rooms[0] } : undefined;
+                return Promise.resolve(updated ? [updated] : []);
+              },
+            }),
+          }),
+        }),
+      }) as any,
+  );
 };
 
 describe("RoomRepository", () => {
-  it.effect("insert stores and returns a room", () =>
+  it("insert stores and returns a room", () =>
     Effect.gen(function* () {
       const repo = yield* RoomRepository;
       const result = yield* repo.insert({
@@ -52,10 +56,12 @@ describe("RoomRepository", () => {
       expect(result.id).toBe("r1");
       expect(result.code).toBe("ABC123");
       expect(result.name).toBe("Test Room");
-    }).pipe(Effect.provide(RoomRepositoryLive.pipe(Layer.provide(makeMockDrizzle())))),
-  );
+    }).pipe(
+      Effect.provide(RoomRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.runPromise,
+    ));
 
-  it.effect("findByCode returns room from store", () =>
+  it("findByCode returns room from store", () =>
     Effect.gen(function* () {
       const repo = yield* RoomRepository;
       const result = yield* repo.findByCode("XYZ789");
@@ -79,10 +85,10 @@ describe("RoomRepository", () => {
           ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 
-  it.effect("findByCreatedBy returns rooms", () =>
+  it("findByCreatedBy returns rooms", () =>
     Effect.gen(function* () {
       const repo = yield* RoomRepository;
       const result = yield* repo.findByCreatedBy("user-1");
@@ -98,6 +104,6 @@ describe("RoomRepository", () => {
           ),
         ),
       ),
-    ),
-  );
+      Effect.runPromise,
+    ));
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { handleConnect, handleWsMessage } from "./ws-handler";
 import { GameService, GameServiceLive } from "./game-service";
@@ -112,7 +112,7 @@ const makeTestLayer = () => {
 };
 
 describe("Game Integration: connect -> ready -> start -> play", () => {
-  it.effect("two players connect, both ready, admin starts, engine creates roles", () => {
+  it("two players connect, both ready, admin starts, engine creates roles", () => {
     const { layer, getGameRow, playerRows, roleRows, broadcasts } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -163,10 +163,10 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
       const roleInserts = broadcasts.filter((b) => b.entity === "role" && b.action === "insert");
       expect(gameUpdates.length).toBeGreaterThanOrEqual(1);
       expect(roleInserts).toHaveLength(2);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("non-admin cannot start the game", () => {
+  it("non-admin cannot start the game", () => {
     const { layer } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -182,10 +182,10 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
 
       expect(result.error).toBeDefined();
       expect(result.code).toBe("NOT_ADMIN");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("start fails when not all players are ready", () => {
+  it("start fails when not all players are ready", () => {
     const { layer } = makeTestLayer();
 
     return Effect.gen(function* () {
@@ -200,6 +200,6 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
 
       expect(result.error).toBeDefined();
       expect(result.code).toBe("PLAYERS_NOT_READY");
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

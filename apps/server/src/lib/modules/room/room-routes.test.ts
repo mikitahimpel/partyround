@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { QuizGeneratorService, hashQuestion, QuizRepository } from "../game";
 import { AuthService } from "../auth";
@@ -65,7 +65,7 @@ const makeTestLayer = (initialSeenHashes: string[] = []) => {
 };
 
 describe("generate-quiz question history wiring", () => {
-  it.effect("fetches seen hashes and passes them to generator", () => {
+  it("fetches seen hashes and passes them to generator", () => {
     const { layer, recordedHashes } = makeTestLayer(["abc123", "def456"]);
 
     return Effect.gen(function* () {
@@ -98,10 +98,10 @@ describe("generate-quiz question history wiring", () => {
       expect(excludeHashes).toEqual(["abc123", "def456"]);
       expect(recordedHashes).toHaveLength(1);
       expect(recordedHashes[0]).toBe(hashQuestion("What is the capital of France?"));
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
-  it.effect("skips history when no auth token", () => {
+  it("skips history when no auth token", () => {
     const { layer, recordedHashes } = makeTestLayer(["existing-hash"]);
 
     return Effect.gen(function* () {
@@ -131,6 +131,6 @@ describe("generate-quiz question history wiring", () => {
 
       expect(excludeHashes).toEqual([]);
       expect(recordedHashes).toHaveLength(0);
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

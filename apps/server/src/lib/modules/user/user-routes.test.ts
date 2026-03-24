@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@effect/vitest";
+import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { UserService } from "./user-service";
 
@@ -13,39 +13,35 @@ const MockUserService = Layer.succeed(UserService, {
 });
 
 describe("user-routes logic", () => {
-  it.effect("getByIds with multiple ids returns matching users", () =>
+  it("getByIds with multiple ids returns matching users", () =>
     Effect.gen(function* () {
       const users = yield* UserService;
       const result = yield* users.getByIds(["u1", "u2"]);
       expect(result).toHaveLength(2);
       expect(result[0].name).toBe("Alice");
       expect(result[1].name).toBe("Bob");
-    }).pipe(Effect.provide(MockUserService)),
-  );
+    }).pipe(Effect.provide(MockUserService), Effect.runPromise));
 
-  it.effect("getByIds with empty array returns empty", () =>
+  it("getByIds with empty array returns empty", () =>
     Effect.gen(function* () {
       const users = yield* UserService;
       const result = yield* users.getByIds([]);
       expect(result).toHaveLength(0);
-    }).pipe(Effect.provide(MockUserService)),
-  );
+    }).pipe(Effect.provide(MockUserService), Effect.runPromise));
 
-  it.effect("getByIds with non-existent id returns empty", () =>
+  it("getByIds with non-existent id returns empty", () =>
     Effect.gen(function* () {
       const users = yield* UserService;
       const result = yield* users.getByIds(["unknown"]);
       expect(result).toHaveLength(0);
-    }).pipe(Effect.provide(MockUserService)),
-  );
+    }).pipe(Effect.provide(MockUserService), Effect.runPromise));
 
-  it.effect("getByIds with single id returns one user", () =>
+  it("getByIds with single id returns one user", () =>
     Effect.gen(function* () {
       const users = yield* UserService;
       const result = yield* users.getByIds(["u1"]);
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe("u1");
       expect(result[0].email).toBe("alice@test.com");
-    }).pipe(Effect.provide(MockUserService)),
-  );
+    }).pipe(Effect.provide(MockUserService), Effect.runPromise));
 });
