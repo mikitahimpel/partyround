@@ -45,7 +45,8 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
     insert: (args: any) => Effect.succeed(args),
     findAll: () => Effect.succeed(players),
     findByUserId: () => Effect.succeed(undefined),
-    updateStatus: (userId: string, status: string) => Effect.succeed({ userId, isAdmin: false, status }),
+    updateStatus: (userId: string, status: string) =>
+      Effect.succeed({ userId, isAdmin: false, status }),
     remove: () => Effect.succeed(undefined as void),
   }));
 

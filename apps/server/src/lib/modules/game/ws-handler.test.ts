@@ -29,7 +29,11 @@ const makeTestLayer = (initialPlayers: any[] = []) => {
   const MockGameService = Layer.sync(GameService, () => ({
     create: () => {
       gameCreated = true;
-      return Effect.succeed({ status: "waiting" as const, activeRound: null, activeRolePosition: null });
+      return Effect.succeed({
+        status: "waiting" as const,
+        activeRound: null,
+        activeRolePosition: null,
+      });
     },
     get: () =>
       Effect.succeed({ status: "waiting" as const, activeRound: null, activeRolePosition: null }),

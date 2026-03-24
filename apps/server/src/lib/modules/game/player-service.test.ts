@@ -61,7 +61,9 @@ describe("PlayerService", () => {
     }).pipe(
       Effect.provide(
         PlayerServiceLive.pipe(
-          Layer.provide(makePlayerRepoLayer([{ userId: "u1", isAdmin: true, status: "not-ready" }])),
+          Layer.provide(
+            makePlayerRepoLayer([{ userId: "u1", isAdmin: true, status: "not-ready" }]),
+          ),
         ),
       ),
     ),

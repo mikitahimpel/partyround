@@ -56,7 +56,7 @@ export function createWsClient(roomCode: string, userId: string, mode?: string):
   }
 
   function fireReconnectEvent() {
-    for (const [entity, entityListeners] of listeners) {
+    for (const [_entity, entityListeners] of listeners) {
       const syncEvent: SyncEvent = { action: "update", data: { __reconnect: true } };
       for (const cb of entityListeners) {
         cb(syncEvent);

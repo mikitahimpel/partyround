@@ -19,7 +19,9 @@ describe("auth-routes logic", () => {
   it.effect("handler returns a Response", () =>
     Effect.gen(function* () {
       const auth = yield* AuthService;
-      const result = yield* Effect.promise(() => auth.handler(new Request("http://localhost/auth/test")));
+      const result = yield* Effect.promise(() =>
+        auth.handler(new Request("http://localhost/auth/test")),
+      );
       expect(result).toBeInstanceOf(Response);
       const body = yield* Effect.promise(() => result.json());
       expect(body).toEqual({ ok: true });

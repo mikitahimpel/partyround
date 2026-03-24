@@ -1,10 +1,5 @@
 import alchemy from "alchemy";
-import {
-  SvelteKit,
-  D1Database,
-  R2Bucket,
-  DurableObjectNamespace,
-} from "alchemy/cloudflare";
+import { SvelteKit, D1Database, R2Bucket, DurableObjectNamespace } from "alchemy/cloudflare";
 
 const app = await alchemy("party-games", {
   phase: process.argv.includes("--destroy") ? "destroy" : "up",

@@ -19,10 +19,8 @@ import { runWithLayer } from "./lib/run-effect";
 
 export class RoomDO extends DurableObject {
   #mode: "who-am-i" | "quiz" = "who-am-i";
-  #lastActivity = Date.now();
 
   #resetActivity() {
-    this.#lastActivity = Date.now();
     this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
   }
 

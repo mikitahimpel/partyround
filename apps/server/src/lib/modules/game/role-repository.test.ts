@@ -5,39 +5,48 @@ import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 
 const makeMockDrizzle = (initialRoles: any[] = []) => {
   const roles = [...initialRoles];
-  return Layer.sync(SqliteDrizzle, () => ({
-    insert: () => ({
-      values: (row: any) => ({
-        returning: () => {
-          const r = { ...row, name: null, isGuessed: false };
-          roles.push(r);
-          return Promise.resolve([r]);
-        },
-      }),
-    }),
-    select: () => ({
-      from: () => ({
-        where: () => Promise.resolve([...roles]),
-      }),
-    }),
-    update: () => ({
-      set: (values: any) => ({
-        where: () => ({
-          returning: () => {
-            if (roles.length > 0) Object.assign(roles[0], values);
-            return Promise.resolve([roles[0]]);
-          },
+  return Layer.sync(
+    SqliteDrizzle,
+    () =>
+      ({
+        insert: () => ({
+          values: (row: any) => ({
+            returning: () => {
+              const r = { ...row, name: null, isGuessed: false };
+              roles.push(r);
+              return Promise.resolve([r]);
+            },
+          }),
         }),
-      }),
-    }),
-  }) as any);
+        select: () => ({
+          from: () => ({
+            where: () => Promise.resolve([...roles]),
+          }),
+        }),
+        update: () => ({
+          set: (values: any) => ({
+            where: () => ({
+              returning: () => {
+                if (roles.length > 0) Object.assign(roles[0], values);
+                return Promise.resolve([roles[0]]);
+              },
+            }),
+          }),
+        }),
+      }) as any,
+  );
 };
 
 describe("RoleRepository", () => {
   it.effect("create returns a role", () =>
     Effect.gen(function* () {
       const repo = yield* RoleRepository;
-      const result = yield* repo.create({ createdBy: "u1", createdTo: "u2", round: 1, position: 0 });
+      const result = yield* repo.create({
+        createdBy: "u1",
+        createdTo: "u2",
+        round: 1,
+        position: 0,
+      });
       expect(result.createdBy).toBe("u1");
       expect(result.createdTo).toBe("u2");
       expect(result.round).toBe(1);
@@ -56,8 +65,22 @@ describe("RoleRepository", () => {
         RoleRepositoryLive.pipe(
           Layer.provide(
             makeMockDrizzle([
-              { createdBy: "u1", createdTo: "u2", round: 1, position: 0, name: "Einstein", isGuessed: false },
-              { createdBy: "u2", createdTo: "u1", round: 1, position: 1, name: "Mozart", isGuessed: false },
+              {
+                createdBy: "u1",
+                createdTo: "u2",
+                round: 1,
+                position: 0,
+                name: "Einstein",
+                isGuessed: false,
+              },
+              {
+                createdBy: "u2",
+                createdTo: "u1",
+                round: 1,
+                position: 1,
+                name: "Mozart",
+                isGuessed: false,
+              },
             ]),
           ),
         ),

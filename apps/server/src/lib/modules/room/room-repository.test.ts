@@ -5,31 +5,35 @@ import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 
 const makeMockDrizzle = (initialRooms: any[] = []) => {
   const rooms = [...initialRooms];
-  return Layer.sync(SqliteDrizzle, () => ({
-    insert: () => ({
-      values: (row: any) => ({
-        returning: () => {
-          rooms.push(row);
-          return Promise.resolve([row]);
-        },
-      }),
-    }),
-    select: () => ({
-      from: () => ({
-        where: () => Promise.resolve([...rooms]),
-      }),
-    }),
-    update: () => ({
-      set: () => ({
-        where: () => ({
-          returning: () => {
-            const updated = rooms[0] ? { ...rooms[0] } : undefined;
-            return Promise.resolve(updated ? [updated] : []);
-          },
+  return Layer.sync(
+    SqliteDrizzle,
+    () =>
+      ({
+        insert: () => ({
+          values: (row: any) => ({
+            returning: () => {
+              rooms.push(row);
+              return Promise.resolve([row]);
+            },
+          }),
         }),
-      }),
-    }),
-  }) as any);
+        select: () => ({
+          from: () => ({
+            where: () => Promise.resolve([...rooms]),
+          }),
+        }),
+        update: () => ({
+          set: () => ({
+            where: () => ({
+              returning: () => {
+                const updated = rooms[0] ? { ...rooms[0] } : undefined;
+                return Promise.resolve(updated ? [updated] : []);
+              },
+            }),
+          }),
+        }),
+      }) as any,
+  );
 };
 
 describe("RoomRepository", () => {

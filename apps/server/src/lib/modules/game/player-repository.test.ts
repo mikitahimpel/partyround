@@ -5,37 +5,41 @@ import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 
 const makeMockDrizzle = (initialPlayers: any[] = []) => {
   const players = [...initialPlayers];
-  return Layer.sync(SqliteDrizzle, () => ({
-    insert: () => ({
-      values: (row: any) => ({
-        returning: () => {
-          const p = { ...row };
-          players.push(p);
-          return Promise.resolve([p]);
-        },
-      }),
-    }),
-    select: () => ({
-      from: () => {
-        const result = Promise.resolve([...players]);
-        (result as any).where = () => Promise.resolve([...players]);
-        return result;
-      },
-    }),
-    update: () => ({
-      set: (values: any) => ({
-        where: () => ({
-          returning: () => {
-            if (players.length > 0) Object.assign(players[0], values);
-            return Promise.resolve([players[0]]);
+  return Layer.sync(
+    SqliteDrizzle,
+    () =>
+      ({
+        insert: () => ({
+          values: (row: any) => ({
+            returning: () => {
+              const p = { ...row };
+              players.push(p);
+              return Promise.resolve([p]);
+            },
+          }),
+        }),
+        select: () => ({
+          from: () => {
+            const result = Promise.resolve([...players]);
+            (result as any).where = () => Promise.resolve([...players]);
+            return result;
           },
         }),
-      }),
-    }),
-    delete: () => ({
-      where: () => Promise.resolve(),
-    }),
-  }) as any);
+        update: () => ({
+          set: (values: any) => ({
+            where: () => ({
+              returning: () => {
+                if (players.length > 0) Object.assign(players[0], values);
+                return Promise.resolve([players[0]]);
+              },
+            }),
+          }),
+        }),
+        delete: () => ({
+          where: () => Promise.resolve(),
+        }),
+      }) as any,
+  );
 };
 
 describe("PlayerRepository", () => {

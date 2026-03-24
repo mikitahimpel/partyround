@@ -47,7 +47,9 @@ describe("GameService", () => {
       Effect.provide(
         GameServiceLive.pipe(
           Layer.provide(
-            makeGameRepoLayer([{ id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 }]),
+            makeGameRepoLayer([
+              { id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 },
+            ]),
           ),
         ),
       ),
@@ -71,7 +73,9 @@ describe("GameService", () => {
       Effect.provide(
         GameServiceLive.pipe(
           Layer.provide(
-            makeGameRepoLayer([{ id: 1, status: "waiting", activeRound: null, activeRolePosition: null }]),
+            makeGameRepoLayer([
+              { id: 1, status: "waiting", activeRound: null, activeRolePosition: null },
+            ]),
           ),
         ),
       ),

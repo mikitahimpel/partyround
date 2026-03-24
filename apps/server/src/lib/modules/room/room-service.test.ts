@@ -11,7 +11,8 @@ const makeRoomRepoLayer = (initialRooms: any[] = []) => {
       return Effect.succeed(values as any);
     },
     findByCode: (code: string) => Effect.succeed(rooms.find((r) => r.code === code)),
-    findByCreatedBy: (userId: string) => Effect.succeed(rooms.filter((r) => r.createdBy === userId)),
+    findByCreatedBy: (userId: string) =>
+      Effect.succeed(rooms.filter((r) => r.createdBy === userId)),
     update: (code: string, values: any) => {
       const idx = rooms.findIndex((r) => r.code === code);
       if (idx === -1) return Effect.succeed(undefined);

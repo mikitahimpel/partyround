@@ -7,23 +7,27 @@ const makeMockDrizzle = (initialQuestions: any[] = []) => {
   const storedQuestions = [...initialQuestions];
   const storedAnswers: any[] = [];
   return {
-    layer: Layer.sync(SqliteDrizzle, () => ({
-      insert: () => ({
-        values: (row: any) => ({
-          returning: () => {
-            const r = { ...row, id: row.id ?? crypto.randomUUID() };
-            storedAnswers.push(r);
-            return Promise.resolve([r]);
-          },
-          onConflictDoNothing: () => Promise.resolve(),
-        }),
-      }),
-      select: (_fields?: any) => ({
-        from: () => ({
-          where: () => Promise.resolve([...storedQuestions]),
-        }),
-      }),
-    }) as any),
+    layer: Layer.sync(
+      SqliteDrizzle,
+      () =>
+        ({
+          insert: () => ({
+            values: (row: any) => ({
+              returning: () => {
+                const r = { ...row, id: row.id ?? crypto.randomUUID() };
+                storedAnswers.push(r);
+                return Promise.resolve([r]);
+              },
+              onConflictDoNothing: () => Promise.resolve(),
+            }),
+          }),
+          select: (_fields?: any) => ({
+            from: () => ({
+              where: () => Promise.resolve([...storedQuestions]),
+            }),
+          }),
+        }) as any,
+    ),
     storedQuestions,
     storedAnswers,
   };
@@ -32,19 +36,23 @@ const makeMockDrizzle = (initialQuestions: any[] = []) => {
 describe("QuizRepository", () => {
   it.effect("insertQuestions stores questions", () => {
     let insertCount = 0;
-    const TrackingDrizzle = Layer.sync(SqliteDrizzle, () => ({
-      insert: () => ({
-        values: () => {
-          insertCount++;
-          return Promise.resolve();
-        },
-      }),
-      select: () => ({
-        from: () => ({
-          where: () => Promise.resolve([]),
-        }),
-      }),
-    }) as any);
+    const TrackingDrizzle = Layer.sync(
+      SqliteDrizzle,
+      () =>
+        ({
+          insert: () => ({
+            values: () => {
+              insertCount++;
+              return Promise.resolve();
+            },
+          }),
+          select: () => ({
+            from: () => ({
+              where: () => Promise.resolve([]),
+            }),
+          }),
+        }) as any,
+    );
 
     return Effect.gen(function* () {
       const repo = yield* QuizRepository;

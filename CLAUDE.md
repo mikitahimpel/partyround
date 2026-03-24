@@ -25,6 +25,7 @@ packages/
 ## Architecture & Conventions
 
 ### Backend module structure (`apps/server/src/lib/modules/`)
+
 ```
 module/
   index.ts              # Re-exports everything
@@ -35,6 +36,7 @@ module/
 ```
 
 ### Key patterns
+
 - **Effect-ts** for DI (Context.Tag + Layer), error handling (Data.TaggedError), and service composition
 - **GameEngine** abstraction — a `Context.Tag` with `WhoAmIEngineLive` and `QuizEngineLive`, selected by room mode
 - **TanStack DB collections** for real-time game state (seeded via HTTP, updated via WebSocket sync)
@@ -43,15 +45,18 @@ module/
 - **Custom WebSocket protocol** — client sends `ActionMessage`, server broadcasts `SyncMessage` (entity-based sync)
 
 ### Naming
+
 - Files: `kebab-case`
 - Types: `PascalCase`
 - Variables: `camelCase`
 - Unused params: prefix with `_`
 
 ### Code style
+
 - 2-space indentation
 - Strict TypeScript everywhere
 
 ### Testing
+
 - Server: co-located `*.test.ts`, mock with `Layer.succeed` (no import mocks)
 - Web: `@testing-library/svelte`, wrapper components for context injection
