@@ -23,12 +23,28 @@
   const roomCode = page.params.roomCode ?? "";
   const userId = sessionStore.getUserId() ?? "anonymous";
 
+  let ready = $state(false);
   let wsClient = $state<WsClient | null>(null);
-  let roomMode = $state<GameModeId>("who-am-i");
 
-  fetchRoomByCode(apiClient, roomCode).then((room) => {
-    roomMode = room.mode;
-    wsClient = createWsClient(roomCode, userId, room.mode);
+  let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
+  let gameStateCollection = $state<ReturnType<typeof createGameStateCollection> | undefined>();
+  let rolesCollection = $state<ReturnType<typeof createRolesCollection> | undefined>();
+
+  // Set contexts synchronously with getter-based objects so children
+  // always have access, even before WS connects. The getters read
+  // from $state variables that update when collections are ready.
+  setPlayersContext({
+    get collection() { return playersCollection!; },
+    userId,
+  });
+  setGameStateContext({
+    get collection() { return gameStateCollection!; },
+  });
+  setRolesContext({
+    get collection() { return rolesCollection!; },
+  });
+  setActionsContext({
+    sendAction: (action: string, payload: unknown) => wsClient?.sendAction(action, payload),
   });
 
   let statePromise: ReturnType<typeof fetchRoomState> | undefined;
@@ -37,38 +53,21 @@
     return statePromise;
   };
 
-  let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
-  let gameStateCollection = $state<ReturnType<typeof createGameStateCollection> | undefined>();
-  let rolesCollection = $state<ReturnType<typeof createRolesCollection> | undefined>();
-  let questionsCollection = $state<ReturnType<typeof createQuestionsCollection> | undefined>();
-
-  $effect(() => {
-    if (!wsClient) return;
+  fetchRoomByCode(apiClient, roomCode).then((room) => {
+    const ws = createWsClient(roomCode, userId, room.mode);
+    wsClient = ws;
 
     playersCollection = createPlayersCollection({
-      wsClient,
+      wsClient: ws,
       fetchInitial: () => getState().then((s) => s.players),
     });
-
     gameStateCollection = createGameStateCollection({
-      wsClient,
+      wsClient: ws,
       fetchInitial: () => getState().then((s) => s.game),
     });
+    rolesCollection = createRolesCollection({ wsClient: ws });
 
-    rolesCollection = createRolesCollection({ wsClient });
-
-    questionsCollection = createQuestionsCollection({
-      wsClient,
-      fetchInitial: () => getState().then((s) => s.questions),
-    });
-  });
-
-  $effect(() => {
-    if (!wsClient || !playersCollection || !gameStateCollection || !rolesCollection) return;
-    setPlayersContext({ collection: playersCollection, userId });
-    setGameStateContext({ collection: gameStateCollection });
-    setRolesContext({ collection: rolesCollection });
-    setActionsContext(wsClient);
+    ready = true;
   });
 
   onDestroy(() => wsClient?.close());
@@ -81,7 +80,7 @@
       <a href="/app/dashboard" class="text-white/60 hover:text-white">Back</a>
     </div>
 
-    {#if !wsClient || !playersCollection || !gameStateCollection}
+    {#if !ready}
       <p class="text-white/60">Connecting...</p>
     {:else}
       {@render children()}
