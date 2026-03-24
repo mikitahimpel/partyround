@@ -4,7 +4,7 @@ import type { Env } from "../../../worker";
 import { RoomService } from ".";
 import { AuthService } from "../auth";
 import { requireAuth, optionalAuth, getAiConfig } from "../../core";
-import { runWithLayer } from "../../run-effect";
+import { runWithLayerForHono } from "../../run-effect";
 import {
   QuizGeneratorService,
   makeQuizGeneratorLayer,
@@ -24,7 +24,8 @@ roomRoutes.post("/", async (c) => {
   const body = await c.req.json();
   const token = c.req.header("Authorization")?.replace("Bearer ", "");
 
-  const result = await runWithLayer(
+  return runWithLayerForHono(
+    c,
     Effect.gen(function* () {
       const user = yield* requireAuth(token);
       const roomService = yield* RoomService;
@@ -37,22 +38,21 @@ roomRoutes.post("/", async (c) => {
     }),
     c.get("layer"),
   );
-
-  return c.json(result, 201);
 });
 
-roomRoutes.get("/:code", async (c) => {
-  const result = await runWithLayer(
+roomRoutes.get("/:code", async (c) =>
+  runWithLayerForHono(
+    c,
     Effect.flatMap(RoomService, (s) => s.getByCode(c.req.param("code"))),
     c.get("layer"),
-  );
-  return c.json(result);
-});
+  ),
+);
 
 roomRoutes.get("/", async (c) => {
   const token = c.req.header("Authorization")?.replace("Bearer ", "");
 
-  const result = await runWithLayer(
+  return runWithLayerForHono(
+    c,
     Effect.gen(function* () {
       const user = yield* requireAuth(token);
       const roomService = yield* RoomService;
@@ -60,15 +60,14 @@ roomRoutes.get("/", async (c) => {
     }),
     c.get("layer"),
   );
-
-  return c.json(result);
 });
 
 roomRoutes.put("/:code", async (c) => {
   const token = c.req.header("Authorization")?.replace("Bearer ", "");
   const body = await c.req.json();
 
-  const result = await runWithLayer(
+  return runWithLayerForHono(
+    c,
     Effect.gen(function* () {
       yield* requireAuth(token);
       const roomService = yield* RoomService;
@@ -76,14 +75,13 @@ roomRoutes.put("/:code", async (c) => {
     }),
     c.get("layer"),
   );
-
-  return c.json(result);
 });
 
 roomRoutes.post("/:code/join", async (c) => {
   const body = await c.req.json();
 
-  const result = await runWithLayer(
+  return runWithLayerForHono(
+    c,
     Effect.gen(function* () {
       const auth = yield* AuthService;
       const guestSession = yield* auth.createGuestSession(body.displayName ?? "Guest");
@@ -93,20 +91,17 @@ roomRoutes.post("/:code/join", async (c) => {
     }),
     c.get("layer"),
   );
-
-  return c.json(result);
 });
 
 roomRoutes.post("/:code/suggest-roles", async (c) => {
   const body = await c.req.json();
   const layer = makeRoleSuggesterLayer(getAiConfig(c.env).apiKey);
 
-  const result = await runWithLayer(
+  return runWithLayerForHono(
+    c,
     Effect.flatMap(RoleSuggesterService, (s) => s.suggest(body.theme)),
     layer,
   );
-
-  return c.json({ suggestions: result });
 });
 
 roomRoutes.post("/:code/generate-quiz", async (c) => {
@@ -122,7 +117,8 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
     c.get("layer"),
   );
 
-  const result = await runWithLayer(
+  return runWithLayerForHono(
+    c,
     Effect.gen(function* () {
       const user = yield* optionalAuth(token);
       const quizRepo = yield* QuizRepository;
@@ -150,6 +146,4 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
     }),
     layer,
   );
-
-  return c.json(result);
 });

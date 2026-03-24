@@ -12,9 +12,7 @@ binding = "IMAGES"
 bucket_name = "party-games-images"
 
 [durable_objects]
-bindings = [
-  { name = "ROOM_DO", class_name = "RoomDO" }
-]
+bindings = [{ name = "ROOM_DO", class_name = "RoomDO" }]
 
 [[migrations]]
 tag = "v1"
