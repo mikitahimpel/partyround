@@ -7,6 +7,7 @@ export { QuizRepository, QuizRepositoryLive } from "./quiz-repository";
 export { WsBroadcast, makeWsBroadcastLayer } from "./ws-broadcast";
 export { WhoAmIEngineLive } from "./engine/who-am-i";
 export { QuizEngineLive } from "./engine/quiz";
+export { getEngineLayer } from "./engine/registry";
 export { handleConnect, handleDisconnect, handleWsMessage } from "./ws-handler";
 export { getInitialState } from "./state-routes";
 export {
