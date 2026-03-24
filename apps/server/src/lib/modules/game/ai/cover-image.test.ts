@@ -1,4 +1,4 @@
-import { describe, test, expect } from "vitest";
+import { describe, it, expect } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { CoverImageService } from "./cover-image";
 import { AiGenerationError } from "../game-errors";
@@ -12,40 +12,30 @@ const FailingCoverImageLayer = Layer.succeed(CoverImageService, {
 });
 
 describe("CoverImageService", () => {
-  test("returns an image key on success", async () => {
-    const result = await Effect.runPromise(
-      Effect.gen(function* () {
-        const service = yield* CoverImageService;
-        return yield* service.generate("A colorful science quiz");
-      }).pipe(Effect.provide(MockCoverImageLayer)),
-    );
+  it.effect("returns an image key on success", () =>
+    Effect.gen(function* () {
+      const service = yield* CoverImageService;
+      const result = yield* service.generate("A colorful science quiz");
+      expect(result).toBe("covers/mock-23.svg");
+      expect(result).toContain("covers/");
+    }).pipe(Effect.provide(MockCoverImageLayer)),
+  );
 
-    expect(result).toBe("covers/mock-23.svg");
-    expect(result).toContain("covers/");
-  });
+  it.effect("returns different keys for different prompts", () =>
+    Effect.gen(function* () {
+      const service = yield* CoverImageService;
+      const a = yield* service.generate("short");
+      const b = yield* service.generate("a much longer prompt text");
+      expect(a).not.toBe(b);
+    }).pipe(Effect.provide(MockCoverImageLayer)),
+  );
 
-  test("returns different keys for different prompts", async () => {
-    const [a, b] = await Effect.runPromise(
-      Effect.gen(function* () {
-        const service = yield* CoverImageService;
-        const resultA = yield* service.generate("short");
-        const resultB = yield* service.generate("a much longer prompt text");
-        return [resultA, resultB] as const;
-      }).pipe(Effect.provide(MockCoverImageLayer)),
-    );
-
-    expect(a).not.toBe(b);
-  });
-
-  test("fails with AiGenerationError", async () => {
-    const error = await Effect.runPromise(
-      Effect.gen(function* () {
-        const service = yield* CoverImageService;
-        return yield* service.generate("test prompt");
-      }).pipe(Effect.provide(FailingCoverImageLayer), Effect.flip),
-    );
-
-    expect(error._tag).toBe("AiGenerationError");
-    expect(error.message).toBe("R2 upload failed");
-  });
+  it.effect("fails with AiGenerationError", () =>
+    Effect.gen(function* () {
+      const service = yield* CoverImageService;
+      const error = yield* service.generate("test prompt").pipe(Effect.flip);
+      expect(error._tag).toBe("AiGenerationError");
+      expect(error.message).toBe("R2 upload failed");
+    }).pipe(Effect.provide(FailingCoverImageLayer)),
+  );
 });

@@ -1,4 +1,4 @@
-import { describe, test, expect } from "vitest";
+import { describe, it, expect } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { AuthService, AuthServiceLive } from "./auth-service";
 import { AuthAdapter } from "./auth-adapter";
@@ -23,30 +23,24 @@ const MockAuthAdapter = Layer.succeed(AuthAdapter, {
 const TestLayer = AuthServiceLive.pipe(Layer.provide(MockAuthAdapter));
 
 describe("AuthService", () => {
-  test("getSession returns user for valid session cookie", async () => {
-    const headers = new Headers({ cookie: "better-auth.session_token=valid-session" });
-    const result = await Effect.runPromise(
-      Effect.gen(function* () {
-        const auth = yield* AuthService;
-        return yield* auth.getSession(headers);
-      }).pipe(Effect.provide(TestLayer)),
-    );
+  it.effect("getSession returns user for valid session cookie", () =>
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      const headers = new Headers({ cookie: "better-auth.session_token=valid-session" });
+      const result = yield* auth.getSession(headers);
+      expect(result).not.toBeNull();
+      expect(result!.user.id).toBe("user-1");
+      expect(result!.user.name).toBe("Test User");
+      expect(result!.user.isGuest).toBe(false);
+    }).pipe(Effect.provide(TestLayer)),
+  );
 
-    expect(result).not.toBeNull();
-    expect(result!.user.id).toBe("user-1");
-    expect(result!.user.name).toBe("Test User");
-    expect(result!.user.isGuest).toBe(false);
-  });
-
-  test("getSession returns null for no session", async () => {
-    const headers = new Headers();
-    const result = await Effect.runPromise(
-      Effect.gen(function* () {
-        const auth = yield* AuthService;
-        return yield* auth.getSession(headers);
-      }).pipe(Effect.provide(TestLayer)),
-    );
-
-    expect(result).toBeNull();
-  });
+  it.effect("getSession returns null for no session", () =>
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      const headers = new Headers();
+      const result = yield* auth.getSession(headers);
+      expect(result).toBeNull();
+    }).pipe(Effect.provide(TestLayer)),
+  );
 });
