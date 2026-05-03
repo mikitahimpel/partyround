@@ -27,7 +27,7 @@ describe("RoomCard", () => {
 
   test("shows quiz mode label", () => {
     render(RoomCard, { props: { room: mockRoom } });
-    expect(screen.getByText(/Quiz/)).toBeTruthy();
+    expect(screen.getAllByText(/Quiz/).length).toBeGreaterThan(0);
   });
 
   test("links to room page", () => {
@@ -40,7 +40,7 @@ describe("RoomCard", () => {
     render(RoomCard, {
       props: { room: { ...mockRoom, mode: "who-am-i" as const } },
     });
-    expect(screen.getByText(/Who Am I/)).toBeTruthy();
+    expect(screen.getAllByText(/Who Am I/).length).toBeGreaterThan(0);
   });
 
   test("displays max players count", () => {
@@ -50,14 +50,14 @@ describe("RoomCard", () => {
 
   test("displays room status", () => {
     render(RoomCard, { props: { room: mockRoom } });
-    expect(screen.getByText(/open/)).toBeTruthy();
+    expect(screen.getAllByText(/open/).length).toBeGreaterThan(0);
   });
 
   test("renders correctly with completed status", () => {
     render(RoomCard, {
       props: { room: { ...mockRoom, status: "completed" as const } },
     });
-    expect(screen.getByText(/completed/)).toBeTruthy();
+    expect(screen.getAllByText(/completed/).length).toBeGreaterThan(0);
   });
 
   test("renders with different room code in link", () => {

@@ -37,7 +37,7 @@
   const canShare = $derived(typeof navigator !== "undefined" && !!navigator.share);
 </script>
 
-<Button variant="outline" size="sm" onclick={share}>
+<Button variant="outline" size="sm" onclick={share} class="invite-button">
   {#if copied}
     <Check class="w-4 h-4 mr-1.5" />
     Copied

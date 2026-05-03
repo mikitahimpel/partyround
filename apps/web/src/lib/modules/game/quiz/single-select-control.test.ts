@@ -35,7 +35,7 @@ describe("SingleSelectControl", () => {
       props: { options, selected: null, onSelect: vi.fn(), disabled: true },
     });
 
-    const buttons = screen.getAllByRole("button");
+    const buttons = screen.getAllByRole("radio");
     for (const button of buttons) {
       expect(button).toHaveProperty("disabled", true);
     }

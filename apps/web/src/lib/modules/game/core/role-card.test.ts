@@ -36,21 +36,21 @@ describe("RoleCard", () => {
     expect(screen.getByText("Einstein")).toBeTruthy();
   });
 
-  test("applies blue border for current user", () => {
+  test("applies current user styling", () => {
     const { container } = render(RoleCard, {
       props: { role: baseRole, isCurrentUser: true },
     });
 
-    const card = container.querySelector(".border-blue-500");
+    const card = container.querySelector(".role-card--current");
     expect(card).toBeTruthy();
   });
 
-  test("does not apply blue border for non-current user", () => {
+  test("does not apply current user styling for non-current user", () => {
     const { container } = render(RoleCard, {
       props: { role: baseRole, isCurrentUser: false },
     });
 
-    const card = container.querySelector(".border-blue-500");
+    const card = container.querySelector(".role-card--current");
     expect(card).toBeNull();
   });
 });

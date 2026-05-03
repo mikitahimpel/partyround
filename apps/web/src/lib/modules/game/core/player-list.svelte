@@ -10,25 +10,25 @@
   let { players, currentUserId }: Props = $props();
 </script>
 
-<div class="grid gap-3 md:grid-cols-2" role="list" aria-label="Players">
+<div class="player-list-grid" role="list" aria-label="Players">
   {#each players as player}
     <Card.Root
-      class={player.userId === currentUserId ? "border-blue-500" : ""}
+      class="player-card {player.userId === currentUserId ? 'player-card--current' : ''}"
       role="listitem"
       aria-current={player.userId === currentUserId ? "true" : undefined}
     >
-      <Card.Content class="p-4 flex justify-between items-center">
+      <Card.Content class="flex items-center justify-between p-4">
         <div class="flex items-center gap-3">
           <AvatarCircle name={player.userId} />
           <div>
-            <span class="font-medium text-white">{player.userId}</span>
+            <span class="font-medium text-neutral-950">{player.userId}</span>
             {#if player.isAdmin}
-              <span class="ml-2 text-xs bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded" aria-label="Room admin">Admin</span>
+              <span class="status-pill status-pill--admin ml-2" aria-label="Room admin">Admin</span>
             {/if}
           </div>
         </div>
         <span
-          class="text-sm px-2 py-1 rounded {player.status === 'ready' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}"
+          class="status-pill {player.status === 'ready' ? 'status-pill--ready' : 'status-pill--waiting'}"
           aria-label="Status: {player.status}"
         >
           {player.status}

@@ -40,9 +40,14 @@
     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent animate-gradient"></div>
   </div>
 {:else}
-  <div class="relative overflow-hidden rounded-xl aspect-video bg-gradient-to-br from-purple-900/40 to-blue-900/40 animate-breathe">
-    <div class="absolute inset-0 flex items-center justify-center">
-      <span class="text-4xl text-white/20">🎮</span>
+  <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-950/10 bg-[linear-gradient(145deg,#19191d_0%,#101014_62%,#07080a_100%)] animate-breathe" role="img" aria-label={alt}>
+    <div class="absolute inset-4 rounded-lg border border-white/10 bg-white/[0.03]"></div>
+    <div class="absolute inset-0 grid place-items-center">
+      <div class="cover-placeholder-mark" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
     </div>
   </div>
 {/if}
@@ -64,5 +69,32 @@
 
   .animate-gradient {
     animation: gradient-shift 3s ease-in-out infinite;
+  }
+
+  .cover-placeholder-mark {
+    display: grid;
+    grid-template-columns: repeat(2, 0.75rem);
+    gap: 0.22rem;
+    opacity: 0.72;
+  }
+
+  .cover-placeholder-mark span {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+  }
+
+  .cover-placeholder-mark span:nth-child(1) {
+    background: #ff6a3d;
+  }
+
+  .cover-placeholder-mark span:nth-child(2) {
+    background: #23b7d2;
+  }
+
+  .cover-placeholder-mark span:nth-child(3) {
+    grid-column: 1 / -1;
+    margin-inline: auto;
+    background: #f5d75c;
   }
 </style>

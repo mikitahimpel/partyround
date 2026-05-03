@@ -37,7 +37,7 @@
 </script>
 
 {#if !gameState.isReady}
-  <p class="text-white/60">Loading game state...</p>
+  <p class="app-loading-state">Loading game state...</p>
 
 {:else}
   {#key currentStatus}

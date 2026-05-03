@@ -21,22 +21,22 @@
 
 <Podium entries={entries} />
 
-<Card.Root class="max-w-md mx-auto">
+<Card.Root class="scoreboard-card mx-auto max-w-md">
   <Card.Header>
     <Card.Title>{title}</Card.Title>
   </Card.Header>
   <Card.Content>
     <div class="space-y-2">
       {#each sorted as entry, i}
-        <div class="flex justify-between items-center p-2 rounded {i === 0 ? 'bg-yellow-500/10' : ''}">
+        <div class="flex items-center justify-between rounded-lg p-2 {i === 0 ? 'bg-yellow-500/10' : ''}">
           <div class="flex items-center gap-3">
-            <span class="text-lg font-bold text-white/40 w-6">{i + 1}</span>
+            <span class="w-6 text-lg font-bold text-neutral-400">{i + 1}</span>
             <AvatarCircle name={entry.name} size="sm" />
-            <span class="font-medium text-white">{entry.name}</span>
+            <span class="font-medium text-neutral-950">{entry.name}</span>
           </div>
           <div class="text-right">
-            <span class="font-bold text-white">{entry.score}</span>
-            <span class="text-sm text-white/40 ml-2">{entry.correctCount}/{entry.totalCount}</span>
+            <span class="font-bold text-neutral-950">{entry.score}</span>
+            <span class="ml-2 text-sm text-neutral-500">{entry.correctCount}/{entry.totalCount}</span>
           </div>
         </div>
       {/each}

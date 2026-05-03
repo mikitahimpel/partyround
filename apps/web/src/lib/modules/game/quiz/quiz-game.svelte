@@ -23,13 +23,19 @@
 </script>
 
 {#key status}
-  <div class="animate-fade-in space-y-6">
+  <div class="animate-fade-in game-phase">
     {#if status === "planning"}
-      <h2 class="text-2xl font-bold text-white">Quiz Setup</h2>
+      <div class="game-phase-header">
+        <div>
+          <span class="public-kicker">Setup</span>
+          <h2>Quiz Setup</h2>
+          <p>Choose a theme and let the room fill with questions.</p>
+        </div>
+      </div>
       {#if isAdmin}
         <QuizConfigForm {roomCode} />
       {:else}
-        <p class="text-white/60 text-center">Waiting for the host to configure the quiz...</p>
+        <p class="app-loading-state">Waiting for the host to configure the quiz...</p>
       {/if}
 
     {:else if status === "playing"}
@@ -41,7 +47,13 @@
       />
 
     {:else if status === "round-ended"}
-      <h2 class="text-2xl font-bold text-white">Round Complete</h2>
+      <div class="game-phase-header">
+        <div>
+          <span class="public-kicker">Results</span>
+          <h2>Round Complete</h2>
+          <p>Check the board before the next question set begins.</p>
+        </div>
+      </div>
       <Scoreboard entries={players.data.map((p) => ({
         name: p.userId, score: 0, correctCount: 0, totalCount: 0,
       }))} />

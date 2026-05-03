@@ -42,15 +42,15 @@ describe("AnimatedCover", () => {
     expect(container.querySelector("img")).toBeNull();
   });
 
-  test("renders placeholder emoji when url is null", () => {
-    render(AnimatedCover, { props: { url: null } });
-    expect(screen.getByText("🎮")).toBeTruthy();
+  test("renders placeholder mark when url is null", () => {
+    const { container } = render(AnimatedCover, { props: { url: null } });
+    expect(container.querySelector(".cover-placeholder-mark")).toBeTruthy();
   });
 
   test("does not render placeholder when url is provided", () => {
-    render(AnimatedCover, {
+    const { container } = render(AnimatedCover, {
       props: { url: "https://example.com/cover.jpg" },
     });
-    expect(screen.queryByText("🎮")).toBeNull();
+    expect(container.querySelector(".cover-placeholder-mark")).toBeNull();
   });
 });

@@ -41,7 +41,7 @@ describe("SignupForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    const titles = screen.getAllByText("Sign Up");
+    const titles = screen.getAllByText("Create host pass");
     expect(titles.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -50,8 +50,8 @@ describe("SignupForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    expect(screen.getByLabelText("Name")).toBeTruthy();
-    expect(screen.getByLabelText("Email")).toBeTruthy();
+    expect(screen.getByLabelText("Host name")).toBeTruthy();
+    expect(screen.getByLabelText("Host email")).toBeTruthy();
     expect(screen.getByLabelText("Password")).toBeTruthy();
   });
 
@@ -60,7 +60,7 @@ describe("SignupForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    expect(screen.getByText("Create a new account to get started")).toBeTruthy();
+    expect(screen.getByText("Save your rooms and start the first lobby faster.")).toBeTruthy();
   });
 
   test("renders login link", () => {
@@ -68,6 +68,6 @@ describe("SignupForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    expect(screen.getByText("Login")).toBeTruthy();
+    expect(screen.getByText("Sign in")).toBeTruthy();
   });
 });

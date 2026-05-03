@@ -12,10 +12,16 @@
 </script>
 
 <Confetti />
-<div aria-live="assertive">
-  <h2 class="text-2xl font-bold text-white">Game Over</h2>
-</div>
-<Scoreboard entries={players.map((p) => ({
-  name: p.userId, score: 0, correctCount: 0, totalCount: 0,
-}))} />
-<Button href="/app/dashboard" class="w-full" size="lg">Back to Dashboard</Button>
+<section class="game-phase">
+  <div class="game-phase-header" aria-live="assertive">
+    <div>
+      <span class="public-kicker">Final</span>
+      <h2>Game Over</h2>
+      <p>The room is wrapped. Save the moment or open another lobby.</p>
+    </div>
+  </div>
+  <Scoreboard entries={players.map((p) => ({
+    name: p.userId, score: 0, correctCount: 0, totalCount: 0,
+  }))} />
+  <Button href="/app/dashboard" class="w-full" size="lg">Back to Dashboard</Button>
+</section>

@@ -1,34 +1,69 @@
 <script lang="ts">
+  import { ArrowRight, LayoutDashboard, Sparkles } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
 </script>
 
-<div class="min-h-screen wrapper flex flex-col items-center justify-center px-4">
-  <div class="text-center space-y-12 max-w-2xl mx-auto flex flex-col items-center">
-    <h1 class="text-6xl font-bold text-white filter drop-shadow-lg md:text-8xl font-clash title-shadow">
-      Party Games
-    </h1>
+<svelte:head>
+  <title>Party Games</title>
+</svelte:head>
 
-    <p class="text-xl text-white/90 font-medium md:text-2xl subtitle font-clash w-64 md:w-128">
-      Play Who Am I, Quiz, and more with friends
-    </p>
-
-    <div class="flex gap-4 mt-8">
-      <Button size="lg" variant="secondary" class="w-48" href="/login">
-        Sign In
-      </Button>
-      <Button size="lg" variant="outline" class="w-48" href="/app/dashboard">
-        Dashboard
+<main class="public-stage public-stage--landing px-4 pb-6">
+  <nav class="public-nav">
+    <a href="/" class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Party Games</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <Button variant="ghost" size="sm" href="/login">Sign in</Button>
+      <Button variant="ghost" size="sm" href="/app/dashboard" aria-label="Rooms">
+        <LayoutDashboard />
+        <span class="hidden sm:inline">Rooms</span>
       </Button>
     </div>
-  </div>
-</div>
+  </nav>
 
-<style>
-  .subtitle {
-    text-shadow:
-      -2px -2px 0 black,
-      2px -2px 0 black,
-      -2px 2px 0 black,
-      2px 2px 0 black;
-  }
-</style>
+  <section class="landing-hero">
+    <div class="flex flex-col items-start gap-7">
+      <span class="public-kicker">Lobby live</span>
+      <div class="space-y-5">
+        <h1 class="display-title">The next round starts here.</h1>
+        <p class="display-copy">
+          Choose a name, reveal the prompt, and keep the room moving.
+        </p>
+      </div>
+
+      <div class="landing-actions">
+        <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Button href="/join/DEMO42" size="lg" class="landing-primary-button w-full sm:w-auto">
+            <span>Enter room</span>
+            <span class="landing-button-code">DEMO42</span>
+            <ArrowRight />
+          </Button>
+          <Button href="/login" size="lg" variant="outline" class="landing-secondary-button w-full sm:w-auto">
+            <Sparkles />
+            Create lobby
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <div class="collage-board" aria-hidden="true">
+      <div class="collage-halo"></div>
+      <img class="collage-room" src="/images/props/game-room-hero.png" alt="" />
+      <div class="landing-room-card">
+        <div class="landing-room-card__meta">
+          <span><i></i> Open</span>
+          <span>Round 01</span>
+        </div>
+        <strong>DEMO42</strong>
+        <div class="landing-room-card__players">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <em>4 joined</em>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

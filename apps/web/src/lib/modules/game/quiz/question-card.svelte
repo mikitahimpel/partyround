@@ -13,21 +13,21 @@
   let { questionText, questionNumber, totalQuestions, difficulty, points, children }: Props = $props();
 
   const difficultyColor: Record<string, string> = {
-    easy: "text-green-400",
-    medium: "text-yellow-400",
-    hard: "text-red-400",
-    mixed: "text-purple-400",
+    easy: "text-emerald-600",
+    medium: "text-amber-600",
+    hard: "text-red-600",
+    mixed: "text-violet-600",
   };
 </script>
 
-<Card.Root class="max-w-2xl mx-auto">
+<Card.Root class="question-card mx-auto max-w-2xl">
   <Card.Header>
-    <div class="flex justify-between items-center">
-      <span class="text-sm text-white/40">Question {questionNumber}/{totalQuestions}</span>
+    <div class="flex items-center justify-between">
+      <span class="text-sm font-semibold text-neutral-500">Question {questionNumber}/{totalQuestions}</span>
       <div class="flex gap-2 items-center">
-        <span class="text-sm {difficultyColor[difficulty] ?? 'text-white/40'}">{difficulty}</span>
+        <span class="text-sm font-semibold {difficultyColor[difficulty] ?? 'text-neutral-500'}">{difficulty}</span>
         {#if points}
-          <span class="text-sm text-white/40">{points} pts</span>
+          <span class="text-sm font-semibold text-neutral-500">{points} pts</span>
         {/if}
       </div>
     </div>

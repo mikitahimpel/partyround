@@ -32,14 +32,14 @@
   }));
 </script>
 
-<Card.Root class="mx-auto w-full max-w-md">
-  <Card.Header class="text-center">
-    <Card.Title>Login</Card.Title>
-    <Card.Description>Enter your email below to login to your account</Card.Description>
+<Card.Root class="auth-form-card mx-auto w-full max-w-md">
+  <Card.Header>
+    <Card.Title>Host pass</Card.Title>
+    <Card.Description>Use your host email to reopen saved lobbies.</Card.Description>
   </Card.Header>
   <Card.Content>
     <form
-      class="space-y-4"
+      class="space-y-5"
       onsubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -49,7 +49,7 @@
         <form.Field name="email">
           {#snippet children(field)}
             <div class="grid gap-2">
-              <Label for={field.name}>Email</Label>
+              <Label for={field.name}>Host email</Label>
               <Input
                 id={field.name}
                 type="email"
@@ -81,12 +81,12 @@
             </div>
           {/snippet}
         </form.Field>
-        <Button variant="secondary" type="submit" class="w-full">Login</Button>
+        <Button type="submit" class="w-full" size="lg">Reopen lobby</Button>
       </div>
     </form>
-    <div class="mt-6 text-center text-lg text-muted-foreground">
+    <div class="mt-6 text-center text-sm text-neutral-500">
       Don't have an account?
-      <a href="/signup" class="underline text-foreground font-bold">Sign up</a>
+      <a href="/signup" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">Sign up</a>
     </div>
   </Card.Content>
 </Card.Root>

@@ -18,14 +18,14 @@
   }
 </script>
 
-<Card.Root class="max-w-md mx-auto">
+<Card.Root class="game-form-card">
   <Card.Header>
     <Card.Title>Create a Role</Card.Title>
     <Card.Description>Choose a character for another player to guess</Card.Description>
   </Card.Header>
   <Card.Content>
     {#if submitted}
-      <p class="text-green-400 text-center">Role submitted! Waiting for other players...</p>
+      <p class="text-center text-sm font-semibold text-emerald-600">Role submitted! Waiting for other players...</p>
     {:else}
       <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
         <div class="space-y-2">

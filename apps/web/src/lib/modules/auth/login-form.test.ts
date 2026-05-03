@@ -41,7 +41,7 @@ describe("LoginForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    const titles = screen.getAllByText("Login");
+    const titles = screen.getAllByText("Host pass");
     expect(titles.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -50,7 +50,7 @@ describe("LoginForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    expect(screen.getByLabelText("Email")).toBeTruthy();
+    expect(screen.getByLabelText("Host email")).toBeTruthy();
     expect(screen.getByLabelText("Password")).toBeTruthy();
   });
 
@@ -67,6 +67,6 @@ describe("LoginForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    expect(screen.getByText("Enter your email below to login to your account")).toBeTruthy();
+    expect(screen.getByText("Use your host email to reopen saved lobbies.")).toBeTruthy();
   });
 });

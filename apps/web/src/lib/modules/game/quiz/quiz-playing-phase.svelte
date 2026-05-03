@@ -46,7 +46,13 @@
   }
 </script>
 
-<h2 class="text-2xl font-bold text-white">Quiz</h2>
+<div class="game-phase-header">
+  <div>
+    <span class="public-kicker">Quiz</span>
+    <h2>Question {questionIndex + 1}</h2>
+    <p>Choose with care. The room sees the score when the round flips.</p>
+  </div>
+</div>
 
 {#if currentQuestion}
   <QuestionCard
@@ -83,5 +89,5 @@
     {/if}
   </QuestionCard>
 {:else}
-  <p class="text-white/60">Waiting for questions...</p>
+  <p class="app-loading-state">Waiting for questions...</p>
 {/if}

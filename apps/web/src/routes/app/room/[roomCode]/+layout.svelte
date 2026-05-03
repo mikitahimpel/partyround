@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { page } from "$app/state";
+  import { ArrowLeft } from "@lucide/svelte";
   import { createWsClient, getSessionStore, getApiClient, type WsClient } from "$lib/core";
   import {
     setPlayersContext,
@@ -10,11 +11,10 @@
     createPlayersCollection,
     createGameStateCollection,
     createRolesCollection,
-    createQuestionsCollection,
     fetchRoomState,
   } from "$lib/modules/game/core";
   import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
-  import type { GameModeId } from "@party-games/schema";
+  import { Button } from "$lib/ui/components/button";
 
   let { children } = $props();
 
@@ -78,26 +78,44 @@
   onDestroy(() => wsClient?.close());
 </script>
 
-<div class="min-h-screen p-6">
-  <div class="max-w-4xl mx-auto space-y-6">
-    <div class="flex justify-between items-center">
-      <h1 class="text-3xl font-bold text-white">Room: {roomCode}</h1>
-      <div class="flex items-center gap-3">
-        <InviteButton {roomCode} />
-        <a href="/app/dashboard" class="text-white/60 hover:text-white">Back</a>
+<div class="app-page room-page space-y-6">
+  <section class="room-command-bar">
+    <div class="space-y-3">
+      <span class="public-kicker">Live room</span>
+      <div>
+        <h1 class="app-title">Room {roomCode}</h1>
+        <p class="app-copy">Keep the lobby moving toward the next reveal.</p>
       </div>
     </div>
-
-    {#if !connected}
-      <div class="rounded-lg bg-yellow-500/20 border border-yellow-500/40 px-4 py-2 text-yellow-200 text-sm" role="status" aria-live="assertive">
-        Reconnecting...
+    <div class="room-command-stack">
+      <div class="room-live-module" aria-label={connected ? "Room connected" : "Room reconnecting"}>
+        <div>
+          <span><i class:room-live-module__dot--warning={!connected}></i> Signal</span>
+          <span>{connected ? "Live" : "Syncing"}</span>
+        </div>
+        <strong>{roomCode}</strong>
       </div>
-    {/if}
+      <div class="room-command-actions">
+        <InviteButton {roomCode} />
+        <Button href="/app/dashboard" variant="outline" size="sm">
+          <ArrowLeft />
+          Rooms
+        </Button>
+      </div>
+    </div>
+  </section>
 
+  {#if !connected}
+    <div class="app-alert app-alert--warning" role="status" aria-live="assertive">
+      Reconnecting...
+    </div>
+  {/if}
+
+  <section class="room-content-panel">
     {#if !ready}
-      <p class="text-white/60">Connecting...</p>
+      <div class="app-loading-state">Connecting...</div>
     {:else}
       {@render children()}
     {/if}
-  </div>
+  </section>
 </div>

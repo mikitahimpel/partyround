@@ -25,18 +25,17 @@
     2: "from-gray-300 to-gray-500",
     3: "from-amber-600 to-amber-800",
   };
-  const medals: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 </script>
 
 {#if top3.length >= 2}
-  <div class="flex items-end justify-center gap-2 mb-6">
+  <div class="podium">
     {#each podiumOrder as { entry, rank }}
-      <div class="flex flex-col items-center gap-2 w-28">
+      <div class="flex w-28 flex-col items-center gap-2">
         <AvatarCircle name={entry.name} size="lg" />
-        <span class="text-sm font-medium text-white truncate max-w-full">{entry.name}</span>
-        <span class="text-xs text-white/60">{entry.score} pts</span>
-        <div class="w-full rounded-t-lg bg-gradient-to-b {colors[rank]} {heights[rank]} flex items-center justify-center">
-          <span class="text-2xl">{medals[rank]}</span>
+        <span class="max-w-full truncate text-sm font-medium text-neutral-950">{entry.name}</span>
+        <span class="text-xs font-semibold text-neutral-500">{entry.score} pts</span>
+        <div class="flex w-full items-center justify-center rounded-t-lg bg-gradient-to-b {colors[rank]} {heights[rank]}">
+          <span class="font-clash text-2xl font-semibold text-white">{rank}</span>
         </div>
       </div>
     {/each}

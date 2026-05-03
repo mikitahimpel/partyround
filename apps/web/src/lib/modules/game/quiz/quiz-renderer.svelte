@@ -72,7 +72,7 @@
         {disabled}
       />
     {:else if element.type === "hint"}
-      <p class="text-sm text-white/60 italic">{element.props.text}</p>
+      <p class="text-sm italic text-neutral-500">{element.props.text}</p>
     {:else if element.type === "image"}
       <img src={element.props.url} alt={element.props.alt} class="rounded-lg max-w-full" />
     {/if}

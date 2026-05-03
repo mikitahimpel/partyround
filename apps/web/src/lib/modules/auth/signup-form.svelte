@@ -31,14 +31,14 @@
   }));
 </script>
 
-<Card.Root class="mx-auto w-full max-w-md">
+<Card.Root class="auth-form-card mx-auto w-full max-w-md">
   <Card.Header>
-    <Card.Title>Sign Up</Card.Title>
-    <Card.Description>Create a new account to get started</Card.Description>
+    <Card.Title>Create host pass</Card.Title>
+    <Card.Description>Save your rooms and start the first lobby faster.</Card.Description>
   </Card.Header>
   <Card.Content>
     <form
-      class="space-y-4"
+      class="space-y-5"
       onsubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -48,11 +48,11 @@
         <form.Field name="name">
           {#snippet children(field)}
             <div class="grid gap-2">
-              <Label for={field.name}>Name</Label>
+              <Label for={field.name}>Host name</Label>
               <Input
                 id={field.name}
                 type="text"
-                placeholder="John Doe"
+                placeholder="Your name"
                 value={field.state.value}
                 onblur={field.handleBlur}
                 oninput={(e: Event) => field.handleChange((e.target as HTMLInputElement).value)}
@@ -66,7 +66,7 @@
         <form.Field name="email">
           {#snippet children(field)}
             <div class="grid gap-2">
-              <Label for={field.name}>Email</Label>
+              <Label for={field.name}>Host email</Label>
               <Input
                 id={field.name}
                 type="email"
@@ -98,12 +98,12 @@
             </div>
           {/snippet}
         </form.Field>
-        <Button variant="secondary" type="submit" class="w-full">Sign Up</Button>
+        <Button type="submit" class="w-full" size="lg">Create host pass</Button>
       </div>
     </form>
-    <div class="mt-6 text-center text-lg text-muted-foreground">
+    <div class="mt-6 text-center text-sm text-neutral-500">
       Already have an account?
-      <a href="/login" class="underline text-foreground font-bold">Login</a>
+      <a href="/login" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">Sign in</a>
     </div>
   </Card.Content>
 </Card.Root>

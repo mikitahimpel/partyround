@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ArrowRight } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
@@ -26,18 +27,19 @@
   }
 </script>
 
-<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
+<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-5">
   <div class="space-y-2 text-left">
-    <Label for="displayName">Your Name</Label>
+    <Label for="displayName">Stage name</Label>
     <Input
       id="displayName"
       bind:value={displayName}
-      placeholder="Enter your name"
+      placeholder="What should friends call you?"
       required
     />
   </div>
 
-  <Button type="submit" class="w-full" size="lg" disabled={joining || !displayName}>
-    {joining ? "Joining..." : "Join Game"}
+  <Button type="submit" class="join-submit-button w-full" size="lg" disabled={joining || !displayName}>
+    {joining ? "Joining..." : "Enter room"}
+    <ArrowRight />
   </Button>
 </form>

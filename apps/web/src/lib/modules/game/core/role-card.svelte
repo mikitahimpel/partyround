@@ -9,10 +9,10 @@
   let { role, isCurrentUser }: Props = $props();
 </script>
 
-<Card.Root class={isCurrentUser ? "border-blue-500" : ""}>
-  <Card.Content class="p-4 flex justify-between items-center">
-    <span class="font-medium text-white">{role.createdTo}</span>
-    <span class="text-sm text-white/60">
+<Card.Root class="role-card {isCurrentUser ? 'role-card--current' : ''}">
+  <Card.Content class="flex items-center justify-between p-4">
+    <span class="font-medium text-neutral-950">{role.createdTo}</span>
+    <span class="text-sm font-semibold text-neutral-500">
       {role.isGuessed ? role.name : "???"}
     </span>
   </Card.Content>

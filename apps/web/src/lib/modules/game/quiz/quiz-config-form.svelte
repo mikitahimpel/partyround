@@ -66,7 +66,7 @@
   }
 </script>
 
-<Card.Root class="max-w-md mx-auto">
+<Card.Root class="game-form-card">
   <Card.Header>
     <Card.Title>Quiz Setup</Card.Title>
     <Card.Description>Configure your quiz round</Card.Description>
@@ -88,10 +88,10 @@
         <select
           id="category"
           bind:value={category}
-          class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          class="premium-select"
         >
           {#each categories as cat}
-            <option value={cat} class="bg-zinc-900">{cat}</option>
+            <option value={cat}>{cat}</option>
           {/each}
         </select>
       </div>
@@ -101,10 +101,10 @@
         <select
           id="difficulty"
           bind:value={difficulty}
-          class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          class="premium-select"
         >
           {#each difficulties as diff}
-            <option value={diff} class="bg-zinc-900">{diff}</option>
+            <option value={diff}>{diff}</option>
           {/each}
         </select>
       </div>
