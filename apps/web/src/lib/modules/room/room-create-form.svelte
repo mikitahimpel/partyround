@@ -29,7 +29,7 @@
   }
 </script>
 
-<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-6 max-w-md">
+<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="room-create-form">
   <div class="space-y-2">
     <Label for="name">Room Name</Label>
     <Input id="name" bind:value={name} placeholder="Friday Game Night" required />
@@ -37,9 +37,10 @@
 
   <div class="space-y-2">
     <Label>Game Mode</Label>
-    <div class="flex gap-3">
+    <div class="mode-picker">
       <Button
         variant={mode === "who-am-i" ? "default" : "outline"}
+        class="mode-picker__button"
         onclick={() => (mode = "who-am-i")}
         type="button"
       >
@@ -47,6 +48,7 @@
       </Button>
       <Button
         variant={mode === "quiz" ? "default" : "outline"}
+        class="mode-picker__button"
         onclick={() => (mode = "quiz")}
         type="button"
       >
@@ -66,7 +68,7 @@
       <select
         id="teamMode"
         bind:value={teamMode}
-        class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        class="premium-select"
       >
         <option value="ffa">Free For All</option>
         <option value="teams">Teams</option>

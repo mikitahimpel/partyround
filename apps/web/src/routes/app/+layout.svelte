@@ -14,9 +14,9 @@
 </script>
 
 {#if sessionStore.getUserId()}
-  <div class="grid h-svh grid-rows-[auto_1fr]">
+  <div class="app-shell grid min-h-svh grid-rows-[auto_1fr]">
     <Header />
-    <main class="overflow-y-auto">
+    <main class="app-main overflow-y-auto">
       {@render children()}
     </main>
   </div>

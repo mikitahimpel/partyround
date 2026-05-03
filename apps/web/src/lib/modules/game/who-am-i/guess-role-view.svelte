@@ -14,7 +14,7 @@
   }
 </script>
 
-<Card.Root class="max-w-md mx-auto">
+<Card.Root class="game-form-card">
   <Card.Header>
     <Card.Title>Your Turn</Card.Title>
     <Card.Description>Guess who you are!</Card.Description>

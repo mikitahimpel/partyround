@@ -18,14 +18,26 @@
 </script>
 
 {#key status}
-  <div class="animate-fade-in space-y-6">
+  <div class="animate-fade-in game-phase">
     {#if status === "planning"}
-      <h2 class="text-2xl font-bold text-white">Assign Roles</h2>
+      <div class="game-phase-header">
+        <div>
+          <span class="public-kicker">Setup</span>
+          <h2>Assign Roles</h2>
+          <p>Write the names that will become the next reveal.</p>
+        </div>
+      </div>
       <CreateRoleForm />
 
     {:else if status === "playing"}
-      <h2 class="text-2xl font-bold text-white">Who Am I?</h2>
-      <div class="grid gap-3 md:grid-cols-2">
+      <div class="game-phase-header">
+        <div>
+          <span class="public-kicker">Round</span>
+          <h2>Who Am I?</h2>
+          <p>Read the room, make a guess, and keep the reveal moving.</p>
+        </div>
+      </div>
+      <div class="player-list-grid">
         {#each roles.data as role}
           <RoleCard {role} isCurrentUser={role.createdTo === userId} />
         {/each}
@@ -33,14 +45,20 @@
       <GuessRoleForm />
 
     {:else if status === "round-ended"}
-      <h2 class="text-2xl font-bold text-white">Round Complete</h2>
-      <div class="grid gap-3 md:grid-cols-2">
+      <div class="game-phase-header">
+        <div>
+          <span class="public-kicker">Reveal</span>
+          <h2>Round Complete</h2>
+          <p>Everyone can see the assignments before the next round starts.</p>
+        </div>
+      </div>
+      <div class="player-list-grid">
         {#each roles.data as role}
           <RoleCard {role} isCurrentUser={role.createdTo === userId} />
         {/each}
       </div>
       {#if isAdmin}
-        <button onclick={() => sendAction("next-round", {})} class="w-full text-lg font-semibold py-3 rounded-md bg-white text-black hover:bg-white/90">
+        <button onclick={() => sendAction("next-round", {})} class="w-full rounded-lg bg-neutral-950 py-3 text-lg font-semibold text-white shadow-[0_18px_36px_rgba(16,16,20,0.18)] hover:bg-neutral-800">
           Next Round
         </button>
       {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LayoutDashboard, LogOut } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
   import { getSessionStore, getApiClient } from "$lib/core";
   import { logout } from "$lib/modules/auth/auth-service";
@@ -11,10 +12,21 @@
   }
 </script>
 
-<div class="flex flex-row items-center justify-between px-4 py-2 md:px-6">
-  <a href="/app/dashboard" class="text-lg font-bold text-white">Party Games</a>
-  <div class="flex items-center gap-2">
-    <Button variant="ghost" size="sm" href="/app/dashboard">Dashboard</Button>
-    <Button variant="ghost" size="sm" onclick={handleLogout}>Logout</Button>
+<header class="app-topbar">
+  <div class="app-topbar__inner">
+    <a href="/app/dashboard" class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Party Games</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <Button variant="ghost" size="sm" href="/app/dashboard">
+        <LayoutDashboard />
+        <span class="hidden sm:inline">Rooms</span>
+      </Button>
+      <Button variant="ghost" size="sm" onclick={handleLogout}>
+        <LogOut />
+        <span class="hidden sm:inline">Sign out</span>
+      </Button>
+    </div>
   </div>
-</div>
+</header>

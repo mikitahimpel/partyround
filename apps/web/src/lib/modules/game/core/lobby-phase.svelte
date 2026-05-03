@@ -18,22 +18,30 @@
   let { players, currentUserId, isAdmin, isReady, allReady, roomCode, onReady, onStart }: Props = $props();
 </script>
 
-<div class="flex justify-between items-center">
-  <h2 class="text-2xl font-bold text-white" aria-live="polite">Lobby ({players.length} players)</h2>
-  <InviteButton {roomCode} />
-</div>
-<PlayerList {players} {currentUserId} />
-<div class="flex gap-4">
-  {#if !isReady}
-    <Button onclick={onReady} class="flex-1" size="lg">Ready</Button>
-  {/if}
-  {#if isAdmin}
-    <Button
-      onclick={onStart}
-      disabled={!allReady}
-      class="flex-1"
-      size="lg"
-      aria-label={allReady ? "Start Game" : "Start Game (waiting for all players to be ready)"}
-    >Start Game</Button>
-  {/if}
-</div>
+<section class="game-phase">
+  <div class="game-phase-header">
+    <div>
+      <span class="public-kicker">Lobby</span>
+      <h2 aria-live="polite">Lobby ({players.length} players)</h2>
+      <p>Collect the players, lock the seats, and start when the room is ready.</p>
+    </div>
+    <InviteButton {roomCode} />
+  </div>
+
+  <PlayerList {players} {currentUserId} />
+
+  <div class="game-command-row">
+    {#if !isReady}
+      <Button onclick={onReady} class="flex-1" size="lg">Ready</Button>
+    {/if}
+    {#if isAdmin}
+      <Button
+        onclick={onStart}
+        disabled={!allReady}
+        class="flex-1"
+        size="lg"
+        aria-label={allReady ? "Start Game" : "Start Game (waiting for all players to be ready)"}
+      >Start Game</Button>
+    {/if}
+  </div>
+</section>

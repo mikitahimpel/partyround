@@ -44,9 +44,9 @@ describe("GuestJoinForm", () => {
       },
     });
 
-    expect(screen.getByLabelText("Your Name")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Enter your name")).toBeTruthy();
-    expect(screen.getByText("Join Game")).toBeTruthy();
+    expect(screen.getByLabelText("Stage name")).toBeTruthy();
+    expect(screen.getByPlaceholderText("What should friends call you?")).toBeTruthy();
+    expect(screen.getByText("Enter room")).toBeTruthy();
   });
 
   test("submit button is disabled when input is empty", () => {
@@ -58,7 +58,7 @@ describe("GuestJoinForm", () => {
       },
     });
 
-    const button = screen.getByText("Join Game");
+    const button = screen.getByText("Enter room");
     expect(button).toHaveProperty("disabled", true);
   });
 
@@ -71,10 +71,10 @@ describe("GuestJoinForm", () => {
       },
     });
 
-    const input = screen.getByLabelText("Your Name");
+    const input = screen.getByLabelText("Stage name");
     await fireEvent.input(input, { target: { value: "John" } });
 
-    const button = screen.getByText("Join Game");
+    const button = screen.getByText("Enter room");
     expect(button).toHaveProperty("disabled", false);
   });
 });

@@ -30,8 +30,8 @@
     bind:this={ref}
     data-slot="input"
     class={cn(
-      "selection:bg-primary dark:bg-input/30 selection:text-primary-foreground border-input ring-offset-background placeholder:text-muted-foreground flex h-12 w-full min-w-0 rounded-2xl border-2 border-black bg-white px-4 pt-2 text-lg font-clash font-bold outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50 md:text-xl",
-      "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+      "selection:bg-primary dark:bg-input/30 selection:text-primary-foreground placeholder:text-neutral-400 flex h-11 w-full min-w-0 rounded-lg border border-neutral-950/12 bg-white/78 px-3.5 pt-2 text-sm font-medium text-neutral-950 outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+      "focus-visible:border-neutral-950/28 focus-visible:ring-ring/45 focus-visible:ring-[3px]",
       "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
       className,
     )}
@@ -45,9 +45,9 @@
     bind:this={ref}
     data-slot="input"
     class={cn(
-      "border-input selection:bg-primary dark:bg-input/30 selection:text-primary-foreground ring-offset-background placeholder:text-muted-foreground flex h-12 w-full min-w-0 rounded-2xl border-2 border-black bg-white px-4 py-2 text-lg font-clash font-bold outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50 md:text-xl",
-      "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]",
-      "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive active:scale-95",
+      "selection:bg-primary dark:bg-input/30 selection:text-primary-foreground placeholder:text-neutral-400 flex h-11 w-full min-w-0 rounded-lg border border-neutral-950/12 bg-white/78 px-3.5 py-2 text-sm font-medium text-neutral-950 outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+      "focus-visible:border-neutral-950/28 focus-visible:ring-ring/45 focus-visible:ring-[3px]",
+      "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
       className,
     )}
     {type}

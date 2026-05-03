@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, within } from "@testing-library/svelte";
 import Scoreboard from "./scoreboard.svelte";
 
 describe("Scoreboard", () => {
@@ -14,7 +14,10 @@ describe("Scoreboard", () => {
       },
     });
 
-    const names = screen.getAllByText(/alice|bob|charlie/);
+    const scoreboard = screen.getByText("Scoreboard").closest("[data-slot='card']");
+    expect(scoreboard).toBeTruthy();
+
+    const names = within(scoreboard as HTMLElement).getAllByText(/alice|bob|charlie/);
     expect(names[0].textContent).toBe("bob");
     expect(names[1].textContent).toBe("charlie");
     expect(names[2].textContent).toBe("alice");

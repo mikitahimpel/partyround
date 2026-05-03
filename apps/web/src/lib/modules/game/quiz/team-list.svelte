@@ -14,18 +14,18 @@
   let { teams, title = "Teams" }: Props = $props();
 </script>
 
-<Card.Root class="max-w-md mx-auto">
+<Card.Root class="game-form-card">
   <Card.Header>
     <Card.Title>{title}</Card.Title>
   </Card.Header>
   <Card.Content>
     <div class="space-y-4">
       {#each teams as team}
-        <div class="rounded border border-white/10 p-3">
-          <h3 class="font-semibold text-white mb-2">{team.name}</h3>
+        <div class="rounded-lg border border-neutral-950/10 bg-white/45 p-3">
+          <h3 class="mb-2 font-semibold text-neutral-950">{team.name}</h3>
           <ul class="space-y-1">
             {#each team.playerNames as name}
-              <li class="text-sm text-white/70">{name}</li>
+              <li class="text-sm text-neutral-500">{name}</li>
             {/each}
           </ul>
         </div>
