@@ -1,6 +1,8 @@
 import { describe, test, expect } from "vitest";
 import { Schema } from "effect";
-import { QuizUISpec, QuizUIElement } from "./catalog";
+import { QuizUISpec, QuizUIElement, type QuizUIElement as QuizUIElementType } from "./catalog";
+
+type ElementOf<Type extends QuizUIElementType["type"]> = Extract<QuizUIElementType, { type: Type }>;
 
 const decode = Schema.decodeUnknownSync(QuizUISpec);
 const decodeElement = Schema.decodeUnknownSync(QuizUIElement);
@@ -17,7 +19,7 @@ describe("QuizUIElement", () => {
       },
       children: ["answer-select"],
     };
-    const result = decodeElement(input);
+    const result = decodeElement(input) as ElementOf<"question-card">;
     expect(result.type).toBe("question-card");
     expect(result.props.questionText).toBe("What is 2+2?");
   });
@@ -36,7 +38,7 @@ describe("QuizUIElement", () => {
       },
       children: [],
     };
-    const result = decodeElement(input);
+    const result = decodeElement(input) as ElementOf<"question-card">;
     expect(result.props.timeLimit).toBe(30);
     expect(result.props.points).toBe(100);
     expect(result.props.explanation).toBe("Because math");
@@ -53,7 +55,7 @@ describe("QuizUIElement", () => {
       },
       children: [],
     };
-    const result = decodeElement(input);
+    const result = decodeElement(input) as ElementOf<"single-select">;
     expect(result.type).toBe("single-select");
   });
 
@@ -67,7 +69,7 @@ describe("QuizUIElement", () => {
       },
       children: [],
     };
-    const result = decodeElement(input);
+    const result = decodeElement(input) as ElementOf<"multi-select">;
     expect(result.type).toBe("multi-select");
     expect(result.props.minSelect).toBe(1);
   });
@@ -82,7 +84,7 @@ describe("QuizUIElement", () => {
       },
       children: [],
     };
-    const result = decodeElement(input);
+    const result = decodeElement(input) as ElementOf<"text-input">;
     expect(result.type).toBe("text-input");
     expect(result.props.caseSensitive).toBe(false);
   });
@@ -93,7 +95,7 @@ describe("QuizUIElement", () => {
       props: { text: "Think about geography" },
       children: [],
     };
-    const result = decodeElement(input);
+    const result = decodeElement(input) as ElementOf<"hint">;
     expect(result.type).toBe("hint");
     expect(result.props.text).toBe("Think about geography");
   });
@@ -104,7 +106,7 @@ describe("QuizUIElement", () => {
       props: { url: "https://example.com/img.png", alt: "A map" },
       children: [],
     };
-    const result = decodeElement(input);
+    const result = decodeElement(input) as ElementOf<"image">;
     expect(result.type).toBe("image");
   });
 

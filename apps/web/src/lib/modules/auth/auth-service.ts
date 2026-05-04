@@ -3,7 +3,14 @@ import type { ApiClient, SessionStore } from "$lib/core";
 
 type AuthResponse = {
   user?: { id: string };
+  token?: string;
 };
+
+function storeAuthSession(sessionStore: SessionStore, data: AuthResponse): void {
+  if (!data.user?.id) throw new Error("Authentication failed");
+  sessionStore.setUserId(data.user.id);
+  if (data.token) sessionStore.setToken(data.token);
+}
 
 export async function login(
   apiClient: ApiClient,
@@ -12,7 +19,7 @@ export async function login(
   password: string,
 ): Promise<void> {
   const data = await apiClient.post<AuthResponse>("/auth/sign-in/email", { email, password });
-  if (data.user?.id) sessionStore.setUserId(data.user.id);
+  storeAuthSession(sessionStore, data);
   await goto("/app/dashboard");
 }
 
@@ -24,7 +31,7 @@ export async function signup(
   password: string,
 ): Promise<void> {
   const data = await apiClient.post<AuthResponse>("/auth/sign-up/email", { name, email, password });
-  if (data.user?.id) sessionStore.setUserId(data.user.id);
+  storeAuthSession(sessionStore, data);
   await goto("/app/dashboard");
 }
 

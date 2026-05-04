@@ -1,6 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
-import { Layer } from "effect";
+import { Effect, Layer } from "effect";
 import { makeDoSqliteLayer, doMigrations } from "@party-games/db";
+import type { GameModeId } from "@party-games/schema";
+import type { Env } from "./worker";
+import { requireAuth } from "./lib/core";
+import { buildWorkerLayer } from "./lib/layers";
+import { RoomService } from "./lib/modules/room";
 import {
   PlayerServiceLive,
   PlayerRepositoryLive,
@@ -17,17 +22,22 @@ import {
 } from "./lib/modules/game";
 import { runWithLayer } from "./lib/run-effect";
 
+type RoomMetadata = {
+  readonly mode: GameModeId;
+  readonly createdBy: string;
+};
+
 export class RoomDO extends DurableObject {
-  #mode: "who-am-i" | "quiz" = "who-am-i";
-  #lastActivity = Date.now();
+  #mode: GameModeId = "who-am-i";
+  readonly #env: Env;
 
   #resetActivity() {
-    this.#lastActivity = Date.now();
     this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
   }
 
-  constructor(ctx: DurableObjectState, env: Record<string, unknown>) {
+  constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    this.#env = env;
     ctx.blockConcurrencyWhile(async () => {
       for (const [, , sql] of doMigrations) {
         const statements = sql
@@ -66,22 +76,26 @@ export class RoomDO extends DurableObject {
     this.#resetActivity();
     const url = new URL(request.url);
 
-    const mode = url.searchParams.get("mode");
-    if (mode === "quiz" || mode === "who-am-i") {
-      this.#mode = mode;
-    }
+    const roomMetadata = await this.#getRoomMetadata(url);
+    if (roomMetadata instanceof Response) return roomMetadata;
+    this.#mode = roomMetadata.mode;
 
     if (request.headers.get("Upgrade") === "websocket") {
-      const userId = url.searchParams.get("userId");
-      if (!userId) return new Response("Missing userId", { status: 400 });
+      const authResult = await this.#authenticate(request, url);
+      if (authResult instanceof Response) return authResult;
+      const userId = authResult;
 
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
-      server.serializeAttachment({ userId });
+      server.serializeAttachment({
+        userId,
+        roomOwnerId: roomMetadata.createdBy,
+        mode: roomMetadata.mode,
+      });
       this.ctx.acceptWebSocket(server);
 
       try {
-        await runWithLayer(handleConnect(userId), this.#getLayer());
+        await runWithLayer(handleConnect(userId, roomMetadata.createdBy), this.#getLayer());
       } catch (e) {
         server.close();
         return new Response(String(e), { status: 403 });
@@ -91,26 +105,83 @@ export class RoomDO extends DurableObject {
     }
 
     if (url.pathname.endsWith("/state")) {
+      const authResult = await this.#authenticate(request, url);
+      if (authResult instanceof Response) return authResult;
+
       try {
         const state = await runWithLayer(getInitialState, this.#getLayer());
         return Response.json(state);
       } catch {
-        return Response.json({ game: null, players: [], roles: [] });
+        return Response.json({
+          game: null,
+          players: [],
+          roles: [],
+          questions: [],
+          answers: [],
+          teams: [],
+        });
       }
     }
 
     return new Response("Not Found", { status: 404 });
   }
 
+  async #getRoomMetadata(url: URL): Promise<RoomMetadata | Response> {
+    const roomCode = this.#getRoomCode(url);
+    if (!roomCode) return new Response("Not Found", { status: 404 });
+
+    try {
+      return await runWithLayer(
+        Effect.flatMap(RoomService, (service) => service.getByCode(roomCode)),
+        buildWorkerLayer(this.#env),
+      );
+    } catch {
+      return new Response("Room not found", { status: 404 });
+    }
+  }
+
+  #getRoomCode(url: URL): string | null {
+    const match = /^\/ws\/room\/([^/]+)/.exec(url.pathname);
+    return match?.[1] ? decodeURIComponent(match[1]) : null;
+  }
+
+  async #authenticate(request: Request, url: URL): Promise<string | Response> {
+    const requestedUserId = url.searchParams.get("userId");
+    const token = url.searchParams.get("token");
+    const headers = new Headers(request.headers);
+
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    try {
+      const user = await runWithLayer(requireAuth(headers), buildWorkerLayer(this.#env));
+      if (requestedUserId && requestedUserId !== user.id) {
+        return new Response("Authenticated user mismatch", { status: 403 });
+      }
+      return user.id;
+    } catch {
+      return new Response("Unauthorized", { status: 401 });
+    }
+  }
+
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     this.#resetActivity();
     if (typeof message !== "string") return;
-    const attachment = ws.deserializeAttachment() as { userId?: string };
+    const attachment = ws.deserializeAttachment() as {
+      userId?: string;
+      roomOwnerId?: string;
+      mode?: GameModeId;
+    };
     const userId = attachment?.userId;
     if (!userId) return;
+    if (attachment.mode) this.#mode = attachment.mode;
 
     try {
-      const result = await runWithLayer(handleWsMessage(userId, message), this.#getLayer());
+      const result = await runWithLayer(
+        handleWsMessage(userId, message, attachment.roomOwnerId),
+        this.#getLayer(),
+      );
       if (result) ws.send(JSON.stringify(result));
     } catch (e) {
       ws.send(JSON.stringify({ type: "error", code: "INTERNAL_ERROR", message: String(e) }));

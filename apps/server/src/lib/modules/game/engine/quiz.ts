@@ -9,6 +9,7 @@ import {
   stateChange,
   type GameAction,
   type Player,
+  type QuizQuestion,
 } from "@party-games/schema";
 
 const mapGameError = Effect.mapError(
@@ -26,6 +27,25 @@ export const QuizEngineLive = Layer.effect(
 
     const broadcastSync = (entity: string, action: "insert" | "update", data: unknown) =>
       broadcast.broadcast({ type: "sync", entity, action, data });
+
+    const loadQuestionsForRound = (questions: ReadonlyArray<QuizQuestion>, activeRound: number) =>
+      Effect.gen(function* () {
+        if (questions.length === 0) {
+          return yield* Effect.fail(
+            new GameError({ message: "No questions provided", code: "NO_QUESTIONS" }),
+          );
+        }
+
+        const questionsWithRound = questions.map((q, i) => ({
+          ...q,
+          round: activeRound,
+          position: i,
+        }));
+
+        yield* quizRepository.insertQuestions(questionsWithRound).pipe(mapGameError);
+        for (const q of questionsWithRound) yield* broadcastSync("question", "insert", q);
+        return questionsWithRound;
+      });
 
     const self = {
       setup: (_players: ReadonlyArray<Player>) =>
@@ -56,35 +76,39 @@ export const QuizEngineLive = Layer.effect(
             }
 
             case "load-questions": {
-              const { questions } = action.payload as {
-                questions: Array<{
-                  id: string;
-                  question: string;
-                  controlType: "single-select" | "multi-select" | "text-input";
-                  options: Array<{ id: string; label: string }>;
-                  correctAnswers: string[];
-                  difficulty: "easy" | "medium" | "hard" | "mixed";
-                  explanation?: string;
-                  timeLimit?: number;
-                  points?: number;
-                }>;
-              };
+              const { questions } = action.payload as { questions: ReadonlyArray<QuizQuestion> };
               const game = yield* gameService.getStarted().pipe(mapGameError);
-              yield* quizRepository
-                .insertQuestions(
-                  questions.map((q, i) => ({ ...q, round: game.activeRound, position: i })),
-                )
-                .pipe(mapGameError);
-              for (const q of questions) yield* broadcastSync("question", "insert", q);
+              const questionsWithRound = yield* loadQuestionsForRound(questions, game.activeRound);
               return stateChange(
                 game,
-                questions.map((q) => ({ entity: "question", action: "insert" as const, data: q })),
+                questionsWithRound.map((q) => ({
+                  entity: "question",
+                  action: "insert" as const,
+                  data: q,
+                })),
               );
             }
 
+            case "configure-quiz": {
+              const { questions } = action.payload as { questions: ReadonlyArray<QuizQuestion> };
+              const game = yield* gameService.getStarted().pipe(mapGameError);
+              const questionsWithRound = yield* loadQuestionsForRound(questions, game.activeRound);
+              yield* gameService.updateStatus("playing").pipe(mapGameError);
+              const updatedGame = yield* gameService.updateActiveRolePosition(0).pipe(mapGameError);
+              yield* broadcastSync("game", "update", updatedGame);
+              return stateChange(updatedGame, [
+                ...questionsWithRound.map((q) => ({
+                  entity: "question",
+                  action: "insert" as const,
+                  data: q,
+                })),
+                { entity: "game", action: "update" as const, data: updatedGame },
+              ]);
+            }
+
             case "start-quiz": {
-              const game = yield* gameService.updateStatus("playing").pipe(mapGameError);
-              yield* gameService.updateActiveRolePosition(0).pipe(mapGameError);
+              yield* gameService.updateStatus("playing").pipe(mapGameError);
+              const game = yield* gameService.updateActiveRolePosition(0).pipe(mapGameError);
               yield* broadcastSync("game", "update", game);
               return stateChange(game);
             }
@@ -115,6 +139,18 @@ export const QuizEngineLive = Layer.effect(
                     submitted.every((id) => correctAnswers.includes(id));
               const points = isCorrect ? (question.points ?? 10) : 0;
 
+              const answersBeforeSubmit = yield* quizRepository
+                .getAnswersByQuestion(questionId)
+                .pipe(mapGameError);
+              if (answersBeforeSubmit.some((answer) => answer.userId === action.userId)) {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Answer already submitted",
+                    code: "ANSWER_ALREADY_SUBMITTED",
+                  }),
+                );
+              }
+
               const row = yield* quizRepository
                 .createAnswer({
                   questionId,
@@ -130,9 +166,7 @@ export const QuizEngineLive = Layer.effect(
 
               const players = yield* playerService.getAll().pipe(mapGameError);
               const activePlayers = players.filter((p) => p.status !== "disconnected");
-              const answers = yield* quizRepository
-                .getAnswersByQuestion(questionId)
-                .pipe(mapGameError);
+              const answers = [...answersBeforeSubmit, row];
 
               if (answers.length >= activePlayers.length) {
                 const nextIndex = (game.activeRolePosition ?? 0) + 1;

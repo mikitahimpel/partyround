@@ -2,9 +2,10 @@ import { describe, test, expect, vi, beforeEach } from "vitest";
 import { createApiClient } from "./api-client";
 
 describe("createApiClient", () => {
-  const mockResponse = (data: unknown) =>
+  const mockResponse = (data: unknown, init?: ResponseInit) =>
     new Response(JSON.stringify(data), {
       headers: { "Content-Type": "application/json" },
+      ...init,
     });
 
   beforeEach(() => {
@@ -56,5 +57,21 @@ describe("createApiClient", () => {
     const [, init] = fetchSpy.mock.calls[0];
     const headers = init?.headers as Headers;
     expect(headers.get("Content-Type")).toBe("application/json");
+  });
+
+  test("throws API error messages for failed JSON responses", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse({ error: "Nope" }, { status: 401 }),
+    );
+    const client = createApiClient("http://localhost:3000");
+
+    await expect(client.get("/private")).rejects.toThrow("Nope");
+  });
+
+  test("throws status fallback for failed non-JSON responses", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("not json", { status: 500 }));
+    const client = createApiClient("http://localhost:3000");
+
+    await expect(client.post("/rooms", {})).rejects.toThrow("Request failed with status 500");
   });
 });

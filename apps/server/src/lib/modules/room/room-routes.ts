@@ -2,8 +2,8 @@ import { Hono } from "hono";
 import { Effect, Layer } from "effect";
 import type { Env } from "../../../worker";
 import { RoomService } from ".";
-import { AuthService } from "../auth";
-import { requireAuth, optionalAuth, getAiConfig } from "../../core";
+import { AuthService, UnauthorizedError } from "../auth";
+import { requireAuth, getAiConfig } from "../../core";
 import { runWithLayerForHono } from "../../run-effect";
 import {
   QuizGeneratorService,
@@ -19,6 +19,17 @@ import {
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
 export const roomRoutes = new Hono<HonoEnv>();
+
+const getOwnedRoom = (code: string, headers: Headers) =>
+  Effect.gen(function* () {
+    const user = yield* requireAuth(headers);
+    const roomService = yield* RoomService;
+    const room = yield* roomService.getByCode(code);
+    if (room.createdBy !== user.id) {
+      return yield* Effect.fail(new UnauthorizedError({ message: "Not allowed for this room" }));
+    }
+    return { user, room, roomService };
+  });
 
 roomRoutes.post("/", async (c) => {
   const body = await c.req.json();
@@ -65,8 +76,7 @@ roomRoutes.put("/:code", async (c) => {
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
-      yield* requireAuth(c.req.raw.headers);
-      const roomService = yield* RoomService;
+      const { roomService } = yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
       return yield* roomService.update(c.req.param("code"), body);
     }),
     c.get("layer"),
@@ -79,11 +89,11 @@ roomRoutes.post("/:code/join", async (c) => {
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
-      const auth = yield* AuthService;
-      const guestSession = yield* auth.createGuestSession(body.displayName ?? "Guest");
       const roomService = yield* RoomService;
       const room = yield* roomService.getByCode(c.req.param("code"));
-      return { room, userId: guestSession.userId };
+      const auth = yield* AuthService;
+      const guestSession = yield* auth.createGuestSession(body.displayName ?? "Guest");
+      return { room, userId: guestSession.userId, token: guestSession.token };
     }),
     c.get("layer"),
   );
@@ -91,11 +101,16 @@ roomRoutes.post("/:code/join", async (c) => {
 
 roomRoutes.post("/:code/suggest-roles", async (c) => {
   const body = await c.req.json();
-  const layer = makeRoleSuggesterLayer(getAiConfig(c.env).apiKey);
+  const aiConfig = getAiConfig(c.env);
+  if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
+  const layer = Layer.merge(makeRoleSuggesterLayer(aiConfig.apiKey), c.get("layer"));
 
   return runWithLayerForHono(
     c,
-    Effect.flatMap(RoleSuggesterService, (s) => s.suggest(body.theme)),
+    Effect.gen(function* () {
+      yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
+      return yield* Effect.flatMap(RoleSuggesterService, (s) => s.suggest(body.theme));
+    }),
     layer,
   );
 });
@@ -104,6 +119,7 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
   const body = await c.req.json();
 
   const aiConfig = getAiConfig(c.env);
+  if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
   const layer = Layer.merge(
     Layer.merge(
@@ -116,15 +132,15 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
-      const user = yield* optionalAuth(c.req.raw.headers);
+      const { user } = yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
       const quizRepo = yield* QuizRepository;
 
-      const excludeHashes = user ? yield* quizRepo.getSeenQuestionHashes(user.id) : [];
+      const excludeHashes = yield* quizRepo.getSeenQuestionHashes(user.id);
       const spec = yield* Effect.flatMap(QuizGeneratorService, (s) =>
         s.generate({ config: body.config, excludeHashes }),
       );
 
-      if (user && spec.questions.length > 0) {
+      if (spec.questions.length > 0) {
         yield* quizRepo.recordSeenQuestions(
           user.id,
           spec.questions.map((q) => hashQuestion(q.question)),

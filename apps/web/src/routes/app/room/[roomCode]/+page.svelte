@@ -4,6 +4,7 @@
   import {
     getPlayersContext,
     getGameStateContext,
+    getQuestionsContext,
     getActionsContext,
     LobbyPhase,
     FinishedPhase,
@@ -12,7 +13,7 @@
   import { QuizGame } from "$lib/modules/game/quiz";
   import { fetchRoomByCode } from "$lib/modules/room";
   import { useLiveQuery } from "@tanstack/svelte-db";
-  import type { GameModeId } from "@party-games/schema";
+  import type { GameModeId, QuizTeamMode } from "@party-games/schema";
 
   const roomCode = page.params.roomCode ?? "";
   const userId = getSessionStore().getUserId() ?? "anonymous";
@@ -20,10 +21,12 @@
 
   const { collection: playersCollection } = getPlayersContext();
   const { collection: gameStateCollection } = getGameStateContext();
+  const { collection: questionsCollection } = getQuestionsContext();
   const { sendAction } = getActionsContext();
 
   const players = useLiveQuery((q) => q.from({ p: playersCollection }));
   const gameState = useLiveQuery((q) => q.from({ g: gameStateCollection }));
+  const questions = useLiveQuery((q) => q.from({ q: questionsCollection }));
 
   const currentStatus = $derived(gameState.data?.[0]?.status ?? "waiting");
   const currentPlayer = $derived(players.data.find((p) => p.userId === userId));
@@ -31,9 +34,23 @@
   const allReady = $derived(
     players.data.length >= 2 && players.data.every((p) => p.status === "ready"),
   );
+  const currentRound = $derived(gameState.data?.[0]?.activeRound ?? null);
+  const questionIndex = $derived(gameState.data?.[0]?.activeRolePosition ?? 0);
+  const roundQuestions = $derived(
+    currentRound === null
+      ? []
+      : questions.data
+          .filter((question) => question.round === currentRound)
+          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
+  );
+  const currentQuestion = $derived(roundQuestions[questionIndex]);
 
   let roomMode = $state<GameModeId>("who-am-i");
-  fetchRoomByCode(apiClient, roomCode).then((room) => { roomMode = room.mode; });
+  let teamMode = $state<QuizTeamMode>("ffa");
+  fetchRoomByCode(apiClient, roomCode).then((room) => {
+    roomMode = room.mode;
+    teamMode = room.settings.teamMode ?? "ffa";
+  });
 </script>
 
 {#if !gameState.isReady}
@@ -62,9 +79,11 @@
           status={currentStatus}
           {roomCode}
           {isAdmin}
-          questionIndex={gameState.data?.[0]?.activeRolePosition ?? 0}
-          totalQuestions={0}
-          currentQuestion={undefined}
+          currentUserId={userId}
+          {teamMode}
+          {questionIndex}
+          questions={roundQuestions}
+          {currentQuestion}
         />
 
       {:else}

@@ -12,7 +12,8 @@ const MockAuth = Layer.succeed(AuthService, {
       });
     return Effect.succeed(null);
   },
-  createGuestSession: (displayName: string) => Effect.succeed({ userId: `guest-${displayName}` }),
+  createGuestSession: (displayName: string) =>
+    Effect.succeed({ userId: `guest-${displayName}`, token: `token-${displayName}` }),
 });
 
 describe("auth-routes logic", () => {
@@ -49,5 +50,6 @@ describe("auth-routes logic", () => {
       const auth = yield* AuthService;
       const result = yield* auth.createGuestSession("TestGuest");
       expect(result.userId).toBe("guest-TestGuest");
+      expect(result.token).toBe("token-TestGuest");
     }).pipe(Effect.provide(MockAuth), Effect.runPromise));
 });

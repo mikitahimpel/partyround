@@ -66,6 +66,12 @@ describe("createWsClient", () => {
     expect(MockWebSocket.instances[0].url).toContain("&mode=quiz");
   });
 
+  test("includes token param when provided", async () => {
+    createWsClient("ROOM1", "user1", "quiz", "token-123");
+    await vi.waitFor(() => expect(MockWebSocket.instances).toHaveLength(1));
+    expect(MockWebSocket.instances[0].url).toContain("token=token-123");
+  });
+
   test("sendAction sends JSON message when connected", async () => {
     const client = createWsClient("R1", "u1");
     await vi.waitFor(() => expect(MockWebSocket.instances).toHaveLength(1));

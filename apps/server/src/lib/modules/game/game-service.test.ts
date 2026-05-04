@@ -7,7 +7,12 @@ const makeGameRepoLayer = (initialRows: any[] = []) => {
   const rows = [...initialRows];
   return Layer.sync(GameRepository, () => ({
     insert: () => {
-      const game = { id: 1, status: "waiting", activeRound: null, activeRolePosition: null };
+      const game = {
+        id: 1,
+        status: "waiting" as const,
+        activeRound: null,
+        activeRolePosition: null,
+      };
       rows.push(game);
       return Effect.succeed(game);
     },

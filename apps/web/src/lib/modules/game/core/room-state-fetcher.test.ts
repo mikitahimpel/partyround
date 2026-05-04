@@ -3,9 +3,9 @@ import { fetchRoomState } from "./room-state-fetcher";
 import type { ApiClient } from "$lib/core";
 
 const mockApiClient = (data: any): ApiClient => ({
-  fetch: async () => new Response(),
-  get: async () => data,
-  post: async () => ({}),
+  fetch: async () => Response.json(data),
+  get: async <T = unknown>() => data as T,
+  post: async <T = unknown>() => ({}) as T,
 });
 
 const failingApiClient: ApiClient = {
@@ -28,6 +28,8 @@ describe("fetchRoomState", () => {
         players: [{ userId: "u1", isAdmin: true, status: "ready" }],
         roles: [{ createdBy: "u1", createdTo: "u2", round: 1, name: "Batman" }],
         questions: [{ id: "q1", question: "Test?" }],
+        answers: [{ id: "a1", questionId: "q1", userId: "u1", selectedOptionIds: ["o1"] }],
+        teams: [{ id: "t1", name: "Team A", playerIds: ["u1"] }],
       }),
       "ABC123",
     );
@@ -36,6 +38,8 @@ describe("fetchRoomState", () => {
     expect(state.players).toHaveLength(1);
     expect(state.roles).toHaveLength(1);
     expect(state.questions).toHaveLength(1);
+    expect(state.answers).toHaveLength(1);
+    expect(state.teams).toHaveLength(1);
   });
 
   test("defaults missing fields to null/empty arrays", async () => {
@@ -45,6 +49,8 @@ describe("fetchRoomState", () => {
     expect(state.players).toEqual([]);
     expect(state.roles).toEqual([]);
     expect(state.questions).toEqual([]);
+    expect(state.answers).toEqual([]);
+    expect(state.teams).toEqual([]);
   });
 
   test("returns empty state on API error", async () => {
@@ -54,5 +60,7 @@ describe("fetchRoomState", () => {
     expect(state.players).toEqual([]);
     expect(state.roles).toEqual([]);
     expect(state.questions).toEqual([]);
+    expect(state.answers).toEqual([]);
+    expect(state.teams).toEqual([]);
   });
 });

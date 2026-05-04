@@ -7,7 +7,9 @@ export type Env = {
   DB: D1Database;
   ROOM_DO: DurableObjectNamespace;
   IMAGES: R2Bucket;
-  ANTHROPIC_API_KEY: string;
+  BETTER_AUTH_SECRET?: string;
+  BETTER_AUTH_URL?: string;
+  ANTHROPIC_API_KEY?: string;
   GOOGLE_AI_API_KEY?: string;
 };
 

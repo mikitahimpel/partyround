@@ -1,73 +1,76 @@
-# who-am-i-1
+# Party Games
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines SvelteKit, Elysia, ORPC, and more.
+A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Durable Object room runtime, Drizzle/D1 schema, and shared schema package live in this pnpm workspace.
 
-## Features
+## Prerequisites
 
-- **TypeScript** - For type safety and improved developer experience
-- **SvelteKit** - Web framework for building Svelte apps
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **shadcn/ui** - Reusable UI components
-- **Elysia** - Type-safe, high-performance framework
-- **oRPC** - End-to-end type-safe APIs with OpenAPI integration
-- **Node.js** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **SQLite/Turso** - Database engine
-- **Authentication** - Email & password authentication with Better Auth
-- **Turborepo** - Optimized monorepo build system
+- pnpm 10.x
+- Node.js compatible with the pinned pnpm runtime
+- Cloudflare Wrangler/Alchemy access for deployed environments
 
-## Getting Started
-
-First, install the dependencies:
+## Setup
 
 ```bash
-npm install
+pnpm install
 ```
 
-## Database Setup
+Optional AI features use worker secrets:
 
-This project uses SQLite with Drizzle ORM.
+- `BETTER_AUTH_SECRET` for stable session signing in real environments
+- `BETTER_AUTH_URL` for the deployed app origin, for example `https://party-games.example.com`
+- `GOOGLE_AI_API_KEY` for quiz and role generation
+- `ANTHROPIC_API_KEY` as the fallback AI provider
 
-1. Start the local SQLite database:
+Without an AI key, the core room and game flows still build and run, while AI generation endpoints return service unavailable. Set `BETTER_AUTH_SECRET` before inviting real users.
+
+## Development
 
 ```bash
-cd apps/server && npm run db:local
+pnpm dev
 ```
 
-2. Update your `.env` file in the `apps/server` directory with the appropriate connection details if needed.
+Alchemy starts the Cloudflare/SvelteKit stack and binds D1, R2, and the room Durable Object. The local web entrypoint is printed by the dev server, typically `http://localhost:5173`.
 
-3. Apply the schema to your database:
+For a plain Vite frontend server:
 
 ```bash
-npm run db:push
+pnpm dev:vite
 ```
 
-Then, run the development server:
+## Checks
+
+Run the full gate before shipping:
 
 ```bash
-npm run dev
+pnpm check
+pnpm test
+pnpm --filter @party-games/web exec svelte-check --tsconfig ./tsconfig.json
+pnpm --filter @party-games/schema exec tsc -p tsconfig.json --noEmit
+pnpm --filter @party-games/db exec tsc -p tsconfig.json --noEmit
+pnpm --filter @party-games/server exec tsc -p tsconfig.json --noEmit
+pnpm build
+pnpm audit --prod --audit-level low
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser to see the web application.
+## Database
 
-The API is running at [http://localhost:3000](http://localhost:3000).
+Generate migrations after schema edits:
 
-## Project Structure
-
-```
-who-am-i-1/
-├── apps/
-│   ├── web/         # Frontend application (SvelteKit)
-│   └── server/      # Backend API (Elysia, ORPC)
+```bash
+pnpm db:generate
 ```
 
-## Available Scripts
+Local D1 is managed through the Cloudflare/Alchemy dev flow. The app expects these bindings:
 
-- `npm run dev`: Start all applications in development mode
-- `npm run build`: Build all applications
-- `npm run dev:web`: Start only the web application
-- `npm run dev:server`: Start only the server
-- `npm run check-types`: Check TypeScript types across all apps
-- `npm run db:push`: Push schema changes to database
-- `npm run db:studio`: Open database studio UI
-- `cd apps/server && npm run db:local`: Start the local SQLite database
+- `DB` for D1
+- `IMAGES` for R2-generated assets
+- `ROOM_DO` for live room state
+
+## Structure
+
+```text
+apps/web                 SvelteKit UI and Cloudflare adapter
+apps/server              Hono routes, auth, AI, and room Durable Object
+packages/server/db       Drizzle schema and database layers
+packages/shared/schema   Shared validation and game schemas
+```

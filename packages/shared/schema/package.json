@@ -10,7 +10,7 @@
     "./quiz-ui/*": "./src/quiz-ui/*.ts"
   },
   "dependencies": {
-    "effect": "catalog:"
+    "effect": "^3.21.2"
   },
   "devDependencies": {
     "typescript": "catalog:"

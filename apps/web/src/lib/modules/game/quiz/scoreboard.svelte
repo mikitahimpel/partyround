@@ -28,7 +28,10 @@
   <Card.Content>
     <div class="space-y-2">
       {#each sorted as entry, i}
-        <div class="flex items-center justify-between rounded-lg p-2 {i === 0 ? 'bg-yellow-500/10' : ''}">
+        <div
+          class="flex items-center justify-between rounded-lg p-2 {i === 0 ? 'bg-yellow-500/10' : ''}"
+          data-testid="scoreboard-entry"
+        >
           <div class="flex items-center gap-3">
             <span class="w-6 text-lg font-bold text-neutral-400">{i + 1}</span>
             <AvatarCircle name={entry.name} size="sm" />

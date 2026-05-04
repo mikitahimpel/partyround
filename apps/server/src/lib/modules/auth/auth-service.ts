@@ -12,7 +12,7 @@ export type AuthClient = {
   >;
   readonly createGuestSession: (
     displayName: string,
-  ) => Effect.Effect<{ userId: string }, AuthError>;
+  ) => Effect.Effect<{ userId: string; token: string }, AuthError>;
 };
 
 export class AuthService extends Context.Tag("AuthService")<AuthService, AuthClient>() {}
@@ -57,7 +57,7 @@ export const AuthServiceLive = Layer.effect(
               throw new Error("Failed to create guest session");
             }
 
-            return { userId: signUpResponse.user.id };
+            return { userId: signUpResponse.user.id, token: signUpResponse.token };
           },
           catch: (e): AuthError => new AuthError({ message: String(e) }),
         }),

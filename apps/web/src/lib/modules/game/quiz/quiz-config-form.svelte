@@ -5,14 +5,15 @@
   import { Label } from "$lib/ui/components/label";
   import * as Card from "$lib/ui/components/card";
   import { getApiClient } from "$lib/core";
-  import type { QuizConfig, QuizQuestion } from "@party-games/schema";
+  import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@party-games/schema";
 
   type Props = {
     roomCode: string;
+    teamMode?: QuizTeamMode;
     onGenerated?: (questions: ReadonlyArray<QuizQuestion>) => void;
   };
 
-  let { roomCode, onGenerated }: Props = $props();
+  let { roomCode, teamMode = "ffa", onGenerated }: Props = $props();
 
   const apiClient = getApiClient();
 
@@ -60,7 +61,7 @@
       primaryTheme: primaryTheme.trim(),
       category,
       difficulty,
-      teamMode: "ffa",
+      teamMode,
       questionCount,
     });
   }
@@ -125,7 +126,7 @@
       {/if}
 
       <Button type="submit" disabled={mutation.isPending || !primaryTheme.trim()} class="w-full">
-        {mutation.isPending ? "Generating..." : "Generate Quiz"}
+        {mutation.isPending ? "Generating..." : "Generate & Start Quiz"}
       </Button>
     </form>
   </Card.Content>

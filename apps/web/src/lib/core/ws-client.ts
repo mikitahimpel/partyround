@@ -22,10 +22,17 @@ export type WsClient = {
 const INITIAL_BACKOFF_MS = 1000;
 const MAX_BACKOFF_MS = 30000;
 
-export function createWsClient(roomCode: string, userId: string, mode?: string): WsClient {
+export function createWsClient(
+  roomCode: string,
+  userId: string,
+  mode?: string,
+  token?: string | null,
+): WsClient {
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  const modeParam = mode ? `&mode=${mode}` : "";
-  const url = `${protocol}//${location.host}/api/ws/room/${roomCode}?userId=${userId}${modeParam}`;
+  const params = new URLSearchParams({ userId });
+  if (token) params.set("token", token);
+  if (mode) params.set("mode", mode);
+  const url = `${protocol}//${location.host}/api/ws/room/${roomCode}?${params.toString()}`;
 
   const listeners = new Map<string, Set<(event: SyncEvent) => void>>();
   const connectionListeners = new Set<(connected: boolean) => void>();
@@ -56,7 +63,7 @@ export function createWsClient(roomCode: string, userId: string, mode?: string):
   }
 
   function fireReconnectEvent() {
-    for (const [entity, entityListeners] of listeners) {
+    for (const entityListeners of listeners.values()) {
       const syncEvent: SyncEvent = { action: "update", data: { __reconnect: true } };
       for (const cb of entityListeners) {
         cb(syncEvent);

@@ -30,7 +30,7 @@ function createMockApiClient(): ApiClient {
   return {
     fetch: vi.fn(),
     get: vi.fn(),
-    post: vi.fn().mockResolvedValue({}),
+    post: vi.fn().mockResolvedValue({ userId: "guest-1", token: "guest-token" }),
   };
 }
 

@@ -7,7 +7,7 @@ export type ActionsContext = {
   readonly sendAction: (action: string, payload: unknown) => void;
 };
 
-export const setActionsContext = (wsClient: WsClient) =>
+export const setActionsContext = (wsClient: Pick<WsClient, "sendAction">) =>
   setContext(ACTIONS_CTX, {
     sendAction: wsClient.sendAction,
   } satisfies ActionsContext);

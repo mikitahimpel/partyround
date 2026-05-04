@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { page } from "$app/state";
   import { ArrowLeft } from "@lucide/svelte";
   import { createWsClient, getSessionStore, getApiClient, type WsClient } from "$lib/core";
@@ -7,10 +7,16 @@
     setPlayersContext,
     setGameStateContext,
     setRolesContext,
+    setQuestionsContext,
+    setAnswersContext,
+    setTeamsContext,
     setActionsContext,
     createPlayersCollection,
     createGameStateCollection,
     createRolesCollection,
+    createQuestionsCollection,
+    createAnswersCollection,
+    createTeamsCollection,
     fetchRoomState,
   } from "$lib/modules/game/core";
   import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
@@ -22,6 +28,7 @@
   const apiClient = getApiClient();
   const roomCode = page.params.roomCode ?? "";
   const userId = sessionStore.getUserId() ?? "anonymous";
+  const token = sessionStore.getToken();
 
   let ready = $state(false);
   let connected = $state(true);
@@ -30,6 +37,9 @@
   let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
   let gameStateCollection = $state<ReturnType<typeof createGameStateCollection> | undefined>();
   let rolesCollection = $state<ReturnType<typeof createRolesCollection> | undefined>();
+  let questionsCollection = $state<ReturnType<typeof createQuestionsCollection> | undefined>();
+  let answersCollection = $state<ReturnType<typeof createAnswersCollection> | undefined>();
+  let teamsCollection = $state<ReturnType<typeof createTeamsCollection> | undefined>();
 
   // Set contexts synchronously with getter-based objects so children
   // always have access, even before WS connects. The getters read
@@ -44,35 +54,61 @@
   setRolesContext({
     get collection() { return rolesCollection!; },
   });
+  setQuestionsContext({
+    get collection() { return questionsCollection!; },
+  });
+  setAnswersContext({
+    get collection() { return answersCollection!; },
+  });
+  setTeamsContext({
+    get collection() { return teamsCollection!; },
+  });
   setActionsContext({
     sendAction: (action: string, payload: unknown) => wsClient?.sendAction(action, payload),
   });
 
   let statePromise: ReturnType<typeof fetchRoomState> | undefined;
   const getState = () => {
-    if (!statePromise) statePromise = fetchRoomState(apiClient, roomCode);
+    if (!statePromise) statePromise = fetchRoomState(apiClient, roomCode, token);
     return statePromise;
   };
 
-  fetchRoomByCode(apiClient, roomCode).then((room) => {
-    const ws = createWsClient(roomCode, userId, room.mode);
-    wsClient = ws;
+  onMount(() => {
+    fetchRoomByCode(apiClient, roomCode).then((room) => {
+      const ws = createWsClient(roomCode, userId, room.mode, token);
+      wsClient = ws;
 
-    ws.onConnectionChange((isConnected) => {
-      connected = isConnected;
-    });
+      ws.onConnectionChange((isConnected) => {
+        connected = isConnected;
+      });
 
-    playersCollection = createPlayersCollection({
-      wsClient: ws,
-      fetchInitial: () => getState().then((s) => s.players),
-    });
-    gameStateCollection = createGameStateCollection({
-      wsClient: ws,
-      fetchInitial: () => getState().then((s) => s.game),
-    });
-    rolesCollection = createRolesCollection({ wsClient: ws });
+      playersCollection = createPlayersCollection({
+        wsClient: ws,
+        fetchInitial: () => getState().then((s) => s.players),
+      });
+      gameStateCollection = createGameStateCollection({
+        wsClient: ws,
+        fetchInitial: () => getState().then((s) => s.game),
+      });
+      rolesCollection = createRolesCollection({
+        wsClient: ws,
+        fetchInitial: () => getState().then((s) => s.roles),
+      });
+      questionsCollection = createQuestionsCollection({
+        wsClient: ws,
+        fetchInitial: () => getState().then((s) => s.questions),
+      });
+      answersCollection = createAnswersCollection({
+        wsClient: ws,
+        fetchInitial: () => getState().then((s) => s.answers),
+      });
+      teamsCollection = createTeamsCollection({
+        wsClient: ws,
+        fetchInitial: () => getState().then((s) => s.teams),
+      });
 
-    ready = true;
+      ready = true;
+    });
   });
 
   onDestroy(() => wsClient?.close());

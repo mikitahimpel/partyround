@@ -47,13 +47,13 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
     insert: (args: any) => Effect.succeed(args),
     findAll: () => Effect.succeed(players),
     findByUserId: () => Effect.succeed(undefined),
-    updateStatus: (userId: string, status: string) =>
+    updateStatus: (userId: string, status: "not-ready" | "ready" | "disconnected") =>
       Effect.succeed({ userId, isAdmin: false, status }),
     remove: () => Effect.succeed(undefined as void),
   }));
 
   const MockQuizRepo = Layer.sync(QuizRepository, () => ({
-    insertQuestions: (questions: any[]) => {
+    insertQuestions: (questions: ReadonlyArray<any>) => {
       storedQuestions.push(...questions);
       return Effect.void;
     },
@@ -66,7 +66,7 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
     },
     getAnswersByQuestion: (questionId: string) =>
       Effect.succeed(storedAnswers.filter((a) => a.questionId === questionId)),
-    createTeams: (teams: any[]) => {
+    createTeams: (teams: ReadonlyArray<any>) => {
       storedTeams.push(...teams);
       return Effect.void;
     },
@@ -160,6 +160,42 @@ describe("Quiz Engine", () => {
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
+  it("configure-quiz action stores questions and starts the round", () => {
+    const { layer, storedQuestions } = makeTestLayer({
+      initialGame: { id: 1, status: "planning", activeRound: 1, activeRolePosition: null },
+    });
+
+    const questions = [
+      {
+        id: "q1",
+        question: "What is 2+2?",
+        controlType: "single-select" as const,
+        options: [
+          { id: "a", label: "3" },
+          { id: "b", label: "4" },
+        ],
+        correctAnswers: ["b"],
+        difficulty: "easy" as const,
+      },
+    ];
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      const result = yield* engine.handleAction({
+        action: "configure-quiz",
+        payload: { questions },
+        userId: "u1",
+      });
+
+      expect(result.game.status).toBe("playing");
+      expect(result.game.activeRolePosition).toBe(0);
+      expect(storedQuestions).toHaveLength(1);
+      expect(storedQuestions[0].round).toBe(1);
+      expect(storedQuestions[0].position).toBe(0);
+      expect(result.events.some((event) => event.entity === "game")).toBe(true);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
   it("submit-answer with correct answer scores points", () => {
     const { layer, storedQuestions, storedAnswers } = makeTestLayer({
       initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
@@ -223,6 +259,49 @@ describe("Quiz Engine", () => {
       expect(storedAnswers).toHaveLength(1);
       expect(storedAnswers[0].isCorrect).toBe(false);
       expect(storedAnswers[0].points).toBe(0);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("submit-answer rejects a duplicate answer from the same player", () => {
+    const { layer, storedQuestions, storedAnswers } = makeTestLayer({
+      initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
+    });
+
+    storedQuestions.push({
+      id: "q1",
+      question: "What is 2+2?",
+      controlType: "single-select",
+      options: [
+        { id: "a", label: "3" },
+        { id: "b", label: "4" },
+      ],
+      correctAnswers: ["b"],
+      difficulty: "easy",
+      round: 1,
+      position: 0,
+      points: 10,
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      yield* engine.handleAction({
+        action: "submit-answer",
+        payload: { questionId: "q1", selectedOptionIds: ["b"] },
+        userId: "u1",
+      });
+
+      const error = yield* engine
+        .handleAction({
+          action: "submit-answer",
+          payload: { questionId: "q1", selectedOptionIds: ["a"] },
+          userId: "u1",
+        })
+        .pipe(Effect.flip);
+
+      expect(error._tag).toBe("GameError");
+      expect(error.code).toBe("ANSWER_ALREADY_SUBMITTED");
+      expect(storedAnswers).toHaveLength(1);
+      expect(storedAnswers[0].isCorrect).toBe(true);
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 

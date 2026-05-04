@@ -5,12 +5,21 @@ export {
   type GameStateContext,
 } from "./game-state-context";
 export { setRolesContext, getRolesContext, type RolesContext } from "./roles-context";
+export {
+  setQuestionsContext,
+  getQuestionsContext,
+  type QuestionsContext,
+} from "./questions-context";
+export { setAnswersContext, getAnswersContext, type AnswersContext } from "./answers-context";
+export { setTeamsContext, getTeamsContext, type TeamsContext } from "./teams-context";
 export { setActionsContext, getActionsContext, type ActionsContext } from "./actions-context";
 export {
   createPlayersCollection,
   createGameStateCollection,
   createRolesCollection,
   createQuestionsCollection,
+  createAnswersCollection,
+  createTeamsCollection,
 } from "./collections";
 export { fetchRoomState, type RoomState } from "./room-state-fetcher";
 export { default as PlayerList } from "./player-list.svelte";

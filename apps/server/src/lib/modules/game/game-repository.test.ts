@@ -55,7 +55,9 @@ describe("GameRepository", () => {
     }).pipe(
       Effect.provide(
         GameRepositoryLive.pipe(
-          Layer.provide(makeMockDrizzle({ status: "playing", activeRound: 1, activeRolePosition: 0 })),
+          Layer.provide(
+            makeMockDrizzle({ status: "playing", activeRound: 1, activeRolePosition: 0 }),
+          ),
         ),
       ),
       Effect.runPromise,

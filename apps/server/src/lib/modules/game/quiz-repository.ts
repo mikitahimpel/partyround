@@ -13,8 +13,8 @@ export class QuizRepository extends Context.Tag("QuizRepository")<
         id: string;
         question: string;
         controlType: "single-select" | "multi-select" | "text-input";
-        options: Array<{ id: string; label: string }>;
-        correctAnswers: string[];
+        options: ReadonlyArray<{ readonly id: string; readonly label: string }>;
+        correctAnswers: ReadonlyArray<string>;
         difficulty: "easy" | "medium" | "hard" | "mixed";
         explanation?: string;
         round: number;
@@ -71,6 +71,8 @@ const mapQuestion = (row: typeof quizQuestion.$inferSelect): QuizQuestion => ({
   options: row.options,
   correctAnswers: row.correctAnswers,
   difficulty: row.difficulty,
+  round: row.round,
+  position: row.position,
   ...(row.explanation != null && { explanation: row.explanation }),
   ...(row.timeLimit != null && { timeLimit: row.timeLimit }),
   ...(row.points != null && { points: row.points }),
@@ -106,8 +108,8 @@ export const QuizRepositoryLive = Layer.effect(
                 id: q.id,
                 question: q.question,
                 controlType: q.controlType,
-                options: q.options,
-                correctAnswers: q.correctAnswers,
+                options: q.options.map((option) => ({ id: option.id, label: option.label })),
+                correctAnswers: [...q.correctAnswers],
                 difficulty: q.difficulty,
                 explanation: q.explanation ?? null,
                 round: q.round,

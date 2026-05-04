@@ -42,6 +42,8 @@ export const QuizQuestion = Schema.Struct({
   options: Schema.Array(QuizOption),
   correctAnswers: Schema.Array(Schema.String),
   difficulty: QuizDifficulty,
+  round: Schema.optional(Schema.Number),
+  position: Schema.optional(Schema.Number),
   explanation: Schema.optional(Schema.String),
   timeLimit: Schema.optional(Schema.Number),
   points: Schema.optional(Schema.Number),

@@ -22,6 +22,12 @@ const base = new Hono<HonoEnv>()
   .route("/auth", authRoutes)
   .route("/rooms", roomRoutes)
   .route("/users", userRoutes)
+  .get("/ws/room/:roomCode/state", async (c) => {
+    const roomCode = c.req.param("roomCode");
+    const id = c.env.ROOM_DO.idFromName(roomCode);
+    const stub = c.env.ROOM_DO.get(id);
+    return stub.fetch(c.req.raw);
+  })
   .get("/ws/room/:roomCode", async (c) => {
     const roomCode = c.req.param("roomCode");
     const id = c.env.ROOM_DO.idFromName(roomCode);

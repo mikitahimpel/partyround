@@ -1,13 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { handleConnect, handleWsMessage } from "./ws-handler";
-import { GameService, GameServiceLive } from "./game-service";
-import { PlayerService, PlayerServiceLive } from "./player-service";
+import { GameServiceLive } from "./game-service";
+import { PlayerServiceLive } from "./player-service";
 import { GameRepository } from "./game-repository";
 import { PlayerRepository } from "./player-repository";
 import { RoleRepository } from "./role-repository";
 import { WsBroadcast } from "./ws-broadcast";
-import { GameEngine } from "@party-games/schema";
 import { WhoAmIEngineLive } from "./engine/who-am-i";
 
 const makeTestLayer = () => {
@@ -116,15 +115,15 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
     const { layer, getGameRow, playerRows, roleRows, broadcasts } = makeTestLayer();
 
     return Effect.gen(function* () {
-      // Step 1: First player connects (becomes admin, creates game)
-      const player1 = yield* handleConnect("admin-1");
+      // Step 1: Owner connects (becomes admin, creates game)
+      const player1 = yield* handleConnect("admin-1", "admin-1");
       expect(player1.userId).toBe("admin-1");
       expect(player1.isAdmin).toBe(true);
       expect(getGameRow()).toBeDefined();
       expect(getGameRow().status).toBe("waiting");
 
       // Step 2: Second player connects
-      const player2 = yield* handleConnect("player-2");
+      const player2 = yield* handleConnect("player-2", "admin-1");
       expect(player2.userId).toBe("player-2");
       expect(player2.isAdmin).toBe(false);
       expect(playerRows).toHaveLength(2);
@@ -170,8 +169,8 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
     const { layer } = makeTestLayer();
 
     return Effect.gen(function* () {
-      yield* handleConnect("admin-1");
-      yield* handleConnect("player-2");
+      yield* handleConnect("admin-1", "admin-1");
+      yield* handleConnect("player-2", "admin-1");
 
       const readyMsg = JSON.stringify({ type: "action", action: "ready", payload: {} });
       yield* handleWsMessage("admin-1", readyMsg);
@@ -180,8 +179,8 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
       const startMsg = JSON.stringify({ type: "action", action: "start", payload: {} });
       const result = (yield* handleWsMessage("player-2", startMsg)) as any;
 
-      expect(result.error).toBeDefined();
-      expect(result.code).toBe("NOT_ADMIN");
+      expect(result.type).toBe("error");
+      expect(result.code).toBe("UNAUTHORIZED");
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
@@ -189,8 +188,8 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
     const { layer } = makeTestLayer();
 
     return Effect.gen(function* () {
-      yield* handleConnect("admin-1");
-      yield* handleConnect("player-2");
+      yield* handleConnect("admin-1", "admin-1");
+      yield* handleConnect("player-2", "admin-1");
 
       const readyMsg = JSON.stringify({ type: "action", action: "ready", payload: {} });
       yield* handleWsMessage("admin-1", readyMsg);
@@ -198,7 +197,7 @@ describe("Game Integration: connect -> ready -> start -> play", () => {
       const startMsg = JSON.stringify({ type: "action", action: "start", payload: {} });
       const result = (yield* handleWsMessage("admin-1", startMsg)) as any;
 
-      expect(result.error).toBeDefined();
+      expect(result.type).toBe("error");
       expect(result.code).toBe("PLAYERS_NOT_READY");
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });

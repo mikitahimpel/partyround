@@ -10,13 +10,19 @@ const { goto } = await import("$app/navigation");
 
 function createMockSessionStore(): SessionStore {
   let userId: string | null = null;
+  let token: string | null = null;
   return {
+    getToken: () => token,
+    setToken: (value: string) => {
+      token = value;
+    },
     getUserId: () => userId,
     setUserId: (id: string) => {
       userId = id;
     },
     clear: () => {
       userId = null;
+      token = null;
     },
   };
 }
@@ -32,7 +38,7 @@ function createMockApiClient(response: unknown): ApiClient {
 describe("auth-service", () => {
   test("login calls API and stores userId", async () => {
     const sessionStore = createMockSessionStore();
-    const apiClient = createMockApiClient({ user: { id: "u1" } });
+    const apiClient = createMockApiClient({ user: { id: "u1" }, token: "tok-1" });
 
     await login(apiClient, sessionStore, "test@example.com", "password123");
 
@@ -41,12 +47,13 @@ describe("auth-service", () => {
       password: "password123",
     });
     expect(sessionStore.getUserId()).toBe("u1");
+    expect(sessionStore.getToken()).toBe("tok-1");
     expect(goto).toHaveBeenCalledWith("/app/dashboard");
   });
 
   test("signup calls API and stores userId", async () => {
     const sessionStore = createMockSessionStore();
-    const apiClient = createMockApiClient({ user: { id: "u2" } });
+    const apiClient = createMockApiClient({ user: { id: "u2" }, token: "tok-2" });
 
     await signup(apiClient, sessionStore, "John", "john@example.com", "pass456");
 
@@ -56,6 +63,7 @@ describe("auth-service", () => {
       password: "pass456",
     });
     expect(sessionStore.getUserId()).toBe("u2");
+    expect(sessionStore.getToken()).toBe("tok-2");
     expect(goto).toHaveBeenCalledWith("/app/dashboard");
   });
 
@@ -63,11 +71,13 @@ describe("auth-service", () => {
     const sessionStore = createMockSessionStore();
     const apiClient = createMockApiClient({});
     sessionStore.setUserId("existing-user");
+    sessionStore.setToken("existing-token");
 
     await logout(apiClient, sessionStore);
 
     expect(apiClient.post).toHaveBeenCalledWith("/auth/sign-out", {});
     expect(sessionStore.getUserId()).toBe(null);
+    expect(sessionStore.getToken()).toBe(null);
     expect(goto).toHaveBeenCalledWith("/");
   });
 });

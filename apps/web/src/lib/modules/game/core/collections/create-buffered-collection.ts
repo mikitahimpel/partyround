@@ -1,7 +1,7 @@
 import { createCollection } from "@tanstack/svelte-db";
 import type { WsClient, SyncAction } from "$lib/core";
 
-type BufferedCollectionOptions<T> = {
+type BufferedCollectionOptions<T extends object> = {
   readonly id: string;
   readonly entity: string;
   readonly getKey: (item: T) => string;
@@ -9,7 +9,7 @@ type BufferedCollectionOptions<T> = {
   readonly fetchInitial: () => Promise<ReadonlyArray<T>>;
 };
 
-export function createBufferedCollection<T>({
+export function createBufferedCollection<T extends object>({
   id,
   entity,
   getKey,

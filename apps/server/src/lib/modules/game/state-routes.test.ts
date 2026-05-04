@@ -82,13 +82,15 @@ const MockQuizRepo = Layer.succeed(QuizRepository, {
 const TestLayer = Layer.mergeAll(MockGameService, MockPlayerService, MockRoleRepo, MockQuizRepo);
 
 describe("getInitialState", () => {
-  it("returns game, players, roles, and questions", () =>
+  it("returns game, players, roles, questions, answers, and teams", () =>
     Effect.gen(function* () {
       const result = yield* getInitialState;
       expect(result.game).toEqual(mockGame);
       expect(result.players).toEqual(mockPlayers);
       expect(result.roles).toEqual(mockRoles);
       expect(result.questions).toEqual([]);
+      expect(result.answers).toEqual([]);
+      expect(result.teams).toEqual([]);
     }).pipe(Effect.provide(TestLayer), Effect.runPromise));
 
   it("returns null game when game service fails", () => {
@@ -110,6 +112,8 @@ describe("getInitialState", () => {
       expect(result.game).toBeNull();
       expect(result.roles).toEqual([]);
       expect(result.questions).toEqual([]);
+      expect(result.answers).toEqual([]);
+      expect(result.teams).toEqual([]);
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

@@ -8,7 +8,7 @@ type GameStateCollectionDeps = {
 };
 
 export function createGameStateCollection({ wsClient, fetchInitial }: GameStateCollectionDeps) {
-  return createCollection({
+  return createCollection<Game>({
     id: "game-state",
     getKey: (_item: Game) => "current",
     singleResult: true,

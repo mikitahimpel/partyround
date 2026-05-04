@@ -4,45 +4,61 @@
   import SingleSelectControl from "./single-select-control.svelte";
   import MultiSelectControl from "./multi-select-control.svelte";
   import TextInputControl from "./text-input-control.svelte";
-
-  type Question = {
-    id: string;
-    question: string;
-    controlType: "single-select" | "multi-select" | "text-input";
-    options: ReadonlyArray<{ id: string; label: string }>;
-    difficulty: string;
-    points?: number;
-  };
+  import type { QuizAnswer, QuizQuestion } from "@party-games/schema";
 
   type Props = {
-    currentQuestion: Question | undefined;
+    currentQuestion: QuizQuestion | undefined;
     questionIndex: number;
     totalQuestions: number;
+    submittedAnswer?: QuizAnswer;
+    answeredCount: number;
+    totalPlayers: number;
     onSubmitAnswer: (answer: { questionId: string; selectedOptionIds: string[]; textAnswer?: string }) => void;
   };
 
-  let { currentQuestion, questionIndex, totalQuestions, onSubmitAnswer }: Props = $props();
+  let {
+    currentQuestion,
+    questionIndex,
+    totalQuestions,
+    submittedAnswer,
+    answeredCount,
+    totalPlayers,
+    onSubmitAnswer,
+  }: Props = $props();
 
   let selectedOption = $state<string | null>(null);
   let selectedOptions = $state<string[]>([]);
   let textAnswer = $state("");
+  let localSubmittedQuestionId = $state<string | null>(null);
+
+  const isSubmitted = $derived(
+    Boolean(submittedAnswer) ||
+      Boolean(currentQuestion && localSubmittedQuestionId === currentQuestion.id),
+  );
+  const displaySelectedOption = $derived(submittedAnswer?.selectedOptionIds[0] ?? selectedOption);
+  const displaySelectedOptions = $derived(submittedAnswer?.selectedOptionIds ?? selectedOptions);
+  const answerProgress = $derived(`${answeredCount}/${totalPlayers}`);
+
+  function markSubmitted() {
+    if (currentQuestion) localSubmittedQuestionId = currentQuestion.id;
+  }
 
   function submitSingleSelect() {
-    if (!currentQuestion || !selectedOption) return;
+    if (!currentQuestion || !selectedOption || isSubmitted) return;
     onSubmitAnswer({ questionId: currentQuestion.id, selectedOptionIds: [selectedOption] });
-    selectedOption = null;
+    markSubmitted();
   }
 
   function submitMultiSelect() {
-    if (!currentQuestion || selectedOptions.length === 0) return;
+    if (!currentQuestion || selectedOptions.length === 0 || isSubmitted) return;
     onSubmitAnswer({ questionId: currentQuestion.id, selectedOptionIds: selectedOptions });
-    selectedOptions = [];
+    markSubmitted();
   }
 
   function submitTextInput() {
-    if (!currentQuestion || !textAnswer.trim()) return;
+    if (!currentQuestion || !textAnswer.trim() || isSubmitted) return;
     onSubmitAnswer({ questionId: currentQuestion.id, selectedOptionIds: [], textAnswer: textAnswer.trim() });
-    textAnswer = "";
+    markSubmitted();
   }
 </script>
 
@@ -65,28 +81,45 @@
     {#if currentQuestion.controlType === "single-select"}
       <SingleSelectControl
         options={currentQuestion.options}
-        selected={selectedOption}
+        selected={displaySelectedOption}
         onSelect={(id) => { selectedOption = id; }}
+        disabled={isSubmitted}
       />
       <div class="mt-4">
-        <Button onclick={submitSingleSelect} disabled={!selectedOption} class="w-full">Submit Answer</Button>
+        <Button onclick={submitSingleSelect} disabled={!selectedOption || isSubmitted} class="w-full">
+          Submit Answer
+        </Button>
       </div>
     {:else if currentQuestion.controlType === "multi-select"}
       <MultiSelectControl
         options={currentQuestion.options}
-        selected={selectedOptions}
+        selected={displaySelectedOptions}
         onToggle={(id) => {
           selectedOptions = selectedOptions.includes(id)
             ? selectedOptions.filter((o) => o !== id)
             : [...selectedOptions, id];
         }}
+        disabled={isSubmitted}
       />
       <div class="mt-4">
-        <Button onclick={submitMultiSelect} disabled={selectedOptions.length === 0} class="w-full">Submit Answer</Button>
+        <Button onclick={submitMultiSelect} disabled={selectedOptions.length === 0 || isSubmitted} class="w-full">
+          Submit Answer
+        </Button>
       </div>
     {:else if currentQuestion.controlType === "text-input"}
-      <TextInputControl bind:value={textAnswer} onSubmit={submitTextInput} />
+      <TextInputControl bind:value={textAnswer} onSubmit={submitTextInput} disabled={isSubmitted} />
     {/if}
+
+    <div
+      class="mt-4 flex items-center justify-between rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm"
+      role="status"
+      aria-live="polite"
+    >
+      <span class={isSubmitted ? "text-green-300" : "text-white/60"}>
+        {isSubmitted ? "Answer submitted" : "Waiting for your answer"}
+      </span>
+      <span class="font-medium text-white">{answerProgress}</span>
+    </div>
   </QuestionCard>
 {:else}
   <p class="app-loading-state">Waiting for questions...</p>

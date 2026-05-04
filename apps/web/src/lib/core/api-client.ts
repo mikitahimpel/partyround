@@ -8,6 +8,21 @@ export type ApiClient = {
   readonly post: <T = unknown>(path: string, body: unknown) => Promise<T>;
 };
 
+async function parseJsonResponse<T>(response: Response): Promise<T> {
+  const data = await response.json().catch(() => undefined);
+
+  if (!response.ok) {
+    const message =
+      typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
+        ? data.error
+        : `Request failed with status ${response.status}`;
+
+    throw new Error(message);
+  }
+
+  return data as T;
+}
+
 export function createApiClient(baseUrl: string): ApiClient {
   const authFetch = (path: string, init?: RequestInit): Promise<Response> => {
     const headers = new Headers(init?.headers);
@@ -23,14 +38,14 @@ export function createApiClient(baseUrl: string): ApiClient {
     fetch: authFetch,
     get: async <T = unknown>(path: string): Promise<T> => {
       const response = await authFetch(path);
-      return response.json() as Promise<T>;
+      return parseJsonResponse<T>(response);
     },
     post: async <T = unknown>(path: string, body: unknown): Promise<T> => {
       const response = await authFetch(path, {
         method: "POST",
         body: JSON.stringify(body),
       });
-      return response.json() as Promise<T>;
+      return parseJsonResponse<T>(response);
     },
   };
 }

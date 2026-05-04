@@ -5,9 +5,17 @@ import { GameService } from "./game-service";
 import { WsBroadcast } from "./ws-broadcast";
 import { ClientMessage } from "@party-games/schema/ws/client-message";
 
-const ADMIN_ACTIONS = new Set(["start", "next-round", "end-game", "configure-quiz"]);
+const ADMIN_ACTIONS = new Set([
+  "start",
+  "next-round",
+  "end-game",
+  "create-teams",
+  "load-questions",
+  "start-quiz",
+  "configure-quiz",
+]);
 
-export const handleWsMessage = (userId: string, raw: string) =>
+export const handleWsMessage = (userId: string, raw: string, roomOwnerId?: string) =>
   Effect.gen(function* () {
     yield* Effect.logDebug(`WS message from ${userId}`);
     const parsed = JSON.parse(raw);
@@ -29,7 +37,8 @@ export const handleWsMessage = (userId: string, raw: string) =>
         };
       }
 
-      if (ADMIN_ACTIONS.has(msg.action) && !player.isAdmin) {
+      const isAdmin = roomOwnerId ? userId === roomOwnerId : player.isAdmin;
+      if (ADMIN_ACTIONS.has(msg.action) && !isAdmin) {
         return {
           type: "error" as const,
           code: "UNAUTHORIZED",
@@ -66,12 +75,13 @@ export const handleWsMessage = (userId: string, raw: string) =>
     };
   });
 
-export const handleConnect = (userId: string) =>
+export const handleConnect = (userId: string, roomOwnerId: string) =>
   Effect.gen(function* () {
     yield* Effect.log(`Player connecting: ${userId}`);
     const playerService = yield* PlayerService;
     const gameService = yield* GameService;
     const broadcast = yield* WsBroadcast;
+    const isRoomOwner = userId === roomOwnerId;
 
     const existingPlayers = yield* playerService.getAll();
     const existing = existingPlayers.find((p) => p.userId === userId);
@@ -88,31 +98,24 @@ export const handleConnect = (userId: string) =>
       return updated;
     }
 
-    const isFirst = existingPlayers.length === 0;
-
-    if (isFirst) {
-      yield* Effect.log(`First player, creating game. Admin: ${userId}`);
+    if (existingPlayers.length === 0) {
+      yield* Effect.log(`First player, creating game. Owner: ${roomOwnerId}`);
       yield* gameService.create();
-      const player = yield* playerService.create({ userId, isAdmin: true });
-      yield* broadcast.broadcast({
-        type: "sync",
-        entity: "player",
-        action: "insert",
-        data: player,
-      });
-      return player;
-    }
-
-    const game = yield* gameService.get();
-    if (game.status !== "waiting") {
-      yield* Effect.logError(`Connection rejected: room not accepting players`);
-      return yield* Effect.fail(
-        new GameError({ message: "Room is not accepting players", code: "CONNECTION_NOT_ALLOWED" }),
-      );
+    } else {
+      const game = yield* gameService.get();
+      if (game.status !== "waiting") {
+        yield* Effect.logError(`Connection rejected: room not accepting players`);
+        return yield* Effect.fail(
+          new GameError({
+            message: "Room is not accepting players",
+            code: "CONNECTION_NOT_ALLOWED",
+          }),
+        );
+      }
     }
 
     yield* Effect.log(`Player joined: ${userId} (${existingPlayers.length + 1} players)`);
-    const player = yield* playerService.create({ userId, isAdmin: false });
+    const player = yield* playerService.create({ userId, isAdmin: isRoomOwner });
     yield* broadcast.broadcast({ type: "sync", entity: "player", action: "insert", data: player });
     return player;
   });
