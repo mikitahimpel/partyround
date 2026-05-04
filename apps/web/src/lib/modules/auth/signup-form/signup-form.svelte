@@ -6,36 +6,35 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getSessionStore, getApiClient } from "$lib/core";
-  import { login } from "./auth-service";
+  import { signup } from "../auth-service";
 
   const sessionStore = getSessionStore();
   const apiClient = getApiClient();
-  const LoginSchema = Schema.Struct({
+  const SignupSchema = Schema.Struct({
+    name: Schema.String.pipe(Schema.minLength(2, { message: () => "Name must be at least 2 characters" })),
     email: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Email is required" })),
-    password: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Password is required" })),
+    password: Schema.String.pipe(Schema.minLength(6, { message: () => "Password must be at least 6 characters" })),
   });
 
   const form = createForm(() => ({
-    defaultValues: { email: "", password: "" },
+    defaultValues: { name: "", email: "", password: "" },
     validators: {
-      onSubmit: ({ value }: { value: { email: string; password: string } }) => {
-        const result = Schema.decodeUnknownEither(LoginSchema)(value);
-        if (result._tag === "Left") {
-          return "Validation failed";
-        }
+      onSubmit: ({ value }: { value: { name: string; email: string; password: string } }) => {
+        const result = Schema.decodeUnknownEither(SignupSchema)(value);
+        if (result._tag === "Left") return "Validation failed";
         return undefined;
       },
     },
     onSubmit: async ({ value }) => {
-      await login(apiClient, sessionStore, value.email, value.password);
+      await signup(apiClient, sessionStore, value.name, value.email, value.password);
     },
   }));
 </script>
 
 <Card.Root class="auth-form-card mx-auto w-full max-w-md">
   <Card.Header>
-    <Card.Title>Host pass</Card.Title>
-    <Card.Description>Use your host email to reopen saved lobbies.</Card.Description>
+    <Card.Title>Create host pass</Card.Title>
+    <Card.Description>Save your rooms and start the first lobby faster.</Card.Description>
   </Card.Header>
   <Card.Content>
     <form
@@ -46,6 +45,24 @@
       }}
     >
       <div class="grid gap-4">
+        <form.Field name="name">
+          {#snippet children(field)}
+            <div class="grid gap-2">
+              <Label for={field.name}>Host name</Label>
+              <Input
+                id={field.name}
+                type="text"
+                placeholder="Your name"
+                value={field.state.value}
+                onblur={field.handleBlur}
+                oninput={(e: Event) => field.handleChange((e.target as HTMLInputElement).value)}
+              />
+              {#each field.state.meta.errors as error}
+                <p class="text-sm text-red-500">{error}</p>
+              {/each}
+            </div>
+          {/snippet}
+        </form.Field>
         <form.Field name="email">
           {#snippet children(field)}
             <div class="grid gap-2">
@@ -81,12 +98,12 @@
             </div>
           {/snippet}
         </form.Field>
-        <Button type="submit" class="w-full" size="lg">Reopen lobby</Button>
+        <Button type="submit" class="w-full" size="lg">Create host pass</Button>
       </div>
     </form>
     <div class="mt-6 text-center text-sm text-neutral-500">
-      Don't have an account?
-      <a href="/signup" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">Sign up</a>
+      Already have an account?
+      <a href="/login" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">Sign in</a>
     </div>
   </Card.Content>
 </Card.Root>

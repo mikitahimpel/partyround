@@ -1,8 +1,8 @@
 <script lang="ts">
   import { getPlayersContext, getRolesContext, getActionsContext, RoleCard } from "$lib/modules/game/core";
   import { useLiveQuery } from "@tanstack/svelte-db";
-  import CreateRoleForm from "./create-role-view.svelte";
-  import GuessRoleForm from "./guess-role-view.svelte";
+  import CreateRoleForm from "./create-role-view/create-role-view.svelte";
+  import GuessRoleForm from "./guess-role-view/guess-role-view.svelte";
 
   type Props = {
     status: string;

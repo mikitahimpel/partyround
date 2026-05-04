@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { QuizUISpec, QuizUIElement } from "@party-games/schema/quiz-ui/catalog";
-  import QuestionCard from "./question-card.svelte";
-  import SingleSelectControl from "./single-select-control.svelte";
-  import MultiSelectControl from "./multi-select-control.svelte";
-  import TextInputControl from "./text-input-control.svelte";
+  import QuestionCard from "../question-card/question-card.svelte";
+  import SingleSelectControl from "../single-select-control/single-select-control.svelte";
+  import MultiSelectControl from "../multi-select-control/multi-select-control.svelte";
+  import TextInputControl from "../text-input-control/text-input-control.svelte";
 
   type Props = {
     spec: QuizUISpec;

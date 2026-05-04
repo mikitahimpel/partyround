@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
-  import QuestionCard from "./question-card.svelte";
-  import SingleSelectControl from "./single-select-control.svelte";
-  import MultiSelectControl from "./multi-select-control.svelte";
-  import TextInputControl from "./text-input-control.svelte";
+  import QuestionCard from "./question-card/question-card.svelte";
+  import SingleSelectControl from "./single-select-control/single-select-control.svelte";
+  import MultiSelectControl from "./multi-select-control/multi-select-control.svelte";
+  import TextInputControl from "./text-input-control/text-input-control.svelte";
   import type { QuizAnswer, QuizQuestion } from "@party-games/schema";
 
   type Props = {

@@ -6,10 +6,10 @@
     getActionsContext,
   } from "$lib/modules/game/core";
   import { useLiveQuery } from "@tanstack/svelte-db";
-  import QuizConfigForm from "./quiz-config-form.svelte";
+  import QuizConfigForm from "./quiz-config-form/quiz-config-form.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
-  import Scoreboard from "./scoreboard.svelte";
-  import TeamScoreboard from "./team-scoreboard.svelte";
+  import Scoreboard from "./scoreboard/scoreboard.svelte";
+  import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
   import { Button } from "$lib/ui/components/button";
   import type { Player, QuizQuestion, QuizTeamMode } from "@party-games/schema";
 

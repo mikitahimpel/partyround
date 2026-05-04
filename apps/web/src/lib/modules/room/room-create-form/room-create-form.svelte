@@ -4,7 +4,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getApiClient } from "$lib/core";
-  import { createRoom, type CreateRoomParams } from "./room-service";
+  import { createRoom, type CreateRoomParams } from "../room-service";
   import type { QuizTeamMode } from "@party-games/schema";
 
   const apiClient = getApiClient();
