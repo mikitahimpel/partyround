@@ -1,5 +1,5 @@
 import { Layer } from "effect";
-import { makeD1Layer } from "@party-games/db";
+import { makeD1Layer } from "@partyround/db";
 import { AuthServiceLive, makeAuthAdapterLive } from "./modules/auth";
 import { RoomRepositoryLive, RoomServiceLive } from "./modules/room";
 import { UserRepositoryLive, UserServiceLive } from "./modules/user";

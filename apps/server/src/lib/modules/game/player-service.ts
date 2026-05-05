@@ -1,5 +1,5 @@
 import { Context, Effect, Layer } from "effect";
-import type { Player, PlayerStatus } from "@party-games/schema";
+import type { Player, PlayerStatus } from "@partyround/schema";
 import { DatabaseError } from "../../core";
 import { PlayerRepository } from "./player-repository";
 

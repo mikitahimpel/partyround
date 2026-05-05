@@ -1,5 +1,5 @@
 {
-  "name": "@party-games/server",
+  "name": "@partyround/server",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -15,8 +15,8 @@
   "dependencies": {
     "@effect/platform": "^0.96.1",
     "@effect/sql-drizzle": "^0.50.0",
-    "@party-games/db": "workspace:*",
-    "@party-games/schema": "workspace:*",
+    "@partyround/db": "workspace:*",
+    "@partyround/schema": "workspace:*",
     "better-auth": "^1.6.9",
     "drizzle-orm": "^0.45.2",
     "effect": "^3.21.2",

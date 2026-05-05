@@ -10,7 +10,7 @@ import {
   type GameAction,
   type Player,
   type Role,
-} from "@party-games/schema";
+} from "@partyround/schema";
 
 type Pair = { from: string; to: string };
 

@@ -1,8 +1,8 @@
 import { Context, Effect, Layer } from "effect";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
-import { game } from "@party-games/db/schema/game";
+import { game } from "@partyround/db/schema/game";
 import { DatabaseError } from "../../core";
-import type { Game, GameStatus } from "@party-games/schema";
+import type { Game, GameStatus } from "@partyround/schema";
 
 export class GameRepository extends Context.Tag("GameRepository")<
   GameRepository,

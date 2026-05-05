@@ -1,5 +1,5 @@
 import { Context, Effect, Layer } from "effect";
-import type { ServerMessage } from "@party-games/schema/ws/server-message";
+import type { ServerMessage } from "@partyround/schema/ws/server-message";
 
 export class WsBroadcast extends Context.Tag("WsBroadcast")<
   WsBroadcast,

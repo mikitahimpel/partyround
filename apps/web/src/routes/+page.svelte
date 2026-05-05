@@ -4,14 +4,14 @@
 </script>
 
 <svelte:head>
-  <title>Party Games</title>
+  <title>PartyRound</title>
 </svelte:head>
 
 <main class="public-stage public-stage--landing px-4 pb-6">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <div class="flex items-center gap-2">
       <Button variant="ghost" size="sm" href="/login">Sign in</Button>

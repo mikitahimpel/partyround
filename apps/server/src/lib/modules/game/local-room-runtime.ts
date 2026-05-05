@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import type { Context } from "hono";
-import type { Game, Player } from "@party-games/schema";
+import type { Game, Player } from "@partyround/schema";
 import type { Env } from "../../../env";
 import { requireAuth } from "../../core";
 import { runWithLayer } from "../../run-effect";

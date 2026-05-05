@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
-  import type { Role } from "@party-games/schema";
+  import type { Role } from "@partyround/schema";
 
   type Props = {
     role: Role;

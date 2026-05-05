@@ -1,4 +1,4 @@
-import type { GameModeId } from "@party-games/schema";
+import type { GameModeId } from "@partyround/schema";
 import { WhoAmIEngineLive } from "./who-am-i";
 import { QuizEngineLive } from "./quiz";
 

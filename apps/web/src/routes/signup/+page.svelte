@@ -5,14 +5,14 @@
 </script>
 
 <svelte:head>
-  <title>Create host pass · Party Games</title>
+  <title>Create host pass · PartyRound</title>
 </svelte:head>
 
 <main class="public-stage px-4 pb-6">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <Button variant="ghost" size="sm" href="/">
       <ArrowLeft />

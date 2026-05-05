@@ -5,7 +5,7 @@
   import { Label } from "$lib/ui/components/label";
   import * as Card from "$lib/ui/components/card";
   import { getApiClient } from "$lib/core";
-  import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@party-games/schema";
+  import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@partyround/schema";
 
   type Props = {
     roomCode: string;

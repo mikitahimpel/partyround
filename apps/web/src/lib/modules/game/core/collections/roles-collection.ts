@@ -1,4 +1,4 @@
-import type { Role } from "@party-games/schema";
+import type { Role } from "@partyround/schema";
 import type { WsClient } from "$lib/core";
 import { createBufferedCollection } from "./create-buffered-collection";
 

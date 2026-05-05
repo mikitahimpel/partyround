@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
 import QuizRenderer from "./quiz-renderer.svelte";
-import type { QuizUISpec } from "@party-games/schema/quiz-ui/catalog";
+import type { QuizUISpec } from "@partyround/schema/quiz-ui/catalog";
 
 function makeSpec(overrides?: Partial<QuizUISpec>): QuizUISpec {
   return {

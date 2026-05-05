@@ -4,7 +4,7 @@
   import SingleSelectControl from "./single-select-control/single-select-control.svelte";
   import MultiSelectControl from "./multi-select-control/multi-select-control.svelte";
   import TextInputControl from "./text-input-control/text-input-control.svelte";
-  import type { QuizAnswer, QuizQuestion } from "@party-games/schema";
+  import type { QuizAnswer, QuizQuestion } from "@partyround/schema";
 
   type Props = {
     currentQuestion: QuizQuestion | undefined;

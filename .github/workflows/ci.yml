@@ -51,10 +51,10 @@ jobs:
 
       - name: Typecheck workspaces
         run: |
-          pnpm --filter @party-games/web exec svelte-check --tsconfig ./tsconfig.json
-          pnpm --filter @party-games/schema exec tsc -p tsconfig.json --noEmit
-          pnpm --filter @party-games/db exec tsc -p tsconfig.json --noEmit
-          pnpm --filter @party-games/server exec tsc -p tsconfig.json --noEmit
+          pnpm --filter @partyround/web exec svelte-check --tsconfig ./tsconfig.json
+          pnpm --filter @partyround/schema exec tsc -p tsconfig.json --noEmit
+          pnpm --filter @partyround/db exec tsc -p tsconfig.json --noEmit
+          pnpm --filter @partyround/server exec tsc -p tsconfig.json --noEmit
 
       - name: Test
         run: pnpm test

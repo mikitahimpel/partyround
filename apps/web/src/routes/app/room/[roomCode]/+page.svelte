@@ -13,7 +13,7 @@
   import { QuizGame } from "$lib/modules/game/quiz";
   import { fetchRoomByCode } from "$lib/modules/room";
   import { useLiveQuery } from "@tanstack/svelte-db";
-  import type { GameModeId, QuizTeamMode } from "@party-games/schema";
+  import type { GameModeId, QuizTeamMode } from "@partyround/schema";
 
   const roomCode = page.params.roomCode ?? "";
   const userId = getSessionStore().getUserId() ?? "anonymous";
@@ -54,7 +54,7 @@
 </script>
 
 <svelte:head>
-  <title>Room {roomCode} · Party Games</title>
+  <title>Room {roomCode} · PartyRound</title>
 </svelte:head>
 
 {#if !gameState.isReady}

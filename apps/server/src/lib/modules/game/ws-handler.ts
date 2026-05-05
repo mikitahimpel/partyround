@@ -1,9 +1,9 @@
 import { Effect, Schema } from "effect";
-import { GameEngine, GameError } from "@party-games/schema";
+import { GameEngine, GameError } from "@partyround/schema";
 import { PlayerService } from "./player-service";
 import { GameService } from "./game-service";
 import { WsBroadcast } from "./ws-broadcast";
-import { ClientMessage } from "@party-games/schema/ws/client-message";
+import { ClientMessage } from "@partyround/schema/ws/client-message";
 
 const ADMIN_ACTIONS = new Set([
   "start",

@@ -2,7 +2,7 @@
   import { Button } from "$lib/ui/components/button";
   import { Scoreboard } from "$lib/modules/game/quiz";
   import Confetti from "$lib/ui/components/confetti.svelte";
-  import type { Player } from "@party-games/schema";
+  import type { Player } from "@partyround/schema";
 
   type Props = {
     players: ReadonlyArray<Player>;

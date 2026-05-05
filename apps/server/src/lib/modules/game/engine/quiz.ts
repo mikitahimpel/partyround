@@ -10,7 +10,7 @@ import {
   type GameAction,
   type Player,
   type QuizQuestion,
-} from "@party-games/schema";
+} from "@partyround/schema";
 
 const mapGameError = Effect.mapError(
   (e: { message?: string; _tag?: string }) =>

@@ -1,5 +1,5 @@
 import { Context, Effect, Layer } from "effect";
-import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
+import type { Room, GameModeId, RoomSettings } from "@partyround/schema";
 import { DatabaseError } from "../../core";
 import { RoomNotFoundError } from "./room-errors";
 import { RoomRepository } from "./room-repository";

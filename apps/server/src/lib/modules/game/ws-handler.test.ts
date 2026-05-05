@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { GameEngine } from "@party-games/schema";
+import { GameEngine } from "@partyround/schema";
 import { handleConnect, handleDisconnect, handleWsMessage } from "./ws-handler";
 import { PlayerService } from "./player-service";
 import { GameService } from "./game-service";

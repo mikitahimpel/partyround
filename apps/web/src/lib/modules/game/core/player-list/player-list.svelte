@@ -1,7 +1,7 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
   import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
-  import type { Player } from "@party-games/schema";
+  import type { Player } from "@partyround/schema";
 
   type Props = {
     players: ReadonlyArray<Player>;

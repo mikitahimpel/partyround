@@ -46,7 +46,7 @@ export const AuthServiceLive = Layer.effect(
         Effect.tryPromise({
           try: async () => {
             const guestId = crypto.randomUUID();
-            const guestEmail = `guest-${guestId}@party-games.local`;
+            const guestEmail = `guest-${guestId}@partyround.local`;
             const guestPassword = crypto.randomUUID();
 
             const signUpResponse = await auth.api.signUpEmail({

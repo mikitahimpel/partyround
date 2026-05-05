@@ -1,5 +1,5 @@
 import { createCollection } from "@tanstack/svelte-db";
-import type { Game } from "@party-games/schema";
+import type { Game } from "@partyround/schema";
 import type { WsClient } from "$lib/core";
 
 type GameStateCollectionDeps = {

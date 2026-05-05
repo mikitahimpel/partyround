@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
-  import type { Player } from "@party-games/schema";
+  import type { Player } from "@partyround/schema";
   import PlayerList from "./player-list/player-list.svelte";
   import { InviteButton } from "$lib/modules/room";
 

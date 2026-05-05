@@ -1,9 +1,9 @@
 import { Context, Effect, Layer } from "effect";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import { eq } from "drizzle-orm";
-import { player } from "@party-games/db/schema/player";
+import { player } from "@partyround/db/schema/player";
 import { DatabaseError } from "../../core";
-import type { Player, PlayerStatus } from "@party-games/schema";
+import type { Player, PlayerStatus } from "@partyround/schema";
 
 export class PlayerRepository extends Context.Tag("PlayerRepository")<
   PlayerRepository,

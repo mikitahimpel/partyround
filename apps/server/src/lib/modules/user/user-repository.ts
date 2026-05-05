@@ -1,7 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import { inArray } from "drizzle-orm";
-import { user } from "@party-games/db/schema/user";
+import { user } from "@partyround/db/schema/user";
 import { DatabaseError } from "../../core";
 
 export type UserRow = {
