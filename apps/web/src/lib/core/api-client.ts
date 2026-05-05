@@ -23,10 +23,23 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
   return data as T;
 }
 
+const getStoredAuthToken = (): string | null => {
+  if (typeof localStorage === "undefined" || typeof localStorage.getItem !== "function") {
+    return null;
+  }
+  return localStorage.getItem("authToken");
+};
+
 export function createApiClient(baseUrl: string): ApiClient {
   const authFetch = (path: string, init?: RequestInit): Promise<Response> => {
     const headers = new Headers(init?.headers);
+    const token = getStoredAuthToken();
+
     headers.set("Content-Type", "application/json");
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+
     return globalThis.fetch(`${baseUrl}${path}`, {
       ...init,
       headers,

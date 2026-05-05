@@ -108,6 +108,52 @@ describe("createWsClient", () => {
     expect(ws.sent).toHaveLength(0);
   });
 
+  test("uses HTTP action fallback on localhost when socket is not connected", async () => {
+    const OrigMock = MockWebSocket;
+    class NoAutoOpen extends OrigMock {
+      constructor(url: string) {
+        super(url);
+        this.readyState = 0; // CONNECTING
+      }
+    }
+    vi.stubGlobal("WebSocket", NoAutoOpen);
+    vi.stubGlobal("location", {
+      protocol: "http:",
+      host: "localhost:5173",
+      hostname: "localhost",
+    });
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          type: "sync",
+          entity: "player",
+          action: "update",
+          data: { userId: "u1", status: "ready" },
+        }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = createWsClient("R1", "u1", "who-am-i", "token-1");
+    const events: any[] = [];
+    client.onEntity("player", (event) => events.push(event));
+
+    client.sendAction("ready", {});
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(fetchMock).toHaveBeenCalledWith("/api/ws/room/R1/action", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer token-1",
+      },
+      body: JSON.stringify({ action: "ready", payload: {} }),
+    });
+    await vi.waitFor(() =>
+      expect(events).toEqual([{ action: "update", data: { userId: "u1", status: "ready" } }]),
+    );
+  });
+
   test("onEntity receives sync messages for matching entity", async () => {
     const client = createWsClient("R1", "u1");
     await vi.waitFor(() => expect(MockWebSocket.instances).toHaveLength(1));

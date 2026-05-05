@@ -26,7 +26,7 @@ describe("PlayerList", () => {
       },
     });
 
-    expect(screen.getByText("Admin")).toBeTruthy();
+    expect(screen.getByText("Host")).toBeTruthy();
   });
 
   test("shows player status", () => {
@@ -41,6 +41,6 @@ describe("PlayerList", () => {
     });
 
     expect(screen.getByText("ready")).toBeTruthy();
-    expect(screen.getByText("not-ready")).toBeTruthy();
+    expect(screen.getByText("waiting")).toBeTruthy();
   });
 });

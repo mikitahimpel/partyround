@@ -18,16 +18,19 @@
   let joining = $state(false);
 
   async function handleSubmit() {
+    const trimmedName = displayName.trim();
+    if (joining || !trimmedName) return;
+
     joining = true;
     try {
-      await joinRoomAsGuest(apiClient, sessionStore, roomCode, displayName);
+      await joinRoomAsGuest(apiClient, sessionStore, roomCode, trimmedName);
     } finally {
       joining = false;
     }
   }
 </script>
 
-<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-5">
+<form onsubmit={(e) => { e.preventDefault(); void handleSubmit(); }} class="space-y-5">
   <div class="space-y-2 text-left">
     <Label for="displayName">Stage name</Label>
     <Input
@@ -38,7 +41,13 @@
     />
   </div>
 
-  <Button type="submit" class="join-submit-button w-full" size="lg" disabled={joining || !displayName}>
+  <Button
+    type="button"
+    onclick={handleSubmit}
+    class="join-submit-button w-full"
+    size="lg"
+    disabled={joining || !displayName.trim()}
+  >
     {joining ? "Joining..." : "Enter room"}
     <ArrowRight />
   </Button>

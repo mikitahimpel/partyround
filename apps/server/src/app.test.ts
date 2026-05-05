@@ -22,6 +22,9 @@ describe("app routes", () => {
     expect(response.status).toBe(200);
     expect(idFromName).toHaveBeenCalledWith("ABC123");
     expect(get).toHaveBeenCalledWith("room-id");
-    expect(durableObjectFetch).toHaveBeenCalledWith(request);
+    expect(durableObjectFetch).toHaveBeenCalledWith(request.url, {
+      method: "GET",
+      headers: request.headers,
+    });
   });
 });

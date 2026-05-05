@@ -18,9 +18,13 @@
   const seatCount = $derived(rooms.reduce((total, room) => total + room.maxPlayers, 0));
 </script>
 
+<svelte:head>
+  <title>Dashboard · Party Games</title>
+</svelte:head>
+
 <div class="app-page space-y-8">
-  <section class="app-hero">
-    <div class="app-hero__content">
+  <section class="app-hero dashboard-hero">
+    <div class="app-hero__content dashboard-hero__content">
       <span class="public-kicker">Host rooms</span>
       <div class="space-y-4">
         <h1 class="app-title">Your rooms are ready.</h1>
@@ -28,13 +32,13 @@
           Reopen a lobby, tune the next round, or spin up a fresh room.
         </p>
       </div>
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <Button href="/app/room/create" size="lg">
+      <div class="dashboard-actions" aria-label="Room actions">
+        <Button href="/app/room/create" class="dashboard-actions__primary">
           <Plus />
           Create Room
         </Button>
-        <Button href="/join/DEMO42" variant="outline" size="lg">
-          Demo room
+        <Button href="/join/DEMO42" variant="outline" class="dashboard-actions__secondary">
+          Demo
           <ArrowRight />
         </Button>
       </div>

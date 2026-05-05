@@ -10,15 +10,22 @@ export type SessionStore = {
   readonly clear: () => void;
 };
 
+const getLocalStorage = (): Storage | null => {
+  if (typeof localStorage === "undefined" || typeof localStorage.getItem !== "function") {
+    return null;
+  }
+  return localStorage;
+};
+
 export function createSessionStore(): SessionStore {
   return {
-    getToken: () => localStorage.getItem("authToken"),
-    setToken: (token) => localStorage.setItem("authToken", token),
-    getUserId: () => localStorage.getItem("userId"),
-    setUserId: (userId) => localStorage.setItem("userId", userId),
+    getToken: () => getLocalStorage()?.getItem("authToken") ?? null,
+    setToken: (token) => getLocalStorage()?.setItem("authToken", token),
+    getUserId: () => getLocalStorage()?.getItem("userId") ?? null,
+    setUserId: (userId) => getLocalStorage()?.setItem("userId", userId),
     clear: () => {
-      localStorage.removeItem("authToken");
-      localStorage.removeItem("userId");
+      getLocalStorage()?.removeItem("authToken");
+      getLocalStorage()?.removeItem("userId");
     },
   };
 }

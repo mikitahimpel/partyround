@@ -33,6 +33,9 @@ export function createWsClient(
   if (token) params.set("token", token);
   if (mode) params.set("mode", mode);
   const url = `${protocol}//${location.host}/api/ws/room/${roomCode}?${params.toString()}`;
+  const useHttpFallback =
+    location.protocol === "http:" &&
+    (location.hostname === "localhost" || location.hostname === "127.0.0.1");
 
   const listeners = new Map<string, Set<(event: SyncEvent) => void>>();
   const connectionListeners = new Set<(connected: boolean) => void>();
@@ -53,6 +56,25 @@ export function createWsClient(
   function notifyError(error: WsError) {
     for (const cb of errorListeners) {
       cb(error);
+    }
+  }
+
+  function handleServerMessage(msg: any) {
+    if (msg.type === "error") {
+      notifyError({
+        code: msg.code,
+        message: msg.message,
+        action: msg.action,
+      });
+      return;
+    }
+
+    if (msg.type !== "sync") return;
+    const entityListeners = listeners.get(msg.entity);
+    if (!entityListeners) return;
+    const syncEvent: SyncEvent = { action: msg.action, data: msg.data };
+    for (const cb of entityListeners) {
+      cb(syncEvent);
     }
   }
 
@@ -87,24 +109,7 @@ export function createWsClient(
 
     ws.addEventListener("message", (event) => {
       try {
-        const msg = JSON.parse(event.data);
-
-        if (msg.type === "error") {
-          notifyError({
-            code: msg.code,
-            message: msg.message,
-            action: msg.action,
-          });
-          return;
-        }
-
-        if (msg.type !== "sync") return;
-        const entityListeners = listeners.get(msg.entity);
-        if (!entityListeners) return;
-        const syncEvent: SyncEvent = { action: msg.action, data: msg.data };
-        for (const cb of entityListeners) {
-          cb(syncEvent);
-        }
+        handleServerMessage(JSON.parse(event.data));
       } catch {
         /* malformed message */
       }
@@ -132,13 +137,37 @@ export function createWsClient(
     }, delay);
   }
 
-  connect(false);
+  async function sendHttpFallback(action: string, payload: unknown) {
+    try {
+      const response = await fetch(`/api/ws/room/${roomCode}/action`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ action, payload }),
+      });
+      if (!response.ok) throw new Error(`HTTP fallback failed: ${response.status}`);
+      handleServerMessage(await response.json());
+      notifyConnection(true);
+    } catch {
+      notifyConnection(false);
+    }
+  }
+
+  if (useHttpFallback) {
+    queueMicrotask(() => notifyConnection(true));
+  } else {
+    connect(false);
+  }
 
   return {
     sendAction: (action, payload) => {
       const message = JSON.stringify({ type: "action", action, payload });
       if (ws?.readyState === WebSocket.OPEN) {
         ws.send(message);
+      } else if (useHttpFallback) {
+        void sendHttpFallback(action, payload);
       } else {
         messageQueue.push(message);
       }

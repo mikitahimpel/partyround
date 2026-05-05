@@ -19,7 +19,7 @@
     createTeamsCollection,
     fetchRoomState,
   } from "$lib/modules/game/core";
-  import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
+  import { fetchRoomByCode } from "$lib/modules/room";
   import { Button } from "$lib/ui/components/button";
 
   let { children } = $props();
@@ -115,12 +115,12 @@
 </script>
 
 <div class="app-page room-page space-y-6">
-  <section class="room-command-bar">
-    <div class="space-y-3">
-      <span class="public-kicker">Live room</span>
+  <section class="room-command-bar" aria-label="Room controls">
+    <div class="room-command-heading">
+      <span class="public-kicker">Waiting room</span>
       <div>
-        <h1 class="app-title">Room {roomCode}</h1>
-        <p class="app-copy">Keep the lobby moving toward the next reveal.</p>
+        <h1 class="app-title">Lobby</h1>
+        <p class="app-copy">Room {roomCode} is live.</p>
       </div>
     </div>
     <div class="room-command-stack">
@@ -132,7 +132,6 @@
         <strong>{roomCode}</strong>
       </div>
       <div class="room-command-actions">
-        <InviteButton {roomCode} />
         <Button href="/app/dashboard" variant="outline" size="sm">
           <ArrowLeft />
           Rooms
