@@ -4,7 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer } from "better-auth/plugins";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import * as schema from "@party-games/db/schema/user";
-import type { Env } from "../../../worker";
+import type { Env } from "../../../env";
 
 export type BetterAuthInstance = {
   readonly handler: (request: Request) => Promise<Response>;

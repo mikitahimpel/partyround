@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { app } from "./app";
-import type { Env } from "./worker";
+import type { Env } from "./env";
 
 describe("app routes", () => {
   test("proxies room state requests to the room Durable Object", async () => {

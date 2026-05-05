@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
 import { makeDoSqliteLayer, doMigrations } from "@party-games/db";
 import type { GameModeId } from "@party-games/schema";
-import type { Env } from "./worker";
+import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
 import { RoomService } from "./lib/modules/room";

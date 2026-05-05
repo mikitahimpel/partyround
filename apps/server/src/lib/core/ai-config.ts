@@ -1,4 +1,4 @@
-import type { Env } from "../../worker";
+import type { Env } from "../../env";
 import type { AiModelConfig } from "../modules/game";
 
 export function getAiConfig(env: Env): AiModelConfig | null {

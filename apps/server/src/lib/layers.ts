@@ -3,7 +3,7 @@ import { makeD1Layer } from "@party-games/db";
 import { AuthServiceLive, makeAuthAdapterLive } from "./modules/auth";
 import { RoomRepositoryLive, RoomServiceLive } from "./modules/room";
 import { UserRepositoryLive, UserServiceLive } from "./modules/user";
-import type { Env } from "../worker";
+import type { Env } from "../env";
 
 export const buildWorkerLayer = (env: Env) => {
   const dbLayer = makeD1Layer(env.DB);

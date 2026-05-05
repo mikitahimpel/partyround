@@ -15,7 +15,7 @@
 
 ```
 apps/
-  server/             # Unified Cloudflare Worker + Durable Object
+  server/             # Hono API modules and room Durable Object
   web/                # SvelteKit frontend
 packages/
   server/db/          # Drizzle schemas, migrations, Effect SQL layers
