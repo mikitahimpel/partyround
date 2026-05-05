@@ -1,12 +1,16 @@
 <script lang="ts">
   import { ArrowLeft, Users } from "@lucide/svelte";
+  import Seo from "$lib/components/seo.svelte";
   import { SignupForm } from "$lib/modules/auth";
   import { Button } from "$lib/ui/components/button";
 </script>
 
-<svelte:head>
-  <title>Create host pass · Party Games</title>
-</svelte:head>
+<Seo
+  title="Create Host Pass | Party Games"
+  description="Create a host profile to save rooms and invite friends into Party Games rounds."
+  path="/signup"
+  noindex
+/>
 
 <main class="public-stage px-4 pb-6">
   <nav class="public-nav">

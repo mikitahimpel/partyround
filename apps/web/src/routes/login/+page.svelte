@@ -1,12 +1,16 @@
 <script lang="ts">
   import { ArrowLeft, Timer } from "@lucide/svelte";
+  import Seo from "$lib/components/seo.svelte";
   import { LoginForm } from "$lib/modules/auth";
   import { Button } from "$lib/ui/components/button";
 </script>
 
-<svelte:head>
-  <title>Host pass · Party Games</title>
-</svelte:head>
+<Seo
+  title="Host Sign In | Party Games"
+  description="Sign in to reopen saved rooms, prompts, and player seats for Party Games."
+  path="/login"
+  noindex
+/>
 
 <main class="public-stage px-4 pb-6">
   <nav class="public-nav">
