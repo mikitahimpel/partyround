@@ -9,8 +9,8 @@
 </script>
 
 <Seo
-  title={`Join Room ${roomCode} | Party Games`}
-  description="Join a private Party Games room with a code from your host."
+  title={`Join Room ${roomCode} | PartyRound`}
+  description="Join a private PartyRound room with a code from your host."
   path={`/join/${roomCode}`}
   noindex
 />
@@ -19,7 +19,7 @@
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <Button variant="ghost" size="sm" href="/">
       <ArrowLeft />

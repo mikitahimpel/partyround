@@ -1,4 +1,4 @@
-import type { QuizAnswer } from "@party-games/schema";
+import type { QuizAnswer } from "@partyround/schema";
 import type { WsClient } from "$lib/core";
 import { createBufferedCollection } from "./create-buffered-collection";
 

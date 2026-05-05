@@ -64,10 +64,10 @@ importers:
       '@effect/sql-drizzle':
         specifier: ^0.50.0
         version: 0.50.0(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@3.21.2))(effect@3.21.2)(ioredis@5.10.1))(@effect/platform@0.96.1(effect@3.21.2))(effect@3.21.2))(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260503.1)(@libsql/client@0.17.3)(@opentelemetry/api@1.9.0)(kysely@0.28.17))(effect@3.21.2)
-      '@party-games/db':
+      '@partyround/db':
         specifier: workspace:*
         version: link:../../packages/server/db
-      '@party-games/schema':
+      '@partyround/schema':
         specifier: workspace:*
         version: link:../../packages/shared/schema
       better-auth:
@@ -101,10 +101,10 @@ importers:
       '@json-render/svelte':
         specifier: ^0.14.1
         version: 0.14.1(svelte@5.54.1)(zod@4.4.2)
-      '@party-games/schema':
+      '@partyround/schema':
         specifier: workspace:*
         version: link:../../packages/shared/schema
-      '@party-games/server':
+      '@partyround/server':
         specifier: workspace:*
         version: link:../server
       '@tabler/icons-svelte':
@@ -219,7 +219,7 @@ importers:
       '@effect/sql-sqlite-do':
         specifier: ^0.29.0
         version: 0.29.0(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@3.21.2))(effect@3.21.2)(ioredis@5.10.1))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@3.21.2))(effect@3.21.2)(ioredis@5.10.1))(@effect/platform@0.96.1(effect@3.21.2))(effect@3.21.2))(effect@3.21.2)
-      '@party-games/schema':
+      '@partyround/schema':
         specifier: workspace:*
         version: link:../../shared/schema
       drizzle-orm:

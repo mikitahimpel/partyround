@@ -1,4 +1,4 @@
-# Party Games
+# PartyRound
 
 A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Durable Object room runtime, Drizzle/D1 schema, and shared schema package live in this pnpm workspace.
 
@@ -18,7 +18,7 @@ pnpm install
 Optional AI features use worker secrets:
 
 - `BETTER_AUTH_SECRET` for stable session signing in real environments
-- `BETTER_AUTH_URL` for the deployed app origin, for example `https://party-games.example.com`
+- `BETTER_AUTH_URL` for the deployed app origin, for example `https://partyround.app`
 - `GOOGLE_AI_API_KEY` for quiz and role generation
 - `ANTHROPIC_API_KEY` as the fallback AI provider
 
@@ -45,10 +45,10 @@ Run the full gate before shipping:
 ```bash
 pnpm check
 pnpm test
-pnpm --filter @party-games/web exec svelte-check --tsconfig ./tsconfig.json
-pnpm --filter @party-games/schema exec tsc -p tsconfig.json --noEmit
-pnpm --filter @party-games/db exec tsc -p tsconfig.json --noEmit
-pnpm --filter @party-games/server exec tsc -p tsconfig.json --noEmit
+pnpm --filter @partyround/web exec svelte-check --tsconfig ./tsconfig.json
+pnpm --filter @partyround/schema exec tsc -p tsconfig.json --noEmit
+pnpm --filter @partyround/db exec tsc -p tsconfig.json --noEmit
+pnpm --filter @partyround/server exec tsc -p tsconfig.json --noEmit
 pnpm build
 pnpm audit --prod --audit-level low
 ```

@@ -1,5 +1,5 @@
 import type { ApiClient } from "$lib/core";
-import type { Player, Game, Role, QuizQuestion, QuizAnswer, QuizTeam } from "@party-games/schema";
+import type { Player, Game, Role, QuizQuestion, QuizAnswer, QuizTeam } from "@partyround/schema";
 
 export type RoomState = {
   readonly game: Game | null;

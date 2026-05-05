@@ -1,11 +1,7 @@
 {
-  "name": "party-games",
+  "name": "partyround",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22",
-    "pnpm": ">=11 <12"
-  },
   "scripts": {
     "alchemy": "bun node_modules/alchemy/bin/alchemy.js",
     "dev": "bun node_modules/alchemy/bin/alchemy.js dev alchemy.run.ts",
@@ -30,6 +26,10 @@
     "vite": "^8.0.10",
     "vite-plus": "^0.1.20",
     "vitest": "^4.1.5"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=11 <12"
   },
   "packageManager": "pnpm@11.0.5"
 }

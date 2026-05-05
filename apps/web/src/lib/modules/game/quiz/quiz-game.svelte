@@ -11,7 +11,7 @@
   import Scoreboard from "./scoreboard/scoreboard.svelte";
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
   import { Button } from "$lib/ui/components/button";
-  import type { Player, QuizQuestion, QuizTeamMode } from "@party-games/schema";
+  import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
 
   type Props = {
     status: string;

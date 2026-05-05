@@ -1,6 +1,6 @@
 import { goto } from "$app/navigation";
 import type { ApiClient, SessionStore } from "$lib/core";
-import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
+import type { Room, GameModeId, RoomSettings } from "@partyround/schema";
 
 export type CreateRoomParams = {
   readonly name: string;

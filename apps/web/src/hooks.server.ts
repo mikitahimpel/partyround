@@ -1,5 +1,5 @@
 import { redirect, type Handle } from "@sveltejs/kit";
-import { app } from "@party-games/server";
+import { app } from "@partyround/server";
 
 type CloudflarePlatform = {
   env?: Record<string, unknown>;

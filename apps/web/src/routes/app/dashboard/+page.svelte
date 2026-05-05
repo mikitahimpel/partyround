@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-  <title>Dashboard · Party Games</title>
+  <title>Dashboard · PartyRound</title>
 </svelte:head>
 
 <div class="app-page space-y-8">

@@ -4,7 +4,7 @@
   import Seo from "$lib/components/seo.svelte";
   import { Button } from "$lib/ui/components/button";
 
-  const title = "Free Online Party Games With Friends | Party Games";
+  const title = "Free Online Party Games With Friends | PartyRound";
   const description =
     "Create a room, share a code, and play online party games with friends in your browser. Start Who Am I and quiz rounds with no download.";
 
@@ -35,7 +35,7 @@
       url: new URL("/online-party-games", page.url.origin).toString(),
       isPartOf: {
         "@type": "WebSite",
-        name: "Party Games",
+        name: "PartyRound",
         url: page.url.origin,
       },
     },
@@ -60,7 +60,7 @@
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <div class="flex items-center gap-2">
       <Button variant="ghost" size="sm" href="/login">Sign in</Button>
@@ -145,7 +145,7 @@
         Built for the moment when everyone is already in the room.
       </h2>
       <p class="text-base leading-7 text-neutral-600">
-        The best online party games remove friction. Party Games keeps the host
+        The best online party games remove friction. PartyRound keeps the host
         in control, gives every player a fast join path, and focuses each round
         on guessing, laughing, and scoring instead of account setup.
       </p>

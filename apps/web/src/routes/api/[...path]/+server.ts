@@ -1,4 +1,4 @@
-import { app } from "@party-games/server";
+import { app } from "@partyround/server";
 import type { RequestHandler } from "./$types";
 
 type CloudflarePlatform = {

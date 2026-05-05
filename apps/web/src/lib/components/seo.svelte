@@ -23,7 +23,7 @@
     jsonLd,
   }: Props = $props();
 
-  const siteName = "Party Games";
+  const siteName = "PartyRound";
   const canonicalUrl = $derived(new URL(path ?? page.url.pathname, page.url.origin).toString());
   const imageUrl = $derived(new URL(image, page.url.origin).toString());
   const robots = $derived(noindex ? "noindex, nofollow, noarchive" : "index, follow");
@@ -33,6 +33,10 @@
 
   const serializeJsonLd = (item: Record<string, unknown>) =>
     JSON.stringify(item).replaceAll("<", "\\u003c");
+  const jsonLdScriptOpen = '<script type="application/ld+json">';
+  const jsonLdScriptClose = "</scr" + "ipt>";
+  const renderJsonLdScript = (item: Record<string, unknown>) =>
+    jsonLdScriptOpen + serializeJsonLd(item) + jsonLdScriptClose;
 </script>
 
 <svelte:head>
@@ -54,6 +58,6 @@
   <meta name="twitter:image" content={imageUrl} />
 
   {#each jsonLdItems as item}
-    {@html `<script type="application/ld+json">${serializeJsonLd(item)}</script>`}
+    {@html renderJsonLdScript(item)}
   {/each}
 </svelte:head>

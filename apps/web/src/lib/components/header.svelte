@@ -16,7 +16,7 @@
   <div class="app-topbar__inner">
     <a href="/app/dashboard" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <div class="flex items-center gap-2">
       <Button variant="ghost" size="sm" href="/app/dashboard">

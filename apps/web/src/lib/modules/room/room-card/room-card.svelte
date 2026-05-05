@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowRight, Users } from "@lucide/svelte";
   import * as Card from "$lib/ui/components/card";
-  import type { Room } from "@party-games/schema";
+  import type { Room } from "@partyround/schema";
 
   type Props = {
     room: Room;

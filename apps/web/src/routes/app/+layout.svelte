@@ -30,8 +30,8 @@
 </script>
 
 <Seo
-  title="Rooms | Party Games"
-  description="Manage private Party Games rooms."
+  title="Rooms | PartyRound"
+  description="Manage private PartyRound rooms."
   path="/app/dashboard"
   noindex
 />

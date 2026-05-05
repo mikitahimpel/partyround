@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-"Party Games" — a multiplayer party game platform (currently "Who Am I" and Quiz modes). Full-stack TypeScript monorepo deployed on Cloudflare.
+"PartyRound" — a multiplayer party game platform (currently "Who Am I" and Quiz modes). Full-stack TypeScript monorepo deployed on Cloudflare.
 
 ## Tech Stack
 

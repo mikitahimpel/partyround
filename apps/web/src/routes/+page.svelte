@@ -4,7 +4,7 @@
   import Seo from "$lib/components/seo.svelte";
   import { Button } from "$lib/ui/components/button";
 
-  const title = "Free Online Party Games With Friends | Party Games";
+  const title = "Free Online Party Games With Friends | PartyRound";
   const description =
     "Create a room, share a code, and play Who Am I and quiz games with friends in your browser. No download, fast setup, built for game night.";
 
@@ -12,13 +12,13 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Party Games",
+      name: "PartyRound",
       url: page.url.origin,
     },
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "Party Games",
+      name: "PartyRound",
       applicationCategory: "GameApplication",
       operatingSystem: "Any web browser",
       url: page.url.origin,
@@ -38,7 +38,7 @@
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <div class="flex items-center gap-2">
       <Button variant="ghost" size="sm" href="/login">Sign in</Button>

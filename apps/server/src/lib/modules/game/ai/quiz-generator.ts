@@ -1,5 +1,5 @@
 import { Context, Effect, Layer, Schema } from "effect";
-import { QuizGeneratedSpec, type QuizConfig } from "@party-games/schema";
+import { QuizGeneratedSpec, type QuizConfig } from "@partyround/schema";
 import { AiGenerationError } from "../game-errors";
 
 export type AiProvider = "anthropic" | "google";

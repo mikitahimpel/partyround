@@ -2,8 +2,8 @@ import { DatabaseError } from "../../core";
 import { Context, Effect, Layer } from "effect";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import { eq, and, isNull } from "drizzle-orm";
-import { role } from "@party-games/db/schema/role";
-import type { Role } from "@party-games/schema";
+import { role } from "@partyround/db/schema/role";
+import type { Role } from "@partyround/schema";
 
 const mapRow = (row: typeof role.$inferSelect): Role => ({
   createdBy: row.createdBy,

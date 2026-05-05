@@ -1,9 +1,9 @@
 import { Context, Effect, Layer } from "effect";
 import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import { eq } from "drizzle-orm";
-import { room } from "@party-games/db/schema/room";
+import { room } from "@partyround/db/schema/room";
 import { DatabaseError } from "../../core";
-import type { Room, GameModeId, RoomSettings } from "@party-games/schema";
+import type { Room, GameModeId, RoomSettings } from "@partyround/schema";
 
 export type RoomInsert = {
   id: string;

@@ -4,7 +4,7 @@
   import Seo from "$lib/components/seo.svelte";
   import { Button } from "$lib/ui/components/button";
 
-  const title = "Quiz Game With Friends Online | Party Games";
+  const title = "Quiz Game With Friends Online | PartyRound";
   const description =
     "Host a quiz game with friends online. Create a room, generate questions, invite players, and run a live browser trivia round.";
 
@@ -35,7 +35,7 @@
       url: new URL("/quiz-game-with-friends", page.url.origin).toString(),
       isPartOf: {
         "@type": "WebSite",
-        name: "Party Games",
+        name: "PartyRound",
         url: page.url.origin,
       },
     },
@@ -60,7 +60,7 @@
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <Button variant="ghost" size="sm" href="/online-party-games">All games</Button>
   </nav>

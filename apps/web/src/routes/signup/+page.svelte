@@ -6,8 +6,8 @@
 </script>
 
 <Seo
-  title="Create Host Pass | Party Games"
-  description="Create a host profile to save rooms and invite friends into Party Games rounds."
+  title="Create Host Pass | PartyRound"
+  description="Create a host profile to save rooms and invite friends into PartyRound rounds."
   path="/signup"
   noindex
 />
@@ -16,7 +16,7 @@
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <Button variant="ghost" size="sm" href="/">
       <ArrowLeft />

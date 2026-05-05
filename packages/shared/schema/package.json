@@ -1,5 +1,5 @@
 {
-  "name": "@party-games/schema",
+  "name": "@partyround/schema",
   "version": "0.0.1",
   "private": true,
   "type": "module",

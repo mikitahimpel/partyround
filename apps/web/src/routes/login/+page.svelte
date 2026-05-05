@@ -6,8 +6,8 @@
 </script>
 
 <Seo
-  title="Host Sign In | Party Games"
-  description="Sign in to reopen saved rooms, prompts, and player seats for Party Games."
+  title="Host Sign In | PartyRound"
+  description="Sign in to reopen saved rooms, prompts, and player seats for PartyRound."
   path="/login"
   noindex
 />
@@ -16,7 +16,7 @@
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>Party Games</span>
+      <span>PartyRound</span>
     </a>
     <Button variant="ghost" size="sm" href="/">
       <ArrowLeft />

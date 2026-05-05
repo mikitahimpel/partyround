@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { Role, QuizQuestion, QuizAnswer, QuizTeam } from "@party-games/schema";
+import type { Role, QuizQuestion, QuizAnswer, QuizTeam } from "@partyround/schema";
 import { GameService } from "./game-service";
 import { PlayerService } from "./player-service";
 import { RoleRepository } from "./role-repository";
