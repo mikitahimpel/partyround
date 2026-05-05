@@ -38,7 +38,7 @@ const generateGradientSvg = (prompt: string): string => {
 const escapeXml = (str: string): string =>
   str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export const makeCoverImageLayer = (apiKey: string, imagesBucket: R2Bucket) =>
+export const makeCoverImageLayer = (imagesBucket: R2Bucket) =>
   Layer.succeed(CoverImageService, {
     generate: (prompt: string) =>
       Effect.tryPromise({

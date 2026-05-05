@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { RoleSuggesterService } from "./role-suggester";
+import { RoleSuggesterService, makeRoleSuggesterLayer } from "./role-suggester";
+import { AiModelService } from "./model-client";
 import { AiGenerationError } from "../game-errors";
 
 const mockSuggestions = ["Albert Einstein", "Sherlock Holmes", "Cleopatra", "Mario", "Darth Vader"];
@@ -16,6 +17,10 @@ const MockRoleSuggesterLayer = Layer.succeed(RoleSuggesterService, {
 
 const FailingRoleSuggesterLayer = Layer.succeed(RoleSuggesterService, {
   suggest: () => Effect.fail(new AiGenerationError({ message: "API unavailable", attempt: 2 })),
+});
+
+const MockAiModelLayer = Layer.succeed(AiModelService, {
+  generateText: () => Effect.succeed('["Ada Lovelace", "Grace Hopper", "Alan Turing"]'),
 });
 
 describe("RoleSuggesterService", () => {
@@ -42,4 +47,14 @@ describe("RoleSuggesterService", () => {
       expect(error._tag).toBe("AiGenerationError");
       expect(error.message).toBe("API unavailable");
     }).pipe(Effect.provide(FailingRoleSuggesterLayer), Effect.runPromise));
+
+  it("uses the injected AI model service", () =>
+    Effect.gen(function* () {
+      const service = yield* RoleSuggesterService;
+      const result = yield* service.suggest("computer science");
+      expect(result).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+    }).pipe(
+      Effect.provide(makeRoleSuggesterLayer().pipe(Layer.provide(MockAiModelLayer))),
+      Effect.runPromise,
+    ));
 });

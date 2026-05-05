@@ -1,9 +1,6 @@
 import { Context, Effect, Layer } from "effect";
 import { AiGenerationError } from "../game-errors";
-
-type AnthropicResponse = {
-  content?: ReadonlyArray<{ text?: string }>;
-};
+import { AiModelService } from "./model-client";
 
 export class RoleSuggesterService extends Context.Tag("RoleSuggesterService")<
   RoleSuggesterService,
@@ -30,53 +27,46 @@ const buildPrompt = (theme?: string): string => {
   return parts.join("\n");
 };
 
-export const makeRoleSuggesterLayer = (apiKey: string) =>
-  Layer.succeed(RoleSuggesterService, {
-    suggest: (theme?: string) => {
-      const prompt = buildPrompt(theme);
+const mapAttemptError = (attempt: number) => (error: unknown) =>
+  new AiGenerationError({ message: String(error), attempt });
 
-      const attempt = (n: number): Effect.Effect<string[], AiGenerationError> =>
-        Effect.tryPromise({
-          try: async () => {
-            const response = await fetch("https://api.anthropic.com/v1/messages", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-api-key": apiKey,
-                "anthropic-version": "2023-06-01",
-              },
-              body: JSON.stringify({
-                model: "claude-sonnet-4-20250514",
-                max_tokens: 1024,
-                messages: [{ role: "user", content: prompt }],
+export const makeRoleSuggesterLayer = () =>
+  Layer.effect(
+    RoleSuggesterService,
+    Effect.gen(function* () {
+      const aiModel = yield* AiModelService;
+
+      return {
+        suggest: (theme?: string) => {
+          const prompt = buildPrompt(theme);
+
+          const attempt = (n: number): Effect.Effect<string[], AiGenerationError> =>
+            Effect.gen(function* () {
+              const text = yield* aiModel
+                .generateText(prompt, { maxOutputTokens: 1024 })
+                .pipe(Effect.mapError(mapAttemptError(n)));
+              return yield* Effect.try({
+                try: () => {
+                  const jsonMatch = text.match(/\[[\s\S]*\]/);
+                  if (!jsonMatch) throw new Error("No JSON array found in response");
+
+                  const parsed = JSON.parse(jsonMatch[0]);
+                  if (!Array.isArray(parsed) || parsed.length === 0) {
+                    throw new Error("Invalid suggestions array");
+                  }
+                  return parsed.filter((s: unknown): s is string => typeof s === "string");
+                },
+                catch: mapAttemptError(n),
+              });
+            }).pipe(
+              Effect.catchAll((error) => {
+                if (n >= MAX_RETRIES) return Effect.fail(error);
+                return attempt(n + 1);
               }),
-            });
+            );
 
-            if (!response.ok) {
-              throw new Error(`API error: ${response.status} ${await response.text()}`);
-            }
-
-            const data = (await response.json()) as AnthropicResponse;
-            const text = data.content?.[0]?.text;
-            if (!text) throw new Error("Empty AI response");
-
-            const jsonMatch = text.match(/\[[\s\S]*\]/);
-            if (!jsonMatch) throw new Error("No JSON array found in response");
-
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (!Array.isArray(parsed) || parsed.length === 0) {
-              throw new Error("Invalid suggestions array");
-            }
-            return parsed.filter((s: unknown): s is string => typeof s === "string");
-          },
-          catch: (e) => new AiGenerationError({ message: String(e), attempt: n }),
-        }).pipe(
-          Effect.catchAll((error) => {
-            if (n >= MAX_RETRIES) return Effect.fail(error);
-            return attempt(n + 1);
-          }),
-        );
-
-      return attempt(1);
-    },
-  });
+          return attempt(1);
+        },
+      };
+    }),
+  );

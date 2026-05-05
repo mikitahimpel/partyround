@@ -11,12 +11,15 @@ export { getEngineLayer } from "./engine/registry";
 export { handleConnect, handleDisconnect, handleWsMessage } from "./ws-handler";
 export { getInitialState } from "./state-routes";
 export {
-  QuizGeneratorService,
-  makeQuizGeneratorLayer,
-  hashQuestion,
+  AiModelService,
+  makeAiModelLayer,
+  makeAnthropicAiModelLayer,
+  makeGoogleAiModelLayer,
   type AiModelConfig,
+  type AiModelOptions,
   type AiProvider,
-} from "./ai/quiz-generator";
+} from "./ai/model-client";
+export { QuizGeneratorService, makeQuizGeneratorLayer, hashQuestion } from "./ai/quiz-generator";
 export { RoleSuggesterService, makeRoleSuggesterLayer } from "./ai/role-suggester";
 export { CoverImageService, makeCoverImageLayer } from "./ai/cover-image";
 export * from "./game-errors";
