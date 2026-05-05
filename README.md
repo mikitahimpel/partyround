@@ -5,8 +5,9 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 ## Prerequisites
 
 - pnpm 10.x
+- Bun 1.x for the Alchemy v2 CLI
 - Node.js compatible with the pinned pnpm runtime
-- Cloudflare Wrangler/Alchemy access for deployed environments
+- Cloudflare/Alchemy access for deployed environments
 
 ## Setup
 
@@ -29,7 +30,7 @@ Without an AI key, the core room and game flows still build and run, while AI ge
 pnpm dev
 ```
 
-Alchemy starts the Cloudflare/SvelteKit stack and binds D1, R2, and the room Durable Object. The local web entrypoint is printed by the dev server, typically `http://localhost:5173`.
+Alchemy starts the Cloudflare/SvelteKit stack and binds D1, R2, and the room Durable Object. The local workerd entrypoint is printed by the dev server, typically `http://localhost:1337`.
 
 For a plain Vite frontend server:
 

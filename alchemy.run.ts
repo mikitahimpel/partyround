@@ -1,20 +1,43 @@
-import alchemy from "alchemy";
-import { SvelteKit, D1Database, R2Bucket, DurableObjectNamespace } from "alchemy/cloudflare";
+import * as Alchemy from "alchemy";
+import * as Cloudflare from "alchemy/Cloudflare";
+import * as Effect from "effect/Effect";
+import type { RoomDO } from "./apps/server/src/room-do";
 
-const app = await alchemy("party-games", {
-  phase: process.argv.includes("--destroy") ? "destroy" : "up",
+const DB = Cloudflare.D1Database("party-games-db");
+const IMAGES = Cloudflare.R2Bucket("party-games-images");
+const ROOM_DO = Cloudflare.DurableObjectNamespace<RoomDO>("ROOM_DO", {
+  className: "RoomDO",
 });
 
-const db = await D1Database("party-games-db");
-const images = await R2Bucket("party-games-images");
-
-await SvelteKit("party-games", {
-  cwd: "./apps/web",
+const Web = Cloudflare.StaticSite("party-games", {
+  command: "pnpm --filter @party-games/web build",
+  outdir: "apps/web/.svelte-kit/cloudflare",
+  main: "./apps/web/worker.ts",
+  compatibility: {
+    date: "2024-09-23",
+    flags: ["nodejs_compat"],
+  },
+  assetsConfig: {
+    runWorkerFirst: true,
+  },
   bindings: {
-    DB: db,
-    IMAGES: images,
-    ROOM_DO: DurableObjectNamespace("room-do", { className: "RoomDO" }),
+    DB,
+    IMAGES,
+    ROOM_DO,
   },
 });
 
-await app.finalize();
+export default Alchemy.Stack(
+  "party-games",
+  {
+    providers: Cloudflare.providers(),
+    state: Cloudflare.state(),
+  },
+  Effect.gen(function* () {
+    const web = yield* Web;
+
+    return {
+      url: web.url,
+    };
+  }),
+);

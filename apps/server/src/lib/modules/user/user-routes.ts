@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { Effect } from "effect";
-import type { Env } from "../../../worker";
+import type { Env } from "../../../env";
 import { UserService } from "./user-service";
 import { requireAuth } from "../../core";
 import { runWithLayerForHono } from "../../run-effect";

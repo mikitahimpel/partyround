@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { Effect, Layer } from "effect";
-import type { Env } from "../../../worker";
+import type { Env } from "../../../env";
 import { RoomService } from ".";
 import { AuthService, UnauthorizedError } from "../auth";
 import { requireAuth, getAiConfig } from "../../core";

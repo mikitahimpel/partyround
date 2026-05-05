@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { Layer } from "effect";
-import type { Env } from "./worker";
+import type { Env } from "./env";
 import { authRoutes } from "./lib/modules/auth";
 import { roomRoutes } from "./lib/modules/room";
 import { userRoutes } from "./lib/modules/user";
