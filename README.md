@@ -4,9 +4,9 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 
 ## Prerequisites
 
-- pnpm 10.x
+- pnpm 11.x
 - Bun 1.x for the Alchemy v2 CLI
-- Node.js compatible with the pinned pnpm runtime
+- Node.js 22+ for the pinned pnpm runtime
 - Cloudflare/Alchemy access for deployed environments
 
 ## Setup
@@ -52,6 +52,17 @@ pnpm --filter @party-games/server exec tsc -p tsconfig.json --noEmit
 pnpm build
 pnpm audit --prod --audit-level low
 ```
+
+## CI/CD
+
+GitHub Actions runs the full quality gate on pull requests, pushes to `main`, and manual dispatches. A production deploy runs after CI succeeds on `main`, or from the manual Deploy workflow.
+
+Configure these repository secrets before using deployment:
+
+- `CLOUDFLARE_API_TOKEN` for Alchemy/Cloudflare authentication
+- `CLOUDFLARE_ACCOUNT_ID` to pin the Cloudflare account used by CI
+
+Runtime worker secrets such as `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_AI_API_KEY`, and `ANTHROPIC_API_KEY` are listed in Setup above. Configure them in the deployed Cloudflare environment, or codify them as Alchemy bindings if you want CI to manage them directly.
 
 ## Database
 

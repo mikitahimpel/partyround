@@ -3,14 +3,23 @@ packages:
   - "packages/shared/*"
   - "packages/server/*"
 
+allowBuilds:
+  esbuild: true
+  msgpackr-extract: false
+  sharp: false
+  workerd: true
+
+strictDepBuilds: false
+
 catalog:
-  effect: "^3.21.2"
-  typescript: "^5.9.3"
   "@cloudflare/workers-types": "^4.20260503.1"
   "drizzle-orm": "^0.45.2"
+  effect: "^3.21.2"
   "hono": "^4.12.16"
+  typescript: "^5.9.3"
   "vitest": "^4.1.5"
 
-onlyBuiltDependencies:
-  - esbuild
-  - workerd
+overrides:
+  "cookie@<0.7.0": "^0.7.2"
+  "esbuild@<=0.24.2": "^0.25.12"
+  "uuid@<14.0.0": "^14.0.0"
