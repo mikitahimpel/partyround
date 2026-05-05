@@ -10,7 +10,7 @@ export type CreateRoomParams = {
 
 export async function createRoom(apiClient: ApiClient, params: CreateRoomParams): Promise<Room> {
   const room = await apiClient.post<Room>("/rooms", params);
-  goto(`/app/room/${room.code}`);
+  await goto(`/app/room/${room.code}`);
   return room;
 }
 
@@ -30,5 +30,5 @@ export async function joinRoomAsGuest(
   });
   sessionStore.setUserId(data.userId ?? "guest");
   if (data.token) sessionStore.setToken(data.token);
-  goto(`/app/room/${code}`);
+  await goto(`/app/room/${code}`, { invalidateAll: true });
 }

@@ -77,4 +77,27 @@ describe("GuestJoinForm", () => {
     const button = screen.getByText("Enter room");
     expect(button).toHaveProperty("disabled", false);
   });
+
+  test("clicking enter room posts the guest join request", async () => {
+    const apiClient = createMockApiClient();
+
+    render(GuestJoinFormWrapper, {
+      props: {
+        roomCode: "ABC123",
+        sessionStore: createMockSessionStore(),
+        apiClient,
+      },
+    });
+
+    const input = screen.getByLabelText("Stage name");
+    await fireEvent.input(input, { target: { value: " John " } });
+    await fireEvent.click(screen.getByText("Enter room"));
+
+    await vi.waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith("/rooms/ABC123/join", {
+        code: "ABC123",
+        displayName: "John",
+      }),
+    );
+  });
 });

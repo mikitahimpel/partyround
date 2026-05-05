@@ -53,6 +53,10 @@
   });
 </script>
 
+<svelte:head>
+  <title>Room {roomCode} · Party Games</title>
+</svelte:head>
+
 {#if !gameState.isReady}
   <p class="app-loading-state">Loading game state...</p>
 

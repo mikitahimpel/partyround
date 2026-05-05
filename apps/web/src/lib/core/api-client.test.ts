@@ -1,7 +1,9 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { createApiClient } from "./api-client";
 
 describe("createApiClient", () => {
+  const storage = new Map<string, string>();
+
   const mockResponse = (data: unknown, init?: ResponseInit) =>
     new Response(JSON.stringify(data), {
       headers: { "Content-Type": "application/json" },
@@ -10,6 +12,23 @@ describe("createApiClient", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    storage.clear();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        storage.set(key, value);
+      },
+      removeItem: (key: string) => {
+        storage.delete(key);
+      },
+      clear: () => {
+        storage.clear();
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   test("get sends GET request and returns JSON", async () => {
@@ -57,6 +76,30 @@ describe("createApiClient", () => {
     const [, init] = fetchSpy.mock.calls[0];
     const headers = init?.headers as Headers;
     expect(headers.get("Content-Type")).toBe("application/json");
+  });
+
+  test("sends stored bearer token when present", async () => {
+    localStorage.setItem("authToken", "token-123");
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
+    const client = createApiClient("http://localhost:3000");
+
+    await client.get("/rooms");
+
+    const [, init] = fetchSpy.mock.calls[0];
+    const headers = init?.headers as Headers;
+    expect(headers.get("Authorization")).toBe("Bearer token-123");
+  });
+
+  test("does not overwrite an explicit Authorization header", async () => {
+    localStorage.setItem("authToken", "stored-token");
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
+    const client = createApiClient("http://localhost:3000");
+
+    await client.fetch("/rooms", { headers: { Authorization: "Bearer explicit-token" } });
+
+    const [, init] = fetchSpy.mock.calls[0];
+    const headers = init?.headers as Headers;
+    expect(headers.get("Authorization")).toBe("Bearer explicit-token");
   });
 
   test("throws API error messages for failed JSON responses", async () => {
