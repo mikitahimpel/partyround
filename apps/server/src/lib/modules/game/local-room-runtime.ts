@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import type { Context } from "hono";
 import type { Game, Player } from "@party-games/schema";
-import type { Env } from "../../../worker";
+import type { Env } from "../../../env";
 import { requireAuth } from "../../core";
 import { runWithLayer } from "../../run-effect";
 import { RoomService } from "../room";
@@ -18,8 +18,11 @@ type LocalRoom = {
 
 const rooms = new Map<string, LocalRoom>();
 
-export const isLocalRoomRuntimeEnabled = () =>
-  typeof process !== "undefined" && process.env.NODE_ENV === "development";
+export const isLocalRoomRuntimeEnabled = () => {
+  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
+    ?.NODE_ENV;
+  return nodeEnv === "development";
+};
 
 const getLocalRoom = (roomCode: string): LocalRoom => {
   let room = rooms.get(roomCode);
@@ -44,6 +47,11 @@ const getRoomOwner = async (c: RoomContext, roomCode: string): Promise<string | 
   } catch {
     return new Response("Room not found", { status: 404 });
   }
+};
+
+const getRoomCode = (c: RoomContext): string | Response => {
+  const roomCode = c.req.param("roomCode");
+  return roomCode ?? new Response("Not Found", { status: 404 });
 };
 
 const authenticate = async (c: RoomContext, url: URL): Promise<string | Response> => {
@@ -128,7 +136,8 @@ const handleAction = (
 };
 
 export const handleLocalRoomState = async (c: RoomContext): Promise<Response> => {
-  const roomCode = c.req.param("roomCode");
+  const roomCode = getRoomCode(c);
+  if (roomCode instanceof Response) return roomCode;
   const ownerId = await getRoomOwner(c, roomCode);
   if (ownerId instanceof Response) return ownerId;
 
@@ -143,7 +152,8 @@ export const handleLocalRoomState = async (c: RoomContext): Promise<Response> =>
 };
 
 export const handleLocalRoomAction = async (c: RoomContext): Promise<Response> => {
-  const roomCode = c.req.param("roomCode");
+  const roomCode = getRoomCode(c);
+  if (roomCode instanceof Response) return roomCode;
   const ownerId = await getRoomOwner(c, roomCode);
   if (ownerId instanceof Response) return ownerId;
 
@@ -165,7 +175,8 @@ export const handleLocalRoomAction = async (c: RoomContext): Promise<Response> =
 };
 
 export const handleLocalRoomSocket = async (c: RoomContext): Promise<Response> => {
-  const roomCode = c.req.param("roomCode");
+  const roomCode = getRoomCode(c);
+  if (roomCode instanceof Response) return roomCode;
   const ownerId = await getRoomOwner(c, roomCode);
   if (ownerId instanceof Response) return ownerId;
 
