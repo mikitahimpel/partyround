@@ -21,14 +21,14 @@ describe("TextInputControl", () => {
     render(TextInputControl, {
       props: { value: "", onSubmit: vi.fn() },
     });
-    expect(screen.getByRole("button", { name: "Submit" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Submit answer" })).toBeTruthy();
   });
 
   test("submit button is disabled when value is empty", () => {
     render(TextInputControl, {
       props: { value: "", onSubmit: vi.fn() },
     });
-    const button = screen.getByRole("button", { name: "Submit" });
+    const button = screen.getByRole("button", { name: "Submit answer" });
     expect(button).toHaveProperty("disabled", true);
   });
 
@@ -36,7 +36,7 @@ describe("TextInputControl", () => {
     render(TextInputControl, {
       props: { value: "   ", onSubmit: vi.fn() },
     });
-    const button = screen.getByRole("button", { name: "Submit" });
+    const button = screen.getByRole("button", { name: "Submit answer" });
     expect(button).toHaveProperty("disabled", true);
   });
 
@@ -44,7 +44,7 @@ describe("TextInputControl", () => {
     render(TextInputControl, {
       props: { value: "hello", onSubmit: vi.fn() },
     });
-    const button = screen.getByRole("button", { name: "Submit" });
+    const button = screen.getByRole("button", { name: "Submit answer" });
     expect(button).toHaveProperty("disabled", false);
   });
 
@@ -52,7 +52,7 @@ describe("TextInputControl", () => {
     render(TextInputControl, {
       props: { value: "hello", onSubmit: vi.fn(), disabled: true },
     });
-    const button = screen.getByRole("button", { name: "Submit" });
+    const button = screen.getByRole("button", { name: "Submit answer" });
     expect(button).toHaveProperty("disabled", true);
   });
 
@@ -61,7 +61,7 @@ describe("TextInputControl", () => {
     render(TextInputControl, {
       props: { value: "my answer", onSubmit },
     });
-    const form = screen.getByRole("button", { name: "Submit" }).closest("form")!;
+    const form = screen.getByRole("button", { name: "Submit answer" }).closest("form")!;
     await fireEvent.submit(form);
     expect(onSubmit).toHaveBeenCalledWith("my answer");
   });

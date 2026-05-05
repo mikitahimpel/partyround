@@ -40,19 +40,23 @@
     <div class="mode-picker">
       <Button
         variant={mode === "who-am-i" ? "default" : "outline"}
-        class="mode-picker__button"
+        class="mode-picker__button h-auto flex-col items-start gap-1 px-4 py-3 text-left"
+        aria-pressed={mode === "who-am-i"}
         onclick={() => (mode = "who-am-i")}
         type="button"
       >
-        Who Am I
+        <span>Who Am I</span>
+        <span class="mode-picker__description">Guess hidden roles</span>
       </Button>
       <Button
         variant={mode === "quiz" ? "default" : "outline"}
-        class="mode-picker__button"
+        class="mode-picker__button h-auto flex-col items-start gap-1 px-4 py-3 text-left"
+        aria-pressed={mode === "quiz"}
         onclick={() => (mode = "quiz")}
         type="button"
       >
-        Quiz
+        <span>Quiz</span>
+        <span class="mode-picker__description">Answer quick prompts</span>
       </Button>
     </div>
   </div>

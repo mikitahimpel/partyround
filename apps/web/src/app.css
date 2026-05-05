@@ -411,18 +411,19 @@ select {
 }
 
 .join-submit-button:disabled {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(16, 16, 20, 0.42);
   opacity: 1;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025)), #242428;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.46)),
+    rgba(16, 16, 20, 0.055);
+  border: 1px solid rgba(16, 16, 20, 0.1);
   box-shadow:
-    0 16px 34px rgba(16, 16, 20, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 10px 24px rgba(16, 16, 20, 0.045);
 }
 
 .join-submit-button:disabled svg {
-  color: rgba(255, 255, 255, 0.34);
+  color: rgba(16, 16, 20, 0.24);
 }
 
 .auth-layout {
@@ -1390,7 +1391,15 @@ select {
 }
 
 .mode-picker__button {
-  min-height: 3rem;
+  min-height: 4.1rem;
+}
+
+.mode-picker__description {
+  color: currentColor;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.25;
+  opacity: 0.62;
 }
 
 .invite-button,
@@ -1788,7 +1797,8 @@ select {
   }
 
   .join-layout {
-    gap: 0;
+    align-items: stretch;
+    gap: clamp(1rem, 3vw, 1.25rem);
   }
 
   .auth-layout::before,
@@ -1798,15 +1808,13 @@ select {
 
   .join-panel {
     position: relative;
-    z-index: 2;
-    border-bottom-right-radius: 0.55rem;
-    border-bottom-left-radius: 0.55rem;
+    z-index: 1;
+    border-radius: 0.75rem;
   }
 
   .join-stage {
-    margin-top: -0.75rem;
-    border-top-left-radius: 0.55rem;
-    border-top-right-radius: 0.55rem;
+    margin-top: 0;
+    border-radius: 0.9rem;
   }
 
   .collage-board {
