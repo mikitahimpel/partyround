@@ -1,15 +1,19 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { ArrowLeft, Clock3, Users } from "@lucide/svelte";
+  import Seo from "$lib/components/seo.svelte";
   import { GuestJoinForm } from "$lib/modules/auth";
   import { Button } from "$lib/ui/components/button";
 
   const roomCode = page.params.roomCode ?? "";
 </script>
 
-<svelte:head>
-  <title>Join {roomCode} · Party Games</title>
-</svelte:head>
+<Seo
+  title={`Join Room ${roomCode} | Party Games`}
+  description="Join a private Party Games room with a code from your host."
+  path={`/join/${roomCode}`}
+  noindex
+/>
 
 <main class="public-stage px-4 pb-6">
   <nav class="public-nav">
