@@ -1,9 +1,9 @@
-import { Context, Effect, Layer, Schema } from "effect";
+import { Context, Effect, Layer } from "effect";
+import { LanguageModel } from "@effect/ai";
 import { QuizGeneratedSpec, type QuizConfig } from "@partyround/schema";
 import { AiGenerationError } from "../game-errors";
-import { AiModelService } from "./model-client";
 
-export type { AiModelConfig, AiProvider } from "./model-client";
+export type { AiModelConfig, AiProvider } from "./model";
 
 export class QuizGeneratorService extends Context.Tag("QuizGeneratorService")<
   QuizGeneratorService,
@@ -82,14 +82,17 @@ const hashQuestion = (q: string): string => {
   return Math.abs(hash).toString(36);
 };
 
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
 const mapAttemptError = (attempt: number) => (error: unknown) =>
-  new AiGenerationError({ message: String(error), attempt });
+  new AiGenerationError({ message: errorMessage(error), attempt });
 
 export const makeQuizGeneratorLayer = () =>
   Layer.effect(
     QuizGeneratorService,
     Effect.gen(function* () {
-      const aiModel = yield* AiModelService;
+      const languageModel = yield* LanguageModel.LanguageModel;
 
       return {
         generate: ({ config: quizConfig, excludeHashes }) => {
@@ -99,28 +102,14 @@ export const makeQuizGeneratorLayer = () =>
             n: number,
           ): Effect.Effect<typeof QuizGeneratedSpec.Type, AiGenerationError> =>
             Effect.gen(function* () {
-              const text = yield* aiModel
-                .generateText(prompt, { maxOutputTokens: 4096 })
+              const response = yield* languageModel
+                .generateObject({
+                  prompt,
+                  schema: QuizGeneratedSpec,
+                  objectName: "quiz",
+                })
                 .pipe(Effect.mapError(mapAttemptError(n)));
-              const raw = yield* Effect.try({
-                try: () => {
-                  const jsonMatch = text.match(/\{[\s\S]*\}/);
-                  if (!jsonMatch) throw new Error("No JSON found in response");
-
-                  return JSON.parse(jsonMatch[0]);
-                },
-                catch: mapAttemptError(n),
-              });
-
-              return yield* Schema.decode(QuizGeneratedSpec)(raw).pipe(
-                Effect.mapError(
-                  () =>
-                    new AiGenerationError({
-                      message: "AI response does not match quiz schema",
-                      attempt: n,
-                    }),
-                ),
-              );
+              return response.value;
             }).pipe(
               Effect.catchAll((error) => {
                 if (n >= MAX_RETRIES) return Effect.fail(error);

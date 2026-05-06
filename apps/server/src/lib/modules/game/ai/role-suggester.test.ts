@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Stream } from "effect";
+import { LanguageModel } from "@effect/ai";
 import { RoleSuggesterService, makeRoleSuggesterLayer } from "./role-suggester";
-import { AiModelService } from "./model-client";
 import { AiGenerationError } from "../game-errors";
+import { textResponseParts } from "./model";
 
 const mockSuggestions = ["Albert Einstein", "Sherlock Holmes", "Cleopatra", "Mario", "Darth Vader"];
 
@@ -19,9 +20,20 @@ const FailingRoleSuggesterLayer = Layer.succeed(RoleSuggesterService, {
   suggest: () => Effect.fail(new AiGenerationError({ message: "API unavailable", attempt: 2 })),
 });
 
-const MockAiModelLayer = Layer.succeed(AiModelService, {
-  generateText: () => Effect.succeed('["Ada Lovelace", "Grace Hopper", "Alan Turing"]'),
-});
+const MockLanguageModelLayer = Layer.effect(
+  LanguageModel.LanguageModel,
+  LanguageModel.make({
+    generateText: () =>
+      Effect.succeed(
+        textResponseParts(
+          JSON.stringify({
+            suggestions: ["Ada Lovelace", "Grace Hopper", "Alan Turing"],
+          }),
+        ),
+      ),
+    streamText: () => Stream.empty,
+  }),
+);
 
 describe("RoleSuggesterService", () => {
   it("returns suggestions without a theme", () =>
@@ -48,13 +60,13 @@ describe("RoleSuggesterService", () => {
       expect(error.message).toBe("API unavailable");
     }).pipe(Effect.provide(FailingRoleSuggesterLayer), Effect.runPromise));
 
-  it("uses the injected AI model service", () =>
+  it("uses the injected Effect language model", () =>
     Effect.gen(function* () {
       const service = yield* RoleSuggesterService;
       const result = yield* service.suggest("computer science");
       expect(result).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
     }).pipe(
-      Effect.provide(makeRoleSuggesterLayer().pipe(Layer.provide(MockAiModelLayer))),
+      Effect.provide(makeRoleSuggesterLayer().pipe(Layer.provide(MockLanguageModelLayer))),
       Effect.runPromise,
     ));
 });

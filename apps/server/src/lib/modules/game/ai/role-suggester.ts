@@ -1,6 +1,6 @@
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Schema } from "effect";
+import { LanguageModel } from "@effect/ai";
 import { AiGenerationError } from "../game-errors";
-import { AiModelService } from "./model-client";
 
 export class RoleSuggesterService extends Context.Tag("RoleSuggesterService")<
   RoleSuggesterService,
@@ -10,6 +10,10 @@ export class RoleSuggesterService extends Context.Tag("RoleSuggesterService")<
 >() {}
 
 const MAX_RETRIES = 2;
+
+const RoleSuggestionsSpec = Schema.Struct({
+  suggestions: Schema.Array(Schema.String),
+});
 
 const buildPrompt = (theme?: string): string => {
   const parts = [
@@ -21,20 +25,23 @@ const buildPrompt = (theme?: string): string => {
     "Requirements:",
     "- Each role should be a well-known character that players would enjoy guessing",
     "- Vary the difficulty (mix easy and harder ones)",
-    '- Return ONLY a JSON array of strings, e.g. ["Albert Einstein", "Sherlock Holmes"]',
-    "- No additional text outside the JSON array",
+    '- Return ONLY a JSON object with a suggestions array, e.g. {"suggestions":["Albert Einstein","Sherlock Holmes"]}',
+    "- No additional text outside the JSON object",
   ];
   return parts.join("\n");
 };
 
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
 const mapAttemptError = (attempt: number) => (error: unknown) =>
-  new AiGenerationError({ message: String(error), attempt });
+  new AiGenerationError({ message: errorMessage(error), attempt });
 
 export const makeRoleSuggesterLayer = () =>
   Layer.effect(
     RoleSuggesterService,
     Effect.gen(function* () {
-      const aiModel = yield* AiModelService;
+      const languageModel = yield* LanguageModel.LanguageModel;
 
       return {
         suggest: (theme?: string) => {
@@ -42,22 +49,22 @@ export const makeRoleSuggesterLayer = () =>
 
           const attempt = (n: number): Effect.Effect<string[], AiGenerationError> =>
             Effect.gen(function* () {
-              const text = yield* aiModel
-                .generateText(prompt, { maxOutputTokens: 1024 })
+              const response = yield* languageModel
+                .generateObject({
+                  prompt,
+                  schema: RoleSuggestionsSpec,
+                  objectName: "roleSuggestions",
+                })
                 .pipe(Effect.mapError(mapAttemptError(n)));
-              return yield* Effect.try({
-                try: () => {
-                  const jsonMatch = text.match(/\[[\s\S]*\]/);
-                  if (!jsonMatch) throw new Error("No JSON array found in response");
-
-                  const parsed = JSON.parse(jsonMatch[0]);
-                  if (!Array.isArray(parsed) || parsed.length === 0) {
-                    throw new Error("Invalid suggestions array");
-                  }
-                  return parsed.filter((s: unknown): s is string => typeof s === "string");
-                },
-                catch: mapAttemptError(n),
-              });
+              if (response.value.suggestions.length === 0) {
+                return yield* Effect.fail(
+                  new AiGenerationError({
+                    message: "Invalid suggestions array",
+                    attempt: n,
+                  }),
+                );
+              }
+              return [...response.value.suggestions];
             }).pipe(
               Effect.catchAll((error) => {
                 if (n >= MAX_RETRIES) return Effect.fail(error);
