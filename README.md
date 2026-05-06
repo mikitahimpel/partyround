@@ -15,7 +15,9 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 pnpm install
 ```
 
-Optional AI features use worker secrets:
+Optional AI features use worker secrets. The server selects the AI provider from the configured
+key: `GOOGLE_AI_API_KEY` uses Gemini, `ANTHROPIC_API_KEY` uses Claude, and Google is preferred
+when both are present.
 
 - `BETTER_AUTH_SECRET` for stable session signing in real environments
 - `BETTER_AUTH_URL` for the deployed app origin, for example `https://partyround.app`
@@ -62,7 +64,9 @@ Configure these repository secrets before using deployment:
 - `CLOUDFLARE_API_TOKEN` for Alchemy/Cloudflare authentication
 - `CLOUDFLARE_ACCOUNT_ID` to pin the Cloudflare account used by CI
 
-Runtime worker secrets such as `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_AI_API_KEY`, and `ANTHROPIC_API_KEY` are listed in Setup above. Configure them in the deployed Cloudflare environment, or codify them as Alchemy bindings if you want CI to manage them directly.
+The deploy workflow also forwards optional runtime worker secrets listed in Setup above when they
+exist as GitHub secrets. Add `GOOGLE_AI_API_KEY` to deploy Gemini-backed AI generation, or
+`ANTHROPIC_API_KEY` to deploy Claude-backed generation.
 
 ## Database
 

@@ -8,6 +8,7 @@ import { runWithLayerForHono } from "../../run-effect";
 import {
   QuizGeneratorService,
   makeQuizGeneratorLayer,
+  makeAiModelLayer,
   hashQuestion,
   QuizRepository,
   RoleSuggesterService,
@@ -103,7 +104,9 @@ roomRoutes.post("/:code/suggest-roles", async (c) => {
   const body = await c.req.json();
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
-  const layer = Layer.merge(makeRoleSuggesterLayer(aiConfig.apiKey), c.get("layer"));
+  const layer = Layer.merge(makeRoleSuggesterLayer(), c.get("layer")).pipe(
+    Layer.provide(makeAiModelLayer(aiConfig)),
+  );
 
   return runWithLayerForHono(
     c,
@@ -122,12 +125,9 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
   const layer = Layer.merge(
-    Layer.merge(
-      makeQuizGeneratorLayer(aiConfig),
-      makeCoverImageLayer(aiConfig.apiKey, c.env.IMAGES),
-    ),
+    Layer.merge(makeQuizGeneratorLayer(), makeCoverImageLayer(c.env.IMAGES)),
     c.get("layer"),
-  );
+  ).pipe(Layer.provide(makeAiModelLayer(aiConfig)));
 
   return runWithLayerForHono(
     c,

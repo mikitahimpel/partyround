@@ -13,7 +13,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@effect/ai": "0.35.0",
+    "@effect/ai-anthropic": "0.25.0",
+    "@effect/ai-google": "0.14.0",
+    "@effect/experimental": "0.60.0",
     "@effect/platform": "^0.96.1",
+    "@effect/rpc": "0.75.0",
     "@effect/sql-drizzle": "^0.50.0",
     "@partyround/db": "workspace:*",
     "@partyround/schema": "workspace:*",
