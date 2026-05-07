@@ -305,7 +305,7 @@ select {
   position: relative;
   z-index: 10;
   display: grid;
-  min-height: calc(100dvh - 6.6rem);
+  min-height: min(42rem, calc(100dvh - 9rem));
   align-items: center;
   width: min(100%, 78rem);
   margin-inline: auto;
@@ -2877,9 +2877,9 @@ select {
   }
 
   .landing-hero {
-    min-height: calc(100dvh - 5.6rem);
-    gap: 1.2rem;
-    padding-top: 1rem;
+    min-height: auto;
+    gap: 0.9rem;
+    padding-top: 0.75rem;
   }
 
   .landing-actions .flex {
@@ -2892,6 +2892,7 @@ select {
 
   .landing-hero .collage-board {
     margin-top: -0.45rem;
+    min-height: 13.5rem;
   }
 
   .collage-room {
