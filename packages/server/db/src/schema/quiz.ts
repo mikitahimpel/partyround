@@ -1,5 +1,6 @@
 import { sqliteTable, text, integer, primaryKey } from "drizzle-orm/sqlite-core";
 import { player } from "./player";
+export { questionHistory } from "./question-history";
 
 export const quizQuestion = sqliteTable("quiz_question", {
   id: text("id").primaryKey(),
@@ -43,13 +44,3 @@ export const quizTeam = sqliteTable("quiz_team", {
   name: text("name").notNull(),
   playerIds: text("player_ids", { mode: "json" }).notNull().$type<string[]>(),
 });
-
-export const questionHistory = sqliteTable(
-  "question_history",
-  {
-    questionHash: text("question_hash").notNull(),
-    userId: text("user_id").notNull(),
-    seenAt: integer("seen_at", { mode: "number" }).notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.questionHash, table.userId] })],
-);

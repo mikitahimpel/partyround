@@ -25,7 +25,7 @@
 
 {#if url}
   <div
-    class="relative overflow-hidden rounded-xl aspect-video"
+    class="relative aspect-video overflow-hidden rounded-[0.5rem]"
     onmousemove={handleMouseMove}
     onmouseleave={handleMouseLeave}
     role="img"
@@ -40,8 +40,8 @@
     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent animate-gradient"></div>
   </div>
 {:else}
-  <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-950/10 bg-[linear-gradient(145deg,#19191d_0%,#101014_62%,#07080a_100%)] animate-breathe" role="img" aria-label={alt}>
-    <div class="absolute inset-4 rounded-lg border border-white/10 bg-white/[0.03]"></div>
+  <div class="relative aspect-video overflow-hidden rounded-[0.5rem] border border-neutral-950/10 bg-[linear-gradient(145deg,#19191d_0%,#101014_62%,#07080a_100%)] animate-breathe" role="img" aria-label={alt}>
+    <div class="absolute inset-4 rounded-[0.38rem] border border-white/10 bg-white/[0.03]"></div>
     <div class="absolute inset-0 grid place-items-center">
       <div class="cover-placeholder-mark" aria-hidden="true">
         <span></span>

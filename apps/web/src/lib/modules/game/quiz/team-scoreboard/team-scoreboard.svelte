@@ -18,13 +18,16 @@
 </script>
 
 <Card.Root class="scoreboard-card mx-auto max-w-md">
-  <Card.Header>
-    <Card.Title>{title}</Card.Title>
+  <Card.Header class="scoreboard-card__header">
+    <div class="scoreboard-card__header-copy">
+      <Card.Title>{title}</Card.Title>
+      <p>Team totals and member points.</p>
+    </div>
   </Card.Header>
-  <Card.Content>
-    <div class="space-y-4">
+  <Card.Content class="team-scoreboard-list">
+    <div class="team-scoreboard-list__items">
       {#each sorted as team, i}
-        <div class="rounded-lg border border-neutral-950/10 bg-white/45 p-3 {i === 0 ? 'bg-yellow-500/10' : ''}">
+        <div class="inline-game-card {i === 0 ? 'inline-game-card--leader' : ''}">
           <div class="mb-2 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <span class="w-6 text-lg font-bold text-neutral-400">{i + 1}</span>

@@ -111,7 +111,7 @@
   </section>
 
   <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-4 py-8 md:grid-cols-3">
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
+    <article class="story-card">
       <Link class="mb-4 size-5 text-neutral-950" />
       <h2 class="font-clash text-2xl font-semibold leading-tight">Share one link</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
@@ -119,7 +119,7 @@
         already have open.
       </p>
     </article>
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
+    <article class="story-card">
       <Gamepad2 class="mb-4 size-5 text-neutral-950" />
       <h2 class="font-clash text-2xl font-semibold leading-tight">Pick a quick game</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
@@ -128,7 +128,7 @@
         and keep game night moving without changing tools.
       </p>
     </article>
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
+    <article class="story-card">
       <Users class="mb-4 size-5 text-neutral-950" />
       <h2 class="font-clash text-2xl font-semibold leading-tight">Play as a group</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
@@ -153,7 +153,7 @@
 
     <div class="grid gap-3">
       {#each faqItems as item}
-        <details class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_14px_34px_rgba(16,16,20,0.06)] backdrop-blur">
+        <details class="faq-card">
           <summary class="cursor-pointer font-clash text-xl font-semibold text-neutral-950">
             {item.question}
           </summary>
@@ -163,7 +163,7 @@
     </div>
   </section>
 
-  <section class="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 rounded-lg border border-neutral-950/10 bg-neutral-950 p-6 text-white shadow-[0_24px_70px_rgba(16,16,20,0.18)] sm:flex-row sm:items-center">
+  <section class="cta-band mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center">
     <div>
       <Sparkles class="mb-3 size-5 text-[#f5d75c]" />
       <h2 class="font-clash text-3xl font-semibold leading-tight">Start the next round now.</h2>

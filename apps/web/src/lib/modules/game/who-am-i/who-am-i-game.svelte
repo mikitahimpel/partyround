@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getPlayersContext, getRolesContext, getActionsContext, RoleCard } from "$lib/modules/game/core";
+  import { Button } from "$lib/ui/components/button";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import CreateRoleForm from "./create-role-view/create-role-view.svelte";
   import GuessRoleForm from "./guess-role-view/guess-role-view.svelte";
@@ -18,7 +19,7 @@
 </script>
 
 {#key status}
-  <div class="animate-fade-in game-phase">
+  <div class="animate-fade-in game-phase game-phase--{status}">
     {#if status === "planning"}
       <div class="game-phase-header">
         <div>
@@ -58,9 +59,9 @@
         {/each}
       </div>
       {#if isAdmin}
-        <button onclick={() => sendAction("next-round", {})} class="w-full rounded-lg bg-neutral-950 py-3 text-lg font-semibold text-white shadow-[0_18px_36px_rgba(16,16,20,0.18)] hover:bg-neutral-800">
+        <Button onclick={() => sendAction("next-round", {})} class="w-full" size="lg">
           Next Round
-        </button>
+        </Button>
       {/if}
     {/if}
   </div>

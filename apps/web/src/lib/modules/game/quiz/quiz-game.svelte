@@ -5,6 +5,7 @@
     getTeamsContext,
     getActionsContext,
   } from "$lib/modules/game/core";
+  import { getApiClient } from "$lib/core";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import QuizConfigForm from "./quiz-config-form/quiz-config-form.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
@@ -12,6 +13,11 @@
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
   import { Button } from "$lib/ui/components/button";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
+
+  type UserInfo = {
+    id: string;
+    name: string;
+  };
 
   type Props = {
     status: string;
@@ -35,6 +41,7 @@
     currentQuestion,
   }: Props = $props();
 
+  const apiClient = getApiClient();
   const { sendAction } = getActionsContext();
   const { collection: playersCollection } = getPlayersContext();
   const { collection: answersCollection } = getAnswersContext();
@@ -43,7 +50,15 @@
   const answers = useLiveQuery((q) => q.from({ a: answersCollection }));
   const teams = useLiveQuery((q) => q.from({ t: teamsCollection }));
 
+  let playerNames = $state<ReadonlyMap<string, string>>(new Map());
+  let fetchedPlayerIdsKey = "";
+
   const activePlayers = $derived(players.data.filter((player) => player.status !== "disconnected"));
+  const playerIds = $derived(
+    Array.from(new Set(players.data.map((player) => player.userId))).sort(),
+  );
+  const displayNameFor = (playerId: string) =>
+    playerNames.get(playerId) ?? (playerId === currentUserId ? "You" : playerId);
   const currentQuestionAnswers = $derived(
     currentQuestion
       ? answers.data.filter((answer) => answer.questionId === currentQuestion.id)
@@ -60,7 +75,8 @@
     players.data.map((player) => {
       const playerAnswers = roundAnswers.filter((answer) => answer.userId === player.userId);
       return {
-        name: player.userId,
+        userId: player.userId,
+        name: displayNameFor(player.userId),
         score: playerAnswers.reduce((sum, answer) => sum + answer.points, 0),
         correctCount: playerAnswers.filter((answer) => answer.isCorrect).length,
         totalCount: questions.length,
@@ -68,7 +84,7 @@
     }),
   );
   const playerScores = $derived(
-    new Map(scoreEntries.map((entry) => [entry.name, entry.score] as const)),
+    new Map(scoreEntries.map((entry) => [entry.userId, entry.score] as const)),
   );
   const teamScoreEntries = $derived(
     teams.data.map((team) => ({
@@ -76,11 +92,38 @@
       teamName: team.name,
       score: team.playerIds.reduce((sum, playerId) => sum + (playerScores.get(playerId) ?? 0), 0),
       members: team.playerIds.map((playerId) => ({
-        name: playerId,
+        name: displayNameFor(playerId),
         score: playerScores.get(playerId) ?? 0,
       })),
     })),
   );
+
+  $effect(() => {
+    const key = playerIds.join(",");
+    if (key === fetchedPlayerIdsKey) return;
+    fetchedPlayerIdsKey = key;
+
+    if (playerIds.length === 0) {
+      playerNames = new Map();
+      return;
+    }
+
+    let cancelled = false;
+    apiClient
+      .get<ReadonlyArray<UserInfo>>(`/users?ids=${playerIds.map(encodeURIComponent).join(",")}`)
+      .then((users) => {
+        if (cancelled) return;
+        playerNames = new Map(users.map((user) => [user.id, user.name]));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        playerNames = new Map();
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  });
 
   function buildBalancedTeams(teamPlayers: ReadonlyArray<Player>) {
     const teamNames = ["Team A", "Team B"];
@@ -106,7 +149,7 @@
 </script>
 
 {#key status}
-  <div class="animate-fade-in game-phase">
+  <div class="animate-fade-in game-phase game-phase--{status}">
     {#if status === "planning"}
       <div class="game-phase-header">
         <div>
@@ -133,22 +176,31 @@
       />
 
     {:else if status === "round-ended"}
-      <div class="game-phase-header">
+      <div class="game-phase-header results-hero">
         <div>
           <span class="public-kicker">Results</span>
           <h2>Round Complete</h2>
-          <p>Check the board before the next question set begins.</p>
+          <p>Celebrate the round, check the answers, then keep the room moving.</p>
+        </div>
+        <div class="results-hero__art" aria-hidden="true">
+          <img
+            class="results-hero__collage"
+            src="/images/props/game-props-collage.png"
+            alt=""
+          />
         </div>
       </div>
       {#if teamMode === "teams" && teamScoreEntries.length > 0}
         <TeamScoreboard teams={teamScoreEntries} />
       {:else}
-        <Scoreboard entries={scoreEntries} />
+        <Scoreboard entries={scoreEntries} title="Answer Breakdown" />
       {/if}
       {#if isAdmin}
-        <Button onclick={() => sendAction("next-round", {})} class="w-full" size="lg">
-          Next Round
-        </Button>
+        <div class="game-command-row results-action-row">
+          <Button onclick={() => sendAction("next-round", {})} size="lg">
+            Next Round
+          </Button>
+        </div>
       {/if}
     {/if}
   </div>

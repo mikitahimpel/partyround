@@ -21,7 +21,7 @@
   <Card.Content>
     <div class="space-y-4">
       {#each teams as team}
-        <div class="rounded-lg border border-neutral-950/10 bg-white/45 p-3">
+        <div class="inline-game-card">
           <h3 class="mb-2 font-semibold text-neutral-950">{team.name}</h3>
           <ul class="space-y-1">
             {#each team.playerNames as name}

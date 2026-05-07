@@ -41,7 +41,7 @@ describe("Scoreboard", () => {
       },
     });
 
-    expect(screen.getByText("25")).toBeTruthy();
-    expect(screen.getByText("5/10")).toBeTruthy();
+    expect(screen.getByText("25 pts")).toBeTruthy();
+    expect(screen.getByText("5/10 correct")).toBeTruthy();
   });
 });
