@@ -117,9 +117,9 @@
 <div class="app-page room-page space-y-6">
   <section class="room-command-bar" aria-label="Room controls">
     <div class="room-command-heading">
-      <span class="public-kicker">Waiting room</span>
+      <span class="public-kicker">Live room</span>
       <div>
-        <h1 class="app-title">Lobby</h1>
+        <h1 class="app-title">Game Room</h1>
         <p class="app-copy">Room {roomCode} is live.</p>
       </div>
     </div>

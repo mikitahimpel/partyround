@@ -107,14 +107,14 @@
   </section>
 
   <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-4 py-8 md:grid-cols-3">
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
+    <article class="story-card">
       <Sparkles class="mb-4 size-5 text-neutral-950" />
       <h2 class="font-clash text-2xl font-semibold leading-tight">Write mystery roles</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
         Each player gets a name to guess, from famous people to custom inside jokes.
       </p>
     </article>
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
+    <article class="story-card">
       <Users class="mb-4 size-5 text-neutral-950" />
       <h2 class="font-clash text-2xl font-semibold leading-tight">Ask as a group</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
@@ -122,7 +122,7 @@
         each reveal.
       </p>
     </article>
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
+    <article class="story-card">
       <ArrowRight class="mb-4 size-5 text-neutral-950" />
       <h2 class="font-clash text-2xl font-semibold leading-tight">Move to the next player</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
@@ -145,7 +145,7 @@
     </div>
     <div class="grid gap-3">
       {#each faqItems as item}
-        <details class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_14px_34px_rgba(16,16,20,0.06)] backdrop-blur">
+        <details class="faq-card">
           <summary class="cursor-pointer font-clash text-xl font-semibold text-neutral-950">
             {item.question}
           </summary>

@@ -1,6 +1,5 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
-  import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
   import { Podium } from "$lib/modules/game/core";
 
   interface ScoreEntry {
@@ -17,30 +16,45 @@
   let { entries, title = "Scoreboard" }: Props = $props();
 
   const sorted = $derived([...entries].sort((a, b) => b.score - a.score));
+  const playerCount = $derived(entries.length);
+
+  const answerLabel = (entry: ScoreEntry) => `${entry.correctCount}/${entry.totalCount} correct`;
 </script>
 
 <Podium entries={entries} />
 
-<Card.Root class="scoreboard-card mx-auto max-w-md">
-  <Card.Header>
-    <Card.Title>{title}</Card.Title>
+<Card.Root class="scoreboard-card mx-auto w-full max-w-2xl">
+  <Card.Header class="scoreboard-card__header">
+    <div class="scoreboard-card__header-copy">
+      <Card.Title>{title}</Card.Title>
+      <p>{playerCount} {playerCount === 1 ? "player" : "players"} ranked by points</p>
+    </div>
   </Card.Header>
-  <Card.Content>
-    <div class="space-y-2">
+  <Card.Content class="min-w-0">
+    <div class="scoreboard-table" role="table" aria-label={title}>
+      <div class="scoreboard-table__row scoreboard-table__row--head" role="row">
+        <span role="columnheader">#</span>
+        <span role="columnheader">Player</span>
+        <span role="columnheader">Correct</span>
+        <span role="columnheader">Points</span>
+      </div>
       {#each sorted as entry, i}
         <div
-          class="flex items-center justify-between rounded-lg p-2 {i === 0 ? 'bg-yellow-500/10' : ''}"
+          class="scoreboard-table__row {i === 0 ? 'scoreboard-table__row--leader' : ''}"
           data-testid="scoreboard-entry"
+          role="row"
         >
-          <div class="flex items-center gap-3">
-            <span class="w-6 text-lg font-bold text-neutral-400">{i + 1}</span>
-            <AvatarCircle name={entry.name} size="sm" />
-            <span class="font-medium text-neutral-950">{entry.name}</span>
-          </div>
-          <div class="text-right">
-            <span class="font-bold text-neutral-950">{entry.score}</span>
-            <span class="ml-2 text-sm text-neutral-500">{entry.correctCount}/{entry.totalCount}</span>
-          </div>
+          <span class="scoreboard-table__rank" role="cell">{i + 1}</span>
+          <span class="scoreboard-table__name" role="cell" title={entry.name}>{entry.name}</span>
+          <span class="scoreboard-table__metric scoreboard-table__metric--answers" role="cell">
+            <span class="scoreboard-table__metric-long">{answerLabel(entry)}</span>
+            <span class="scoreboard-table__metric-short">
+              {entry.correctCount}/{entry.totalCount}
+            </span>
+          </span>
+          <span class="scoreboard-table__metric scoreboard-table__metric--points" role="cell">
+            {entry.score} pts
+          </span>
         </div>
       {/each}
     </div>

@@ -66,10 +66,14 @@ export class RoomDO extends DurableObject {
       QuizRepositoryLive,
     ).pipe(Layer.provide(dbLayer));
 
-    const engineLayer = getEngineLayer(this.#mode);
-    const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive, engineLayer);
+    const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive).pipe(
+      Layer.provide(repositories),
+    );
+    const engineLayer = getEngineLayer(this.#mode).pipe(
+      Layer.provide(Layer.mergeAll(services, repositories, broadcastLayer)),
+    );
 
-    return services.pipe(Layer.provide(repositories), Layer.provideMerge(broadcastLayer));
+    return Layer.mergeAll(services, repositories, broadcastLayer, engineLayer);
   }
 
   async fetch(request: Request): Promise<Response> {

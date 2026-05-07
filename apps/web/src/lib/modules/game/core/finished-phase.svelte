@@ -12,7 +12,7 @@
 </script>
 
 <Confetti />
-<section class="game-phase">
+<section class="game-phase game-phase--finished">
   <div class="game-phase-header" aria-live="assertive">
     <div>
       <span class="public-kicker">Final</span>
