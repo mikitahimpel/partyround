@@ -113,7 +113,14 @@ export const WhoAmIEngineLive = Layer.effect(
                 .pipe(mapGameError);
               const allNamed = allRoles.length > 0 && allRoles.every((r) => r.name);
               const game = allNamed
-                ? yield* gameService.updateStatus("playing").pipe(mapGameError)
+                ? yield* gameService.updateStatus("playing").pipe(
+                    Effect.flatMap(() =>
+                      gameService.updateActiveRolePosition(
+                        Math.min(...allRoles.map((r) => r.position)),
+                      ),
+                    ),
+                    mapGameError,
+                  )
                 : yield* gameService.get().pipe(mapGameError);
               if (allNamed) yield* broadcastSync("game", "update", game);
               return stateChange(game, [
