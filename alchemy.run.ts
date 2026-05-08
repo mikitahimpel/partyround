@@ -13,12 +13,16 @@ const ROOM_DO = Cloudflare.DurableObjectNamespace<RoomDO>("ROOM_DO", {
 });
 
 const workerSecretEnv = Object.fromEntries(
-  ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "GOOGLE_AI_API_KEY", "ANTHROPIC_API_KEY"].flatMap(
-    (name) => {
-      const value = process.env[name];
-      return value ? [[name, Redacted.make(value)]] : [];
-    },
-  ),
+  [
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "DIAGNOSTIC_TOKEN",
+    "GOOGLE_AI_API_KEY",
+    "ANTHROPIC_API_KEY",
+  ].flatMap((name) => {
+    const value = process.env[name];
+    return value ? [[name, Redacted.make(value)]] : [];
+  }),
 );
 
 const Web = Cloudflare.StaticSite("partyround", {

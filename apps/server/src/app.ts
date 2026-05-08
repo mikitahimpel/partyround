@@ -1,10 +1,11 @@
 import { Hono } from "hono";
-import { Layer } from "effect";
+import { Effect, Layer } from "effect";
 import type { Env } from "./env";
-import { authRoutes } from "./lib/modules/auth";
+import { AuthService, authRoutes, getLastAuthApiError } from "./lib/modules/auth";
 import { roomRoutes } from "./lib/modules/room";
 import { userRoutes } from "./lib/modules/user";
 import { buildWorkerLayer } from "./lib/layers";
+import { runWithLayer } from "./lib/run-effect";
 import {
   handleLocalRoomAction,
   handleLocalRoomSocket,
@@ -34,6 +35,13 @@ const proxyRoomRequest = (c: {
   return stub.fetch(request.url, init);
 };
 
+const summarizeBinding = (value: unknown) => ({
+  configured: value !== undefined && value !== null,
+  type: typeof value,
+  isString: typeof value === "string",
+  length: typeof value === "string" ? value.length : undefined,
+});
+
 const base = new Hono<HonoEnv>()
   .use("/*", async (c, next) => {
     if (!c.env?.DB) {
@@ -44,6 +52,55 @@ const base = new Hono<HonoEnv>()
     }
     c.set("layer", buildWorkerLayer(c.env));
     await next();
+  })
+  .get("/diagnostics/auth", async (c) => {
+    if (!c.env.DIAGNOSTIC_TOKEN || c.req.header("x-diagnostic-token") !== c.env.DIAGNOSTIC_TOKEN) {
+      return c.json({ error: "Not found" }, 404);
+    }
+
+    const envSummary = {
+      db: summarizeBinding(c.env.DB),
+      roomDo: summarizeBinding(c.env.ROOM_DO),
+      images: summarizeBinding(c.env.IMAGES),
+      betterAuthSecret: summarizeBinding(c.env.BETTER_AUTH_SECRET),
+      betterAuthUrl: summarizeBinding(c.env.BETTER_AUTH_URL),
+      diagnosticToken: summarizeBinding(c.env.DIAGNOSTIC_TOKEN),
+    };
+
+    try {
+      const authUrl = new URL("/auth/get-session", c.req.url);
+      const response = await runWithLayer(
+        Effect.flatMap(AuthService, (service) =>
+          Effect.promise(() =>
+            service.handler(new Request(authUrl, { headers: c.req.raw.headers })),
+          ),
+        ),
+        c.get("layer"),
+      );
+
+      return c.json({
+        env: envSummary,
+        authProbe: {
+          status: response.status,
+          contentType: response.headers.get("content-type"),
+          body: await response.text(),
+        },
+        lastAuthApiError: getLastAuthApiError(),
+      });
+    } catch (error) {
+      return c.json({
+        env: envSummary,
+        authProbe: {
+          thrown: {
+            name:
+              error && typeof error === "object" ? (error as { name?: string }).name : undefined,
+            message: error instanceof Error ? error.message : String(error),
+            stack: error instanceof Error ? error.stack : undefined,
+          },
+        },
+        lastAuthApiError: getLastAuthApiError(),
+      });
+    }
   })
   .route("/auth", authRoutes)
   .route("/rooms", roomRoutes)
