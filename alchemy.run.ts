@@ -16,6 +16,7 @@ const workerSecretEnv = Object.fromEntries(
   [
     "BETTER_AUTH_SECRET",
     "BETTER_AUTH_URL",
+    "BETTER_AUTH_TRUSTED_ORIGINS",
     "DIAGNOSTIC_TOKEN",
     "GOOGLE_AI_API_KEY",
     "ANTHROPIC_API_KEY",

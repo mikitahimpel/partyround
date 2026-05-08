@@ -20,6 +20,41 @@ export type BetterAuthInstance = {
 
 export class AuthAdapter extends Context.Tag("AuthAdapter")<AuthAdapter, BetterAuthInstance>() {}
 
+const defaultTrustedOrigins = [
+  "https://partyround.gimpelllll.workers.dev",
+  "https://partyround.app",
+  "http://localhost:5173",
+  "http://localhost:5179",
+];
+
+const splitOrigins = (value?: string) =>
+  (value ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+const normalizeOrigin = (value: string) => {
+  try {
+    const url = new URL(value);
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return value.replace(/\/+$/, "");
+  }
+};
+
+export const getAuthTrustedOrigins = (
+  env?: Pick<Env, "BETTER_AUTH_URL" | "BETTER_AUTH_TRUSTED_ORIGINS">,
+) =>
+  Array.from(
+    new Set(
+      [
+        ...splitOrigins(env?.BETTER_AUTH_URL),
+        ...splitOrigins(env?.BETTER_AUTH_TRUSTED_ORIGINS),
+        ...defaultTrustedOrigins,
+      ].map(normalizeOrigin),
+    ),
+  );
+
 type AuthApiDiagnosticError = {
   readonly name?: string;
   readonly message: string;
@@ -44,7 +79,9 @@ const serializeAuthError = (error: unknown): AuthApiDiagnosticError => {
 
 export const getLastAuthApiError = () => lastAuthApiError;
 
-export const makeAuthAdapterLive = (env?: Pick<Env, "BETTER_AUTH_SECRET" | "BETTER_AUTH_URL">) =>
+export const makeAuthAdapterLive = (
+  env?: Pick<Env, "BETTER_AUTH_SECRET" | "BETTER_AUTH_URL" | "BETTER_AUTH_TRUSTED_ORIGINS">,
+) =>
   Layer.effect(
     AuthAdapter,
     Effect.gen(function* () {
@@ -56,6 +93,7 @@ export const makeAuthAdapterLive = (env?: Pick<Env, "BETTER_AUTH_SECRET" | "BETT
         }),
         ...(env?.BETTER_AUTH_SECRET ? { secret: env.BETTER_AUTH_SECRET } : {}),
         ...(env?.BETTER_AUTH_URL ? { baseURL: env.BETTER_AUTH_URL } : {}),
+        trustedOrigins: getAuthTrustedOrigins(env),
         basePath: "/auth",
         emailAndPassword: { enabled: true },
         onAPIError: {
