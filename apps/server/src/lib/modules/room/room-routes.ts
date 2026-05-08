@@ -10,6 +10,7 @@ import { QuizRepository } from "../game/quiz-repository";
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
 export const roomRoutes = new Hono<HonoEnv>();
+type RoomRouteContext = any;
 
 const getOwnedRoom = (code: string, headers: Headers) =>
   Effect.gen(function* () {
@@ -22,7 +23,7 @@ const getOwnedRoom = (code: string, headers: Headers) =>
     return { user, room, roomService };
   });
 
-roomRoutes.post("/", async (c) => {
+export const handleCreateRoom = async (c: RoomRouteContext) => {
   const body = await c.req.json();
 
   return runWithLayerForHono(
@@ -39,17 +40,16 @@ roomRoutes.post("/", async (c) => {
     }),
     c.get("layer"),
   );
-});
+};
 
-roomRoutes.get("/:code", async (c) =>
+export const handleGetRoom = async (c: RoomRouteContext) =>
   runWithLayerForHono(
     c,
     Effect.flatMap(RoomService, (s) => s.getByCode(c.req.param("code"))),
     c.get("layer"),
-  ),
-);
+  );
 
-roomRoutes.get("/", async (c) => {
+export const handleListRooms = async (c: RoomRouteContext) => {
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
@@ -59,9 +59,9 @@ roomRoutes.get("/", async (c) => {
     }),
     c.get("layer"),
   );
-});
+};
 
-roomRoutes.put("/:code", async (c) => {
+export const handleUpdateRoom = async (c: RoomRouteContext) => {
   const body = await c.req.json();
 
   return runWithLayerForHono(
@@ -72,9 +72,9 @@ roomRoutes.put("/:code", async (c) => {
     }),
     c.get("layer"),
   );
-});
+};
 
-roomRoutes.post("/:code/join", async (c) => {
+export const handleJoinRoom = async (c: RoomRouteContext) => {
   const body = await c.req.json();
 
   return runWithLayerForHono(
@@ -88,9 +88,9 @@ roomRoutes.post("/:code/join", async (c) => {
     }),
     c.get("layer"),
   );
-});
+};
 
-roomRoutes.post("/:code/suggest-roles", async (c) => {
+export const handleSuggestRoles = async (c: RoomRouteContext) => {
   const body = await c.req.json();
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
@@ -110,9 +110,9 @@ roomRoutes.post("/:code/suggest-roles", async (c) => {
     }),
     layer,
   );
-});
+};
 
-roomRoutes.post("/:code/generate-quiz", async (c) => {
+export const handleGenerateQuiz = async (c: RoomRouteContext) => {
   const body = await c.req.json();
 
   const aiConfig = getAiConfig(c.env);
@@ -156,4 +156,12 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
     }),
     layer,
   );
-});
+};
+
+roomRoutes.post("/", handleCreateRoom);
+roomRoutes.get("/:code", handleGetRoom);
+roomRoutes.get("/", handleListRooms);
+roomRoutes.put("/:code", handleUpdateRoom);
+roomRoutes.post("/:code/join", handleJoinRoom);
+roomRoutes.post("/:code/suggest-roles", handleSuggestRoles);
+roomRoutes.post("/:code/generate-quiz", handleGenerateQuiz);

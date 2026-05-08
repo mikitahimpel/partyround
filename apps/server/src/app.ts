@@ -1,9 +1,19 @@
 import { Hono } from "hono";
 import { Effect, Layer } from "effect";
 import type { Env } from "./env";
-import { AuthService, authRoutes, getLastAuthApiError } from "./lib/modules/auth";
-import { roomRoutes } from "./lib/modules/room";
-import { userRoutes } from "./lib/modules/user";
+import { AuthService, getLastAuthApiError } from "./lib/modules/auth";
+import { authRoutes, handleAuthRoute } from "./lib/modules/auth/auth-routes";
+import {
+  handleCreateRoom,
+  handleGenerateQuiz,
+  handleGetRoom,
+  handleJoinRoom,
+  handleListRooms,
+  handleSuggestRoles,
+  handleUpdateRoom,
+  roomRoutes,
+} from "./lib/modules/room/room-routes";
+import { handleCurrentUser, handleGetUsers, userRoutes } from "./lib/modules/user/user-routes";
 import { buildWorkerLayer } from "./lib/layers";
 import { runWithLayer } from "./lib/run-effect";
 import {
@@ -109,6 +119,16 @@ const base = new Hono<HonoEnv>()
       });
     }
   })
+  .all("/auth/*", handleAuthRoute)
+  .get("/users/me", handleCurrentUser)
+  .get("/users", handleGetUsers)
+  .post("/rooms", handleCreateRoom)
+  .get("/rooms", handleListRooms)
+  .post("/rooms/:code/join", handleJoinRoom)
+  .post("/rooms/:code/suggest-roles", handleSuggestRoles)
+  .post("/rooms/:code/generate-quiz", handleGenerateQuiz)
+  .get("/rooms/:code", handleGetRoom)
+  .put("/rooms/:code", handleUpdateRoom)
   .route("/auth", authRoutes)
   .route("/rooms", roomRoutes)
   .route("/users", userRoutes)

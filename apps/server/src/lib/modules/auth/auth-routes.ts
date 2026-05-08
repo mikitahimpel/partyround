@@ -8,7 +8,7 @@ type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
 export const authRoutes = new Hono<HonoEnv>();
 
-authRoutes.all("/*", async (c) => {
+export const handleAuthRoute = async (c: any) => {
   const request = new Request(c.req.raw.url, c.req.raw);
   const response = await runWithLayer(
     Effect.flatMap(AuthService, (a) =>
@@ -20,4 +20,6 @@ authRoutes.all("/*", async (c) => {
     c.get("layer"),
   );
   return new Response(response.body, response);
-});
+};
+
+authRoutes.all("/*", handleAuthRoute);

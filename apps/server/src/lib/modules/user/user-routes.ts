@@ -9,11 +9,10 @@ type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
 export const userRoutes = new Hono<HonoEnv>();
 
-userRoutes.get("/me", async (c) =>
-  runWithLayerForHono(c, requireAuth(c.req.raw.headers), c.get("layer")),
-);
+export const handleCurrentUser = async (c: any) =>
+  runWithLayerForHono(c, requireAuth(c.req.raw.headers), c.get("layer"));
 
-userRoutes.get("/", async (c) => {
+export const handleGetUsers = async (c: any) => {
   const idsParam = c.req.query("ids");
   const ids = idsParam ? idsParam.split(",") : [];
 
@@ -25,4 +24,7 @@ userRoutes.get("/", async (c) => {
     }),
     c.get("layer"),
   );
-});
+};
+
+userRoutes.get("/me", handleCurrentUser);
+userRoutes.get("/", handleGetUsers);

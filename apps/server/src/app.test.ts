@@ -3,6 +3,25 @@ import { app } from "./app";
 import type { Env } from "./env";
 
 describe("app routes", () => {
+  test.each([
+    ["auth", "http://localhost/auth/get-session"],
+    ["users", "http://localhost/users/me"],
+    ["rooms", "http://localhost/rooms/ABC123"],
+  ])("matches mounted %s routes", async (_name, url) => {
+    const env = {
+      DB: {},
+      IMAGES: {},
+      ROOM_DO: {
+        idFromName: vi.fn(),
+        get: vi.fn(),
+      },
+    } as unknown as Env;
+
+    const response = await app.fetch(new Request(url), env);
+
+    expect(await response.text()).not.toBe("404 Not Found");
+  });
+
   test("proxies room state requests to the room Durable Object", async () => {
     const durableObjectFetch = vi.fn().mockResolvedValue(Response.json({ ok: true }));
     const idFromName = vi.fn().mockReturnValue("room-id");
