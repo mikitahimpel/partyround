@@ -13,12 +13,10 @@
     "@json-render/core": "^0.14.1",
     "@json-render/svelte": "^0.14.1",
     "@partyround/schema": "workspace:*",
-    "@partyround/server": "workspace:*",
     "@tabler/icons-svelte": "^3.34.0",
     "@tanstack/svelte-db": "^0.1.76",
     "@tanstack/svelte-form": "^1.28.5",
     "@tanstack/svelte-query": "^6.1.8",
-    "better-auth": "^1.6.9",
     "canvas-confetti": "^1.9.4",
     "effect": "^3.21.2",
     "svelte-sonner": "^1.1.0"

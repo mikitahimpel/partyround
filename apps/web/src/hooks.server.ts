@@ -1,7 +1,9 @@
 import { redirect, type Handle } from "@sveltejs/kit";
 
 type CloudflarePlatform = {
-  env?: Record<string, unknown>;
+  env?: {
+    API_WORKER?: Fetcher;
+  };
 };
 
 const isGuestRoomPath = (pathname: string): boolean =>
@@ -23,13 +25,11 @@ export const handle: Handle = async ({ event, resolve }) => {
     throw redirect(302, "/login");
   }
 
-  const env = (event.platform as CloudflarePlatform | undefined)?.env;
-  if (env?.DB) {
-    const { app } = await import("@partyround/server");
+  const apiWorker = (event.platform as CloudflarePlatform | undefined)?.env?.API_WORKER;
+  if (apiWorker) {
     const validationUrl = new URL("/users/me", event.url);
-    const validation = await app.fetch(
+    const validation = await apiWorker.fetch(
       new Request(validationUrl, { headers: event.request.headers }),
-      env,
     );
 
     if (!validation.ok) {

@@ -25,22 +25,30 @@ const workerSecretEnv = Object.fromEntries(
   }),
 );
 
+const Api = Cloudflare.Worker("partyround-api", {
+  main: "./apps/server/src/worker.ts",
+  env: workerSecretEnv,
+  compatibility: {
+    date: "2024-09-23",
+    flags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
+  },
+  bindings: {
+    DB,
+    IMAGES,
+    ROOM_DO,
+  },
+});
+
 const Web = Cloudflare.StaticSite("partyround", {
   command: "pnpm --filter @partyround/web build",
   outdir: "apps/web/.svelte-kit/cloudflare",
   main: "./apps/web/worker.ts",
-  env: workerSecretEnv,
   compatibility: {
     date: "2024-09-23",
     flags: ["nodejs_compat"],
   },
   assetsConfig: {
     runWorkerFirst: true,
-  },
-  bindings: {
-    DB,
-    IMAGES,
-    ROOM_DO,
   },
 });
 
@@ -51,11 +59,21 @@ export default Alchemy.Stack(
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
-    yield* DB;
+    const api = yield* Api;
     const web = yield* Web;
+    yield* web.bind`${api}`({
+      bindings: [
+        {
+          type: "service",
+          name: "API_WORKER",
+          service: api.workerName,
+        },
+      ],
+    });
 
     return {
       url: web.url,
+      apiUrl: api.url,
     };
   }),
 );
