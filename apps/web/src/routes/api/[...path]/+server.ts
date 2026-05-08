@@ -1,4 +1,3 @@
-import { app } from "@partyround/server";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 
@@ -19,6 +18,11 @@ const serializeThrown = (error: unknown) => ({
   stack: error instanceof Error ? error.stack : undefined,
 });
 
+const loadServerApp = async () => {
+  const server = await import("@partyround/server");
+  return server.app;
+};
+
 const handleAuthDiagnostics = async (request: Request, env: Record<string, unknown>) => {
   if (!env.DIAGNOSTIC_TOKEN || request.headers.get("x-diagnostic-token") !== env.DIAGNOSTIC_TOKEN) {
     return json({ error: "Not found" }, { status: 404 });
@@ -34,6 +38,7 @@ const handleAuthDiagnostics = async (request: Request, env: Record<string, unkno
   };
 
   try {
+    const app = await loadServerApp();
     const url = new URL("/diagnostics/auth", request.url);
     const response = await app.fetch(new Request(url.toString(), request), env);
 
@@ -67,6 +72,7 @@ const handler: RequestHandler = async ({ request, platform, params }) => {
   const rewrittenRequest = new Request(url.toString(), request);
 
   try {
+    const app = await loadServerApp();
     return await app.fetch(rewrittenRequest, env);
   } catch (error) {
     console.error("API error:", error);
