@@ -5,17 +5,7 @@ import { RoomService } from ".";
 import { AuthService, UnauthorizedError } from "../auth";
 import { requireAuth, getAiConfig } from "../../core";
 import { runWithLayerForHono } from "../../run-effect";
-import {
-  QuizGeneratorService,
-  makeQuizGeneratorLayer,
-  makeAiModelLayer,
-  hashQuestion,
-  QuizRepository,
-  RoleSuggesterService,
-  makeRoleSuggesterLayer,
-  CoverImageService,
-  makeCoverImageLayer,
-} from "../game";
+import { QuizRepository } from "../game/quiz-repository";
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
@@ -104,6 +94,10 @@ roomRoutes.post("/:code/suggest-roles", async (c) => {
   const body = await c.req.json();
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
+
+  const { makeAiModelLayer } = await import("../game/ai/model-layer");
+  const { RoleSuggesterService, makeRoleSuggesterLayer } =
+    await import("../game/ai/role-suggester");
   const layer = Layer.merge(makeRoleSuggesterLayer(), c.get("layer")).pipe(
     Layer.provide(makeAiModelLayer(aiConfig)),
   );
@@ -124,6 +118,10 @@ roomRoutes.post("/:code/generate-quiz", async (c) => {
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
+  const { makeAiModelLayer } = await import("../game/ai/model-layer");
+  const { CoverImageService, makeCoverImageLayer } = await import("../game/ai/cover-image");
+  const { QuizGeneratorService, hashQuestion, makeQuizGeneratorLayer } =
+    await import("../game/ai/quiz-generator");
   const layer = Layer.merge(
     Layer.merge(makeQuizGeneratorLayer(), makeCoverImageLayer(c.env.IMAGES)),
     c.get("layer"),

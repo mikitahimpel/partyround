@@ -6,20 +6,16 @@ import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
 import { RoomService } from "./lib/modules/room";
-import {
-  PlayerServiceLive,
-  PlayerRepositoryLive,
-  GameServiceLive,
-  GameRepositoryLive,
-  RoleRepositoryLive,
-  QuizRepositoryLive,
-  makeWsBroadcastLayer,
-  getEngineLayer,
-  handleConnect,
-  handleDisconnect,
-  handleWsMessage,
-  getInitialState,
-} from "./lib/modules/game";
+import { GameRepositoryLive } from "./lib/modules/game/game-repository";
+import { GameServiceLive } from "./lib/modules/game/game-service";
+import { getEngineLayer } from "./lib/modules/game/engine/registry";
+import { getInitialState } from "./lib/modules/game/state-routes";
+import { handleConnect, handleDisconnect, handleWsMessage } from "./lib/modules/game/ws-handler";
+import { makeWsBroadcastLayer } from "./lib/modules/game/ws-broadcast";
+import { PlayerRepositoryLive } from "./lib/modules/game/player-repository";
+import { PlayerServiceLive } from "./lib/modules/game/player-service";
+import { QuizRepositoryLive } from "./lib/modules/game/quiz-repository";
+import { RoleRepositoryLive } from "./lib/modules/game/role-repository";
 import { runWithLayer } from "./lib/run-effect";
 
 type RoomMetadata = {

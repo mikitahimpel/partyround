@@ -1,7 +1,7 @@
 import { Layer } from "effect";
 import { makeD1Layer } from "@partyround/db";
 import { AuthServiceLive, makeAuthAdapterLive } from "./modules/auth";
-import { QuizRepositoryLive } from "./modules/game";
+import { QuizRepositoryLive } from "./modules/game/quiz-repository";
 import { RoomRepositoryLive, RoomServiceLive } from "./modules/room";
 import { UserRepositoryLive, UserServiceLive } from "./modules/user";
 import type { Env } from "../env";
