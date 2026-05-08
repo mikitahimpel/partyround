@@ -123,6 +123,44 @@ describe("Who Am I Engine", () => {
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
+  it("starts guessing from the first role after all role names are set", () => {
+    const { layer, roles } = makeTestLayer();
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      yield* engine.setup([
+        { userId: "u1", isAdmin: true, status: "ready" },
+        { userId: "u2", isAdmin: false, status: "ready" },
+      ]);
+
+      let lastResult;
+      for (const role of roles) {
+        lastResult = yield* engine.handleAction({
+          action: "setup-role-name",
+          payload: { name: `Role for ${role.createdTo}` },
+          userId: role.createdBy,
+        });
+      }
+
+      expect(lastResult!.game.status).toBe("playing");
+      expect(lastResult!.game.activeRolePosition).toBe(0);
+
+      const firstTurnRole = roles.find((role) => role.position === 0)!;
+      const guessResult = yield* engine.handleAction({
+        action: "guess-role",
+        payload: { guess: firstTurnRole.name },
+        userId: firstTurnRole.createdTo,
+      });
+
+      expect(firstTurnRole.isGuessed).toBe(true);
+      expect(guessResult.events[0]).toMatchObject({
+        entity: "role",
+        action: "update",
+        data: firstTurnRole,
+      });
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
   it("handleAction start fails with not enough players", () => {
     const { layer } = makeTestLayer({
       players: [{ userId: "u1", isAdmin: true, status: "ready" as const }],
