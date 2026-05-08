@@ -47,6 +47,7 @@ export default Alchemy.Stack(
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
+    yield* DB;
     const web = yield* Web;
 
     return {
