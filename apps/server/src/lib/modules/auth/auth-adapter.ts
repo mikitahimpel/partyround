@@ -20,6 +20,30 @@ export type BetterAuthInstance = {
 
 export class AuthAdapter extends Context.Tag("AuthAdapter")<AuthAdapter, BetterAuthInstance>() {}
 
+type AuthApiDiagnosticError = {
+  readonly name?: string;
+  readonly message: string;
+  readonly status?: string;
+  readonly stack?: string;
+};
+
+let lastAuthApiError: AuthApiDiagnosticError | null = null;
+
+const serializeAuthError = (error: unknown): AuthApiDiagnosticError => {
+  if (error && typeof error === "object") {
+    const record = error as Record<string, unknown>;
+    return {
+      name: typeof record.name === "string" ? record.name : undefined,
+      message: typeof record.message === "string" ? record.message : String(error),
+      status: typeof record.status === "string" ? record.status : undefined,
+      stack: typeof record.stack === "string" ? record.stack : undefined,
+    };
+  }
+  return { message: String(error) };
+};
+
+export const getLastAuthApiError = () => lastAuthApiError;
+
 export const makeAuthAdapterLive = (env?: Pick<Env, "BETTER_AUTH_SECRET" | "BETTER_AUTH_URL">) =>
   Layer.effect(
     AuthAdapter,
@@ -34,6 +58,12 @@ export const makeAuthAdapterLive = (env?: Pick<Env, "BETTER_AUTH_SECRET" | "BETT
         ...(env?.BETTER_AUTH_URL ? { baseURL: env.BETTER_AUTH_URL } : {}),
         basePath: "/auth",
         emailAndPassword: { enabled: true },
+        onAPIError: {
+          onError: (error) => {
+            lastAuthApiError = serializeAuthError(error);
+            console.error("Better Auth API error:", lastAuthApiError);
+          },
+        },
         plugins: [bearer()],
       });
       return auth as unknown as BetterAuthInstance;
