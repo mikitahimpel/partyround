@@ -1,5 +1,4 @@
 import { redirect, type Handle } from "@sveltejs/kit";
-import { app } from "@partyround/server";
 
 type CloudflarePlatform = {
   env?: Record<string, unknown>;
@@ -26,6 +25,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
   const env = (event.platform as CloudflarePlatform | undefined)?.env;
   if (env?.DB) {
+    const { app } = await import("@partyround/server");
     const validationUrl = new URL("/users/me", event.url);
     const validation = await app.fetch(
       new Request(validationUrl, { headers: event.request.headers }),
