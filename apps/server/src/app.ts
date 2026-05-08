@@ -42,8 +42,19 @@ const summarizeBinding = (value: unknown) => ({
   length: typeof value === "string" ? value.length : undefined,
 });
 
+const serializeThrown = (error: unknown) => ({
+  name: error && typeof error === "object" ? (error as { name?: string }).name : undefined,
+  message: error instanceof Error ? error.message : String(error),
+  stack: error instanceof Error ? error.stack : undefined,
+});
+
 const base = new Hono<HonoEnv>()
   .use("/*", async (c, next) => {
+    if (new URL(c.req.url).pathname === "/diagnostics/auth") {
+      await next();
+      return;
+    }
+
     if (!c.env?.DB) {
       return c.json(
         { error: "Cloudflare bindings not available. Ensure platform.env is configured." },
@@ -69,13 +80,14 @@ const base = new Hono<HonoEnv>()
 
     try {
       const authUrl = new URL("/auth/get-session", c.req.url);
+      const layer = buildWorkerLayer(c.env);
       const response = await runWithLayer(
         Effect.flatMap(AuthService, (service) =>
           Effect.promise(() =>
             service.handler(new Request(authUrl, { headers: c.req.raw.headers })),
           ),
         ),
-        c.get("layer"),
+        layer,
       );
 
       return c.json({
@@ -91,12 +103,7 @@ const base = new Hono<HonoEnv>()
       return c.json({
         env: envSummary,
         authProbe: {
-          thrown: {
-            name:
-              error && typeof error === "object" ? (error as { name?: string }).name : undefined,
-            message: error instanceof Error ? error.message : String(error),
-            stack: error instanceof Error ? error.stack : undefined,
-          },
+          thrown: serializeThrown(error),
         },
         lastAuthApiError: getLastAuthApiError(),
       });
