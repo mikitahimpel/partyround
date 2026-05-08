@@ -26,7 +26,9 @@ const workerSecretEnv = Object.fromEntries(
 );
 
 const Api = Cloudflare.Worker("partyround-api", {
+  name: "partyround-api",
   main: "./apps/server/src/worker.ts",
+  url: true,
   env: workerSecretEnv,
   compatibility: {
     date: "2024-09-23",
@@ -40,9 +42,11 @@ const Api = Cloudflare.Worker("partyround-api", {
 });
 
 const Web = Cloudflare.StaticSite("partyround", {
+  name: "partyround",
   command: "pnpm --filter @partyround/web build",
   outdir: "apps/web/.svelte-kit/cloudflare",
   main: "./apps/web/worker.ts",
+  url: true,
   compatibility: {
     date: "2024-09-23",
     flags: ["nodejs_compat"],
