@@ -1,4 +1,5 @@
 import { redirect, type Handle } from "@sveltejs/kit";
+import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
 
 type CloudflarePlatform = {
   env?: {
@@ -19,7 +20,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     return resolve(event);
   }
 
-  const sessionCookie = event.cookies.get("better-auth.session_token");
+  const sessionCookie = getBetterAuthSessionCookie(event.cookies);
 
   if (!sessionCookie) {
     throw redirect(302, "/login");
