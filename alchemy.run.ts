@@ -4,7 +4,9 @@ import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import type { RoomDO } from "./apps/server/src/room-do";
 
-const DB = Cloudflare.D1Database("partyround-db");
+const DB = Cloudflare.D1Database("partyround-db", {
+  migrationsDir: "packages/server/db/src/migrations/d1",
+});
 const IMAGES = Cloudflare.R2Bucket("partyround-images");
 const ROOM_DO = Cloudflare.DurableObjectNamespace<RoomDO>("ROOM_DO", {
   className: "RoomDO",
