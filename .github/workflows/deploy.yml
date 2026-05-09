@@ -45,11 +45,6 @@ jobs:
           node-version: "24"
           cache: pnpm
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1"
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
