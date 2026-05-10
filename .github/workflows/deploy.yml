@@ -58,7 +58,7 @@ jobs:
         run: pnpm --filter @partyround/web build
 
       - name: Deploy Cloudflare stack
-        run: pnpm alchemy deploy alchemy.run.ts --yes
+        run: pnpm alchemy deploy alchemy.run.ts --stage production --adopt --yes
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
