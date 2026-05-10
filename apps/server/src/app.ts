@@ -16,12 +16,6 @@ import {
 import { handleCurrentUser, handleGetUsers, userRoutes } from "./lib/modules/user/user-routes";
 import { buildWorkerLayer } from "./lib/layers";
 import { runWithLayer } from "./lib/run-effect";
-import {
-  handleLocalRoomAction,
-  handleLocalRoomSocket,
-  handleLocalRoomState,
-  isLocalRoomRuntimeEnabled,
-} from "./lib/modules/game/local-room-runtime";
 
 export type HonoEnv = { Bindings: Env; Variables: { layer: Layer.Layer<any, any, any> } };
 
@@ -132,17 +126,9 @@ const base = new Hono<HonoEnv>()
   .route("/auth", authRoutes)
   .route("/rooms", roomRoutes)
   .route("/users", userRoutes)
-  .get("/ws/room/:roomCode/state", (c) =>
-    isLocalRoomRuntimeEnabled() ? handleLocalRoomState(c) : proxyRoomRequest(c),
-  )
-  .post("/ws/room/:roomCode/action", (c) =>
-    isLocalRoomRuntimeEnabled()
-      ? handleLocalRoomAction(c)
-      : new Response("Not Found", { status: 404 }),
-  )
-  .get("/ws/room/:roomCode", (c) =>
-    isLocalRoomRuntimeEnabled() ? handleLocalRoomSocket(c) : proxyRoomRequest(c),
-  );
+  .get("/ws/room/:roomCode/state", (c) => proxyRoomRequest(c))
+  .post("/ws/room/:roomCode/action", () => new Response("Not Found", { status: 404 }))
+  .get("/ws/room/:roomCode", (c) => proxyRoomRequest(c));
 
 export const app = base;
 export type AppType = typeof base;

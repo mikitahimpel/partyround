@@ -5,7 +5,6 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 ## Prerequisites
 
 - pnpm 11.x
-- Bun 1.x for the Alchemy v2 CLI
 - Node.js 22+ for the pinned pnpm runtime
 - Cloudflare/Alchemy access for deployed environments
 

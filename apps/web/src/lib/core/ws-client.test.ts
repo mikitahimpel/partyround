@@ -108,7 +108,7 @@ describe("createWsClient", () => {
     expect(ws.sent).toHaveLength(0);
   });
 
-  test("uses HTTP action fallback on localhost when socket is not connected", async () => {
+  test("queues messages on localhost while socket is not connected", () => {
     const OrigMock = MockWebSocket;
     class NoAutoOpen extends OrigMock {
       constructor(url: string) {
@@ -122,36 +122,16 @@ describe("createWsClient", () => {
       host: "localhost:5173",
       hostname: "localhost",
     });
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          type: "sync",
-          entity: "player",
-          action: "update",
-          data: { userId: "u1", status: "ready" },
-        }),
-      ),
-    );
+    const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
     const client = createWsClient("R1", "u1", "who-am-i", "token-1");
-    const events: any[] = [];
-    client.onEntity("player", (event) => events.push(event));
-
     client.sendAction("ready", {});
 
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(fetchMock).toHaveBeenCalledWith("/api/ws/room/R1/action", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer token-1",
-      },
-      body: JSON.stringify({ action: "ready", payload: {} }),
-    });
-    await vi.waitFor(() =>
-      expect(events).toEqual([{ action: "update", data: { userId: "u1", status: "ready" } }]),
-    );
+    const ws = MockWebSocket.instances[MockWebSocket.instances.length - 1];
+    expect(ws.url).toBe("ws://localhost:5173/api/ws/room/R1?userId=u1&token=token-1&mode=who-am-i");
+    expect(ws.sent).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test("onEntity receives sync messages for matching entity", async () => {
