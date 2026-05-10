@@ -1,33 +1,39 @@
 <script lang="ts">
   import { createForm } from "@tanstack/svelte-form";
-  import { Schema } from "effect";
   import { Button } from "$lib/ui/components/button";
   import * as Card from "$lib/ui/components/card";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getSessionStore, getApiClient } from "$lib/core";
   import { login } from "../auth-service";
+  import {
+    AuthFieldSchemas,
+    LoginFormSchema,
+    decodeForm,
+    getValidationMessage,
+    validateField,
+  } from "../auth-validation";
 
   const sessionStore = getSessionStore();
   const apiClient = getApiClient();
-  const LoginSchema = Schema.Struct({
-    email: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Email is required" })),
-    password: Schema.String.pipe(Schema.nonEmptyString({ message: () => "Password is required" })),
-  });
+  let submitError: string | null = null;
+
+  function getSubmitErrorMessage(error: unknown): string {
+    if (error instanceof Error && error.message) return error.message;
+    return "We couldn't reopen your lobby. Check your email and password.";
+  }
 
   const form = createForm(() => ({
     defaultValues: { email: "", password: "" },
-    validators: {
-      onSubmit: ({ value }: { value: { email: string; password: string } }) => {
-        const result = Schema.decodeUnknownEither(LoginSchema)(value);
-        if (result._tag === "Left") {
-          return "Validation failed";
-        }
-        return undefined;
-      },
-    },
     onSubmit: async ({ value }) => {
-      await login(apiClient, sessionStore, value.email, value.password);
+      submitError = null;
+      try {
+        const loginValue = decodeForm(LoginFormSchema, value);
+        await login(apiClient, sessionStore, loginValue.email, loginValue.password);
+      } catch (error) {
+        submitError = getSubmitErrorMessage(error);
+        throw error;
+      }
     },
   }));
 </script>
@@ -40,13 +46,21 @@
   <Card.Content>
     <form
       class="space-y-5"
+      novalidate
       onsubmit={(e) => {
         e.preventDefault();
-        form.handleSubmit();
+        void form.handleSubmit().catch(() => undefined);
       }}
     >
       <div class="grid gap-4">
-        <form.Field name="email">
+        <form.Field
+          name="email"
+          validators={{
+            onChange: ({ value }) => validateField(AuthFieldSchemas.email, value),
+            onBlur: ({ value }) => validateField(AuthFieldSchemas.email, value),
+            onSubmit: ({ value }) => validateField(AuthFieldSchemas.email, value),
+          }}
+        >
           {#snippet children(field)}
             <div class="grid gap-2">
               <Label for={field.name}>Host email</Label>
@@ -55,16 +69,30 @@
                 type="email"
                 placeholder="m@example.com"
                 value={field.state.value}
+                aria-invalid={field.state.meta.errors.length > 0}
+                aria-describedby={field.state.meta.errors.length > 0 ? `${field.name}-error` : undefined}
                 onblur={field.handleBlur}
-                oninput={(e: Event) => field.handleChange((e.target as HTMLInputElement).value)}
+                oninput={(e: Event) => {
+                  submitError = null;
+                  field.handleChange((e.target as HTMLInputElement).value);
+                }}
               />
-              {#each field.state.meta.errors as error}
-                <p class="text-sm text-red-500">{error}</p>
-              {/each}
+              {#if field.state.meta.errors.length > 0}
+                <p id={`${field.name}-error`} class="text-sm font-medium text-red-600">
+                  {getValidationMessage(field.state.meta.errors[0])}
+                </p>
+              {/if}
             </div>
           {/snippet}
         </form.Field>
-        <form.Field name="password">
+        <form.Field
+          name="password"
+          validators={{
+            onChange: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
+            onBlur: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
+            onSubmit: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
+          }}
+        >
           {#snippet children(field)}
             <div class="grid gap-2">
               <Label for={field.name}>Password</Label>
@@ -72,16 +100,34 @@
                 id={field.name}
                 type="password"
                 value={field.state.value}
+                aria-invalid={field.state.meta.errors.length > 0}
+                aria-describedby={field.state.meta.errors.length > 0 ? `${field.name}-error` : undefined}
                 onblur={field.handleBlur}
-                oninput={(e: Event) => field.handleChange((e.target as HTMLInputElement).value)}
+                oninput={(e: Event) => {
+                  submitError = null;
+                  field.handleChange((e.target as HTMLInputElement).value);
+                }}
               />
-              {#each field.state.meta.errors as error}
-                <p class="text-sm text-red-500">{error}</p>
-              {/each}
+              {#if field.state.meta.errors.length > 0}
+                <p id={`${field.name}-error`} class="text-sm font-medium text-red-600">
+                  {getValidationMessage(field.state.meta.errors[0])}
+                </p>
+              {/if}
             </div>
           {/snippet}
         </form.Field>
-        <Button type="submit" class="w-full" size="lg">Reopen lobby</Button>
+        {#if submitError}
+          <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
+            {submitError}
+          </p>
+        {/if}
+        <form.Subscribe selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}>
+          {#snippet children(state)}
+            <Button type="submit" class="w-full" size="lg" disabled={!state.canSubmit || state.isSubmitting}>
+              {state.isSubmitting ? "Reopening..." : "Reopen lobby"}
+            </Button>
+          {/snippet}
+        </form.Subscribe>
       </div>
     </form>
     <div class="mt-6 text-center text-sm text-neutral-500">

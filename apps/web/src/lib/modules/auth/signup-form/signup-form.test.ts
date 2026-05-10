@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import SignupFormWrapper from "./signup-form.test-wrapper.svelte";
 import type { SessionStore } from "$lib/core/session-store";
 import type { ApiClient } from "$lib/core/api-client";
@@ -69,5 +69,55 @@ describe("SignupForm", () => {
     });
 
     expect(screen.getByText("Sign in")).toBeTruthy();
+  });
+
+  test("shows required field errors without calling the API", async () => {
+    const apiClient = createMockApiClient();
+    render(SignupFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient },
+    });
+
+    await fireEvent.submit(screen.getByRole("button", { name: "Create host pass" }).closest("form")!);
+
+    expect(await screen.findByText("Name is required")).toBeTruthy();
+    expect(screen.getByText("Email is required")).toBeTruthy();
+    expect(screen.getByText("Password is required")).toBeTruthy();
+    expect(apiClient.post).not.toHaveBeenCalled();
+  });
+
+  test("validates email and password rules before submitting", async () => {
+    const apiClient = createMockApiClient();
+    render(SignupFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient },
+    });
+
+    await fireEvent.input(screen.getByLabelText("Host name"), { target: { value: "A" } });
+    await fireEvent.input(screen.getByLabelText("Host email"), { target: { value: "not-an-email" } });
+    await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "123" } });
+    await fireEvent.submit(screen.getByRole("button", { name: "Create host pass" }).closest("form")!);
+
+    expect(await screen.findByText("Name must be at least 2 characters")).toBeTruthy();
+    expect(screen.getByText("Enter a valid email address")).toBeTruthy();
+    expect(screen.getByText("Password must be at least 6 characters")).toBeTruthy();
+    expect(apiClient.post).not.toHaveBeenCalled();
+  });
+
+  test("shows signup errors returned by the API", async () => {
+    const apiClient = createMockApiClient();
+    vi.mocked(apiClient.post).mockRejectedValueOnce(new Error("Email is already in use"));
+    render(SignupFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient },
+    });
+
+    await fireEvent.input(screen.getByLabelText("Host name"), { target: { value: "Mikita" } });
+    await fireEvent.input(screen.getByLabelText("Host email"), {
+      target: { value: "host@example.com" },
+    });
+    await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
+    await fireEvent.submit(screen.getByRole("button", { name: "Create host pass" }).closest("form")!);
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain("Email is already in use"),
+    );
   });
 });

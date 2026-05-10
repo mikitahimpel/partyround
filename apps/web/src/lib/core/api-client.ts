@@ -15,6 +15,11 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
     const message =
       typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
         ? data.error
+        : typeof data === "object" &&
+            data !== null &&
+            "message" in data &&
+            typeof data.message === "string"
+          ? data.message
         : `Request failed with status ${response.status}`;
 
     throw new Error(message);
