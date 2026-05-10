@@ -77,7 +77,9 @@ describe("SignupForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient },
     });
 
-    await fireEvent.submit(screen.getByRole("button", { name: "Create host pass" }).closest("form")!);
+    await fireEvent.submit(
+      screen.getByRole("button", { name: "Create host pass" }).closest("form")!,
+    );
 
     expect(await screen.findByText("Name is required")).toBeTruthy();
     expect(screen.getByText("Email is required")).toBeTruthy();
@@ -92,9 +94,13 @@ describe("SignupForm", () => {
     });
 
     await fireEvent.input(screen.getByLabelText("Host name"), { target: { value: "A" } });
-    await fireEvent.input(screen.getByLabelText("Host email"), { target: { value: "not-an-email" } });
+    await fireEvent.input(screen.getByLabelText("Host email"), {
+      target: { value: "not-an-email" },
+    });
     await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "123" } });
-    await fireEvent.submit(screen.getByRole("button", { name: "Create host pass" }).closest("form")!);
+    await fireEvent.submit(
+      screen.getByRole("button", { name: "Create host pass" }).closest("form")!,
+    );
 
     expect(await screen.findByText("Name must be at least 2 characters")).toBeTruthy();
     expect(screen.getByText("Enter a valid email address")).toBeTruthy();
@@ -114,7 +120,9 @@ describe("SignupForm", () => {
       target: { value: "host@example.com" },
     });
     await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
-    await fireEvent.submit(screen.getByRole("button", { name: "Create host pass" }).closest("form")!);
+    await fireEvent.submit(
+      screen.getByRole("button", { name: "Create host pass" }).closest("form")!,
+    );
 
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain("Email is already in use"),

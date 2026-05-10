@@ -20,7 +20,7 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
             "message" in data &&
             typeof data.message === "string"
           ? data.message
-        : `Request failed with status ${response.status}`;
+          : `Request failed with status ${response.status}`;
 
     throw new Error(message);
   }

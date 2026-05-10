@@ -90,7 +90,9 @@ describe("LoginForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient },
     });
 
-    await fireEvent.input(screen.getByLabelText("Host email"), { target: { value: "not-an-email" } });
+    await fireEvent.input(screen.getByLabelText("Host email"), {
+      target: { value: "not-an-email" },
+    });
     await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
     await fireEvent.submit(screen.getByRole("button", { name: "Reopen lobby" }).closest("form")!);
 

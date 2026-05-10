@@ -113,7 +113,10 @@ describe("createApiClient", () => {
 
   test("throws API message values for failed JSON responses", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      mockResponse({ message: "Invalid email or password", code: "INVALID_EMAIL_OR_PASSWORD" }, { status: 401 }),
+      mockResponse(
+        { message: "Invalid email or password", code: "INVALID_EMAIL_OR_PASSWORD" },
+        { status: 401 },
+      ),
     );
     const client = createApiClient("http://localhost:3000");
 
