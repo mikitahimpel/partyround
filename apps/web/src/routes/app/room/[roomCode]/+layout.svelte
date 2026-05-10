@@ -32,7 +32,9 @@
 
   let ready = $state(false);
   let connected = $state(true);
+  let loadError = $state<string | null>(null);
   let wsClient = $state<WsClient | null>(null);
+  const signalLabel = $derived(loadError ? "Offline" : connected ? "Live" : "Syncing");
 
   let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
   let gameStateCollection = $state<ReturnType<typeof createGameStateCollection> | undefined>();
@@ -74,41 +76,46 @@
   };
 
   onMount(() => {
-    fetchRoomByCode(apiClient, roomCode).then((room) => {
-      const ws = createWsClient(roomCode, userId, room.mode, token);
-      wsClient = ws;
+    fetchRoomByCode(apiClient, roomCode)
+      .then((room) => {
+        const ws = createWsClient(roomCode, userId, room.mode, token);
+        wsClient = ws;
 
-      ws.onConnectionChange((isConnected) => {
-        connected = isConnected;
-      });
+        ws.onConnectionChange((isConnected) => {
+          connected = isConnected;
+        });
 
-      playersCollection = createPlayersCollection({
-        wsClient: ws,
-        fetchInitial: () => getState().then((s) => s.players),
-      });
-      gameStateCollection = createGameStateCollection({
-        wsClient: ws,
-        fetchInitial: () => getState().then((s) => s.game),
-      });
-      rolesCollection = createRolesCollection({
-        wsClient: ws,
-        fetchInitial: () => getState().then((s) => s.roles),
-      });
-      questionsCollection = createQuestionsCollection({
-        wsClient: ws,
-        fetchInitial: () => getState().then((s) => s.questions),
-      });
-      answersCollection = createAnswersCollection({
-        wsClient: ws,
-        fetchInitial: () => getState().then((s) => s.answers),
-      });
-      teamsCollection = createTeamsCollection({
-        wsClient: ws,
-        fetchInitial: () => getState().then((s) => s.teams),
-      });
+        playersCollection = createPlayersCollection({
+          wsClient: ws,
+          fetchInitial: () => getState().then((s) => s.players),
+        });
+        gameStateCollection = createGameStateCollection({
+          wsClient: ws,
+          fetchInitial: () => getState().then((s) => s.game),
+        });
+        rolesCollection = createRolesCollection({
+          wsClient: ws,
+          fetchInitial: () => getState().then((s) => s.roles),
+        });
+        questionsCollection = createQuestionsCollection({
+          wsClient: ws,
+          fetchInitial: () => getState().then((s) => s.questions),
+        });
+        answersCollection = createAnswersCollection({
+          wsClient: ws,
+          fetchInitial: () => getState().then((s) => s.answers),
+        });
+        teamsCollection = createTeamsCollection({
+          wsClient: ws,
+          fetchInitial: () => getState().then((s) => s.teams),
+        });
 
-      ready = true;
-    });
+        ready = true;
+      })
+      .catch((error: unknown) => {
+        connected = false;
+        loadError = error instanceof Error ? error.message : "Room could not be loaded.";
+      });
   });
 
   onDestroy(() => wsClient?.close());
@@ -124,10 +131,13 @@
       </div>
     </div>
     <div class="room-command-stack">
-      <div class="room-live-module" aria-label={connected ? "Room connected" : "Room reconnecting"}>
+      <div
+        class="room-live-module"
+        aria-label={loadError ? "Room unavailable" : connected ? "Room connected" : "Room reconnecting"}
+      >
         <div>
-          <span><i class:room-live-module__dot--warning={!connected}></i> Signal</span>
-          <span>{connected ? "Live" : "Syncing"}</span>
+          <span><i class:room-live-module__dot--warning={!connected || loadError}></i> Signal</span>
+          <span>{signalLabel}</span>
         </div>
         <strong>{roomCode}</strong>
       </div>
@@ -140,14 +150,18 @@
     </div>
   </section>
 
-  {#if !connected}
+  {#if !connected && !loadError}
     <div class="app-alert app-alert--warning" role="status" aria-live="assertive">
       Reconnecting...
     </div>
   {/if}
 
   <section class="room-content-panel">
-    {#if !ready}
+    {#if loadError}
+      <div class="app-alert app-alert--error" role="alert">
+        Could not load this room. Check the room code or try again in a moment.
+      </div>
+    {:else if !ready}
       <div class="app-loading-state">Connecting...</div>
     {:else}
       {@render children()}

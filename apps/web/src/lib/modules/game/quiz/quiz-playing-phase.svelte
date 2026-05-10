@@ -38,6 +38,9 @@
   const displaySelectedOption = $derived(submittedAnswer?.selectedOptionIds[0] ?? selectedOption);
   const displaySelectedOptions = $derived(submittedAnswer?.selectedOptionIds ?? selectedOptions);
   const answerProgress = $derived(`${answeredCount}/${totalPlayers}`);
+  const answerProgressPercent = $derived(
+    totalPlayers > 0 ? Math.min(100, Math.max(0, (answeredCount / totalPlayers) * 100)) : 0,
+  );
 
   function markSubmitted() {
     if (currentQuestion) localSubmittedQuestionId = currentQuestion.id;
@@ -110,15 +113,14 @@
       <TextInputControl bind:value={textAnswer} onSubmit={submitTextInput} disabled={isSubmitted} />
     {/if}
 
-    <div
-      class="mt-4 flex items-center justify-between rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm"
-      role="status"
-      aria-live="polite"
-    >
-      <span class={isSubmitted ? "text-green-300" : "text-white/60"}>
-        {isSubmitted ? "Answer submitted" : "Waiting for your answer"}
-      </span>
-      <span class="font-medium text-white">{answerProgress}</span>
+    <div class="answer-progress-card" role="status" aria-live="polite">
+      <div>
+        <span>{isSubmitted ? "Answer submitted" : "Waiting for your answer"}</span>
+        <strong>{answerProgress} answered</strong>
+      </div>
+      <div class="answer-progress-card__meter" style={`--answer-progress: ${answerProgressPercent}%`}>
+        <span></span>
+      </div>
     </div>
   </QuestionCard>
 {:else}

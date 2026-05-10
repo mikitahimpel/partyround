@@ -72,7 +72,11 @@
     </div>
 
     <div class="dashboard-live-board" aria-hidden="true">
-      <img class="dashboard-live-board__room" src="/images/props/game-room-hero.png" alt="" />
+      <img
+        class="dashboard-live-board__room dashboard-live-board__room--scene"
+        src="/images/props/quiz-podium-stage.png"
+        alt=""
+      />
       <img
         class="dashboard-live-board__question"
         src="/images/props/question-card-stack.png"

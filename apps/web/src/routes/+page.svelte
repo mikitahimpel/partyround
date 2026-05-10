@@ -172,7 +172,7 @@
 
     <div class="collage-board" aria-hidden="true">
       <div class="collage-halo"></div>
-      <img class="collage-room" src="/images/props/game-room-hero.png" alt="" />
+      <img class="collage-room collage-room--home" src="/images/props/game-room-hero.png" alt="" />
       <div class="landing-room-card">
         <div class="landing-room-card__meta">
           <span><i></i> Open</span>

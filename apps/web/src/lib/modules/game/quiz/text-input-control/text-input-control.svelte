@@ -12,7 +12,7 @@
   let { value = $bindable(""), onSubmit, placeholder = "Type your answer...", disabled = false }: Props = $props();
 </script>
 
-<form onsubmit={(e) => { e.preventDefault(); onSubmit(value); }} class="grid gap-2 sm:flex sm:items-start">
+<form onsubmit={(e) => { e.preventDefault(); onSubmit(value); }} class="quiz-text-answer">
   <div class="grid min-w-0 flex-1 gap-2">
     <Label for="quiz-text-answer" class="sr-only">Answer</Label>
     <Input
@@ -20,8 +20,10 @@
       bind:value
       {placeholder}
       {disabled}
-      class="flex-1"
+      class="game-input flex-1"
     />
   </div>
-  <Button type="submit" disabled={disabled || !value.trim()}>Submit answer</Button>
+  <Button type="submit" disabled={disabled || !value.trim()} class="game-submit-button">
+    Submit answer
+  </Button>
 </form>

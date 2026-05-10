@@ -30,7 +30,11 @@
   <section class="join-layout relative z-10 mx-auto grid min-h-[calc(100dvh-7rem)] max-w-6xl items-center gap-10 px-2 py-8 lg:grid-cols-[1fr_0.82fr]">
     <div class="collage-board join-stage order-2 lg:order-1" aria-hidden="true">
       <div class="collage-halo"></div>
-      <img class="collage-room" src="/images/props/game-room-hero.png" alt="" />
+      <img
+        class="collage-room collage-room--scene collage-room--lobby"
+        src="/images/props/lobby-invite-stage.png"
+        alt=""
+      />
       <div class="landing-room-card">
         <div class="landing-room-card__meta">
           <span><i></i> Open</span>

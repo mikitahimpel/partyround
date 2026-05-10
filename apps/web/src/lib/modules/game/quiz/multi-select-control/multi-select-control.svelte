@@ -15,16 +15,17 @@
   let { options, selected, onToggle, disabled = false }: Props = $props();
 </script>
 
-<div class="grid gap-2" role="group" aria-label="Select one or more answers">
-  {#each options as option}
+<div class="answer-options" role="group" aria-label="Select one or more answers">
+  {#each options as option, index}
     <Button
       variant={selected.includes(option.id) ? "default" : "outline"}
-      class="w-full justify-start text-left"
+      class="answer-option {selected.includes(option.id) ? 'answer-option--selected' : ''}"
       onclick={() => onToggle(option.id)}
       {disabled}
       aria-pressed={selected.includes(option.id)}
     >
-      {option.label}
+      <span class="answer-option__key">{String.fromCharCode(65 + index)}</span>
+      <span class="answer-option__label">{option.label}</span>
     </Button>
   {/each}
 </div>
