@@ -12,26 +12,32 @@
   };
   let { questionText, questionNumber, totalQuestions, difficulty, points, children }: Props = $props();
 
-  const difficultyColor: Record<string, string> = {
-    easy: "text-emerald-600",
-    medium: "text-amber-600",
-    hard: "text-red-600",
-    mixed: "text-violet-600",
-  };
+  const progress = $derived(
+    totalQuestions > 0 ? Math.min(100, Math.max(0, (questionNumber / totalQuestions) * 100)) : 0,
+  );
 </script>
 
-<Card.Root class="question-card mx-auto max-w-2xl">
+<Card.Root
+  class="question-card question-card--{difficulty} mx-auto max-w-2xl"
+  style={`--question-progress: ${progress}%`}
+>
+  <div class="question-card__art" aria-hidden="true">
+    <img src="/images/props/timer-puck.png" alt="" />
+  </div>
   <Card.Header>
-    <div class="flex items-center justify-between">
-      <span class="text-sm font-semibold text-neutral-500">Question {questionNumber}/{totalQuestions}</span>
-      <div class="flex gap-2 items-center">
-        <span class="text-sm font-semibold {difficultyColor[difficulty] ?? 'text-neutral-500'}">{difficulty}</span>
+    <div class="question-card__topline">
+      <span class="question-card__progress-label">Question {questionNumber}/{totalQuestions}</span>
+      <div class="question-card__pills">
+        <span class="question-card__difficulty">{difficulty}</span>
         {#if points}
-          <span class="text-sm font-semibold text-neutral-500">{points} pts</span>
+          <span class="question-card__points">{points} pts</span>
         {/if}
       </div>
     </div>
-    <Card.Title class="text-xl">{questionText}</Card.Title>
+    <div class="question-card__meter" aria-hidden="true">
+      <span></span>
+    </div>
+    <Card.Title class="question-card__title">{questionText}</Card.Title>
   </Card.Header>
   <Card.Content>
     {@render children()}

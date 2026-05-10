@@ -88,7 +88,11 @@
 
     <div class="collage-board min-h-[24rem]" aria-hidden="true">
       <div class="collage-halo"></div>
-      <img class="collage-room" src="/images/props/question-card-stack.png" alt="" />
+      <img
+        class="collage-room collage-room--scene collage-room--quiz"
+        src="/images/props/quiz-podium-stage.png"
+        alt=""
+      />
       <div class="landing-room-card">
         <div class="landing-room-card__meta">
           <span><i></i> Quiz room</span>

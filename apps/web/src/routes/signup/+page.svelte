@@ -36,7 +36,7 @@
       </div>
 
       <div class="auth-stage-preview auth-stage-preview--warm">
-        <img src="/images/props/game-room-hero.png" alt="" />
+        <img class="auth-stage-preview__image--host" src="/images/props/host-pass-stage.png" alt="" />
         <div class="auth-stage-module">
           <div>
             <span><i></i> New lobby</span>
@@ -53,7 +53,7 @@
 
     <div class="auth-form-stack space-y-4">
       <div class="auth-stage-preview auth-stage-preview--compact auth-stage-preview--warm lg:hidden">
-        <img src="/images/props/game-room-hero.png" alt="" />
+        <img class="auth-stage-preview__image--host" src="/images/props/host-pass-stage.png" alt="" />
         <div class="auth-stage-module">
           <div>
             <span><i></i> New lobby</span>

@@ -15,17 +15,18 @@
   let { options, selected, onSelect, disabled = false }: Props = $props();
 </script>
 
-<div class="grid gap-2" role="radiogroup" aria-label="Select an answer">
-  {#each options as option}
+<div class="answer-options" role="radiogroup" aria-label="Select an answer">
+  {#each options as option, index}
     <Button
       variant={selected === option.id ? "default" : "outline"}
-      class="w-full justify-start text-left"
+      class="answer-option {selected === option.id ? 'answer-option--selected' : ''}"
       onclick={() => onSelect(option.id)}
       {disabled}
       role="radio"
       aria-checked={selected === option.id}
     >
-      {option.label}
+      <span class="answer-option__key">{String.fromCharCode(65 + index)}</span>
+      <span class="answer-option__label">{option.label}</span>
     </Button>
   {/each}
 </div>
