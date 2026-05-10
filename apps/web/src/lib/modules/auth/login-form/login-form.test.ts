@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import LoginFormWrapper from "./login-form.test-wrapper.svelte";
 import type { SessionStore } from "$lib/core/session-store";
 import type { ApiClient } from "$lib/core/api-client";
@@ -68,5 +68,53 @@ describe("LoginForm", () => {
     });
 
     expect(screen.getByText("Use your host email to reopen saved lobbies.")).toBeTruthy();
+  });
+
+  test("shows required field errors without calling the API", async () => {
+    const apiClient = createMockApiClient();
+    render(LoginFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient },
+    });
+
+    const submitButton = screen.getByRole("button", { name: "Reopen lobby" });
+    await fireEvent.submit(submitButton.closest("form")!);
+
+    expect(await screen.findByText("Email is required")).toBeTruthy();
+    expect(screen.getByText("Password is required")).toBeTruthy();
+    expect(apiClient.post).not.toHaveBeenCalled();
+  });
+
+  test("validates email format before submitting", async () => {
+    const apiClient = createMockApiClient();
+    render(LoginFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient },
+    });
+
+    await fireEvent.input(screen.getByLabelText("Host email"), {
+      target: { value: "not-an-email" },
+    });
+    await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
+    await fireEvent.submit(screen.getByRole("button", { name: "Reopen lobby" }).closest("form")!);
+
+    expect(await screen.findByText("Enter a valid email address")).toBeTruthy();
+    expect(apiClient.post).not.toHaveBeenCalled();
+  });
+
+  test("shows authentication errors returned by the API", async () => {
+    const apiClient = createMockApiClient();
+    vi.mocked(apiClient.post).mockRejectedValueOnce(new Error("Invalid email or password"));
+    render(LoginFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient },
+    });
+
+    await fireEvent.input(screen.getByLabelText("Host email"), {
+      target: { value: "host@example.com" },
+    });
+    await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
+    await fireEvent.submit(screen.getByRole("button", { name: "Reopen lobby" }).closest("form")!);
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain("Invalid email or password"),
+    );
   });
 });

@@ -111,6 +111,18 @@ describe("createApiClient", () => {
     await expect(client.get("/private")).rejects.toThrow("Nope");
   });
 
+  test("throws API message values for failed JSON responses", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(
+        { message: "Invalid email or password", code: "INVALID_EMAIL_OR_PASSWORD" },
+        { status: 401 },
+      ),
+    );
+    const client = createApiClient("http://localhost:3000");
+
+    await expect(client.get("/private")).rejects.toThrow("Invalid email or password");
+  });
+
   test("throws status fallback for failed non-JSON responses", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("not json", { status: 500 }));
     const client = createApiClient("http://localhost:3000");
