@@ -190,48 +190,82 @@
     </div>
   </section>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-5 py-8 md:grid-cols-[0.72fr_1fr] md:items-end">
-    <div class="space-y-4">
-      <span class="public-kicker">What is inside</span>
-      <h2 class="font-clash text-4xl font-semibold leading-tight text-neutral-950">
-        One lobby for the games people actually start.
-      </h2>
+  <section class="landing-inside relative z-10 mx-auto w-full max-w-6xl py-8">
+    <div class="landing-inside__intro">
+      <div class="space-y-4">
+        <span class="public-kicker">What is inside</span>
+        <h2>One lobby. Two game modes. Zero dead air.</h2>
+      </div>
+      <p>
+        PartyRound keeps the whole night in one shared room: a short code,
+        live players, and rounds that feel ready before the group starts
+        drifting into the chat.
+      </p>
     </div>
-    <p class="max-w-2xl text-base leading-7 text-neutral-600 md:justify-self-end">
-      PartyRound keeps game night close to the group: fast joining, shared room
-      codes, and playful rounds that work whether everyone is on a couch or on a
-      call.
-    </p>
-  </section>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-4 py-4 md:grid-cols-2">
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
-      <Users class="mb-4 size-5 text-neutral-950" />
-      <p class="text-xs font-bold uppercase leading-none text-neutral-500">Mystery identity</p>
-      <h2 class="mt-3 font-clash text-3xl font-semibold leading-tight text-neutral-950">Who Am I</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Give each player a hidden role, ask yes-or-no questions, and chase the
-        reveal before the turn moves on.
-      </p>
-      <Button href="/who-am-i-game-online" variant="link" class="mt-5">
-        Explore Who Am I
-        <ArrowRight />
-      </Button>
-    </article>
+    <div class="landing-system">
+      <article class="landing-console" aria-label="PartyRound lobby preview">
+        <div class="landing-console__top">
+          <span class="landing-console__live"><i></i> Lobby live</span>
+          <span>4 joined</span>
+        </div>
 
-    <article class="rounded-lg border border-neutral-950/10 bg-white/70 p-5 shadow-[0_18px_44px_rgba(16,16,20,0.08)] backdrop-blur">
-      <Trophy class="mb-4 size-5 text-neutral-950" />
-      <p class="text-xs font-bold uppercase leading-none text-neutral-500">Live trivia</p>
-      <h2 class="mt-3 font-clash text-3xl font-semibold leading-tight text-neutral-950">Quiz rooms</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Generate questions, invite teams or solo players, and keep score while
-        everyone answers from their own device.
-      </p>
-      <Button href="/quiz-game-with-friends" variant="link" class="mt-5">
-        Explore quiz rooms
-        <ArrowRight />
-      </Button>
-    </article>
+        <div class="landing-console__main">
+          <p>Room code</p>
+          <strong>DEMO42</strong>
+          <span>Ready for the group chat, the call, or the couch.</span>
+        </div>
+
+        <div class="landing-console__flow">
+          <span><Link /> Share</span>
+          <span><Users /> Gather</span>
+          <span><Gamepad2 /> Play</span>
+        </div>
+
+        <div class="landing-console__meta">
+          <div>
+            <span>Join path</span>
+            <strong>No app</strong>
+          </div>
+          <div>
+            <span>Host view</span>
+            <strong>One room</strong>
+          </div>
+          <div>
+            <span>Round state</span>
+            <strong>Live sync</strong>
+          </div>
+        </div>
+      </article>
+
+      <div class="landing-game-choices">
+        <a href="/who-am-i-game-online" class="landing-game-choice landing-game-choice--who">
+          <div class="landing-game-choice__copy">
+            <span class="landing-game-choice__kicker"><Users /> Mystery identity</span>
+            <h3>Who Am I</h3>
+            <p>Hidden roles, yes-or-no questions, and a clean handoff to the next reveal.</p>
+          </div>
+          <img src="/images/props/mystery-role-token.png" alt="" aria-hidden="true" />
+          <span class="landing-game-choice__cta">
+            Explore
+            <ArrowRight />
+          </span>
+        </a>
+
+        <a href="/quiz-game-with-friends" class="landing-game-choice landing-game-choice--quiz">
+          <div class="landing-game-choice__copy">
+            <span class="landing-game-choice__kicker"><Trophy /> Live trivia</span>
+            <h3>Quiz rooms</h3>
+            <p>Generated questions, team or solo answers, and scoring everyone can follow.</p>
+          </div>
+          <img src="/images/props/question-card-stack.png" alt="" aria-hidden="true" />
+          <span class="landing-game-choice__cta">
+            Explore
+            <ArrowRight />
+          </span>
+        </a>
+      </div>
+    </div>
   </section>
 
   <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-5 py-10 lg:grid-cols-[1fr_0.86fr]">
