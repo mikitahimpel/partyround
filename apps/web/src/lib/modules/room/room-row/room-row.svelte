@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "$lib/ui/components/button";
+  import { ChevronRight } from "@lucide/svelte";
   import RoomThumb from "../room-thumb/room-thumb.svelte";
   import type { Room } from "@partyround/schema";
 
@@ -10,23 +10,20 @@
 
   const modeLabel = $derived(room.mode === "who-am-i" ? "Who Am I" : "Quiz");
   const isFallback = $derived(room.status === "archived");
+  const showStatus = $derived(room.status === "active" || room.status === "completed");
   const statusLabel = $derived(roomStatusLabel(room.status));
   const statusPillClass = $derived(statusPillVariant(room.status));
 
   function roomStatusLabel(status: Room["status"]) {
-    if (status === "created") return "ready";
     if (status === "active") return "live";
     if (status === "completed") return "completed";
-    if (status === "archived") return "archived";
-    return "open";
+    return "";
   }
 
   function statusPillVariant(status: Room["status"]) {
-    if (status === "active" || status === "created" || status === "open") {
-      return "dashboard-room__pill dashboard-room__pill--ready";
-    }
-    if (status === "completed") return "dashboard-room__pill dashboard-room__pill--wait";
-    return "dashboard-room__pill dashboard-room__pill--host";
+    if (status === "active") return "dashboard-room__pill dashboard-room__pill--live";
+    if (status === "completed") return "dashboard-room__pill dashboard-room__pill--done";
+    return "dashboard-room__pill";
   }
 </script>
 
@@ -43,7 +40,11 @@
     </div>
   </div>
   <div class="dashboard-room__actions">
-    <span class={statusPillClass}>{statusLabel}</span>
-    <Button variant="secondary" size="sm">Reopen</Button>
+    {#if showStatus}
+      <span class={statusPillClass}>{statusLabel}</span>
+    {/if}
+    <span class="dashboard-room__chev">
+      <ChevronRight />
+    </span>
   </div>
 </a>
