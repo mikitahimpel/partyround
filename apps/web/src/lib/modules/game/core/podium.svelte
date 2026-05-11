@@ -1,5 +1,6 @@
 <script lang="ts">
   import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
+  import * as m from "$lib/paraglide/messages";
 
   interface PodiumEntry {
     name: string;
@@ -13,18 +14,19 @@
 
   const top3 = $derived([...entries].sort((a, b) => b.score - a.score).slice(0, 3));
 
-  const rankLabel = (rank: number) => (rank === 1 ? "Winner" : `Place ${rank}`);
+  const rankLabel = (rank: number) =>
+    rank === 1 ? m.game_podium_rank_winner() : m.game_podium_rank_place({ rank });
 </script>
 
 {#if top3.length > 0}
-  <section class="results-rank-overview" aria-label="Top results">
+  <section class="results-rank-overview" aria-label={m.game_podium_results_aria()}>
     {#each top3 as entry, i}
       {@const rank = i + 1}
       <article class="results-rank-card results-rank-card--rank-{rank}">
         <div class="results-rank-card__topline">
           <span class="results-rank-card__rank">{rankLabel(rank)}</span>
           {#if rank === 1}
-            <span class="results-rank-card__badge">Round winner</span>
+            <span class="results-rank-card__badge">{m.game_podium_round_winner_badge()}</span>
           {/if}
         </div>
         <div class="results-rank-card__body">
@@ -34,7 +36,7 @@
           </div>
           <p class="results-rank-card__score">
             <span>{entry.score}</span>
-            <span>pts</span>
+            <span>{m.game_podium_points_suffix()}</span>
           </p>
         </div>
       </article>

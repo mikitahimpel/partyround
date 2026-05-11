@@ -7,6 +7,7 @@
   import { getApiClient } from "$lib/core";
   import { fetchMyRooms, EmptyRooms } from "$lib/modules/dashboard";
   import { RoomRow } from "$lib/modules/room";
+  import * as m from "$lib/paraglide/messages";
 
   const apiClient = getApiClient();
 
@@ -27,28 +28,28 @@
 </script>
 
 <svelte:head>
-  <title>Dashboard · PartyRound</title>
+  <title>{m.dashboard_head_title()}</title>
 </svelte:head>
 
 <div class="dashboard-page">
   <header class="dashboard-hero">
     <div class="dashboard-hero__copy">
-      <span class="public-kicker public-kicker--yellow">Signed in</span>
-      <h1 class="dashboard-hero__title">Host the next round.</h1>
+      <span class="public-kicker public-kicker--yellow">{m.dashboard_hero_kicker()}</span>
+      <h1 class="dashboard-hero__title">{m.dashboard_hero_title()}</h1>
       <p class="dashboard-hero__lead">
-        Pick a lobby, wake up the room, and keep game night moving.
+        {m.dashboard_hero_lead()}
       </p>
       <div class="dashboard-hero__actions">
         <Button href="/app/room/create" size="lg">
           <Plus />
-          Create lobby
+          {m.dashboard_hero_cta_create()}
         </Button>
         <Button
           href={featuredRoom ? `/app/room/${featuredRoom.code}` : "/join/DEMO42"}
           size="lg"
           variant="secondary"
         >
-          Join with a code
+          {m.dashboard_hero_cta_join()}
         </Button>
       </div>
     </div>
@@ -60,8 +61,8 @@
   <main class="dashboard-grid">
     <section class="dashboard-rooms">
       <div class="dashboard-section-head">
-        <h2>Your saved rooms</h2>
-        <a href="/app/room/create">See all →</a>
+        <h2>{m.dashboard_rooms_heading()}</h2>
+        <a href="/app/room/create">{m.dashboard_rooms_see_all()}</a>
       </div>
 
       {#if roomsQuery.isLoading}
@@ -77,7 +78,7 @@
           {/each}
         </div>
       {:else if roomsQuery.isError}
-        <div class="app-alert app-alert--error">Failed to load rooms</div>
+        <div class="app-alert app-alert--error">{m.dashboard_rooms_error()}</div>
       {:else if rooms.length === 0}
         <EmptyRooms />
       {:else}
@@ -90,16 +91,16 @@
     </section>
 
     <aside class="dashboard-quick">
-      <span class="public-kicker">Quick create</span>
-      <h3 class="dashboard-quick__title">Shape the next room.</h3>
+      <span class="public-kicker">{m.dashboard_quick_kicker()}</span>
+      <h3 class="dashboard-quick__title">{m.dashboard_quick_title()}</h3>
 
       <div class="dashboard-quick__field">
-        <Label for="quick-name">Room name</Label>
-        <Input id="quick-name" placeholder="Wednesday wind-down" disabled />
+        <Label for="quick-name">{m.dashboard_quick_name_label()}</Label>
+        <Input id="quick-name" placeholder={m.dashboard_quick_name_placeholder()} disabled />
       </div>
 
       <div class="dashboard-quick__field">
-        <Label>Mode</Label>
+        <Label>{m.dashboard_quick_mode_label()}</Label>
         <div class="dashboard-quick__opts">
           <button
             type="button"
@@ -107,8 +108,8 @@
             class:active={quickMode === "who-am-i"}
             onclick={() => (quickMode = "who-am-i")}
           >
-            <span class="dashboard-quick__opt-name">Who Am I</span>
-            <span class="dashboard-quick__opt-meta">3–10 · ~12 min</span>
+            <span class="dashboard-quick__opt-name">{m.dashboard_quick_mode_whoami_name()}</span>
+            <span class="dashboard-quick__opt-meta">{m.dashboard_quick_mode_whoami_meta()}</span>
           </button>
           <button
             type="button"
@@ -116,14 +117,14 @@
             class:active={quickMode === "quiz"}
             onclick={() => (quickMode = "quiz")}
           >
-            <span class="dashboard-quick__opt-name">Quiz round</span>
-            <span class="dashboard-quick__opt-meta">3–12 · ~15 min</span>
+            <span class="dashboard-quick__opt-name">{m.dashboard_quick_mode_quiz_name()}</span>
+            <span class="dashboard-quick__opt-meta">{m.dashboard_quick_mode_quiz_meta()}</span>
           </button>
         </div>
       </div>
 
       <Button href="/app/room/create" size="lg" class="w-full">
-        Open lobby
+        {m.dashboard_quick_open_lobby()}
         <ArrowRight />
       </Button>
     </aside>
@@ -131,21 +132,21 @@
 
   <section class="dashboard-stats">
     <div class="dashboard-stat">
-      <div class="dashboard-stat__lbl">Rooms hosted</div>
+      <div class="dashboard-stat__lbl">{m.dashboard_stats_rooms_hosted_label()}</div>
       <div class="dashboard-stat__num">{String(roomsHosted).padStart(2, "0")}</div>
       <div class="dashboard-stat__sub">
-        {rooms.filter((r) => r.status !== "archived").length} active
+        {m.dashboard_stats_rooms_hosted_sub({ count: rooms.filter((r) => r.status !== "archived").length })}
       </div>
     </div>
     <div class="dashboard-stat">
-      <div class="dashboard-stat__lbl">Players seated</div>
+      <div class="dashboard-stat__lbl">{m.dashboard_stats_players_seated_label()}</div>
       <div class="dashboard-stat__num">{String(seatCount).padStart(2, "0")}</div>
-      <div class="dashboard-stat__sub">Across {roomsHosted} rooms</div>
+      <div class="dashboard-stat__sub">{m.dashboard_stats_players_seated_sub({ count: roomsHosted })}</div>
     </div>
     <div class="dashboard-stat">
-      <div class="dashboard-stat__lbl">Longest streak</div>
+      <div class="dashboard-stat__lbl">{m.dashboard_stats_streak_label()}</div>
       <div class="dashboard-stat__num">{String(longestStreak).padStart(2, "0")}</div>
-      <div class="dashboard-stat__sub">Rounds in one night</div>
+      <div class="dashboard-stat__sub">{m.dashboard_stats_streak_sub()}</div>
     </div>
   </section>
 </div>

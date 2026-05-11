@@ -3,35 +3,34 @@
   import { ArrowRight, Gamepad2, Link, Sparkles, Users } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
   import { Button } from "$lib/ui/components/button";
+  import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
 
-  const title = "Free Online Party Games With Friends | PartyRound";
-  const description =
-    "Create a room, share a code, and play online party games with friends in your browser. Start Who Am I and quiz rounds with no download.";
+  const title = $derived(m.landing_partygames_seo_title());
+  const description = $derived(m.landing_partygames_seo_description());
 
-  const faqItems = [
+  const faqItems = $derived([
     {
-      question: "Can we play without downloading an app?",
-      answer:
-        "Yes. Players join from a browser with a room code, so the host can start a round without asking everyone to install anything.",
+      question: m.landing_partygames_faq_q1(),
+      answer: m.landing_partygames_faq_a1(),
     },
     {
-      question: "What games are available?",
-      answer:
-        "The app currently supports Who Am I style guessing rounds and quiz rooms, with more party game formats designed around the same shared lobby flow.",
+      question: m.landing_partygames_faq_q2(),
+      answer: m.landing_partygames_faq_a2(),
     },
     {
-      question: "Is it good for remote game night?",
-      answer:
-        "Yes. The room code flow works for remote groups, house parties, classrooms, and team icebreakers where everyone already has a phone nearby.",
+      question: m.landing_partygames_faq_q3(),
+      answer: m.landing_partygames_faq_a3(),
     },
-  ];
+  ]);
 
   const pageSchema = $derived([
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
-      name: "Free Online Party Games With Friends",
+      name: m.landing_partygames_schema_name(),
       description,
+      inLanguage: getLocale(),
       url: new URL("/online-party-games", page.url.origin).toString(),
       isPartOf: {
         "@type": "WebSite",
@@ -42,6 +41,7 @@
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
+      inLanguage: getLocale(),
       mainEntity: faqItems.map((item) => ({
         "@type": "Question",
         name: item.question,
@@ -63,29 +63,28 @@
       <span>PartyRound</span>
     </a>
     <div class="flex items-center gap-2">
-      <Button variant="ghost" size="sm" href="/login">Sign in</Button>
-      <Button variant="ghost" size="sm" href="/join/DEMO42">Join demo</Button>
+      <Button variant="ghost" size="sm" href="/login">{m.landing_partygames_nav_sign_in()}</Button>
+      <Button variant="ghost" size="sm" href="/join/DEMO42">{m.landing_partygames_nav_join_demo()}</Button>
     </div>
   </nav>
 
   <section class="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 py-10 lg:grid-cols-[1fr_0.82fr] lg:py-16">
     <div class="flex flex-col items-start gap-7">
-      <span class="public-kicker">Online party games</span>
+      <span class="public-kicker">{m.landing_partygames_kicker()}</span>
       <div class="space-y-5">
-        <h1 class="display-title max-w-[10ch]">Free online party games with friends</h1>
+        <h1 class="display-title max-w-[10ch]">{m.landing_partygames_hero_title()}</h1>
         <p class="display-copy">
-          Start a browser room, share the code, and play quick rounds of Who Am I
-          and quiz games with friends. No download, no setup ceremony.
+          {m.landing_partygames_hero_copy()}
         </p>
       </div>
 
       <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Button href="/login" size="lg" class="w-full sm:w-auto">
-          Create a room
+          {m.landing_partygames_cta_create()}
           <ArrowRight />
         </Button>
         <Button href="/join/DEMO42" size="lg" variant="outline" class="w-full sm:w-auto">
-          Try demo room
+          {m.landing_partygames_cta_demo()}
         </Button>
       </div>
     </div>
@@ -99,16 +98,16 @@
       />
       <div class="landing-room-card">
         <div class="landing-room-card__meta">
-          <span><i></i> Browser room</span>
-          <span>Live</span>
+          <span><i></i> {m.landing_partygames_card_meta_label()}</span>
+          <span>{m.landing_partygames_card_meta_status()}</span>
         </div>
-        <strong>DEMO42</strong>
+        <strong>{m.landing_partygames_card_headline()}</strong>
         <div class="landing-room-card__players">
           <span></span>
           <span></span>
           <span></span>
           <span></span>
-          <em>4 joined</em>
+          <em>{m.landing_partygames_card_players_caption({ count: 4 })}</em>
         </div>
       </div>
     </div>
@@ -117,41 +116,37 @@
   <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-4 py-8 md:grid-cols-3">
     <article class="story-card">
       <Link class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">Share one link</h2>
+      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_partygames_feature1_title()}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Send a room code to the group and let everyone join from the device they
-        already have open.
+        {m.landing_partygames_feature1_copy()}
       </p>
     </article>
     <article class="story-card">
       <Gamepad2 class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">Pick a quick game</h2>
+      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_partygames_feature2_title()}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Run a <a href="/who-am-i-game-online" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">Who Am I guessing round</a>,
-        switch into a <a href="/quiz-game-with-friends" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">quiz game</a>,
-        and keep game night moving without changing tools.
+        {m.landing_partygames_feature2_copy_before()}
+        <a href="/who-am-i-game-online" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">{m.landing_partygames_feature2_link_whoami()}</a>{m.landing_partygames_feature2_copy_middle()}
+        <a href="/quiz-game-with-friends" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">{m.landing_partygames_feature2_link_quiz()}</a>{m.landing_partygames_feature2_copy_after()}
       </p>
     </article>
     <article class="story-card">
       <Users class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">Play as a group</h2>
+      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_partygames_feature3_title()}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Use it for remote hangouts, house parties, classrooms, team icebreakers,
-        and family game night.
+        {m.landing_partygames_feature3_copy()}
       </p>
     </article>
   </section>
 
   <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-8 py-10 lg:grid-cols-[0.75fr_1fr]">
     <div class="space-y-4">
-      <span class="public-kicker">Why it works</span>
+      <span class="public-kicker">{m.landing_partygames_why_kicker()}</span>
       <h2 class="font-clash text-4xl font-semibold leading-tight text-neutral-950">
-        Built for the moment when everyone is already in the room.
+        {m.landing_partygames_why_title()}
       </h2>
       <p class="text-base leading-7 text-neutral-600">
-        The best online party games remove friction. PartyRound keeps the host
-        in control, gives every player a fast join path, and focuses each round
-        on guessing, laughing, and scoring instead of account setup.
+        {m.landing_partygames_why_copy()}
       </p>
     </div>
 
@@ -170,13 +165,13 @@
   <section class="cta-band mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center">
     <div>
       <Sparkles class="mb-3 size-5 text-[#f5d75c]" />
-      <h2 class="font-clash text-3xl font-semibold leading-tight">Start the next round now.</h2>
+      <h2 class="font-clash text-3xl font-semibold leading-tight">{m.landing_partygames_cta_band_title()}</h2>
       <p class="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-        Create a room, invite friends, and keep the party game flow in one browser tab.
+        {m.landing_partygames_cta_band_copy()}
       </p>
     </div>
     <Button href="/login" size="lg" variant="secondary" class="w-full sm:w-auto">
-      Create room
+      {m.landing_partygames_cta_band_button()}
       <ArrowRight />
     </Button>
   </section>

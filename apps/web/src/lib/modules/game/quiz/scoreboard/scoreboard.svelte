@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
   import { Podium } from "$lib/modules/game/core";
+  import * as m from "$lib/paraglide/messages";
 
   interface ScoreEntry {
     name: string;
@@ -13,12 +14,14 @@
     entries: ReadonlyArray<ScoreEntry>;
     title?: string;
   };
-  let { entries, title = "Scoreboard" }: Props = $props();
+  let { entries, title = m.game_quiz_scoreboard_title() }: Props = $props();
 
   const sorted = $derived([...entries].sort((a, b) => b.score - a.score));
   const playerCount = $derived(entries.length);
 
-  const answerLabel = (entry: ScoreEntry) => `${entry.correctCount}/${entry.totalCount} correct`;
+  const answerLabel = (entry: ScoreEntry) =>
+    m.game_quiz_scoreboard_correct_long({ correct: entry.correctCount, total: entry.totalCount });
+  const subtitle = $derived(m.game_quiz_scoreboard_subtitle({ count: playerCount }));
 </script>
 
 <Podium entries={entries} />
@@ -27,16 +30,16 @@
   <Card.Header class="scoreboard-card__header">
     <div class="scoreboard-card__header-copy">
       <Card.Title>{title}</Card.Title>
-      <p>{playerCount} {playerCount === 1 ? "player" : "players"} ranked by points</p>
+      <p>{subtitle}</p>
     </div>
   </Card.Header>
   <Card.Content class="min-w-0">
     <div class="scoreboard-table" role="table" aria-label={title}>
       <div class="scoreboard-table__row scoreboard-table__row--head" role="row">
-        <span role="columnheader">#</span>
-        <span role="columnheader">Player</span>
-        <span role="columnheader">Correct</span>
-        <span role="columnheader">Points</span>
+        <span role="columnheader">{m.game_quiz_scoreboard_column_rank()}</span>
+        <span role="columnheader">{m.game_quiz_scoreboard_column_player()}</span>
+        <span role="columnheader">{m.game_quiz_scoreboard_column_correct()}</span>
+        <span role="columnheader">{m.game_quiz_scoreboard_column_points()}</span>
       </div>
       {#each sorted as entry, i}
         <div
@@ -53,7 +56,7 @@
             </span>
           </span>
           <span class="scoreboard-table__metric scoreboard-table__metric--points" role="cell">
-            {entry.score} pts
+            {m.game_quiz_scoreboard_points({ score: entry.score })}
           </span>
         </div>
       {/each}

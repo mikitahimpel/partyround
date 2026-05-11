@@ -3,11 +3,12 @@
   import Seo from "$lib/components/seo.svelte";
   import { LoginForm } from "$lib/modules/auth";
   import { Button } from "$lib/ui/components/button";
+  import * as m from "$lib/paraglide/messages";
 </script>
 
 <Seo
-  title="Host Sign In | PartyRound"
-  description="Sign in to reopen saved rooms, prompts, and player seats for PartyRound."
+  title={m.auth_login_seo_title()}
+  description={m.auth_login_seo_description()}
   path="/login"
   noindex
 />
@@ -20,7 +21,7 @@
     </a>
     <Button variant="ghost" size="sm" href="/">
       <ArrowLeft />
-      Home
+      {m.auth_nav_home()}
     </Button>
   </nav>
 

@@ -5,6 +5,7 @@
   import Seo from "$lib/components/seo.svelte";
   import { getSessionStore } from "$lib/core";
   import Header from "$lib/components/header.svelte";
+  import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
 
@@ -30,8 +31,8 @@
 </script>
 
 <Seo
-  title="Rooms | PartyRound"
-  description="Manage private PartyRound rooms."
+  title={m.room_app_seo_title()}
+  description={m.room_app_seo_description()}
   path="/app/dashboard"
   noindex
 />

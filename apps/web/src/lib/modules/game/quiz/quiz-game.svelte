@@ -13,6 +13,7 @@
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
   import { Button } from "$lib/ui/components/button";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   type UserInfo = {
     id: string;
@@ -58,7 +59,7 @@
     Array.from(new Set(players.data.map((player) => player.userId))).sort(),
   );
   const displayNameFor = (playerId: string) =>
-    playerNames.get(playerId) ?? (playerId === currentUserId ? "You" : playerId);
+    playerNames.get(playerId) ?? (playerId === currentUserId ? m.game_quiz_player_you() : playerId);
   const currentQuestionAnswers = $derived(
     currentQuestion
       ? answers.data.filter((answer) => answer.questionId === currentQuestion.id)
@@ -126,7 +127,7 @@
   });
 
   function buildBalancedTeams(teamPlayers: ReadonlyArray<Player>) {
-    const teamNames = ["Team A", "Team B"];
+    const teamNames = [m.game_quiz_team_default_name_a(), m.game_quiz_team_default_name_b()];
     const groups = teamNames.map((name, index) => ({
       id: `team-${index + 1}`,
       name,
@@ -153,15 +154,15 @@
     {#if status === "planning"}
       <div class="game-phase-header">
         <div>
-          <span class="public-kicker">Setup</span>
-          <h2>Quiz Setup</h2>
-          <p>Choose a theme and let the room fill with questions.</p>
+          <span class="public-kicker">{m.game_quiz_planning_kicker()}</span>
+          <h2>{m.game_quiz_planning_title()}</h2>
+          <p>{m.game_quiz_planning_copy()}</p>
         </div>
       </div>
       {#if isAdmin}
         <QuizConfigForm {roomCode} {teamMode} onGenerated={configureQuiz} />
       {:else}
-        <p class="app-loading-state">Waiting for the host to configure the quiz...</p>
+        <p class="app-loading-state">{m.game_quiz_planning_waiting()}</p>
       {/if}
 
     {:else if status === "playing"}
@@ -178,9 +179,9 @@
     {:else if status === "round-ended"}
       <div class="game-phase-header results-hero">
         <div>
-          <span class="public-kicker">Results</span>
-          <h2>Round Complete</h2>
-          <p>Celebrate the round, check the answers, then keep the room moving.</p>
+          <span class="public-kicker">{m.game_quiz_ended_kicker()}</span>
+          <h2>{m.game_quiz_ended_title()}</h2>
+          <p>{m.game_quiz_ended_copy()}</p>
         </div>
         <div class="results-hero__art" aria-hidden="true">
           <img
@@ -193,12 +194,12 @@
       {#if teamMode === "teams" && teamScoreEntries.length > 0}
         <TeamScoreboard teams={teamScoreEntries} />
       {:else}
-        <Scoreboard entries={scoreEntries} title="Answer Breakdown" />
+        <Scoreboard entries={scoreEntries} title={m.game_quiz_ended_breakdown_title()} />
       {/if}
       {#if isAdmin}
         <div class="game-command-row results-action-row">
           <Button onclick={() => sendAction("next-round", {})} size="lg">
-            Next Round
+            {m.game_next_round_button()}
           </Button>
         </div>
       {/if}

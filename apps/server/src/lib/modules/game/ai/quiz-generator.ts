@@ -5,25 +5,47 @@ import { AiGenerationError } from "../game-errors";
 
 export type { AiModelConfig, AiProvider } from "./model";
 
+export type QuizLocale = "en" | "ru";
+
+const LOCALE_LANGUAGE_NAMES: Record<QuizLocale, string> = {
+  en: "English",
+  ru: "Russian",
+};
+
+const resolveLanguageName = (locale: string | undefined): string => {
+  if (locale && locale in LOCALE_LANGUAGE_NAMES) {
+    return LOCALE_LANGUAGE_NAMES[locale as QuizLocale];
+  }
+  return LOCALE_LANGUAGE_NAMES.en;
+};
+
 export class QuizGeneratorService extends Context.Tag("QuizGeneratorService")<
   QuizGeneratorService,
   {
     readonly generate: (args: {
       config: QuizConfig;
       excludeHashes: ReadonlyArray<string>;
+      locale?: string;
     }) => Effect.Effect<typeof QuizGeneratedSpec.Type, AiGenerationError>;
   }
 >() {}
 
 const MAX_RETRIES = 3;
 
-const buildPrompt = (config: QuizConfig, excludeHashes: ReadonlyArray<string>): string => {
+const buildPrompt = (
+  config: QuizConfig,
+  excludeHashes: ReadonlyArray<string>,
+  locale: string | undefined,
+): string => {
+  const languageName = resolveLanguageName(locale);
   const parts = [
     `Generate a quiz with ${config.questionCount} questions.`,
     `Primary theme: ${config.primaryTheme}`,
     config.secondaryTheme ? `Secondary theme: ${config.secondaryTheme}` : "",
     `Category: ${config.category}`,
     `Difficulty: ${config.difficulty}`,
+    "",
+    `Generate the questions in ${languageName}. All text — question, options, correct answers, and explanations — must be in ${languageName}.`,
     "",
     "Each question must have:",
     "- A unique id (UUID format)",
@@ -95,8 +117,8 @@ export const makeQuizGeneratorLayer = () =>
       const languageModel = yield* LanguageModel.LanguageModel;
 
       return {
-        generate: ({ config: quizConfig, excludeHashes }) => {
-          const prompt = buildPrompt(quizConfig, excludeHashes);
+        generate: ({ config: quizConfig, excludeHashes, locale }) => {
+          const prompt = buildPrompt(quizConfig, excludeHashes, locale);
 
           const attempt = (
             n: number,

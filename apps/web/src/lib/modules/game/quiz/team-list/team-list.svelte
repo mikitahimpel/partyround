@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
+  import * as m from "$lib/paraglide/messages";
 
   interface Team {
     id: string;
@@ -11,7 +12,7 @@
     teams: ReadonlyArray<Team>;
     title?: string;
   };
-  let { teams, title = "Teams" }: Props = $props();
+  let { teams, title = m.game_quiz_team_list_title() }: Props = $props();
 </script>
 
 <Card.Root class="game-form-card">

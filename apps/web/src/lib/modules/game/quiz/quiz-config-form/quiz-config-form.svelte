@@ -6,6 +6,7 @@
   import * as Card from "$lib/ui/components/card";
   import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     roomCode: string;
@@ -69,23 +70,23 @@
 
 <Card.Root class="game-form-card">
   <Card.Header>
-    <Card.Title>Quiz Setup</Card.Title>
-    <Card.Description>Configure your quiz round</Card.Description>
+    <Card.Title>{m.game_quiz_config_title()}</Card.Title>
+    <Card.Description>{m.game_quiz_config_description()}</Card.Description>
   </Card.Header>
   <Card.Content>
     <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
       <div class="space-y-2">
-        <Label for="primaryTheme">Theme</Label>
+        <Label for="primaryTheme">{m.game_quiz_config_theme_label()}</Label>
         <Input
           id="primaryTheme"
           bind:value={primaryTheme}
-          placeholder="e.g. Space exploration, World War II"
+          placeholder={m.game_quiz_config_theme_placeholder()}
           required
         />
       </div>
 
       <div class="space-y-2">
-        <Label for="category">Category</Label>
+        <Label for="category">{m.game_quiz_config_category_label()}</Label>
         <select
           id="category"
           bind:value={category}
@@ -98,7 +99,7 @@
       </div>
 
       <div class="space-y-2">
-        <Label for="difficulty">Difficulty</Label>
+        <Label for="difficulty">{m.game_quiz_config_difficulty_label()}</Label>
         <select
           id="difficulty"
           bind:value={difficulty}
@@ -111,7 +112,7 @@
       </div>
 
       <div class="space-y-2">
-        <Label for="questionCount">Number of Questions</Label>
+        <Label for="questionCount">{m.game_quiz_config_question_count_label()}</Label>
         <Input
           id="questionCount"
           type="number"
@@ -122,11 +123,11 @@
       </div>
 
       {#if mutation.isError}
-        <p class="text-sm text-red-500">Failed to generate quiz. Please try again.</p>
+        <p class="text-sm text-red-500">{m.game_quiz_config_error()}</p>
       {/if}
 
       <Button type="submit" disabled={mutation.isPending || !primaryTheme.trim()} class="w-full">
-        {mutation.isPending ? "Generating..." : "Generate & Start Quiz"}
+        {mutation.isPending ? m.game_quiz_config_submit_loading() : m.game_quiz_config_submit()}
       </Button>
     </form>
   </Card.Content>

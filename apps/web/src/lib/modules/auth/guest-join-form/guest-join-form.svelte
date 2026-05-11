@@ -5,6 +5,7 @@
   import { Label } from "$lib/ui/components/label";
   import { joinRoomAsGuest } from "$lib/modules/room";
   import { getSessionStore, getApiClient } from "$lib/core";
+  import * as m from "$lib/paraglide/messages";
 
   const sessionStore = getSessionStore();
   const apiClient = getApiClient();
@@ -32,11 +33,11 @@
 
 <form onsubmit={(e) => { e.preventDefault(); void handleSubmit(); }} class="space-y-5">
   <div class="space-y-2 text-left">
-    <Label for="displayName">Stage name</Label>
+    <Label for="displayName">{m.auth_guest_join_name_label()}</Label>
     <Input
       id="displayName"
       bind:value={displayName}
-      placeholder="What should friends call you?"
+      placeholder={m.auth_guest_join_name_placeholder()}
       required
     />
   </div>
@@ -48,7 +49,7 @@
     size="lg"
     disabled={joining || !displayName.trim()}
   >
-    {joining ? "Joining..." : "Enter room"}
+    {joining ? m.auth_guest_join_submit_loading() : m.auth_guest_join_submit()}
     <ArrowRight />
   </Button>
 </form>

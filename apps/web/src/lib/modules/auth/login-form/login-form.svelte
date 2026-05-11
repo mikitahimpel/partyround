@@ -5,6 +5,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getSessionStore, getApiClient } from "$lib/core";
+  import * as m from "$lib/paraglide/messages";
   import { login } from "../auth-service";
   import {
     AuthFieldSchemas,
@@ -20,7 +21,7 @@
 
   function getSubmitErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message) return error.message;
-    return "We couldn't reopen your lobby. Check your email and password.";
+    return m.auth_login_submit_error_default();
   }
 
   const form = createForm(() => ({
@@ -39,11 +40,10 @@
 </script>
 
 <section class="auth-panel">
-  <span class="public-kicker public-kicker--cyan">Host pass</span>
-  <h1 class="auth-panel__title">Reopen the lobby.</h1>
+  <span class="public-kicker public-kicker--cyan">{m.auth_login_kicker()}</span>
+  <h1 class="auth-panel__title">{m.auth_login_title()}</h1>
   <p class="auth-panel__copy">
-    Your saved rooms, prompts, and player seats are waiting for the next
-    reveal.
+    {m.auth_login_subtitle()}
   </p>
 
   <form
@@ -64,11 +64,11 @@
     >
       {#snippet children(field)}
         <div class="auth-panel__field">
-          <Label for={field.name}>Host email</Label>
+          <Label for={field.name}>{m.auth_login_email_label()}</Label>
           <Input
             id={field.name}
             type="email"
-            placeholder="m@example.com"
+            placeholder={m.auth_login_email_placeholder()}
             value={field.state.value}
             aria-invalid={field.state.meta.errors.length > 0}
             aria-describedby={field.state.meta.errors.length > 0
@@ -99,7 +99,7 @@
     >
       {#snippet children(field)}
         <div class="auth-panel__field">
-          <Label for={field.name}>Password</Label>
+          <Label for={field.name}>{m.auth_login_password_label()}</Label>
           <Input
             id={field.name}
             type="password"
@@ -140,7 +140,7 @@
           class="w-full"
           disabled={!state.canSubmit || state.isSubmitting}
         >
-          {state.isSubmitting ? "Reopening..." : "Enter lobby"}
+          {state.isSubmitting ? m.auth_login_submit_loading() : m.auth_login_submit()}
           <ArrowRight />
         </Button>
       {/snippet}
@@ -149,9 +149,9 @@
 
   <div class="auth-panel__meta">
     <span>
-      New to the room?
-      <a href="/signup">Sign up</a>
+      {m.auth_login_signup_prompt()}
+      <a href="/signup">{m.auth_login_signup_cta()}</a>
     </span>
-    <a href="/signup">Lost the password</a>
+    <a href="/signup">{m.auth_login_forgot_password()}</a>
   </div>
 </section>

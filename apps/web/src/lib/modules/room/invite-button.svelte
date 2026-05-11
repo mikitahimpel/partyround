@@ -2,6 +2,7 @@
   import { Button } from "$lib/ui/components/button";
   import { Copy, Share2, Check } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     roomCode: string;
@@ -18,7 +19,7 @@
     const url = getInviteUrl();
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Join my game!", url });
+        await navigator.share({ title: m.room_invite_share_title(), url });
         return;
       } catch {
         // User cancelled or share failed, fall through to copy
@@ -30,7 +31,7 @@
   async function copyLink() {
     await navigator.clipboard.writeText(getInviteUrl());
     copied = true;
-    toast.success("Invite link copied!");
+    toast.success(m.room_invite_link_copied_toast());
     setTimeout(() => { copied = false; }, 2000);
   }
 
@@ -40,12 +41,12 @@
 <Button variant="outline" size="sm" onclick={share} class="invite-button">
   {#if copied}
     <Check class="w-4 h-4 mr-1.5" />
-    Copied
+    {m.room_invite_copied()}
   {:else if canShare}
     <Share2 class="w-4 h-4 mr-1.5" />
-    Invite
+    {m.room_invite_share()}
   {:else}
     <Copy class="w-4 h-4 mr-1.5" />
-    Copy Link
+    {m.room_invite_copy_link()}
   {/if}
 </Button>

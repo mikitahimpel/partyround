@@ -14,6 +14,7 @@
   import { fetchRoomByCode } from "$lib/modules/room";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import type { GameModeId, QuizTeamMode } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   const roomCode = page.params.roomCode ?? "";
   const userId = getSessionStore().getUserId() ?? "anonymous";
@@ -54,11 +55,11 @@
 </script>
 
 <svelte:head>
-  <title>Room {roomCode} · PartyRound</title>
+  <title>{m.room_lobby_head_title({ code: roomCode })}</title>
 </svelte:head>
 
 {#if !gameState.isReady}
-  <p class="app-loading-state">Loading game state...</p>
+  <p class="app-loading-state">{m.room_lobby_loading_state()}</p>
 
 {:else}
   {#key currentStatus}

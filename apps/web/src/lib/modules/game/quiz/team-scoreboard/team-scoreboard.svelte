@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
+  import * as m from "$lib/paraglide/messages";
 
   interface TeamScore {
     teamId: string;
@@ -12,7 +13,7 @@
     teams: ReadonlyArray<TeamScore>;
     title?: string;
   };
-  let { teams, title = "Team Scoreboard" }: Props = $props();
+  let { teams, title = m.game_quiz_team_scoreboard_title() }: Props = $props();
 
   const sorted = $derived([...teams].sort((a, b) => b.score - a.score));
 </script>
@@ -21,7 +22,7 @@
   <Card.Header class="scoreboard-card__header">
     <div class="scoreboard-card__header-copy">
       <Card.Title>{title}</Card.Title>
-      <p>Team totals and member points.</p>
+      <p>{m.game_quiz_team_scoreboard_subtitle()}</p>
     </div>
   </Card.Header>
   <Card.Content class="team-scoreboard-list">

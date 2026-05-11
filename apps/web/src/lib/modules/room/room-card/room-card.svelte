@@ -3,22 +3,23 @@
   import * as Card from "$lib/ui/components/card";
   import RoomThumb from "../room-thumb/room-thumb.svelte";
   import type { Room } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     room: Room;
   };
   let { room }: Props = $props();
 
-  const modeLabel = $derived(room.mode === "who-am-i" ? "Who Am I" : "Quiz");
+  const modeLabel = $derived(room.mode === "who-am-i" ? m.room_card_mode_whoami() : m.room_card_mode_quiz());
   const isFallback = $derived(room.status === "archived");
   const statusLabel = $derived(roomStatusLabel(room.status));
 
   function roomStatusLabel(status: Room["status"]) {
-    if (status === "created") return "ready";
-    if (status === "active") return "live";
-    if (status === "completed") return "completed";
-    if (status === "archived") return "archived";
-    return "open";
+    if (status === "created") return m.room_card_status_ready();
+    if (status === "active") return m.room_card_status_live();
+    if (status === "completed") return m.room_card_status_completed();
+    if (status === "archived") return m.room_card_status_archived();
+    return m.room_card_status_open();
   }
 </script>
 
@@ -34,7 +35,7 @@
         <div class="room-card__copy">
           <Card.Title>{room.name}</Card.Title>
           <Card.Description>
-            Code: {room.code}
+            {m.room_card_code({ code: room.code })}
           </Card.Description>
         </div>
       </div>
@@ -47,7 +48,7 @@
       </div>
       <span class="room-card__seats">
         <Users />
-        max {room.maxPlayers} players
+        {m.room_card_seats({ count: room.maxPlayers })}
       </span>
       <ArrowRight class="room-card__arrow" />
     </Card.Footer>

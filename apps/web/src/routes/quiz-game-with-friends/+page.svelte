@@ -3,35 +3,34 @@
   import { ArrowRight, Sparkles, Trophy, Users } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
   import { Button } from "$lib/ui/components/button";
+  import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
 
-  const title = "Quiz Game With Friends Online | PartyRound";
-  const description =
-    "Host a quiz game with friends online. Create a room, generate questions, invite players, and run a live browser trivia round.";
+  const title = $derived(m.landing_quiz_seo_title());
+  const description = $derived(m.landing_quiz_seo_description());
 
-  const faqItems = [
+  const faqItems = $derived([
     {
-      question: "Can I host a quiz game online?",
-      answer:
-        "Yes. Create a room, configure the quiz, and invite friends with a code so everyone can answer from their browser.",
+      question: m.landing_quiz_faq_q1(),
+      answer: m.landing_quiz_faq_a1(),
     },
     {
-      question: "Does it support teams?",
-      answer:
-        "Quiz rooms are built for group play, including team-style scoring flows for parties, classrooms, and remote game night.",
+      question: m.landing_quiz_faq_q2(),
+      answer: m.landing_quiz_faq_a2(),
     },
     {
-      question: "Do players need accounts?",
-      answer:
-        "Guests can join a room with a code. Host accounts are used to create and manage saved rooms.",
+      question: m.landing_quiz_faq_q3(),
+      answer: m.landing_quiz_faq_a3(),
     },
-  ];
+  ]);
 
   const pageSchema = $derived([
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
-      name: "Quiz Game With Friends Online",
+      name: m.landing_quiz_schema_name(),
       description,
+      inLanguage: getLocale(),
       url: new URL("/quiz-game-with-friends", page.url.origin).toString(),
       isPartOf: {
         "@type": "WebSite",
@@ -42,6 +41,7 @@
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
+      inLanguage: getLocale(),
       mainEntity: faqItems.map((item) => ({
         "@type": "Question",
         name: item.question,
@@ -62,26 +62,25 @@
       <span class="brand-mark" aria-hidden="true"></span>
       <span>PartyRound</span>
     </a>
-    <Button variant="ghost" size="sm" href="/online-party-games">All games</Button>
+    <Button variant="ghost" size="sm" href="/online-party-games">{m.landing_quiz_nav_all_games()}</Button>
   </nav>
 
   <section class="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 py-10 lg:grid-cols-[1fr_0.82fr] lg:py-16">
     <div class="flex flex-col items-start gap-7">
-      <span class="public-kicker">Quiz game</span>
+      <span class="public-kicker">{m.landing_quiz_kicker()}</span>
       <div class="space-y-5">
-        <h1 class="display-title max-w-[10ch]">Quiz game with friends online</h1>
+        <h1 class="display-title max-w-[10ch]">{m.landing_quiz_hero_title()}</h1>
         <p class="display-copy">
-          Host a live trivia room, invite players with a code, and run fast quiz
-          rounds from the browser.
+          {m.landing_quiz_hero_copy()}
         </p>
       </div>
       <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Button href="/login" size="lg" class="w-full sm:w-auto">
-          Create quiz room
+          {m.landing_quiz_cta_create()}
           <ArrowRight />
         </Button>
         <Button href="/join/DEMO42" size="lg" variant="outline" class="w-full sm:w-auto">
-          Join demo
+          {m.landing_quiz_cta_join_demo()}
         </Button>
       </div>
     </div>
@@ -95,16 +94,16 @@
       />
       <div class="landing-room-card">
         <div class="landing-room-card__meta">
-          <span><i></i> Quiz room</span>
-          <span>Q1</span>
+          <span><i></i> {m.landing_quiz_card_meta_label()}</span>
+          <span>{m.landing_quiz_card_meta_round()}</span>
         </div>
-        <strong>TRIVIA</strong>
+        <strong>{m.landing_quiz_card_headline()}</strong>
         <div class="landing-room-card__players">
           <span></span>
           <span></span>
           <span></span>
           <span></span>
-          <em>4 answering</em>
+          <em>{m.landing_quiz_card_players_caption({ count: 4 })}</em>
         </div>
       </div>
     </div>
@@ -113,38 +112,37 @@
   <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-4 py-8 md:grid-cols-3">
     <article class="story-card">
       <Sparkles class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">Generate questions</h2>
+      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_quiz_feature1_title()}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Build quiz rounds around the topic, difficulty, and answer format your
-        group wants.
+        {m.landing_quiz_feature1_copy()}
       </p>
     </article>
     <article class="story-card">
       <Users class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">Invite the room</h2>
+      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_quiz_feature2_title()}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Share a code and let players answer from their own phones during the live round.
+        {m.landing_quiz_feature2_copy()}
       </p>
     </article>
     <article class="story-card">
       <Trophy class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">Score the group</h2>
+      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_quiz_feature3_title()}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Keep track of answers and scores so the room can move through each question.
+        {m.landing_quiz_feature3_copy()}
       </p>
     </article>
   </section>
 
   <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-8 py-10 lg:grid-cols-[0.75fr_1fr]">
     <div class="space-y-4">
-      <span class="public-kicker">Questions</span>
+      <span class="public-kicker">{m.landing_quiz_questions_kicker()}</span>
       <h2 class="font-clash text-4xl font-semibold leading-tight text-neutral-950">
-        A live quiz room for game night, classes, and team icebreakers.
+        {m.landing_quiz_questions_title()}
       </h2>
       <p class="text-base leading-7 text-neutral-600">
-        Use it when your group wants a faster trivia flow, or return to the
-        <a href="/online-party-games" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">online party games</a>
-        hub for more browser game night options.
+        {m.landing_quiz_questions_copy_before()}
+        <a href="/online-party-games" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">{m.landing_quiz_questions_hub_link()}</a>
+        {m.landing_quiz_questions_copy_after()}
       </p>
     </div>
     <div class="grid gap-3">

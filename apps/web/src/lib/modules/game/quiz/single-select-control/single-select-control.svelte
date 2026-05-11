@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
+  import * as m from "$lib/paraglide/messages";
 
   interface Option {
     id: string;
@@ -15,7 +16,7 @@
   let { options, selected, onSelect, disabled = false }: Props = $props();
 </script>
 
-<div class="answer-options" role="radiogroup" aria-label="Select an answer">
+<div class="answer-options" role="radiogroup" aria-label={m.game_quiz_single_select_aria()}>
   {#each options as option, index}
     <Button
       variant={selected === option.id ? "default" : "outline"}
