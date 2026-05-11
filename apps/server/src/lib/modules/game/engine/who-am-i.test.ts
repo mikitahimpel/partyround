@@ -8,6 +8,13 @@ import { PlayerServiceLive } from "../player-service";
 import { PlayerRepository } from "../player-repository";
 import { RoleRepository } from "../role-repository";
 import { WsBroadcast } from "../ws-broadcast";
+import { UserNameLookup } from "../../user/user-service";
+
+const MockUserNameLookup = Layer.succeed(UserNameLookup, {
+  getName: (userId: string) => Effect.succeed(userId),
+  getNames: (userIds: ReadonlyArray<string>) =>
+    Effect.succeed(new Map(userIds.map((id) => [id, id] as const)) as ReadonlyMap<string, string>),
+});
 
 const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
   const broadcasts: any[] = [];
@@ -85,7 +92,7 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
     Layer.provide(
       Layer.mergeAll(
         GameServiceLive.pipe(Layer.provide(MockGameRepo)),
-        PlayerServiceLive.pipe(Layer.provide(MockPlayerRepo)),
+        PlayerServiceLive.pipe(Layer.provide(Layer.mergeAll(MockPlayerRepo, MockUserNameLookup))),
         MockRoleRepo,
         MockBroadcast,
       ),
@@ -102,8 +109,8 @@ describe("Who Am I Engine", () => {
     return Effect.gen(function* () {
       const engine = yield* GameEngine;
       const result = yield* engine.setup([
-        { userId: "u1", isAdmin: true, status: "ready" },
-        { userId: "u2", isAdmin: false, status: "ready" },
+        { userId: "u1", isAdmin: true, status: "ready", displayName: "u1" },
+        { userId: "u2", isAdmin: false, status: "ready", displayName: "u2" },
       ]);
       expect(result.game.status).toBe("planning");
       expect(result.game.activeRound).toBe(1);
@@ -129,8 +136,8 @@ describe("Who Am I Engine", () => {
     return Effect.gen(function* () {
       const engine = yield* GameEngine;
       yield* engine.setup([
-        { userId: "u1", isAdmin: true, status: "ready" },
-        { userId: "u2", isAdmin: false, status: "ready" },
+        { userId: "u1", isAdmin: true, status: "ready", displayName: "u1" },
+        { userId: "u2", isAdmin: false, status: "ready", displayName: "u2" },
       ]);
 
       let lastResult;

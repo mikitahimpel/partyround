@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "$lib/ui/components/button";
+  import { ChevronRight } from "@lucide/svelte";
   import RoomThumb from "../room-thumb/room-thumb.svelte";
   import type { Room } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
@@ -11,23 +11,20 @@
 
   const modeLabel = $derived(room.mode === "who-am-i" ? m.room_card_mode_whoami() : m.room_card_mode_quiz());
   const isFallback = $derived(room.status === "archived");
+  const showStatus = $derived(room.status === "active" || room.status === "completed");
   const statusLabel = $derived(roomStatusLabel(room.status));
   const statusPillClass = $derived(statusPillVariant(room.status));
 
   function roomStatusLabel(status: Room["status"]) {
-    if (status === "created") return m.room_card_status_ready();
     if (status === "active") return m.room_card_status_live();
     if (status === "completed") return m.room_card_status_completed();
-    if (status === "archived") return m.room_card_status_archived();
-    return m.room_card_status_open();
+    return "";
   }
 
   function statusPillVariant(status: Room["status"]) {
-    if (status === "active" || status === "created" || status === "open") {
-      return "dashboard-room__pill dashboard-room__pill--ready";
-    }
-    if (status === "completed") return "dashboard-room__pill dashboard-room__pill--wait";
-    return "dashboard-room__pill dashboard-room__pill--host";
+    if (status === "active") return "dashboard-room__pill dashboard-room__pill--live";
+    if (status === "completed") return "dashboard-room__pill dashboard-room__pill--done";
+    return "dashboard-room__pill";
   }
 </script>
 
@@ -44,7 +41,11 @@
     </div>
   </div>
   <div class="dashboard-room__actions">
-    <span class={statusPillClass}>{statusLabel}</span>
-    <Button variant="secondary" size="sm">{m.room_row_reopen()}</Button>
+    {#if showStatus}
+      <span class={statusPillClass}>{statusLabel}</span>
+    {/if}
+    <span class="dashboard-room__chev">
+      <ChevronRight />
+    </span>
   </div>
 </a>

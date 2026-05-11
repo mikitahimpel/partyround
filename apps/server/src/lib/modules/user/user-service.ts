@@ -18,6 +18,16 @@ export class UserService extends Context.Tag("UserService")<
   }
 >() {}
 
+export class UserNameLookup extends Context.Tag("UserNameLookup")<
+  UserNameLookup,
+  {
+    readonly getName: (userId: string) => Effect.Effect<string, DatabaseError>;
+    readonly getNames: (
+      userIds: ReadonlyArray<string>,
+    ) => Effect.Effect<ReadonlyMap<string, string>, DatabaseError>;
+  }
+>() {}
+
 export const UserServiceLive = Layer.effect(
   UserService,
   Effect.gen(function* () {
@@ -33,6 +43,27 @@ export const UserServiceLive = Layer.effect(
             isGuest: Boolean(r.isGuest),
           })),
         ),
+    };
+  }),
+);
+
+export const UserNameLookupLive = Layer.effect(
+  UserNameLookup,
+  Effect.gen(function* () {
+    const repository = yield* UserRepository;
+
+    const getNames = (userIds: ReadonlyArray<string>) =>
+      Effect.map(repository.findByIds(userIds), (rows) => {
+        const map = new Map<string, string>();
+        for (const row of rows) {
+          map.set(row.id, row.name);
+        }
+        return map as ReadonlyMap<string, string>;
+      });
+
+    return {
+      getName: (userId) => Effect.map(getNames([userId]), (map) => map.get(userId) ?? userId),
+      getNames,
     };
   }),
 );

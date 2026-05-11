@@ -3,7 +3,13 @@ import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
 import { eq } from "drizzle-orm";
 import { player } from "@partyround/db/schema/player";
 import { DatabaseError } from "../../core";
-import type { Player, PlayerStatus } from "@partyround/schema";
+import type { PlayerStatus } from "@partyround/schema";
+
+export type PlayerRow = {
+  readonly userId: string;
+  readonly isAdmin: boolean;
+  readonly status: PlayerStatus;
+};
 
 export class PlayerRepository extends Context.Tag("PlayerRepository")<
   PlayerRepository,
@@ -12,18 +18,18 @@ export class PlayerRepository extends Context.Tag("PlayerRepository")<
       userId: string;
       isAdmin: boolean;
       status: PlayerStatus;
-    }) => Effect.Effect<Player, DatabaseError>;
-    readonly findAll: () => Effect.Effect<ReadonlyArray<Player>, DatabaseError>;
-    readonly findByUserId: (userId: string) => Effect.Effect<Player | undefined, DatabaseError>;
+    }) => Effect.Effect<PlayerRow, DatabaseError>;
+    readonly findAll: () => Effect.Effect<ReadonlyArray<PlayerRow>, DatabaseError>;
+    readonly findByUserId: (userId: string) => Effect.Effect<PlayerRow | undefined, DatabaseError>;
     readonly updateStatus: (
       userId: string,
       status: PlayerStatus,
-    ) => Effect.Effect<Player, DatabaseError>;
+    ) => Effect.Effect<PlayerRow, DatabaseError>;
     readonly remove: (userId: string) => Effect.Effect<void, DatabaseError>;
   }
 >() {}
 
-const mapRow = (row: typeof player.$inferSelect): Player => ({
+const mapRow = (row: typeof player.$inferSelect): PlayerRow => ({
   userId: row.userId,
   isAdmin: Boolean(row.isAdmin),
   status: row.status as PlayerStatus,

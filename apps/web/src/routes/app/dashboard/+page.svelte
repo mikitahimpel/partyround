@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createQuery } from "@tanstack/svelte-query";
-  import { ArrowRight, Plus } from "@lucide/svelte";
+  import { ArrowRight } from "@lucide/svelte";
+  import { goto } from "$app/navigation";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
@@ -19,12 +20,16 @@
   const rooms = $derived(roomsQuery.data ?? []);
   const roomsHosted = $derived(rooms.length);
   const seatCount = $derived(rooms.reduce((total, room) => total + room.maxPlayers, 0));
-  const longestStreak = $derived(Math.min(roomsHosted, 99));
-  const featuredRoom = $derived(
-    rooms.find((room) => room.status === "open" || room.status === "active") ?? rooms[0] ?? null,
-  );
+  const distinctModes = $derived(new Set(rooms.map((room) => room.mode)).size);
 
   let quickMode = $state<"who-am-i" | "quiz">("who-am-i");
+  let quickName = $state("");
+
+  function openLobby() {
+    const params = new URLSearchParams({ mode: quickMode });
+    if (quickName.trim()) params.set("name", quickName.trim());
+    goto(`/app/room/create?${params.toString()}`);
+  }
 </script>
 
 <svelte:head>
@@ -33,29 +38,8 @@
 
 <div class="dashboard-page">
   <header class="dashboard-hero">
-    <div class="dashboard-hero__copy">
-      <span class="public-kicker public-kicker--yellow">{m.dashboard_hero_kicker()}</span>
-      <h1 class="dashboard-hero__title">{m.dashboard_hero_title()}</h1>
-      <p class="dashboard-hero__lead">
-        {m.dashboard_hero_lead()}
-      </p>
-      <div class="dashboard-hero__actions">
-        <Button href="/app/room/create" size="lg">
-          <Plus />
-          {m.dashboard_hero_cta_create()}
-        </Button>
-        <Button
-          href={featuredRoom ? `/app/room/${featuredRoom.code}` : "/join/DEMO42"}
-          size="lg"
-          variant="secondary"
-        >
-          {m.dashboard_hero_cta_join()}
-        </Button>
-      </div>
-    </div>
-    <div class="dashboard-hero__art" aria-hidden="true">
-      <img src="/images/props/quiz-podium-stage-cutout.png" alt="" />
-    </div>
+    <h1 class="dashboard-hero__title">{m.dashboard_hero_title()}</h1>
+    <p class="dashboard-hero__sub">{m.dashboard_hero_sub()}</p>
   </header>
 
   <main class="dashboard-grid">
@@ -96,7 +80,7 @@
 
       <div class="dashboard-quick__field">
         <Label for="quick-name">{m.dashboard_quick_name_label()}</Label>
-        <Input id="quick-name" placeholder={m.dashboard_quick_name_placeholder()} disabled />
+        <Input id="quick-name" placeholder={m.dashboard_quick_name_placeholder()} bind:value={quickName} />
       </div>
 
       <div class="dashboard-quick__field">
@@ -123,30 +107,32 @@
         </div>
       </div>
 
-      <Button href="/app/room/create" size="lg" class="w-full">
+      <Button onclick={openLobby} size="lg" class="w-full">
         {m.dashboard_quick_open_lobby()}
         <ArrowRight />
       </Button>
     </aside>
   </main>
 
-  <section class="dashboard-stats">
-    <div class="dashboard-stat">
-      <div class="dashboard-stat__lbl">{m.dashboard_stats_rooms_hosted_label()}</div>
-      <div class="dashboard-stat__num">{String(roomsHosted).padStart(2, "0")}</div>
-      <div class="dashboard-stat__sub">
-        {m.dashboard_stats_rooms_hosted_sub({ count: rooms.filter((r) => r.status !== "archived").length })}
+  {#if rooms.length >= 3}
+    <section class="dashboard-stats">
+      <div class="dashboard-stat">
+        <div class="dashboard-stat__lbl">{m.dashboard_stats_rooms_hosted_label()}</div>
+        <div class="dashboard-stat__num">{String(roomsHosted).padStart(2, "0")}</div>
+        <div class="dashboard-stat__sub">
+          {m.dashboard_stats_rooms_hosted_sub({ count: rooms.filter((r) => r.status !== "archived").length })}
+        </div>
       </div>
-    </div>
-    <div class="dashboard-stat">
-      <div class="dashboard-stat__lbl">{m.dashboard_stats_players_seated_label()}</div>
-      <div class="dashboard-stat__num">{String(seatCount).padStart(2, "0")}</div>
-      <div class="dashboard-stat__sub">{m.dashboard_stats_players_seated_sub({ count: roomsHosted })}</div>
-    </div>
-    <div class="dashboard-stat">
-      <div class="dashboard-stat__lbl">{m.dashboard_stats_streak_label()}</div>
-      <div class="dashboard-stat__num">{String(longestStreak).padStart(2, "0")}</div>
-      <div class="dashboard-stat__sub">{m.dashboard_stats_streak_sub()}</div>
-    </div>
-  </section>
+      <div class="dashboard-stat">
+        <div class="dashboard-stat__lbl">{m.dashboard_stats_players_seated_label()}</div>
+        <div class="dashboard-stat__num">{String(seatCount).padStart(2, "0")}</div>
+        <div class="dashboard-stat__sub">{m.dashboard_stats_players_seated_sub({ count: roomsHosted })}</div>
+      </div>
+      <div class="dashboard-stat">
+        <div class="dashboard-stat__lbl">{m.dashboard_stats_modes_label()}</div>
+        <div class="dashboard-stat__num">{String(distinctModes).padStart(2, "0")}</div>
+        <div class="dashboard-stat__sub">{m.dashboard_stats_modes_sub()}</div>
+      </div>
+    </section>
+  {/if}
 </div>

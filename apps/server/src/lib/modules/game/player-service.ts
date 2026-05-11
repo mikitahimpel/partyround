@@ -1,7 +1,8 @@
 import { Context, Effect, Layer } from "effect";
 import type { Player, PlayerStatus } from "@partyround/schema";
 import { DatabaseError } from "../../core";
-import { PlayerRepository } from "./player-repository";
+import { PlayerRepository, type PlayerRow } from "./player-repository";
+import { UserNameLookup } from "../user/user-service";
 
 export class PlayerService extends Context.Tag("PlayerService")<
   PlayerService,
@@ -24,15 +25,31 @@ export const PlayerServiceLive = Layer.effect(
   PlayerService,
   Effect.gen(function* () {
     const repository = yield* PlayerRepository;
+    const names = yield* UserNameLookup;
+
+    const enrichOne = (row: PlayerRow): Effect.Effect<Player, DatabaseError> =>
+      Effect.map(names.getName(row.userId), (displayName) => ({ ...row, displayName }));
+
+    const enrichMany = (
+      rows: ReadonlyArray<PlayerRow>,
+    ): Effect.Effect<ReadonlyArray<Player>, DatabaseError> =>
+      Effect.map(names.getNames(rows.map((row) => row.userId)), (map) =>
+        rows.map((row) => ({ ...row, displayName: map.get(row.userId) ?? row.userId })),
+      );
 
     return {
-      create: ({ userId, isAdmin }) => repository.insert({ userId, isAdmin, status: "not-ready" }),
+      create: ({ userId, isAdmin }) =>
+        Effect.flatMap(repository.insert({ userId, isAdmin, status: "not-ready" }), enrichOne),
 
-      getAll: () => repository.findAll(),
+      getAll: () => Effect.flatMap(repository.findAll(), enrichMany),
 
-      getByUserId: (userId) => repository.findByUserId(userId),
+      getByUserId: (userId) =>
+        Effect.flatMap(repository.findByUserId(userId), (row) =>
+          row ? enrichOne(row) : Effect.succeed(undefined),
+        ),
 
-      updateStatus: ({ userId, status }) => repository.updateStatus(userId, status),
+      updateStatus: ({ userId, status }) =>
+        Effect.flatMap(repository.updateStatus(userId, status), enrichOne),
 
       remove: (userId) => repository.remove(userId),
     };

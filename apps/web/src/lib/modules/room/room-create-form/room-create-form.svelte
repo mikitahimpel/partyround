@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { createMutation } from "@tanstack/svelte-query";
   import { Minus, Plus, Sparkles, Trophy } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
@@ -9,10 +10,16 @@
   import type { QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
+  type Props = {
+    initialName?: string;
+    initialMode?: "who-am-i" | "quiz";
+  };
+  let { initialName = "", initialMode = "who-am-i" }: Props = $props();
+
   const apiClient = getApiClient();
 
-  let name = $state("");
-  let mode = $state<"who-am-i" | "quiz">("who-am-i");
+  let name = $state(untrack(() => initialName));
+  let mode = $state<"who-am-i" | "quiz">(untrack(() => initialMode));
   let maxPlayers = $state(8);
   let teamMode = $state<QuizTeamMode>("ffa");
   const seatPreviewCount = $derived(

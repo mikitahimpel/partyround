@@ -1,8 +1,16 @@
 <script lang="ts">
   import { ArrowLeft, Sparkles } from "@lucide/svelte";
+  import { page } from "$app/state";
   import { RoomCreateForm } from "$lib/modules/room";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
+
+  const initialName = $derived(page.url.searchParams.get("name") ?? "");
+  const initialMode = $derived(
+    page.url.searchParams.get("mode") === "quiz"
+      ? ("quiz" as const)
+      : ("who-am-i" as const),
+  );
 </script>
 
 <div class="app-page">
@@ -42,7 +50,7 @@
           <p>{m.room_create_panel_subtitle()}</p>
         </div>
       </div>
-      <RoomCreateForm />
+      <RoomCreateForm {initialName} {initialMode} />
     </div>
   </section>
 </div>
