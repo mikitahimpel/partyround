@@ -19,8 +19,9 @@
     createTeamsCollection,
     fetchRoomState,
   } from "$lib/modules/game/core";
-  import { fetchRoomByCode } from "$lib/modules/room";
+  import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
   import { Button } from "$lib/ui/components/button";
+  import type { GameModeId, Room } from "@partyround/schema";
 
   let { children } = $props();
 
@@ -34,7 +35,9 @@
   let connected = $state(true);
   let loadError = $state<string | null>(null);
   let wsClient = $state<WsClient | null>(null);
+  let room = $state<Room | null>(null);
   const signalLabel = $derived(loadError ? "Offline" : connected ? "Live" : "Syncing");
+  const modeLabel = $derived(roomModeLabel(room?.mode));
 
   let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
   let gameStateCollection = $state<ReturnType<typeof createGameStateCollection> | undefined>();
@@ -43,27 +46,36 @@
   let answersCollection = $state<ReturnType<typeof createAnswersCollection> | undefined>();
   let teamsCollection = $state<ReturnType<typeof createTeamsCollection> | undefined>();
 
-  // Set contexts synchronously with getter-based objects so children
-  // always have access, even before WS connects. The getters read
-  // from $state variables that update when collections are ready.
   setPlayersContext({
-    get collection() { return playersCollection!; },
+    get collection() {
+      return playersCollection!;
+    },
     userId,
   });
   setGameStateContext({
-    get collection() { return gameStateCollection!; },
+    get collection() {
+      return gameStateCollection!;
+    },
   });
   setRolesContext({
-    get collection() { return rolesCollection!; },
+    get collection() {
+      return rolesCollection!;
+    },
   });
   setQuestionsContext({
-    get collection() { return questionsCollection!; },
+    get collection() {
+      return questionsCollection!;
+    },
   });
   setAnswersContext({
-    get collection() { return answersCollection!; },
+    get collection() {
+      return answersCollection!;
+    },
   });
   setTeamsContext({
-    get collection() { return teamsCollection!; },
+    get collection() {
+      return teamsCollection!;
+    },
   });
   setActionsContext({
     sendAction: (action: string, payload: unknown) => wsClient?.sendAction(action, payload),
@@ -75,10 +87,17 @@
     return statePromise;
   };
 
+  function roomModeLabel(mode: GameModeId | undefined) {
+    if (mode === "quiz") return "Quiz";
+    if (mode === "who-am-i") return "Who Am I";
+    return "Loading";
+  }
+
   onMount(() => {
     fetchRoomByCode(apiClient, roomCode)
-      .then((room) => {
-        const ws = createWsClient(roomCode, userId, room.mode, token);
+      .then((r) => {
+        room = r;
+        const ws = createWsClient(roomCode, userId, r.mode, token);
         wsClient = ws;
 
         ws.onConnectionChange((isConnected) => {
@@ -121,34 +140,21 @@
   onDestroy(() => wsClient?.close());
 </script>
 
-<div class="app-page room-page space-y-6">
-  <section class="room-command-bar" aria-label="Room controls">
-    <div class="room-command-heading">
-      <span class="public-kicker">Live room</span>
-      <div>
-        <h1 class="app-title">Game Room</h1>
-        <p class="app-copy">Room {roomCode} is live.</p>
-      </div>
-    </div>
-    <div class="room-command-stack">
-      <div
-        class="room-live-module"
-        aria-label={loadError ? "Room unavailable" : connected ? "Room connected" : "Room reconnecting"}
-      >
-        <div>
-          <span><i class:room-live-module__dot--warning={!connected || loadError}></i> Signal</span>
-          <span>{signalLabel}</span>
-        </div>
-        <strong>{roomCode}</strong>
-      </div>
-      <div class="room-command-actions">
-        <Button href="/app/dashboard" variant="outline" size="sm">
-          <ArrowLeft />
-          Rooms
-        </Button>
-      </div>
-    </div>
-  </section>
+<div class="room-page">
+  <div class="room-round-meta" aria-label="Room status">
+    <span class="public-kicker">{room?.name ?? roomCode}</span>
+    <span class="room-round-meta__cell">Mode <strong>{modeLabel}</strong></span>
+    <span class="room-round-meta__sep">·</span>
+    <span class="room-round-meta__cell">
+      Seats <strong>{room ? `${room.maxPlayers} max` : "—"}</strong>
+    </span>
+    <span class="room-round-meta__sep">·</span>
+    <span class="room-round-meta__cell">Code <strong>{roomCode}</strong></span>
+    <span class="room-round-meta__signal" class:is-warning={!connected || loadError}>
+      <i></i>
+      {signalLabel}
+    </span>
+  </div>
 
   {#if !connected && !loadError}
     <div class="app-alert app-alert--warning" role="status" aria-live="assertive">
@@ -156,15 +162,38 @@
     </div>
   {/if}
 
-  <section class="room-content-panel">
-    {#if loadError}
-      <div class="app-alert app-alert--error" role="alert">
-        Could not load this room. Check the room code or try again in a moment.
+  <div class="room-grid">
+    <main class="room-stage-card">
+      {#if loadError}
+        <div class="app-alert app-alert--error" role="alert">
+          Could not load this room. Check the room code or try again in a moment.
+        </div>
+      {:else if !ready}
+        <div class="app-loading-state">Connecting...</div>
+      {:else}
+        {@render children()}
+      {/if}
+    </main>
+
+    <aside class="room-rail">
+      <div class="room-code-card">
+        <span class="room-code-card__kicker">Room code</span>
+        <div class="room-code-card__code">{roomCode}</div>
+        <p class="room-code-card__help">
+          Share with the chat, the call, or the couch.
+        </p>
+        <div class="room-code-card__actions">
+          <InviteButton {roomCode} />
+        </div>
       </div>
-    {:else if !ready}
-      <div class="app-loading-state">Connecting...</div>
-    {:else}
-      {@render children()}
-    {/if}
-  </section>
+
+      <div class="room-share-card">
+        <span class="public-kicker">Where to next</span>
+        <Button href="/app/dashboard" variant="secondary" size="sm" class="w-full">
+          <ArrowLeft />
+          Back to dashboard
+        </Button>
+      </div>
+    </aside>
+  </div>
 </div>
