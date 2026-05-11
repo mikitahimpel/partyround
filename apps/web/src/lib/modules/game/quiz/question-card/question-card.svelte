@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
   import type { Snippet } from "svelte";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     questionText: string;
@@ -26,11 +27,11 @@
   </div>
   <Card.Header>
     <div class="question-card__topline">
-      <span class="question-card__progress-label">Question {questionNumber}/{totalQuestions}</span>
+      <span class="question-card__progress-label">{m.game_quiz_question_card_progress({ number: questionNumber, total: totalQuestions })}</span>
       <div class="question-card__pills">
         <span class="question-card__difficulty">{difficulty}</span>
         {#if points}
-          <span class="question-card__points">{points} pts</span>
+          <span class="question-card__points">{m.game_quiz_question_card_points({ points })}</span>
         {/if}
       </div>
     </div>

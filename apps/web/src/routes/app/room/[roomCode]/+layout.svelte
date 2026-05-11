@@ -22,6 +22,7 @@
   import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
   import { Button } from "$lib/ui/components/button";
   import type { GameModeId, Room } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
 
@@ -36,7 +37,9 @@
   let loadError = $state<string | null>(null);
   let wsClient = $state<WsClient | null>(null);
   let room = $state<Room | null>(null);
-  const signalLabel = $derived(loadError ? "Offline" : connected ? "Live" : "Syncing");
+  const signalLabel = $derived(
+    loadError ? m.room_layout_signal_offline() : connected ? m.room_layout_signal_live() : m.room_layout_signal_syncing(),
+  );
   const modeLabel = $derived(roomModeLabel(room?.mode));
 
   let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
@@ -88,9 +91,9 @@
   };
 
   function roomModeLabel(mode: GameModeId | undefined) {
-    if (mode === "quiz") return "Quiz";
-    if (mode === "who-am-i") return "Who Am I";
-    return "Loading";
+    if (mode === "quiz") return m.room_layout_mode_quiz();
+    if (mode === "who-am-i") return m.room_layout_mode_whoami();
+    return m.room_layout_mode_loading();
   }
 
   onMount(() => {
@@ -133,7 +136,7 @@
       })
       .catch((error: unknown) => {
         connected = false;
-        loadError = error instanceof Error ? error.message : "Room could not be loaded.";
+        loadError = error instanceof Error ? error.message : m.room_layout_load_error();
       });
   });
 
@@ -141,15 +144,15 @@
 </script>
 
 <div class="room-page">
-  <div class="room-round-meta" aria-label="Room status">
+  <div class="room-round-meta" aria-label={m.room_layout_status_aria()}>
     <span class="public-kicker">{room?.name ?? roomCode}</span>
-    <span class="room-round-meta__cell">Mode <strong>{modeLabel}</strong></span>
+    <span class="room-round-meta__cell">{m.room_layout_mode_label()} <strong>{modeLabel}</strong></span>
     <span class="room-round-meta__sep">·</span>
     <span class="room-round-meta__cell">
-      Seats <strong>{room ? `${room.maxPlayers} max` : "—"}</strong>
+      {m.room_layout_seats_label()} <strong>{room ? m.room_layout_seats_value({ count: room.maxPlayers }) : m.room_layout_seats_unknown()}</strong>
     </span>
     <span class="room-round-meta__sep">·</span>
-    <span class="room-round-meta__cell">Code <strong>{roomCode}</strong></span>
+    <span class="room-round-meta__cell">{m.room_layout_code_label()} <strong>{roomCode}</strong></span>
     <span class="room-round-meta__signal" class:is-warning={!connected || loadError}>
       <i></i>
       {signalLabel}
@@ -158,7 +161,7 @@
 
   {#if !connected && !loadError}
     <div class="app-alert app-alert--warning" role="status" aria-live="assertive">
-      Reconnecting...
+      {m.room_layout_reconnecting()}
     </div>
   {/if}
 
@@ -166,10 +169,10 @@
     <main class="room-stage-card">
       {#if loadError}
         <div class="app-alert app-alert--error" role="alert">
-          Could not load this room. Check the room code or try again in a moment.
+          {m.room_layout_load_error()}
         </div>
       {:else if !ready}
-        <div class="app-loading-state">Connecting...</div>
+        <div class="app-loading-state">{m.room_layout_connecting()}</div>
       {:else}
         {@render children()}
       {/if}
@@ -177,10 +180,10 @@
 
     <aside class="room-rail">
       <div class="room-code-card">
-        <span class="room-code-card__kicker">Room code</span>
+        <span class="room-code-card__kicker">{m.room_layout_code_card_kicker()}</span>
         <div class="room-code-card__code">{roomCode}</div>
         <p class="room-code-card__help">
-          Share with the chat, the call, or the couch.
+          {m.room_layout_code_card_help()}
         </p>
         <div class="room-code-card__actions">
           <InviteButton {roomCode} />
@@ -188,10 +191,10 @@
       </div>
 
       <div class="room-share-card">
-        <span class="public-kicker">Where to next</span>
+        <span class="public-kicker">{m.room_layout_next_kicker()}</span>
         <Button href="/app/dashboard" variant="secondary" size="sm" class="w-full">
           <ArrowLeft />
-          Back to dashboard
+          {m.room_layout_back_to_dashboard()}
         </Button>
       </div>
     </aside>

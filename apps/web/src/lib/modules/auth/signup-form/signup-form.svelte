@@ -5,6 +5,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getSessionStore, getApiClient } from "$lib/core";
+  import * as m from "$lib/paraglide/messages";
   import { signup } from "../auth-service";
   import {
     AuthFieldSchemas,
@@ -20,7 +21,7 @@
 
   function getSubmitErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message) return error.message;
-    return "We couldn't create your host pass. Check your details and try again.";
+    return m.auth_signup_submit_error_default();
   }
 
   const form = createForm(() => ({
@@ -45,10 +46,10 @@
 </script>
 
 <section class="auth-panel">
-  <span class="public-kicker public-kicker--cyan">Host pass</span>
-  <h1 class="auth-panel__title">Claim the host seat.</h1>
+  <span class="public-kicker public-kicker--cyan">{m.auth_signup_kicker()}</span>
+  <h1 class="auth-panel__title">{m.auth_signup_title()}</h1>
   <p class="auth-panel__copy">
-    Create a profile, open a room, and invite friends into the first reveal.
+    {m.auth_signup_subtitle()}
   </p>
 
   <form
@@ -69,11 +70,11 @@
     >
       {#snippet children(field)}
         <div class="auth-panel__field">
-          <Label for={field.name}>Host name</Label>
+          <Label for={field.name}>{m.auth_signup_name_label()}</Label>
           <Input
             id={field.name}
             type="text"
-            placeholder="Your name"
+            placeholder={m.auth_signup_name_placeholder()}
             value={field.state.value}
             aria-invalid={field.state.meta.errors.length > 0}
             aria-describedby={field.state.meta.errors.length > 0
@@ -104,11 +105,11 @@
     >
       {#snippet children(field)}
         <div class="auth-panel__field">
-          <Label for={field.name}>Host email</Label>
+          <Label for={field.name}>{m.auth_signup_email_label()}</Label>
           <Input
             id={field.name}
             type="email"
-            placeholder="m@example.com"
+            placeholder={m.auth_signup_email_placeholder()}
             value={field.state.value}
             aria-invalid={field.state.meta.errors.length > 0}
             aria-describedby={field.state.meta.errors.length > 0
@@ -139,7 +140,7 @@
     >
       {#snippet children(field)}
         <div class="auth-panel__field">
-          <Label for={field.name}>Password</Label>
+          <Label for={field.name}>{m.auth_signup_password_label()}</Label>
           <Input
             id={field.name}
             type="password"
@@ -180,7 +181,7 @@
           class="w-full"
           disabled={!state.canSubmit || state.isSubmitting}
         >
-          {state.isSubmitting ? "Creating..." : "Create host pass"}
+          {state.isSubmitting ? m.auth_signup_submit_loading() : m.auth_signup_submit()}
           <ArrowRight />
         </Button>
       {/snippet}
@@ -189,8 +190,8 @@
 
   <div class="auth-panel__meta">
     <span>
-      Already have an account?
-      <a href="/login">Sign in</a>
+      {m.auth_signup_login_prompt()}
+      <a href="/login">{m.auth_signup_login_cta()}</a>
     </span>
   </div>
 </section>

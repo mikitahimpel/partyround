@@ -3,25 +3,24 @@
   import { ArrowRight, LayoutDashboard, Sparkles } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
   import { Button } from "$lib/ui/components/button";
+  import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
 
-  const title = "Free Online Party Games: Who Am I & Quiz | PartyRound";
-  const description =
-    "Play free online party games with friends. Create a room, share a code, and host Who Am I or quiz rounds in any browser with no download.";
+  const title = $derived(m.landing_home_seo_title());
+  const description = $derived(m.landing_home_seo_description());
 
-  const gamePages = [
+  const gamePages = $derived([
     {
-      name: "Who Am I game online",
+      name: m.landing_home_game_whoami_name(),
       path: "/who-am-i-game-online",
-      description:
-        "Play the classic Who Am I guessing game online with private room codes and browser-based turns.",
+      description: m.landing_home_game_whoami_description(),
     },
     {
-      name: "Quiz game with friends online",
+      name: m.landing_home_game_quiz_name(),
       path: "/quiz-game-with-friends",
-      description:
-        "Host a live online quiz game with friends, generated questions, room codes, and group scoring.",
+      description: m.landing_home_game_quiz_description(),
     },
-  ] as const;
+  ]);
 
   const homeSchema = $derived([
     {
@@ -30,7 +29,7 @@
       name: "PartyRound",
       description,
       url: page.url.origin,
-      inLanguage: "en",
+      inLanguage: getLocale(),
       publisher: {
         "@type": "Organization",
         name: "PartyRound",
@@ -43,17 +42,18 @@
       name: "PartyRound",
       description,
       applicationCategory: "GameApplication",
-      applicationSubCategory: "Online party games",
-      operatingSystem: "Any web browser",
+      applicationSubCategory: m.landing_home_schema_app_subcategory(),
+      operatingSystem: m.landing_home_schema_operating_system(),
       url: page.url.origin,
       image: new URL("/images/props/game-props-collage.png", page.url.origin).toString(),
-      browserRequirements: "Requires a modern web browser",
+      browserRequirements: m.landing_home_schema_browser_requirements(),
       isAccessibleForFree: true,
+      inLanguage: getLocale(),
       featureList: [
-        "Room codes for joining online party games",
-        "Who Am I guessing rounds",
-        "Live quiz games with friends",
-        "Browser play with no download",
+        m.landing_home_schema_feature_1(),
+        m.landing_home_schema_feature_2(),
+        m.landing_home_schema_feature_3(),
+        m.landing_home_schema_feature_4(),
       ],
       offers: {
         "@type": "Offer",
@@ -64,7 +64,8 @@
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "Online party games on PartyRound",
+      name: m.landing_home_schema_itemlist_name(),
+      inLanguage: getLocale(),
       itemListElement: gamePages.map((game, index) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -85,22 +86,21 @@
       <span>PartyRound</span>
     </a>
     <div class="flex items-center gap-2">
-      <Button variant="ghost" size="sm" href="/login" rel="nofollow">Sign in</Button>
-      <Button variant="ghost" size="sm" href="/app/dashboard" rel="nofollow" aria-label="Rooms">
+      <Button variant="ghost" size="sm" href="/login" rel="nofollow">{m.landing_home_nav_sign_in()}</Button>
+      <Button variant="ghost" size="sm" href="/app/dashboard" rel="nofollow" aria-label={m.landing_home_nav_rooms_aria()}>
         <LayoutDashboard />
-        <span class="hidden sm:inline">Rooms</span>
+        <span class="hidden sm:inline">{m.landing_home_nav_rooms()}</span>
       </Button>
     </div>
   </nav>
 
   <section class="landing-hero">
     <div class="flex flex-col items-start gap-7">
-      <span class="public-kicker">Lobby live</span>
+      <span class="public-kicker">{m.landing_home_hero_kicker()}</span>
       <div class="space-y-5">
-        <h1 class="display-title">Free online party games.</h1>
+        <h1 class="display-title">{m.landing_home_hero_title()}</h1>
         <p class="display-copy">
-          Create a room, share a code, and play Who Am I or quiz rounds with
-          friends in your browser.
+          {m.landing_home_hero_subtitle()}
         </p>
       </div>
 
@@ -112,7 +112,7 @@
             rel="nofollow"
             class="landing-primary-button w-full sm:w-auto"
           >
-            <span>Enter room</span>
+            <span>{m.landing_home_cta_enter_room()}</span>
             <span class="landing-button-code">DEMO42</span>
             <ArrowRight />
           </Button>
@@ -124,14 +124,14 @@
             class="landing-secondary-button w-full sm:w-auto"
           >
             <Sparkles />
-            Create lobby
+            {m.landing_home_cta_create_lobby()}
           </Button>
         </div>
         <a
           href="/online-party-games"
           class="text-sm font-semibold text-neutral-700 underline-offset-4 hover:text-neutral-950 hover:underline"
         >
-          Explore online party games with friends
+          {m.landing_home_explore_link()}
         </a>
       </div>
     </div>
@@ -140,8 +140,8 @@
       <img class="landing-hero-art__img" src="/images/props/game-room-hero.png" alt="" />
       <div class="landing-room-card landing-room-card--chip">
         <div class="landing-room-card__meta">
-          <span><i></i> Open</span>
-          <span>Round 01</span>
+          <span><i></i> {m.landing_home_hero_card_status_open()}</span>
+          <span>{m.landing_home_hero_card_round()}</span>
         </div>
         <strong>DEMO42</strong>
         <div class="landing-room-card__players landing-room-card__players--dots">
@@ -149,7 +149,7 @@
           <span></span>
           <span></span>
           <span></span>
-          <em>4 joined</em>
+          <em>{m.landing_home_hero_card_joined({ count: 4 })}</em>
         </div>
       </div>
     </div>
@@ -158,38 +158,34 @@
   <section class="landing-how">
     <div class="landing-how__head">
       <div class="space-y-4">
-        <span class="public-kicker public-kicker--cyan">How it plays</span>
-        <h2>One lobby. Two modes. Zero dead air.</h2>
+        <span class="public-kicker public-kicker--cyan">{m.landing_home_how_kicker()}</span>
+        <h2>{m.landing_home_how_title()}</h2>
       </div>
       <p>
-        Open a room, gather people, play. The host runs the round from a
-        laptop; everyone else joins from phones, tablets, or laptops.
+        {m.landing_home_how_subtitle()}
       </p>
     </div>
 
     <div class="landing-how__grid">
       <article class="landing-how__card">
         <span class="landing-how__num">01</span>
-        <h3>Open the room</h3>
+        <h3>{m.landing_home_how_step_1_title()}</h3>
         <p>
-          Pick a mode, name the table, and a six-letter code drops on screen.
-          Share it in the chat, the call, or the couch.
+          {m.landing_home_how_step_1_copy()}
         </p>
       </article>
       <article class="landing-how__card">
         <span class="landing-how__num">02</span>
-        <h3>Gather the seats</h3>
+        <h3>{m.landing_home_how_step_2_title()}</h3>
         <p>
-          Players type the code, pick a name, and land in the lobby. Hosts
-          see who is ready and who is still tying their shoes.
+          {m.landing_home_how_step_2_copy()}
         </p>
       </article>
       <article class="landing-how__card">
         <span class="landing-how__num">03</span>
-        <h3>Run the round</h3>
+        <h3>{m.landing_home_how_step_3_title()}</h3>
         <p>
-          Reveal prompts, count down, and watch the scoreboard tilt. Reopen
-          the lobby for a rematch in one click.
+          {m.landing_home_how_step_3_copy()}
         </p>
       </article>
     </div>
@@ -197,7 +193,7 @@
 
   <section class="landing-modes">
     <div class="landing-how__head">
-      <span class="public-kicker public-kicker--yellow">What is open</span>
+      <span class="public-kicker public-kicker--yellow">{m.landing_home_modes_kicker()}</span>
     </div>
     <div class="landing-modes__grid">
       <a href="/who-am-i-game-online" class="landing-mode">
@@ -205,15 +201,14 @@
           <img src="/images/props/who-am-i-stage-cutout.png" alt="" aria-hidden="true" />
         </div>
         <div class="landing-mode__row">
-          <h3>Who Am I</h3>
-          <span class="landing-mode__pill">live</span>
+          <h3>{m.landing_home_modes_whoami_title()}</h3>
+          <span class="landing-mode__pill">{m.landing_home_modes_pill_live()}</span>
         </div>
         <p class="landing-mode__body">
-          Everyone gets a secret role. Ask yes/no questions, guess your own.
-          The room is the answer.
+          {m.landing_home_modes_whoami_body()}
         </p>
         <div class="landing-mode__meta">
-          <span>3–10 players</span><span>·</span><span>~12 min/round</span>
+          <span>{m.landing_home_modes_whoami_players()}</span><span>·</span><span>{m.landing_home_modes_whoami_duration()}</span>
         </div>
       </a>
       <a href="/quiz-game-with-friends" class="landing-mode">
@@ -221,15 +216,14 @@
           <img src="/images/props/question-card-stack.png" alt="" aria-hidden="true" />
         </div>
         <div class="landing-mode__row">
-          <h3>Quiz rounds</h3>
-          <span class="landing-mode__pill">live</span>
+          <h3>{m.landing_home_modes_quiz_title()}</h3>
+          <span class="landing-mode__pill">{m.landing_home_modes_pill_live()}</span>
         </div>
         <p class="landing-mode__body">
-          Bring your own questions or pick a deck. Buzzers, scoring, and a
-          podium reveal at the end.
+          {m.landing_home_modes_quiz_body()}
         </p>
         <div class="landing-mode__meta">
-          <span>3–12 players</span><span>·</span><span>~15 min/round</span>
+          <span>{m.landing_home_modes_quiz_players()}</span><span>·</span><span>{m.landing_home_modes_quiz_duration()}</span>
         </div>
       </a>
     </div>
@@ -238,8 +232,8 @@
   <section class="landing-cta">
     <div class="landing-cta__card">
       <div class="landing-cta__copy">
-        <span class="landing-cta__kicker">Ready when the group is</span>
-        <h2>Open a room. Share the code. Start a quick round from the browser.</h2>
+        <span class="landing-cta__kicker">{m.landing_home_cta_band_kicker()}</span>
+        <h2>{m.landing_home_cta_band_title()}</h2>
         <div class="landing-cta__actions">
           <Button
             href="/login"
@@ -248,7 +242,7 @@
             rel="nofollow"
             class="border-transparent !bg-white text-neutral-950 shadow-none hover:!bg-white/90"
           >
-            Open a room
+            {m.landing_home_cta_band_open_room()}
           </Button>
           <Button
             href="/login"
@@ -257,7 +251,7 @@
             rel="nofollow"
             class="!text-white/85 hover:!bg-white/10 hover:!text-white"
           >
-            Sign in
+            {m.landing_home_cta_band_sign_in()}
             <ArrowRight />
           </Button>
         </div>

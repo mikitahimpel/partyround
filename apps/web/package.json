@@ -7,9 +7,10 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "prepare": "svelte-kit sync || echo ''"
+    "prepare": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && node -e \"const f='./src/lib/paraglide/server.js';const fs=require('fs');if(fs.existsSync(f)){const c=fs.readFileSync(f,'utf8');if(!c.startsWith('// @ts-nocheck'))fs.writeFileSync(f,'// @ts-nocheck\\n'+c);}\" && svelte-kit sync || echo ''"
   },
   "dependencies": {
+    "@inlang/paraglide-js": "^2.18.0",
     "@json-render/core": "^0.14.1",
     "@json-render/svelte": "^0.14.1",
     "@partyround/schema": "workspace:*",

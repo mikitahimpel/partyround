@@ -5,6 +5,7 @@
   import { useLiveQuery } from "@tanstack/svelte-db";
   import CreateRoleForm from "./create-role-view/create-role-view.svelte";
   import GuessRoleForm from "./guess-role-view/guess-role-view.svelte";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     status: string;
@@ -24,9 +25,17 @@
   const guessedCount = $derived(sortedRoles.filter((role) => role.isGuessed).length);
   const currentMystery = $derived(sortedRoles.find((role) => !role.isGuessed) ?? sortedRoles[0]);
   const currentMysteryLabel = $derived(
-    currentMystery ? (currentMystery.isGuessed ? (currentMystery.name ?? "Revealed") : "Who?") : "Waiting",
+    currentMystery
+      ? (currentMystery.isGuessed
+          ? (currentMystery.name ?? m.game_whoami_mystery_revealed())
+          : m.game_whoami_mystery_who())
+      : m.game_whoami_mystery_waiting(),
   );
-  const roundLabel = $derived(currentMystery ? `Round ${currentMystery.round + 1}` : "Round 1");
+  const roundLabel = $derived(
+    currentMystery
+      ? m.game_whoami_playing_round_label({ round: currentMystery.round + 1 })
+      : m.game_whoami_playing_round_label({ round: 1 }),
+  );
 </script>
 
 {#key status}
@@ -34,17 +43,17 @@
     {#if status === "planning"}
       <div class="who-stage who-stage--planning">
         <div class="who-stage__copy">
-          <span class="public-kicker">Setup</span>
-          <h2>Assign Roles</h2>
-          <p>Write the names that will become the next reveal. Every sealed card adds a little more suspense to the table.</p>
-          <div class="who-stage__stats" aria-label="Role setup progress">
+          <span class="public-kicker">{m.game_whoami_planning_kicker()}</span>
+          <h2>{m.game_whoami_planning_title()}</h2>
+          <p>{m.game_whoami_planning_copy()}</p>
+          <div class="who-stage__stats" aria-label={m.game_whoami_planning_stats_aria()}>
             <div>
-              <span>Cards sealed</span>
+              <span>{m.game_whoami_planning_stat_cards_label()}</span>
               <strong>{sortedRoles.length}</strong>
             </div>
             <div>
-              <span>Phase</span>
-              <strong>Setup</strong>
+              <span>{m.game_whoami_planning_stat_phase_label()}</span>
+              <strong>{m.game_whoami_planning_stat_phase_value()}</strong>
             </div>
           </div>
         </div>
@@ -53,8 +62,8 @@
           <img class="who-stage__prop who-stage__prop--name" src="/images/props/player-name-token.png" alt="" />
           <div class="who-stage__mini-card">
             <Sparkles />
-            <span>Secret deck</span>
-            <strong>Locked</strong>
+            <span>{m.game_whoami_planning_deck_label()}</span>
+            <strong>{m.game_whoami_planning_deck_value()}</strong>
           </div>
         </div>
       </div>
@@ -63,27 +72,27 @@
     {:else if status === "playing"}
       <div class="who-stage who-stage--playing">
         <div class="who-stage__copy">
-          <span class="public-kicker">Round</span>
-          <h2>Who Am I?</h2>
-          <p>Read the room, ask clean questions, and make the reveal feel like a proper table moment.</p>
-          <div class="who-stage__stats" aria-label="Round progress">
+          <span class="public-kicker">{m.game_whoami_playing_kicker()}</span>
+          <h2>{m.game_whoami_playing_title()}</h2>
+          <p>{m.game_whoami_playing_copy()}</p>
+          <div class="who-stage__stats" aria-label={m.game_whoami_playing_stats_aria()}>
             <div>
-              <span>Revealed</span>
-              <strong>{guessedCount}/{sortedRoles.length}</strong>
+              <span>{m.game_whoami_playing_stat_revealed_label()}</span>
+              <strong>{m.game_whoami_playing_stat_revealed_value({ guessed: guessedCount, total: sortedRoles.length })}</strong>
             </div>
             <div>
               <span>{roundLabel}</span>
-              <strong>Live</strong>
+              <strong>{m.game_whoami_playing_round_status_live()}</strong>
             </div>
           </div>
         </div>
-        <div class="who-spotlight" aria-label="Current mystery">
+        <div class="who-spotlight" aria-label={m.game_whoami_spotlight_aria()}>
           <span class="who-spotlight__label">
             <BadgeHelp />
-            Current mystery
+            {m.game_whoami_spotlight_label()}
           </span>
           <strong>{currentMysteryLabel}</strong>
-          <p>{currentMystery ? `Seat ${currentMystery.position + 1} is on the table.` : "Waiting for the first role."}</p>
+          <p>{currentMystery ? m.game_whoami_spotlight_seat_copy({ seat: currentMystery.position + 1 }) : m.game_whoami_spotlight_waiting_copy()}</p>
         </div>
       </div>
       <div class="who-card-table player-list-grid">
@@ -96,27 +105,27 @@
     {:else if status === "round-ended"}
       <div class="who-stage who-stage--revealed">
         <div class="who-stage__copy">
-          <span class="public-kicker">Reveal</span>
-          <h2>Round Complete</h2>
-          <p>Every identity is on the table. Take the victory lap, then deal the next round.</p>
-          <div class="who-stage__stats" aria-label="Reveal summary">
+          <span class="public-kicker">{m.game_whoami_ended_kicker()}</span>
+          <h2>{m.game_whoami_ended_title()}</h2>
+          <p>{m.game_whoami_ended_copy()}</p>
+          <div class="who-stage__stats" aria-label={m.game_whoami_ended_stats_aria()}>
             <div>
-              <span>Cards revealed</span>
-              <strong>{guessedCount}/{sortedRoles.length}</strong>
+              <span>{m.game_whoami_ended_stat_revealed_label()}</span>
+              <strong>{m.game_whoami_playing_stat_revealed_value({ guessed: guessedCount, total: sortedRoles.length })}</strong>
             </div>
             <div>
-              <span>Next</span>
-              <strong>Fresh deck</strong>
+              <span>{m.game_whoami_ended_stat_next_label()}</span>
+              <strong>{m.game_whoami_ended_stat_next_value()}</strong>
             </div>
           </div>
         </div>
         <div class="who-spotlight who-spotlight--winner" aria-hidden="true">
           <span class="who-spotlight__label">
             <Trophy />
-            Reveal board
+            {m.game_whoami_ended_reveal_label()}
           </span>
-          <strong>All cards open</strong>
-          <p>The table is ready for another mystery.</p>
+          <strong>{m.game_whoami_ended_reveal_title()}</strong>
+          <p>{m.game_whoami_ended_reveal_copy()}</p>
         </div>
       </div>
       <div class="who-card-table player-list-grid">
@@ -128,7 +137,7 @@
         <div class="game-command-row">
           <Button onclick={() => sendAction("next-round", {})} class="w-full" size="lg">
             <Eye />
-            Next Round
+            {m.game_next_round_button()}
           </Button>
         </div>
       {/if}

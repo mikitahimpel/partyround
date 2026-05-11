@@ -127,6 +127,8 @@ export const handleGenerateQuiz = async (c: RoomRouteContext) => {
     c.get("layer"),
   ).pipe(Layer.provide(makeAiModelLayer(aiConfig)));
 
+  const locale = typeof body.locale === "string" ? body.locale : "en";
+
   return runWithLayerForHono(
     c,
     Effect.gen(function* () {
@@ -135,7 +137,7 @@ export const handleGenerateQuiz = async (c: RoomRouteContext) => {
 
       const excludeHashes = yield* quizRepo.getSeenQuestionHashes(user.id);
       const spec = yield* Effect.flatMap(QuizGeneratorService, (s) =>
-        s.generate({ config: body.config, excludeHashes }),
+        s.generate({ config: body.config, excludeHashes, locale }),
       );
 
       if (spec.questions.length > 0) {

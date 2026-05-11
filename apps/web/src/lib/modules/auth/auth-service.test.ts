@@ -24,6 +24,8 @@ function createMockSessionStore(): SessionStore {
       userId = null;
       token = null;
     },
+    getLocale: () => "en",
+    setLocale: async () => {},
   };
 }
 

@@ -5,6 +5,7 @@
   import MultiSelectControl from "./multi-select-control/multi-select-control.svelte";
   import TextInputControl from "./text-input-control/text-input-control.svelte";
   import type { QuizAnswer, QuizQuestion } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     currentQuestion: QuizQuestion | undefined;
@@ -37,7 +38,9 @@
   );
   const displaySelectedOption = $derived(submittedAnswer?.selectedOptionIds[0] ?? selectedOption);
   const displaySelectedOptions = $derived(submittedAnswer?.selectedOptionIds ?? selectedOptions);
-  const answerProgress = $derived(`${answeredCount}/${totalPlayers}`);
+  const answerProgress = $derived(
+    m.game_quiz_playing_progress_value({ answered: answeredCount, total: totalPlayers }),
+  );
   const answerProgressPercent = $derived(
     totalPlayers > 0 ? Math.min(100, Math.max(0, (answeredCount / totalPlayers) * 100)) : 0,
   );
@@ -67,9 +70,9 @@
 
 <div class="game-phase-header">
   <div>
-    <span class="public-kicker">Quiz</span>
-    <h2>Question {questionIndex + 1}</h2>
-    <p>Choose with care. The room sees the score when the round flips.</p>
+    <span class="public-kicker">{m.game_quiz_playing_kicker()}</span>
+    <h2>{m.game_quiz_playing_question_heading({ number: questionIndex + 1 })}</h2>
+    <p>{m.game_quiz_playing_subtitle()}</p>
   </div>
 </div>
 
@@ -90,7 +93,7 @@
       />
       <div class="mt-4">
         <Button onclick={submitSingleSelect} disabled={!selectedOption || isSubmitted} class="w-full">
-          Submit Answer
+          {m.game_quiz_playing_submit_answer()}
         </Button>
       </div>
     {:else if currentQuestion.controlType === "multi-select"}
@@ -106,7 +109,7 @@
       />
       <div class="mt-4">
         <Button onclick={submitMultiSelect} disabled={selectedOptions.length === 0 || isSubmitted} class="w-full">
-          Submit Answer
+          {m.game_quiz_playing_submit_answer()}
         </Button>
       </div>
     {:else if currentQuestion.controlType === "text-input"}
@@ -115,8 +118,8 @@
 
     <div class="answer-progress-card" role="status" aria-live="polite">
       <div>
-        <span>{isSubmitted ? "Answer submitted" : "Waiting for your answer"}</span>
-        <strong>{answerProgress} answered</strong>
+        <span>{isSubmitted ? m.game_quiz_playing_progress_submitted() : m.game_quiz_playing_progress_waiting()}</span>
+        <strong>{answerProgress}</strong>
       </div>
       <div class="answer-progress-card__meter" style={`--answer-progress: ${answerProgressPercent}%`}>
         <span></span>
@@ -124,5 +127,5 @@
     </div>
   </QuestionCard>
 {:else}
-  <p class="app-loading-state">Waiting for questions...</p>
+  <p class="app-loading-state">{m.game_quiz_playing_waiting_questions()}</p>
 {/if}

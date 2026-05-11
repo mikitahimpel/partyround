@@ -23,6 +23,8 @@ function createMockSessionStore(): SessionStore {
       token = null;
       userId = null;
     },
+    getLocale: () => "en",
+    setLocale: async () => {},
   };
 }
 

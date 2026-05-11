@@ -1,5 +1,7 @@
 import { redirect, type Handle } from "@sveltejs/kit";
+import { sequence } from "@sveltejs/kit/hooks";
 import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
+import { paraglideMiddleware } from "$lib/paraglide/server";
 
 type CloudflarePlatform = {
   env?: {
@@ -10,7 +12,19 @@ type CloudflarePlatform = {
 const isGuestRoomPath = (pathname: string): boolean =>
   pathname.startsWith("/app/room/") && pathname !== "/app/room/create";
 
-export const handle: Handle = async ({ event, resolve }) => {
+// Paraglide locale handler: detects locale from URL/cookie, runs the rest of
+// the request inside AsyncLocalStorage so `getLocale()` resolves correctly in
+// load functions and components, and swaps the `%paraglide.lang%` placeholder
+// in `app.html` for the active locale.
+const handleParaglide: Handle = ({ event, resolve }) =>
+  paraglideMiddleware(event.request, ({ request, locale }) => {
+    event.request = request;
+    return resolve(event, {
+      transformPageChunk: ({ html }) => html.replace("%paraglide.lang%", locale),
+    });
+  });
+
+const handleAuth: Handle = async ({ event, resolve }) => {
   if (
     event.url.pathname.startsWith("/api") ||
     event.url.pathname.startsWith("/join") ||
@@ -40,3 +54,5 @@ export const handle: Handle = async ({ event, resolve }) => {
 
   return resolve(event);
 };
+
+export const handle: Handle = sequence(handleParaglide, handleAuth);

@@ -2,6 +2,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Button } from "$lib/ui/components/button";
   import { Label } from "$lib/ui/components/label";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     value: string;
@@ -9,12 +10,17 @@
     placeholder?: string;
     disabled?: boolean;
   };
-  let { value = $bindable(""), onSubmit, placeholder = "Type your answer...", disabled = false }: Props = $props();
+  let {
+    value = $bindable(""),
+    onSubmit,
+    placeholder = m.game_quiz_text_input_placeholder(),
+    disabled = false,
+  }: Props = $props();
 </script>
 
 <form onsubmit={(e) => { e.preventDefault(); onSubmit(value); }} class="quiz-text-answer">
   <div class="grid min-w-0 flex-1 gap-2">
-    <Label for="quiz-text-answer" class="sr-only">Answer</Label>
+    <Label for="quiz-text-answer" class="sr-only">{m.game_quiz_text_input_label()}</Label>
     <Input
       id="quiz-text-answer"
       bind:value
@@ -24,6 +30,6 @@
     />
   </div>
   <Button type="submit" disabled={disabled || !value.trim()} class="game-submit-button">
-    Submit answer
+    {m.game_quiz_text_input_submit()}
   </Button>
 </form>

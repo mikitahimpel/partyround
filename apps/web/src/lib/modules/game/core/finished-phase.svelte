@@ -3,6 +3,7 @@
   import { Scoreboard } from "$lib/modules/game/quiz";
   import Confetti from "$lib/ui/components/confetti.svelte";
   import type { Player } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     players: ReadonlyArray<Player>;
@@ -15,13 +16,13 @@
 <section class="game-phase game-phase--finished">
   <div class="game-phase-header" aria-live="assertive">
     <div>
-      <span class="public-kicker">Final</span>
-      <h2>Game Over</h2>
-      <p>The room is wrapped. Save the moment or open another lobby.</p>
+      <span class="public-kicker">{m.game_finished_kicker()}</span>
+      <h2>{m.game_finished_title()}</h2>
+      <p>{m.game_finished_subtitle()}</p>
     </div>
   </div>
   <Scoreboard entries={players.map((p) => ({
     name: p.userId, score: 0, correctCount: 0, totalCount: 0,
   }))} />
-  <Button href="/app/dashboard" class="w-full" size="lg">Back to Dashboard</Button>
+  <Button href="/app/dashboard" class="w-full" size="lg">{m.game_finished_back_to_dashboard()}</Button>
 </section>

@@ -5,6 +5,7 @@
   import { Label } from "$lib/ui/components/label";
   import * as Card from "$lib/ui/components/card";
   import { getActionsContext } from "$lib/modules/game/core";
+  import * as m from "$lib/paraglide/messages";
 
   const { sendAction } = getActionsContext();
 
@@ -22,28 +23,28 @@
   <Card.Header>
     <div class="game-form-card__eyebrow">
       <Sparkles />
-      Secret prompt
+      {m.game_whoami_create_eyebrow()}
     </div>
-    <Card.Title>Create a Role</Card.Title>
-    <Card.Description>Choose a character for another player to guess</Card.Description>
+    <Card.Title>{m.game_whoami_create_title()}</Card.Title>
+    <Card.Description>{m.game_whoami_create_description()}</Card.Description>
   </Card.Header>
   <Card.Content>
     {#if submitted}
       <div class="role-submitted-state">
         <img src="/images/props/host-badge.png" alt="" aria-hidden="true" />
         <div>
-          <strong>Role submitted! Waiting for other players...</strong>
-          <p>The card is sealed until the reveal.</p>
+          <strong>{m.game_whoami_create_submitted_title()}</strong>
+          <p>{m.game_whoami_create_submitted_copy()}</p>
         </div>
       </div>
     {:else}
       <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
         <div class="space-y-2">
-          <Label for="role">Character Name</Label>
-          <Input id="role" bind:value={roleName} placeholder="e.g. Albert Einstein" class="game-input" />
+          <Label for="role">{m.game_whoami_create_name_label()}</Label>
+          <Input id="role" bind:value={roleName} placeholder={m.game_whoami_create_name_placeholder()} class="game-input" />
         </div>
         <Button type="submit" class="w-full game-submit-button" disabled={!roleName.trim()}>
-          Submit Role
+          {m.game_whoami_create_submit()}
         </Button>
       </form>
     {/if}

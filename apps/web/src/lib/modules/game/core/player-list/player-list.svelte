@@ -2,6 +2,7 @@
   import * as Card from "$lib/ui/components/card";
   import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
   import type { Player } from "@partyround/schema";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     players: ReadonlyArray<Player>;
@@ -10,13 +11,15 @@
   let { players, currentUserId }: Props = $props();
 
   const playerName = (player: Player) =>
-    player.userId === currentUserId ? "You" : player.displayName;
+    player.userId === currentUserId ? m.game_player_list_you() : player.displayName;
 
   const statusLabel = (status: Player["status"]) =>
-    status === "not-ready" ? "waiting" : status;
+    status === "ready"
+      ? m.game_player_list_status_ready()
+      : m.game_player_list_status_waiting();
 </script>
 
-<div class="player-list-grid" role="list" aria-label="Players">
+<div class="player-list-grid" role="list" aria-label={m.game_player_list_aria()}>
   {#each players as player}
     <Card.Root
       class="player-card {player.userId === currentUserId ? 'player-card--current' : ''}"
@@ -34,13 +37,13 @@
               <span class="player-card__meta" title={player.userId}>{player.displayName}</span>
             </div>
             {#if player.isAdmin}
-              <span class="status-pill status-pill--admin" aria-label="Room admin">Host</span>
+              <span class="status-pill status-pill--admin" aria-label={m.game_player_list_host_aria()}>{m.game_player_list_host_pill()}</span>
             {/if}
           </div>
         </div>
         <span
           class="status-pill player-card__status {player.status === 'ready' ? 'status-pill--ready' : 'status-pill--waiting'}"
-          aria-label="Status: {statusLabel(player.status)}"
+          aria-label={m.game_player_list_status_aria({ status: statusLabel(player.status) })}
         >
           {statusLabel(player.status)}
         </span>
