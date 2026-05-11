@@ -14,8 +14,8 @@ const mockGame = {
 };
 
 const mockPlayers = [
-  { userId: "u1", isAdmin: true, status: "ready" as const },
-  { userId: "u2", isAdmin: false, status: "ready" as const },
+  { userId: "u1", isAdmin: true, status: "ready" as const, displayName: "Quiz Host" },
+  { userId: "u2", isAdmin: false, status: "ready" as const, displayName: "Alice" },
 ];
 
 const mockRoles = [
@@ -44,10 +44,20 @@ const MockGameService = Layer.succeed(GameService, {
 const MockPlayerService = Layer.succeed(PlayerService, {
   getAll: () => Effect.succeed(mockPlayers),
   create: (args) =>
-    Effect.succeed({ userId: args.userId, isAdmin: args.isAdmin, status: "not-ready" as const }),
+    Effect.succeed({
+      userId: args.userId,
+      isAdmin: args.isAdmin,
+      status: "not-ready" as const,
+      displayName: args.userId,
+    }),
   getByUserId: () => Effect.succeed(undefined),
   updateStatus: (args) =>
-    Effect.succeed({ userId: args.userId, isAdmin: false, status: args.status }),
+    Effect.succeed({
+      userId: args.userId,
+      isAdmin: false,
+      status: args.status,
+      displayName: args.userId,
+    }),
   remove: () => Effect.void,
 });
 
@@ -114,6 +124,50 @@ describe("getInitialState", () => {
       expect(result.questions).toEqual([]);
       expect(result.answers).toEqual([]);
       expect(result.teams).toEqual([]);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("excludes disconnected players so they do not appear in the scoreboard", () => {
+    const playersWithGhost = [
+      { userId: "u1", isAdmin: true, status: "ready" as const, displayName: "Quiz Host" },
+      { userId: "u2", isAdmin: false, status: "ready" as const, displayName: "Alice" },
+      { userId: "u3", isAdmin: false, status: "ready" as const, displayName: "Bob" },
+      { userId: "u4", isAdmin: false, status: "ready" as const, displayName: "Charlie" },
+      { userId: "ghost", isAdmin: false, status: "disconnected" as const, displayName: "Ghost" },
+    ];
+
+    const PlayerServiceWithGhost = Layer.succeed(PlayerService, {
+      getAll: () => Effect.succeed(playersWithGhost),
+      create: (args) =>
+        Effect.succeed({
+          userId: args.userId,
+          isAdmin: args.isAdmin,
+          status: "not-ready" as const,
+          displayName: args.userId,
+        }),
+      getByUserId: () => Effect.succeed(undefined),
+      updateStatus: (args) =>
+        Effect.succeed({
+          userId: args.userId,
+          isAdmin: false,
+          status: args.status,
+          displayName: args.userId,
+        }),
+      remove: () => Effect.void,
+    });
+
+    const layer = Layer.mergeAll(
+      MockGameService,
+      PlayerServiceWithGhost,
+      MockRoleRepo,
+      MockQuizRepo,
+    );
+
+    return Effect.gen(function* () {
+      const result = yield* getInitialState;
+      expect(result.players).toHaveLength(4);
+      expect(result.players.map((p) => p.userId)).not.toContain("ghost");
+      expect(result.players.every((p) => p.status !== "disconnected")).toBe(true);
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

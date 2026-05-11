@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { PlayerService, PlayerServiceLive } from "./player-service";
 import { PlayerRepository } from "./player-repository";
+import { UserNameLookup } from "../user/user-service";
 
 const makePlayerRepoLayer = (initialRows: any[] = []) => {
   const rows = [...initialRows];
@@ -21,6 +22,15 @@ const makePlayerRepoLayer = (initialRows: any[] = []) => {
   }));
 };
 
+const makeNameLookupLayer = (names: Record<string, string> = {}) =>
+  Layer.succeed(UserNameLookup, {
+    getName: (userId: string) => Effect.succeed(names[userId] ?? userId),
+    getNames: (userIds: ReadonlyArray<string>) =>
+      Effect.succeed(
+        new Map(userIds.map((id) => [id, names[id] ?? id] as const)) as ReadonlyMap<string, string>,
+      ),
+  });
+
 describe("PlayerService", () => {
   it("create returns a new player", () =>
     Effect.gen(function* () {
@@ -29,8 +39,13 @@ describe("PlayerService", () => {
       expect(result.userId).toBe("user-1");
       expect(result.isAdmin).toBe(true);
       expect(result.status).toBe("not-ready");
+      expect(result.displayName).toBe("user-1");
     }).pipe(
-      Effect.provide(PlayerServiceLive.pipe(Layer.provide(makePlayerRepoLayer()))),
+      Effect.provide(
+        PlayerServiceLive.pipe(
+          Layer.provide(Layer.mergeAll(makePlayerRepoLayer(), makeNameLookupLayer())),
+        ),
+      ),
       Effect.runPromise,
     ));
 
@@ -45,10 +60,13 @@ describe("PlayerService", () => {
       Effect.provide(
         PlayerServiceLive.pipe(
           Layer.provide(
-            makePlayerRepoLayer([
-              { userId: "u1", isAdmin: true, status: "ready" },
-              { userId: "u2", isAdmin: false, status: "not-ready" },
-            ]),
+            Layer.mergeAll(
+              makePlayerRepoLayer([
+                { userId: "u1", isAdmin: true, status: "ready" },
+                { userId: "u2", isAdmin: false, status: "not-ready" },
+              ]),
+              makeNameLookupLayer(),
+            ),
           ),
         ),
       ),
@@ -64,7 +82,60 @@ describe("PlayerService", () => {
       Effect.provide(
         PlayerServiceLive.pipe(
           Layer.provide(
-            makePlayerRepoLayer([{ userId: "u1", isAdmin: true, status: "not-ready" }]),
+            Layer.mergeAll(
+              makePlayerRepoLayer([{ userId: "u1", isAdmin: true, status: "not-ready" }]),
+              makeNameLookupLayer(),
+            ),
+          ),
+        ),
+      ),
+      Effect.runPromise,
+    ));
+
+  it("enriches players with displayName from UserNameLookup", () =>
+    Effect.gen(function* () {
+      const playerService = yield* PlayerService;
+      const result = yield* playerService.getAll();
+      expect(result).toEqual([
+        { userId: "host-id", isAdmin: true, status: "ready", displayName: "Quiz Host" },
+        { userId: "alice-id", isAdmin: false, status: "ready", displayName: "Alice" },
+        { userId: "bob-id", isAdmin: false, status: "not-ready", displayName: "Bob" },
+      ]);
+    }).pipe(
+      Effect.provide(
+        PlayerServiceLive.pipe(
+          Layer.provide(
+            Layer.mergeAll(
+              makePlayerRepoLayer([
+                { userId: "host-id", isAdmin: true, status: "ready" },
+                { userId: "alice-id", isAdmin: false, status: "ready" },
+                { userId: "bob-id", isAdmin: false, status: "not-ready" },
+              ]),
+              makeNameLookupLayer({
+                "host-id": "Quiz Host",
+                "alice-id": "Alice",
+                "bob-id": "Bob",
+              }),
+            ),
+          ),
+        ),
+      ),
+      Effect.runPromise,
+    ));
+
+  it("includes displayName on newly-created guest player", () =>
+    Effect.gen(function* () {
+      const playerService = yield* PlayerService;
+      const result = yield* playerService.create({ userId: "guest-charlie", isAdmin: false });
+      expect(result.displayName).toBe("Charlie");
+    }).pipe(
+      Effect.provide(
+        PlayerServiceLive.pipe(
+          Layer.provide(
+            Layer.mergeAll(
+              makePlayerRepoLayer(),
+              makeNameLookupLayer({ "guest-charlie": "Charlie" }),
+            ),
           ),
         ),
       ),

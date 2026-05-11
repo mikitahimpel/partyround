@@ -5,6 +5,7 @@ export type PlayerStatus = typeof PlayerStatus.Type;
 
 export const Player = Schema.Struct({
   userId: Schema.String,
+  displayName: Schema.String,
   isAdmin: Schema.Boolean,
   status: PlayerStatus,
 });

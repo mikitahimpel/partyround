@@ -12,7 +12,8 @@ export const getInitialState = Effect.gen(function* () {
   const quizRepo = yield* QuizRepository;
 
   const game = yield* gameService.get().pipe(Effect.catchAll(() => Effect.succeed(null)));
-  const players = yield* playerService.getAll();
+  const allPlayers = yield* playerService.getAll();
+  const players = allPlayers.filter((p) => p.status !== "disconnected");
 
   let roles: ReadonlyArray<Role> = [];
   let questions: ReadonlyArray<QuizQuestion> = [];

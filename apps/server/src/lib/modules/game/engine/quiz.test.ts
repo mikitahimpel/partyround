@@ -8,6 +8,13 @@ import { PlayerServiceLive } from "../player-service";
 import { PlayerRepository } from "../player-repository";
 import { QuizRepository } from "../quiz-repository";
 import { WsBroadcast } from "../ws-broadcast";
+import { UserNameLookup } from "../../user/user-service";
+
+const MockUserNameLookup = Layer.succeed(UserNameLookup, {
+  getName: (userId: string) => Effect.succeed(userId),
+  getNames: (userIds: ReadonlyArray<string>) =>
+    Effect.succeed(new Map(userIds.map((id) => [id, id] as const)) as ReadonlyMap<string, string>),
+});
 
 const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
   const broadcasts: any[] = [];
@@ -87,7 +94,7 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
     Layer.provide(
       Layer.mergeAll(
         GameServiceLive.pipe(Layer.provide(MockGameRepo)),
-        PlayerServiceLive.pipe(Layer.provide(MockPlayerRepo)),
+        PlayerServiceLive.pipe(Layer.provide(Layer.mergeAll(MockPlayerRepo, MockUserNameLookup))),
         MockQuizRepo,
         MockBroadcast,
       ),
@@ -104,8 +111,8 @@ describe("Quiz Engine", () => {
     return Effect.gen(function* () {
       const engine = yield* GameEngine;
       const result = yield* engine.setup([
-        { userId: "u1", isAdmin: true, status: "ready" },
-        { userId: "u2", isAdmin: false, status: "ready" },
+        { userId: "u1", isAdmin: true, status: "ready", displayName: "u1" },
+        { userId: "u2", isAdmin: false, status: "ready", displayName: "u2" },
       ]);
       expect(result.game.status).toBe("planning");
       expect(result.game.activeRound).toBe(1);
@@ -357,6 +364,71 @@ describe("Quiz Engine", () => {
       expect(result.events[0].entity).toBe("team");
       expect(result.events[0].action).toBe("insert");
       expect(broadcasts.some((b: any) => b.entity === "team")).toBe(true);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("submit-answer treats a disconnected phantom as inactive so the round advances at the real count", () => {
+    const { layer, storedQuestions, broadcasts } = makeTestLayer({
+      initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
+      players: [
+        { userId: "u1", isAdmin: true, status: "ready" as const },
+        { userId: "u2", isAdmin: false, status: "ready" as const },
+        { userId: "u3", isAdmin: false, status: "ready" as const },
+        { userId: "u4", isAdmin: false, status: "ready" as const },
+        { userId: "ghost", isAdmin: false, status: "disconnected" as const },
+      ],
+    });
+
+    storedQuestions.push({
+      id: "q1",
+      question: "What is 2+2?",
+      controlType: "single-select",
+      options: [
+        { id: "a", label: "3" },
+        { id: "b", label: "4" },
+      ],
+      correctAnswers: ["b"],
+      difficulty: "easy",
+      round: 1,
+      position: 0,
+      points: 10,
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      for (const userId of ["u1", "u2", "u3", "u4"]) {
+        yield* engine.handleAction({
+          action: "submit-answer",
+          payload: { questionId: "q1", selectedOptionIds: ["b"] },
+          userId,
+        });
+      }
+
+      const gameUpdates = broadcasts.filter(
+        (b: any) => b.entity === "game" && b.action === "update",
+      );
+      const lastGame = gameUpdates.at(-1)?.data;
+      expect(lastGame?.status).toBe("round-ended");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("start ignores a disconnected phantom player when checking readiness", () => {
+    const { layer } = makeTestLayer({
+      players: [
+        { userId: "u1", isAdmin: true, status: "ready" as const },
+        { userId: "u2", isAdmin: false, status: "ready" as const },
+        { userId: "ghost", isAdmin: false, status: "disconnected" as const },
+      ],
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      const result = yield* engine.handleAction({
+        action: "start",
+        payload: {},
+        userId: "u1",
+      });
+      expect(result.game.status).toBe("planning");
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 

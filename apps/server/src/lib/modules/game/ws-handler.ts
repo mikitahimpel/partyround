@@ -92,7 +92,7 @@ export const handleConnect = (userId: string, roomOwnerId: string) =>
       yield* broadcast.broadcast({
         type: "sync",
         entity: "player",
-        action: "update",
+        action: "insert",
         data: updated,
       });
       return updated;
@@ -126,5 +126,10 @@ export const handleDisconnect = (userId: string) =>
     const playerService = yield* PlayerService;
     const broadcast = yield* WsBroadcast;
     const updated = yield* playerService.updateStatus({ userId, status: "disconnected" });
-    yield* broadcast.broadcast({ type: "sync", entity: "player", action: "update", data: updated });
+    yield* broadcast.broadcast({
+      type: "sync",
+      entity: "player",
+      action: "delete",
+      data: updated,
+    });
   });
