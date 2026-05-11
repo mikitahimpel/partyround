@@ -223,25 +223,27 @@ export const QuizEngineLive = Layer.effect(
 
             case "start": {
               const allPlayers = yield* playerService.getAll().pipe(mapGameError);
-              if (allPlayers.length < 2)
+              const activePlayers = allPlayers.filter((p) => p.status !== "disconnected");
+              if (activePlayers.length < 2)
                 return yield* Effect.fail(
                   new GameError({ message: "Not enough players", code: "NOT_ENOUGH_PLAYERS" }),
                 );
-              if (allPlayers.some((p) => p.status !== "ready"))
+              if (activePlayers.some((p) => p.status !== "ready"))
                 return yield* Effect.fail(
                   new GameError({ message: "Not all ready", code: "PLAYERS_NOT_READY" }),
                 );
-              const caller = allPlayers.find((p) => p.userId === action.userId);
+              const caller = activePlayers.find((p) => p.userId === action.userId);
               if (!caller?.isAdmin)
                 return yield* Effect.fail(
                   new GameError({ message: "Not admin", code: "NOT_ADMIN" }),
                 );
-              return yield* self.setup(allPlayers);
+              return yield* self.setup(activePlayers);
             }
 
             case "next-round": {
               const allPlayers = yield* playerService.getAll().pipe(mapGameError);
-              return yield* self.setup(allPlayers);
+              const activePlayers = allPlayers.filter((p) => p.status !== "disconnected");
+              return yield* self.setup(activePlayers);
             }
 
             default:

@@ -9,15 +9,15 @@
   };
   let { players, currentUserId }: Props = $props();
 
-  const playerName = (player: Player, index: number) =>
-    player.userId === currentUserId ? "You" : `Player ${index + 1}`;
+  const playerName = (player: Player) =>
+    player.userId === currentUserId ? "You" : player.displayName;
 
   const statusLabel = (status: Player["status"]) =>
     status === "not-ready" ? "waiting" : status;
 </script>
 
 <div class="player-list-grid" role="list" aria-label="Players">
-  {#each players as player, index}
+  {#each players as player}
     <Card.Root
       class="player-card {player.userId === currentUserId ? 'player-card--current' : ''}"
       role="listitem"
@@ -25,13 +25,13 @@
     >
       <Card.Content class="player-card__content">
         <div class="player-card__identity">
-          <AvatarCircle name={player.userId} />
+          <AvatarCircle name={player.displayName} />
           <div class="player-card__details">
             <div class="player-card__name-row">
-              <span class="player-card__name" title={player.userId}>{playerName(player, index)}</span>
+              <span class="player-card__name" title={player.displayName}>{playerName(player)}</span>
             </div>
             <div class="player-card__meta-row">
-              <span class="player-card__meta" title={player.userId}>{player.userId}</span>
+              <span class="player-card__meta" title={player.userId}>{player.displayName}</span>
             </div>
             {#if player.isAdmin}
               <span class="status-pill status-pill--admin" aria-label="Room admin">Host</span>

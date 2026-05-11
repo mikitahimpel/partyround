@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
-import { makeDoSqliteLayer, doMigrations } from "@partyround/db";
+import { makeD1Layer, makeDoSqliteLayer, doMigrations } from "@partyround/db";
 import type { GameModeId } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
@@ -16,6 +16,7 @@ import { PlayerRepositoryLive } from "./lib/modules/game/player-repository";
 import { PlayerServiceLive } from "./lib/modules/game/player-service";
 import { QuizRepositoryLive } from "./lib/modules/game/quiz-repository";
 import { RoleRepositoryLive } from "./lib/modules/game/role-repository";
+import { UserNameLookupLive, UserRepositoryLive } from "./lib/modules/user";
 import { runWithLayer } from "./lib/run-effect";
 
 type RoomMetadata = {
@@ -54,6 +55,7 @@ export class RoomDO extends DurableObject {
     );
 
     const dbLayer = makeDoSqliteLayer(this.ctx.storage.sql);
+    const d1Layer = makeD1Layer(this.#env.DB);
 
     const repositories = Layer.mergeAll(
       PlayerRepositoryLive,
@@ -62,14 +64,18 @@ export class RoomDO extends DurableObject {
       QuizRepositoryLive,
     ).pipe(Layer.provide(dbLayer));
 
+    const nameLookupLayer = UserNameLookupLive.pipe(
+      Layer.provide(UserRepositoryLive.pipe(Layer.provide(d1Layer))),
+    );
+
     const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive).pipe(
-      Layer.provide(repositories),
+      Layer.provide(Layer.mergeAll(repositories, nameLookupLayer)),
     );
     const engineLayer = getEngineLayer(this.#mode).pipe(
       Layer.provide(Layer.mergeAll(services, repositories, broadcastLayer)),
     );
 
-    return Layer.mergeAll(services, repositories, broadcastLayer, engineLayer);
+    return Layer.mergeAll(services, repositories, broadcastLayer, engineLayer, nameLookupLayer);
   }
 
   async fetch(request: Request): Promise<Response> {

@@ -5,7 +5,6 @@
     getTeamsContext,
     getActionsContext,
   } from "$lib/modules/game/core";
-  import { getApiClient } from "$lib/core";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import QuizConfigForm from "./quiz-config-form/quiz-config-form.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
@@ -13,11 +12,6 @@
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
   import { Button } from "$lib/ui/components/button";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
-
-  type UserInfo = {
-    id: string;
-    name: string;
-  };
 
   type Props = {
     status: string;
@@ -41,7 +35,6 @@
     currentQuestion,
   }: Props = $props();
 
-  const apiClient = getApiClient();
   const { sendAction } = getActionsContext();
   const { collection: playersCollection } = getPlayersContext();
   const { collection: answersCollection } = getAnswersContext();
@@ -50,15 +43,12 @@
   const answers = useLiveQuery((q) => q.from({ a: answersCollection }));
   const teams = useLiveQuery((q) => q.from({ t: teamsCollection }));
 
-  let playerNames = $state<ReadonlyMap<string, string>>(new Map());
-  let fetchedPlayerIdsKey = "";
-
   const activePlayers = $derived(players.data.filter((player) => player.status !== "disconnected"));
-  const playerIds = $derived(
-    Array.from(new Set(players.data.map((player) => player.userId))).sort(),
+  const playerNameMap = $derived(
+    new Map(players.data.map((player) => [player.userId, player.displayName] as const)),
   );
   const displayNameFor = (playerId: string) =>
-    playerNames.get(playerId) ?? (playerId === currentUserId ? "You" : playerId);
+    playerNameMap.get(playerId) ?? (playerId === currentUserId ? "You" : playerId);
   const currentQuestionAnswers = $derived(
     currentQuestion
       ? answers.data.filter((answer) => answer.questionId === currentQuestion.id)
@@ -97,33 +87,6 @@
       })),
     })),
   );
-
-  $effect(() => {
-    const key = playerIds.join(",");
-    if (key === fetchedPlayerIdsKey) return;
-    fetchedPlayerIdsKey = key;
-
-    if (playerIds.length === 0) {
-      playerNames = new Map();
-      return;
-    }
-
-    let cancelled = false;
-    apiClient
-      .get<ReadonlyArray<UserInfo>>(`/users?ids=${playerIds.map(encodeURIComponent).join(",")}`)
-      .then((users) => {
-        if (cancelled) return;
-        playerNames = new Map(users.map((user) => [user.id, user.name]));
-      })
-      .catch(() => {
-        if (cancelled) return;
-        playerNames = new Map();
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  });
 
   function buildBalancedTeams(teamPlayers: ReadonlyArray<Player>) {
     const teamNames = ["Team A", "Team B"];

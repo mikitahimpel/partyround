@@ -8,6 +8,13 @@ import { PlayerRepository } from "./player-repository";
 import { RoleRepository } from "./role-repository";
 import { WsBroadcast } from "./ws-broadcast";
 import { WhoAmIEngineLive } from "./engine/who-am-i";
+import { UserNameLookup } from "../user/user-service";
+
+const MockUserNameLookup = Layer.succeed(UserNameLookup, {
+  getName: (userId: string) => Effect.succeed(userId),
+  getNames: (userIds: ReadonlyArray<string>) =>
+    Effect.succeed(new Map(userIds.map((id) => [id, id] as const)) as ReadonlyMap<string, string>),
+});
 
 const makeTestLayer = () => {
   let gameRow: any;
@@ -85,19 +92,23 @@ const makeTestLayer = () => {
     send: () => Effect.void,
   }));
 
+  const playerServiceLayer = PlayerServiceLive.pipe(
+    Layer.provide(Layer.mergeAll(MockPlayerRepo, MockUserNameLookup)),
+  );
+
   const layer = Layer.mergeAll(
     WhoAmIEngineLive.pipe(
       Layer.provide(
         Layer.mergeAll(
           GameServiceLive.pipe(Layer.provide(MockGameRepo)),
-          PlayerServiceLive.pipe(Layer.provide(MockPlayerRepo)),
+          playerServiceLayer,
           MockRoleRepo,
           MockBroadcast,
         ),
       ),
     ),
     GameServiceLive.pipe(Layer.provide(MockGameRepo)),
-    PlayerServiceLive.pipe(Layer.provide(MockPlayerRepo)),
+    playerServiceLayer,
     MockBroadcast,
   );
 
