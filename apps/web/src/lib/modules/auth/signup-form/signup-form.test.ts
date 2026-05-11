@@ -60,7 +60,9 @@ describe("SignupForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    expect(screen.getByText("Save your rooms and start the first lobby faster.")).toBeTruthy();
+    expect(
+      screen.getByText("Create a profile, open a room, and invite friends into the first reveal."),
+    ).toBeTruthy();
   });
 
   test("renders login link", () => {

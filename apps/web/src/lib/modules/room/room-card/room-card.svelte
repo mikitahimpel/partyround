@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ArrowRight, Users } from "@lucide/svelte";
   import * as Card from "$lib/ui/components/card";
+  import RoomThumb from "../room-thumb/room-thumb.svelte";
   import type { Room } from "@partyround/schema";
 
   type Props = {
@@ -9,7 +10,7 @@
   let { room }: Props = $props();
 
   const modeLabel = $derived(room.mode === "who-am-i" ? "Who Am I" : "Quiz");
-  const roomBadge = $derived(room.code.slice(0, 2));
+  const isFallback = $derived(room.status === "archived");
   const statusLabel = $derived(roomStatusLabel(room.status));
 
   function roomStatusLabel(status: Room["status"]) {
@@ -29,7 +30,7 @@
         <span class="room-card__mode">{modeLabel}</span>
       </div>
       <div class="room-card__identity">
-        <span class="room-card__badge" aria-hidden="true">{roomBadge}</span>
+        <RoomThumb code={room.code} mode={room.mode} fallback={isFallback} />
         <div class="room-card__copy">
           <Card.Title>{room.name}</Card.Title>
           <Card.Description>

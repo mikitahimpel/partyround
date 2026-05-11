@@ -67,7 +67,11 @@ describe("LoginForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    expect(screen.getByText("Use your host email to reopen saved lobbies.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Your saved rooms, prompts, and player seats are waiting for the next reveal.",
+      ),
+    ).toBeTruthy();
   });
 
   test("shows required field errors without calling the API", async () => {
@@ -76,7 +80,7 @@ describe("LoginForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient },
     });
 
-    const submitButton = screen.getByRole("button", { name: "Reopen lobby" });
+    const submitButton = screen.getByRole("button", { name: "Enter lobby" });
     await fireEvent.submit(submitButton.closest("form")!);
 
     expect(await screen.findByText("Email is required")).toBeTruthy();
@@ -94,7 +98,7 @@ describe("LoginForm", () => {
       target: { value: "not-an-email" },
     });
     await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
-    await fireEvent.submit(screen.getByRole("button", { name: "Reopen lobby" }).closest("form")!);
+    await fireEvent.submit(screen.getByRole("button", { name: "Enter lobby" }).closest("form")!);
 
     expect(await screen.findByText("Enter a valid email address")).toBeTruthy();
     expect(apiClient.post).not.toHaveBeenCalled();
@@ -111,7 +115,7 @@ describe("LoginForm", () => {
       target: { value: "host@example.com" },
     });
     await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
-    await fireEvent.submit(screen.getByRole("button", { name: "Reopen lobby" }).closest("form")!);
+    await fireEvent.submit(screen.getByRole("button", { name: "Enter lobby" }).closest("form")!);
 
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain("Invalid email or password"),

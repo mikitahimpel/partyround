@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { ArrowRight } from "@lucide/svelte";
   import { createForm } from "@tanstack/svelte-form";
   import { Button } from "$lib/ui/components/button";
-  import * as Card from "$lib/ui/components/card";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getSessionStore, getApiClient } from "$lib/core";
@@ -38,101 +38,120 @@
   }));
 </script>
 
-<Card.Root class="auth-form-card mx-auto w-full max-w-md">
-  <Card.Header>
-    <Card.Title>Host pass</Card.Title>
-    <Card.Description>Use your host email to reopen saved lobbies.</Card.Description>
-  </Card.Header>
-  <Card.Content>
-    <form
-      class="space-y-5"
-      novalidate
-      onsubmit={(e) => {
-        e.preventDefault();
-        void form.handleSubmit().catch(() => undefined);
+<section class="auth-panel">
+  <span class="public-kicker public-kicker--cyan">Host pass</span>
+  <h1 class="auth-panel__title">Reopen the lobby.</h1>
+  <p class="auth-panel__copy">
+    Your saved rooms, prompts, and player seats are waiting for the next
+    reveal.
+  </p>
+
+  <form
+    class="auth-panel__form"
+    novalidate
+    onsubmit={(e) => {
+      e.preventDefault();
+      void form.handleSubmit().catch(() => undefined);
+    }}
+  >
+    <form.Field
+      name="email"
+      validators={{
+        onChange: ({ value }) => validateField(AuthFieldSchemas.email, value),
+        onBlur: ({ value }) => validateField(AuthFieldSchemas.email, value),
+        onSubmit: ({ value }) => validateField(AuthFieldSchemas.email, value),
       }}
     >
-      <div class="grid gap-4">
-        <form.Field
-          name="email"
-          validators={{
-            onChange: ({ value }) => validateField(AuthFieldSchemas.email, value),
-            onBlur: ({ value }) => validateField(AuthFieldSchemas.email, value),
-            onSubmit: ({ value }) => validateField(AuthFieldSchemas.email, value),
-          }}
+      {#snippet children(field)}
+        <div class="auth-panel__field">
+          <Label for={field.name}>Host email</Label>
+          <Input
+            id={field.name}
+            type="email"
+            placeholder="m@example.com"
+            value={field.state.value}
+            aria-invalid={field.state.meta.errors.length > 0}
+            aria-describedby={field.state.meta.errors.length > 0
+              ? `${field.name}-error`
+              : undefined}
+            onblur={field.handleBlur}
+            oninput={(e: Event) => {
+              submitError = null;
+              field.handleChange((e.target as HTMLInputElement).value);
+            }}
+          />
+          {#if field.state.meta.errors.length > 0}
+            <p id={`${field.name}-error`} class="auth-panel__error">
+              {getValidationMessage(field.state.meta.errors[0])}
+            </p>
+          {/if}
+        </div>
+      {/snippet}
+    </form.Field>
+
+    <form.Field
+      name="password"
+      validators={{
+        onChange: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
+        onBlur: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
+        onSubmit: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
+      }}
+    >
+      {#snippet children(field)}
+        <div class="auth-panel__field">
+          <Label for={field.name}>Password</Label>
+          <Input
+            id={field.name}
+            type="password"
+            placeholder="••••••••"
+            value={field.state.value}
+            aria-invalid={field.state.meta.errors.length > 0}
+            aria-describedby={field.state.meta.errors.length > 0
+              ? `${field.name}-error`
+              : undefined}
+            onblur={field.handleBlur}
+            oninput={(e: Event) => {
+              submitError = null;
+              field.handleChange((e.target as HTMLInputElement).value);
+            }}
+          />
+          {#if field.state.meta.errors.length > 0}
+            <p id={`${field.name}-error`} class="auth-panel__error">
+              {getValidationMessage(field.state.meta.errors[0])}
+            </p>
+          {/if}
+        </div>
+      {/snippet}
+    </form.Field>
+
+    {#if submitError}
+      <p class="auth-panel__error auth-panel__error--banner" role="alert">
+        {submitError}
+      </p>
+    {/if}
+
+    <form.Subscribe
+      selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
+    >
+      {#snippet children(state)}
+        <Button
+          type="submit"
+          size="lg"
+          class="w-full"
+          disabled={!state.canSubmit || state.isSubmitting}
         >
-          {#snippet children(field)}
-            <div class="grid gap-2">
-              <Label for={field.name}>Host email</Label>
-              <Input
-                id={field.name}
-                type="email"
-                placeholder="m@example.com"
-                value={field.state.value}
-                aria-invalid={field.state.meta.errors.length > 0}
-                aria-describedby={field.state.meta.errors.length > 0 ? `${field.name}-error` : undefined}
-                onblur={field.handleBlur}
-                oninput={(e: Event) => {
-                  submitError = null;
-                  field.handleChange((e.target as HTMLInputElement).value);
-                }}
-              />
-              {#if field.state.meta.errors.length > 0}
-                <p id={`${field.name}-error`} class="text-sm font-medium text-red-600">
-                  {getValidationMessage(field.state.meta.errors[0])}
-                </p>
-              {/if}
-            </div>
-          {/snippet}
-        </form.Field>
-        <form.Field
-          name="password"
-          validators={{
-            onChange: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
-            onBlur: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
-            onSubmit: ({ value }) => validateField(AuthFieldSchemas.loginPassword, value),
-          }}
-        >
-          {#snippet children(field)}
-            <div class="grid gap-2">
-              <Label for={field.name}>Password</Label>
-              <Input
-                id={field.name}
-                type="password"
-                value={field.state.value}
-                aria-invalid={field.state.meta.errors.length > 0}
-                aria-describedby={field.state.meta.errors.length > 0 ? `${field.name}-error` : undefined}
-                onblur={field.handleBlur}
-                oninput={(e: Event) => {
-                  submitError = null;
-                  field.handleChange((e.target as HTMLInputElement).value);
-                }}
-              />
-              {#if field.state.meta.errors.length > 0}
-                <p id={`${field.name}-error`} class="text-sm font-medium text-red-600">
-                  {getValidationMessage(field.state.meta.errors[0])}
-                </p>
-              {/if}
-            </div>
-          {/snippet}
-        </form.Field>
-        {#if submitError}
-          <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
-            {submitError}
-          </p>
-        {/if}
-        <form.Subscribe selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}>
-          {#snippet children(state)}
-            <Button type="submit" class="w-full" size="lg" disabled={!state.canSubmit || state.isSubmitting}>
-              {state.isSubmitting ? "Reopening..." : "Reopen lobby"}
-            </Button>
-          {/snippet}
-        </form.Subscribe>
-      </div>
-    </form>
-    <div class="mt-6 text-center text-sm text-neutral-500">
-      Don't have an account?
-      <a href="/signup" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">Sign up</a>
-    </div>
-  </Card.Content>
-</Card.Root>
+          {state.isSubmitting ? "Reopening..." : "Enter lobby"}
+          <ArrowRight />
+        </Button>
+      {/snippet}
+    </form.Subscribe>
+  </form>
+
+  <div class="auth-panel__meta">
+    <span>
+      New to the room?
+      <a href="/signup">Sign up</a>
+    </span>
+    <a href="/signup">Lost the password</a>
+  </div>
+</section>
