@@ -82,7 +82,7 @@
 <main class="public-stage public-stage--landing pb-16">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
-      <span class="brand-mark brand-mark--square" aria-hidden="true"></span>
+      <span class="brand-mark" aria-hidden="true"></span>
       <span>PartyRound</span>
     </a>
     <div class="flex items-center gap-2">
