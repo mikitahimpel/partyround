@@ -16,7 +16,7 @@
 <main class="public-stage">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
-      <span class="brand-mark brand-mark--square" aria-hidden="true"></span>
+      <span class="brand-mark" aria-hidden="true"></span>
       <span>PartyRound</span>
     </a>
     <Button variant="ghost" size="sm" href="/">

@@ -257,30 +257,6 @@ select {
     0.29rem 0.52rem #f5d75c;
 }
 
-.brand-mark--square {
-  width: 2.25rem;
-  height: 2.25rem;
-  background: #101014;
-  border: 1px solid rgba(16, 16, 20, 0.12);
-  border-radius: 0.55rem;
-  box-shadow:
-    0 12px 28px rgba(16, 16, 20, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.brand-mark--square::before {
-  width: 1.3rem;
-  height: 1.3rem;
-  content: "";
-  background:
-    radial-gradient(circle at 28% 28%, #23b7d2 0 0.26rem, transparent 0.32rem),
-    radial-gradient(circle at 72% 28%, #ff6a3d 0 0.26rem, transparent 0.32rem),
-    radial-gradient(circle at 28% 72%, #f5d75c 0 0.26rem, transparent 0.32rem),
-    radial-gradient(circle at 72% 72%, #f6f4ef 0 0.26rem, transparent 0.32rem);
-  box-shadow: none;
-  border-radius: 0;
-}
-
 .public-kicker {
   display: inline-flex;
   align-items: center;
