@@ -168,6 +168,15 @@
 
     <div class="landing-how__grid">
       <article class="landing-how__card">
+        <img
+          class="landing-how__image"
+          src="/images/props/landing-how-open-room.png"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width="512"
+          height="512"
+        />
         <span class="landing-how__num">01</span>
         <h3>{m.landing_home_how_step_1_title()}</h3>
         <p>
@@ -175,6 +184,15 @@
         </p>
       </article>
       <article class="landing-how__card">
+        <img
+          class="landing-how__image"
+          src="/images/props/landing-how-gather-seats.png"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width="512"
+          height="512"
+        />
         <span class="landing-how__num">02</span>
         <h3>{m.landing_home_how_step_2_title()}</h3>
         <p>
@@ -182,6 +200,15 @@
         </p>
       </article>
       <article class="landing-how__card">
+        <img
+          class="landing-how__image"
+          src="/images/props/landing-how-run-round.png"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width="512"
+          height="512"
+        />
         <span class="landing-how__num">03</span>
         <h3>{m.landing_home_how_step_3_title()}</h3>
         <p>
