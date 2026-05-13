@@ -59,7 +59,7 @@ describe("QuizConfigForm", () => {
       props: { roomCode: "ABC123", apiClient: createMockApiClient() },
     });
 
-    const button = screen.getByText("Generate & Start Quiz");
+    const button = screen.getByText("Generate preview");
     expect(button).toHaveProperty("disabled", true);
   });
 });

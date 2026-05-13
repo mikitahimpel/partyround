@@ -458,6 +458,12 @@
   "game_quiz_config_difficulty_label": "Сложность",
   "game_quiz_config_question_count_label": "Число вопросов",
   "game_quiz_config_error": "Не удалось сгенерировать викторину. Попробуй ещё раз.",
-  "game_quiz_config_submit": "Сгенерировать и начать",
-  "game_quiz_config_submit_loading": "Генерируем..."
+  "game_quiz_config_submit": "Сгенерировать превью",
+  "game_quiz_config_submit_loading": "Генерируем...",
+  "game_quiz_preview_title": "Превью викторины",
+  "game_quiz_preview_description": "Посмотри сгенерированные вопросы ({count} шт.). Принимай и стартуй или перегенерируй.",
+  "game_quiz_preview_correct_label": "Правильно:",
+  "game_quiz_preview_accept": "Начать викторину",
+  "game_quiz_preview_regenerate": "Перегенерировать",
+  "game_quiz_preview_regenerate_loading": "Перегенерируем..."
 }
