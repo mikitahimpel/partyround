@@ -232,29 +232,11 @@ select {
 }
 
 .brand-mark {
-  display: grid;
+  display: inline-block;
   width: 2.15rem;
   height: 2.15rem;
-  color: #fff;
-  place-items: center;
-  background:
-    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.2), transparent 36%), #101014;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0.55rem;
-  box-shadow:
-    0 12px 28px rgba(16, 16, 20, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.brand-mark::before {
-  width: 0.65rem;
-  height: 0.65rem;
-  content: "";
-  background: #ff6a3d;
-  border-radius: 999px;
-  box-shadow:
-    0.58rem 0 #23b7d2,
-    0.29rem 0.52rem #f5d75c;
+  background: url("/images/brand-mark.svg") no-repeat center / contain;
+  filter: drop-shadow(0 12px 28px rgba(16, 16, 20, 0.16));
 }
 
 .public-kicker {
