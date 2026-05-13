@@ -36,8 +36,9 @@
         variant="ghost"
         size="sm"
         aria-label="Change language"
+        class="app-topbar__btn"
       >
-        <Languages />
+        <Languages class="size-3.5" strokeWidth={1.75} />
         <span class="hidden sm:inline">{codes[current]}</span>
       </Button>
     {/snippet}
