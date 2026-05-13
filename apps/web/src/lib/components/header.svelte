@@ -16,20 +16,31 @@
 
 <header class="app-topbar">
   <div class="app-topbar__inner">
-    <a href="/app/dashboard" class="brand-lockup">
+    <a href="/app/dashboard" class="brand-lockup app-topbar__brand">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>PartyRound</span>
+      <span class="app-topbar__wordmark">PartyRound</span>
     </a>
-    <div class="flex items-center gap-2">
-      <Button variant="ghost" size="sm" href="/app/dashboard">
-        <LayoutDashboard />
+    <nav class="app-topbar__nav">
+      <Button
+        variant="ghost"
+        size="sm"
+        href="/app/dashboard"
+        class="app-topbar__btn"
+      >
+        <LayoutDashboard class="size-3.5" strokeWidth={1.75} />
         <span class="hidden sm:inline">{m.nav_rooms()}</span>
       </Button>
       <LanguageSwitcher />
-      <Button variant="ghost" size="sm" onclick={handleLogout}>
-        <LogOut />
+      <span class="app-topbar__divider" aria-hidden="true"></span>
+      <Button
+        variant="ghost"
+        size="sm"
+        onclick={handleLogout}
+        class="app-topbar__btn"
+      >
+        <LogOut class="size-3.5" strokeWidth={1.75} />
         <span class="hidden sm:inline">{m.nav_sign_out()}</span>
       </Button>
-    </div>
+    </nav>
   </div>
 </header>
