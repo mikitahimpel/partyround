@@ -454,6 +454,12 @@
   "game_quiz_config_difficulty_label": "Difficulty",
   "game_quiz_config_question_count_label": "Number of Questions",
   "game_quiz_config_error": "Failed to generate quiz. Please try again.",
-  "game_quiz_config_submit": "Generate & Start Quiz",
-  "game_quiz_config_submit_loading": "Generating..."
+  "game_quiz_config_submit": "Generate preview",
+  "game_quiz_config_submit_loading": "Generating...",
+  "game_quiz_preview_title": "Preview quiz",
+  "game_quiz_preview_description": "Review the {count} generated questions. Accept to start, or regenerate for a new batch.",
+  "game_quiz_preview_correct_label": "Correct:",
+  "game_quiz_preview_accept": "Start quiz",
+  "game_quiz_preview_regenerate": "Regenerate",
+  "game_quiz_preview_regenerate_loading": "Regenerating..."
 }

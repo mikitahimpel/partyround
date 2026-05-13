@@ -6,6 +6,7 @@
   import * as Card from "$lib/ui/components/card";
   import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@partyround/schema";
+  import QuizPreview from "../quiz-preview/quiz-preview.svelte";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -43,6 +44,17 @@
   let category = $state<(typeof categories)[number]>("general");
   let difficulty = $state<(typeof difficulties)[number]>("medium");
   let questionCount = $state(10);
+  let previewQuestions = $state<ReadonlyArray<QuizQuestion> | null>(null);
+
+  function buildConfig(): QuizConfig {
+    return {
+      primaryTheme: primaryTheme.trim(),
+      category,
+      difficulty,
+      teamMode,
+      questionCount,
+    };
+  }
 
   const mutation = createMutation(() => ({
     mutationFn: async (config: QuizConfig) => {
@@ -52,83 +64,95 @@
       );
     },
     onSuccess: (data) => {
-      onGenerated?.(data.questions);
+      previewQuestions = data.questions;
     },
   }));
 
   function handleSubmit() {
     if (!primaryTheme.trim()) return;
-    mutation.mutate({
-      primaryTheme: primaryTheme.trim(),
-      category,
-      difficulty,
-      teamMode,
-      questionCount,
-    });
+    mutation.mutate(buildConfig());
+  }
+
+  function handleAccept() {
+    if (!previewQuestions) return;
+    onGenerated?.(previewQuestions);
+  }
+
+  function handleRegenerate() {
+    mutation.mutate(buildConfig());
   }
 </script>
 
-<Card.Root class="game-form-card">
-  <Card.Header>
-    <Card.Title>{m.game_quiz_config_title()}</Card.Title>
-    <Card.Description>{m.game_quiz_config_description()}</Card.Description>
-  </Card.Header>
-  <Card.Content>
-    <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
-      <div class="space-y-2">
-        <Label for="primaryTheme">{m.game_quiz_config_theme_label()}</Label>
-        <Input
-          id="primaryTheme"
-          bind:value={primaryTheme}
-          placeholder={m.game_quiz_config_theme_placeholder()}
-          required
-        />
-      </div>
+{#if previewQuestions}
+  <QuizPreview
+    questions={previewQuestions}
+    isRegenerating={mutation.isPending}
+    onAccept={handleAccept}
+    onRegenerate={handleRegenerate}
+  />
+{:else}
+  <Card.Root class="game-form-card">
+    <Card.Header>
+      <Card.Title>{m.game_quiz_config_title()}</Card.Title>
+      <Card.Description>{m.game_quiz_config_description()}</Card.Description>
+    </Card.Header>
+    <Card.Content>
+      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
+        <div class="space-y-2">
+          <Label for="primaryTheme">{m.game_quiz_config_theme_label()}</Label>
+          <Input
+            id="primaryTheme"
+            bind:value={primaryTheme}
+            placeholder={m.game_quiz_config_theme_placeholder()}
+            required
+          />
+        </div>
 
-      <div class="space-y-2">
-        <Label for="category">{m.game_quiz_config_category_label()}</Label>
-        <select
-          id="category"
-          bind:value={category}
-          class="premium-select"
-        >
-          {#each categories as cat}
-            <option value={cat}>{cat}</option>
-          {/each}
-        </select>
-      </div>
+        <div class="space-y-2">
+          <Label for="category">{m.game_quiz_config_category_label()}</Label>
+          <select
+            id="category"
+            bind:value={category}
+            class="premium-select"
+          >
+            {#each categories as cat}
+              <option value={cat}>{cat}</option>
+            {/each}
+          </select>
+        </div>
 
-      <div class="space-y-2">
-        <Label for="difficulty">{m.game_quiz_config_difficulty_label()}</Label>
-        <select
-          id="difficulty"
-          bind:value={difficulty}
-          class="premium-select"
-        >
-          {#each difficulties as diff}
-            <option value={diff}>{diff}</option>
-          {/each}
-        </select>
-      </div>
+        <div class="space-y-2">
+          <Label for="difficulty">{m.game_quiz_config_difficulty_label()}</Label>
+          <select
+            id="difficulty"
+            bind:value={difficulty}
+            class="premium-select"
+          >
+            {#each difficulties as diff}
+              <option value={diff}>{diff}</option>
+            {/each}
+          </select>
+        </div>
 
-      <div class="space-y-2">
-        <Label for="questionCount">{m.game_quiz_config_question_count_label()}</Label>
-        <Input
-          id="questionCount"
-          type="number"
-          bind:value={questionCount}
-          min={3}
-          max={30}
-        />
-      </div>
+        <div class="space-y-2">
+          <Label for="questionCount">{m.game_quiz_config_question_count_label()}</Label>
+          <Input
+            id="questionCount"
+            type="number"
+            bind:value={questionCount}
+            min={3}
+            max={30}
+          />
+        </div>
 
-      {#if mutation.isError}
-        <p class="text-sm text-red-500">{m.game_quiz_config_error()}</p>
-      {/if}
+        {#if mutation.isError}
+          <p class="text-sm text-red-500">{m.game_quiz_config_error()}</p>
+        {/if}
 
-      <Button type="submit" disabled={mutation.isPending || !primaryTheme.trim()} class="w-full">
-        {mutation.isPending ? m.game_quiz_config_submit_loading() : m.game_quiz_config_submit()}
-      </Button>
-    </form>
-  </Card.Content>
-</Card.Root>
+        <Button type="submit" disabled={mutation.isPending || !primaryTheme.trim()} class="w-full">
+          {mutation.isPending ? m.game_quiz_config_submit_loading() : m.game_quiz_config_submit()}
+        </Button>
+      </form>
+    </Card.Content>
+  </Card.Root>
+{/if}
