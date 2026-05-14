@@ -369,18 +369,6 @@ select {
   padding: 1.25rem;
 }
 
-.story-card::before,
-.faq-card::before,
-.inline-game-card::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  pointer-events: none;
-  content: "";
-  background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
-  opacity: 0.78;
-}
-
 .story-card svg {
   color: #101014;
 }
@@ -1026,19 +1014,6 @@ select {
   backdrop-filter: blur(18px);
 }
 
-.game-phase > .game-phase-header::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  pointer-events: none;
-  content: "";
-  background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
-}
-
-.game-phase-header::after {
-  display: none;
-}
-
 .game-phase-header .public-kicker {
   margin-bottom: 0.9rem;
 }
@@ -1072,16 +1047,6 @@ select {
   box-shadow:
     0 18px 46px rgba(16, 16, 20, 0.075),
     inset 0 1px 0 rgba(255, 255, 255, 0.74);
-}
-
-.game-form-card::before,
-.question-card::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  pointer-events: none;
-  content: "";
-  background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
 }
 
 .game-form-card [data-slot="card-header"],
@@ -1134,18 +1099,6 @@ select {
   box-shadow:
     0 22px 64px rgba(16, 16, 20, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.13);
-}
-
-.game-phase--round-ended .game-phase-header.results-hero::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  content: "";
-  background: linear-gradient(90deg, #23b7d2, #7a5cff 36%, #ff6a3d 72%, #f5d75c);
-}
-
-.game-phase--round-ended .game-phase-header.results-hero::after {
-  display: none;
 }
 
 .game-phase--round-ended .game-phase-header.results-hero .public-kicker {
@@ -1226,7 +1179,7 @@ select {
 }
 
 .results-rank-card--rank-1 {
-  --rank-accent: linear-gradient(90deg, #23b7d2, #7a5cff 35%, #ff6a3d 70%, #f5d75c);
+  --rank-accent: #ff6a3d;
   background: linear-gradient(180deg, rgba(255, 250, 242, 0.92), rgba(255, 255, 255, 0.98)), #fff;
   border-color: rgba(255, 106, 61, 0.26);
   box-shadow:

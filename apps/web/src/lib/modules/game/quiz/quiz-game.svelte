@@ -192,18 +192,6 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.13);
   }
 
-  .game-phase--round-ended .game-phase-header.results-hero::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    content: "";
-    background: linear-gradient(90deg, #23b7d2, #7a5cff 36%, #ff6a3d 72%, #f5d75c);
-  }
-
-  .game-phase--round-ended .game-phase-header.results-hero::after {
-    display: none;
-  }
-
   .results-hero > div:first-child {
     position: relative;
     z-index: 2;
