@@ -52,7 +52,7 @@
     gap: 0;
     overflow: hidden;
     padding-block: 0;
-    border-radius: 0.65rem;
+    border-radius: var(--radius);
     background:
       radial-gradient(circle at 96% 0%, rgba(35, 183, 210, 0.12), transparent 9rem),
       linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.66)),

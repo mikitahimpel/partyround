@@ -75,7 +75,7 @@
     position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   .animated-cover--placeholder {

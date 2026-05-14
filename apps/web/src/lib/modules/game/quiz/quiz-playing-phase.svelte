@@ -147,7 +147,7 @@
       radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 8rem),
       rgba(16, 16, 20, 0.045);
     border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 0.55rem;
+    border-radius: var(--radius);
   }
 
   .answer-progress-card div:first-child {

@@ -29,7 +29,7 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58)),
       rgba(255, 255, 255, 0.68);
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow:
       0 18px 48px rgba(16, 16, 20, 0.08),
       inset 0 1px 0 rgba(255, 255, 255, 0.72);

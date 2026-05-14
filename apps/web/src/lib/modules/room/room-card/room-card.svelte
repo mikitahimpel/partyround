@@ -59,7 +59,7 @@
   .room-card-link {
     display: block;
     color: inherit;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     outline: none;
   }
 

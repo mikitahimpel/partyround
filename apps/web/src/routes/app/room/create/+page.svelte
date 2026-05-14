@@ -98,7 +98,7 @@
       radial-gradient(circle at 18% 22%, rgba(255, 106, 61, 0.16), transparent 12rem),
       linear-gradient(145deg, #19191d 0%, #101014 62%, #07080a 100%);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow:
       0 30px 86px rgba(16, 16, 20, 0.2),
       inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -170,7 +170,7 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)),
       rgba(10, 10, 12, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(22px);
   }

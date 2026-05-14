@@ -98,7 +98,7 @@
     object-fit: contain;
     object-position: center top;
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow: 0 18px 42px rgba(16, 16, 20, 0.08);
   }
 

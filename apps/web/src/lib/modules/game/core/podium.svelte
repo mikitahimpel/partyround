@@ -66,7 +66,7 @@
     color: #101014;
     background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow: 0 1px 2px rgba(16, 16, 20, 0.05);
   }
 
