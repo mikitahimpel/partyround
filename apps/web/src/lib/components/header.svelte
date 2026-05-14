@@ -85,6 +85,7 @@
 
   .app-topbar__brand {
     gap: 0.55rem;
+    text-decoration: none;
   }
 
   .app-topbar__brand :global(.brand-mark) {
