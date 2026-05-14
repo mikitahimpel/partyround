@@ -337,12 +337,17 @@ select {
   position: relative;
   z-index: 10;
   display: grid;
-  min-height: min(42rem, calc(100dvh - 9rem));
   align-items: center;
   width: min(100%, 78rem);
   margin-inline: auto;
   gap: clamp(2.5rem, 5vw, 5rem);
   padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1.5rem, 5vw, 3rem) 2rem;
+}
+
+@media (min-width: 1024px) {
+  .landing-hero {
+    min-height: min(42rem, calc(100dvh - 9rem));
+  }
 }
 
 .public-panel {
@@ -1438,7 +1443,6 @@ select {
 @media (min-width: 641px) and (max-width: 1023px) {
   .auth-layout {
     grid-template-columns: minmax(0, 0.86fr) minmax(21rem, 0.78fr);
-    min-height: calc(100svh - 6.5rem);
     gap: clamp(1rem, 3vw, 1.75rem);
     align-items: center;
     padding-block: clamp(1rem, 3vh, 2rem);

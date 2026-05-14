@@ -111,7 +111,6 @@
     margin-left: auto;
     margin-right: auto;
     display: grid;
-    min-height: calc(100dvh - 7rem);
     max-width: 72rem;
     align-items: center;
     gap: var(--space-10);
@@ -147,6 +146,7 @@
   @media (min-width: 1024px) {
     .join-layout {
       grid-template-columns: 1fr 0.82fr;
+      min-height: calc(100dvh - 7rem);
     }
     .join-stage--art {
       order: 1;

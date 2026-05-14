@@ -108,10 +108,15 @@
 
   .create-room-layout {
     display: grid;
-    min-height: calc(100svh - 8rem);
     grid-template-columns: minmax(0, 0.92fr) minmax(23rem, 0.72fr);
     gap: clamp(1.8rem, 5vw, 5rem);
     align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .create-room-layout {
+      min-height: calc(100svh - 8rem);
+    }
   }
 
   .create-room-copy {
