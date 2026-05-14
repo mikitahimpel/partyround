@@ -61,9 +61,9 @@
         onclick={() => (mode = "who-am-i")}
         type="button"
       >
-        <span class="mode-picker__visual">
+        <Sparkles class="mode-picker__badge" />
+        <span class="mode-picker__art">
           <img src="/images/props/mystery-role-token.png" alt="" aria-hidden="true" />
-          <Sparkles />
         </span>
         <span class="mode-picker__copy">
           <span class="mode-picker__title">{m.room_create_form_mode_whoami_title()}</span>
@@ -77,9 +77,9 @@
         onclick={() => (mode = "quiz")}
         type="button"
       >
-        <span class="mode-picker__visual">
+        <Trophy class="mode-picker__badge" />
+        <span class="mode-picker__art">
           <img src="/images/props/score-podium.png" alt="" aria-hidden="true" />
-          <Trophy />
         </span>
         <span class="mode-picker__copy">
           <span class="mode-picker__title">{m.room_create_form_mode_quiz_title()}</span>
@@ -156,19 +156,22 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
-    gap: 0.85rem;
   }
 
-  :global(.mode-picker__button) {
-    min-height: 4.1rem;
+  :global(.btn.mode-picker__button) {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "badge art"
+      "copy copy";
+    width: 100%;
+    height: auto;
     min-height: 8.75rem;
-    align-content: space-between;
-    justify-content: start;
+    align-items: start;
     justify-items: start;
-    gap: 0.85rem;
+    gap: 0.5rem 0.75rem;
     overflow: hidden;
     padding: 0.9rem;
     text-align: left;
@@ -202,55 +205,54 @@
     transform: translateY(0);
   }
 
-  .mode-picker__description {
-    color: currentColor;
-    font-size: 0.72rem;
-    font-weight: 650;
-    line-height: 1.25;
-    opacity: 0.62;
-    font-size: 0.75rem;
-    line-height: 1.35;
-  }
-
-  .mode-picker__visual {
-    position: relative;
-    display: flex;
-    width: 100%;
-    min-height: 4rem;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-
-  .mode-picker__visual img {
-    position: absolute;
-    right: -0.8rem;
-    bottom: -1.5rem;
-    width: 5.8rem;
-    opacity: 0.72;
-    filter: drop-shadow(0 14px 22px rgba(16, 16, 20, 0.16));
-    transform: rotate(7deg);
-  }
-
-  .mode-picker__visual :global(svg) {
-    position: relative;
-    z-index: 1;
+  :global(.mode-picker__badge) {
+    grid-area: badge;
     width: 1.25rem;
     height: 1.25rem;
     color: currentColor;
   }
 
-  .mode-picker__copy {
+  .mode-picker__art {
+    grid-area: art;
     position: relative;
-    z-index: 1;
+    display: block;
+    justify-self: end;
+    width: 3.75rem;
+    height: 3.75rem;
+    pointer-events: none;
+  }
+
+  .mode-picker__art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0.95;
+    filter: drop-shadow(0 10px 16px rgba(16, 16, 20, 0.18));
+    transform: rotate(6deg);
+  }
+
+  .mode-picker__copy {
+    grid-area: copy;
     display: grid;
-    gap: 0.32rem;
+    gap: 0.25rem;
+    align-self: end;
   }
 
   .mode-picker__title {
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     font-weight: 660;
-    line-height: 1;
+    line-height: 1.05;
+  }
+
+  .mode-picker__description {
+    color: currentColor;
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.35;
+    opacity: 0.62;
   }
 
   .room-seat-control {
@@ -313,7 +315,7 @@
       grid-template-columns: 1fr;
     }
 
-    :global(.mode-picker__button) {
+    :global(.btn.mode-picker__button) {
       min-height: 7.4rem;
     }
 
