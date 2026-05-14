@@ -161,9 +161,6 @@
         <span class="public-kicker public-kicker--cyan">{m.landing_home_how_kicker()}</span>
         <h2>{m.landing_home_how_title()}</h2>
       </div>
-      <p>
-        {m.landing_home_how_subtitle()}
-      </p>
     </div>
 
     <div class="landing-how__grid">
@@ -497,14 +494,6 @@
     line-height: 1.04;
     letter-spacing: 0;
     text-wrap: balance;
-  }
-
-  .landing-how__head p {
-    margin: 0;
-    max-width: 42ch;
-    color: rgba(16, 16, 20, 0.66);
-    font-size: 1.05rem;
-    line-height: 1.6;
   }
 
   .landing-how__grid {
