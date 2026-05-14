@@ -145,7 +145,7 @@
   }
   @media (min-width: 1024px) {
     .join-layout {
-      grid-template-columns: 1fr 0.82fr;
+      grid-template-columns: 0.75fr 1fr;
       min-height: calc(100dvh - 7rem);
     }
     .join-stage--art {
