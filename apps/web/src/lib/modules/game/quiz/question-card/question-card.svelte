@@ -149,7 +149,7 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: var(--question-progress, 0%);
-    background: linear-gradient(90deg, #23b7d2, #7a5cff 42%, #ff6a3d);
+    background: #23b7d2;
     border-radius: inherit;
     box-shadow: 0 0 18px rgba(35, 183, 210, 0.24);
   }

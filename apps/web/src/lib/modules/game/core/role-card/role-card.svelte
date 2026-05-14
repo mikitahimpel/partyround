@@ -62,14 +62,6 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.78);
   }
 
-  :global(.role-card::before) {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    content: "";
-    background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
-  }
-
   :global(.role-card::after) {
     position: absolute;
     right: -4.5rem;

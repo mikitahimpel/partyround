@@ -357,15 +357,6 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.13);
   }
 
-  .cta-band::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    pointer-events: none;
-    content: "";
-    background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
-  }
-
   /* CTA band */
   .partygames-ctaband {
     margin-left: auto;

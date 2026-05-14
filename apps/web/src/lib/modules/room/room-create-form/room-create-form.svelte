@@ -191,7 +191,7 @@
   }
 
   :global(.mode-picker__button--active::before) {
-    background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
+    background: #23b7d2;
   }
 
   :global(.mode-picker__button:hover) {

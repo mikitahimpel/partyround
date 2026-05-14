@@ -81,7 +81,7 @@
   }
 
   .results-rank-card--rank-1 {
-    --rank-accent: linear-gradient(90deg, #23b7d2, #7a5cff 35%, #ff6a3d 70%, #f5d75c);
+    --rank-accent: #ff6a3d;
     background: linear-gradient(180deg, rgba(255, 250, 242, 0.92), rgba(255, 255, 255, 0.98)), #fff;
     border-color: rgba(255, 106, 61, 0.26);
     box-shadow:

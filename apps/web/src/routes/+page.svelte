@@ -714,15 +714,6 @@
     box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
   }
 
-  .landing-cta__card::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    pointer-events: none;
-    content: "";
-    background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
-  }
-
   .landing-cta__copy h2 {
     margin: 1rem 0 0;
     font-family: "ClashDisplay-Variable", sans-serif;
