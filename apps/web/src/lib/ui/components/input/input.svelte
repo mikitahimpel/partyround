@@ -85,6 +85,15 @@
     border-color: var(--destructive);
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
   }
+  .input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .input[type="number"]::-webkit-outer-spin-button,
+  .input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 
   :global(.dark) .input {
     background: color-mix(in oklch, var(--input) 30%, transparent);
