@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "$lib/ui/utils.js";
   import type { HTMLAttributes } from "svelte/elements";
 
   let {
@@ -13,11 +13,28 @@
 <div
   bind:this={ref}
   data-slot="card-header"
-  class={cn(
-    "@container/card-header has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6 grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6",
-    className,
-  )}
+  class="card-header {className ?? ''}"
   {...restProps}
 >
   {@render children?.()}
 </div>
+
+<style>
+  .card-header {
+    display: grid;
+    grid-auto-rows: min-content;
+    grid-template-rows: auto auto;
+    align-items: start;
+    gap: var(--space-1_5);
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+    container-type: inline-size;
+    container-name: card-header;
+  }
+  .card-header:has(:global([data-slot="card-action"])) {
+    grid-template-columns: 1fr auto;
+  }
+  :global(.border-b) .card-header {
+    padding-bottom: var(--space-6);
+  }
+</style>

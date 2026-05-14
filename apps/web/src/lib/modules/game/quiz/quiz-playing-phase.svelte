@@ -91,8 +91,8 @@
         onSelect={(id) => { selectedOption = id; }}
         disabled={isSubmitted}
       />
-      <div class="mt-4">
-        <Button onclick={submitSingleSelect} disabled={!selectedOption || isSubmitted} class="w-full">
+      <div class="quiz-playing__submit-row">
+        <Button onclick={submitSingleSelect} disabled={!selectedOption || isSubmitted} class="quiz-playing__submit-button">
           {m.game_quiz_playing_submit_answer()}
         </Button>
       </div>
@@ -107,8 +107,8 @@
         }}
         disabled={isSubmitted}
       />
-      <div class="mt-4">
-        <Button onclick={submitMultiSelect} disabled={selectedOptions.length === 0 || isSubmitted} class="w-full">
+      <div class="quiz-playing__submit-row">
+        <Button onclick={submitMultiSelect} disabled={selectedOptions.length === 0 || isSubmitted} class="quiz-playing__submit-button">
           {m.game_quiz_playing_submit_answer()}
         </Button>
       </div>
@@ -129,3 +129,67 @@
 {:else}
   <p class="app-loading-state">{m.game_quiz_playing_waiting_questions()}</p>
 {/if}
+
+<style>
+  .quiz-playing__submit-row {
+    margin-top: var(--space-4);
+  }
+  :global(.quiz-playing__submit-button) {
+    width: 100%;
+  }
+
+  .answer-progress-card {
+    display: grid;
+    gap: 0.62rem;
+    margin-top: 1rem;
+    padding: 0.82rem;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 8rem),
+      rgba(16, 16, 20, 0.045);
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: 0.55rem;
+  }
+
+  .answer-progress-card div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .answer-progress-card span {
+    color: rgba(16, 16, 20, 0.58);
+    font-size: 0.86rem;
+    font-weight: 680;
+  }
+
+  .answer-progress-card strong {
+    color: #101014;
+    font-size: 0.86rem;
+    font-weight: 780;
+  }
+
+  .answer-progress-card__meter {
+    position: relative;
+    overflow: hidden;
+    height: 0.42rem;
+    background: rgba(16, 16, 20, 0.07);
+    border-radius: 999px;
+  }
+
+  .answer-progress-card__meter span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--answer-progress, 0%);
+    background: linear-gradient(90deg, #23b7d2, #7a5cff 42%, #ff6a3d);
+    border-radius: inherit;
+    box-shadow: 0 0 18px rgba(35, 183, 210, 0.24);
+  }
+
+  @media (max-width: 640px) {
+    .answer-progress-card div:first-child {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

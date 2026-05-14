@@ -192,7 +192,7 @@
 
       <div class="room-share-card">
         <span class="public-kicker">{m.room_layout_next_kicker()}</span>
-        <Button href="/app/dashboard" variant="secondary" size="sm" class="w-full">
+        <Button href="/app/dashboard" variant="secondary" size="sm" class="room-back-button">
           <ArrowLeft />
           {m.room_layout_back_to_dashboard()}
         </Button>
@@ -200,3 +200,214 @@
     </aside>
   </div>
 </div>
+
+<style>
+  :global(.room-back-button) {
+    width: 100%;
+  }
+
+  .room-page {
+    width: min(100%, 78rem);
+    margin-inline: auto;
+    padding: clamp(0.85rem, 2.5vw, 1.75rem) clamp(1.5rem, 5vw, 3rem) 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .room-page :global(.app-title) {
+    max-width: none;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 0.98;
+  }
+
+  .room-page :global(.app-copy) {
+    max-width: 46rem;
+  }
+
+  /* Design's "round meta" strip at the top of the live room */
+  .room-round-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    padding: 0.78rem 1.15rem;
+    background: #fff;
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: 0.5rem;
+    color: #525258;
+    font-size: 0.82rem;
+  }
+
+  .room-round-meta__cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+
+  .room-round-meta__cell strong {
+    color: #101014;
+    font-weight: 720;
+  }
+
+  .room-round-meta__sep {
+    color: #cdcdd3;
+  }
+
+  .room-round-meta__signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    margin-left: auto;
+    padding: 0.32rem 0.78rem;
+    color: #047857;
+    font-size: 0.78rem;
+    font-weight: 720;
+    letter-spacing: 0.04em;
+    background: rgba(16, 185, 129, 0.13);
+    border-radius: 999px;
+  }
+
+  .room-round-meta__signal i {
+    width: 0.42rem;
+    height: 0.42rem;
+    background: #16a34a;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+  }
+
+  .room-round-meta__signal.is-warning {
+    color: #9a3412;
+    background: rgba(255, 106, 61, 0.14);
+  }
+
+  .room-round-meta__signal.is-warning i {
+    background: #ff6a3d;
+    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.18);
+  }
+
+  /* Design's 2-col grid: stage card + right rail */
+  .room-grid {
+    display: grid;
+    grid-template-columns: 1fr 22.5rem;
+    gap: 1.15rem;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .room-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .room-stage-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: 0.5rem;
+    box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
+    padding: 1.5rem;
+  }
+
+  .room-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .room-code-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.4rem;
+    color: rgba(255, 255, 255, 0.92);
+    background:
+      radial-gradient(circle at 86% 30%, rgba(245, 215, 92, 0.18), transparent 12rem),
+      radial-gradient(circle at 18% 14%, rgba(35, 183, 210, 0.18), transparent 14rem),
+      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 0.5rem;
+    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
+  }
+
+  .room-code-card::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
+  }
+
+  .room-code-card__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.32rem 0.6rem;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 720;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+  }
+
+  .room-code-card__kicker::before {
+    width: 0.42rem;
+    height: 0.42rem;
+    content: "";
+    background: #f5d75c;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
+  }
+
+  .room-code-card__code {
+    margin-top: 0.8rem;
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+
+  .room-code-card__help {
+    margin: 0.55rem 0 0;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.78rem;
+  }
+
+  .room-code-card__actions {
+    margin-top: 0.9rem;
+  }
+
+  .room-share-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1rem 1.15rem;
+    background: #fff;
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: 0.5rem;
+    box-shadow: 0 14px 30px rgba(16, 16, 20, 0.06);
+  }
+
+  .app-alert--warning {
+    color: #92400e;
+    background: rgba(255, 251, 235, 0.78);
+    border-color: rgba(245, 158, 11, 0.24);
+  }
+
+  @media (max-width: 640px) {
+    .room-page {
+      padding-inline: 0.75rem;
+      padding-bottom: 5.5rem;
+    }
+
+    .room-page :global(.app-title) {
+      font-size: 2.25rem;
+    }
+  }
+</style>

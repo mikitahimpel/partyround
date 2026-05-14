@@ -19,7 +19,7 @@
 </script>
 
 <Card.Root
-  class="question-card question-card--{difficulty} mx-auto max-w-2xl"
+  class="question-card question-card--{difficulty} question-card__shell"
   style={`--question-progress: ${progress}%`}
 >
   <div class="question-card__art" aria-hidden="true">
@@ -44,3 +44,136 @@
     {@render children()}
   </Card.Content>
 </Card.Root>
+
+<style>
+  :global(.question-card__shell) {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 42rem;
+  }
+
+  .question-card__art {
+    position: absolute;
+    top: -1.5rem;
+    right: -1.25rem;
+    z-index: 0;
+    width: 8.5rem;
+    height: 8.5rem;
+    pointer-events: none;
+    opacity: 0.18;
+  }
+
+  .question-card__art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 24px rgba(16, 16, 20, 0.16));
+    transform: rotate(9deg);
+  }
+
+  .question-card__topline,
+  .question-card__pills {
+    display: flex;
+    align-items: center;
+    gap: 0.56rem;
+  }
+
+  .question-card__topline {
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .question-card__progress-label,
+  .question-card__difficulty,
+  .question-card__points {
+    font-size: 0.66rem;
+    font-weight: 790;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+
+  .question-card__progress-label {
+    color: rgba(16, 16, 20, 0.52);
+  }
+
+  .question-card__pills {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .question-card__difficulty,
+  .question-card__points {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.55rem;
+    padding-inline: 0.52rem;
+    border-radius: 999px;
+  }
+
+  .question-card__difficulty {
+    color: #0f766e;
+    background: rgba(20, 184, 166, 0.12);
+  }
+
+  :global(.question-card--medium) .question-card__difficulty {
+    color: #92400e;
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  :global(.question-card--hard) .question-card__difficulty {
+    color: #b42318;
+    background: rgba(239, 68, 68, 0.13);
+  }
+
+  :global(.question-card--mixed) .question-card__difficulty {
+    color: #6d28d9;
+    background: rgba(122, 92, 255, 0.13);
+  }
+
+  .question-card__points {
+    color: rgba(16, 16, 20, 0.56);
+    background: rgba(16, 16, 20, 0.055);
+  }
+
+  .question-card__meter {
+    position: relative;
+    overflow: hidden;
+    height: 0.42rem;
+    background: rgba(16, 16, 20, 0.07);
+    border-radius: 999px;
+    margin-top: 0.68rem;
+  }
+
+  .question-card__meter span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--question-progress, 0%);
+    background: linear-gradient(90deg, #23b7d2, #7a5cff 42%, #ff6a3d);
+    border-radius: inherit;
+    box-shadow: 0 0 18px rgba(35, 183, 210, 0.24);
+  }
+
+  :global(.question-card__title) {
+    margin-top: 1rem;
+    max-width: 35rem;
+    font-size: clamp(1.45rem, 3.6vw, 2.15rem);
+    line-height: 1.04;
+  }
+
+  @media (max-width: 640px) {
+    .question-card__art {
+      right: -2.2rem;
+      opacity: 0.11;
+    }
+
+    .question-card__topline {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .question-card__pills {
+      justify-content: flex-start;
+    }
+  }
+</style>

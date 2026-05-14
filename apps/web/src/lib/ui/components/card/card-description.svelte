@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import { cn, type WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "$lib/ui/utils.js";
 
   let {
     ref = $bindable(null),
@@ -13,8 +13,16 @@
 <p
   bind:this={ref}
   data-slot="card-description"
-  class={cn("text-sm leading-6 text-neutral-500", className)}
+  class="card-description {className ?? ''}"
   {...restProps}
 >
   {@render children?.()}
 </p>
+
+<style>
+  .card-description {
+    font-size: var(--text-sm);
+    line-height: var(--leading-base);
+    color: #737373;
+  }
+</style>

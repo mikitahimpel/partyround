@@ -24,5 +24,11 @@
   <Scoreboard entries={players.map((p) => ({
     name: p.userId, score: 0, correctCount: 0, totalCount: 0,
   }))} />
-  <Button href="/app/dashboard" class="w-full" size="lg">{m.game_finished_back_to_dashboard()}</Button>
+  <Button href="/app/dashboard" class="finished-phase__cta" size="lg">{m.game_finished_back_to_dashboard()}</Button>
 </section>
+
+<style>
+  :global(.finished-phase__cta) {
+    width: 100%;
+  }
+</style>

@@ -137,7 +137,7 @@
         <Button
           type="submit"
           size="lg"
-          class="w-full"
+          class="login-form__submit"
           disabled={!state.canSubmit || state.isSubmitting}
         >
           {state.isSubmitting ? m.auth_login_submit_loading() : m.auth_login_submit()}
@@ -155,3 +155,9 @@
     <a href="/signup">{m.auth_login_forgot_password()}</a>
   </div>
 </section>
+
+<style>
+  :global(.login-form__submit) {
+    width: 100%;
+  }
+</style>

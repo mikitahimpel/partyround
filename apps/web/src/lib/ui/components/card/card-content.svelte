@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import { cn, type WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "$lib/ui/utils.js";
 
   let {
     ref = $bindable(null),
@@ -13,8 +13,15 @@
 <div
   bind:this={ref}
   data-slot="card-content"
-  class={cn("px-6", className)}
+  class="card-content {className ?? ''}"
   {...restProps}
 >
   {@render children?.()}
 </div>
+
+<style>
+  .card-content {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+</style>

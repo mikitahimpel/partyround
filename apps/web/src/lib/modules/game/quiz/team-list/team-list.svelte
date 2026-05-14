@@ -20,13 +20,13 @@
     <Card.Title>{title}</Card.Title>
   </Card.Header>
   <Card.Content>
-    <div class="space-y-4">
+    <div class="team-list">
       {#each teams as team}
-        <div class="inline-game-card">
-          <h3 class="mb-2 font-semibold text-neutral-950">{team.name}</h3>
-          <ul class="space-y-1">
+        <div class="inline-game-card team-list__team">
+          <h3 class="team-list__name">{team.name}</h3>
+          <ul class="team-list__players">
             {#each team.playerNames as name}
-              <li class="text-sm text-neutral-500">{name}</li>
+              <li class="team-list__player">{name}</li>
             {/each}
           </ul>
         </div>
@@ -34,3 +34,22 @@
     </div>
   </Card.Content>
 </Card.Root>
+
+<style>
+  .team-list > * + * {
+    margin-top: var(--space-4);
+  }
+  .team-list__name {
+    margin-bottom: var(--space-2);
+    font-weight: var(--font-semibold);
+    color: #0a0a0a;
+  }
+  .team-list__players > * + * {
+    margin-top: var(--space-1);
+  }
+  .team-list__player {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    color: #737373;
+  }
+</style>

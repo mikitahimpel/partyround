@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "$lib/ui/utils.js";
   import type { HTMLAttributes } from "svelte/elements";
 
   let {
@@ -13,11 +13,17 @@
 <div
   bind:this={ref}
   data-slot="card-action"
-  class={cn(
-    "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-    className,
-  )}
+  class="card-action {className ?? ''}"
   {...restProps}
 >
   {@render children?.()}
 </div>
+
+<style>
+  .card-action {
+    grid-column-start: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: end;
+  }
+</style>

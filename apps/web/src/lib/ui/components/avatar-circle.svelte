@@ -9,16 +9,38 @@
 
   const color = $derived(getAvatarColor(name));
   const initials = $derived(getInitials(name));
-  const sizeClass = $derived(
-    size === "sm" ? "w-7 h-7 text-xs" :
-    size === "lg" ? "w-12 h-12 text-lg" :
-    "w-9 h-9 text-sm"
-  );
 </script>
 
 <div
-  class="rounded-full flex items-center justify-center font-bold text-white shrink-0 {sizeClass}"
+  class="avatar-circle size-{size}"
   style="background-color: {color}"
 >
   {initials}
 </div>
+
+<style>
+  .avatar-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-full);
+    font-weight: var(--font-bold);
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .size-sm {
+    width: var(--space-7);
+    height: var(--space-7);
+    font-size: var(--text-xs);
+  }
+  .size-md {
+    width: var(--space-9);
+    height: var(--space-9);
+    font-size: var(--text-sm);
+  }
+  .size-lg {
+    width: var(--space-12);
+    height: var(--space-12);
+    font-size: var(--text-lg);
+  }
+</style>

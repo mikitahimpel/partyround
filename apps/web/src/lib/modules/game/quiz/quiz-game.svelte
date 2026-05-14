@@ -169,3 +169,122 @@
     {/if}
   </div>
 {/key}
+
+<style>
+  .game-phase--round-ended .game-phase-header.results-hero {
+    position: relative;
+    display: grid;
+    min-height: 10.75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.42fr);
+    gap: clamp(1rem, 3vw, 2rem);
+    align-items: center;
+    padding: 1.08rem 1.18rem;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(circle at 86% 30%, rgba(245, 215, 92, 0.22), transparent 10rem),
+      radial-gradient(circle at 18% 10%, rgba(35, 183, 210, 0.16), transparent 11rem),
+      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.5rem;
+    box-shadow:
+      0 22px 64px rgba(16, 16, 20, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  }
+
+  .game-phase--round-ended .game-phase-header.results-hero::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    content: "";
+    background: linear-gradient(90deg, #23b7d2, #7a5cff 36%, #ff6a3d 72%, #f5d75c);
+  }
+
+  .game-phase--round-ended .game-phase-header.results-hero::after {
+    display: none;
+  }
+
+  .results-hero > div:first-child {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .game-phase--round-ended .game-phase-header.results-hero .public-kicker {
+    margin-bottom: 0.72rem;
+    color: rgba(255, 255, 255, 0.74);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .game-phase--round-ended .game-phase-header.results-hero h2 {
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+    font-weight: 680;
+    line-height: 0.95;
+  }
+
+  .game-phase--round-ended .game-phase-header.results-hero p {
+    max-width: 28rem;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  .results-hero__art {
+    position: relative;
+    z-index: 1;
+    min-height: 8.7rem;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: 0.5rem;
+  }
+
+  .results-hero__art::before {
+    position: absolute;
+    right: -0.4rem;
+    bottom: -1.6rem;
+    width: 12rem;
+    height: 8rem;
+    content: "";
+    background: radial-gradient(ellipse, rgba(245, 215, 92, 0.22), transparent 68%);
+    filter: blur(2px);
+  }
+
+  .results-hero__collage {
+    position: absolute;
+    pointer-events: none;
+    right: -3.4rem;
+    bottom: -2.7rem;
+    width: min(150%, 25rem);
+    opacity: 0.88;
+    filter: brightness(0.9) saturate(0.95) contrast(1.06) drop-shadow(0 24px 36px rgba(0, 0, 0, 0.34));
+    mask-image: linear-gradient(to left, #000 0 70%, transparent 100%);
+  }
+
+  @media (max-width: 640px) {
+    .game-phase--round-ended .game-phase-header.results-hero {
+      min-height: 12rem;
+      grid-template-columns: 1fr;
+      padding: 0.95rem;
+    }
+
+    .game-phase--round-ended .game-phase-header.results-hero p {
+      max-width: 18rem;
+    }
+
+    .results-hero__art {
+      position: absolute;
+      right: -0.9rem;
+      bottom: -0.85rem;
+      width: 16.5rem;
+      min-height: 8rem;
+      opacity: 0.5;
+    }
+
+    .results-hero__collage {
+      right: -1rem;
+      bottom: -1.4rem;
+      width: 18rem;
+    }
+  }
+</style>

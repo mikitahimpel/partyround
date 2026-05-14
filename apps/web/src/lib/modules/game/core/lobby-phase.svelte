@@ -68,13 +68,13 @@
 
   <div class="game-command-row">
     {#if !isReady}
-      <Button onclick={onReady} class="flex-1" size="lg">{m.game_lobby_ready_button()}</Button>
+      <Button onclick={onReady} class="lobby-phase__action-button" size="lg">{m.game_lobby_ready_button()}</Button>
     {/if}
     {#if isAdmin}
       <Button
         onclick={onStart}
         disabled={!allReady}
-        class="flex-1"
+        class="lobby-phase__action-button"
         size="lg"
         aria-label={allReady ? m.game_lobby_start_button_aria_ready() : m.game_lobby_start_button_aria_waiting()}
       >{m.game_lobby_start_button()}</Button>
@@ -82,3 +82,118 @@
     <p class="lobby-phase__action-note">{actionNote}</p>
   </div>
 </section>
+
+<style>
+  :global(.lobby-phase__action-button) {
+    flex: 1 1 0%;
+  }
+
+  .lobby-phase {
+    gap: 1rem;
+  }
+
+  .lobby-phase__header {
+    align-items: center;
+  }
+
+  .lobby-phase__invite {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .room-code-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.72rem;
+    color: #101014;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 680;
+    line-height: 1;
+    background: #f5d75c;
+    border: 1px solid rgba(16, 16, 20, 0.12);
+    border-radius: 0.5rem;
+  }
+
+  .lobby-status__item {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.78rem 0.92rem;
+    border-left: 1px solid rgba(16, 16, 20, 0.1);
+  }
+
+  .lobby-status__item:first-child {
+    border-left: 0;
+  }
+
+  .lobby-status__item--active {
+    background: rgba(35, 183, 210, 0.1);
+  }
+
+  .lobby-status__label {
+    flex-shrink: 0;
+    color: rgba(16, 16, 20, 0.54);
+    font-size: 0.66rem;
+    font-weight: 780;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+
+  .lobby-status__value {
+    min-width: 0;
+    color: #101014;
+    font-size: 0.94rem;
+    font-weight: 760;
+    line-height: 1.15;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .lobby-phase__action-note {
+    width: 100%;
+    margin: 0.1rem 0 0;
+    color: rgba(16, 16, 20, 0.56);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    text-align: right;
+  }
+
+  @media (max-width: 640px) {
+    .lobby-phase__invite {
+      width: 100%;
+    }
+
+    .lobby-phase__invite :global(.invite-button) {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .room-code-chip {
+      flex-shrink: 0;
+    }
+
+    .lobby-status__item {
+      padding: 0.72rem 0.8rem;
+      border-top: 1px solid rgba(16, 16, 20, 0.1);
+      border-left: 0;
+    }
+
+    .lobby-status__item:first-child {
+      border-top: 0;
+    }
+
+    .lobby-status__value {
+      font-size: 0.9rem;
+    }
+
+    .lobby-phase__action-note {
+      text-align: center;
+    }
+  }
+</style>

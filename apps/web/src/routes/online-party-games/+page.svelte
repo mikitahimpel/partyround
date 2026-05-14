@@ -56,40 +56,40 @@
 
 <Seo {title} {description} path="/online-party-games" jsonLd={pageSchema} />
 
-<main class="public-stage public-stage--landing px-4 pb-16">
+<main class="public-stage public-stage--landing partygames-stage">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
       <span>PartyRound</span>
     </a>
-    <div class="flex items-center gap-2">
+    <div class="partygames-nav__actions">
       <Button variant="ghost" size="sm" href="/login">{m.landing_partygames_nav_sign_in()}</Button>
       <Button variant="ghost" size="sm" href="/join/DEMO42">{m.landing_partygames_nav_join_demo()}</Button>
     </div>
   </nav>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 py-10 lg:grid-cols-[1fr_0.82fr] lg:py-16">
-    <div class="flex flex-col items-start gap-7">
+  <section class="partygames-hero">
+    <div class="partygames-hero__copy">
       <span class="public-kicker">{m.landing_partygames_kicker()}</span>
-      <div class="space-y-5">
-        <h1 class="display-title max-w-[10ch]">{m.landing_partygames_hero_title()}</h1>
+      <div class="partygames-hero__lede">
+        <h1 class="display-title partygames-hero__title">{m.landing_partygames_hero_title()}</h1>
         <p class="display-copy">
           {m.landing_partygames_hero_copy()}
         </p>
       </div>
 
-      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <Button href="/login" size="lg" class="w-full sm:w-auto">
+      <div class="partygames-hero__ctas">
+        <Button href="/login" size="lg" class="partygames-hero__cta">
           {m.landing_partygames_cta_create()}
           <ArrowRight />
         </Button>
-        <Button href="/join/DEMO42" size="lg" variant="outline" class="w-full sm:w-auto">
+        <Button href="/join/DEMO42" size="lg" variant="outline" class="partygames-hero__cta">
           {m.landing_partygames_cta_demo()}
         </Button>
       </div>
     </div>
 
-    <div class="collage-board collage-board--scene-card min-h-[24rem]" aria-hidden="true">
+    <div class="collage-board collage-board--scene-card partygames-hero__art" aria-hidden="true">
       <div class="collage-halo"></div>
       <img
         class="collage-room collage-room--scene collage-room--lobby"
@@ -113,66 +113,302 @@
     </div>
   </section>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-4 py-8 md:grid-cols-3">
+  <section class="partygames-features">
     <article class="story-card">
-      <Link class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_partygames_feature1_title()}</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
+      <Link class="partygames-feature__icon" />
+      <h2 class="font-clash partygames-feature__title">{m.landing_partygames_feature1_title()}</h2>
+      <p class="partygames-feature__copy">
         {m.landing_partygames_feature1_copy()}
       </p>
     </article>
     <article class="story-card">
-      <Gamepad2 class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_partygames_feature2_title()}</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
+      <Gamepad2 class="partygames-feature__icon" />
+      <h2 class="font-clash partygames-feature__title">{m.landing_partygames_feature2_title()}</h2>
+      <p class="partygames-feature__copy">
         {m.landing_partygames_feature2_copy_before()}
-        <a href="/who-am-i-game-online" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">{m.landing_partygames_feature2_link_whoami()}</a>{m.landing_partygames_feature2_copy_middle()}
-        <a href="/quiz-game-with-friends" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">{m.landing_partygames_feature2_link_quiz()}</a>{m.landing_partygames_feature2_copy_after()}
+        <a href="/who-am-i-game-online" class="partygames-feature__link">{m.landing_partygames_feature2_link_whoami()}</a>{m.landing_partygames_feature2_copy_middle()}
+        <a href="/quiz-game-with-friends" class="partygames-feature__link">{m.landing_partygames_feature2_link_quiz()}</a>{m.landing_partygames_feature2_copy_after()}
       </p>
     </article>
     <article class="story-card">
-      <Users class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_partygames_feature3_title()}</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
+      <Users class="partygames-feature__icon" />
+      <h2 class="font-clash partygames-feature__title">{m.landing_partygames_feature3_title()}</h2>
+      <p class="partygames-feature__copy">
         {m.landing_partygames_feature3_copy()}
       </p>
     </article>
   </section>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-8 py-10 lg:grid-cols-[0.75fr_1fr]">
-    <div class="space-y-4">
+  <section class="partygames-why">
+    <div class="partygames-why__intro">
       <span class="public-kicker">{m.landing_partygames_why_kicker()}</span>
-      <h2 class="font-clash text-4xl font-semibold leading-tight text-neutral-950">
+      <h2 class="font-clash partygames-why__title">
         {m.landing_partygames_why_title()}
       </h2>
-      <p class="text-base leading-7 text-neutral-600">
+      <p class="partygames-why__copy">
         {m.landing_partygames_why_copy()}
       </p>
     </div>
 
-    <div class="grid gap-3">
+    <div class="partygames-faq">
       {#each faqItems as item}
         <details class="faq-card">
-          <summary class="cursor-pointer font-clash text-xl font-semibold text-neutral-950">
+          <summary class="partygames-faq__summary font-clash">
             {item.question}
           </summary>
-          <p class="mt-3 text-sm leading-6 text-neutral-600">{item.answer}</p>
+          <p class="partygames-faq__answer">{item.answer}</p>
         </details>
       {/each}
     </div>
   </section>
 
-  <section class="cta-band mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center">
+  <section class="cta-band partygames-ctaband">
     <div>
-      <Sparkles class="mb-3 size-5 text-[#f5d75c]" />
-      <h2 class="font-clash text-3xl font-semibold leading-tight">{m.landing_partygames_cta_band_title()}</h2>
-      <p class="mt-2 max-w-2xl text-sm leading-6 text-white/70">
+      <Sparkles class="partygames-ctaband__icon" />
+      <h2 class="font-clash partygames-ctaband__title">{m.landing_partygames_cta_band_title()}</h2>
+      <p class="partygames-ctaband__copy">
         {m.landing_partygames_cta_band_copy()}
       </p>
     </div>
-    <Button href="/login" size="lg" variant="secondary" class="w-full sm:w-auto">
+    <Button href="/login" size="lg" variant="secondary" class="partygames-ctaband__button">
       {m.landing_partygames_cta_band_button()}
       <ArrowRight />
     </Button>
   </section>
 </main>
+
+<style>
+  .partygames-stage {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    padding-bottom: var(--space-16);
+  }
+
+  .partygames-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* Hero */
+  .partygames-hero {
+    position: relative;
+    z-index: 10;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    width: 100%;
+    max-width: 72rem;
+    align-items: center;
+    gap: var(--space-10);
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-10);
+  }
+  @media (min-width: 1024px) {
+    .partygames-hero {
+      grid-template-columns: 1fr 0.82fr;
+      padding-top: var(--space-16);
+      padding-bottom: var(--space-16);
+    }
+  }
+  .partygames-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-7);
+  }
+  .partygames-hero__lede > * + * {
+    margin-top: var(--space-5);
+  }
+  .partygames-hero__title {
+    max-width: 10ch;
+  }
+  .partygames-hero__ctas {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  @media (min-width: 640px) {
+    .partygames-hero__ctas {
+      width: auto;
+      flex-direction: row;
+    }
+  }
+  :global(.partygames-hero__cta) {
+    width: 100%;
+  }
+  @media (min-width: 640px) {
+    :global(.partygames-hero__cta) {
+      width: auto;
+    }
+  }
+  .partygames-hero__art {
+    min-height: 24rem;
+  }
+
+  /* Features */
+  .partygames-features {
+    position: relative;
+    z-index: 10;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    width: 100%;
+    max-width: 72rem;
+    gap: var(--space-4);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
+  }
+  @media (min-width: 768px) {
+    .partygames-features {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  :global(.partygames-feature__icon) {
+    margin-bottom: var(--space-4);
+    width: var(--space-5);
+    height: var(--space-5);
+    color: #0a0a0a;
+  }
+  .partygames-feature__title {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-semibold);
+    line-height: var(--leading-tight);
+  }
+  .partygames-feature__copy {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: 1.5rem;
+    color: #525252;
+  }
+  .partygames-feature__link {
+    font-weight: var(--font-semibold);
+    color: #0a0a0a;
+    text-underline-offset: 4px;
+  }
+  .partygames-feature__link:hover {
+    text-decoration: underline;
+  }
+
+  /* Why / FAQ */
+  .partygames-why {
+    position: relative;
+    z-index: 10;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    width: 100%;
+    max-width: 72rem;
+    gap: var(--space-8);
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-10);
+  }
+  @media (min-width: 1024px) {
+    .partygames-why {
+      grid-template-columns: 0.75fr 1fr;
+    }
+  }
+  .partygames-why__intro > * + * {
+    margin-top: var(--space-4);
+  }
+  .partygames-why__title {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-semibold);
+    line-height: var(--leading-tight);
+    color: #0a0a0a;
+  }
+  .partygames-why__copy {
+    font-size: var(--text-base);
+    line-height: 1.75rem;
+    color: #525252;
+  }
+
+  .partygames-faq {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .partygames-faq__summary {
+    cursor: pointer;
+    font-size: var(--text-xl);
+    font-weight: var(--font-semibold);
+    color: #0a0a0a;
+  }
+  .partygames-faq__answer {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: 1.5rem;
+    color: #525252;
+  }
+
+  .cta-band {
+    position: relative;
+    z-index: 10;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(circle at 88% 24%, rgba(245, 215, 92, 0.16), transparent 13rem),
+      radial-gradient(circle at 12% 20%, rgba(35, 183, 210, 0.16), transparent 12rem),
+      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.5rem;
+    box-shadow:
+      0 24px 70px rgba(16, 16, 20, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  }
+
+  .cta-band::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(90deg, #23b7d2, #7a5cff 38%, #ff6a3d 72%, #f5d75c);
+  }
+
+  /* CTA band */
+  .partygames-ctaband {
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    width: 100%;
+    max-width: 72rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: var(--space-6);
+  }
+  @media (min-width: 640px) {
+    .partygames-ctaband {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+  :global(.partygames-ctaband__icon) {
+    margin-bottom: var(--space-3);
+    width: var(--space-5);
+    height: var(--space-5);
+    color: #f5d75c;
+  }
+  .partygames-ctaband__title {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-semibold);
+    line-height: var(--leading-tight);
+  }
+  .partygames-ctaband__copy {
+    margin-top: var(--space-2);
+    max-width: 42rem;
+    font-size: var(--text-sm);
+    line-height: 1.5rem;
+    color: rgb(255 255 255 / 0.7);
+  }
+  :global(.partygames-ctaband__button) {
+    width: 100%;
+  }
+  @media (min-width: 640px) {
+    :global(.partygames-ctaband__button) {
+      width: auto;
+    }
+  }
+</style>

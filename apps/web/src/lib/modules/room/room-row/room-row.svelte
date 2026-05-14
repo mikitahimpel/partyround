@@ -49,3 +49,60 @@
     </span>
   </div>
 </a>
+
+<style>
+  .dashboard-room__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #7a7a82;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .dashboard-room__chev {
+    color: #b3b3ba;
+    display: inline-flex;
+    align-items: center;
+    transition:
+      transform 200ms,
+      color 200ms;
+  }
+
+  .dashboard-room:hover .dashboard-room__chev {
+    color: #101014;
+    transform: translateX(2px);
+  }
+
+  .dashboard-room__dot {
+    color: #cdcdd3;
+  }
+
+  .dashboard-room__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .dashboard-room__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.7rem;
+    font-weight: 720;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+  }
+
+  .dashboard-room__pill--live {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.13);
+  }
+
+  .dashboard-room__pill--done {
+    color: #525258;
+    background: rgba(16, 16, 20, 0.06);
+  }
+</style>
