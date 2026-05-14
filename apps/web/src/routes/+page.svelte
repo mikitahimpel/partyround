@@ -352,6 +352,7 @@
     line-height: var(--leading-sm);
     font-weight: var(--font-semibold);
     color: #404040;
+    text-decoration: none;
     text-underline-offset: 4px;
   }
 
