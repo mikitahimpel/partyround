@@ -29,7 +29,7 @@
   </nav>
 
   <section class="join-layout">
-    <div class="collage-board join-stage join-stage--art" aria-hidden="true">
+    <div class="collage-board collage-board--scene-card join-stage join-stage--art" aria-hidden="true">
       <div class="collage-halo"></div>
       <img
         class="collage-room collage-room--scene collage-room--lobby"
@@ -120,6 +120,21 @@
   .join-stage--art {
     order: 2;
   }
+  .join-stage--art :global(.collage-halo) {
+    display: none;
+  }
+  .join-stage--art :global(.collage-room) {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 56%;
+    opacity: 1;
+    filter: brightness(0.98) saturate(1.04) contrast(1.02);
+    mask-image: none;
+  }
   .join-panel {
     order: 1;
     padding: var(--space-5);
@@ -135,6 +150,7 @@
     }
     .join-stage--art {
       order: 1;
+      align-self: stretch;
     }
     .join-panel {
       order: 2;
