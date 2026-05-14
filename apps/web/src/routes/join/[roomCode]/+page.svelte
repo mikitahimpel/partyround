@@ -227,7 +227,7 @@
 
   .room-meta-grid {
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48)),
       rgba(255, 255, 255, 0.58);

@@ -92,7 +92,7 @@
     flex-direction: column;
     gap: 0.75rem;
     padding: 1rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
   }

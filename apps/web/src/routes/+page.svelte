@@ -509,7 +509,7 @@
     padding: 1.4rem;
     background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
   }
 
@@ -585,7 +585,7 @@
     padding: 1.5rem;
     background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
     text-decoration: none;
     color: inherit;
@@ -706,7 +706,7 @@
       radial-gradient(circle at 18% 14%, rgba(35, 183, 210, 0.18), transparent 14rem),
       linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     color: rgba(255, 255, 255, 0.92);
     box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
   }

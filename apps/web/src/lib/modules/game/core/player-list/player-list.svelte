@@ -60,7 +60,7 @@
     gap: 0;
     overflow: hidden;
     padding-block: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   :global(.player-card--current) {

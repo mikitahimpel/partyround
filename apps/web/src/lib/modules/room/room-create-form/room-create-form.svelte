@@ -173,7 +173,7 @@
     padding: 0.9rem;
     text-align: left;
     white-space: normal;
-    border-radius: 0.65rem;
+    border-radius: var(--radius);
     transition:
       border-color 180ms ease,
       box-shadow 180ms ease,
@@ -287,7 +287,7 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.54)),
       rgba(255, 255, 255, 0.66);
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   .room-seat-control__meter span {
