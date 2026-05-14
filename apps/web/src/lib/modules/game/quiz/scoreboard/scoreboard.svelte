@@ -26,14 +26,14 @@
 
 <Podium entries={entries} />
 
-<Card.Root class="scoreboard-card mx-auto w-full max-w-2xl">
+<Card.Root class="scoreboard-card scoreboard__card">
   <Card.Header class="scoreboard-card__header">
     <div class="scoreboard-card__header-copy">
       <Card.Title>{title}</Card.Title>
       <p>{subtitle}</p>
     </div>
   </Card.Header>
-  <Card.Content class="min-w-0">
+  <Card.Content class="scoreboard__content">
     <div class="scoreboard-table" role="table" aria-label={title}>
       <div class="scoreboard-table__row scoreboard-table__row--head" role="row">
         <span role="columnheader">{m.game_quiz_scoreboard_column_rank()}</span>
@@ -63,3 +63,105 @@
     </div>
   </Card.Content>
 </Card.Root>
+
+<style>
+  :global(.scoreboard__card) {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 42rem;
+  }
+  :global(.scoreboard__content) {
+    min-width: 0;
+  }
+
+  .scoreboard-table {
+    display: grid;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .scoreboard-table__row {
+    display: grid;
+    grid-template-columns: 2.55rem minmax(0, 1fr) minmax(6.2rem, auto) minmax(5rem, auto);
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 3.2rem;
+    padding: 0.72rem 1rem;
+    border-top: 1px solid rgba(16, 16, 20, 0.075);
+  }
+
+  .scoreboard-table__row:first-child {
+    border-top: 0;
+  }
+
+  .scoreboard-table__row--head {
+    min-height: 2.25rem;
+    padding-block: 0.5rem;
+    color: rgba(16, 16, 20, 0.46);
+    font-size: 0.66rem;
+    font-weight: 720;
+    text-transform: uppercase;
+    background: #fafafa;
+  }
+
+  .scoreboard-table__row--leader {
+    background: #fffdf7;
+    box-shadow: inset 2px 0 0 #ff6a3d;
+  }
+
+  .scoreboard-table__rank {
+    color: rgba(16, 16, 20, 0.42);
+    font-variant-numeric: tabular-nums;
+    font-weight: 720;
+  }
+
+  .scoreboard-table__name {
+    min-width: 0;
+    color: #101014;
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .scoreboard-table__metric {
+    justify-self: end;
+    color: rgba(16, 16, 20, 0.6);
+    font-size: 0.88rem;
+    font-weight: 640;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .scoreboard-table__metric-short {
+    display: none;
+  }
+
+  .scoreboard-table__metric--points {
+    color: #101014;
+    font-weight: 760;
+  }
+
+  @media (max-width: 640px) {
+    .scoreboard-table__row {
+      grid-template-columns: 2rem minmax(0, 1fr) minmax(3.4rem, auto) minmax(4.5rem, auto);
+      gap: 0.5rem;
+      min-height: 3.05rem;
+      padding: 0.66rem 0.75rem;
+    }
+
+    .scoreboard-table__row--head {
+      font-size: 0.61rem;
+    }
+
+    .scoreboard-table__metric {
+      font-size: 0.82rem;
+    }
+
+    .scoreboard-table__metric-short {
+      display: inline;
+    }
+  }
+</style>

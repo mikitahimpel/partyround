@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import { cn, type WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "$lib/ui/utils.js";
 
   let {
     ref = $bindable(null),
@@ -13,11 +13,19 @@
 <div
   bind:this={ref}
   data-slot="card"
-  class={cn(
-    "public-panel text-card-foreground flex flex-col gap-6 py-7",
-    className,
-  )}
+  class="card public-panel {className ?? ''}"
   {...restProps}
 >
   {@render children?.()}
 </div>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-7);
+    color: var(--card-foreground);
+  }
+</style>

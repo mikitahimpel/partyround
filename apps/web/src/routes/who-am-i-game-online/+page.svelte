@@ -56,7 +56,7 @@
 
 <Seo {title} {description} path="/who-am-i-game-online" jsonLd={pageSchema} />
 
-<main class="public-stage public-stage--landing px-4 pb-16">
+<main class="public-stage public-stage--landing landing-page">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -65,27 +65,27 @@
     <Button variant="ghost" size="sm" href="/online-party-games">{m.landing_whoami_nav_all_games()}</Button>
   </nav>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 py-10 lg:grid-cols-[1fr_0.82fr] lg:py-16">
-    <div class="flex flex-col items-start gap-7">
+  <section class="landing-hero">
+    <div class="landing-hero__copy">
       <span class="public-kicker">{m.landing_whoami_kicker()}</span>
-      <div class="space-y-5">
-        <h1 class="display-title max-w-[10ch]">{m.landing_whoami_hero_title()}</h1>
+      <div class="landing-hero__title-stack">
+        <h1 class="display-title landing-hero__title">{m.landing_whoami_hero_title()}</h1>
         <p class="display-copy">
           {m.landing_whoami_hero_copy()}
         </p>
       </div>
-      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <Button href="/login" size="lg" class="w-full sm:w-auto">
+      <div class="landing-hero__cta-row">
+        <Button href="/login" size="lg" class="landing-hero__cta-button">
           {m.landing_whoami_cta_create()}
           <ArrowRight />
         </Button>
-        <Button href="/join/DEMO42" size="lg" variant="outline" class="w-full sm:w-auto">
+        <Button href="/join/DEMO42" size="lg" variant="outline" class="landing-hero__cta-button">
           {m.landing_whoami_cta_join_demo()}
         </Button>
       </div>
     </div>
 
-    <div class="collage-board collage-board--scene-card min-h-[24rem]" aria-hidden="true">
+    <div class="collage-board collage-board--scene-card landing-hero__stage" aria-hidden="true">
       <div class="collage-halo"></div>
       <img
         class="collage-room collage-room--scene collage-room--who"
@@ -109,51 +109,217 @@
     </div>
   </section>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-4 py-8 md:grid-cols-3">
+  <section class="landing-features">
     <article class="story-card">
-      <Sparkles class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_whoami_feature1_title()}</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
+      <Sparkles class="landing-features__icon" />
+      <h2 class="font-clash landing-features__title">{m.landing_whoami_feature1_title()}</h2>
+      <p class="landing-features__copy">
         {m.landing_whoami_feature1_copy()}
       </p>
     </article>
     <article class="story-card">
-      <Users class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_whoami_feature2_title()}</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
+      <Users class="landing-features__icon" />
+      <h2 class="font-clash landing-features__title">{m.landing_whoami_feature2_title()}</h2>
+      <p class="landing-features__copy">
         {m.landing_whoami_feature2_copy()}
       </p>
     </article>
     <article class="story-card">
-      <ArrowRight class="mb-4 size-5 text-neutral-950" />
-      <h2 class="font-clash text-2xl font-semibold leading-tight">{m.landing_whoami_feature3_title()}</h2>
-      <p class="mt-3 text-sm leading-6 text-neutral-600">
+      <ArrowRight class="landing-features__icon" />
+      <h2 class="font-clash landing-features__title">{m.landing_whoami_feature3_title()}</h2>
+      <p class="landing-features__copy">
         {m.landing_whoami_feature3_copy()}
       </p>
     </article>
   </section>
 
-  <section class="relative z-10 mx-auto grid w-full max-w-6xl gap-8 py-10 lg:grid-cols-[0.75fr_1fr]">
-    <div class="space-y-4">
+  <section class="landing-faq">
+    <div class="landing-faq__intro">
       <span class="public-kicker">{m.landing_whoami_questions_kicker()}</span>
-      <h2 class="font-clash text-4xl font-semibold leading-tight text-neutral-950">
+      <h2 class="font-clash landing-faq__title">
         {m.landing_whoami_questions_title()}
       </h2>
-      <p class="text-base leading-7 text-neutral-600">
+      <p class="landing-faq__copy">
         {m.landing_whoami_questions_copy_before()}
-        <a href="/online-party-games" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">{m.landing_whoami_questions_hub_link()}</a>
+        <a href="/online-party-games" class="landing-faq__link">{m.landing_whoami_questions_hub_link()}</a>
         {m.landing_whoami_questions_copy_after()}
       </p>
     </div>
-    <div class="grid gap-3">
+    <div class="landing-faq__list">
       {#each faqItems as item}
         <details class="faq-card">
-          <summary class="cursor-pointer font-clash text-xl font-semibold text-neutral-950">
+          <summary class="font-clash landing-faq__summary">
             {item.question}
           </summary>
-          <p class="mt-3 text-sm leading-6 text-neutral-600">{item.answer}</p>
+          <p class="landing-faq__answer">{item.answer}</p>
         </details>
       {/each}
     </div>
   </section>
 </main>
+
+<style>
+  .landing-page {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    padding-bottom: var(--space-16);
+  }
+  .landing-hero {
+    position: relative;
+    z-index: 10;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    width: 100%;
+    max-width: 72rem;
+    align-items: center;
+    gap: var(--space-10);
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-10);
+  }
+  @media (min-width: 1024px) {
+    .landing-hero {
+      grid-template-columns: 1fr 0.82fr;
+      padding-top: var(--space-16);
+      padding-bottom: var(--space-16);
+    }
+  }
+  .landing-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-7);
+  }
+  .landing-hero__title-stack > * + * {
+    margin-top: var(--space-5);
+  }
+  .landing-hero__title {
+    max-width: 10ch;
+  }
+  .landing-hero__cta-row {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  @media (min-width: 640px) {
+    .landing-hero__cta-row {
+      width: auto;
+      flex-direction: row;
+    }
+  }
+  :global(.landing-hero__cta-button) {
+    width: 100%;
+  }
+  @media (min-width: 640px) {
+    :global(.landing-hero__cta-button) {
+      width: auto;
+    }
+  }
+  .landing-hero__stage {
+    min-height: 24rem;
+  }
+
+  .landing-features {
+    position: relative;
+    z-index: 10;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    width: 100%;
+    max-width: 72rem;
+    gap: var(--space-4);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
+  }
+  @media (min-width: 768px) {
+    .landing-features {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  :global(.landing-features__icon) {
+    margin-bottom: var(--space-4);
+    width: var(--space-5);
+    height: var(--space-5);
+    color: #0a0a0a;
+  }
+  .landing-features__title {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-semibold);
+    line-height: var(--leading-tight);
+  }
+  .landing-features__copy {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: 1.5rem;
+    color: #525252;
+  }
+
+  .landing-faq {
+    position: relative;
+    z-index: 10;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    width: 100%;
+    max-width: 72rem;
+    gap: var(--space-8);
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-10);
+  }
+  @media (min-width: 1024px) {
+    .landing-faq {
+      grid-template-columns: 0.75fr 1fr;
+    }
+  }
+  .landing-faq__intro > * + * {
+    margin-top: var(--space-4);
+  }
+  .landing-faq__title {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-semibold);
+    line-height: var(--leading-tight);
+    color: #0a0a0a;
+  }
+  .landing-faq__copy {
+    font-size: var(--text-base);
+    line-height: 1.75rem;
+    color: #525252;
+  }
+  .landing-faq__link {
+    font-weight: var(--font-semibold);
+    color: #0a0a0a;
+    text-underline-offset: 4px;
+  }
+  .landing-faq__link:hover {
+    text-decoration: underline;
+  }
+  .landing-faq__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .landing-faq__summary {
+    cursor: pointer;
+    font-size: var(--text-xl);
+    font-weight: var(--font-semibold);
+    color: #0a0a0a;
+  }
+  .landing-faq__answer {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: 1.5rem;
+    color: #525252;
+  }
+
+  .collage-room--who {
+    right: -6%;
+    bottom: -16%;
+    width: 114%;
+  }
+
+  @media (min-width: 1024px) {
+    .public-stage--landing .collage-board--scene-card .collage-room--who {
+      object-position: center 50%;
+    }
+  }
+</style>

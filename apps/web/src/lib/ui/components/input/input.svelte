@@ -3,7 +3,7 @@
     HTMLInputAttributes,
     HTMLInputTypeAttribute,
   } from "svelte/elements";
-  import { cn, type WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "$lib/ui/utils.js";
 
   type InputType = Exclude<HTMLInputTypeAttribute, "file">;
 
@@ -29,12 +29,7 @@
   <input
     bind:this={ref}
     data-slot="input"
-    class={cn(
-      "selection:bg-primary dark:bg-input/30 selection:text-primary-foreground placeholder:text-neutral-400 flex h-11 w-full min-w-0 rounded-lg border border-neutral-950/12 bg-white/78 px-3.5 pt-2 text-sm font-medium text-neutral-950 outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-      "focus-visible:border-neutral-950/28 focus-visible:ring-ring/45 focus-visible:ring-[3px]",
-      "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-      className,
-    )}
+    class="input input--file {className ?? ''}"
     type="file"
     bind:files
     bind:value
@@ -44,14 +39,57 @@
   <input
     bind:this={ref}
     data-slot="input"
-    class={cn(
-      "selection:bg-primary dark:bg-input/30 selection:text-primary-foreground placeholder:text-neutral-400 flex h-11 w-full min-w-0 rounded-lg border border-neutral-950/12 bg-white/78 px-3.5 py-2 text-sm font-medium text-neutral-950 outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-      "focus-visible:border-neutral-950/28 focus-visible:ring-ring/45 focus-visible:ring-[3px]",
-      "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-      className,
-    )}
+    class="input {className ?? ''}"
     {type}
     bind:value
     {...restProps}
   />
 {/if}
+
+<style>
+  .input {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: var(--space-11);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(10, 10, 10, 0.12);
+    background: rgba(255, 255, 255, 0.78);
+    padding: var(--space-2) var(--space-3_5);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: #0a0a0a;
+    outline: none;
+    transition: border-color var(--duration-base), box-shadow var(--duration-base);
+  }
+  .input--file {
+    padding-top: var(--space-2);
+    padding-bottom: 0;
+  }
+  .input::placeholder {
+    color: #a3a3a3;
+  }
+  .input::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .input:focus-visible {
+    border-color: rgba(10, 10, 10, 0.28);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 45%, transparent);
+  }
+  .input:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
+  }
+
+  :global(.dark) .input {
+    background: color-mix(in oklch, var(--input) 30%, transparent);
+  }
+  :global(.dark) .input[aria-invalid="true"] {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 40%, transparent);
+  }
+</style>

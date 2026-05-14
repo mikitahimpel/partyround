@@ -178,7 +178,7 @@
         <Button
           type="submit"
           size="lg"
-          class="w-full"
+          class="signup-form__submit"
           disabled={!state.canSubmit || state.isSubmitting}
         >
           {state.isSubmitting ? m.auth_signup_submit_loading() : m.auth_signup_submit()}
@@ -195,3 +195,9 @@
     </span>
   </div>
 </section>
+
+<style>
+  :global(.signup-form__submit) {
+    width: 100%;
+  }
+</style>

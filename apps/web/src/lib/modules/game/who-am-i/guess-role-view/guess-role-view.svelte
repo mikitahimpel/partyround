@@ -27,12 +27,32 @@
     <Card.Description>{m.game_whoami_guess_description()}</Card.Description>
   </Card.Header>
   <Card.Content>
-    <form onsubmit={(e) => { e.preventDefault(); handleGuess(); }} class="space-y-4">
-      <Label for="role-guess" class="sr-only">{m.game_whoami_guess_input_label()}</Label>
+    <form onsubmit={(e) => { e.preventDefault(); handleGuess(); }} class="guess-role-form">
+      <Label for="role-guess" class="guess-role-form__label">{m.game_whoami_guess_input_label()}</Label>
       <Input id="role-guess" bind:value={guess} placeholder={m.game_whoami_guess_input_placeholder()} class="game-input" />
-      <Button type="submit" class="w-full game-submit-button" disabled={!guess.trim()}>
+      <Button type="submit" class="game-submit-button guess-role-form__submit" disabled={!guess.trim()}>
         {m.game_whoami_guess_submit()}
       </Button>
     </form>
   </Card.Content>
 </Card.Root>
+
+<style>
+  .guess-role-form > :global(* + *) {
+    margin-top: var(--space-4);
+  }
+  :global(.guess-role-form__label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  :global(.guess-role-form__submit) {
+    width: 100%;
+  }
+</style>

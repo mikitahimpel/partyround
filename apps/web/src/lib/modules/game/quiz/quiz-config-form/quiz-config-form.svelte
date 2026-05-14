@@ -97,8 +97,8 @@
       <Card.Description>{m.game_quiz_config_description()}</Card.Description>
     </Card.Header>
     <Card.Content>
-      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
-        <div class="space-y-2">
+      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="quiz-config-form">
+        <div class="quiz-config-form__field">
           <Label for="primaryTheme">{m.game_quiz_config_theme_label()}</Label>
           <Input
             id="primaryTheme"
@@ -108,7 +108,7 @@
           />
         </div>
 
-        <div class="space-y-2">
+        <div class="quiz-config-form__field">
           <Label for="category">{m.game_quiz_config_category_label()}</Label>
           <select
             id="category"
@@ -121,7 +121,7 @@
           </select>
         </div>
 
-        <div class="space-y-2">
+        <div class="quiz-config-form__field">
           <Label for="difficulty">{m.game_quiz_config_difficulty_label()}</Label>
           <select
             id="difficulty"
@@ -134,7 +134,7 @@
           </select>
         </div>
 
-        <div class="space-y-2">
+        <div class="quiz-config-form__field">
           <Label for="questionCount">{m.game_quiz_config_question_count_label()}</Label>
           <Input
             id="questionCount"
@@ -146,13 +146,30 @@
         </div>
 
         {#if mutation.isError}
-          <p class="text-sm text-red-500">{m.game_quiz_config_error()}</p>
+          <p class="quiz-config-form__error">{m.game_quiz_config_error()}</p>
         {/if}
 
-        <Button type="submit" disabled={mutation.isPending || !primaryTheme.trim()} class="w-full">
+        <Button type="submit" disabled={mutation.isPending || !primaryTheme.trim()} class="quiz-config-form__submit">
           {mutation.isPending ? m.game_quiz_config_submit_loading() : m.game_quiz_config_submit()}
         </Button>
       </form>
     </Card.Content>
   </Card.Root>
 {/if}
+
+<style>
+  .quiz-config-form > :global(* + *) {
+    margin-top: var(--space-4);
+  }
+  .quiz-config-form__field > :global(* + *) {
+    margin-top: var(--space-2);
+  }
+  .quiz-config-form__error {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    color: #ef4444;
+  }
+  :global(.quiz-config-form__submit) {
+    width: 100%;
+  }
+</style>

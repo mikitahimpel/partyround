@@ -19,17 +19,58 @@
 </script>
 
 <form onsubmit={(e) => { e.preventDefault(); onSubmit(value); }} class="quiz-text-answer">
-  <div class="grid min-w-0 flex-1 gap-2">
-    <Label for="quiz-text-answer" class="sr-only">{m.game_quiz_text_input_label()}</Label>
+  <div class="quiz-text-answer__field">
+    <Label for="quiz-text-answer" class="quiz-text-answer__label">{m.game_quiz_text_input_label()}</Label>
     <Input
       id="quiz-text-answer"
       bind:value
       {placeholder}
       {disabled}
-      class="game-input flex-1"
+      class="game-input quiz-text-answer__input"
     />
   </div>
   <Button type="submit" disabled={disabled || !value.trim()} class="game-submit-button">
     {m.game_quiz_text_input_submit()}
   </Button>
 </form>
+
+<style>
+  .quiz-text-answer {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 1023px) {
+    .quiz-text-answer {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .quiz-text-answer {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .quiz-text-answer__field {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 0%;
+    gap: var(--space-2);
+  }
+  :global(.quiz-text-answer__label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  :global(.quiz-text-answer__input) {
+    flex: 1 1 0%;
+  }
+</style>

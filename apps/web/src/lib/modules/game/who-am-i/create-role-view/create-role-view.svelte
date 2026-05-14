@@ -38,15 +38,60 @@
         </div>
       </div>
     {:else}
-      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
-        <div class="space-y-2">
+      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="create-role-form">
+        <div class="create-role-form__field">
           <Label for="role">{m.game_whoami_create_name_label()}</Label>
           <Input id="role" bind:value={roleName} placeholder={m.game_whoami_create_name_placeholder()} class="game-input" />
         </div>
-        <Button type="submit" class="w-full game-submit-button" disabled={!roleName.trim()}>
+        <Button type="submit" class="game-submit-button create-role-form__submit" disabled={!roleName.trim()}>
           {m.game_whoami_create_submit()}
         </Button>
       </form>
     {/if}
   </Card.Content>
 </Card.Root>
+
+<style>
+  .create-role-form > :global(* + *) {
+    margin-top: var(--space-4);
+  }
+  .create-role-form__field > :global(* + *) {
+    margin-top: var(--space-2);
+  }
+  :global(.create-role-form__submit) {
+    width: 100%;
+  }
+
+  .role-submitted-state {
+    display: flex;
+    align-items: center;
+    gap: 0.92rem;
+    padding: 1rem;
+    color: #101014;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 8rem),
+      rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.18);
+    border-radius: 0.5rem;
+  }
+
+  .role-submitted-state img {
+    width: 3rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 12px 18px rgba(16, 16, 20, 0.1));
+  }
+
+  .role-submitted-state strong {
+    display: block;
+    color: #047857;
+    font-size: 0.95rem;
+    font-weight: 780;
+  }
+
+  .role-submitted-state p {
+    margin-top: 0.16rem;
+    color: rgba(16, 16, 20, 0.54);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+</style>

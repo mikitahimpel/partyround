@@ -16,7 +16,7 @@
   noindex
 />
 
-<main class="public-stage px-4 pb-6">
+<main class="public-stage join-page">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -28,8 +28,8 @@
     </Button>
   </nav>
 
-  <section class="join-layout relative z-10 mx-auto grid min-h-[calc(100dvh-7rem)] max-w-6xl items-center gap-10 px-2 py-8 lg:grid-cols-[1fr_0.82fr]">
-    <div class="collage-board join-stage order-2 lg:order-1" aria-hidden="true">
+  <section class="join-layout">
+    <div class="collage-board join-stage join-stage--art" aria-hidden="true">
       <div class="collage-halo"></div>
       <img
         class="collage-room collage-room--scene collage-room--lobby"
@@ -52,48 +52,205 @@
       </div>
     </div>
 
-    <div class="public-panel public-form-panel join-panel order-1 p-5 sm:p-7 lg:order-2">
-      <div class="mb-7 space-y-4">
-        <div class="flex items-start justify-between gap-4">
+    <div class="public-panel public-form-panel join-panel">
+      <div class="join-panel__intro">
+        <div class="join-panel__intro-head">
           <span class="public-kicker">{m.auth_guest_join_kicker()}</span>
           <div class="mini-lobby-status" aria-hidden="true">
             <span></span>
             <strong>{m.auth_guest_join_status_live()}</strong>
           </div>
         </div>
-        <div class="space-y-3">
-          <h1 class="font-clash text-4xl font-semibold leading-none tracking-normal text-neutral-950">
+        <div class="join-panel__heading">
+          <h1 class="join-panel__title font-clash">
             {m.auth_guest_join_title()}
           </h1>
-          <p class="text-sm leading-6 text-neutral-500">
+          <p class="join-panel__subtitle">
             {m.auth_guest_join_subtitle()}
           </p>
         </div>
       </div>
 
-      <div class="room-meta-grid mb-5 grid grid-cols-2 overflow-hidden">
+      <div class="room-meta-grid join-meta">
         <div>
-          <span class="flex items-center gap-1.5 text-xs font-semibold uppercase text-neutral-400">
-            <Users class="size-3.5" />
+          <span class="join-meta__label">
+            <Users class="join-meta__icon" />
             {m.auth_guest_join_room_label()}
           </span>
-          <strong class="mt-1 block font-clash text-lg font-semibold text-neutral-950">{roomCode}</strong>
+          <strong class="join-meta__value">{roomCode}</strong>
         </div>
         <div>
-          <span class="flex items-center gap-1.5 text-xs font-semibold uppercase text-neutral-400">
-            <Clock3 class="size-3.5" />
+          <span class="join-meta__label">
+            <Clock3 class="join-meta__icon" />
             {m.auth_guest_join_starts_label()}
           </span>
-          <strong class="mt-1 block font-clash text-lg font-semibold text-neutral-950">{m.auth_guest_join_starts_value()}</strong>
+          <strong class="join-meta__value">{m.auth_guest_join_starts_value()}</strong>
         </div>
       </div>
 
       <GuestJoinForm {roomCode} />
 
-      <p class="mt-5 text-center text-sm text-neutral-500">
-        {m.auth_guest_join_signup_prompt()} <a href="/signup" class="font-semibold text-neutral-950 underline-offset-4 hover:underline">{m.auth_guest_join_signup_cta()}</a>
+      <p class="join-panel__signup">
+        {m.auth_guest_join_signup_prompt()}
+        <a href="/signup" class="join-panel__signup-link">{m.auth_guest_join_signup_cta()}</a>
         {m.auth_guest_join_signup_suffix()}
       </p>
     </div>
   </section>
 </main>
+
+<style>
+  .join-page {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    padding-bottom: var(--space-6);
+  }
+  .join-layout {
+    position: relative;
+    z-index: 10;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    min-height: calc(100dvh - 7rem);
+    max-width: 72rem;
+    align-items: center;
+    gap: var(--space-10);
+    padding: var(--space-8) var(--space-2);
+  }
+  .join-stage--art {
+    order: 2;
+  }
+  .join-panel {
+    order: 1;
+    padding: var(--space-5);
+  }
+  @media (min-width: 640px) {
+    .join-panel {
+      padding: var(--space-7);
+    }
+  }
+  @media (min-width: 1024px) {
+    .join-layout {
+      grid-template-columns: 1fr 0.82fr;
+    }
+    .join-stage--art {
+      order: 1;
+    }
+    .join-panel {
+      order: 2;
+    }
+  }
+
+  .join-panel__intro {
+    margin-bottom: var(--space-7);
+  }
+  .join-panel__intro > * + * {
+    margin-top: var(--space-4);
+  }
+  .join-panel__intro-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .join-panel__heading > * + * {
+    margin-top: var(--space-3);
+  }
+  .join-panel__title {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-semibold);
+    line-height: 1;
+    letter-spacing: normal;
+    color: #0a0a0a;
+  }
+  .join-panel__subtitle {
+    font-size: var(--text-sm);
+    line-height: var(--leading-base);
+    color: #737373;
+  }
+  .join-meta {
+    margin-bottom: var(--space-5);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    overflow: hidden;
+  }
+  .join-meta__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1_5);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    color: #a3a3a3;
+  }
+  :global(.join-meta__icon) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .join-meta__value {
+    margin-top: var(--space-1);
+    display: block;
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: #0a0a0a;
+  }
+  .join-panel__signup {
+    margin-top: var(--space-5);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: #737373;
+  }
+  .join-panel__signup-link {
+    font-weight: var(--font-semibold);
+    color: #0a0a0a;
+    text-underline-offset: 4px;
+  }
+  .join-panel__signup-link:hover {
+    text-decoration: underline;
+  }
+
+  .room-meta-grid {
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: 0.5rem;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48)),
+      rgba(255, 255, 255, 0.58);
+  }
+
+  .room-meta-grid > div {
+    padding: 0.82rem;
+  }
+
+  .room-meta-grid > div + div {
+    border-left: 1px solid rgba(16, 16, 20, 0.1);
+  }
+
+  .mini-lobby-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    padding: 0.34rem 0.58rem;
+    color: rgba(255, 255, 255, 0.7);
+    background: #101014;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 0.5rem;
+    box-shadow: 0 14px 32px rgba(16, 16, 20, 0.16);
+  }
+
+  .mini-lobby-status span {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: #ff6a3d;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.16);
+  }
+
+  .mini-lobby-status strong {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.68rem;
+    font-weight: 780;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+</style>

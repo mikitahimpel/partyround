@@ -51,3 +51,117 @@
     </Card.Root>
   {/each}
 </div>
+
+<style>
+  :global(.player-card) {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64)),
+      rgba(255, 255, 255, 0.72);
+    gap: 0;
+    overflow: hidden;
+    padding-block: 0;
+    border-radius: 0.5rem;
+  }
+
+  :global(.player-card--current) {
+    border-color: rgba(35, 183, 210, 0.45);
+    background:
+      radial-gradient(circle at 94% 18%, rgba(35, 183, 210, 0.13), transparent 7rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.66)),
+      rgba(255, 255, 255, 0.72);
+    box-shadow:
+      0 24px 58px rgba(35, 183, 210, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.76);
+  }
+
+  :global(.player-card__content) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.9rem;
+  }
+
+  .player-card__identity {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .player-card__details {
+    display: grid;
+    min-width: 0;
+    gap: 0.28rem;
+  }
+
+  .player-card__name-row,
+  .player-card__meta-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .player-card__name {
+    min-width: 0;
+    overflow: hidden;
+    color: #101014;
+    font-size: 0.98rem;
+    font-weight: 760;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player-card__meta {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    color: rgba(16, 16, 20, 0.48);
+    font-size: 0.76rem;
+    font-weight: 640;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.55rem;
+    padding: 0.24rem 0.5rem;
+    font-size: 0.68rem;
+    font-weight: 780;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    border-radius: 999px;
+    flex-shrink: 0;
+    color: rgba(16, 16, 20, 0.6);
+    background: rgba(16, 16, 20, 0.055);
+  }
+
+  .status-pill--ready {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.13);
+  }
+
+  .status-pill--waiting {
+    color: rgba(16, 16, 20, 0.55);
+    background: rgba(16, 16, 20, 0.055);
+  }
+
+  .status-pill--admin {
+    color: #9a3412;
+    background: rgba(255, 106, 61, 0.14);
+  }
+
+  @media (max-width: 640px) {
+    :global(.player-card__content) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 0.78rem;
+    }
+  }
+</style>

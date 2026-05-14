@@ -1,27 +1,72 @@
 <script lang="ts">
-	import { cn } from "$lib/ui/utils.js";
-	import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
+  import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
 
-	let {
-		ref = $bindable(null),
-		class: className,
-		inset,
-		variant = "default",
-		...restProps
-	}: DropdownMenuPrimitive.ItemProps & {
-		inset?: boolean;
-		variant?: "default" | "destructive";
-	} = $props();
+  let {
+    ref = $bindable(null),
+    class: className,
+    inset,
+    variant = "default",
+    ...restProps
+  }: DropdownMenuPrimitive.ItemProps & {
+    inset?: boolean;
+    variant?: "default" | "destructive";
+  } = $props();
 </script>
 
 <DropdownMenuPrimitive.Item
-	bind:ref
-	data-slot="dropdown-menu-item"
-	data-inset={inset}
-	data-variant={variant}
-	class={cn(
-		"data-highlighted:bg-accent data-highlighted:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 data-[variant=destructive]:data-highlighted:text-destructive data-[variant=destructive]:*:[svg]:!text-destructive [&_svg:not([class*='text-'])]:text-muted-foreground outline-hidden relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm data-[disabled]:pointer-events-none data-[inset]:pl-8 data-[disabled]:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-		className
-	)}
-	{...restProps}
+  bind:ref
+  data-slot="dropdown-menu-item"
+  data-inset={inset}
+  data-variant={variant}
+  class="ui-dropdown-item {className ?? ''}"
+  {...restProps}
 />
+
+<style>
+  :global(.ui-dropdown-item) {
+    position: relative;
+    display: flex;
+    cursor: default;
+    user-select: none;
+    align-items: center;
+    gap: var(--space-2);
+    border-radius: var(--radius-sm);
+    padding: var(--space-1_5) var(--space-2);
+    font-size: var(--text-sm);
+    outline: none;
+  }
+  :global(.ui-dropdown-item[data-highlighted]) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  :global(.ui-dropdown-item[data-disabled]) {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  :global(.ui-dropdown-item[data-inset]) {
+    padding-left: var(--space-8);
+  }
+  :global(.ui-dropdown-item[data-variant="destructive"]) {
+    color: var(--destructive);
+  }
+  :global(.ui-dropdown-item[data-variant="destructive"][data-highlighted]) {
+    background: color-mix(in oklch, var(--destructive) 10%, transparent);
+  }
+  :global(.dark .ui-dropdown-item[data-variant="destructive"][data-highlighted]) {
+    background: color-mix(in oklch, var(--destructive) 20%, transparent);
+  }
+  :global(.ui-dropdown-item[data-variant="destructive"] svg) {
+    color: var(--destructive) !important;
+  }
+  :global(.ui-dropdown-item svg) {
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+  :global(.ui-dropdown-item svg:not([class*="size-"])) {
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+  :global(.ui-dropdown-item svg:not([class*="text-"])) {
+    color: var(--muted-foreground);
+  }
+</style>

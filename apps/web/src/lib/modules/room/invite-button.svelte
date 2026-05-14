@@ -40,13 +40,44 @@
 
 <Button variant="outline" size="sm" onclick={share} class="invite-button">
   {#if copied}
-    <Check class="w-4 h-4 mr-1.5" />
+    <Check class="invite-button__icon" />
     {m.room_invite_copied()}
   {:else if canShare}
-    <Share2 class="w-4 h-4 mr-1.5" />
+    <Share2 class="invite-button__icon" />
     {m.room_invite_share()}
   {:else}
-    <Copy class="w-4 h-4 mr-1.5" />
+    <Copy class="invite-button__icon" />
     {m.room_invite_copy_link()}
   {/if}
 </Button>
+
+<style>
+  :global(.invite-button__icon) {
+    width: var(--space-4);
+    height: var(--space-4);
+    margin-right: var(--space-1_5);
+  }
+
+  :global(.invite-button) {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease,
+      background-color 180ms ease;
+  }
+
+  :global(.invite-button:hover) {
+    transform: translateY(-1px);
+  }
+
+  :global(.invite-button:active) {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 640px) {
+    :global(.lobby-phase__invite .invite-button) {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+</style>

@@ -27,8 +27,8 @@
         href="/app/dashboard"
         class="app-topbar__btn"
       >
-        <LayoutDashboard class="size-3.5" strokeWidth={1.75} />
-        <span class="hidden sm:inline">{m.nav_rooms()}</span>
+        <LayoutDashboard class="app-topbar__icon" strokeWidth={1.75} />
+        <span class="app-topbar__label">{m.nav_rooms()}</span>
       </Button>
       <LanguageSwitcher />
       <span class="app-topbar__divider" aria-hidden="true"></span>
@@ -38,9 +38,88 @@
         onclick={handleLogout}
         class="app-topbar__btn"
       >
-        <LogOut class="size-3.5" strokeWidth={1.75} />
-        <span class="hidden sm:inline">{m.nav_sign_out()}</span>
+        <LogOut class="app-topbar__icon" strokeWidth={1.75} />
+        <span class="app-topbar__label">{m.nav_sign_out()}</span>
       </Button>
     </nav>
   </div>
 </header>
+
+<style>
+  :global(.app-topbar__icon) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .app-topbar__label {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .app-topbar__label {
+      display: inline;
+    }
+  }
+
+  .app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 0.75rem clamp(0.75rem, 3vw, 1.5rem) 0;
+  }
+
+  .app-topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(100%, 76rem);
+    min-height: 3.25rem;
+    margin-inline: auto;
+    padding: 0.4rem 0.55rem 0.4rem 0.7rem;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: 0.5rem;
+    box-shadow:
+      0 10px 32px rgba(16, 16, 20, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(22px);
+  }
+
+  .app-topbar__brand {
+    gap: 0.55rem;
+  }
+
+  .app-topbar__brand :global(.brand-mark) {
+    width: 1.5rem;
+    height: 1.5rem;
+    filter: none;
+  }
+
+  .app-topbar__wordmark {
+    font-size: 0.95rem;
+    font-weight: 620;
+    letter-spacing: -0.022em;
+    color: #101014;
+  }
+
+  .app-topbar__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .app-topbar__divider {
+    width: 1px;
+    height: 1.1rem;
+    margin: 0 0.35rem;
+    background: rgba(16, 16, 20, 0.1);
+  }
+
+  @media (max-width: 640px) {
+    .app-topbar {
+      padding-inline: 0.7rem;
+    }
+
+    .app-topbar__inner {
+      min-height: 3.35rem;
+    }
+  }
+</style>

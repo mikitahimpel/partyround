@@ -25,7 +25,7 @@
 
 {#if url}
   <div
-    class="relative aspect-video overflow-hidden rounded-[0.5rem]"
+    class="animated-cover"
     onmousemove={handleMouseMove}
     onmouseleave={handleMouseLeave}
     role="img"
@@ -34,15 +34,15 @@
     <img
       src={url}
       {alt}
-      class="w-full h-full object-cover transition-transform duration-300 ease-out animate-breathe"
+      class="animated-cover__image animate-breathe"
       style="transform: {transform}"
     />
-    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent animate-gradient"></div>
+    <div class="animated-cover__overlay animate-gradient"></div>
   </div>
 {:else}
-  <div class="relative aspect-video overflow-hidden rounded-[0.5rem] border border-neutral-950/10 bg-[linear-gradient(145deg,#19191d_0%,#101014_62%,#07080a_100%)] animate-breathe" role="img" aria-label={alt}>
-    <div class="absolute inset-4 rounded-[0.38rem] border border-white/10 bg-white/[0.03]"></div>
-    <div class="absolute inset-0 grid place-items-center">
+  <div class="animated-cover animated-cover--placeholder animate-breathe" role="img" aria-label={alt}>
+    <div class="animated-cover__placeholder-frame"></div>
+    <div class="animated-cover__placeholder-center">
       <div class="cover-placeholder-mark" aria-hidden="true">
         <span></span>
         <span></span>
@@ -69,6 +69,46 @@
 
   .animate-gradient {
     animation: gradient-shift 3s ease-in-out infinite;
+  }
+
+  .animated-cover {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.5rem;
+  }
+
+  .animated-cover--placeholder {
+    border: 1px solid rgb(10 10 10 / 0.1);
+    background: linear-gradient(145deg, #19191d 0%, #101014 62%, #07080a 100%);
+  }
+
+  .animated-cover__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-base, 300ms) var(--ease-out);
+  }
+
+  .animated-cover__overlay {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent, transparent);
+  }
+
+  .animated-cover__placeholder-frame {
+    position: absolute;
+    inset: var(--space-4);
+    border-radius: 0.38rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.03);
+  }
+
+  .animated-cover__placeholder-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
   }
 
   .cover-placeholder-mark {
