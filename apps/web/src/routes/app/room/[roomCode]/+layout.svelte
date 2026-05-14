@@ -383,6 +383,20 @@
     margin-top: 0.9rem;
   }
 
+  .room-code-card__actions :global(.invite-button) {
+    color: #101014;
+    background: #fff;
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .room-code-card__actions :global(.invite-button:hover) {
+    color: #101014;
+    background: #fff;
+    border-color: #fff;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+  }
+
   .room-share-card {
     display: flex;
     flex-direction: column;
