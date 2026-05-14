@@ -186,7 +186,7 @@
       radial-gradient(circle at 18% 10%, rgba(35, 183, 210, 0.16), transparent 11rem),
       linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow:
       0 22px 64px rgba(16, 16, 20, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.13);
@@ -224,7 +224,7 @@
     min-height: 8.7rem;
     overflow: hidden;
     pointer-events: none;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   .results-hero__art::before {

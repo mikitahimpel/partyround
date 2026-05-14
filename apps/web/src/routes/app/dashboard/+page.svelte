@@ -263,7 +263,7 @@
     padding: 1.4rem;
     background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
     position: sticky;
     top: 1.5rem;
@@ -351,7 +351,7 @@
     padding: 1.2rem;
     background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   .dashboard-stat__lbl {

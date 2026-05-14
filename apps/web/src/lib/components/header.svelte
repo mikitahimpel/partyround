@@ -76,7 +76,7 @@
     padding: 0.4rem 0.55rem 0.4rem 0.7rem;
     background: rgba(255, 255, 255, 0.72);
     border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     box-shadow:
       0 10px 32px rgba(16, 16, 20, 0.06),
       inset 0 1px 0 rgba(255, 255, 255, 0.72);
@@ -85,6 +85,7 @@
 
   .app-topbar__brand {
     gap: 0.55rem;
+    text-decoration: none;
   }
 
   .app-topbar__brand :global(.brand-mark) {

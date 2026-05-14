@@ -166,7 +166,7 @@
       radial-gradient(circle at 18% 20%, rgba(35, 183, 210, 0.18), transparent 13rem),
       linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 0.65rem;
+    border-radius: var(--radius);
     box-shadow:
       0 28px 78px rgba(16, 16, 20, 0.2),
       inset 0 1px 0 rgba(255, 255, 255, 0.13);
@@ -238,7 +238,7 @@
     padding: 0.68rem 0.78rem;
     background: rgba(255, 255, 255, 0.075);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     backdrop-filter: blur(16px);
   }
 
@@ -265,7 +265,7 @@
   .who-stage__art {
     min-height: 12.5rem;
     overflow: hidden;
-    border-radius: 0.55rem;
+    border-radius: var(--radius);
   }
 
   .who-stage__art::before {
@@ -308,7 +308,7 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025)),
       rgba(10, 10, 12, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 0.55rem;
+    border-radius: var(--radius);
     box-shadow: 0 22px 52px rgba(0, 0, 0, 0.34);
     backdrop-filter: blur(22px);
   }

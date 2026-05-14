@@ -72,7 +72,7 @@
       radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 8rem),
       rgba(16, 185, 129, 0.08);
     border: 1px solid rgba(16, 185, 129, 0.18);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   .role-submitted-state img {
