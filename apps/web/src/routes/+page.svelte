@@ -526,12 +526,20 @@
 
   .landing-how__image {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     height: auto;
-    max-width: 11rem;
-    margin: -0.4rem auto 0.2rem;
-    aspect-ratio: 1 / 1;
+    margin: 0 0 0.85rem;
+    padding: 0.9rem;
+    aspect-ratio: 16 / 10;
     object-fit: contain;
+    background:
+      radial-gradient(ellipse at 28% 32%, rgba(220, 150, 100, 0.32), transparent 58%),
+      radial-gradient(ellipse at 78% 78%, rgba(90, 100, 130, 0.22), transparent 62%),
+      linear-gradient(150deg, #1f1d22 0%, #0e0d11 75%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 0.6rem;
+    box-shadow: inset 0 0 4rem rgba(8, 6, 8, 0.5);
   }
 
   .landing-how__num {
