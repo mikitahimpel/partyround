@@ -114,7 +114,7 @@
             <ArrowRight />
           </Button>
           <Button
-            href="/login"
+            href="/signup"
             size="lg"
             variant="outline"
             rel="nofollow"
@@ -215,7 +215,7 @@
   >
     {#snippet actions()}
       <Button
-        href="/login"
+        href="/signup"
         size="lg"
         variant="secondary"
         rel="nofollow"
