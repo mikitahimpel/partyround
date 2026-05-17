@@ -75,6 +75,7 @@
     cursor: pointer;
     transition: all var(--duration-base);
     background: transparent;
+    -webkit-tap-highlight-color: transparent;
   }
   .btn:focus-visible {
     border-color: var(--ring);
