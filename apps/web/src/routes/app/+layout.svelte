@@ -77,30 +77,10 @@
     mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 86%);
   }
 
-  .app-shell::after {
-    position: absolute;
-    right: -14rem;
-    bottom: -22rem;
-    z-index: -1;
-    width: min(62rem, 82vw);
-    height: min(62rem, 82vw);
-    pointer-events: none;
-    content: "";
-    background:
-      linear-gradient(135deg, rgba(16, 16, 20, 0.07), rgba(16, 16, 20, 0)),
-      radial-gradient(circle, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0));
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 999px;
-  }
-
   .app-shell:has(:global(.room-page)) {
     background:
       radial-gradient(circle at 16% 10%, rgba(35, 183, 210, 0.08), transparent 18rem),
       linear-gradient(145deg, #f7f8fa 0%, #eef2f4 55%, #f7f1e9 100%);
-  }
-
-  .app-shell:has(:global(.room-page))::after {
-    display: none;
   }
 
   .app-main {
