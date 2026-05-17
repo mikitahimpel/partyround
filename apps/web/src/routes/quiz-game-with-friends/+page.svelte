@@ -1,7 +1,8 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { ArrowRight, Sparkles, Trophy, Users } from "@lucide/svelte";
+  import { ArrowRight } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
+  import { CtaBand, HowItPlaysSection, LiveRoomChip, SceneCard } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -21,6 +22,27 @@
     {
       question: m.landing_quiz_faq_q3(),
       answer: m.landing_quiz_faq_a3(),
+    },
+  ]);
+
+  const steps = $derived([
+    {
+      num: "01",
+      title: m.landing_quiz_feature1_title(),
+      copy: m.landing_quiz_feature1_copy(),
+      image: "/images/props/question-card-stack.png",
+    },
+    {
+      num: "02",
+      title: m.landing_quiz_feature2_title(),
+      copy: m.landing_quiz_feature2_copy(),
+      image: "/images/props/lobby-invite-stage.png",
+    },
+    {
+      num: "03",
+      title: m.landing_quiz_feature3_title(),
+      copy: m.landing_quiz_feature3_copy(),
+      image: "/images/props/quiz-podium-stage-cutout.png",
     },
   ]);
 
@@ -56,7 +78,7 @@
 
 <Seo {title} {description} path="/quiz-game-with-friends" jsonLd={pageSchema} />
 
-<main class="public-stage public-stage--landing landing-page">
+<main class="public-stage public-stage--landing landing-stage">
   <nav class="public-nav">
     <a href="/" class="brand-lockup">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -66,7 +88,7 @@
   </nav>
 
   <section class="landing-hero">
-    <div class="landing-hero__copy">
+    <div class="landing-hero__content">
       <span class="public-kicker">{m.landing_quiz_kicker()}</span>
       <div class="landing-hero__title-stack">
         <h1 class="display-title landing-hero__title">{m.landing_quiz_hero_title()}</h1>
@@ -74,71 +96,52 @@
           {m.landing_quiz_hero_copy()}
         </p>
       </div>
-      <div class="landing-hero__cta-row">
-        <Button href="/login" size="lg" class="landing-hero__cta-button">
-          {m.landing_quiz_cta_create()}
-          <ArrowRight />
-        </Button>
-        <Button href="/join/DEMO42" size="lg" variant="outline" class="landing-hero__cta-button">
-          {m.landing_quiz_cta_join_demo()}
-        </Button>
+      <div class="landing-actions">
+        <div class="landing-actions__row">
+          <Button
+            href="/join/DEMO42"
+            size="lg"
+            rel="nofollow"
+            class="landing-primary-button landing-actions__btn"
+          >
+            <span>{m.landing_quiz_cta_join_demo()}</span>
+            <span class="landing-button-code">DEMO42</span>
+            <ArrowRight />
+          </Button>
+          <Button
+            href="/login"
+            size="lg"
+            variant="outline"
+            rel="nofollow"
+            class="landing-secondary-button landing-actions__btn"
+          >
+            {m.landing_quiz_cta_create()}
+          </Button>
+        </div>
       </div>
     </div>
 
-    <div class="collage-board landing-hero__stage" aria-hidden="true">
-      <div class="collage-halo"></div>
-      <img
-        class="collage-room collage-room--scene collage-room--quiz"
-        src="/images/props/quiz-podium-stage.png"
-        alt=""
+    <SceneCard src="/images/props/quiz-podium-stage.png" class="landing-hero-scene">
+      <LiveRoomChip
+        status="live"
+        statusLabel={m.landing_quiz_card_meta_label()}
+        round={m.landing_quiz_card_meta_round()}
+        code="DEMO42"
+        playerCount={4}
+        joinedLabel={m.landing_quiz_card_players_caption({ count: 4 })}
       />
-      <div class="landing-room-card">
-        <div class="landing-room-card__meta">
-          <span><i></i> {m.landing_quiz_card_meta_label()}</span>
-          <span>{m.landing_quiz_card_meta_round()}</span>
-        </div>
-        <strong>{m.landing_quiz_card_headline()}</strong>
-        <div class="landing-room-card__players">
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <em>{m.landing_quiz_card_players_caption({ count: 4 })}</em>
-        </div>
-      </div>
-    </div>
+    </SceneCard>
   </section>
 
-  <section class="landing-features">
-    <article class="story-card">
-      <Sparkles class="landing-features__icon" />
-      <h2 class="font-clash landing-features__title">{m.landing_quiz_feature1_title()}</h2>
-      <p class="landing-features__copy">
-        {m.landing_quiz_feature1_copy()}
-      </p>
-    </article>
-    <article class="story-card">
-      <Users class="landing-features__icon" />
-      <h2 class="font-clash landing-features__title">{m.landing_quiz_feature2_title()}</h2>
-      <p class="landing-features__copy">
-        {m.landing_quiz_feature2_copy()}
-      </p>
-    </article>
-    <article class="story-card">
-      <Trophy class="landing-features__icon" />
-      <h2 class="font-clash landing-features__title">{m.landing_quiz_feature3_title()}</h2>
-      <p class="landing-features__copy">
-        {m.landing_quiz_feature3_copy()}
-      </p>
-    </article>
-  </section>
+  <HowItPlaysSection
+    kicker={m.landing_home_how_kicker()}
+    title={m.landing_quiz_questions_title()}
+    {steps}
+  />
 
   <section class="landing-faq">
     <div class="landing-faq__intro">
-      <span class="public-kicker">{m.landing_quiz_questions_kicker()}</span>
-      <h2 class="font-clash landing-faq__title">
-        {m.landing_quiz_questions_title()}
-      </h2>
+      <span class="public-kicker public-kicker--yellow">{m.landing_quiz_questions_kicker()}</span>
       <p class="landing-faq__copy">
         {m.landing_quiz_questions_copy_before()}
         <a href="/online-party-games" class="landing-faq__link">{m.landing_quiz_questions_hub_link()}</a>
@@ -156,27 +159,53 @@
       {/each}
     </div>
   </section>
+
+  <CtaBand
+    kicker={m.landing_home_cta_band_kicker()}
+    title={m.landing_home_cta_band_title()}
+    artSrc="/images/props/invite-code-tile.png"
+  >
+    {#snippet actions()}
+      <Button
+        href="/login"
+        size="lg"
+        variant="secondary"
+        rel="nofollow"
+        class="landing-cta__btn-primary"
+      >
+        {m.landing_home_cta_band_open_room()}
+      </Button>
+      <Button
+        href="/login"
+        size="lg"
+        variant="ghost"
+        rel="nofollow"
+        class="landing-cta__btn-ghost"
+      >
+        {m.landing_home_cta_band_sign_in()}
+        <ArrowRight />
+      </Button>
+    {/snippet}
+  </CtaBand>
 </main>
 
 <style>
-  .landing-page {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
+  .landing-stage {
     padding-bottom: var(--space-16);
   }
+
   .landing-hero {
     position: relative;
     z-index: 10;
-    margin-left: auto;
-    margin-right: auto;
     display: grid;
     width: 100%;
-    max-width: 72rem;
+    max-width: 78rem;
     align-items: center;
     gap: var(--space-10);
-    padding-top: var(--space-10);
-    padding-bottom: var(--space-10);
+    margin-inline: auto;
+    padding: var(--space-10) clamp(1.5rem, 5vw, 3rem);
   }
+
   @media (min-width: 1024px) {
     .landing-hero {
       grid-template-columns: 1fr 0.82fr;
@@ -184,126 +213,145 @@
       padding-bottom: var(--space-16);
     }
   }
-  .landing-hero__copy {
+
+  .landing-hero__content {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-7);
+    gap: clamp(1rem, 2.5vh, 1.75rem);
   }
+
   .landing-hero__title-stack > * + * {
-    margin-top: var(--space-5);
+    margin-top: clamp(0.75rem, 1.6vh, 1.25rem);
   }
+
   .landing-hero__title {
-    max-width: 10ch;
+    max-width: 12ch;
   }
-  .landing-hero__cta-row {
+
+  :global(.landing-stage .display-title) {
+    font-size: clamp(2.25rem, min(5.2vw, 8.5dvh), 5.5rem);
+    line-height: 0.96;
+  }
+
+  :global(.landing-stage .display-copy) {
+    font-size: clamp(0.92rem, 1.7dvh, 1.08rem);
+    line-height: 1.5;
+  }
+
+  .landing-actions {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .landing-actions__row {
     display: flex;
     width: 100%;
     flex-direction: column;
     gap: var(--space-3);
   }
+
   @media (min-width: 640px) {
-    .landing-hero__cta-row {
+    .landing-actions__row {
       width: auto;
       flex-direction: row;
     }
   }
-  :global(.landing-hero__cta-button) {
+
+  :global(.landing-actions__btn) {
     width: 100%;
   }
+
   @media (min-width: 640px) {
-    :global(.landing-hero__cta-button) {
+    :global(.landing-actions__btn) {
       width: auto;
     }
   }
-  .landing-hero__stage {
-    min-height: 24rem;
+
+  :global(.landing-primary-button) {
+    min-width: min(100%, 15rem);
   }
 
-  .landing-features {
-    position: relative;
-    z-index: 10;
-    margin-left: auto;
-    margin-right: auto;
-    display: grid;
-    width: 100%;
-    max-width: 72rem;
-    gap: var(--space-4);
-    padding-top: var(--space-8);
-    padding-bottom: var(--space-8);
+  :global(.landing-secondary-button) {
+    border-color: rgba(16, 16, 20, 0.12);
+    background: rgba(255, 255, 255, 0.54);
+    box-shadow:
+      0 14px 30px rgba(16, 16, 20, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.64);
+    backdrop-filter: blur(18px);
   }
-  @media (min-width: 768px) {
-    .landing-features {
-      grid-template-columns: repeat(3, 1fr);
-    }
+
+  :global(.landing-button-code) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.35rem;
+    margin-left: 0.15rem;
+    padding-left: 0.65rem;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.72rem;
+    font-weight: 780;
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
   }
-  :global(.landing-features__icon) {
-    margin-bottom: var(--space-4);
-    width: var(--space-5);
-    height: var(--space-5);
-    color: #0a0a0a;
+
+  :global(.landing-hero-scene) {
+    justify-self: end;
   }
-  .landing-features__title {
-    font-size: var(--text-2xl);
-    font-weight: var(--font-semibold);
-    line-height: var(--leading-tight);
-  }
-  .landing-features__copy {
-    margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    line-height: 1.5rem;
-    color: #525252;
+
+  .public-kicker--yellow::before {
+    background: #f5d75c;
+    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
   }
 
   .landing-faq {
     position: relative;
     z-index: 10;
-    margin-left: auto;
-    margin-right: auto;
     display: grid;
     width: 100%;
-    max-width: 72rem;
+    max-width: 78rem;
     gap: var(--space-8);
-    padding-top: var(--space-10);
-    padding-bottom: var(--space-10);
+    margin-inline: auto;
+    padding: 0 clamp(1.5rem, 5vw, 3rem) 5rem;
   }
+
   @media (min-width: 1024px) {
     .landing-faq {
       grid-template-columns: 0.75fr 1fr;
     }
   }
+
   .landing-faq__intro > * + * {
     margin-top: var(--space-4);
   }
-  .landing-faq__title {
-    font-size: var(--text-4xl);
-    font-weight: var(--font-semibold);
-    line-height: var(--leading-tight);
-    color: #0a0a0a;
-  }
+
   .landing-faq__copy {
     font-size: var(--text-base);
     line-height: 1.75rem;
     color: #525252;
   }
+
   .landing-faq__link {
     font-weight: var(--font-semibold);
     color: #0a0a0a;
     text-underline-offset: 4px;
   }
+
   .landing-faq__link:hover {
     text-decoration: underline;
   }
+
   .landing-faq__list {
     display: grid;
     gap: var(--space-3);
   }
+
   .landing-faq__summary {
     cursor: pointer;
     font-size: var(--text-xl);
     font-weight: var(--font-semibold);
     color: #0a0a0a;
   }
+
   .landing-faq__answer {
     margin-top: var(--space-3);
     font-size: var(--text-sm);
@@ -311,18 +359,15 @@
     color: #525252;
   }
 
-  .collage-room--quiz {
-    right: -4%;
-    bottom: -14%;
-    width: 112%;
-  }
+  @media (max-width: 380px) {
+    :global(.landing-primary-button svg),
+    :global(.landing-secondary-button svg) {
+      display: none;
+    }
 
-  @media (min-width: 1024px) {
-    .collage-board .collage-room--quiz {
-      top: clamp(-1.6rem, -2vw, -0.9rem);
-      right: -7%;
-      bottom: auto;
-      width: min(121%, 50rem);
+    :global(.landing-button-code) {
+      margin-left: 0;
+      padding-left: 0.5rem;
     }
   }
 </style>

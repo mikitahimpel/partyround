@@ -2,7 +2,7 @@
   import { page } from "$app/state";
   import { ArrowRight, Sparkles } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
-  import { SceneCard, LiveRoomChip } from "$lib/modules/landing";
+  import { SceneCard, LiveRoomChip, HowItPlaysSection, CtaBand } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -145,65 +145,30 @@
     </SceneCard>
   </section>
 
-  <section class="landing-how">
-    <div class="landing-how__head">
-      <div class="landing-how__head-stack">
-        <span class="public-kicker public-kicker--cyan">{m.landing_home_how_kicker()}</span>
-        <h2>{m.landing_home_how_title()}</h2>
-      </div>
-    </div>
-
-    <div class="landing-how__grid">
-      <article class="landing-how__card">
-        <img
-          class="landing-how__image"
-          src="/images/props/landing-how-open-room.png"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width="512"
-          height="512"
-        />
-        <span class="landing-how__num">01</span>
-        <h3>{m.landing_home_how_step_1_title()}</h3>
-        <p>
-          {m.landing_home_how_step_1_copy()}
-        </p>
-      </article>
-      <article class="landing-how__card">
-        <img
-          class="landing-how__image"
-          src="/images/props/landing-how-gather-seats.png"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width="512"
-          height="512"
-        />
-        <span class="landing-how__num">02</span>
-        <h3>{m.landing_home_how_step_2_title()}</h3>
-        <p>
-          {m.landing_home_how_step_2_copy()}
-        </p>
-      </article>
-      <article class="landing-how__card">
-        <img
-          class="landing-how__image"
-          src="/images/props/landing-how-run-round.png"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width="512"
-          height="512"
-        />
-        <span class="landing-how__num">03</span>
-        <h3>{m.landing_home_how_step_3_title()}</h3>
-        <p>
-          {m.landing_home_how_step_3_copy()}
-        </p>
-      </article>
-    </div>
-  </section>
+  <HowItPlaysSection
+    kicker={m.landing_home_how_kicker()}
+    title={m.landing_home_how_title()}
+    steps={[
+      {
+        num: "01",
+        title: m.landing_home_how_step_1_title(),
+        copy: m.landing_home_how_step_1_copy(),
+        image: "/images/props/landing-how-open-room.png",
+      },
+      {
+        num: "02",
+        title: m.landing_home_how_step_2_title(),
+        copy: m.landing_home_how_step_2_copy(),
+        image: "/images/props/landing-how-gather-seats.png",
+      },
+      {
+        num: "03",
+        title: m.landing_home_how_step_3_title(),
+        copy: m.landing_home_how_step_3_copy(),
+        image: "/images/props/landing-how-run-round.png",
+      },
+    ]}
+  />
 
   <section class="landing-modes">
     <div class="landing-how__head">
@@ -243,38 +208,33 @@
     </div>
   </section>
 
-  <section class="landing-cta">
-    <div class="landing-cta__card">
-      <div class="landing-cta__copy">
-        <span class="landing-cta__kicker">{m.landing_home_cta_band_kicker()}</span>
-        <h2>{m.landing_home_cta_band_title()}</h2>
-        <div class="landing-cta__actions">
-          <Button
-            href="/login"
-            size="lg"
-            variant="secondary"
-            rel="nofollow"
-            class="landing-cta__btn-primary"
-          >
-            {m.landing_home_cta_band_open_room()}
-          </Button>
-          <Button
-            href="/login"
-            size="lg"
-            variant="ghost"
-            rel="nofollow"
-            class="landing-cta__btn-ghost"
-          >
-            {m.landing_home_cta_band_sign_in()}
-            <ArrowRight />
-          </Button>
-        </div>
-      </div>
-      <div class="landing-cta__art" aria-hidden="true">
-        <img src="/images/props/invite-code-tile.png" alt="" />
-      </div>
-    </div>
-  </section>
+  <CtaBand
+    kicker={m.landing_home_cta_band_kicker()}
+    title={m.landing_home_cta_band_title()}
+    artSrc="/images/props/invite-code-tile.png"
+  >
+    {#snippet actions()}
+      <Button
+        href="/login"
+        size="lg"
+        variant="secondary"
+        rel="nofollow"
+        class="landing-cta__btn-primary"
+      >
+        {m.landing_home_cta_band_open_room()}
+      </Button>
+      <Button
+        href="/login"
+        size="lg"
+        variant="ghost"
+        rel="nofollow"
+        class="landing-cta__btn-ghost"
+      >
+        {m.landing_home_cta_band_sign_in()}
+        <ArrowRight />
+      </Button>
+    {/snippet}
+  </CtaBand>
 </main>
 
 <style>
@@ -315,10 +275,6 @@
     line-height: 1.5;
   }
 
-  .landing-how__head-stack > * + * {
-    margin-top: var(--space-4);
-  }
-
   .landing-actions__row {
     display: flex;
     width: 100%;
@@ -354,26 +310,6 @@
   .landing-explore-link:hover {
     color: #0a0a0a;
     text-decoration: underline;
-  }
-
-  :global(.landing-cta__btn-primary) {
-    border-color: transparent !important;
-    background: #ffffff !important;
-    color: #0a0a0a !important;
-    box-shadow: none !important;
-  }
-
-  :global(.landing-cta__btn-primary:hover) {
-    background: rgba(255, 255, 255, 0.9) !important;
-  }
-
-  :global(.landing-cta__btn-ghost) {
-    color: rgba(255, 255, 255, 0.85) !important;
-  }
-
-  :global(.landing-cta__btn-ghost:hover) {
-    background: rgba(255, 255, 255, 0.1) !important;
-    color: #ffffff !important;
   }
 
   .public-kicker--yellow::before {
@@ -423,101 +359,6 @@
     font-size: 0.72rem;
     font-weight: 780;
     border-left: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .landing-how {
-    position: relative;
-    z-index: 10;
-    display: grid;
-    gap: 1.75rem;
-    width: 100%;
-    max-width: 78rem;
-    margin-inline: auto;
-    padding: 3.75rem clamp(1.5rem, 5vw, 3rem) 5rem;
-  }
-
-  .landing-how__head {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1.85rem;
-    flex-wrap: wrap;
-  }
-
-  .landing-how__head h2 {
-    margin: 0;
-    max-width: 18ch;
-    color: #08080a;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 680;
-    line-height: 1.04;
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-
-  .landing-how__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.15rem;
-  }
-
-  .landing-how__card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.4rem;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
-  }
-
-  .landing-how__image {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    height: auto;
-    margin: 0 0 0.85rem;
-    padding: 0.9rem;
-    aspect-ratio: 16 / 10;
-    object-fit: contain;
-    background:
-      radial-gradient(ellipse at 28% 32%, rgba(220, 150, 100, 0.32), transparent 58%),
-      radial-gradient(ellipse at 78% 78%, rgba(90, 100, 130, 0.22), transparent 62%),
-      linear-gradient(150deg, #1f1d22 0%, #0e0d11 75%);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 0.6rem;
-    box-shadow: inset 0 0 4rem rgba(8, 6, 8, 0.5);
-  }
-
-  .landing-how__num {
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #9a9aa3;
-  }
-
-  .landing-how__card h3 {
-    margin: 0.4rem 0 0;
-    color: #101014;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .landing-how__card p {
-    margin: 0;
-    color: #525258;
-    font-size: 0.875rem;
-    line-height: 1.55;
-  }
-
-  @media (max-width: 768px) {
-    .landing-how__grid {
-      grid-template-columns: 1fr;
-    }
   }
 
   .landing-modes {
@@ -638,94 +479,6 @@
   @media (max-width: 768px) {
     .landing-modes__grid {
       grid-template-columns: 1fr;
-    }
-  }
-
-  .landing-cta {
-    position: relative;
-    z-index: 10;
-    display: grid;
-    width: 100%;
-    max-width: 78rem;
-    margin-inline: auto;
-    padding: 0 clamp(1.5rem, 5vw, 3rem) 5rem;
-  }
-
-  .landing-cta__card {
-    display: grid;
-    align-items: center;
-    gap: 1.85rem;
-    grid-template-columns: 1.4fr 1fr;
-    position: relative;
-    overflow: hidden;
-    padding: 1.65rem;
-    background:
-      radial-gradient(circle at 86% 30%, rgba(245, 215, 92, 0.18), transparent 12rem),
-      radial-gradient(circle at 18% 14%, rgba(35, 183, 210, 0.18), transparent 14rem),
-      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: var(--radius);
-    color: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
-  }
-
-  .landing-cta__copy h2 {
-    margin: 1rem 0 0;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 600;
-    line-height: 1.04;
-    color: #fff;
-    text-wrap: balance;
-  }
-
-  .landing-cta__kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.38rem 0.7rem;
-    font-size: 0.72rem;
-    font-weight: 720;
-    text-transform: uppercase;
-    letter-spacing: 0;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    color: #fff;
-  }
-
-  .landing-cta__kicker::before {
-    width: 0.42rem;
-    height: 0.42rem;
-    content: "";
-    background: #23b7d2;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.18);
-  }
-
-  .landing-cta__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-    margin-top: 1.35rem;
-  }
-
-  .landing-cta__art {
-    justify-self: end;
-  }
-
-  .landing-cta__art img {
-    max-width: 100%;
-    max-height: 13.75rem;
-  }
-
-  @media (max-width: 768px) {
-    .landing-cta__card {
-      grid-template-columns: 1fr;
-    }
-
-    .landing-cta__art {
-      justify-self: start;
     }
   }
 
