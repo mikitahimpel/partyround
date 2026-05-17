@@ -70,7 +70,6 @@
     gap: var(--space-2);
     white-space: nowrap;
     font-weight: var(--font-semibold);
-    text-decoration: none;
     outline: none;
     border: 0;
     cursor: pointer;
