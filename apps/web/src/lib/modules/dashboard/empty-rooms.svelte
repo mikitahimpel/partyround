@@ -4,7 +4,7 @@
   import * as m from "$lib/paraglide/messages";
 </script>
 
-<div class="empty-room-state">
+<div class="empty-room-state public-panel">
   <div class="empty-room-state__icon">
     <Gamepad2 />
   </div>
@@ -24,22 +24,13 @@
   }
 
   .empty-room-state {
-    background:
-      radial-gradient(circle at 50% 18%, rgba(35, 183, 210, 0.08), transparent 13rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58)),
-      rgba(255, 255, 255, 0.68);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow:
-      0 18px 48px rgba(16, 16, 20, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.72);
     display: flex;
-    min-height: 18rem;
+    min-height: 16rem;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 1rem;
-    padding: 2rem;
+    padding: clamp(1.75rem, 4vw, 2.5rem);
   }
 
   .empty-room-state__icon {
