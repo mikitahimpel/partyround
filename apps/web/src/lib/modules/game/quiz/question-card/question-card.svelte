@@ -46,6 +46,35 @@
 </Card.Root>
 
 <style>
+  :global(.question-card) {
+    position: relative;
+    width: min(100%, 44rem);
+    gap: 0;
+    overflow: hidden;
+    padding-block: 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64)),
+      rgba(255, 255, 255, 0.72);
+    border-radius: var(--radius);
+    box-shadow:
+      0 18px 46px rgba(16, 16, 20, 0.075),
+      inset 0 1px 0 rgba(255, 255, 255, 0.74);
+  }
+
+  :global(.question-card [data-slot="card-header"]),
+  :global(.question-card [data-slot="card-content"]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  :global(.question-card [data-slot="card-header"]) {
+    padding: 1rem 1rem 0.72rem;
+  }
+
+  :global(.question-card [data-slot="card-content"]) {
+    padding: 0 1rem 1rem;
+  }
+
   :global(.question-card__shell) {
     margin-left: auto;
     margin-right: auto;

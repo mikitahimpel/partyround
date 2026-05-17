@@ -4,6 +4,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import * as Card from "$lib/ui/components/card";
+  import { GameFormCard } from "$lib/modules/game/core";
   import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import QuizPreview from "../quiz-preview/quiz-preview.svelte";
@@ -91,7 +92,7 @@
     onRegenerate={handleRegenerate}
   />
 {:else}
-  <Card.Root class="game-form-card">
+  <GameFormCard>
     <Card.Header>
       <Card.Title>{m.game_quiz_config_title()}</Card.Title>
       <Card.Description>{m.game_quiz_config_description()}</Card.Description>
@@ -154,10 +155,31 @@
         </Button>
       </form>
     </Card.Content>
-  </Card.Root>
+  </GameFormCard>
 {/if}
 
 <style>
+  .premium-select {
+    display: flex;
+    width: 100%;
+    height: 2.75rem;
+    min-width: 0;
+    padding: 0 0.85rem;
+    color: #101014;
+    font-size: 0.875rem;
+    font-weight: 650;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(16, 16, 20, 0.12);
+    border-radius: 0.5rem;
+    outline: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+
+  .premium-select:focus-visible {
+    border-color: rgba(16, 16, 20, 0.28);
+    box-shadow: 0 0 0 3px rgba(16, 16, 20, 0.08);
+  }
+
   .quiz-config-form > :global(* + *) {
     margin-top: var(--space-4);
   }

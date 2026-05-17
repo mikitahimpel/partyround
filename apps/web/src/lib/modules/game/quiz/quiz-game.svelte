@@ -4,6 +4,9 @@
     getAnswersContext,
     getTeamsContext,
     getActionsContext,
+    GamePhase,
+    GamePhaseHeader,
+    GameCommandRow,
   } from "$lib/modules/game/core";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import QuizConfigForm from "./quiz-config-form/quiz-config-form.svelte";
@@ -11,6 +14,8 @@
   import Scoreboard from "./scoreboard/scoreboard.svelte";
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
   import { Button } from "$lib/ui/components/button";
+  import { LoadingState } from "$lib/ui/components/alert";
+  import { PublicKicker } from "$lib/components/layout";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
@@ -113,19 +118,19 @@
 </script>
 
 {#key status}
-  <div class="animate-fade-in game-phase game-phase--{status}">
+  <GamePhase {status}>
     {#if status === "planning"}
-      <div class="game-phase-header">
+      <GamePhaseHeader>
         <div>
-          <span class="public-kicker">{m.game_quiz_planning_kicker()}</span>
+          <PublicKicker>{m.game_quiz_planning_kicker()}</PublicKicker>
           <h2>{m.game_quiz_planning_title()}</h2>
           <p>{m.game_quiz_planning_copy()}</p>
         </div>
-      </div>
+      </GamePhaseHeader>
       {#if isAdmin}
         <QuizConfigForm {roomCode} {teamMode} onGenerated={configureQuiz} />
       {:else}
-        <p class="app-loading-state">{m.game_quiz_planning_waiting()}</p>
+        <LoadingState>{m.game_quiz_planning_waiting()}</LoadingState>
       {/if}
 
     {:else if status === "playing"}
@@ -140,9 +145,9 @@
       />
 
     {:else if status === "round-ended"}
-      <div class="game-phase-header results-hero">
+      <GamePhaseHeader class="results-hero">
         <div>
-          <span class="public-kicker">{m.game_quiz_ended_kicker()}</span>
+          <PublicKicker>{m.game_quiz_ended_kicker()}</PublicKicker>
           <h2>{m.game_quiz_ended_title()}</h2>
           <p>{m.game_quiz_ended_copy()}</p>
         </div>
@@ -153,25 +158,25 @@
             alt=""
           />
         </div>
-      </div>
+      </GamePhaseHeader>
       {#if teamMode === "teams" && teamScoreEntries.length > 0}
         <TeamScoreboard teams={teamScoreEntries} />
       {:else}
         <Scoreboard entries={scoreEntries} title={m.game_quiz_ended_breakdown_title()} />
       {/if}
       {#if isAdmin}
-        <div class="game-command-row results-action-row">
+        <GameCommandRow class="results-action-row">
           <Button onclick={() => sendAction("next-round", {})} size="lg">
             {m.game_next_round_button()}
           </Button>
-        </div>
+        </GameCommandRow>
       {/if}
     {/if}
-  </div>
+  </GamePhase>
 {/key}
 
 <style>
-  .game-phase--round-ended .game-phase-header.results-hero {
+  :global(.game-phase--round-ended .game-phase-header.results-hero) {
     position: relative;
     display: grid;
     min-height: 10.75rem;
@@ -192,32 +197,6 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.13);
   }
 
-  .results-hero > div:first-child {
-    position: relative;
-    z-index: 2;
-    min-width: 0;
-  }
-
-  .game-phase--round-ended .game-phase-header.results-hero .public-kicker {
-    margin-bottom: 0.72rem;
-    color: rgba(255, 255, 255, 0.74);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.12);
-  }
-
-  .game-phase--round-ended .game-phase-header.results-hero h2 {
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.1rem, 4.2vw, 3.1rem);
-    font-weight: 680;
-    line-height: 0.95;
-  }
-
-  .game-phase--round-ended .game-phase-header.results-hero p {
-    max-width: 28rem;
-    color: rgba(255, 255, 255, 0.66);
-  }
-
   .results-hero__art {
     position: relative;
     z-index: 1;
@@ -225,6 +204,52 @@
     overflow: hidden;
     pointer-events: none;
     border-radius: var(--radius);
+  }
+
+  :global(.game-phase--round-ended .results-action-row) {
+    position: static;
+    bottom: auto;
+    z-index: auto;
+    width: min(100%, 42rem);
+    justify-content: flex-end;
+    margin: 0.15rem auto 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  :global(.game-phase--round-ended .results-action-row > [data-slot="button"]) {
+    min-height: 3rem;
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
+  :global(.game-phase--round-ended .results-hero .public-kicker) {
+    margin-bottom: 0.72rem;
+    color: rgba(255, 255, 255, 0.74);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  :global(.game-phase--round-ended .results-hero h2) {
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+    font-weight: 680;
+    line-height: 0.95;
+  }
+
+  :global(.game-phase--round-ended .results-hero p) {
+    max-width: 28rem;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  :global(.results-hero > div:first-child) {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
   }
 
   .results-hero__art::before {
@@ -250,13 +275,13 @@
   }
 
   @media (max-width: 640px) {
-    .game-phase--round-ended .game-phase-header.results-hero {
+    :global(.game-phase--round-ended .game-phase-header.results-hero) {
       min-height: 12rem;
       grid-template-columns: 1fr;
       padding: 0.95rem;
     }
 
-    .game-phase--round-ended .game-phase-header.results-hero p {
+    :global(.game-phase--round-ended .results-hero p) {
       max-width: 18rem;
     }
 

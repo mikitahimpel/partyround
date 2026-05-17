@@ -16,8 +16,8 @@
 
 <header class="app-topbar">
   <div class="app-topbar__inner">
-    <a href="/app/dashboard" class="brand-lockup app-topbar__brand">
-      <span class="brand-mark" aria-hidden="true"></span>
+    <a href="/app/dashboard" class="app-topbar__brand">
+      <span class="app-topbar__brand-mark" aria-hidden="true"></span>
       <span class="app-topbar__wordmark">PartyRound</span>
     </a>
     <nav class="app-topbar__nav">
@@ -46,6 +46,22 @@
 </header>
 
 <style>
+  :global(.app-topbar__btn) {
+    height: 2rem !important;
+    padding-inline: 0.65rem !important;
+    font-weight: 500 !important;
+    font-size: 0.8125rem !important;
+    letter-spacing: -0.005em;
+    color: rgba(16, 16, 20, 0.66) !important;
+    gap: 0.45rem !important;
+    border-radius: 0.4rem !important;
+  }
+
+  :global(.app-topbar__btn:hover) {
+    color: #101014 !important;
+    background: rgba(16, 16, 20, 0.045) !important;
+  }
+
   :global(.app-topbar__icon) {
     width: 0.875rem;
     height: 0.875rem;
@@ -84,13 +100,19 @@
   }
 
   .app-topbar__brand {
+    display: inline-flex;
+    align-items: center;
     gap: 0.55rem;
+    color: #101014;
+    text-decoration: none;
+    white-space: nowrap;
   }
 
-  .app-topbar__brand :global(.brand-mark) {
+  .app-topbar__brand-mark {
+    display: inline-block;
     width: 1.5rem;
     height: 1.5rem;
-    filter: none;
+    background: url("/images/brand-mark.svg") no-repeat center / contain;
   }
 
   .app-topbar__wordmark {

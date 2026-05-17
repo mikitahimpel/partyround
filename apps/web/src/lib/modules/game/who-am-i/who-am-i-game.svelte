@@ -1,7 +1,16 @@
 <script lang="ts">
   import { BadgeHelp, Eye, Sparkles, Trophy } from "@lucide/svelte";
-  import { getPlayersContext, getRolesContext, getActionsContext, RoleCard } from "$lib/modules/game/core";
+  import {
+    getPlayersContext,
+    getRolesContext,
+    getActionsContext,
+    RoleCard,
+    GamePhase,
+    GameCommandRow,
+    PlayerListGrid,
+  } from "$lib/modules/game/core";
   import { Button } from "$lib/ui/components/button";
+  import { PublicKicker } from "$lib/components/layout";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import CreateRoleForm from "./create-role-view/create-role-view.svelte";
   import GuessRoleForm from "./guess-role-view/guess-role-view.svelte";
@@ -39,11 +48,11 @@
 </script>
 
 {#key status}
-  <div class="animate-fade-in game-phase game-phase--{status}">
+  <GamePhase {status}>
     {#if status === "planning"}
       <div class="who-stage who-stage--planning">
         <div class="who-stage__copy">
-          <span class="public-kicker">{m.game_whoami_planning_kicker()}</span>
+          <PublicKicker>{m.game_whoami_planning_kicker()}</PublicKicker>
           <h2>{m.game_whoami_planning_title()}</h2>
           <p>{m.game_whoami_planning_copy()}</p>
           <div class="who-stage__stats" aria-label={m.game_whoami_planning_stats_aria()}>
@@ -72,7 +81,7 @@
     {:else if status === "playing"}
       <div class="who-stage who-stage--playing">
         <div class="who-stage__copy">
-          <span class="public-kicker">{m.game_whoami_playing_kicker()}</span>
+          <PublicKicker>{m.game_whoami_playing_kicker()}</PublicKicker>
           <h2>{m.game_whoami_playing_title()}</h2>
           <p>{m.game_whoami_playing_copy()}</p>
           <div class="who-stage__stats" aria-label={m.game_whoami_playing_stats_aria()}>
@@ -95,17 +104,17 @@
           <p>{currentMystery ? m.game_whoami_spotlight_seat_copy({ seat: currentMystery.position + 1 }) : m.game_whoami_spotlight_waiting_copy()}</p>
         </div>
       </div>
-      <div class="who-card-table player-list-grid">
+      <PlayerListGrid class="who-card-table">
         {#each sortedRoles as role}
           <RoleCard {role} isCurrentUser={role.createdTo === userId} />
         {/each}
-      </div>
+      </PlayerListGrid>
       <GuessRoleForm />
 
     {:else if status === "round-ended"}
       <div class="who-stage who-stage--revealed">
         <div class="who-stage__copy">
-          <span class="public-kicker">{m.game_whoami_ended_kicker()}</span>
+          <PublicKicker>{m.game_whoami_ended_kicker()}</PublicKicker>
           <h2>{m.game_whoami_ended_title()}</h2>
           <p>{m.game_whoami_ended_copy()}</p>
           <div class="who-stage__stats" aria-label={m.game_whoami_ended_stats_aria()}>
@@ -128,21 +137,21 @@
           <p>{m.game_whoami_ended_reveal_copy()}</p>
         </div>
       </div>
-      <div class="who-card-table player-list-grid">
+      <PlayerListGrid class="who-card-table">
         {#each sortedRoles as role}
           <RoleCard {role} isCurrentUser={role.createdTo === userId} />
         {/each}
-      </div>
+      </PlayerListGrid>
       {#if isAdmin}
-        <div class="game-command-row">
+        <GameCommandRow>
           <Button onclick={() => sendAction("next-round", {})} class="who-next-round-button" size="lg">
             <Eye />
             {m.game_next_round_button()}
           </Button>
-        </div>
+        </GameCommandRow>
       {/if}
     {/if}
-  </div>
+  </GamePhase>
 {/key}
 
 <style>
@@ -380,11 +389,11 @@
       rgba(10, 10, 12, 0.88);
   }
 
-  .who-card-table {
+  :global(.who-card-table) {
     position: relative;
   }
 
-  .who-card-table::before {
+  :global(.who-card-table::before) {
     position: absolute;
     inset: -0.75rem;
     z-index: -1;

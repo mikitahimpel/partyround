@@ -73,4 +73,21 @@
   :global(.quiz-text-answer__input) {
     flex: 1 1 0%;
   }
+
+  :global(.game-input) {
+    min-height: 3rem;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72)),
+      rgba(255, 255, 255, 0.8);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.82),
+      0 10px 24px rgba(16, 16, 20, 0.045);
+  }
+
+  :global(.game-submit-button) {
+    min-height: 3rem;
+    box-shadow:
+      0 18px 38px rgba(16, 16, 20, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  }
 </style>

@@ -1,3 +1,4 @@
+export { default as AnswerOptionButton } from "./answer-option-button/answer-option-button.svelte";
 export { default as QuestionCard } from "./question-card/question-card.svelte";
 export { default as SingleSelectControl } from "./single-select-control/single-select-control.svelte";
 export { default as MultiSelectControl } from "./multi-select-control/multi-select-control.svelte";
@@ -10,3 +11,4 @@ export { default as TeamScoreboard } from "./team-scoreboard/team-scoreboard.sve
 export { default as QuizRenderer } from "./quiz-renderer/quiz-renderer.svelte";
 export { default as QuizPlayingPhase } from "./quiz-playing-phase.svelte";
 export { default as QuizGame } from "./quiz-game.svelte";
+export { default as ScoreboardCard } from "./scoreboard-card/scoreboard-card.svelte";

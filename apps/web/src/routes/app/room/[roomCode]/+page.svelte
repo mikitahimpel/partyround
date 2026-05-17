@@ -12,6 +12,7 @@
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
   import { QuizGame } from "$lib/modules/game/quiz";
   import { fetchRoomByCode } from "$lib/modules/room";
+  import { LoadingState } from "$lib/ui/components/alert";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import type { GameModeId, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
@@ -59,11 +60,11 @@
 </svelte:head>
 
 {#if !gameState.isReady}
-  <p class="app-loading-state">{m.room_lobby_loading_state()}</p>
+  <LoadingState>{m.room_lobby_loading_state()}</LoadingState>
 
 {:else}
   {#key currentStatus}
-    <div class="animate-fade-in">
+    <div class="game-state-fade">
       {#if currentStatus === "waiting"}
         <LobbyPhase
           players={players.data}
@@ -97,3 +98,26 @@
     </div>
   {/key}
 {/if}
+
+<style>
+  .game-state-fade {
+    animation: room-state-fade-in 0.3s ease-out;
+  }
+
+  @keyframes room-state-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .game-state-fade {
+      animation: none;
+    }
+  }
+</style>

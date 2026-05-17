@@ -2,7 +2,15 @@
   import { page } from "$app/state";
   import { ArrowRight } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
-  import { CtaBand, HowItPlaysSection, LiveRoomChip, SceneCard } from "$lib/modules/landing";
+  import {
+    BrandLockup,
+    DisplayCopy,
+    DisplayTitle,
+    PublicKicker,
+    PublicNav,
+    PublicStage,
+  } from "$lib/components/layout";
+  import { CtaBand, FaqCard, HowItPlaysSection, LiveRoomChip, SceneCard } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -78,23 +86,20 @@
 
 <Seo {title} {description} path="/quiz-game-with-friends" jsonLd={pageSchema} />
 
-<main class="public-stage public-stage--landing landing-stage">
-  <nav class="public-nav">
-    <a href="/" class="brand-lockup">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>PartyRound</span>
-    </a>
+<PublicStage variant="landing" class="landing-stage">
+  <PublicNav>
+    <BrandLockup />
     <Button variant="ghost" size="sm" href="/online-party-games">{m.landing_quiz_nav_all_games()}</Button>
-  </nav>
+  </PublicNav>
 
   <section class="landing-hero">
     <div class="landing-hero__content">
-      <span class="public-kicker">{m.landing_quiz_kicker()}</span>
+      <PublicKicker>{m.landing_quiz_kicker()}</PublicKicker>
       <div class="landing-hero__title-stack">
-        <h1 class="display-title landing-hero__title">{m.landing_quiz_hero_title()}</h1>
-        <p class="display-copy">
+        <DisplayTitle class="landing-hero__title">{m.landing_quiz_hero_title()}</DisplayTitle>
+        <DisplayCopy>
           {m.landing_quiz_hero_copy()}
-        </p>
+        </DisplayCopy>
       </div>
       <div class="landing-actions">
         <div class="landing-actions__row">
@@ -141,7 +146,7 @@
 
   <section class="landing-faq">
     <div class="landing-faq__intro">
-      <span class="public-kicker public-kicker--yellow">{m.landing_quiz_questions_kicker()}</span>
+      <PublicKicker variant="yellow">{m.landing_quiz_questions_kicker()}</PublicKicker>
       <p class="landing-faq__copy">
         {m.landing_quiz_questions_copy_before()}
         <a href="/online-party-games" class="landing-faq__link">{m.landing_quiz_questions_hub_link()}</a>
@@ -150,12 +155,9 @@
     </div>
     <div class="landing-faq__list">
       {#each faqItems as item}
-        <details class="faq-card">
-          <summary class="font-clash landing-faq__summary">
-            {item.question}
-          </summary>
+        <FaqCard question={item.question} summaryClass="font-clash landing-faq__summary">
           <p class="landing-faq__answer">{item.answer}</p>
-        </details>
+        </FaqCard>
       {/each}
     </div>
   </section>
@@ -187,10 +189,10 @@
       </Button>
     {/snippet}
   </CtaBand>
-</main>
+</PublicStage>
 
 <style>
-  .landing-stage {
+  :global(.landing-stage) {
     padding-bottom: var(--space-16);
   }
 
@@ -221,20 +223,20 @@
     gap: clamp(1rem, 2.5vh, 1.75rem);
   }
 
-  .landing-hero__title-stack > * + * {
+  .landing-hero__title-stack > :global(* + *) {
     margin-top: clamp(0.75rem, 1.6vh, 1.25rem);
   }
 
-  .landing-hero__title {
+  :global(.landing-hero__title) {
     max-width: 12ch;
   }
 
-  :global(.landing-stage .display-title) {
+  :global(.public-stage.landing-stage .display-title) {
     font-size: clamp(2.25rem, min(5.2vw, 8.5dvh), 5.5rem);
     line-height: 0.96;
   }
 
-  :global(.landing-stage .display-copy) {
+  :global(.public-stage.landing-stage .display-copy) {
     font-size: clamp(0.92rem, 1.7dvh, 1.08rem);
     line-height: 1.5;
   }
@@ -298,11 +300,6 @@
     justify-self: end;
   }
 
-  .public-kicker--yellow::before {
-    background: #f5d75c;
-    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
-  }
-
   .landing-faq {
     position: relative;
     z-index: 10;
@@ -320,7 +317,7 @@
     }
   }
 
-  .landing-faq__intro > * + * {
+  .landing-faq__intro > :global(* + *) {
     margin-top: var(--space-4);
   }
 
@@ -345,14 +342,14 @@
     gap: var(--space-3);
   }
 
-  .landing-faq__summary {
+  :global(.landing-faq__summary) {
     cursor: pointer;
     font-size: var(--text-xl);
     font-weight: var(--font-semibold);
     color: #0a0a0a;
   }
 
-  .landing-faq__answer {
+  :global(.landing-faq__answer) {
     margin-top: var(--space-3);
     font-size: var(--text-sm);
     line-height: 1.5rem;

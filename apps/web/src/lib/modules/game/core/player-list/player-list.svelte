@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
   import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
+  import PlayerListGrid from "../scaffold/player-list-grid.svelte";
   import type { Player } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
@@ -19,7 +20,7 @@
       : m.game_player_list_status_waiting();
 </script>
 
-<div class="player-list-grid" role="list" aria-label={m.game_player_list_aria()}>
+<PlayerListGrid>
   {#each players as player}
     <Card.Root
       class="player-card {player.userId === currentUserId ? 'player-card--current' : ''}"
@@ -50,7 +51,7 @@
       </Card.Content>
     </Card.Root>
   {/each}
-</div>
+</PlayerListGrid>
 
 <style>
   :global(.player-card) {

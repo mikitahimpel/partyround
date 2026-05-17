@@ -1,10 +1,11 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
   import { Gamepad2 } from "@lucide/svelte";
+  import { PublicPanel } from "$lib/components/layout";
   import * as m from "$lib/paraglide/messages";
 </script>
 
-<div class="empty-room-state public-panel">
+<PublicPanel class="empty-room-state">
   <div class="empty-room-state__icon">
     <Gamepad2 />
   </div>
@@ -13,7 +14,7 @@
     <span>{m.dashboard_empty_subtitle()}</span>
   </div>
   <Button href="/app/room/create">{m.dashboard_empty_cta()}</Button>
-</div>
+</PublicPanel>
 
 <style>
   .empty-room-state__copy {
@@ -23,7 +24,7 @@
     margin-top: var(--space-1);
   }
 
-  .empty-room-state {
+  :global(.empty-room-state) {
     display: flex;
     min-height: 16rem;
     flex-direction: column;
@@ -49,13 +50,13 @@
     height: 2rem;
   }
 
-  .empty-room-state p {
+  :global(.empty-room-state p) {
     color: #101014;
     font-size: 1.05rem;
     font-weight: 740;
   }
 
-  .empty-room-state span {
+  :global(.empty-room-state span) {
     color: rgba(16, 16, 20, 0.55);
     font-size: 0.92rem;
   }

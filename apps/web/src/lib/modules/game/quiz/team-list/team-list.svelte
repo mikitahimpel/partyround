@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
+  import { GameFormCard } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
 
   interface Team {
@@ -15,7 +16,7 @@
   let { teams, title = m.game_quiz_team_list_title() }: Props = $props();
 </script>
 
-<Card.Root class="game-form-card">
+<GameFormCard>
   <Card.Header>
     <Card.Title>{title}</Card.Title>
   </Card.Header>
@@ -33,9 +34,24 @@
       {/each}
     </div>
   </Card.Content>
-</Card.Root>
+</GameFormCard>
 
 <style>
+  .inline-game-card {
+    position: relative;
+    overflow: hidden;
+    padding: 0.82rem;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 9rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62)),
+      rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius);
+    box-shadow:
+      0 18px 46px rgba(16, 16, 20, 0.075),
+      inset 0 1px 0 rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(18px);
+  }
   .team-list > * + * {
     margin-top: var(--space-4);
   }

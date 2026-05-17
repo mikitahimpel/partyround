@@ -226,6 +226,32 @@
     color: rgba(16, 16, 20, 0.38);
   }
 
+  .room-card__players {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .room-card__players span {
+    width: 1.28rem;
+    height: 1.28rem;
+    background: #23b7d2;
+    border: 2px solid rgba(255, 255, 255, 0.74);
+    border-radius: 999px;
+    box-shadow: 0 7px 14px rgba(16, 16, 20, 0.08);
+  }
+
+  .room-card__players span + span {
+    margin-left: -0.38rem;
+  }
+
+  .room-card__players span:nth-child(2) {
+    background: #f5d75c;
+  }
+
+  .room-card__players span:nth-child(3) {
+    background: #ff6a3d;
+  }
+
   @media (max-width: 640px) {
     .room-card__topline,
     :global(.room-card__footer) {

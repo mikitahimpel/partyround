@@ -4,7 +4,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import * as Card from "$lib/ui/components/card";
-  import { getActionsContext } from "$lib/modules/game/core";
+  import { getActionsContext, GameFormCard } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
 
   const { sendAction } = getActionsContext();
@@ -19,7 +19,7 @@
   }
 </script>
 
-<Card.Root class="game-form-card">
+<GameFormCard>
   <Card.Header>
     <div class="game-form-card__eyebrow">
       <Sparkles />
@@ -49,9 +49,45 @@
       </form>
     {/if}
   </Card.Content>
-</Card.Root>
+</GameFormCard>
 
 <style>
+  .game-form-card__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    width: fit-content;
+    margin-bottom: 0.32rem;
+    color: rgba(16, 16, 20, 0.58);
+    font-size: 0.66rem;
+    font-weight: 790;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+
+  .game-form-card__eyebrow :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  :global(.game-input) {
+    min-height: 3rem;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72)),
+      rgba(255, 255, 255, 0.8);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.82),
+      0 10px 24px rgba(16, 16, 20, 0.045);
+  }
+
+  :global(.game-submit-button) {
+    min-height: 3rem;
+    box-shadow:
+      0 18px 38px rgba(16, 16, 20, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  }
+
   .create-role-form > :global(* + *) {
     margin-top: var(--space-4);
   }

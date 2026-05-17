@@ -51,6 +51,46 @@
 </a>
 
 <style>
+  .dashboard-room {
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    background: #fff;
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius);
+    transition: all 200ms;
+  }
+
+  .dashboard-room:hover {
+    transform: translateY(-2px);
+    border-color: rgba(16, 16, 20, 0.18);
+    box-shadow: 0 14px 30px rgba(16, 16, 20, 0.08);
+  }
+
+  .dashboard-room__body {
+    min-width: 0;
+  }
+
+  .dashboard-room__name {
+    color: #101014;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .dashboard-room__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 0.25rem;
+    color: #7a7a82;
+    font-size: 0.82rem;
+  }
+
   .dashboard-room__code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     color: #7a7a82;
@@ -104,5 +144,10 @@
   .dashboard-room__pill--done {
     color: #525258;
     background: rgba(16, 16, 20, 0.06);
+  }
+
+  .dashboard-room :global(.room-thumb) {
+    width: 4rem;
+    height: 4rem;
   }
 </style>
