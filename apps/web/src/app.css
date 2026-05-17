@@ -272,6 +272,7 @@ select {
   color: #101014;
   font-weight: 760;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .brand-mark {
