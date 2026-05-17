@@ -204,7 +204,6 @@
     color: #101014;
     font-size: 0.82rem;
     font-weight: 600;
-    text-decoration: none;
     text-underline-offset: 4px;
   }
 

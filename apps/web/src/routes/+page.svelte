@@ -370,7 +370,6 @@
     line-height: var(--leading-sm);
     font-weight: var(--font-semibold);
     color: #404040;
-    text-decoration: none;
     text-underline-offset: 4px;
   }
 
@@ -606,8 +605,6 @@
     border: 1px solid rgba(16, 16, 20, 0.1);
     border-radius: var(--radius);
     box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
-    text-decoration: none;
-    color: inherit;
     transition: all 200ms;
   }
 

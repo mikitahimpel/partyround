@@ -189,6 +189,11 @@ select {
   font: inherit;
 }
 
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
 .font-clash {
   font-family: "ClashDisplay-Variable", sans-serif;
 }
@@ -272,7 +277,6 @@ select {
   color: #101014;
   font-weight: 760;
   white-space: nowrap;
-  text-decoration: none;
 }
 
 .brand-mark {
@@ -506,7 +510,6 @@ select {
 .auth-panel__meta a {
   color: #101014;
   font-weight: 600;
-  text-decoration: none;
   text-underline-offset: 4px;
 }
 
@@ -805,8 +808,6 @@ select {
   background: #fff;
   border: 1px solid rgba(16, 16, 20, 0.1);
   border-radius: var(--radius);
-  text-decoration: none;
-  color: inherit;
   transition: all 200ms;
 }
 
