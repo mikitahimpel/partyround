@@ -153,6 +153,50 @@
 </form>
 
 <style>
+  .room-create-form {
+    display: grid;
+    min-width: 0;
+    gap: 1.3rem;
+  }
+
+  .premium-select {
+    display: flex;
+    width: 100%;
+    height: 2.75rem;
+    min-width: 0;
+    padding: 0 0.85rem;
+    color: #101014;
+    font-size: 0.875rem;
+    font-weight: 650;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(16, 16, 20, 0.12);
+    border-radius: 0.5rem;
+    outline: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+
+  .premium-select:focus-visible {
+    border-color: rgba(16, 16, 20, 0.28);
+    box-shadow: 0 0 0 3px rgba(16, 16, 20, 0.08);
+  }
+
+  :global(.game-input) {
+    min-height: 3rem;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72)),
+      rgba(255, 255, 255, 0.8);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.82),
+      0 10px 24px rgba(16, 16, 20, 0.045);
+  }
+
+  :global(.game-submit-button) {
+    min-height: 3rem;
+    box-shadow:
+      0 18px 38px rgba(16, 16, 20, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  }
+
   .field-group > :global(* + *) {
     margin-top: var(--space-2);
   }

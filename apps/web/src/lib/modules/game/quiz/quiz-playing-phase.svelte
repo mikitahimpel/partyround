@@ -1,5 +1,8 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
+  import { PublicKicker } from "$lib/components/layout";
+  import { GamePhaseHeader } from "$lib/modules/game/core";
+  import { LoadingState } from "$lib/ui/components/alert";
   import QuestionCard from "./question-card/question-card.svelte";
   import SingleSelectControl from "./single-select-control/single-select-control.svelte";
   import MultiSelectControl from "./multi-select-control/multi-select-control.svelte";
@@ -68,13 +71,13 @@
   }
 </script>
 
-<div class="game-phase-header">
+<GamePhaseHeader>
   <div>
-    <span class="public-kicker">{m.game_quiz_playing_kicker()}</span>
+    <PublicKicker>{m.game_quiz_playing_kicker()}</PublicKicker>
     <h2>{m.game_quiz_playing_question_heading({ number: questionIndex + 1 })}</h2>
     <p>{m.game_quiz_playing_subtitle()}</p>
   </div>
-</div>
+</GamePhaseHeader>
 
 {#if currentQuestion}
   <QuestionCard
@@ -127,7 +130,7 @@
     </div>
   </QuestionCard>
 {:else}
-  <p class="app-loading-state">{m.game_quiz_playing_waiting_questions()}</p>
+  <LoadingState>{m.game_quiz_playing_waiting_questions()}</LoadingState>
 {/if}
 
 <style>

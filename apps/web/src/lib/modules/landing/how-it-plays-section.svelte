@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { PublicKicker } from "$lib/components/layout";
+
   type Step = {
     num: string;
     title: string;
@@ -14,18 +16,12 @@
   };
 
   let { kicker, kickerVariant = "cyan", title, steps }: Props = $props();
-
-  const kickerClass = $derived(
-    kickerVariant === "default"
-      ? "public-kicker"
-      : `public-kicker public-kicker--${kickerVariant}`,
-  );
 </script>
 
 <section class="landing-how">
   <div class="landing-how__head">
     <div class="landing-how__head-stack">
-      <span class={kickerClass}>{kicker}</span>
+      <PublicKicker variant={kickerVariant}>{kicker}</PublicKicker>
       {#if title}
         <h2>{title}</h2>
       {/if}
@@ -72,7 +68,7 @@
     flex-wrap: wrap;
   }
 
-  .landing-how__head-stack > * + * {
+  .landing-how__head-stack > :global(* + *) {
     margin-top: var(--space-4);
   }
 

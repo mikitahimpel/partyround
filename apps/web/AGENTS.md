@@ -22,12 +22,36 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/auth` — auth forms and services
 - `$lib/modules/dashboard` — dashboard services
 - `$lib/core` — ApiClient, WsClient, SessionStore, AuthContext
+- `$lib/components/layout` — page chrome primitives (`PublicStage`, `PublicNav`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`, `PublicPanel`)
+- `$lib/ui/components/alert` — `Alert`, `LoadingState`
 
 ## Component Architecture
 
 - Modules export building blocks (components, services, contexts)
 - Pages compose building blocks — no business logic in pages
 - Each game mode has its own game component (`WhoAmIGame`, `QuizGame`) that handles its phases internally
+
+## Styles
+
+Default to scoped `<style>` blocks on the component that owns the markup. Do not add new rules to `apps/web/src/app.css`.
+
+`app.css` is reserved for:
+
+- Design tokens (`--space-*`, `--text-*`, `--radius-*`, color tokens, etc.)
+- Element resets (`*`, `html`, `body`, form controls, links)
+- `@font-face`, `@keyframes`, `prefers-reduced-motion`
+- The `.font-clash` utility
+
+When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicNav`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `GamePhase`/`GamePhaseHeader`/`GameCommandRow`/`GameFormCard`/`LobbyStatus`/`PlayerListGrid` (game scaffolding), `ScoreboardCard` (quiz scoreboards), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).
+
+### Styling child components
+
+Classes passed to a shadcn-style child component (e.g. `<Button class="...">`, `<Card.Root class="...">`) are applied to the child's root element, so the parent's scoped selector won't match without help. Use one of:
+
+- `:global(.my-class)` inside the parent's `<style>` — preferred when the class is conceptually owned by the parent and only meaningful in this component tree. Styles are still bundled with the component (tree-shaken) — `:global` only opts out of the selector rewrite, not the bundling.
+- A wrapper component that renders the child and owns the styles (e.g. `AnswerOptionButton` wrapping `Button`).
+
+For descendant selectors that need to reach into a child component's rendered DOM (e.g. `[data-slot="card-header"]`), use the `:global(...)` modifier on the inner selector: `.parent :global([data-slot="card-header"])`.
 
 ## Testing
 

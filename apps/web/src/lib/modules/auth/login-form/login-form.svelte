@@ -7,6 +7,7 @@
   import { getSessionStore, getApiClient } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { login } from "../auth-service";
+  import AuthPanel from "../auth-panel/auth-panel.svelte";
   import {
     AuthFieldSchemas,
     LoginFormSchema,
@@ -39,14 +40,7 @@
   }));
 </script>
 
-<section class="auth-panel">
-  <header class="auth-panel__head">
-    <h1 class="auth-panel__title">{m.auth_login_title()}</h1>
-    <p class="auth-panel__copy">
-      {m.auth_login_subtitle()}
-    </p>
-  </header>
-
+<AuthPanel title={m.auth_login_title()} subtitle={m.auth_login_subtitle()}>
   <form
     class="auth-panel__form"
     novalidate
@@ -149,14 +143,14 @@
     </form.Subscribe>
   </form>
 
-  <div class="auth-panel__meta">
+  {#snippet meta()}
     <span>
       {m.auth_login_signup_prompt()}
       <a href="/signup">{m.auth_login_signup_cta()}</a>
     </span>
     <a href="/signup">{m.auth_login_forgot_password()}</a>
-  </div>
-</section>
+  {/snippet}
+</AuthPanel>
 
 <style>
   :global(.login-form__submit) {

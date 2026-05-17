@@ -21,6 +21,8 @@
   } from "$lib/modules/game/core";
   import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
   import { Button } from "$lib/ui/components/button";
+  import { Alert, LoadingState } from "$lib/ui/components/alert";
+  import { PublicKicker } from "$lib/components/layout";
   import type { GameModeId, Room } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
@@ -145,7 +147,7 @@
 
 <div class="room-page">
   <div class="room-round-meta" aria-label={m.room_layout_status_aria()}>
-    <span class="public-kicker">{room?.name ?? roomCode}</span>
+    <PublicKicker>{room?.name ?? roomCode}</PublicKicker>
     <span class="room-round-meta__cell">{m.room_layout_mode_label()} <strong>{modeLabel}</strong></span>
     <span class="room-round-meta__sep">·</span>
     <span class="room-round-meta__cell">
@@ -160,19 +162,15 @@
   </div>
 
   {#if !connected && !loadError}
-    <div class="app-alert app-alert--warning" role="status" aria-live="assertive">
-      {m.room_layout_reconnecting()}
-    </div>
+    <Alert class="room-warning-alert">{m.room_layout_reconnecting()}</Alert>
   {/if}
 
   <div class="room-grid">
     <main class="room-stage-card">
       {#if loadError}
-        <div class="app-alert app-alert--error" role="alert">
-          {m.room_layout_load_error()}
-        </div>
+        <Alert variant="error">{m.room_layout_load_error()}</Alert>
       {:else if !ready}
-        <div class="app-loading-state">{m.room_layout_connecting()}</div>
+        <LoadingState>{m.room_layout_connecting()}</LoadingState>
       {:else}
         {@render children()}
       {/if}
@@ -191,7 +189,7 @@
       </div>
 
       <div class="room-share-card">
-        <span class="public-kicker">{m.room_layout_next_kicker()}</span>
+        <PublicKicker>{m.room_layout_next_kicker()}</PublicKicker>
         <Button href="/app/dashboard" variant="secondary" size="sm" class="room-back-button">
           <ArrowLeft />
           {m.room_layout_back_to_dashboard()}
@@ -399,7 +397,7 @@
     box-shadow: 0 14px 30px rgba(16, 16, 20, 0.06);
   }
 
-  .app-alert--warning {
+  :global(.room-warning-alert) {
     color: #92400e;
     background: rgba(255, 251, 235, 0.78);
     border-color: rgba(245, 158, 11, 0.24);

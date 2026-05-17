@@ -1,6 +1,14 @@
 <script lang="ts">
   import { ArrowLeft } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
+  import {
+    BrandLockup,
+    DisplayCopy,
+    PublicKicker,
+    PublicNav,
+    PublicPanel,
+    PublicStage,
+  } from "$lib/components/layout";
   import { LoginForm } from "$lib/modules/auth";
   import { SceneCard, LiveRoomChip } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
@@ -14,27 +22,24 @@
   noindex
 />
 
-<main class="public-stage public-stage--landing auth-stage">
-  <nav class="public-nav">
-    <a href="/" class="brand-lockup">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>PartyRound</span>
-    </a>
+<PublicStage variant="landing" class="auth-stage">
+  <PublicNav>
+    <BrandLockup />
     <Button variant="ghost" size="sm" href="/">
       <ArrowLeft />
       {m.auth_nav_home()}
     </Button>
-  </nav>
+  </PublicNav>
 
   <section class="auth-hero">
     <div class="auth-hero__copy">
-      <span class="public-kicker public-kicker--cyan">LIVE NOW</span>
+      <PublicKicker variant="cyan">LIVE NOW</PublicKicker>
       <h1 class="auth-display-title">Enter the lobby.</h1>
-      <p class="display-copy">{m.auth_login_subtitle()}</p>
+      <DisplayCopy>{m.auth_login_subtitle()}</DisplayCopy>
 
-      <div class="auth-hero__panel public-panel">
+      <PublicPanel class="auth-hero__panel">
         <LoginForm />
-      </div>
+      </PublicPanel>
 
       <p class="auth-hero__switch">
         New to PartyRound?
@@ -56,20 +61,20 @@
       />
     </div>
   </section>
-</main>
+</PublicStage>
 
 <style>
-  :global(.auth-stage)::after,
-  :global(.auth-stage)::before {
+  :global(.public-stage.auth-stage::after),
+  :global(.public-stage.auth-stage::before) {
     display: none;
   }
 
-  .auth-stage {
+  :global(.auth-stage) {
     padding-bottom: clamp(2rem, 5vw, 4rem);
   }
 
   @media (max-width: 640px) {
-    .auth-stage {
+    :global(.auth-stage) {
       min-height: 100dvh;
       padding-bottom: 1rem;
     }
@@ -124,11 +129,11 @@
       line-height: 1.35;
     }
 
-    .auth-hero__panel {
+    :global(.auth-hero__panel) {
       padding: 1rem 1.1rem;
     }
 
-    .auth-hero__panel :global(.auth-panel) {
+    :global(.auth-hero__panel .auth-panel) {
       gap: 0.85rem;
     }
   }
@@ -145,21 +150,21 @@
     text-wrap: balance;
   }
 
-  .auth-hero__panel {
+  :global(.auth-hero__panel) {
     width: 100%;
     max-width: 30rem;
     padding: clamp(1.25rem, 2.5vw, 1.85rem);
   }
 
-  .auth-hero__panel :global(.auth-panel) {
+  :global(.auth-hero__panel .auth-panel) {
     gap: 1.15rem;
   }
 
-  .auth-hero__panel :global(.auth-panel__head) {
+  :global(.auth-hero__panel .auth-panel__head) {
     display: none;
   }
 
-  .auth-hero__panel :global(.auth-panel__meta) {
+  :global(.auth-hero__panel .auth-panel__meta) {
     display: none;
   }
 

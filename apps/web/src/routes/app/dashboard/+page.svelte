@@ -7,8 +7,10 @@
   import { Label } from "$lib/ui/components/label";
   import { getApiClient } from "$lib/core";
   import { fetchMyRooms, EmptyRooms } from "$lib/modules/dashboard";
-  import { RoomRow } from "$lib/modules/room";
+  import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
   import { SceneCard, LiveRoomChip } from "$lib/modules/landing";
+  import { DisplayCopy, PublicKicker, PublicPanel } from "$lib/components/layout";
+  import { Alert } from "$lib/ui/components/alert";
   import * as m from "$lib/paraglide/messages";
 
   const apiClient = getApiClient();
@@ -56,9 +58,9 @@
 <div class="dashboard-page">
   <section class="dashboard-hero">
     <div class="dashboard-hero__copy">
-      <span class="public-kicker">{m.dashboard_hero_kicker()}</span>
+      <PublicKicker>{m.dashboard_hero_kicker()}</PublicKicker>
       <h1 class="dashboard-hero__title">{m.dashboard_hero_title()}</h1>
-      <p class="display-copy dashboard-hero__sub">{m.dashboard_hero_sub()}</p>
+      <DisplayCopy class="dashboard-hero__sub">{m.dashboard_hero_sub()}</DisplayCopy>
 
       <div class="dashboard-hero__actions">
         <Button href="/app/room/create" size="lg" class="dashboard-hero__cta-primary">
@@ -102,17 +104,11 @@
     {#if roomsQuery.isLoading}
       <div class="dashboard-rooms__list">
         {#each Array(3) as _}
-          <div class="dashboard-room dashboard-room--skeleton">
-            <span class="dashboard-room__thumb-skeleton"></span>
-            <div class="dashboard-room__body">
-              <div class="dashboard-room__name-skeleton"></div>
-              <div class="dashboard-room__meta-skeleton"></div>
-            </div>
-          </div>
+          <RoomRowSkeleton />
         {/each}
       </div>
     {:else if roomsQuery.isError}
-      <div class="app-alert app-alert--error">{m.dashboard_rooms_error()}</div>
+      <Alert variant="error">{m.dashboard_rooms_error()}</Alert>
     {:else if rooms.length === 0}
       <EmptyRooms />
     {:else}
@@ -124,9 +120,9 @@
     {/if}
   </section>
 
-  <section class="dashboard-quick public-panel">
+  <PublicPanel class="dashboard-quick">
     <header class="dashboard-quick__head">
-      <span class="public-kicker public-kicker--cyan">{m.dashboard_quick_kicker()}</span>
+      <PublicKicker variant="cyan">{m.dashboard_quick_kicker()}</PublicKicker>
       <h3 class="dashboard-quick__title">{m.dashboard_quick_title()}</h3>
     </header>
 
@@ -169,27 +165,27 @@
         <ArrowRight />
       </Button>
     </div>
-  </section>
+  </PublicPanel>
 
   {#if rooms.length >= 3}
     <section class="dashboard-stats">
-      <div class="dashboard-stat public-panel">
+      <PublicPanel class="dashboard-stat">
         <div class="dashboard-stat__lbl">{m.dashboard_stats_rooms_hosted_label()}</div>
         <div class="dashboard-stat__num">{String(roomsHosted).padStart(2, "0")}</div>
         <div class="dashboard-stat__sub">
           {m.dashboard_stats_rooms_hosted_sub({ count: rooms.filter((r) => r.status !== "archived").length })}
         </div>
-      </div>
-      <div class="dashboard-stat public-panel">
+      </PublicPanel>
+      <PublicPanel class="dashboard-stat">
         <div class="dashboard-stat__lbl">{m.dashboard_stats_players_seated_label()}</div>
         <div class="dashboard-stat__num">{String(seatCount).padStart(2, "0")}</div>
         <div class="dashboard-stat__sub">{m.dashboard_stats_players_seated_sub({ count: roomsHosted })}</div>
-      </div>
-      <div class="dashboard-stat public-panel">
+      </PublicPanel>
+      <PublicPanel class="dashboard-stat">
         <div class="dashboard-stat__lbl">{m.dashboard_stats_modes_label()}</div>
         <div class="dashboard-stat__num">{String(distinctModes).padStart(2, "0")}</div>
         <div class="dashboard-stat__sub">{m.dashboard_stats_modes_sub()}</div>
-      </div>
+      </PublicPanel>
     </section>
   {/if}
 </div>
@@ -236,7 +232,7 @@
     text-wrap: balance;
   }
 
-  .dashboard-hero__sub {
+  :global(.dashboard-hero__sub) {
     margin: 0;
     font-size: clamp(0.95rem, 1.4vw, 1.05rem);
     line-height: 1.55;
@@ -313,52 +309,14 @@
     gap: 0.78rem;
   }
 
-  .dashboard-room--skeleton {
-    pointer-events: none;
-  }
-
-  .dashboard-room__thumb-skeleton {
-    width: 4rem;
-    height: 4rem;
-    background: linear-gradient(110deg, #ececea 8%, #f5f4ef 18%, #ececea 33%);
-    background-size: 200% 100%;
-    border-radius: 0.5rem;
-    animation: dashboard-skeleton 1.4s linear infinite;
-  }
-
-  .dashboard-room__name-skeleton,
-  .dashboard-room__meta-skeleton {
-    height: 0.85rem;
-    background: linear-gradient(110deg, #ececea 8%, #f5f4ef 18%, #ececea 33%);
-    background-size: 200% 100%;
-    border-radius: 999px;
-    animation: dashboard-skeleton 1.4s linear infinite;
-  }
-
-  .dashboard-room__name-skeleton {
-    width: 55%;
-    margin-bottom: 0.5rem;
-  }
-
-  .dashboard-room__meta-skeleton {
-    width: 78%;
-    height: 0.6rem;
-  }
-
-  @keyframes dashboard-skeleton {
-    to {
-      background-position-x: -200%;
-    }
-  }
-
-  .dashboard-quick {
+  :global(.dashboard-quick) {
     display: grid;
     gap: clamp(1.25rem, 2.5vw, 2rem);
     padding: clamp(1.4rem, 2.5vw, 2rem);
   }
 
   @media (min-width: 720px) {
-    .dashboard-quick {
+    :global(.dashboard-quick) {
       grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
       align-items: start;
     }
@@ -465,7 +423,7 @@
     }
   }
 
-  .dashboard-stat {
+  :global(.dashboard-stat) {
     padding: 1.25rem;
   }
 

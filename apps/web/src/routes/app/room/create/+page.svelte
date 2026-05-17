@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { PublicKicker } from "$lib/components/layout";
   import { RoomCreateForm } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
 
@@ -14,7 +15,7 @@
 <div class="app-page">
   <section class="create-room-layout">
     <div class="create-room-copy">
-      <span class="public-kicker">{m.room_create_kicker()}</span>
+      <PublicKicker>{m.room_create_kicker()}</PublicKicker>
       <div class="create-room-headline">
         <h1 class="app-title">{m.room_create_title()}</h1>
         <p class="app-copy">
@@ -23,7 +24,7 @@
       </div>
     </div>
 
-    <div class="public-panel public-form-panel create-room-panel">
+    <div class="create-room-panel">
       <div class="create-room-panel__header">
         <h2>{m.room_create_panel_title()}</h2>
         <p>{m.room_create_panel_subtitle()}</p>
@@ -86,6 +87,13 @@
 
   .create-room-panel {
     padding: clamp(1.15rem, 3vw, 1.7rem);
+    border-radius: var(--radius);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.68)),
+      rgba(255, 255, 255, 0.74);
+    box-shadow:
+      0 26px 78px rgba(16, 16, 20, 0.13),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72);
   }
 
   .create-room-panel__header {

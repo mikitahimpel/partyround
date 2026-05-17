@@ -2,6 +2,15 @@
   import { page } from "$app/state";
   import { ArrowRight, Gamepad2, Link, Sparkles, Users } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
+  import {
+    BrandLockup,
+    DisplayCopy,
+    DisplayTitle,
+    PublicKicker,
+    PublicNav,
+    PublicStage,
+  } from "$lib/components/layout";
+  import { FaqCard } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -56,26 +65,23 @@
 
 <Seo {title} {description} path="/online-party-games" jsonLd={pageSchema} />
 
-<main class="public-stage public-stage--landing partygames-stage">
-  <nav class="public-nav">
-    <a href="/" class="brand-lockup">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>PartyRound</span>
-    </a>
+<PublicStage variant="landing" class="partygames-stage">
+  <PublicNav>
+    <BrandLockup />
     <div class="partygames-nav__actions">
       <Button variant="ghost" size="sm" href="/login">{m.landing_partygames_nav_sign_in()}</Button>
       <Button variant="ghost" size="sm" href="/join/DEMO42">{m.landing_partygames_nav_join_demo()}</Button>
     </div>
-  </nav>
+  </PublicNav>
 
   <section class="partygames-hero">
     <div class="partygames-hero__copy">
-      <span class="public-kicker">{m.landing_partygames_kicker()}</span>
+      <PublicKicker>{m.landing_partygames_kicker()}</PublicKicker>
       <div class="partygames-hero__lede">
-        <h1 class="display-title partygames-hero__title">{m.landing_partygames_hero_title()}</h1>
-        <p class="display-copy">
+        <DisplayTitle class="partygames-hero__title">{m.landing_partygames_hero_title()}</DisplayTitle>
+        <DisplayCopy>
           {m.landing_partygames_hero_copy()}
-        </p>
+        </DisplayCopy>
       </div>
 
       <div class="partygames-hero__ctas">
@@ -141,7 +147,7 @@
 
   <section class="partygames-why">
     <div class="partygames-why__intro">
-      <span class="public-kicker">{m.landing_partygames_why_kicker()}</span>
+      <PublicKicker>{m.landing_partygames_why_kicker()}</PublicKicker>
       <h2 class="font-clash partygames-why__title">
         {m.landing_partygames_why_title()}
       </h2>
@@ -152,12 +158,9 @@
 
     <div class="partygames-faq">
       {#each faqItems as item}
-        <details class="faq-card">
-          <summary class="partygames-faq__summary font-clash">
-            {item.question}
-          </summary>
+        <FaqCard question={item.question} summaryClass="partygames-faq__summary font-clash">
           <p class="partygames-faq__answer">{item.answer}</p>
-        </details>
+        </FaqCard>
       {/each}
     </div>
   </section>
@@ -175,10 +178,10 @@
       <ArrowRight />
     </Button>
   </section>
-</main>
+</PublicStage>
 
 <style>
-  .partygames-stage {
+  :global(.partygames-stage) {
     padding-left: var(--space-4);
     padding-right: var(--space-4);
     padding-bottom: var(--space-16);
@@ -217,10 +220,10 @@
     align-items: flex-start;
     gap: var(--space-7);
   }
-  .partygames-hero__lede > * + * {
+  .partygames-hero__lede > :global(* + *) {
     margin-top: var(--space-5);
   }
-  .partygames-hero__title {
+  :global(.partygames-hero__title) {
     max-width: 10ch;
   }
   .partygames-hero__ctas {
@@ -247,7 +250,281 @@
     min-height: 24rem;
   }
 
+  /* Collage hero art */
+  .collage-board {
+    position: relative;
+    min-height: min(48vw, 35rem);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 62% 44%, rgba(35, 183, 210, 0.24), transparent 17rem),
+      radial-gradient(circle at 20% 22%, rgba(255, 106, 61, 0.18), transparent 15rem),
+      radial-gradient(circle at 76% 78%, rgba(245, 215, 92, 0.1), transparent 14rem),
+      linear-gradient(145deg, #19191d 0%, #0f1013 58%, #07080a 100%);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius);
+    box-shadow:
+      0 28px 80px rgba(16, 16, 20, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .collage-board::before {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    content: "";
+    background:
+      linear-gradient(90deg, rgba(7, 8, 10, 0.22), transparent 42%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 34%);
+    mix-blend-mode: normal;
+  }
+
+  .collage-board::after {
+    position: absolute;
+    right: 4%;
+    bottom: 5%;
+    z-index: -1;
+    width: min(72%, 35rem);
+    height: 12%;
+    content: "";
+    background: radial-gradient(ellipse, rgba(16, 16, 20, 0.16), transparent 68%);
+    filter: blur(14px);
+  }
+
+  .collage-halo {
+    position: absolute;
+    inset: 8% 7% 12% 19%;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025)),
+      radial-gradient(circle at 22% 18%, rgba(255, 106, 61, 0.16), transparent 16rem),
+      radial-gradient(circle at 78% 24%, rgba(35, 183, 210, 0.2), transparent 18rem);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 45% 55% 50% 50%;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transform: rotate(-9deg);
+  }
+
+  .collage-room {
+    position: absolute;
+    right: -19%;
+    bottom: -26%;
+    width: min(118%, 46rem);
+    opacity: 0.82;
+    filter: brightness(0.78) saturate(0.82) contrast(1.12) hue-rotate(178deg)
+      drop-shadow(0 24px 48px rgba(0, 0, 0, 0.32));
+    mask-image:
+      linear-gradient(180deg, transparent 0%, #000 9%, #000 82%, transparent 100%),
+      radial-gradient(ellipse at 58% 60%, #000 0 58%, transparent 78%);
+  }
+
+  .collage-room--scene {
+    right: -5%;
+    bottom: -14%;
+    width: 112%;
+    opacity: 0.9;
+    filter: brightness(0.86) saturate(0.94) contrast(1.08)
+      drop-shadow(0 24px 46px rgba(0, 0, 0, 0.32));
+    mask-image:
+      linear-gradient(180deg, transparent 0%, #000 7%, #000 86%, transparent 100%),
+      radial-gradient(ellipse at 52% 56%, #000 0 64%, transparent 82%);
+  }
+
+  .collage-room--lobby {
+    right: -8%;
+    bottom: -16%;
+    width: 118%;
+  }
+
+  @media (min-width: 1024px) {
+    .collage-board--scene-card .collage-halo {
+      display: none;
+    }
+
+    .collage-board--scene-card .collage-room--scene {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 52%;
+      opacity: 1;
+      filter: brightness(0.98) saturate(1.04) contrast(1.02);
+      mask-image: none;
+    }
+
+    .collage-board--scene-card .collage-room--lobby {
+      object-position: center 56%;
+    }
+
+    .collage-board--scene-card::before {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 26%),
+        linear-gradient(90deg, rgba(7, 8, 10, 0.08), transparent 42%);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .collage-board {
+      min-height: 24rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .collage-board {
+      min-height: 18rem;
+    }
+
+    .collage-room {
+      right: -16%;
+      bottom: -10%;
+      width: min(112%, 28rem);
+    }
+
+    .collage-room--scene {
+      right: -5%;
+      bottom: -13%;
+      width: 112%;
+    }
+
+    .collage-room--lobby {
+      right: 50%;
+      bottom: -24%;
+      width: min(128%, 31rem);
+      transform: translateX(50%);
+    }
+  }
+
+  /* Live room chip overlay (inside the collage hero) */
+  .landing-room-card {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: grid;
+    z-index: 4;
+    min-width: 12.25rem;
+    gap: 0.62rem;
+    padding: 0.95rem;
+    color: #fff;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(35, 183, 210, 0.14), transparent 9rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)),
+      rgba(10, 10, 12, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: var(--radius);
+    box-shadow:
+      0 20px 48px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(22px);
+  }
+
+  .landing-room-card__meta,
+  .landing-room-card__players {
+    display: flex;
+    align-items: center;
+  }
+
+  .landing-room-card__meta {
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .landing-room-card__meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.62rem;
+    font-weight: 780;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+
+  .landing-room-card__meta i {
+    width: 0.42rem;
+    height: 0.42rem;
+    background: #ff6a3d;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.16);
+  }
+
+  .landing-room-card strong {
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 2.2rem;
+    font-weight: 680;
+    line-height: 0.88;
+    letter-spacing: 0;
+  }
+
+  .landing-room-card__players {
+    gap: 0.34rem;
+  }
+
+  .landing-room-card__players span {
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 2px solid #101014;
+    border-radius: 999px;
+    background: #23b7d2;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .landing-room-card__players span:nth-child(2) {
+    margin-left: -0.52rem;
+    background: #ff6a3d;
+  }
+
+  .landing-room-card__players span:nth-child(3) {
+    margin-left: -0.52rem;
+    background: #f5d75c;
+  }
+
+  .landing-room-card__players span:nth-child(4) {
+    margin-left: -0.52rem;
+    background: #fff4da;
+  }
+
+  .landing-room-card__players em {
+    margin-left: 0.24rem;
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 780;
+  }
+
+  @media (max-width: 640px) {
+    .landing-room-card {
+      right: 0.75rem;
+      bottom: 0.75rem;
+      min-width: 8.5rem;
+      padding: 0.7rem 0.78rem;
+    }
+
+    .landing-room-card strong {
+      font-size: 1.25rem;
+    }
+  }
+
   /* Features */
+  .story-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.25rem;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 9rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62)),
+      rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius);
+    box-shadow:
+      0 18px 46px rgba(16, 16, 20, 0.075),
+      inset 0 1px 0 rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(18px);
+  }
+
+  .story-card :global(svg) {
+    color: #101014;
+  }
+
   .partygames-features {
     position: relative;
     z-index: 10;
@@ -328,13 +605,13 @@
     display: grid;
     gap: var(--space-3);
   }
-  .partygames-faq__summary {
+  :global(.partygames-faq__summary) {
     cursor: pointer;
     font-size: var(--text-xl);
     font-weight: var(--font-semibold);
     color: #0a0a0a;
   }
-  .partygames-faq__answer {
+  :global(.partygames-faq__answer) {
     margin-top: var(--space-3);
     font-size: var(--text-sm);
     line-height: 1.5rem;

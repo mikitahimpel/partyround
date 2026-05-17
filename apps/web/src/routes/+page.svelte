@@ -2,6 +2,14 @@
   import { page } from "$app/state";
   import { ArrowRight, Sparkles } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
+  import {
+    BrandLockup,
+    DisplayCopy,
+    DisplayTitle,
+    PublicKicker,
+    PublicNav,
+    PublicStage,
+  } from "$lib/components/layout";
   import { SceneCard, LiveRoomChip, HowItPlaysSection, CtaBand } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
@@ -80,25 +88,22 @@
 
 <Seo {title} {description} path="/" jsonLd={homeSchema} />
 
-<main class="public-stage public-stage--landing landing-stage">
-  <nav class="public-nav">
-    <a href="/" class="brand-lockup">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>PartyRound</span>
-    </a>
+<PublicStage variant="landing" class="landing-stage">
+  <PublicNav>
+    <BrandLockup />
     <div class="landing-nav__group">
       <Button variant="ghost" size="sm" href="/login" rel="nofollow">{m.landing_home_nav_sign_in()}</Button>
     </div>
-  </nav>
+  </PublicNav>
 
   <section class="landing-hero">
     <div class="landing-hero__content">
-      <span class="public-kicker">{m.landing_home_hero_kicker()}</span>
+      <PublicKicker>{m.landing_home_hero_kicker()}</PublicKicker>
       <div class="landing-hero__title-stack">
-        <h1 class="display-title">{m.landing_home_hero_title()}</h1>
-        <p class="display-copy">
+        <DisplayTitle>{m.landing_home_hero_title()}</DisplayTitle>
+        <DisplayCopy>
           {m.landing_home_hero_subtitle()}
-        </p>
+        </DisplayCopy>
       </div>
 
       <div class="landing-actions">
@@ -172,7 +177,7 @@
 
   <section class="landing-modes">
     <div class="landing-how__head">
-      <span class="public-kicker public-kicker--yellow">{m.landing_home_modes_kicker()}</span>
+      <PublicKicker variant="yellow">{m.landing_home_modes_kicker()}</PublicKicker>
     </div>
     <div class="landing-modes__grid">
       <a href="/who-am-i-game-online" class="landing-mode">
@@ -235,17 +240,38 @@
       </Button>
     {/snippet}
   </CtaBand>
-</main>
+</PublicStage>
 
 <style>
-  .landing-stage {
+  :global(.landing-stage) {
     padding-bottom: var(--space-16);
   }
 
   .landing-hero {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    width: min(100%, 78rem);
+    align-items: center;
+    margin-inline: auto;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1.5rem, 5vw, 3rem) 2rem;
     min-height: calc(100dvh - 5.5rem);
     align-content: center;
     padding-block: clamp(0.75rem, 2vh, 2rem) clamp(1rem, 3vh, 2.5rem);
+  }
+
+  @media (min-width: 1024px) {
+    .landing-hero {
+      grid-template-columns: 1fr 1.05fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .landing-hero {
+      gap: 0.9rem;
+      padding-top: 0.75rem;
+    }
   }
 
   .landing-nav__group {
@@ -261,16 +287,16 @@
     gap: clamp(1rem, 2.5vh, 1.75rem);
   }
 
-  .landing-hero__title-stack > * + * {
+  .landing-hero__title-stack > :global(* + *) {
     margin-top: clamp(0.75rem, 1.6vh, 1.25rem);
   }
 
-  :global(.landing-stage .display-title) {
+  :global(.public-stage.landing-stage .display-title) {
     font-size: clamp(2.25rem, min(5.6vw, 9.5dvh), 6.25rem);
     line-height: 0.96;
   }
 
-  :global(.landing-stage .display-copy) {
+  :global(.public-stage.landing-stage .display-copy) {
     font-size: clamp(0.92rem, 1.7dvh, 1.08rem);
     line-height: 1.5;
   }
@@ -310,11 +336,6 @@
   .landing-explore-link:hover {
     color: #0a0a0a;
     text-decoration: underline;
-  }
-
-  .public-kicker--yellow::before {
-    background: #f5d75c;
-    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
   }
 
   :global(.landing-hero-scene) {

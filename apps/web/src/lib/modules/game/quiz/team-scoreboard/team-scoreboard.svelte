@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
+  import ScoreboardCard from "../scoreboard-card/scoreboard-card.svelte";
   import * as m from "$lib/paraglide/messages";
 
   interface TeamScore {
@@ -18,7 +19,7 @@
   const sorted = $derived([...teams].sort((a, b) => b.score - a.score));
 </script>
 
-<Card.Root class="scoreboard-card team-scoreboard__card">
+<ScoreboardCard class="team-scoreboard__card">
   <Card.Header class="scoreboard-card__header">
     <div class="scoreboard-card__header-copy">
       <Card.Title>{title}</Card.Title>
@@ -48,9 +49,24 @@
       {/each}
     </div>
   </Card.Content>
-</Card.Root>
+</ScoreboardCard>
 
 <style>
+  .inline-game-card {
+    position: relative;
+    overflow: hidden;
+    padding: 0.82rem;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 9rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62)),
+      rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius);
+    box-shadow:
+      0 18px 46px rgba(16, 16, 20, 0.075),
+      inset 0 1px 0 rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(18px);
+  }
   :global(.team-scoreboard__card) {
     margin-left: auto;
     margin-right: auto;

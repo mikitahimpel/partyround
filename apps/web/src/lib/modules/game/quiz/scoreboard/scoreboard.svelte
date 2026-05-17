@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as Card from "$lib/ui/components/card";
   import { Podium } from "$lib/modules/game/core";
+  import ScoreboardCard from "../scoreboard-card/scoreboard-card.svelte";
   import * as m from "$lib/paraglide/messages";
 
   interface ScoreEntry {
@@ -26,7 +27,7 @@
 
 <Podium entries={entries} />
 
-<Card.Root class="scoreboard-card scoreboard__card">
+<ScoreboardCard class="scoreboard__card">
   <Card.Header class="scoreboard-card__header">
     <div class="scoreboard-card__header-copy">
       <Card.Title>{title}</Card.Title>
@@ -62,7 +63,7 @@
       {/each}
     </div>
   </Card.Content>
-</Card.Root>
+</ScoreboardCard>
 
 <style>
   :global(.scoreboard__card) {
@@ -135,6 +136,10 @@
     white-space: nowrap;
   }
 
+  .scoreboard-table__metric-long {
+    display: inline;
+  }
+
   .scoreboard-table__metric-short {
     display: none;
   }
@@ -158,6 +163,10 @@
 
     .scoreboard-table__metric {
       font-size: 0.82rem;
+    }
+
+    .scoreboard-table__metric-long {
+      display: none;
     }
 
     .scoreboard-table__metric-short {

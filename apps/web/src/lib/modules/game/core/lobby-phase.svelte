@@ -2,6 +2,11 @@
   import { Button } from "$lib/ui/components/button";
   import type { Player } from "@partyround/schema";
   import PlayerList from "./player-list/player-list.svelte";
+  import GamePhase from "./scaffold/game-phase.svelte";
+  import GamePhaseHeader from "./scaffold/game-phase-header.svelte";
+  import GameCommandRow from "./scaffold/game-command-row.svelte";
+  import LobbyStatus from "./scaffold/lobby-status.svelte";
+  import { PublicKicker } from "$lib/components/layout";
   import { InviteButton } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
 
@@ -36,10 +41,10 @@
   );
 </script>
 
-<section class="game-phase lobby-phase">
-  <div class="game-phase-header lobby-phase__header">
+<GamePhase animate={false} class="lobby-phase">
+  <GamePhaseHeader class="lobby-phase__header">
     <div>
-      <span class="public-kicker">{m.game_lobby_players_kicker()}</span>
+      <PublicKicker>{m.game_lobby_players_kicker()}</PublicKicker>
       <h2 aria-live="polite">{playerLabel}</h2>
       <p>{m.game_lobby_share_copy()}</p>
     </div>
@@ -47,9 +52,9 @@
       <span class="room-code-chip">{roomCode}</span>
       <InviteButton {roomCode} />
     </div>
-  </div>
+  </GamePhaseHeader>
 
-  <div class="lobby-status" aria-label={m.game_lobby_status_aria()}>
+  <LobbyStatus>
     <div class="lobby-status__item">
       <span class="lobby-status__label">{m.game_lobby_status_ready_label()}</span>
       <strong class="lobby-status__value">{m.game_lobby_status_ready_value({ ready: readyCount, total: players.length })}</strong>
@@ -62,11 +67,11 @@
       <span class="lobby-status__label">{m.game_lobby_status_start_label()}</span>
       <strong class="lobby-status__value">{startStatus}</strong>
     </div>
-  </div>
+  </LobbyStatus>
 
   <PlayerList {players} {currentUserId} />
 
-  <div class="game-command-row">
+  <GameCommandRow>
     {#if !isReady}
       <Button onclick={onReady} class="lobby-phase__action-button" size="lg">{m.game_lobby_ready_button()}</Button>
     {/if}
@@ -80,19 +85,19 @@
       >{m.game_lobby_start_button()}</Button>
     {/if}
     <p class="lobby-phase__action-note">{actionNote}</p>
-  </div>
-</section>
+  </GameCommandRow>
+</GamePhase>
 
 <style>
   :global(.lobby-phase__action-button) {
     flex: 1 1 0%;
   }
 
-  .lobby-phase {
+  :global(.lobby-phase) {
     gap: 1rem;
   }
 
-  .lobby-phase__header {
+  :global(.lobby-phase__header) {
     align-items: center;
   }
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
   import * as Card from "$lib/ui/components/card";
+  import { GameCommandRow, GameFormCard } from "$lib/modules/game/core";
   import type { QuizQuestion } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
@@ -14,7 +15,7 @@
   let { questions, isRegenerating = false, onAccept, onRegenerate }: Props = $props();
 </script>
 
-<Card.Root class="game-form-card">
+<GameFormCard>
   <Card.Header>
     <Card.Title>{m.game_quiz_preview_title()}</Card.Title>
     <Card.Description>
@@ -60,7 +61,7 @@
       {/each}
     </ol>
 
-    <div class="game-command-row quiz-preview-actions">
+    <GameCommandRow class="quiz-preview-actions">
       <Button
         variant="outline"
         onclick={onRegenerate}
@@ -73,9 +74,9 @@
       <Button onclick={onAccept} disabled={isRegenerating} size="lg">
         {m.game_quiz_preview_accept()}
       </Button>
-    </div>
+    </GameCommandRow>
   </Card.Content>
-</Card.Root>
+</GameFormCard>
 
 <style>
   .quiz-preview-list {
@@ -167,7 +168,7 @@
     font-style: italic;
   }
 
-  .quiz-preview-actions {
+  :global(.quiz-preview-actions) {
     margin-top: 1.5rem;
     justify-content: flex-end;
     gap: 0.75rem;
