@@ -282,12 +282,10 @@
     padding-bottom: var(--space-16);
   }
 
-  @media (min-width: 768px) {
-    .landing-hero {
-      min-height: calc(100dvh - 5.5rem);
-      align-content: center;
-      padding-block: clamp(0.75rem, 2vh, 2rem) clamp(1rem, 3vh, 2.5rem);
-    }
+  .landing-hero {
+    min-height: calc(100dvh - 5.5rem);
+    align-content: center;
+    padding-block: clamp(0.75rem, 2vh, 2rem) clamp(1rem, 3vh, 2.5rem);
   }
 
   .landing-nav__group {
@@ -384,7 +382,16 @@
   }
 
   :global(.landing-hero-scene) {
-    justify-self: end;
+    justify-self: center;
+    width: 100%;
+    max-width: min(100%, 20rem);
+  }
+
+  @media (min-width: 768px) {
+    :global(.landing-hero-scene) {
+      justify-self: end;
+      max-width: none;
+    }
   }
 
   .landing-actions {
