@@ -162,6 +162,14 @@
   outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
 }
 
+a,
+button,
+summary,
+label,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
 html {
   background: #f5f4ef;
 }
