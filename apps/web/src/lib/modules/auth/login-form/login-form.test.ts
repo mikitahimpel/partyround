@@ -43,7 +43,7 @@ describe("LoginForm", () => {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
     });
 
-    const titles = screen.getAllByText("Host pass");
+    const titles = screen.getAllByText("Log in");
     expect(titles.length).toBeGreaterThanOrEqual(1);
   });
 

@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import { ArrowRight, Sparkles } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
+  import { SceneCard, LiveRoomChip } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -132,23 +133,16 @@
       </div>
     </div>
 
-    <div class="landing-hero-art" aria-hidden="true">
-      <img class="landing-hero-art__img" src="/images/props/game-room-hero.png" alt="" />
-      <div class="landing-room-card landing-room-card--chip">
-        <div class="landing-room-card__meta">
-          <span><i></i> {m.landing_home_hero_card_status_open()}</span>
-          <span>{m.landing_home_hero_card_round()}</span>
-        </div>
-        <strong>DEMO42</strong>
-        <div class="landing-room-card__players landing-room-card__players--dots">
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <em>{m.landing_home_hero_card_joined({ count: 4 })}</em>
-        </div>
-      </div>
-    </div>
+    <SceneCard src="/images/props/game-room-hero.png" class="landing-hero-scene">
+      <LiveRoomChip
+        status="open"
+        statusLabel={m.landing_home_hero_card_status_open()}
+        round={m.landing_home_hero_card_round()}
+        code="DEMO42"
+        playerCount={4}
+        joinedLabel={m.landing_home_hero_card_joined({ count: 4 })}
+      />
+    </SceneCard>
   </section>
 
   <section class="landing-how">
@@ -389,53 +383,8 @@
     box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
   }
 
-  .landing-hero-art {
-    position: relative;
+  :global(.landing-hero-scene) {
     justify-self: end;
-    width: 100%;
-    aspect-ratio: 1.07 / 1;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse at 22% 38%, rgba(150, 95, 70, 0.55), transparent 55%),
-      radial-gradient(ellipse at 85% 65%, rgba(70, 70, 80, 0.3), transparent 60%),
-      linear-gradient(135deg, #1c1612 0%, #0c0a0c 65%);
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 1.35rem;
-    box-shadow: 0 30px 80px rgba(16, 16, 20, 0.2);
-  }
-
-  .landing-hero-art__img {
-    position: absolute;
-    top: 4%;
-    right: 2%;
-    bottom: 2%;
-    left: 6%;
-    width: 92%;
-    height: auto;
-    filter: saturate(0.82) brightness(0.96) contrast(1.05);
-  }
-
-  .landing-hero-art::before {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    content: "";
-    background: radial-gradient(ellipse at 65% 55%, rgba(70, 120, 190, 0.18), transparent 55%);
-    mix-blend-mode: soft-light;
-  }
-
-  .landing-hero-art::after {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    content: "";
-    background: radial-gradient(ellipse at 30% 50%, transparent 40%, rgba(8, 6, 8, 0.55) 100%);
-  }
-
-  .landing-hero-art > .landing-room-card {
-    z-index: 3;
   }
 
   .landing-actions {
@@ -771,37 +720,6 @@
     .landing-cta__art {
       justify-self: start;
     }
-  }
-
-  .landing-room-card__players--dots {
-    gap: 0.32rem;
-  }
-
-  .landing-room-card__players--dots span {
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 0;
-    background: #23b7d2;
-    box-shadow: none;
-  }
-
-  .landing-room-card__players--dots span:nth-child(2) {
-    margin-left: 0;
-    background: #ff6a3d;
-  }
-
-  .landing-room-card__players--dots span:nth-child(3) {
-    margin-left: 0;
-    background: #f5d75c;
-  }
-
-  .landing-room-card__players--dots span:nth-child(4) {
-    margin-left: 0;
-    background: #f6f4ef;
-  }
-
-  .landing-room-card__players--dots em {
-    margin-left: 0.5rem;
   }
 
   @media (max-width: 640px) {

@@ -46,11 +46,12 @@
 </script>
 
 <section class="auth-panel">
-  <span class="public-kicker public-kicker--cyan">{m.auth_signup_kicker()}</span>
-  <h1 class="auth-panel__title">{m.auth_signup_title()}</h1>
-  <p class="auth-panel__copy">
-    {m.auth_signup_subtitle()}
-  </p>
+  <header class="auth-panel__head">
+    <h1 class="auth-panel__title">{m.auth_signup_title()}</h1>
+    <p class="auth-panel__copy">
+      {m.auth_signup_subtitle()}
+    </p>
+  </header>
 
   <form
     class="auth-panel__form"
@@ -199,5 +200,23 @@
 <style>
   :global(.signup-form__submit) {
     width: 100%;
+    background: #0a0a0c !important;
+    color: #fff !important;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(10, 10, 12, 0.18) !important;
+  }
+
+  :global(.signup-form__submit:hover:not(:disabled)) {
+    background: #1a1a1f !important;
+  }
+
+  :global(.signup-form__submit:active:not(:disabled)) {
+    background: #000000 !important;
+  }
+
+  :global(.signup-form__submit:focus-visible) {
+    outline: 2px solid rgba(255, 255, 255, 0.2) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 4px 12px rgba(10, 10, 12, 0.18) !important;
   }
 </style>

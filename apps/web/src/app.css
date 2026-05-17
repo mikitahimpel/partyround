@@ -277,6 +277,15 @@ a {
   color: #101014;
   font-weight: 760;
   white-space: nowrap;
+  text-decoration: none;
+}
+
+.brand-lockup:hover,
+.brand-lockup:focus,
+.brand-lockup:focus-visible,
+.brand-lockup:active,
+.brand-lockup:visited {
+  text-decoration: none;
 }
 
 .brand-mark {
@@ -413,74 +422,55 @@ a {
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-.auth-layout {
-  position: relative;
-  z-index: 10;
-  display: grid;
-  flex: 1;
-  gap: 3.5rem;
-  width: 100%;
-  max-width: 78rem;
-  align-items: center;
-  margin-inline: auto;
-  padding: 1.5rem clamp(1.5rem, 5vw, 3rem) 2rem;
-}
-
-.auth-form-stack {
-  position: relative;
-  width: 100%;
-  max-width: 28rem;
-}
-
-@media (min-width: 1024px) {
-  .auth-layout {
-    grid-template-columns: 1fr 0.86fr;
-  }
-
-  .auth-form-stack {
-    max-width: none;
-    justify-self: start;
-  }
-}
-
+/* Form panel — no card, just type on the canvas. */
 .auth-panel {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 2rem;
-  background: #fff;
-  border: 1px solid rgba(16, 16, 20, 0.1);
-  border-radius: var(--radius);
-  box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 26rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.auth-panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .auth-panel__title {
-  margin: 0.55rem 0 0;
+  margin: 0;
   color: #08080a;
   font-family: "ClashDisplay-Variable", sans-serif;
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: clamp(2rem, 3.5vw, 2.5rem);
   font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: 0;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
 }
 
 .auth-panel__copy {
-  margin: 0 0 0.6rem;
-  color: #525258;
+  margin: 0;
+  color: rgba(16, 16, 20, 0.55);
   font-size: 0.98rem;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .auth-panel__form {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 1rem;
 }
 
 .auth-panel__field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .auth-panel__error {
@@ -502,9 +492,9 @@ a {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 0.6rem;
-  color: #525258;
-  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  color: rgba(16, 16, 20, 0.55);
+  font-size: 0.875rem;
 }
 
 .auth-panel__meta a {
@@ -515,60 +505,6 @@ a {
 
 .auth-panel__meta a:hover {
   text-decoration: underline;
-}
-
-.auth-art {
-  position: relative;
-  width: 100%;
-  max-width: 30rem;
-  aspect-ratio: 1.07 / 1;
-  justify-self: end;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 22% 38%, rgba(150, 95, 70, 0.55), transparent 55%),
-    radial-gradient(ellipse at 85% 65%, rgba(70, 70, 80, 0.3), transparent 60%),
-    linear-gradient(135deg, #1c1612 0%, #0c0a0c 65%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 1.35rem;
-  box-shadow: 0 30px 80px rgba(16, 16, 20, 0.2);
-  padding: 0;
-}
-
-.auth-art img {
-  position: absolute;
-  top: 4%;
-  right: 2%;
-  bottom: 2%;
-  left: 6%;
-  width: 92%;
-  height: auto;
-  filter: saturate(0.82) brightness(0.96) contrast(1.05);
-}
-
-.auth-art::before {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  content: "";
-  background: radial-gradient(ellipse at 65% 55%, rgba(70, 120, 190, 0.18), transparent 55%);
-  mix-blend-mode: soft-light;
-}
-
-.auth-art::after {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  content: "";
-  background: radial-gradient(ellipse at 30% 50%, transparent 40%, rgba(8, 6, 8, 0.55) 100%);
-}
-
-@media (max-width: 1023px) {
-  .auth-art {
-    max-width: 24rem;
-    justify-self: center;
-  }
 }
 
 .collage-board {
@@ -1421,11 +1357,6 @@ a {
     gap: clamp(1rem, 3vw, 1.25rem);
   }
 
-  .auth-layout::before,
-  .auth-form-stack::before {
-    display: none;
-  }
-
   .join-panel {
     position: relative;
     z-index: 1;
@@ -1439,37 +1370,6 @@ a {
 
   .collage-board {
     min-height: 24rem;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1023px) {
-  .auth-layout {
-    grid-template-columns: minmax(0, 0.86fr) minmax(21rem, 0.78fr);
-    gap: clamp(1rem, 3vw, 1.75rem);
-    align-items: center;
-    padding-block: clamp(1rem, 3vh, 2rem);
-  }
-
-  .auth-copy-panel {
-    display: flex !important;
-    gap: 1rem;
-    padding-left: 0;
-  }
-
-  .auth-copy-panel .display-title {
-    max-width: 9.5ch;
-    font-size: clamp(2.45rem, 5vw, 3.25rem);
-  }
-
-  .auth-copy-panel .display-copy {
-    max-width: 26rem;
-    font-size: 0.96rem;
-    line-height: 1.6;
-  }
-
-  .auth-form-stack {
-    width: 100%;
-    justify-self: stretch;
   }
 }
 
@@ -1568,19 +1468,6 @@ a {
 
   .landing-room-card strong {
     font-size: 1.25rem;
-  }
-
-  .auth-layout {
-    min-height: auto;
-    align-items: start;
-    gap: 0.9rem;
-    padding-block: 0.75rem 1.35rem;
-  }
-
-  .auth-form-stack {
-    width: 100%;
-    max-width: 27rem;
-    margin-inline: auto;
   }
 
   .player-list-grid {
