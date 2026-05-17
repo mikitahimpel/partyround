@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { ArrowRight, LayoutDashboard, Sparkles } from "@lucide/svelte";
+  import { ArrowRight, Sparkles } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
@@ -87,10 +87,6 @@
     </a>
     <div class="landing-nav__group">
       <Button variant="ghost" size="sm" href="/login" rel="nofollow">{m.landing_home_nav_sign_in()}</Button>
-      <Button variant="ghost" size="sm" href="/app/dashboard" rel="nofollow" aria-label={m.landing_home_nav_rooms_aria()}>
-        <LayoutDashboard />
-        <span class="landing-nav__rooms-label">{m.landing_home_nav_rooms()}</span>
-      </Button>
     </div>
   </nav>
 
@@ -304,16 +300,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-  }
-
-  .landing-nav__rooms-label {
-    display: none;
-  }
-
-  @media (min-width: 640px) {
-    .landing-nav__rooms-label {
-      display: inline;
-    }
   }
 
   .landing-hero__content {
