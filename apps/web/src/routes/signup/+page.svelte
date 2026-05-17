@@ -37,7 +37,7 @@
       </div>
 
       <p class="auth-hero__switch">
-        <span>Already a host?</span>
+        Already a host?
         <a href="/login">Enter the lobby</a>
       </p>
     </div>
@@ -163,13 +163,11 @@
   }
 
   .auth-hero__switch {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
     margin: 0;
     font-size: 0.875rem;
+    line-height: 1.4;
     color: rgba(16, 16, 20, 0.6);
+    text-wrap: pretty;
   }
 
   .auth-hero__switch a {
@@ -177,6 +175,7 @@
     font-weight: 600;
     text-decoration: none;
     text-underline-offset: 4px;
+    white-space: nowrap;
   }
 
   .auth-hero__switch a:hover {
