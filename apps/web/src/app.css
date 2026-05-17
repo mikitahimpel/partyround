@@ -497,8 +497,7 @@ a {
   color: #8a2a18;
   font-size: 0.86rem;
   font-weight: 600;
-  background:
-    linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
+  background: linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
   border: 1px solid rgba(220, 90, 60, 0.22);
   border-radius: 0.85rem;
   box-shadow:
@@ -930,8 +929,7 @@ a {
 
 .app-alert--error {
   color: #8a2a18;
-  background:
-    linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
+  background: linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
   border-color: rgba(220, 90, 60, 0.22);
   box-shadow:
     0 8px 22px rgba(220, 90, 60, 0.08),
