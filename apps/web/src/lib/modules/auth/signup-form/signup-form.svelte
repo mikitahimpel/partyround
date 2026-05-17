@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowRight } from "@lucide/svelte";
+  import { ArrowRight, CircleAlert } from "@lucide/svelte";
   import { createForm } from "@tanstack/svelte-form";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
@@ -168,7 +168,8 @@
 
     {#if submitError}
       <p class="auth-panel__error auth-panel__error--banner" role="alert">
-        {submitError}
+        <CircleAlert aria-hidden="true" />
+        <span>{submitError}</span>
       </p>
     {/if}
 
