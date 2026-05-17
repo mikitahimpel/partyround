@@ -292,6 +292,14 @@
     padding-bottom: var(--space-16);
   }
 
+  @media (min-width: 768px) {
+    .landing-hero {
+      min-height: calc(100dvh - 5.5rem);
+      align-content: center;
+      padding-block: clamp(0.75rem, 2vh, 2rem) clamp(1rem, 3vh, 2.5rem);
+    }
+  }
+
   .landing-nav__group {
     display: flex;
     align-items: center;
@@ -312,11 +320,21 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-7);
+    gap: clamp(1rem, 2.5vh, 1.75rem);
   }
 
   .landing-hero__title-stack > * + * {
-    margin-top: var(--space-5);
+    margin-top: clamp(0.75rem, 1.6vh, 1.25rem);
+  }
+
+  :global(.landing-stage .display-title) {
+    font-size: clamp(2.25rem, min(5.6vw, 9.5dvh), 6.25rem);
+    line-height: 0.96;
+  }
+
+  :global(.landing-stage .display-copy) {
+    font-size: clamp(0.92rem, 1.7dvh, 1.08rem);
+    line-height: 1.5;
   }
 
   .landing-how__head-stack > * + * {
