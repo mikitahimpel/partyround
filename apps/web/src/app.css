@@ -482,16 +482,35 @@ a {
 }
 
 .auth-panel__error {
-  color: #b91c1c;
+  color: #a8331f;
   font-size: 0.82rem;
   font-weight: 500;
+  letter-spacing: 0;
 }
 
 .auth-panel__error--banner {
-  padding: 0.6rem 0.8rem;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  margin: 0;
+  color: #8a2a18;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background:
+    linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
+  border: 1px solid rgba(220, 90, 60, 0.22);
+  border-radius: 0.85rem;
+  box-shadow:
+    0 8px 22px rgba(220, 90, 60, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.auth-panel__error--banner svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: #c8421f;
 }
 
 .auth-panel__meta {
@@ -910,9 +929,13 @@ a {
 }
 
 .app-alert--error {
-  color: #b42318;
-  background: rgba(254, 242, 242, 0.78);
-  border-color: rgba(239, 68, 68, 0.22);
+  color: #8a2a18;
+  background:
+    linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
+  border-color: rgba(220, 90, 60, 0.22);
+  box-shadow:
+    0 8px 22px rgba(220, 90, 60, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .room-create-form,
