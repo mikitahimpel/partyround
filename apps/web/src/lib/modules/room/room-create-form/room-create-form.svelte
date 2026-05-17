@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createMutation } from "@tanstack/svelte-query";
-  import { Minus, Plus, Sparkles, Trophy } from "@lucide/svelte";
+  import { Minus, Plus, Sparkles, Trophy, Users, User } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
@@ -113,15 +113,33 @@
 
   {#if mode === "quiz"}
     <div class="field-group">
-      <Label for="teamMode">{m.room_create_form_team_mode_label()}</Label>
-      <select
-        id="teamMode"
-        bind:value={teamMode}
-        class="premium-select"
+      <Label id="teamMode-label">{m.room_create_form_team_mode_label()}</Label>
+      <div
+        class="team-mode-toggle"
+        role="radiogroup"
+        aria-labelledby="teamMode-label"
       >
-        <option value="ffa">{m.room_create_form_team_mode_ffa()}</option>
-        <option value="teams">{m.room_create_form_team_mode_teams()}</option>
-      </select>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={teamMode === "ffa"}
+          class="team-mode-toggle__option {teamMode === 'ffa' ? 'team-mode-toggle__option--active' : ''}"
+          onclick={() => (teamMode = "ffa")}
+        >
+          <User class="team-mode-toggle__icon" />
+          <span>{m.room_create_form_team_mode_ffa()}</span>
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={teamMode === "teams"}
+          class="team-mode-toggle__option {teamMode === 'teams' ? 'team-mode-toggle__option--active' : ''}"
+          onclick={() => (teamMode = "teams")}
+        >
+          <Users class="team-mode-toggle__icon" />
+          <span>{m.room_create_form_team_mode_teams()}</span>
+        </button>
+      </div>
     </div>
   {/if}
 
@@ -308,6 +326,63 @@
 
   .room-seat-control__meter span:nth-child(3n) {
     background: #ff6a3d;
+  }
+
+  .team-mode-toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.32rem;
+    background: rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: 0.65rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+
+  .team-mode-toggle__option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.4rem;
+    padding: 0.45rem 0.75rem;
+    color: rgba(16, 16, 20, 0.6);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 650;
+    text-align: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .team-mode-toggle__option:hover {
+    color: rgba(16, 16, 20, 0.85);
+  }
+
+  .team-mode-toggle__option:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(16, 16, 20, 0.12);
+  }
+
+  .team-mode-toggle__option--active {
+    color: #101014;
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(16, 16, 20, 0.12);
+    box-shadow:
+      0 6px 14px rgba(16, 16, 20, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .team-mode-toggle :global(.team-mode-toggle__icon) {
+    width: 1rem;
+    height: 1rem;
   }
 
   @media (max-width: 640px) {
