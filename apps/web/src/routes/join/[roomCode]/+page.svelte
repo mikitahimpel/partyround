@@ -57,9 +57,9 @@
       </div>
 
       <p class="auth-hero__switch">
-        <span>{m.auth_guest_join_signup_prompt()}</span>
+        {m.auth_guest_join_signup_prompt()}
         <a href="/signup">{m.auth_guest_join_signup_cta()}</a>
-        <span>{m.auth_guest_join_signup_suffix()}</span>
+        {m.auth_guest_join_signup_suffix()}
       </p>
     </div>
 
@@ -175,13 +175,11 @@
   }
 
   .auth-hero__switch {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
     margin: 0;
     font-size: 0.875rem;
+    line-height: 1.4;
     color: rgba(16, 16, 20, 0.6);
+    text-wrap: pretty;
   }
 
   .auth-hero__switch a {
@@ -189,6 +187,7 @@
     font-weight: 600;
     text-decoration: none;
     text-underline-offset: 4px;
+    white-space: nowrap;
   }
 
   .auth-hero__switch a:hover {
