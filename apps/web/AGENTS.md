@@ -31,6 +31,6 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 
 ## Testing
 
-- Server: mock repositories with `Layer.succeed`, use `Effect.runPromise`
-- Web: use `@testing-library/svelte`, create wrapper components for context injection
-- No import mocks — use Effect DI (server) or Svelte context (web)
+- Use `@testing-library/svelte`.
+- Create wrapper components to inject contexts (ApiClient, WsClient, SessionStore, game contexts) rather than mocking imports.
+- No import mocks — inject dependencies through Svelte context.
