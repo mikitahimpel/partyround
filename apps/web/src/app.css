@@ -1352,22 +1352,6 @@ a {
     font-size: 3.25rem;
   }
 
-  .join-layout {
-    align-items: stretch;
-    gap: clamp(1rem, 3vw, 1.25rem);
-  }
-
-  .join-panel {
-    position: relative;
-    z-index: 1;
-    border-radius: var(--radius);
-  }
-
-  .join-stage {
-    margin-top: 0;
-    border-radius: var(--radius);
-  }
-
   .collage-board {
     min-height: 24rem;
   }
@@ -1451,11 +1435,6 @@ a {
   .landing-hero .collage-room--lobby {
     bottom: -32%;
     width: min(132%, 30rem);
-  }
-
-  .join-stage .collage-room--lobby {
-    bottom: -20%;
-    width: min(124%, 31rem);
   }
 
   .landing-room-card {
