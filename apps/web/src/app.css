@@ -1379,11 +1379,6 @@ a {
 }
 
 @media (max-width: 640px) {
-  .public-stage {
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-
   .public-nav {
     padding-inline: 1rem;
   }
