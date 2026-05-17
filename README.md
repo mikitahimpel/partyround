@@ -45,15 +45,14 @@ pnpm dev:vite
 Run the full gate before shipping:
 
 ```bash
-pnpm check
-pnpm test
-pnpm --filter @partyround/web exec svelte-check --tsconfig ./tsconfig.json
-pnpm --filter @partyround/schema exec tsc -p tsconfig.json --noEmit
-pnpm --filter @partyround/db exec tsc -p tsconfig.json --noEmit
-pnpm --filter @partyround/server exec tsc -p tsconfig.json --noEmit
-pnpm build
+pnpm vpr check
+pnpm vpr typecheck
+pnpm vpr test
+pnpm vpr build
 pnpm audit --prod --audit-level low
 ```
+
+Each task is declared in `vite.config.ts` under `run.tasks` and cached by Vite+ — re-runs without source changes replay from cache, locally and in CI.
 
 ## CI/CD
 

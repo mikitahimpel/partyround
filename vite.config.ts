@@ -1,6 +1,24 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  run: {
+    tasks: {
+      check: { command: "vp check" },
+      typecheck: {
+        command: [
+          "pnpm --filter @partyround/web exec svelte-check --tsconfig ./tsconfig.json",
+          "pnpm --filter @partyround/schema exec tsc -p tsconfig.json --noEmit",
+          "pnpm --filter @partyround/db exec tsc -p tsconfig.json --noEmit",
+          "pnpm --filter @partyround/server exec tsc -p tsconfig.json --noEmit",
+        ].join(" && "),
+      },
+      test: { command: "vp test" },
+      build: {
+        command: "pnpm -r build",
+        env: ["NODE_ENV"],
+      },
+    },
+  },
   test: {
     projects: [
       {
