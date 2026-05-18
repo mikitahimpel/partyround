@@ -57,9 +57,6 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 
 export const handle: Handle = sequence(handleParaglide, handleAuth);
 
-// Surface the actual SSR error via response headers + body so we can debug
-// the production-only 500 on /app/room/[code] without `wrangler tail`. Remove
-// once the underlying bug is identified.
 export const handleError: HandleServerError = ({ error, event, status, message }) => {
   const err = error as { message?: string; stack?: string; name?: string } | undefined;
   const detail = {
