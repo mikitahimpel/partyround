@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import RoomCreateFormWrapper from "./room-create-form.test-wrapper.svelte";
 import type { ApiClient } from "$lib/core/api-client";
 
@@ -16,15 +16,6 @@ function createMockApiClient(): ApiClient {
 }
 
 describe("RoomCreateForm", () => {
-  test("renders room name input", () => {
-    render(RoomCreateFormWrapper, {
-      props: { apiClient: createMockApiClient() },
-    });
-
-    expect(screen.getByLabelText("Room Name")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Friday Game Night")).toBeTruthy();
-  });
-
   test("renders game mode buttons", () => {
     render(RoomCreateFormWrapper, {
       props: { apiClient: createMockApiClient() },
@@ -34,7 +25,16 @@ describe("RoomCreateForm", () => {
     expect(screen.getByText("Quiz")).toBeTruthy();
   });
 
-  test("renders max players input", () => {
+  test("renders mode and seats section heads", () => {
+    render(RoomCreateFormWrapper, {
+      props: { apiClient: createMockApiClient() },
+    });
+
+    expect(screen.getByRole("heading", { name: "Mode" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Seats" })).toBeTruthy();
+  });
+
+  test("renders seat stepper input", () => {
     render(RoomCreateFormWrapper, {
       props: { apiClient: createMockApiClient() },
     });
@@ -42,24 +42,12 @@ describe("RoomCreateForm", () => {
     expect(screen.getByLabelText("Max Players")).toBeTruthy();
   });
 
-  test("create button is disabled when name is empty", () => {
+  test("renders decrease and increase seat buttons", () => {
     render(RoomCreateFormWrapper, {
       props: { apiClient: createMockApiClient() },
     });
 
-    const button = screen.getByText("Create Room");
-    expect(button).toHaveProperty("disabled", true);
-  });
-
-  test("create button is enabled when name is entered", async () => {
-    render(RoomCreateFormWrapper, {
-      props: { apiClient: createMockApiClient() },
-    });
-
-    const input = screen.getByLabelText("Room Name");
-    await fireEvent.input(input, { target: { value: "My Room" } });
-
-    const button = screen.getByText("Create Room");
-    expect(button).toHaveProperty("disabled", false);
+    expect(screen.getByLabelText("Decrease max players")).toBeTruthy();
+    expect(screen.getByLabelText("Increase max players")).toBeTruthy();
   });
 });

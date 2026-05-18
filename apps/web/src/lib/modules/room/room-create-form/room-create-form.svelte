@@ -1,70 +1,49 @@
 <script lang="ts">
-  import { untrack } from "svelte";
-  import { createMutation } from "@tanstack/svelte-query";
-  import { Minus, Plus, Sparkles, Trophy, Users, User } from "@lucide/svelte";
+  import { Minus, Plus, Users, User } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
-  import { Input } from "$lib/ui/components/input";
-  import { Label } from "$lib/ui/components/label";
-  import { getApiClient } from "$lib/core";
-  import { createRoom, type CreateRoomParams } from "../room-service";
   import type { QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
-    initialName?: string;
-    initialMode?: "who-am-i" | "quiz";
+    mode: "who-am-i" | "quiz";
+    maxPlayers: number;
+    teamMode: QuizTeamMode;
+    onModeChange: (next: "who-am-i" | "quiz") => void;
+    onMaxPlayersChange: (next: number) => void;
+    onTeamModeChange: (next: QuizTeamMode) => void;
   };
-  let { initialName = "", initialMode = "who-am-i" }: Props = $props();
 
-  const apiClient = getApiClient();
-
-  let name = $state(untrack(() => initialName));
-  let mode = $state<"who-am-i" | "quiz">(untrack(() => initialMode));
-  let maxPlayers = $state(8);
-  let teamMode = $state<QuizTeamMode>("ffa");
-  const seatPreviewCount = $derived(
-    Math.min(8, Math.max(0, Math.floor(Number(maxPlayers) || 0))),
-  );
-
-  const mutation = createMutation(() => ({
-    mutationFn: (params: CreateRoomParams) => createRoom(apiClient, params),
-  }));
-
-  function handleSubmit() {
-    mutation.mutate({
-      name,
-      mode,
-      settings: mode === "quiz"
-        ? { maxPlayers, teamMode }
-        : { maxPlayers },
-    });
-  }
+  let {
+    mode,
+    maxPlayers,
+    teamMode,
+    onModeChange,
+    onMaxPlayersChange,
+    onTeamModeChange,
+  }: Props = $props();
 
   function adjustMaxPlayers(delta: number) {
-    maxPlayers = Math.min(20, Math.max(2, (Number(maxPlayers) || 2) + delta));
+    const next = Math.min(20, Math.max(2, (Number(maxPlayers) || 2) + delta));
+    onMaxPlayersChange(next);
   }
+
+  const paddedSeats = $derived(String(maxPlayers).padStart(2, "0"));
 </script>
 
-<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="room-create-form">
-  <div class="field-group">
-    <Label for="name">{m.room_create_form_name_label()}</Label>
-    <Input id="name" bind:value={name} placeholder={m.room_create_form_name_placeholder()} required class="game-input" />
-  </div>
-
-  <div class="field-group">
-    <Label>{m.room_create_form_mode_label()}</Label>
+<div class="create-form">
+  <section class="create-form__section">
+    <header class="create-section-head">
+      <h2 class="create-section-head__title">{m.room_create_section_mode_title()}</h2>
+      <span class="create-section-head__pill">{m.room_create_section_mode_caption()}</span>
+    </header>
     <div class="mode-picker">
       <Button
         variant={mode === "who-am-i" ? "default" : "outline"}
-        class="mode-picker__button {mode === 'who-am-i' ? 'mode-picker__button--active' : ''}"
+        class="mode-picker__button"
         aria-pressed={mode === "who-am-i"}
-        onclick={() => (mode = "who-am-i")}
+        onclick={() => onModeChange("who-am-i")}
         type="button"
       >
-        <Sparkles class="mode-picker__badge" />
-        <span class="mode-picker__art">
-          <img src="/images/props/mystery-role-token.png" alt="" aria-hidden="true" />
-        </span>
         <span class="mode-picker__copy">
           <span class="mode-picker__title">{m.room_create_form_mode_whoami_title()}</span>
           <span class="mode-picker__description">{m.room_create_form_mode_whoami_description()}</span>
@@ -72,48 +51,73 @@
       </Button>
       <Button
         variant={mode === "quiz" ? "default" : "outline"}
-        class="mode-picker__button {mode === 'quiz' ? 'mode-picker__button--active' : ''}"
+        class="mode-picker__button"
         aria-pressed={mode === "quiz"}
-        onclick={() => (mode = "quiz")}
+        onclick={() => onModeChange("quiz")}
         type="button"
       >
-        <Trophy class="mode-picker__badge" />
-        <span class="mode-picker__art">
-          <img src="/images/props/score-podium.png" alt="" aria-hidden="true" />
-        </span>
         <span class="mode-picker__copy">
           <span class="mode-picker__title">{m.room_create_form_mode_quiz_title()}</span>
           <span class="mode-picker__description">{m.room_create_form_mode_quiz_description()}</span>
         </span>
       </Button>
     </div>
-  </div>
+  </section>
 
-  <div class="room-seat-control">
-    <div class="seat-control__row">
-      <Label for="maxPlayers">{m.room_create_form_max_players_label()}</Label>
-      <div class="room-seat-control__stepper" aria-label={m.room_create_form_max_players_stepper_aria()}>
-        <Button type="button" variant="outline" size="icon" onclick={() => adjustMaxPlayers(-1)} disabled={maxPlayers <= 2} aria-label={m.room_create_form_max_players_decrease_aria()}>
-          <Minus />
-        </Button>
-        <Button type="button" variant="outline" size="icon" onclick={() => adjustMaxPlayers(1)} disabled={maxPlayers >= 20} aria-label={m.room_create_form_max_players_increase_aria()}>
-          <Plus />
-        </Button>
+  <section class="create-form__section">
+    <header class="create-section-head">
+      <h2 class="create-section-head__title">{m.room_create_section_seats_title()}</h2>
+      <span class="create-section-head__pill">{m.room_create_section_seats_caption()}</span>
+    </header>
+    <div class="seat-stepper" aria-label={m.room_create_form_max_players_stepper_aria()}>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        class="seat-stepper__btn"
+        onclick={() => adjustMaxPlayers(-1)}
+        disabled={maxPlayers <= 2}
+        aria-label={m.room_create_form_max_players_decrease_aria()}
+      >
+        <Minus />
+      </Button>
+      <div class="seat-stepper__value" aria-live="polite">
+        <span class="visually-hidden">{m.room_create_form_max_players_label()}: </span>
+        <input
+          id="maxPlayers"
+          type="number"
+          min={2}
+          max={20}
+          value={maxPlayers}
+          onchange={(e) => {
+            const next = Math.min(20, Math.max(2, Number((e.target as HTMLInputElement).value) || 2));
+            onMaxPlayersChange(next);
+          }}
+          aria-label={m.room_create_form_max_players_label()}
+          class="seat-stepper__input"
+        />
+        <span class="seat-stepper__display" aria-hidden="true">{paddedSeats}</span>
       </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        class="seat-stepper__btn"
+        onclick={() => adjustMaxPlayers(1)}
+        disabled={maxPlayers >= 20}
+        aria-label={m.room_create_form_max_players_increase_aria()}
+      >
+        <Plus />
+      </Button>
     </div>
-    <div class="room-seat-control__body">
-      <Input id="maxPlayers" type="number" bind:value={maxPlayers} min={2} max={20} class="game-input" />
-      <div class="room-seat-control__meter" aria-hidden="true">
-        {#each Array(seatPreviewCount) as _}
-          <span></span>
-        {/each}
-      </div>
-    </div>
-  </div>
+  </section>
 
   {#if mode === "quiz"}
-    <div class="field-group">
-      <Label id="teamMode-label">{m.room_create_form_team_mode_label()}</Label>
+    <section class="create-form__section">
+      <header class="create-section-head">
+        <h2 class="create-section-head__title" id="teamMode-label">{m.room_create_section_teams_title()}</h2>
+        <span class="create-section-head__pill">{m.room_create_section_teams_caption()}</span>
+      </header>
       <div
         class="team-mode-toggle"
         role="radiogroup"
@@ -124,7 +128,7 @@
           role="radio"
           aria-checked={teamMode === "ffa"}
           class="team-mode-toggle__option {teamMode === 'ffa' ? 'team-mode-toggle__option--active' : ''}"
-          onclick={() => (teamMode = "ffa")}
+          onclick={() => onTeamModeChange("ffa")}
         >
           <User class="team-mode-toggle__icon" />
           <span>{m.room_create_form_team_mode_ffa()}</span>
@@ -134,86 +138,62 @@
           role="radio"
           aria-checked={teamMode === "teams"}
           class="team-mode-toggle__option {teamMode === 'teams' ? 'team-mode-toggle__option--active' : ''}"
-          onclick={() => (teamMode = "teams")}
+          onclick={() => onTeamModeChange("teams")}
         >
           <Users class="team-mode-toggle__icon" />
           <span>{m.room_create_form_team_mode_teams()}</span>
         </button>
       </div>
-    </div>
+    </section>
   {/if}
-
-  {#if mutation.isError}
-    <p class="form-error">{m.room_create_form_submit_error()}</p>
-  {/if}
-
-  <Button type="submit" disabled={mutation.isPending || !name} class="game-submit-button form-submit-full">
-    {mutation.isPending ? m.room_create_form_submit_loading() : m.room_create_form_submit()}
-  </Button>
-</form>
+</div>
 
 <style>
-  .room-create-form {
-    display: grid;
-    min-width: 0;
-    gap: 1.3rem;
-  }
-
-  .premium-select {
+  .create-form {
     display: flex;
-    width: 100%;
-    height: 2.75rem;
-    min-width: 0;
-    padding: 0 0.85rem;
-    color: #101014;
-    font-size: 0.875rem;
-    font-weight: 650;
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(16, 16, 20, 0.12);
-    border-radius: 0.5rem;
-    outline: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    flex-direction: column;
+    gap: 1.25rem;
   }
 
-  .premium-select:focus-visible {
-    border-color: rgba(16, 16, 20, 0.28);
-    box-shadow: 0 0 0 3px rgba(16, 16, 20, 0.08);
-  }
-
-  :global(.game-input) {
-    min-height: 3rem;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72)),
-      rgba(255, 255, 255, 0.8);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.82),
-      0 10px 24px rgba(16, 16, 20, 0.045);
-  }
-
-  :global(.game-submit-button) {
-    min-height: 3rem;
-    box-shadow:
-      0 18px 38px rgba(16, 16, 20, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.13);
-  }
-
-  .field-group > :global(* + *) {
-    margin-top: var(--space-2);
-  }
-  .seat-control__row {
+  .create-form__section {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .create-section-head {
+    display: flex;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: var(--space-3);
-  }
-  .form-error {
-    font-size: var(--text-sm);
-    color: #ef4444;
-  }
-  :global(.form-submit-full) {
-    width: 100%;
+    gap: 1rem;
   }
 
+  .create-section-head__title {
+    margin: 0;
+    color: #101014;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2rem);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .create-section-head__pill {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0.36rem 0.7rem;
+    color: rgba(16, 16, 20, 0.62);
+    font-size: 0.74rem;
+    font-weight: 740;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(16, 16, 20, 0.05);
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: 999px;
+  }
+
+  /* Mode picker */
   .mode-picker {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -221,85 +201,26 @@
   }
 
   :global(.btn.mode-picker__button) {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      "badge art"
-      "copy copy";
     width: 100%;
     height: auto;
-    min-height: 8.75rem;
-    align-items: start;
-    justify-items: start;
-    gap: 0.5rem 0.75rem;
-    overflow: hidden;
-    padding: 0.9rem;
+    min-height: 5.5rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1rem 1.1rem;
     text-align: left;
     white-space: normal;
     border-radius: var(--radius);
     transition:
       border-color 180ms ease,
       box-shadow 180ms ease,
-      transform 180ms ease,
       background-color 180ms ease;
   }
 
-  :global(.mode-picker__button::before) {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    pointer-events: none;
-    content: "";
-    background: rgba(16, 16, 20, 0.12);
-  }
-
-  :global(.mode-picker__button--active::before) {
-    background: #23b7d2;
-  }
-
-  :global(.mode-picker__button:hover) {
-    transform: translateY(-1px);
-  }
-
-  :global(.mode-picker__button:active) {
-    transform: translateY(0);
-  }
-
-  :global(.mode-picker__badge) {
-    grid-area: badge;
-    width: 1.25rem;
-    height: 1.25rem;
-    color: currentColor;
-  }
-
-  .mode-picker__art {
-    grid-area: art;
-    position: relative;
-    display: block;
-    justify-self: end;
-    width: 3.75rem;
-    height: 3.75rem;
-    pointer-events: none;
-  }
-
-  .mode-picker__art img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    opacity: 0.95;
-    filter: drop-shadow(0 10px 16px rgba(16, 16, 20, 0.18));
-    transform: rotate(6deg);
-  }
-
   .mode-picker__copy {
-    grid-area: copy;
     display: grid;
-    gap: 0.25rem;
-    align-self: end;
+    gap: 0.3rem;
+    width: 100%;
   }
 
   .mode-picker__title {
@@ -317,61 +238,87 @@
     opacity: 0.62;
   }
 
-  .room-seat-control {
-    display: grid;
-    gap: 0.65rem;
-  }
-
-  .room-seat-control__stepper {
+  /* Seat stepper — bare hero-weight numeral flanked by hairline circular buttons */
+  .seat-stepper {
     display: flex;
-    gap: 0.42rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1rem 0.5rem;
   }
 
-  .room-seat-control__stepper :global([data-slot="button"]) {
-    width: 2.25rem;
-    height: 2.25rem;
+  .seat-stepper :global(.seat-stepper__btn) {
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid rgba(16, 16, 20, 0.18);
+    border-radius: 50%;
+    box-shadow: none;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .seat-stepper :global(.seat-stepper__btn:hover:not(:disabled)) {
+    background: rgba(16, 16, 20, 0.05);
+    border-color: rgba(16, 16, 20, 0.32);
+  }
+
+  .seat-stepper__value {
+    position: relative;
+    min-width: 5.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .seat-stepper__display {
+    color: #101014;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(2.6rem, 5.4vw, 3.6rem);
+    font-weight: 600;
+    line-height: 0.96;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seat-stepper__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    font-family: inherit;
+    font-size: inherit;
+    pointer-events: auto;
+  }
+
+  .seat-stepper__input:focus-visible {
+    opacity: 1;
+    outline: none;
+    color: #101014;
+    box-shadow: 0 0 0 2px rgba(16, 16, 20, 0.18);
     border-radius: 0.5rem;
   }
 
-  .room-seat-control__body {
-    display: grid;
-    grid-template-columns: minmax(5.5rem, 0.45fr) minmax(0, 1fr);
-    gap: 0.7rem;
-    align-items: center;
-  }
-
-  .room-seat-control__meter {
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    gap: 0.32rem;
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
     overflow: hidden;
-    padding: 0.5rem 0.62rem;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.54)),
-      rgba(255, 255, 255, 0.66);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .room-seat-control__meter span {
-    width: 1.15rem;
-    height: 1.15rem;
-    flex: 0 0 auto;
-    background: #23b7d2;
-    border: 2px solid rgba(255, 255, 255, 0.8);
-    border-radius: 999px;
-    box-shadow: 0 8px 16px rgba(16, 16, 20, 0.08);
-  }
-
-  .room-seat-control__meter span:nth-child(2n) {
-    background: #f5d75c;
-  }
-
-  .room-seat-control__meter span:nth-child(3n) {
-    background: #ff6a3d;
-  }
-
+  /* Team mode toggle */
   .team-mode-toggle {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -430,16 +377,49 @@
   }
 
   @media (max-width: 640px) {
+    .room-create-form {
+      gap: 0.85rem;
+    }
+
+    .create-section {
+      gap: 0.55rem;
+    }
+
+    .create-section-head {
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .create-section-head__title {
+      font-size: clamp(1.35rem, 5.5vw, 1.7rem);
+    }
+
     .mode-picker {
       grid-template-columns: 1fr;
+      gap: 0.45rem;
     }
 
     :global(.btn.mode-picker__button) {
-      min-height: 7.4rem;
+      min-height: 3.6rem;
+      padding-block: 0.55rem;
     }
 
-    .room-seat-control__body {
-      grid-template-columns: 1fr;
+    .seat-stepper {
+      gap: 1.1rem;
+      padding: 0.35rem 0.5rem;
+    }
+
+    .seat-stepper :global(.seat-stepper__btn) {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .seat-stepper__value {
+      min-width: 4rem;
+    }
+
+    .seat-stepper__display {
+      font-size: clamp(1.95rem, 8vw, 2.4rem);
     }
   }
 </style>
