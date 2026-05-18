@@ -81,13 +81,4 @@
       100% 58px;
   }
 
-  .public-stage--auth {
-    padding-bottom: clamp(2rem, 5vw, 4rem);
-  }
-
-  @media (max-width: 640px) {
-    .public-stage--auth {
-      padding-bottom: 1rem;
-    }
-  }
 </style>
