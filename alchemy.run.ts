@@ -61,7 +61,7 @@ export default Alchemy.Stack(
   "partyround",
   {
     providers: Cloudflare.providers(),
-    state: Cloudflare.state(),
+    state: Alchemy.localState(),
   },
   Effect.gen(function* () {
     const api = yield* Api;
