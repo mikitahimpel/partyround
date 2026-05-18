@@ -1,4 +1,4 @@
-import { redirect, type Handle } from "@sveltejs/kit";
+import { redirect, type Handle, type HandleServerError } from "@sveltejs/kit";
 import { sequence } from "@sveltejs/kit/hooks";
 import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
 import { paraglideMiddleware } from "$lib/paraglide/server";
@@ -56,3 +56,19 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 };
 
 export const handle: Handle = sequence(handleParaglide, handleAuth);
+
+export const handleError: HandleServerError = ({ error, event, status, message }) => {
+  const err = error as { message?: string; stack?: string; name?: string } | undefined;
+  const detail = {
+    status,
+    message,
+    path: event.url.pathname,
+    name: err?.name,
+    errorMessage: err?.message,
+    stack: err?.stack?.split("\n").slice(0, 8).join(" | "),
+  };
+  console.error("[ssr-error]", JSON.stringify(detail));
+  return {
+    message: `[diag] ${err?.name ?? "Error"}: ${err?.message ?? message} :: ${err?.stack?.split("\n").slice(0, 6).join(" || ") ?? ""}`,
+  };
+};
