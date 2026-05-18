@@ -19,8 +19,7 @@
     createTeamsCollection,
     fetchRoomState,
   } from "$lib/modules/game/core";
-  import { fetchRoomByCode, InviteButton } from "$lib/modules/room";
-  import { Button } from "$lib/ui/components/button";
+  import { fetchRoomByCode } from "$lib/modules/room";
   import { Alert, LoadingState } from "$lib/ui/components/alert";
   import { PublicKicker } from "$lib/components/layout";
   import type { GameModeId, Room } from "@partyround/schema";
@@ -147,65 +146,39 @@
 
 <div class="room-page">
   <div class="room-round-meta" aria-label={m.room_layout_status_aria()}>
+    <a class="room-round-meta__back" href="/app/dashboard" aria-label={m.room_layout_back_to_dashboard()}>
+      <ArrowLeft />
+    </a>
     <PublicKicker>{room?.name ?? roomCode}</PublicKicker>
     <span class="room-round-meta__cell">{m.room_layout_mode_label()} <strong>{modeLabel}</strong></span>
     <span class="room-round-meta__sep">·</span>
     <span class="room-round-meta__cell">
       {m.room_layout_seats_label()} <strong>{room ? m.room_layout_seats_value({ count: room.maxPlayers }) : m.room_layout_seats_unknown()}</strong>
     </span>
-    <span class="room-round-meta__sep">·</span>
-    <span class="room-round-meta__cell">{m.room_layout_code_label()} <strong>{roomCode}</strong></span>
-    <span class="room-round-meta__signal" class:is-warning={!connected || loadError}>
+    <span
+      class="room-round-meta__signal"
+      class:is-warning={!connected || loadError}
+      aria-live="polite"
+    >
       <i></i>
-      {signalLabel}
+      {loadError ? m.room_layout_signal_offline() : !connected ? m.room_layout_reconnecting() : signalLabel}
     </span>
   </div>
 
-  {#if !connected && !loadError}
-    <Alert class="room-warning-alert">{m.room_layout_reconnecting()}</Alert>
-  {/if}
-
-  <div class="room-grid">
-    <main class="room-stage-card">
-      {#if loadError}
-        <Alert variant="error">{m.room_layout_load_error()}</Alert>
-      {:else if !ready}
-        <LoadingState>{m.room_layout_connecting()}</LoadingState>
-      {:else}
-        {@render children()}
-      {/if}
-    </main>
-
-    <aside class="room-rail">
-      <div class="room-code-card">
-        <span class="room-code-card__kicker">{m.room_layout_code_card_kicker()}</span>
-        <div class="room-code-card__code">{roomCode}</div>
-        <p class="room-code-card__help">
-          {m.room_layout_code_card_help()}
-        </p>
-        <div class="room-code-card__actions">
-          <InviteButton {roomCode} />
-        </div>
-      </div>
-
-      <div class="room-share-card">
-        <PublicKicker>{m.room_layout_next_kicker()}</PublicKicker>
-        <Button href="/app/dashboard" variant="secondary" size="sm" class="room-back-button">
-          <ArrowLeft />
-          {m.room_layout_back_to_dashboard()}
-        </Button>
-      </div>
-    </aside>
-  </div>
+  <main class="room-stage-card">
+    {#if loadError}
+      <Alert variant="error">{m.room_layout_load_error()}</Alert>
+    {:else if !ready}
+      <LoadingState>{m.room_layout_connecting()}</LoadingState>
+    {:else}
+      {@render children()}
+    {/if}
+  </main>
 </div>
 
 <style>
-  :global(.room-back-button) {
-    width: 100%;
-  }
-
   .room-page {
-    width: min(100%, 78rem);
+    width: min(100%, 64rem);
     margin-inline: auto;
     padding: clamp(0.85rem, 2.5vw, 1.75rem) clamp(1.5rem, 5vw, 3rem) 4rem;
     display: flex;
@@ -213,28 +186,44 @@
     gap: 1.15rem;
   }
 
-  .room-page :global(.app-title) {
-    max-width: none;
-    font-size: clamp(2rem, 4vw, 3.2rem);
-    line-height: 0.98;
-  }
-
-  .room-page :global(.app-copy) {
-    max-width: 46rem;
-  }
-
-  /* Design's "round meta" strip at the top of the live room */
   .room-round-meta {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.9rem;
-    padding: 0.78rem 1.15rem;
+    padding: 0.6rem 0.7rem 0.6rem 0.6rem;
     background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
     border-radius: var(--radius);
     color: #525258;
     font-size: 0.82rem;
+  }
+
+  .room-round-meta__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    color: rgba(16, 16, 20, 0.62);
+    background: transparent;
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: 999px;
+    transition:
+      background 160ms,
+      color 160ms,
+      border-color 160ms;
+  }
+
+  .room-round-meta__back:hover {
+    color: #101014;
+    background: rgba(16, 16, 20, 0.05);
+    border-color: rgba(16, 16, 20, 0.16);
+  }
+
+  .room-round-meta__back :global(svg) {
+    width: 1rem;
+    height: 1rem;
   }
 
   .room-round-meta__cell {
@@ -284,20 +273,6 @@
     box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.18);
   }
 
-  /* Design's 2-col grid: stage card + right rail */
-  .room-grid {
-    display: grid;
-    grid-template-columns: 1fr 22.5rem;
-    gap: 1.15rem;
-    align-items: start;
-  }
-
-  @media (max-width: 900px) {
-    .room-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .room-stage-card {
     position: relative;
     overflow: hidden;
@@ -305,102 +280,7 @@
     border: 1px solid rgba(16, 16, 20, 0.1);
     border-radius: var(--radius);
     box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
-    padding: 1.5rem;
-  }
-
-  .room-rail {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-  }
-
-  .room-code-card {
-    position: relative;
-    overflow: hidden;
-    padding: 1.4rem;
-    color: rgba(255, 255, 255, 0.92);
-    background:
-      radial-gradient(circle at 86% 30%, rgba(245, 215, 92, 0.18), transparent 12rem),
-      radial-gradient(circle at 18% 14%, rgba(35, 183, 210, 0.18), transparent 14rem),
-      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: var(--radius);
-    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
-  }
-
-  .room-code-card__kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.32rem 0.6rem;
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 720;
-    text-transform: uppercase;
-    letter-spacing: 0;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-  }
-
-  .room-code-card__kicker::before {
-    width: 0.42rem;
-    height: 0.42rem;
-    content: "";
-    background: #f5d75c;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
-  }
-
-  .room-code-card__code {
-    margin-top: 0.8rem;
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 2.6rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.04em;
-  }
-
-  .room-code-card__help {
-    margin: 0.55rem 0 0;
-    color: rgba(255, 255, 255, 0.65);
-    font-size: 0.78rem;
-  }
-
-  .room-code-card__actions {
-    margin-top: 0.9rem;
-  }
-
-  .room-code-card__actions :global(.invite-button) {
-    color: #101014;
-    background: #fff;
-    border-color: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-  }
-
-  .room-code-card__actions :global(.invite-button:hover) {
-    color: #101014;
-    background: #fff;
-    border-color: #fff;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
-  }
-
-  .room-share-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    padding: 1rem 1.15rem;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow: 0 14px 30px rgba(16, 16, 20, 0.06);
-  }
-
-  :global(.room-warning-alert) {
-    color: #92400e;
-    background: rgba(255, 251, 235, 0.78);
-    border-color: rgba(245, 158, 11, 0.24);
+    padding: clamp(1rem, 3vw, 1.75rem);
   }
 
   @media (max-width: 640px) {
@@ -409,8 +289,9 @@
       padding-bottom: 5.5rem;
     }
 
-    .room-page :global(.app-title) {
-      font-size: 2.25rem;
+    .room-round-meta {
+      gap: 0.55rem;
+      font-size: 0.78rem;
     }
   }
 </style>
