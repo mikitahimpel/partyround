@@ -1,84 +1,67 @@
-import * as Alchemy from "alchemy";
-import * as Cloudflare from "alchemy/Cloudflare";
-import * as Effect from "effect/Effect";
-import * as Redacted from "effect/Redacted";
+import alchemy from "alchemy";
+import {
+  D1Database,
+  DurableObjectNamespace,
+  R2Bucket,
+  SvelteKit,
+  Worker,
+} from "alchemy/cloudflare";
 import type { RoomDO } from "./apps/server/src/room-do";
 
-const DB = Cloudflare.D1Database("partyround-db", {
-  name: "partyround-db",
+const app = await alchemy("partyround", {
+  password: process.env.ALCHEMY_PASSWORD,
 });
-const IMAGES = Cloudflare.R2Bucket("partyround-images");
-const ROOM_DO = Cloudflare.DurableObjectNamespace<RoomDO>("ROOM_DO", {
+
+const db = await D1Database("partyround-db", {
+  name: "partyround-db",
+  adopt: true,
+});
+
+const images = await R2Bucket("partyround-images", {
+  adopt: true,
+});
+
+const roomDo = DurableObjectNamespace<RoomDO>("ROOM_DO", {
   className: "RoomDO",
 });
 
-const workerSecretEnv = Object.fromEntries(
-  [
-    "BETTER_AUTH_SECRET",
-    "BETTER_AUTH_URL",
-    "BETTER_AUTH_TRUSTED_ORIGINS",
-    "DIAGNOSTIC_TOKEN",
-    "GOOGLE_AI_API_KEY",
-    "ANTHROPIC_API_KEY",
-  ].flatMap((name) => {
-    const value = process.env[name];
-    return value ? [[name, Redacted.make(value)]] : [];
-  }),
-);
-
-const Api = Cloudflare.Worker("partyround-api", {
+const api = await Worker("partyround-api", {
   name: "partyround-api",
-  main: "./apps/server/src/worker.ts",
+  entrypoint: "./apps/server/src/worker.ts",
   url: true,
-  env: workerSecretEnv,
-  compatibility: {
-    date: "2024-09-23",
-    flags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
-  },
+  adopt: true,
+  compatibilityDate: "2024-09-23",
+  compatibilityFlags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
   bindings: {
-    DB,
-    IMAGES,
-    ROOM_DO,
+    DB: db,
+    IMAGES: images,
+    ROOM_DO: roomDo,
+    BETTER_AUTH_SECRET: alchemy.secret(process.env.BETTER_AUTH_SECRET),
+    BETTER_AUTH_URL: alchemy.secret(process.env.BETTER_AUTH_URL),
+    BETTER_AUTH_TRUSTED_ORIGINS: alchemy.secret(process.env.BETTER_AUTH_TRUSTED_ORIGINS),
+    DIAGNOSTIC_TOKEN: alchemy.secret(process.env.DIAGNOSTIC_TOKEN),
+    GOOGLE_AI_API_KEY: alchemy.secret(process.env.GOOGLE_AI_API_KEY),
+    ANTHROPIC_API_KEY: alchemy.secret(process.env.ANTHROPIC_API_KEY),
   },
 });
 
-const Web = Cloudflare.StaticSite("partyround", {
+const web = await SvelteKit("partyround", {
   name: "partyround",
-  command: "pnpm --filter @partyround/web build",
-  outdir: "apps/web/.svelte-kit/cloudflare",
-  main: "./apps/web/worker.ts",
-  url: true,
-  compatibility: {
-    date: "2024-09-23",
-    flags: ["nodejs_compat"],
+  cwd: "./apps/web",
+  adopt: true,
+  compatibilityDate: "2024-09-23",
+  bindings: {
+    API_WORKER: api,
   },
-  assetsConfig: {
-    runWorkerFirst: true,
+  assets: {
+    directory: ".svelte-kit/cloudflare",
+    run_worker_first: true,
   },
 });
 
-export default Alchemy.Stack(
-  "partyround",
-  {
-    providers: Cloudflare.providers(),
-    state: Cloudflare.state(),
-  },
-  Effect.gen(function* () {
-    const api = yield* Api;
-    const web = yield* Web;
-    yield* web.bind`${api}`({
-      bindings: [
-        {
-          type: "service",
-          name: "API_WORKER",
-          service: api.workerName,
-        },
-      ],
-    });
+console.log({
+  url: web.url,
+  apiUrl: api.url,
+});
 
-    return {
-      url: web.url,
-      apiUrl: api.url,
-    };
-  }),
-);
+await app.finalize();

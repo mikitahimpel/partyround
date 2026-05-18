@@ -13,12 +13,10 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260503.1",
-    "@effect/platform-node": "4.0.0-beta.58",
     "@sveltejs/kit": "^2.59.0",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@types/node": "^25.5.0",
-    "alchemy": "2.0.0-beta.36",
-    "effect": "4.0.0-beta.58",
+    "alchemy": "^0.93.7",
     "typescript": "catalog:",
     "vite": "^8.0.10",
     "vite-plus": "^0.1.20",
