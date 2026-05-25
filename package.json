@@ -7,6 +7,9 @@
     "dev": "alchemy dev alchemy.run.ts",
     "dev:vite": "cd apps/web && pnpm vite dev",
     "vpr": "vp run",
+    "test": "vp test",
+    "test:e2e": "playwright test",
+    "test:all": "pnpm test && pnpm test:e2e",
     "deploy": "alchemy deploy alchemy.run.ts",
     "destroy": "alchemy destroy alchemy.run.ts",
     "db:generate": "cd packages/server/db && npx drizzle-kit generate"
@@ -14,6 +17,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260503.1",
     "@effect/platform-node": "4.0.0-beta.58",
+    "@playwright/test": "^1.60.0",
     "@sveltejs/kit": "^2.59.0",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@types/node": "^25.5.0",

@@ -3,6 +3,12 @@ node_modules
 .svelte-kit
 .alchemy
 
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
 # OS
 .DS_Store
 Thumbs.db
