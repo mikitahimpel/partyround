@@ -7,6 +7,7 @@
     GamePhase,
     GamePhaseHeader,
     GameCommandRow,
+    FinishedPhase,
   } from "$lib/modules/game/core";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import QuizConfigForm from "./quiz-config-form/quiz-config-form.svelte";
@@ -171,6 +172,17 @@
           </Button>
         </GameCommandRow>
       {/if}
+
+    {:else if status === "finished"}
+      <FinishedPhase>
+        {#snippet body()}
+          {#if teamMode === "teams" && teamScoreEntries.length > 0}
+            <TeamScoreboard teams={teamScoreEntries} />
+          {:else}
+            <Scoreboard entries={scoreEntries} />
+          {/if}
+        {/snippet}
+      </FinishedPhase>
     {/if}
   </GamePhase>
 {/key}

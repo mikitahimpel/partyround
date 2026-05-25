@@ -8,6 +8,7 @@
     GamePhase,
     GameCommandRow,
     PlayerListGrid,
+    FinishedPhase,
   } from "$lib/modules/game/core";
   import { Button } from "$lib/ui/components/button";
   import { PublicKicker } from "$lib/components/layout";
@@ -150,6 +151,17 @@
           </Button>
         </GameCommandRow>
       {/if}
+
+    {:else if status === "finished"}
+      <FinishedPhase>
+        {#snippet body()}
+          <PlayerListGrid class="who-card-table">
+            {#each sortedRoles as role}
+              <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+            {/each}
+          </PlayerListGrid>
+        {/snippet}
+      </FinishedPhase>
     {/if}
   </GamePhase>
 {/key}

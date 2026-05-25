@@ -7,7 +7,6 @@
     getQuestionsContext,
     getActionsContext,
     LobbyPhase,
-    FinishedPhase,
   } from "$lib/modules/game/core";
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
   import { QuizGame } from "$lib/modules/game/quiz";
@@ -76,9 +75,6 @@
           onReady={() => sendAction("ready", {})}
           onStart={() => sendAction("start", {})}
         />
-
-      {:else if currentStatus === "finished"}
-        <FinishedPhase players={players.data} />
 
       {:else if roomMode === "quiz"}
         <QuizGame
