@@ -53,14 +53,17 @@
 <style>
   .dashboard-room {
     display: grid;
-    grid-template-columns: 4rem 1fr auto;
+    grid-template-columns: var(--room-thumb-size, 4rem) 1fr auto;
     gap: 1rem;
     align-items: center;
     padding: 1rem;
     background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
     border-radius: var(--radius);
-    transition: all 200ms;
+    transition:
+      transform 200ms,
+      border-color 200ms,
+      box-shadow 200ms;
   }
 
   .dashboard-room:hover {
@@ -146,8 +149,7 @@
     background: rgba(16, 16, 20, 0.06);
   }
 
-  .dashboard-room :global(.room-thumb) {
-    width: 4rem;
-    height: 4rem;
+  .dashboard-room {
+    --room-thumb-size: 4rem;
   }
 </style>

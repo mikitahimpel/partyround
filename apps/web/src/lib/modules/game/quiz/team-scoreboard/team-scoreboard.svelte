@@ -55,22 +55,27 @@
   .inline-game-card {
     position: relative;
     overflow: hidden;
-    padding: 0.82rem;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 9rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62)),
-      rgba(255, 255, 255, 0.72);
+    padding: 0.82rem 1rem;
+    background: #fff;
     border: 1px solid rgba(16, 16, 20, 0.1);
     border-radius: var(--radius);
     box-shadow:
       0 18px 46px rgba(16, 16, 20, 0.075),
       inset 0 1px 0 rgba(255, 255, 255, 0.74);
-    backdrop-filter: blur(18px);
   }
+
+  .inline-game-card--leader {
+    background: #fffdf7;
+    box-shadow:
+      inset 2px 0 0 #ff6a3d,
+      0 18px 46px rgba(16, 16, 20, 0.075);
+  }
+
   :global(.team-scoreboard__card) {
     margin-left: auto;
     margin-right: auto;
-    max-width: 28rem;
+    width: 100%;
+    max-width: 42rem;
   }
   .team-scoreboard-list__items {
     display: grid;
@@ -91,19 +96,23 @@
     width: var(--space-6);
     font-size: var(--text-lg);
     line-height: var(--leading-lg);
-    font-weight: var(--font-bold);
-    color: #a3a3a3;
+    font-weight: 720;
+    color: rgba(16, 16, 20, 0.42);
+    font-variant-numeric: tabular-nums;
   }
   .team-scoreboard__name {
-    font-weight: var(--font-semibold);
-    color: #0a0a0a;
+    font-weight: 650;
+    color: #101014;
   }
   .team-scoreboard__score {
-    font-weight: var(--font-bold);
-    color: #0a0a0a;
+    font-weight: 760;
+    color: #101014;
+    font-variant-numeric: tabular-nums;
   }
   .team-scoreboard__members {
-    margin-left: var(--space-9);
+    margin: 0;
+    padding-left: var(--space-9);
+    list-style: none;
   }
   .team-scoreboard__members > * + * {
     margin-top: var(--space-1);
@@ -113,6 +122,7 @@
     justify-content: space-between;
     font-size: var(--text-sm);
     line-height: var(--leading-sm);
-    color: #737373;
+    color: rgba(16, 16, 20, 0.6);
+    font-variant-numeric: tabular-nums;
   }
 </style>

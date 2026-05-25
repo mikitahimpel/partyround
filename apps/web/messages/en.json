@@ -420,6 +420,8 @@
   "game_quiz_planning_title": "Quiz Setup",
   "game_quiz_planning_copy": "Choose a theme and let the room fill with questions.",
   "game_quiz_planning_waiting": "Waiting for the host to configure the quiz...",
+  "game_quiz_planning_attendee_title": "The host is building the quiz.",
+  "game_quiz_planning_attendee_copy": "Generating questions can take a few seconds. Stay on this screen — the game will start automatically once the host kicks off the round.",
   "game_quiz_playing_kicker": "Quiz",
   "game_quiz_playing_question_heading": "Question {number}",
   "game_quiz_playing_subtitle": "Choose with care. The room sees the score when the round flips.",

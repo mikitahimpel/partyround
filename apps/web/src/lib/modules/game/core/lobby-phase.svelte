@@ -88,7 +88,7 @@
   <footer class="lobby-actions">
     <Button
       onclick={onReady}
-      variant={isReady ? "outline" : "default"}
+      variant={isReady || isAdmin ? "outline" : "default"}
       size="lg"
       class="lobby-actions__ready"
       aria-pressed={isReady}

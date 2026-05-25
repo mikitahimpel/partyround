@@ -124,8 +124,13 @@
       <GamePhaseHeader>
         <div>
           <PublicKicker>{m.game_quiz_planning_kicker()}</PublicKicker>
-          <h2>{m.game_quiz_planning_title()}</h2>
-          <p>{m.game_quiz_planning_copy()}</p>
+          {#if isAdmin}
+            <h2>{m.game_quiz_planning_title()}</h2>
+            <p>{m.game_quiz_planning_copy()}</p>
+          {:else}
+            <h2>{m.game_quiz_planning_attendee_title()}</h2>
+            <p>{m.game_quiz_planning_attendee_copy()}</p>
+          {/if}
         </div>
       </GamePhaseHeader>
       {#if isAdmin}

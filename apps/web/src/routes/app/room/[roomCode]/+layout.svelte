@@ -275,12 +275,7 @@
 
   .room-stage-card {
     position: relative;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
-    padding: clamp(1rem, 3vw, 1.75rem);
+    padding-block: clamp(0.5rem, 2vw, 1rem);
   }
 
   @media (max-width: 640px) {

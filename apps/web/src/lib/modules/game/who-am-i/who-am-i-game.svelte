@@ -105,12 +105,12 @@
           <p>{currentMystery ? m.game_whoami_spotlight_seat_copy({ seat: currentMystery.position + 1 }) : m.game_whoami_spotlight_waiting_copy()}</p>
         </div>
       </div>
+      <GuessRoleForm />
       <PlayerListGrid class="who-card-table">
         {#each sortedRoles as role}
           <RoleCard {role} isCurrentUser={role.createdTo === userId} />
         {/each}
       </PlayerListGrid>
-      <GuessRoleForm />
 
     {:else if status === "round-ended"}
       <div class="who-stage who-stage--revealed">

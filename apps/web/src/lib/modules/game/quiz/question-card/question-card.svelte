@@ -22,9 +22,6 @@
   class="question-card question-card--{difficulty} question-card__shell"
   style={`--question-progress: ${progress}%`}
 >
-  <div class="question-card__art" aria-hidden="true">
-    <img src="/images/props/timer-puck.png" alt="" />
-  </div>
   <Card.Header>
     <div class="question-card__topline">
       <span class="question-card__progress-label">{m.game_quiz_question_card_progress({ number: questionNumber, total: totalQuestions })}</span>
@@ -79,25 +76,6 @@
     margin-left: auto;
     margin-right: auto;
     max-width: 42rem;
-  }
-
-  .question-card__art {
-    position: absolute;
-    top: -1.5rem;
-    right: -1.25rem;
-    z-index: 0;
-    width: 8.5rem;
-    height: 8.5rem;
-    pointer-events: none;
-    opacity: 0.18;
-  }
-
-  .question-card__art img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    filter: drop-shadow(0 16px 24px rgba(16, 16, 20, 0.16));
-    transform: rotate(9deg);
   }
 
   .question-card__topline,
@@ -191,11 +169,6 @@
   }
 
   @media (max-width: 640px) {
-    .question-card__art {
-      right: -2.2rem;
-      opacity: 0.11;
-    }
-
     .question-card__topline {
       align-items: flex-start;
       flex-direction: column;

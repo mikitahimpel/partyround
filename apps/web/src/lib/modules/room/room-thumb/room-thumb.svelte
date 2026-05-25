@@ -145,8 +145,8 @@
   .room-thumb {
     position: relative;
     display: block;
-    width: 3.25rem;
-    height: 3.25rem;
+    width: var(--room-thumb-size, 3.25rem);
+    height: var(--room-thumb-size, 3.25rem);
     flex-shrink: 0;
     overflow: hidden;
     background: #f1efe9;
