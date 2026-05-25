@@ -12,7 +12,7 @@
 
 <section class="auth-panel">
   <header class="auth-panel__head">
-    <h1 class="auth-panel__title">{title}</h1>
+    <h2 class="auth-panel__title">{title}</h2>
     <p class="auth-panel__copy">{subtitle}</p>
   </header>
 

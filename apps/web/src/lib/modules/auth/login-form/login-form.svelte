@@ -63,6 +63,7 @@
           <Input
             id={field.name}
             type="email"
+            autocomplete="email"
             placeholder={m.auth_login_email_placeholder()}
             value={field.state.value}
             aria-invalid={field.state.meta.errors.length > 0}
@@ -98,6 +99,7 @@
           <Input
             id={field.name}
             type="password"
+            autocomplete="current-password"
             placeholder="••••••••"
             value={field.state.value}
             aria-invalid={field.state.meta.errors.length > 0}
@@ -148,7 +150,6 @@
       {m.auth_login_signup_prompt()}
       <a href="/signup">{m.auth_login_signup_cta()}</a>
     </span>
-    <a href="/signup">{m.auth_login_forgot_password()}</a>
   {/snippet}
 </AuthPanel>
 
@@ -170,7 +171,7 @@
   }
 
   :global(.login-form__submit:focus-visible) {
-    outline: 2px solid rgba(255, 255, 255, 0.2) !important;
+    outline: 2px solid rgba(255, 255, 255, 0.85) !important;
     outline-offset: 2px !important;
     box-shadow: 0 4px 12px rgba(10, 10, 12, 0.18) !important;
   }

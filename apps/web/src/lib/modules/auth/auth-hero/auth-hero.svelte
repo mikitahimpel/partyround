@@ -136,7 +136,7 @@
     width: 100%;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 480px) {
     .auth-hero__art--mobile {
       display: none;
     }

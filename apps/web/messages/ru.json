@@ -50,6 +50,7 @@
   "auth_guest_join_name_placeholder": "Как тебя звать в игре?",
   "auth_guest_join_submit": "Войти в комнату",
   "auth_guest_join_submit_loading": "Заходим...",
+  "auth_guest_join_submit_error_default": "Не получилось зайти в комнату. Попробуй ещё раз через секунду.",
   "auth_guest_join_signup_prompt": "Аккаунт не нужен.",
   "auth_guest_join_signup_cta": "Создай его",
   "auth_guest_join_signup_suffix": ", чтобы сохранять историю.",

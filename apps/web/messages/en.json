@@ -50,6 +50,7 @@
   "auth_guest_join_name_placeholder": "What should friends call you?",
   "auth_guest_join_submit": "Enter room",
   "auth_guest_join_submit_loading": "Joining...",
+  "auth_guest_join_submit_error_default": "Couldn't join the room. Try again in a moment.",
   "auth_guest_join_signup_prompt": "No account needed.",
   "auth_guest_join_signup_cta": "Create one",
   "auth_guest_join_signup_suffix": "to save your history.",
