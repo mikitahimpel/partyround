@@ -4,11 +4,12 @@
   type Props = {
     kicker: string;
     title: string;
+    copy?: string;
     artSrc?: string;
     actions: Snippet;
   };
 
-  let { kicker, title, artSrc, actions }: Props = $props();
+  let { kicker, title, copy, artSrc, actions }: Props = $props();
 </script>
 
 <section class="landing-cta">
@@ -16,6 +17,9 @@
     <div class="landing-cta__copy">
       <span class="landing-cta__kicker">{kicker}</span>
       <h2>{title}</h2>
+      {#if copy}
+        <p class="landing-cta__lede">{copy}</p>
+      {/if}
       <div class="landing-cta__actions">
         {@render actions()}
       </div>
@@ -75,11 +79,19 @@
     font-size: 0.72rem;
     font-weight: 720;
     text-transform: uppercase;
-    letter-spacing: 0;
+    letter-spacing: 0.18em;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
     color: #fff;
+  }
+
+  .landing-cta__lede {
+    margin: 0.7rem 0 0;
+    max-width: 42rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.92rem;
+    line-height: 1.55;
   }
 
   .landing-cta__kicker::before {

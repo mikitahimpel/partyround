@@ -169,7 +169,7 @@
   >
     {#snippet actions()}
       <Button
-        href="/login"
+        href="/signup"
         size="lg"
         variant="secondary"
         rel="nofollow"

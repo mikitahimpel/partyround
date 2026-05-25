@@ -4,7 +4,6 @@
   import Seo from "$lib/components/seo.svelte";
   import { BrandLockup, PublicNav, PublicStage } from "$lib/components/layout";
   import { AuthHero, AuthHeroSwitch, GuestJoinForm } from "$lib/modules/auth";
-  import { LiveRoomChip } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
 
@@ -53,15 +52,6 @@
 
       <GuestJoinForm {roomCode} />
     {/snippet}
-    {#snippet sceneChip()}
-      <LiveRoomChip
-        status="live"
-        round={m.auth_guest_join_lobby_round()}
-        code={roomCode}
-        playerCount={4}
-        joinedLabel={m.auth_guest_join_lobby_joined({ count: 4 })}
-      />
-    {/snippet}
     {#snippet footer()}
       <AuthHeroSwitch>
         {m.auth_guest_join_signup_prompt()}
@@ -100,7 +90,7 @@
     font-size: var(--text-xs);
     font-weight: var(--font-semibold);
     text-transform: uppercase;
-    color: #a3a3a3;
+    color: rgba(16, 16, 20, 0.55);
   }
 
   :global(.join-meta__icon) {

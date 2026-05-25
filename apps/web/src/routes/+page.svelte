@@ -329,7 +329,7 @@
     font-size: var(--text-sm);
     line-height: var(--leading-sm);
     font-weight: var(--font-semibold);
-    color: #404040;
+    color: rgba(16, 16, 20, 0.55);
     text-underline-offset: 4px;
   }
 
@@ -395,8 +395,14 @@
 
   .landing-modes__grid {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    gap: 1.15rem;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 640px) {
+    .landing-modes__grid {
+      grid-template-columns: 1.05fr 1fr;
+    }
   }
 
   .landing-mode {
@@ -495,12 +501,6 @@
     letter-spacing: 0.04em;
     background: rgba(16, 185, 129, 0.13);
     border-radius: 999px;
-  }
-
-  @media (max-width: 768px) {
-    .landing-modes__grid {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (max-width: 640px) {
