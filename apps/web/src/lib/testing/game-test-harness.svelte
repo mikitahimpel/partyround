@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query";
   import type {
     Player,
     Role,
@@ -97,6 +98,12 @@
   setAnswersContext({ collection: answersCollection } as unknown as AnswersContext);
   setTeamsContext({ collection: teamsCollection } as unknown as TeamsContext);
   setActionsContext({ sendAction: initialSendAction });
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
 </script>
 
-{@render children()}
+<QueryClientProvider client={queryClient}>
+  {@render children()}
+</QueryClientProvider>
