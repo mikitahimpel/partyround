@@ -1,13 +1,13 @@
 <script lang="ts">
   import { ArrowRight, CircleAlert } from "@lucide/svelte";
   import { createForm } from "@tanstack/svelte-form";
-  import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getSessionStore, getApiClient } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { signup } from "../auth-service";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
+  import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import {
     AuthFieldSchemas,
     SignupFormSchema,
@@ -174,15 +174,10 @@
       selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
     >
       {#snippet children(state)}
-        <Button
-          type="submit"
-          size="lg"
-          class="signup-form__submit"
-          disabled={!state.canSubmit || state.isSubmitting}
-        >
+        <AuthSubmitButton disabled={!state.canSubmit || state.isSubmitting}>
           {state.isSubmitting ? m.auth_signup_submit_loading() : m.auth_signup_submit()}
           <ArrowRight />
-        </Button>
+        </AuthSubmitButton>
       {/snippet}
     </form.Subscribe>
   </form>
@@ -195,26 +190,3 @@
   {/snippet}
 </AuthPanel>
 
-<style>
-  :global(.signup-form__submit) {
-    width: 100%;
-    background: #0a0a0c !important;
-    color: #fff !important;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(10, 10, 12, 0.18) !important;
-  }
-
-  :global(.signup-form__submit:hover:not(:disabled)) {
-    background: #1a1a1f !important;
-  }
-
-  :global(.signup-form__submit:active:not(:disabled)) {
-    background: #000000 !important;
-  }
-
-  :global(.signup-form__submit:focus-visible) {
-    outline: 2px solid rgba(255, 255, 255, 0.85) !important;
-    outline-offset: 2px !important;
-    box-shadow: 0 4px 12px rgba(10, 10, 12, 0.18) !important;
-  }
-</style>
