@@ -30,7 +30,7 @@
     title="Claim a host pass."
     subtitle={m.auth_signup_subtitle()}
     hideSubtitleOnMobile
-    sceneSrc="/images/props/host-pass-stage.png"
+    sceneSrc="/images/props/host-pass-stage-cutout.png"
   >
     {#snippet panel()}
       <SignupForm />

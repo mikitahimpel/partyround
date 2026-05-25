@@ -126,7 +126,7 @@
       </div>
     </div>
 
-    <SceneCard src="/images/props/quiz-podium-stage.png" class="landing-hero-scene">
+    <SceneCard src="/images/props/quiz-podium-stage-cutout.png" class="landing-hero-scene">
       <LiveRoomChip
         status="live"
         statusLabel={m.landing_quiz_card_meta_label()}
