@@ -7,9 +7,8 @@
     "dev": "alchemy dev alchemy.run.ts",
     "dev:vite": "cd apps/web && pnpm vite dev",
     "vpr": "vp run",
-    "test": "vp test",
     "test:e2e": "playwright test",
-    "test:all": "pnpm test && pnpm test:e2e",
+    "test:all": "pnpm vpr test && pnpm test:e2e",
     "deploy": "alchemy deploy alchemy.run.ts",
     "destroy": "alchemy destroy alchemy.run.ts",
     "db:generate": "cd packages/server/db && npx drizzle-kit generate"

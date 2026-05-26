@@ -158,11 +158,6 @@ describe("Who Am I flow: connect → start → name roles → guess → finish",
       expect(getGameRow().status).toBe("playing");
       expect(roleRows.every((r) => r.name)).toBe(true);
 
-      // The player whose role is at activeRolePosition guesses first.
-      // Each player guesses their own assigned role name (createdTo === their userId).
-      const findRoleForPlayer = (userId: string) =>
-        roleRows.find((r) => r.createdTo === userId)!;
-
       // Drive the round to completion regardless of which player goes first.
       let safety = 5;
       while (getGameRow().status === "playing" && safety > 0) {
@@ -229,10 +224,7 @@ describe("Who Am I flow: connect → start → name roles → guess → finish",
       const wrongRole = roleRows.find((r) => r.position !== activePos)!;
       const wrongPlayerId = wrongRole.createdTo;
 
-      const result = (yield* handleWsMessage(
-        wrongPlayerId,
-        guessRoleMsg(wrongRole.name!),
-      )) as any;
+      const result = (yield* handleWsMessage(wrongPlayerId, guessRoleMsg(wrongRole.name!))) as any;
 
       expect(result.type).toBe("error");
       expect(result.code).toBe("ROLE_OUT_OF_TURN");

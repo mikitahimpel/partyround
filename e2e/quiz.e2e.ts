@@ -18,7 +18,10 @@ async function signupHost(page: Page, name: string, password: string) {
 
 async function createQuizRoom(page: Page): Promise<string> {
   await page.goto("/app/dashboard");
-  await page.getByLabel(/room name|stage name/i).first().fill("E2E Quiz");
+  await page
+    .getByLabel(/room name|stage name/i)
+    .first()
+    .fill("E2E Quiz");
   // Click Quiz mode button
   await page.getByRole("button", { name: /^Quiz/i }).first().click();
   // Open lobby
@@ -31,7 +34,11 @@ async function createQuizRoom(page: Page): Promise<string> {
   return match[1];
 }
 
-async function attendeeJoin(context: BrowserContext, roomCode: string, name: string): Promise<Page> {
+async function attendeeJoin(
+  context: BrowserContext,
+  roomCode: string,
+  name: string,
+): Promise<Page> {
   const page = await context.newPage();
   await page.goto(`/join/${roomCode}`);
   await page.getByLabel(/stage name|name/i).fill(name);
@@ -66,7 +73,10 @@ test.describe("Quiz — full FFA round", () => {
 
     // Host configures the quiz — pick easy difficulty + small question count, then generate.
     // (The form auto-fills sensible defaults; we trigger generation and accept.)
-    await host.getByRole("button", { name: /generate|configure|build|create quiz/i }).first().click();
+    await host
+      .getByRole("button", { name: /generate|configure|build|create quiz/i })
+      .first()
+      .click();
 
     // Wait for the LLM to return + preview to render (this can take 10-30s).
     await expect(host.getByRole("button", { name: /accept|start.*round/i })).toBeVisible({
@@ -75,17 +85,28 @@ test.describe("Quiz — full FFA round", () => {
     await host.getByRole("button", { name: /accept|start.*round/i }).click();
 
     // Both players now see the playing phase
-    await expect(host.getByRole("button").filter({ hasText: /^[A-Z]/i }).first()).toBeVisible({
+    await expect(
+      host
+        .getByRole("button")
+        .filter({ hasText: /^[A-Z]/i })
+        .first(),
+    ).toBeVisible({
       timeout: 15_000,
     });
 
     // Each player picks an answer (any option — we just verify state advances)
-    const hostFirstOption = host.getByRole("button").filter({ hasText: /^[A-Za-z]/ }).first();
+    const hostFirstOption = host
+      .getByRole("button")
+      .filter({ hasText: /^[A-Za-z]/ })
+      .first();
     await hostFirstOption.click();
     const hostSubmit = host.getByRole("button", { name: /submit answer|answer/i });
     if (await hostSubmit.isVisible().catch(() => false)) await hostSubmit.click();
 
-    const guestFirstOption = guest.getByRole("button").filter({ hasText: /^[A-Za-z]/ }).first();
+    const guestFirstOption = guest
+      .getByRole("button")
+      .filter({ hasText: /^[A-Za-z]/ })
+      .first();
     await guestFirstOption.click();
     const guestSubmit = guest.getByRole("button", { name: /submit answer|answer/i });
     if (await guestSubmit.isVisible().catch(() => false)) await guestSubmit.click();

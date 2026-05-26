@@ -23,10 +23,7 @@ const makeRole = (overrides: Partial<Role>): Role =>
     ...overrides,
   }) as Role;
 
-const players = [
-  makePlayer({ userId: "u1", isAdmin: true }),
-  makePlayer({ userId: "u2" }),
-];
+const players = [makePlayer({ userId: "u1", isAdmin: true }), makePlayer({ userId: "u2" })];
 
 describe("WhoAmIGame phase rendering", () => {
   test("planning phase renders CreateRoleForm", () => {

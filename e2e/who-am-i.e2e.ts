@@ -22,7 +22,10 @@ async function createWhoAmIRoom(page: Page): Promise<string> {
   // From dashboard, open the quick-launch form by clicking "Open lobby"
   // The dashboard's quick-launch field accepts a name and mode; default mode is who-am-i.
   await page.goto("/app/dashboard");
-  await page.getByLabel(/room name|stage name/i).first().fill("E2E Who Am I");
+  await page
+    .getByLabel(/room name|stage name/i)
+    .first()
+    .fill("E2E Who Am I");
   // Mode is "who-am-i" by default. Click the open-lobby CTA.
   await page.getByRole("button", { name: /open lobby/i }).click();
   // Lands on /app/room/create with form prefilled. Submit it.
@@ -35,7 +38,11 @@ async function createWhoAmIRoom(page: Page): Promise<string> {
   return match[1];
 }
 
-async function attendeeJoin(context: BrowserContext, roomCode: string, name: string): Promise<Page> {
+async function attendeeJoin(
+  context: BrowserContext,
+  roomCode: string,
+  name: string,
+): Promise<Page> {
   const page = await context.newPage();
   await page.goto(`/join/${roomCode}`);
   await page.getByLabel(/stage name|name/i).fill(name);

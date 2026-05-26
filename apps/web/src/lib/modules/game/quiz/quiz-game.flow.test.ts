@@ -220,7 +220,9 @@ describe("QuizGame phase rendering", () => {
 
     const { fireEvent } = await import("@testing-library/svelte");
     await fireEvent.click(screen.getByText("Paris").closest("button")!);
-    const submit = screen.getAllByRole("button").find((b) => /submit|answer/i.test(b.textContent ?? ""));
+    const submit = screen
+      .getAllByRole("button")
+      .find((b) => /submit|answer/i.test(b.textContent ?? ""));
     if (submit) {
       await fireEvent.click(submit);
       expect(sendAction).toHaveBeenCalled();

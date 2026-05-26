@@ -204,7 +204,9 @@ describe("Quiz flow: connect → start → configure → answer → finish (FFA)
       expect(storedAnswers.every((a) => a.isCorrect)).toBe(true);
 
       // Broadcasts should include game updates and answer inserts
-      const answerInserts = broadcasts.filter((b) => b.entity === "answer" && b.action === "insert");
+      const answerInserts = broadcasts.filter(
+        (b) => b.entity === "answer" && b.action === "insert",
+      );
       expect(answerInserts).toHaveLength(4);
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
