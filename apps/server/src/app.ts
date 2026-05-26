@@ -9,6 +9,7 @@ import {
   handleGetRoom,
   handleJoinRoom,
   handleListRooms,
+  handleQuizChat,
   handleSuggestRoles,
   handleUpdateRoom,
   roomRoutes,
@@ -115,6 +116,7 @@ const base = new Hono<HonoEnv>()
   .post("/rooms/:code/join", handleJoinRoom)
   .post("/rooms/:code/suggest-roles", handleSuggestRoles)
   .post("/rooms/:code/generate-quiz", handleGenerateQuiz)
+  .post("/rooms/:code/quiz-chat", handleQuizChat)
   .get("/rooms/:code", handleGetRoom)
   .put("/rooms/:code", handleUpdateRoom)
   .route("/auth", authRoutes)

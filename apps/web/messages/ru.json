@@ -483,5 +483,17 @@
   "game_quiz_preview_correct_label": "Правильно:",
   "game_quiz_preview_accept": "Начать викторину",
   "game_quiz_preview_regenerate": "Перегенерировать",
-  "game_quiz_preview_regenerate_loading": "Перегенерируем..."
+  "game_quiz_preview_regenerate_loading": "Перегенерируем...",
+  "game_quiz_chat_tab_form": "Быстрая генерация",
+  "game_quiz_chat_tab_chat": "Чат с ИИ",
+  "game_quiz_chat_empty_invite": "Расскажи, какой квиз тебе нужен — тема, сложность, настроение.",
+  "game_quiz_chat_example_one": "10 средних вопросов про фильмы 90-х",
+  "game_quiz_chat_example_two": "Сделай вопросы по науке сложнее",
+  "game_quiz_chat_input_placeholder": "Попроси изменения, добавь тему, задай тон…",
+  "game_quiz_chat_send": "Отправить",
+  "game_quiz_chat_send_loading": "Думаю…",
+  "game_quiz_chat_thinking": "Набирает…",
+  "game_quiz_chat_questions_updated": "Превью обновлено ниже.",
+  "game_quiz_chat_error": "Не удалось связаться с моделью. Попробуй ещё раз.",
+  "game_quiz_chat_kicker": "Итерация с ИИ"
 }

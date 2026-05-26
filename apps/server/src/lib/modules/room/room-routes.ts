@@ -160,6 +160,38 @@ export const handleGenerateQuiz = async (c: RoomRouteContext) => {
   );
 };
 
+export const handleQuizChat = async (c: RoomRouteContext) => {
+  const body = await c.req.json();
+
+  const aiConfig = getAiConfig(c.env);
+  if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
+
+  const { makeAiModelLayer } = await import("../game/ai/model-layer");
+  const { QuizChatService, makeQuizChatLayer } = await import("../game/ai/quiz-chat");
+  const layer = Layer.merge(makeQuizChatLayer(), c.get("layer")).pipe(
+    Layer.provide(makeAiModelLayer(aiConfig)),
+  );
+
+  const locale = typeof body.locale === "string" ? body.locale : "en";
+  const messages = Array.isArray(body.messages) ? body.messages : [];
+
+  return runWithLayerForHono(
+    c,
+    Effect.gen(function* () {
+      yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
+      return yield* Effect.flatMap(QuizChatService, (s) =>
+        s.chat({
+          messages,
+          currentQuestions: body.currentQuestions,
+          config: body.config,
+          locale,
+        }),
+      );
+    }),
+    layer,
+  );
+};
+
 roomRoutes.post("/", handleCreateRoom);
 roomRoutes.get("/:code", handleGetRoom);
 roomRoutes.get("/", handleListRooms);
@@ -167,3 +199,4 @@ roomRoutes.put("/:code", handleUpdateRoom);
 roomRoutes.post("/:code/join", handleJoinRoom);
 roomRoutes.post("/:code/suggest-roles", handleSuggestRoles);
 roomRoutes.post("/:code/generate-quiz", handleGenerateQuiz);
+roomRoutes.post("/:code/quiz-chat", handleQuizChat);

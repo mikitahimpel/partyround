@@ -15,6 +15,12 @@ export { makeGoogleLanguageModelLayer } from "./ai/google";
 export { makeAiModelLayer } from "./ai/model-layer";
 export { type AiModelConfig, type AiProvider } from "./ai/model";
 export { QuizGeneratorService, makeQuizGeneratorLayer, hashQuestion } from "./ai/quiz-generator";
+export {
+  QuizChatService,
+  makeQuizChatLayer,
+  QuizChatMessage,
+  QuizChatReplySpec,
+} from "./ai/quiz-chat";
 export { RoleSuggesterService, makeRoleSuggesterLayer } from "./ai/role-suggester";
 export { CoverImageService, makeCoverImageLayer } from "./ai/cover-image";
 export * from "./game-errors";
