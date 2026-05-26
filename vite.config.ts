@@ -12,7 +12,6 @@ export default defineConfig({
           "pnpm --filter @partyround/server exec tsc -p tsconfig.json --noEmit",
         ].join(" && "),
       },
-      test: { command: "vp test" },
       build: {
         command: "pnpm -r build",
         env: ["NODE_ENV"],

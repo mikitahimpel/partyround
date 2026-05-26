@@ -57,7 +57,7 @@ jobs:
         run: pnpm vpr typecheck
 
       - name: Test
-        run: pnpm vpr test
+        run: pnpm test
 
       - name: Build
         run: pnpm vpr build
