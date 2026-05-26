@@ -48,6 +48,7 @@
 
 <style>
   .app-shell {
+    --app-shell-max-width: 64rem;
     display: grid;
     min-height: 100svh;
     grid-template-rows: auto 1fr;
@@ -81,6 +82,14 @@
     background:
       radial-gradient(circle at 16% 10%, rgba(35, 183, 210, 0.08), transparent 18rem),
       linear-gradient(145deg, #f7f8fa 0%, #eef2f4 55%, #f7f1e9 100%);
+  }
+
+  .app-shell:has(:global(.dashboard-page)) {
+    --app-shell-max-width: 78rem;
+  }
+
+  .app-shell:has(:global(.create-page)) {
+    --app-shell-max-width: 46rem;
   }
 
   .app-main {
