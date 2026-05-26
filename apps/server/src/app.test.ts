@@ -41,10 +41,7 @@ describe("app routes", () => {
     expect(response.status).toBe(200);
     expect(idFromName).toHaveBeenCalledWith("ABC123");
     expect(get).toHaveBeenCalledWith("room-id");
-    expect(durableObjectFetch).toHaveBeenCalledWith(request.url, {
-      method: "GET",
-      headers: request.headers,
-    });
+    expect(durableObjectFetch).toHaveBeenCalledWith(request);
   });
 
   test("uses the Durable Object room runtime in development", async () => {
@@ -71,10 +68,7 @@ describe("app routes", () => {
 
       expect(response.status).toBe(200);
       expect(idFromName).toHaveBeenCalledWith("ABC123");
-      expect(durableObjectFetch).toHaveBeenCalledWith(request.url, {
-        method: "GET",
-        headers: request.headers,
-      });
+      expect(durableObjectFetch).toHaveBeenCalledWith(request);
     } finally {
       if (runtimeEnv) {
         if (previousNodeEnv === undefined) {
