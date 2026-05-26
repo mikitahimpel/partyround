@@ -26,17 +26,11 @@ const proxyRoomRequest = (c: {
   const roomCode = c.req.param("roomCode");
   const id = c.env.ROOM_DO.idFromName(roomCode);
   const stub = c.env.ROOM_DO.get(id);
-  const request = c.req.raw;
-  const init: RequestInit = {
-    method: request.method,
-    headers: request.headers,
-  };
-
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    init.body = request.body;
-  }
-
-  return stub.fetch(request.url, init);
+  // Pass the original Request through unchanged. The Workers runtime strips
+  // `Upgrade` (and other forbidden headers) when a Request is reconstructed
+  // from `init.headers`, which would silently turn a WebSocket handshake into
+  // a plain GET and make the DO answer with 404.
+  return stub.fetch(c.req.raw);
 };
 
 const summarizeBinding = (value: unknown) => ({
