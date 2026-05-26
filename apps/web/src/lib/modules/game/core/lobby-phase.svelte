@@ -85,7 +85,7 @@
     {/if}
   </section>
 
-  <footer class="lobby-actions">
+  <footer class="lobby-actions" class:lobby-actions--solo={!isAdmin}>
     <Button
       onclick={onReady}
       variant={isReady || isAdmin ? "outline" : "default"}
@@ -326,6 +326,10 @@
     gap: 0.65rem;
   }
 
+  .lobby-actions--solo {
+    justify-content: center;
+  }
+
   :global(.lobby-actions__ready) {
     flex: 1 1 auto;
     min-height: 3.25rem;
@@ -334,6 +338,11 @@
   :global(.lobby-actions__start) {
     flex: 1 1 auto;
     min-height: 3.25rem;
+  }
+
+  .lobby-actions--solo :global(.lobby-actions__ready) {
+    flex: 0 1 auto;
+    width: min(22rem, 100%);
   }
 
   :global(.lobby-actions__icon) {

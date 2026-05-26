@@ -86,7 +86,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: min(100%, 76rem);
+    width: min(100%, var(--app-shell-max-width, 64rem));
     min-height: 3.25rem;
     margin-inline: auto;
     padding: 0.4rem 0.55rem 0.4rem 0.7rem;

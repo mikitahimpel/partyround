@@ -45,23 +45,26 @@
 </script>
 
 <form class="create-page" onsubmit={handleSubmit}>
-  <div class="create-meta" aria-label={m.room_create_meta_aria()}>
-    <a class="create-meta__back" href="/app/dashboard" aria-label={m.room_create_back_to_dashboard()}>
-      <ArrowLeft />
-    </a>
-    <span class="create-meta__kicker">
-      <i></i>
-      {m.room_create_meta_kicker()}
-    </span>
-    <span class="create-meta__cell">{m.room_layout_mode_label()} <strong>{modeLabel}</strong></span>
-    <span class="create-meta__sep">·</span>
-    <span class="create-meta__cell">{m.room_layout_seats_label()} <strong>{seatsLabel}</strong></span>
-    <span class="create-meta__status" aria-live="polite">
-      <i></i>
-      {m.room_create_meta_status()}
-    </span>
+  <div class="create-meta-band">
+    <div class="create-meta" aria-label={m.room_create_meta_aria()}>
+      <a class="create-meta__back" href="/app/dashboard" aria-label={m.room_create_back_to_dashboard()}>
+        <ArrowLeft />
+      </a>
+      <span class="create-meta__kicker">
+        <i></i>
+        {m.room_create_meta_kicker()}
+      </span>
+      <span class="create-meta__cell">{m.room_layout_mode_label()} <strong>{modeLabel}</strong></span>
+      <span class="create-meta__sep">·</span>
+      <span class="create-meta__cell">{m.room_layout_seats_label()} <strong>{seatsLabel}</strong></span>
+      <span class="create-meta__status" aria-live="polite">
+        <i></i>
+        {m.room_create_meta_status()}
+      </span>
+    </div>
   </div>
 
+  <div class="create-column">
   <section class="create-hero">
     <div class="create-hero__lead">
       <span class="create-hero__kicker">
@@ -116,16 +119,15 @@
       <ArrowRight class="create-actions__icon" />
     </Button>
   </footer>
+  </div>
 </form>
 
 <style>
   .create-page {
-    width: min(100%, 46rem);
-    margin-inline: auto;
-    padding: clamp(0.85rem, 2.5vw, 1.75rem) clamp(1.5rem, 5vw, 3rem) 4rem;
     display: flex;
     flex-direction: column;
     gap: 1.15rem;
+    padding-block: clamp(0.85rem, 2.5vw, 1.75rem) 4rem;
     min-height: 100dvh;
   }
 
@@ -136,8 +138,23 @@
     }
   }
 
+  .create-meta-band {
+    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+  }
+
+  .create-column {
+    width: min(100%, 46rem);
+    margin-inline: auto;
+    padding-inline: clamp(1.5rem, 5vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
   /* Meta strip */
   .create-meta {
+    width: min(100%, 46rem);
+    margin-inline: auto;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -395,6 +412,14 @@
   @media (max-width: 640px) {
     .create-page {
       padding-block: 0.75rem 1.25rem;
+      gap: 0.85rem;
+    }
+
+    .create-meta-band {
+      padding-inline: 0.7rem;
+    }
+
+    .create-column {
       padding-inline: 1rem;
       gap: 0.85rem;
     }

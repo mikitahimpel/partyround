@@ -328,7 +328,7 @@
     padding: 0.32rem;
     background: rgba(255, 255, 255, 0.66);
     border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 0.65rem;
+    border-radius: var(--radius);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
   }
 
@@ -346,7 +346,7 @@
     text-align: center;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 0.5rem;
+    border-radius: calc(var(--radius) - 0.32rem);
     cursor: pointer;
     transition:
       background-color 160ms ease,
