@@ -5,6 +5,7 @@
   import { ArrowLeft, ArrowRight } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
+  import { Alert } from "$lib/ui/components/alert";
   import { getApiClient } from "$lib/core";
   import { RoomCreateForm, createRoom, type CreateRoomParams } from "$lib/modules/room";
   import type { QuizTeamMode } from "@partyround/schema";
@@ -93,7 +94,7 @@
   />
 
   {#if mutation.isError}
-    <p class="create-error">{m.room_create_form_submit_error()}</p>
+    <Alert variant="error">{m.room_create_form_submit_error()}</Alert>
   {/if}
 
   <footer class="create-actions">
@@ -354,12 +355,6 @@
     border-color: rgba(255, 255, 255, 0.45);
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
     outline: none;
-  }
-
-  .create-error {
-    margin: 0;
-    color: #b91c1c;
-    font-size: 0.88rem;
   }
 
   /* Footer actions — clone of .lobby-actions */

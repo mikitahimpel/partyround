@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slide } from "svelte/transition";
   import { Minus, Plus, Users, User } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
   import type { QuizTeamMode } from "@partyround/schema";
@@ -113,7 +114,7 @@
   </section>
 
   {#if mode === "quiz"}
-    <section class="create-form__section">
+    <section class="create-form__section" transition:slide={{ duration: 220 }}>
       <header class="create-section-head">
         <h2 class="create-section-head__title" id="teamMode-label">{m.room_create_section_teams_title()}</h2>
         <span class="create-section-head__pill">{m.room_create_section_teams_caption()}</span>
@@ -200,7 +201,7 @@
     gap: 0.75rem;
   }
 
-  :global(.btn.mode-picker__button) {
+  :global([data-slot="button"].mode-picker__button) {
     width: 100%;
     height: auto;
     min-height: 5.5rem;
@@ -302,6 +303,7 @@
     opacity: 1;
     outline: none;
     color: #101014;
+    background: #fff;
     box-shadow: 0 0 0 2px rgba(16, 16, 20, 0.18);
     border-radius: 0.5rem;
   }
@@ -377,11 +379,11 @@
   }
 
   @media (max-width: 640px) {
-    .room-create-form {
+    .create-form {
       gap: 0.85rem;
     }
 
-    .create-section {
+    .create-form__section {
       gap: 0.55rem;
     }
 
@@ -399,7 +401,7 @@
       gap: 0.45rem;
     }
 
-    :global(.btn.mode-picker__button) {
+    :global([data-slot="button"].mode-picker__button) {
       min-height: 3.6rem;
       padding-block: 0.55rem;
     }

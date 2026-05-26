@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { ArrowRight, Gamepad2, Link, Sparkles, Users } from "@lucide/svelte";
+  import { ArrowRight, Gamepad2, Link, Users } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
   import {
     BrandLockup,
@@ -10,7 +10,7 @@
     PublicNav,
     PublicStage,
   } from "$lib/components/layout";
-  import { FaqCard } from "$lib/modules/landing";
+  import { CtaBand, FaqCard, LiveRoomChip, SceneCard } from "$lib/modules/landing";
   import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -85,7 +85,7 @@
       </div>
 
       <div class="partygames-hero__ctas">
-        <Button href="/login" size="lg" class="partygames-hero__cta">
+        <Button href="/signup" size="lg" class="partygames-hero__cta">
           {m.landing_partygames_cta_create()}
           <ArrowRight />
         </Button>
@@ -95,41 +95,29 @@
       </div>
     </div>
 
-    <div class="collage-board collage-board--scene-card partygames-hero__art" aria-hidden="true">
-      <div class="collage-halo"></div>
-      <img
-        class="collage-room collage-room--scene collage-room--lobby"
-        src="/images/props/lobby-invite-stage.png"
-        alt=""
+    <SceneCard src="/images/props/lobby-invite-stage.png" class="partygames-hero__scene">
+      <LiveRoomChip
+        status="live"
+        statusLabel={m.landing_partygames_card_meta_label()}
+        round={m.landing_partygames_card_meta_status()}
+        code={m.landing_partygames_card_headline()}
+        playerCount={4}
+        joinedLabel={m.landing_partygames_card_players_caption({ count: 4 })}
       />
-      <div class="landing-room-card">
-        <div class="landing-room-card__meta">
-          <span><i></i> {m.landing_partygames_card_meta_label()}</span>
-          <span>{m.landing_partygames_card_meta_status()}</span>
-        </div>
-        <strong>{m.landing_partygames_card_headline()}</strong>
-        <div class="landing-room-card__players">
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <em>{m.landing_partygames_card_players_caption({ count: 4 })}</em>
-        </div>
-      </div>
-    </div>
+    </SceneCard>
   </section>
 
   <section class="partygames-features">
     <article class="story-card">
       <Link class="partygames-feature__icon" />
-      <h2 class="font-clash partygames-feature__title">{m.landing_partygames_feature1_title()}</h2>
+      <h3 class="font-clash partygames-feature__title">{m.landing_partygames_feature1_title()}</h3>
       <p class="partygames-feature__copy">
         {m.landing_partygames_feature1_copy()}
       </p>
     </article>
     <article class="story-card">
       <Gamepad2 class="partygames-feature__icon" />
-      <h2 class="font-clash partygames-feature__title">{m.landing_partygames_feature2_title()}</h2>
+      <h3 class="font-clash partygames-feature__title">{m.landing_partygames_feature2_title()}</h3>
       <p class="partygames-feature__copy">
         {m.landing_partygames_feature2_copy_before()}
         <a href="/who-am-i-game-online" class="partygames-feature__link">{m.landing_partygames_feature2_link_whoami()}</a>{m.landing_partygames_feature2_copy_middle()}
@@ -138,7 +126,7 @@
     </article>
     <article class="story-card">
       <Users class="partygames-feature__icon" />
-      <h2 class="font-clash partygames-feature__title">{m.landing_partygames_feature3_title()}</h2>
+      <h3 class="font-clash partygames-feature__title">{m.landing_partygames_feature3_title()}</h3>
       <p class="partygames-feature__copy">
         {m.landing_partygames_feature3_copy()}
       </p>
@@ -165,19 +153,25 @@
     </div>
   </section>
 
-  <section class="cta-band partygames-ctaband">
-    <div>
-      <Sparkles class="partygames-ctaband__icon" />
-      <h2 class="font-clash partygames-ctaband__title">{m.landing_partygames_cta_band_title()}</h2>
-      <p class="partygames-ctaband__copy">
-        {m.landing_partygames_cta_band_copy()}
-      </p>
-    </div>
-    <Button href="/login" size="lg" variant="secondary" class="partygames-ctaband__button">
-      {m.landing_partygames_cta_band_button()}
-      <ArrowRight />
-    </Button>
-  </section>
+  <CtaBand
+    kicker={m.landing_partygames_cta_band_kicker()}
+    title={m.landing_partygames_cta_band_title()}
+    copy={m.landing_partygames_cta_band_copy()}
+    artSrc="/images/props/invite-code-tile.png"
+  >
+    {#snippet actions()}
+      <Button
+        href="/signup"
+        size="lg"
+        variant="secondary"
+        rel="nofollow"
+        class="landing-cta__btn-primary"
+      >
+        {m.landing_partygames_cta_band_button()}
+        <ArrowRight />
+      </Button>
+    {/snippet}
+  </CtaBand>
 </PublicStage>
 
 <style>
@@ -246,262 +240,9 @@
       width: auto;
     }
   }
-  .partygames-hero__art {
-    min-height: 24rem;
-  }
-
-  /* Collage hero art */
-  .collage-board {
-    position: relative;
-    min-height: min(48vw, 35rem);
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 62% 44%, rgba(35, 183, 210, 0.24), transparent 17rem),
-      radial-gradient(circle at 20% 22%, rgba(255, 106, 61, 0.18), transparent 15rem),
-      radial-gradient(circle at 76% 78%, rgba(245, 215, 92, 0.1), transparent 14rem),
-      linear-gradient(145deg, #19191d 0%, #0f1013 58%, #07080a 100%);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow:
-      0 28px 80px rgba(16, 16, 20, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  }
-
-  .collage-board::before {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    content: "";
-    background:
-      linear-gradient(90deg, rgba(7, 8, 10, 0.22), transparent 42%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 34%);
-    mix-blend-mode: normal;
-  }
-
-  .collage-board::after {
-    position: absolute;
-    right: 4%;
-    bottom: 5%;
-    z-index: -1;
-    width: min(72%, 35rem);
-    height: 12%;
-    content: "";
-    background: radial-gradient(ellipse, rgba(16, 16, 20, 0.16), transparent 68%);
-    filter: blur(14px);
-  }
-
-  .collage-halo {
-    position: absolute;
-    inset: 8% 7% 12% 19%;
-    background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025)),
-      radial-gradient(circle at 22% 18%, rgba(255, 106, 61, 0.16), transparent 16rem),
-      radial-gradient(circle at 78% 24%, rgba(35, 183, 210, 0.2), transparent 18rem);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 45% 55% 50% 50%;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transform: rotate(-9deg);
-  }
-
-  .collage-room {
-    position: absolute;
-    right: -19%;
-    bottom: -26%;
-    width: min(118%, 46rem);
-    opacity: 0.82;
-    filter: brightness(0.78) saturate(0.82) contrast(1.12) hue-rotate(178deg)
-      drop-shadow(0 24px 48px rgba(0, 0, 0, 0.32));
-    mask-image:
-      linear-gradient(180deg, transparent 0%, #000 9%, #000 82%, transparent 100%),
-      radial-gradient(ellipse at 58% 60%, #000 0 58%, transparent 78%);
-  }
-
-  .collage-room--scene {
-    right: -5%;
-    bottom: -14%;
-    width: 112%;
-    opacity: 0.9;
-    filter: brightness(0.86) saturate(0.94) contrast(1.08)
-      drop-shadow(0 24px 46px rgba(0, 0, 0, 0.32));
-    mask-image:
-      linear-gradient(180deg, transparent 0%, #000 7%, #000 86%, transparent 100%),
-      radial-gradient(ellipse at 52% 56%, #000 0 64%, transparent 82%);
-  }
-
-  .collage-room--lobby {
-    right: -8%;
-    bottom: -16%;
-    width: 118%;
-  }
-
-  @media (min-width: 1024px) {
-    .collage-board--scene-card .collage-halo {
-      display: none;
-    }
-
-    .collage-board--scene-card .collage-room--scene {
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 52%;
-      opacity: 1;
-      filter: brightness(0.98) saturate(1.04) contrast(1.02);
-      mask-image: none;
-    }
-
-    .collage-board--scene-card .collage-room--lobby {
-      object-position: center 56%;
-    }
-
-    .collage-board--scene-card::before {
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 26%),
-        linear-gradient(90deg, rgba(7, 8, 10, 0.08), transparent 42%);
-    }
-  }
-
-  @media (max-width: 1023px) {
-    .collage-board {
-      min-height: 24rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .collage-board {
-      min-height: 18rem;
-    }
-
-    .collage-room {
-      right: -16%;
-      bottom: -10%;
-      width: min(112%, 28rem);
-    }
-
-    .collage-room--scene {
-      right: -5%;
-      bottom: -13%;
-      width: 112%;
-    }
-
-    .collage-room--lobby {
-      right: 50%;
-      bottom: -24%;
-      width: min(128%, 31rem);
-      transform: translateX(50%);
-    }
-  }
-
-  /* Live room chip overlay (inside the collage hero) */
-  .landing-room-card {
-    position: absolute;
-    right: 1.25rem;
-    bottom: 1.25rem;
-    display: grid;
-    z-index: 4;
-    min-width: 12.25rem;
-    gap: 0.62rem;
-    padding: 0.95rem;
-    color: #fff;
-    background:
-      radial-gradient(circle at 10% 10%, rgba(35, 183, 210, 0.14), transparent 9rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)),
-      rgba(10, 10, 12, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: var(--radius);
-    box-shadow:
-      0 20px 48px rgba(0, 0, 0, 0.34),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(22px);
-  }
-
-  .landing-room-card__meta,
-  .landing-room-card__players {
-    display: flex;
-    align-items: center;
-  }
-
-  .landing-room-card__meta {
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .landing-room-card__meta span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: rgba(255, 255, 255, 0.62);
-    font-size: 0.62rem;
-    font-weight: 780;
-    text-transform: uppercase;
-    letter-spacing: 0;
-  }
-
-  .landing-room-card__meta i {
-    width: 0.42rem;
-    height: 0.42rem;
-    background: #ff6a3d;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.16);
-  }
-
-  .landing-room-card strong {
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 2.2rem;
-    font-weight: 680;
-    line-height: 0.88;
-    letter-spacing: 0;
-  }
-
-  .landing-room-card__players {
-    gap: 0.34rem;
-  }
-
-  .landing-room-card__players span {
-    width: 1.15rem;
-    height: 1.15rem;
-    border: 2px solid #101014;
-    border-radius: 999px;
-    background: #23b7d2;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
-  }
-
-  .landing-room-card__players span:nth-child(2) {
-    margin-left: -0.52rem;
-    background: #ff6a3d;
-  }
-
-  .landing-room-card__players span:nth-child(3) {
-    margin-left: -0.52rem;
-    background: #f5d75c;
-  }
-
-  .landing-room-card__players span:nth-child(4) {
-    margin-left: -0.52rem;
-    background: #fff4da;
-  }
-
-  .landing-room-card__players em {
-    margin-left: 0.24rem;
-    color: rgba(255, 255, 255, 0.54);
-    font-size: 0.72rem;
-    font-style: normal;
-    font-weight: 780;
-  }
-
-  @media (max-width: 640px) {
-    .landing-room-card {
-      right: 0.75rem;
-      bottom: 0.75rem;
-      min-width: 8.5rem;
-      padding: 0.7rem 0.78rem;
-    }
-
-    .landing-room-card strong {
-      font-size: 1.25rem;
-    }
+  :global(.partygames-hero__scene) {
+    width: 100%;
+    justify-self: stretch;
   }
 
   /* Features */
@@ -557,7 +298,7 @@
     margin-top: var(--space-3);
     font-size: var(--text-sm);
     line-height: 1.5rem;
-    color: #525252;
+    color: rgba(16, 16, 20, 0.55);
   }
   .partygames-feature__link {
     font-weight: var(--font-semibold);
@@ -598,7 +339,7 @@
   .partygames-why__copy {
     font-size: var(--text-base);
     line-height: 1.75rem;
-    color: #525252;
+    color: rgba(16, 16, 20, 0.55);
   }
 
   .partygames-faq {
@@ -615,68 +356,6 @@
     margin-top: var(--space-3);
     font-size: var(--text-sm);
     line-height: 1.5rem;
-    color: #525252;
-  }
-
-  .cta-band {
-    position: relative;
-    z-index: 10;
-    overflow: hidden;
-    color: #fff;
-    background:
-      radial-gradient(circle at 88% 24%, rgba(245, 215, 92, 0.16), transparent 13rem),
-      radial-gradient(circle at 12% 20%, rgba(35, 183, 210, 0.16), transparent 12rem),
-      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius);
-    box-shadow:
-      0 24px 70px rgba(16, 16, 20, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.13);
-  }
-
-  /* CTA band */
-  .partygames-ctaband {
-    margin-left: auto;
-    margin-right: auto;
-    display: flex;
-    width: 100%;
-    max-width: 72rem;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-5);
-    padding: var(--space-6);
-  }
-  @media (min-width: 640px) {
-    .partygames-ctaband {
-      flex-direction: row;
-      align-items: center;
-    }
-  }
-  :global(.partygames-ctaband__icon) {
-    margin-bottom: var(--space-3);
-    width: var(--space-5);
-    height: var(--space-5);
-    color: #f5d75c;
-  }
-  .partygames-ctaband__title {
-    font-size: var(--text-3xl);
-    font-weight: var(--font-semibold);
-    line-height: var(--leading-tight);
-  }
-  .partygames-ctaband__copy {
-    margin-top: var(--space-2);
-    max-width: 42rem;
-    font-size: var(--text-sm);
-    line-height: 1.5rem;
-    color: rgb(255 255 255 / 0.7);
-  }
-  :global(.partygames-ctaband__button) {
-    width: 100%;
-  }
-  @media (min-width: 640px) {
-    :global(.partygames-ctaband__button) {
-      width: auto;
-    }
+    color: rgba(16, 16, 20, 0.55);
   }
 </style>

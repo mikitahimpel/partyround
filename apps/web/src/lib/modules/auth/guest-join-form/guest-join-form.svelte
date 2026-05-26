@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowRight } from "@lucide/svelte";
+  import { ArrowRight, CircleAlert } from "@lucide/svelte";
   import { Button } from "$lib/ui/components/button";
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
@@ -17,14 +17,20 @@
   let { roomCode }: Props = $props();
   let displayName = $state("");
   let joining = $state(false);
+  let submitError = $state<string | null>(null);
 
   async function handleSubmit() {
     const trimmedName = displayName.trim();
     if (joining || !trimmedName) return;
 
     joining = true;
+    submitError = null;
     try {
       await joinRoomAsGuest(apiClient, sessionStore, roomCode, trimmedName);
+    } catch (error) {
+      submitError = error instanceof Error && error.message
+        ? error.message
+        : m.auth_guest_join_submit_error_default();
     } finally {
       joining = false;
     }
@@ -36,15 +42,23 @@
     <Label for="displayName">{m.auth_guest_join_name_label()}</Label>
     <Input
       id="displayName"
+      autocomplete="name"
       bind:value={displayName}
       placeholder={m.auth_guest_join_name_placeholder()}
+      oninput={() => { submitError = null; }}
       required
     />
   </div>
 
+  {#if submitError}
+    <p class="guest-join-form__error" role="alert">
+      <CircleAlert aria-hidden="true" />
+      <span>{submitError}</span>
+    </p>
+  {/if}
+
   <Button
-    type="button"
-    onclick={handleSubmit}
+    type="submit"
     class="join-submit-button guest-join-form__submit"
     size="lg"
     disabled={joining || !displayName.trim()}
@@ -68,6 +82,31 @@
     width: 100%;
   }
 
+  .guest-join-form__error {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.7rem 0.85rem;
+    margin: 0;
+    color: #8a2a18;
+    font-size: 0.86rem;
+    font-weight: 600;
+    background: linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
+    border: 1px solid rgba(220, 90, 60, 0.22);
+    border-radius: 0.85rem;
+    box-shadow:
+      0 8px 22px rgba(220, 90, 60, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    text-align: left;
+  }
+
+  .guest-join-form__error :global(svg) {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: #c8421f;
+  }
+
   :global(.join-submit-button:disabled) {
     color: rgba(16, 16, 20, 0.42);
     opacity: 1;
@@ -82,5 +121,10 @@
 
   :global(.join-submit-button:disabled svg) {
     color: rgba(16, 16, 20, 0.24);
+  }
+
+  :global(.join-submit-button:focus-visible) {
+    outline: 2px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 2px;
   }
 </style>

@@ -22,6 +22,11 @@
     color: #101014;
     font-weight: 600;
     text-decoration: none;
+    text-underline-offset: 4px;
     white-space: nowrap;
+  }
+
+  .auth-hero-switch :global(a:hover) {
+    text-decoration: underline;
   }
 </style>

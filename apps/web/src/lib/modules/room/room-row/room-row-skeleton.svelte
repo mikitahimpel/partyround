@@ -8,8 +8,9 @@
 
 <style>
   .row {
+    --room-thumb-size: 4rem;
     display: grid;
-    grid-template-columns: 4rem 1fr auto;
+    grid-template-columns: var(--room-thumb-size) 1fr auto;
     gap: 1rem;
     align-items: center;
     padding: 1rem;
@@ -24,8 +25,8 @@
   }
 
   .thumb {
-    width: 4rem;
-    height: 4rem;
+    width: var(--room-thumb-size);
+    height: var(--room-thumb-size);
     background: linear-gradient(110deg, #ececea 8%, #f5f4ef 18%, #ececea 33%);
     background-size: 200% 100%;
     border-radius: 0.5rem;

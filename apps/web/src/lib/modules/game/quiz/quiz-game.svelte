@@ -7,6 +7,7 @@
     GamePhase,
     GamePhaseHeader,
     GameCommandRow,
+    FinishedPhase,
   } from "$lib/modules/game/core";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import QuizConfigForm from "./quiz-config-form/quiz-config-form.svelte";
@@ -123,8 +124,13 @@
       <GamePhaseHeader>
         <div>
           <PublicKicker>{m.game_quiz_planning_kicker()}</PublicKicker>
-          <h2>{m.game_quiz_planning_title()}</h2>
-          <p>{m.game_quiz_planning_copy()}</p>
+          {#if isAdmin}
+            <h2>{m.game_quiz_planning_title()}</h2>
+            <p>{m.game_quiz_planning_copy()}</p>
+          {:else}
+            <h2>{m.game_quiz_planning_attendee_title()}</h2>
+            <p>{m.game_quiz_planning_attendee_copy()}</p>
+          {/if}
         </div>
       </GamePhaseHeader>
       {#if isAdmin}
@@ -171,6 +177,17 @@
           </Button>
         </GameCommandRow>
       {/if}
+
+    {:else if status === "finished"}
+      <FinishedPhase>
+        {#snippet body()}
+          {#if teamMode === "teams" && teamScoreEntries.length > 0}
+            <TeamScoreboard teams={teamScoreEntries} />
+          {:else}
+            <Scoreboard entries={scoreEntries} />
+          {/if}
+        {/snippet}
+      </FinishedPhase>
     {/if}
   </GamePhase>
 {/key}

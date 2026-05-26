@@ -10,7 +10,10 @@
 </script>
 
 <details class="faq-card">
-  <summary class={summaryClass}>{question}</summary>
+  <summary class={summaryClass}>
+    <span class="faq-card__question">{question}</span>
+    <span class="faq-card__chevron" aria-hidden="true"></span>
+  </summary>
   {@render children()}
 </details>
 
@@ -32,10 +35,34 @@
   }
 
   .faq-card summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     list-style: none;
   }
 
   .faq-card summary::-webkit-details-marker {
     display: none;
+  }
+
+  .faq-card__question {
+    min-width: 0;
+  }
+
+  .faq-card__chevron {
+    display: inline-block;
+    flex: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-right: 2px solid rgba(16, 16, 20, 0.46);
+    border-bottom: 2px solid rgba(16, 16, 20, 0.46);
+    transform: rotate(45deg);
+    transform-origin: 65% 65%;
+    transition: transform 180ms ease;
+  }
+
+  .faq-card[open] .faq-card__chevron {
+    transform: rotate(-135deg);
   }
 </style>

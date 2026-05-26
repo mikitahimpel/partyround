@@ -6,7 +6,7 @@
   import { Input } from "$lib/ui/components/input";
   import { Label } from "$lib/ui/components/label";
   import { getApiClient } from "$lib/core";
-  import { fetchMyRooms } from "$lib/modules/dashboard";
+  import { EmptyRooms, fetchMyRooms } from "$lib/modules/dashboard";
   import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
   import { SceneCard, LiveRoomChip } from "$lib/modules/landing";
   import { PublicKicker, PublicPanel } from "$lib/components/layout";
@@ -137,6 +137,8 @@
         {/each}
       </div>
     </section>
+  {:else}
+    <EmptyRooms />
   {/if}
 
   {#if rooms.length >= 3}
@@ -178,7 +180,7 @@
     gap: clamp(1.75rem, 4vw, 3.5rem);
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 720px) {
     .dashboard-deck {
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
       align-items: center;
@@ -283,7 +285,7 @@
     display: none;
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 720px) {
     .dashboard-deck__art {
       display: block;
     }

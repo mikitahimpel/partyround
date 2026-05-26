@@ -162,7 +162,7 @@
   .premium-select {
     display: flex;
     width: 100%;
-    height: 2.75rem;
+    min-height: 3rem;
     min-width: 0;
     padding: 0 0.85rem;
     color: #101014;

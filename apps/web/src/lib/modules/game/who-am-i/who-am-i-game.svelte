@@ -8,6 +8,7 @@
     GamePhase,
     GameCommandRow,
     PlayerListGrid,
+    FinishedPhase,
   } from "$lib/modules/game/core";
   import { Button } from "$lib/ui/components/button";
   import { PublicKicker } from "$lib/components/layout";
@@ -104,12 +105,12 @@
           <p>{currentMystery ? m.game_whoami_spotlight_seat_copy({ seat: currentMystery.position + 1 }) : m.game_whoami_spotlight_waiting_copy()}</p>
         </div>
       </div>
+      <GuessRoleForm />
       <PlayerListGrid class="who-card-table">
         {#each sortedRoles as role}
           <RoleCard {role} isCurrentUser={role.createdTo === userId} />
         {/each}
       </PlayerListGrid>
-      <GuessRoleForm />
 
     {:else if status === "round-ended"}
       <div class="who-stage who-stage--revealed">
@@ -150,6 +151,17 @@
           </Button>
         </GameCommandRow>
       {/if}
+
+    {:else if status === "finished"}
+      <FinishedPhase>
+        {#snippet body()}
+          <PlayerListGrid class="who-card-table">
+            {#each sortedRoles as role}
+              <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+            {/each}
+          </PlayerListGrid>
+        {/snippet}
+      </FinishedPhase>
     {/if}
   </GamePhase>
 {/key}
