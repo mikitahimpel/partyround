@@ -1,8 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 
-// Quiz happy path (FFA): host signs up, creates a Quiz room, attendee joins, host
-// configures the quiz, both answer the first question, the scoreboard renders.
-
 const hostName = () => `quiz-host-${Date.now()}`;
 const guestName = () => `quiz-guest-${Date.now()}`;
 const generatePassword = () => `Pa$$w0rd-${Date.now()}`;

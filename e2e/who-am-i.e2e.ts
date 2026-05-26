@@ -1,9 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 
-// Multiplayer happy path: host signs up, creates a Who Am I room, attendee joins via
-// /join/[code], both ready, host starts, each submits a role for the other, the active
-// player guesses correctly, and the round ends.
-
 const hostName = () => `host-${Date.now()}`;
 const guestName = () => `guest-${Date.now()}`;
 
