@@ -128,6 +128,7 @@
     flex-direction: column;
     gap: 1.15rem;
     padding-block: clamp(0.85rem, 2.5vw, 1.75rem) 4rem;
+    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
     min-height: 100dvh;
   }
 
@@ -139,13 +140,12 @@
   }
 
   .create-meta-band {
-    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+    width: 100%;
   }
 
   .create-column {
     width: min(100%, 46rem);
     margin-inline: auto;
-    padding-inline: clamp(1.5rem, 5vw, 3rem);
     display: flex;
     flex-direction: column;
     gap: 1.15rem;
@@ -412,15 +412,11 @@
   @media (max-width: 640px) {
     .create-page {
       padding-block: 0.75rem 1.25rem;
+      padding-inline: 0.7rem;
       gap: 0.85rem;
     }
 
-    .create-meta-band {
-      padding-inline: 0.7rem;
-    }
-
     .create-column {
-      padding-inline: 1rem;
       gap: 0.85rem;
     }
 
