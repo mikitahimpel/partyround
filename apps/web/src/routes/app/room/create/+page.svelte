@@ -245,6 +245,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     background: rgba(245, 215, 92, 0.22);
+    border: 1px solid rgba(245, 215, 92, 0.55);
     border-radius: 999px;
   }
 
@@ -360,7 +361,6 @@
     font-size: 0.95rem;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 0.6rem;
     box-shadow: none;
   }
 
@@ -382,7 +382,8 @@
   }
 
   :global(.create-actions__cancel) {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
+    min-width: 9rem;
     min-height: 3.25rem;
   }
 
