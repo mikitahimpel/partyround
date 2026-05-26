@@ -126,7 +126,7 @@
       </div>
     </div>
 
-    <SceneCard src="/images/props/who-am-i-stage.png" class="landing-hero-scene">
+    <SceneCard src="/images/props/who-am-i-stage-cutout.png" class="landing-hero-scene">
       <LiveRoomChip
         status="open"
         statusLabel={m.landing_home_hero_card_status_open()}
