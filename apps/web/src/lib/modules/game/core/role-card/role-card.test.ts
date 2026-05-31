@@ -41,7 +41,7 @@ describe("RoleCard", () => {
       props: { role: baseRole, isCurrentUser: true },
     });
 
-    const card = container.querySelector(".role-card--current");
+    const card = container.querySelector(".role-card-frame--current");
     expect(card).toBeTruthy();
   });
 
@@ -50,7 +50,7 @@ describe("RoleCard", () => {
       props: { role: baseRole, isCurrentUser: false },
     });
 
-    const card = container.querySelector(".role-card--current");
+    const card = container.querySelector(".role-card-frame--current");
     expect(card).toBeNull();
   });
 });

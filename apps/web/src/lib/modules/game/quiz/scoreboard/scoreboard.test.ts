@@ -41,7 +41,12 @@ describe("Scoreboard", () => {
       },
     });
 
-    expect(screen.getByText("25 pts")).toBeTruthy();
+    const score = screen.getAllByText((_, el) => {
+      if (!el) return false;
+      const normalized = el.textContent?.replace(/\s+/g, " ").trim();
+      return normalized === "25 pts";
+    });
+    expect(score.length).toBeGreaterThan(0);
     expect(screen.getByText("5/10 correct")).toBeTruthy();
   });
 });

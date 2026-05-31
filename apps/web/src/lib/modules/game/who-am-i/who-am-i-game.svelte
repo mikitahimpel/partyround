@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BadgeHelp, Eye, Sparkles, Trophy } from "@lucide/svelte";
+  import { Eye } from "@lucide/svelte";
   import {
     getPlayersContext,
     getRolesContext,
@@ -8,10 +8,10 @@
     GamePhase,
     GameCommandRow,
     PlayerListGrid,
+    PresenceRail,
     FinishedPhase,
   } from "$lib/modules/game/core";
   import { Button } from "$lib/ui/components/button";
-  import { PublicKicker } from "$lib/components/layout";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import CreateRoleForm from "./create-role-view/create-role-view.svelte";
   import GuessRoleForm from "./guess-role-view/guess-role-view.svelte";
@@ -25,382 +25,723 @@
   let { status, isAdmin }: Props = $props();
 
   const { collection: rolesCollection } = getRolesContext();
-  const { userId } = getPlayersContext();
+  const { collection: playersCollection, userId } = getPlayersContext();
   const { sendAction } = getActionsContext();
+
   const roles = useLiveQuery((q) => q.from({ r: rolesCollection }));
+  const players = useLiveQuery((q) => q.from({ p: playersCollection }));
 
   const sortedRoles = $derived(
     [...roles.data].sort((a, b) => a.position - b.position),
   );
   const guessedCount = $derived(sortedRoles.filter((role) => role.isGuessed).length);
   const currentMystery = $derived(sortedRoles.find((role) => !role.isGuessed) ?? sortedRoles[0]);
-  const currentMysteryLabel = $derived(
+
+  const currentMysteryName = $derived(
     currentMystery
       ? (currentMystery.isGuessed
           ? (currentMystery.name ?? m.game_whoami_mystery_revealed())
           : m.game_whoami_mystery_who())
       : m.game_whoami_mystery_waiting(),
   );
-  const roundLabel = $derived(
+
+  const roundNumber = $derived(
     currentMystery
-      ? m.game_whoami_playing_round_label({ round: currentMystery.round + 1 })
-      : m.game_whoami_playing_round_label({ round: 1 }),
+      ? currentMystery.round + 1
+      : 1,
   );
+
+  // Live presence — submitted-roles during create-role, answered during playing.
+  // For who-am-i, a role is "submitted" when *anyone* has named it (role.name is set).
+  // For playing, the "active" indicator is true for the player whose mystery is being guessed.
+  const railItems = $derived(
+    players.data.map((player) => {
+      const role = sortedRoles.find((r) => r.createdTo === player.userId);
+      let state: boolean = false;
+      if (status === "planning") {
+        state = role !== undefined && role.name !== null && role.name.length > 0;
+      } else if (status === "playing") {
+        state = role !== undefined && role.isGuessed;
+      } else if (status === "round-ended") {
+        state = role !== undefined && role.isGuessed;
+      }
+      return {
+        id: player.userId,
+        displayName: player.displayName,
+        isCurrent: player.userId === userId,
+        isAdmin: player.isAdmin,
+        state,
+      };
+    }),
+  );
+
+  const railMode = $derived<"submitted-roles" | "revealed">(
+    status === "planning" ? "submitted-roles" : "revealed",
+  );
+
+  const phaseEyebrow = $derived(
+    status === "planning"
+      ? m.game_whoami_planning_kicker()
+      : status === "playing"
+        ? m.game_whoami_playing_kicker()
+        : m.game_whoami_ended_kicker(),
+  );
+
+  const phaseTitle = $derived(
+    status === "planning"
+      ? m.game_whoami_planning_title()
+      : status === "playing"
+        ? m.game_whoami_playing_title()
+        : m.game_whoami_ended_title(),
+  );
+
+  const phaseCopy = $derived(
+    status === "planning"
+      ? m.game_whoami_planning_copy()
+      : status === "playing"
+        ? m.game_whoami_playing_copy()
+        : m.game_whoami_ended_copy(),
+  );
+
+  function pad(n: number) {
+    return n.toString().padStart(2, "0");
+  }
 </script>
 
 {#key status}
-  <GamePhase {status}>
-    {#if status === "planning"}
-      <div class="who-stage who-stage--planning">
-        <div class="who-stage__copy">
-          <PublicKicker>{m.game_whoami_planning_kicker()}</PublicKicker>
-          <h2>{m.game_whoami_planning_title()}</h2>
-          <p>{m.game_whoami_planning_copy()}</p>
-          <div class="who-stage__stats" aria-label={m.game_whoami_planning_stats_aria()}>
-            <div>
-              <span>{m.game_whoami_planning_stat_cards_label()}</span>
-              <strong>{sortedRoles.length}</strong>
-            </div>
-            <div>
-              <span>{m.game_whoami_planning_stat_phase_label()}</span>
-              <strong>{m.game_whoami_planning_stat_phase_value()}</strong>
-            </div>
+  {#if status === "planning" || status === "playing" || status === "round-ended"}
+    <GamePhase {status} class="who-phase phase-stage who-phase--{status}">
+      <!-- Viewport-spanning dark band wraps the band + hero + rail so the
+           broadcast surface anchors on the page's centered container rather
+           than the off-center left column. -->
+      <section class="who-stage-bleed who-stage-bleed--{status}">
+        <div class="who-stage-bleed__inner who-grid">
+          <div class="who-grid__main">
+            <section class="stage-band who-band" aria-label={m.game_whoami_planning_stats_aria()}>
+              <span class="who-band__eyebrow">
+                <i class="who-band__dot"></i>
+                {phaseEyebrow}
+              </span>
+              <span class="who-band__round">
+                <span class="who-band__round-label">ROUND</span>
+                <strong>{pad(roundNumber)}</strong>
+                <span class="who-band__round-sep">//</span>
+                <span class="who-band__round-state">
+                  {#if status === "planning"}{m.game_whoami_planning_stat_phase_value()}
+                  {:else if status === "playing"}{m.game_whoami_playing_round_status_live()}
+                  {:else}{m.game_whoami_ended_reveal_label()}{/if}
+                </span>
+              </span>
+            </section>
+
+            <section class="stage-hero who-hero" aria-label={m.game_whoami_spotlight_aria()}>
+              <div class="who-hero__copy">
+                <h2 class="stage-display who-hero__title">{phaseTitle}</h2>
+                <p class="who-hero__copy-text">{phaseCopy}</p>
+              </div>
+
+              {#if status === "playing"}
+                <aside class="who-hero__spotlight" aria-live="polite">
+                  <span class="who-hero__spotlight-eyebrow">{m.game_whoami_spotlight_label()}</span>
+                  <strong class="who-hero__spotlight-name">{currentMysteryName}</strong>
+                  <span class="who-hero__spotlight-meta">
+                    {#if currentMystery}
+                      {m.game_whoami_spotlight_seat_copy({ seat: currentMystery.position + 1 })}
+                    {:else}
+                      {m.game_whoami_spotlight_waiting_copy()}
+                    {/if}
+                  </span>
+                </aside>
+              {:else if status === "planning"}
+                <aside class="who-hero__tally" aria-live="polite">
+                  <span class="who-hero__tally-eyebrow">{m.game_whoami_planning_stat_cards_label()}</span>
+                  <strong class="who-hero__tally-number">
+                    {pad(sortedRoles.filter((r) => r.name).length)}<span>/</span>{pad(sortedRoles.length || players.data.length)}
+                  </strong>
+                </aside>
+              {:else}
+                <aside class="who-hero__tally who-hero__tally--reveal" aria-live="polite">
+                  <span class="who-hero__tally-eyebrow">{m.game_whoami_ended_stat_revealed_label()}</span>
+                  <strong class="who-hero__tally-number">
+                    {pad(guessedCount)}<span>/</span>{pad(sortedRoles.length)}
+                  </strong>
+                  <span class="who-hero__tally-meta">{m.game_whoami_ended_reveal_title()}</span>
+                </aside>
+              {/if}
+            </section>
           </div>
+
+          <aside class="who-grid__rail stage-rail">
+            <PresenceRail mode={railMode} layout="rail" items={railItems} />
+          </aside>
         </div>
-        <div class="who-stage__art" aria-hidden="true">
-          <img class="who-stage__prop who-stage__prop--role" src="/images/props/mystery-role-token.png" alt="" />
-          <img class="who-stage__prop who-stage__prop--name" src="/images/props/player-name-token.png" alt="" />
-          <div class="who-stage__mini-card">
-            <Sparkles />
-            <span>{m.game_whoami_planning_deck_label()}</span>
-            <strong>{m.game_whoami_planning_deck_value()}</strong>
-          </div>
+      </section>
+
+      <div class="who-grid who-grid--body">
+        <div class="who-grid__main">
+          {#if status === "planning"}
+            <div class="stage-rail-strip">
+              <PresenceRail mode={railMode} layout="strip" items={railItems} />
+            </div>
+            <CreateRoleForm />
+
+          {:else if status === "playing"}
+            <div class="stage-rail-strip">
+              <PresenceRail mode={railMode} layout="strip" items={railItems} />
+            </div>
+            <GuessRoleForm />
+            <PlayerListGrid class="who-card-table">
+              {#each sortedRoles as role}
+                <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+              {/each}
+            </PlayerListGrid>
+
+          {:else if status === "round-ended"}
+            <div class="stage-rail-strip">
+              <PresenceRail mode={railMode} layout="strip" items={railItems} />
+            </div>
+            <PlayerListGrid class="who-card-table">
+              {#each sortedRoles as role}
+                <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+              {/each}
+            </PlayerListGrid>
+            {#if isAdmin}
+              <GameCommandRow>
+                <Button onclick={() => sendAction("next-round", {})} class="who-next-round-button" size="lg">
+                  <Eye />
+                  {m.game_next_round_button()}
+                </Button>
+              </GameCommandRow>
+            {/if}
+          {/if}
         </div>
       </div>
-      <CreateRoleForm />
+    </GamePhase>
 
-    {:else if status === "playing"}
-      <div class="who-stage who-stage--playing">
-        <div class="who-stage__copy">
-          <PublicKicker>{m.game_whoami_playing_kicker()}</PublicKicker>
-          <h2>{m.game_whoami_playing_title()}</h2>
-          <p>{m.game_whoami_playing_copy()}</p>
-          <div class="who-stage__stats" aria-label={m.game_whoami_playing_stats_aria()}>
-            <div>
-              <span>{m.game_whoami_playing_stat_revealed_label()}</span>
-              <strong>{m.game_whoami_playing_stat_revealed_value({ guessed: guessedCount, total: sortedRoles.length })}</strong>
-            </div>
-            <div>
-              <span>{roundLabel}</span>
-              <strong>{m.game_whoami_playing_round_status_live()}</strong>
-            </div>
-          </div>
-        </div>
-        <div class="who-spotlight" aria-label={m.game_whoami_spotlight_aria()}>
-          <span class="who-spotlight__label">
-            <BadgeHelp />
-            {m.game_whoami_spotlight_label()}
-          </span>
-          <strong>{currentMysteryLabel}</strong>
-          <p>{currentMystery ? m.game_whoami_spotlight_seat_copy({ seat: currentMystery.position + 1 }) : m.game_whoami_spotlight_waiting_copy()}</p>
-        </div>
-      </div>
-      <GuessRoleForm />
-      <PlayerListGrid class="who-card-table">
-        {#each sortedRoles as role}
-          <RoleCard {role} isCurrentUser={role.createdTo === userId} />
-        {/each}
-      </PlayerListGrid>
-
-    {:else if status === "round-ended"}
-      <div class="who-stage who-stage--revealed">
-        <div class="who-stage__copy">
-          <PublicKicker>{m.game_whoami_ended_kicker()}</PublicKicker>
-          <h2>{m.game_whoami_ended_title()}</h2>
-          <p>{m.game_whoami_ended_copy()}</p>
-          <div class="who-stage__stats" aria-label={m.game_whoami_ended_stats_aria()}>
-            <div>
-              <span>{m.game_whoami_ended_stat_revealed_label()}</span>
-              <strong>{m.game_whoami_playing_stat_revealed_value({ guessed: guessedCount, total: sortedRoles.length })}</strong>
-            </div>
-            <div>
-              <span>{m.game_whoami_ended_stat_next_label()}</span>
-              <strong>{m.game_whoami_ended_stat_next_value()}</strong>
-            </div>
-          </div>
-        </div>
-        <div class="who-spotlight who-spotlight--winner" aria-hidden="true">
-          <span class="who-spotlight__label">
-            <Trophy />
-            {m.game_whoami_ended_reveal_label()}
-          </span>
-          <strong>{m.game_whoami_ended_reveal_title()}</strong>
-          <p>{m.game_whoami_ended_reveal_copy()}</p>
-        </div>
-      </div>
-      <PlayerListGrid class="who-card-table">
-        {#each sortedRoles as role}
-          <RoleCard {role} isCurrentUser={role.createdTo === userId} />
-        {/each}
-      </PlayerListGrid>
-      {#if isAdmin}
-        <GameCommandRow>
-          <Button onclick={() => sendAction("next-round", {})} class="who-next-round-button" size="lg">
-            <Eye />
-            {m.game_next_round_button()}
-          </Button>
-        </GameCommandRow>
-      {/if}
-
-    {:else if status === "finished"}
+  {:else if status === "finished"}
+    <GamePhase {status} class="who-phase phase-stage">
       <FinishedPhase>
         {#snippet body()}
-          <PlayerListGrid class="who-card-table">
-            {#each sortedRoles as role}
-              <RoleCard {role} isCurrentUser={role.createdTo === userId} />
-            {/each}
-          </PlayerListGrid>
+          <section class="who-cast" aria-label={m.game_whoami_finished_cast_title()}>
+            <header class="who-cast__head">
+              <span class="who-cast__eyebrow">
+                <i></i>
+                {m.game_whoami_finished_cast_eyebrow()}
+              </span>
+              <h2 class="who-cast__title">{m.game_whoami_finished_cast_title()}</h2>
+              <p class="who-cast__copy">{m.game_whoami_finished_cast_copy()}</p>
+            </header>
+            <PlayerListGrid class="who-card-table">
+              {#each sortedRoles as role}
+                <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+              {/each}
+            </PlayerListGrid>
+          </section>
         {/snippet}
       </FinishedPhase>
-    {/if}
-  </GamePhase>
+    </GamePhase>
+  {/if}
 {/key}
 
 <style>
+  :global(.who-phase) {
+    gap: 0;
+  }
+
   :global(.who-next-round-button) {
     width: 100%;
   }
 
-  .who-stage {
-    position: relative;
+  /* 2-col grid at xl, single col below. The rail sits next to the main column. */
+  .who-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.46fr);
-    gap: clamp(1rem, 3vw, 2rem);
-    align-items: stretch;
-    min-height: 15rem;
-    padding: clamp(1rem, 3vw, 1.35rem);
-    overflow: hidden;
-    color: #fff;
-    background:
-      radial-gradient(circle at 86% 18%, rgba(245, 215, 92, 0.18), transparent 12rem),
-      radial-gradient(circle at 18% 20%, rgba(35, 183, 210, 0.18), transparent 13rem),
-      linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: var(--radius);
-    box-shadow:
-      0 28px 78px rgba(16, 16, 20, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.13);
   }
 
-  .who-stage::after {
-    position: absolute;
-    inset: 1rem;
-    pointer-events: none;
-    content: "";
-    background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)),
-      radial-gradient(circle at 16% 16%, rgba(255, 106, 61, 0.12), transparent 10rem);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 0.48rem;
+  @media (min-width: 1280px) {
+    .who-grid {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: 1.5rem;
+      align-items: start;
+    }
   }
 
-  .who-stage__copy,
-  .who-stage__art,
-  .who-spotlight {
-    position: relative;
-    z-index: 2;
+  @media (min-width: 1536px) {
+    .who-grid {
+      grid-template-columns: minmax(0, 56rem) 24rem;
+    }
   }
 
-  .who-stage__copy {
+  /* Body grid (form/cards below hero) inherits the same 2-col rhythm so
+     content aligns vertically with the hero's column above. The rail
+     column is empty — rail content lives inside the bleed band. */
+
+  .who-grid__main {
     display: flex;
-    min-width: 0;
     flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 0.9rem;
+    gap: 1.2rem;
+    min-width: 0;
   }
 
-  .who-stage :global(.public-kicker) {
-    color: rgba(255, 255, 255, 0.74);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.13);
-    box-shadow: none;
+  @media (min-width: 1024px) {
+    .who-grid__main {
+      gap: 1.5rem;
+    }
   }
 
-  .who-stage h2 {
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.2rem, 5vw, 3.8rem);
-    font-weight: 680;
-    line-height: 0.92;
-    letter-spacing: 0;
+  .who-grid__rail {
+    display: none;
+    min-width: 0;
   }
 
-  .who-stage p {
-    max-width: 35rem;
-    margin: 0;
-    color: rgba(255, 255, 255, 0.67);
-    font-size: 0.98rem;
-    line-height: 1.65;
+  @media (min-width: 1280px) {
+    .who-grid__rail {
+      display: block;
+    }
   }
 
-  .who-stage__stats {
+  /* Sub-stagger choreography — per direction §4.4. Band 0ms, hero 80ms, display 180ms, rail 260ms. */
+  :global(.who-phase .stage-band),
+  :global(.who-phase .stage-hero),
+  :global(.who-phase .stage-display),
+  :global(.who-phase .stage-rail) {
+    opacity: 0;
+    animation: who-stage-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  :global(.who-phase .stage-band) {
+    animation-delay: 0ms;
+    transform: translateY(-8px);
+  }
+
+  :global(.who-phase .stage-hero) {
+    animation-delay: 80ms;
+    transform: translateY(0) scale(0.985);
+  }
+
+  :global(.who-phase .stage-display) {
+    animation-delay: 180ms;
+    transform: translateY(20px);
+  }
+
+  :global(.who-phase .stage-rail),
+  :global(.who-phase .stage-rail-strip) {
+    animation-delay: 260ms;
+    opacity: 0;
+    animation: who-stage-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 260ms;
+    transform: translateY(12px);
+  }
+
+  @keyframes who-stage-rise {
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.who-phase .stage-band),
+    :global(.who-phase .stage-hero),
+    :global(.who-phase .stage-display),
+    :global(.who-phase .stage-rail),
+    :global(.who-phase .stage-rail-strip) {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The phase-index status row: ROUND 02 // PLAYING */
+  .who-band {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.64rem;
-    margin-top: 0.15rem;
-  }
-
-  .who-stage__stats div {
-    display: grid;
-    min-width: 7.5rem;
-    gap: 0.24rem;
-    padding: 0.68rem 0.78rem;
-    background: rgba(255, 255, 255, 0.075);
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.95rem;
+    color: rgba(255, 255, 255, 0.74);
+    background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius);
-    backdrop-filter: blur(16px);
+    border-radius: 999px;
+    backdrop-filter: blur(18px);
   }
 
-  .who-stage__stats span,
-  .who-stage__mini-card span,
-  .who-spotlight__label {
-    font-size: 0.66rem;
-    font-weight: 790;
-    line-height: 1;
+  .who-band__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 780;
     text-transform: uppercase;
     letter-spacing: 0;
   }
 
-  .who-stage__stats span {
-    color: rgba(255, 255, 255, 0.52);
+  .who-band__dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    background: #ffd95c;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(255, 217, 92, 0.22);
   }
 
-  .who-stage__stats strong {
+  :global(.who-phase--planning .who-band__dot) {
+    background: #23b7d2;
+    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.22);
+  }
+
+  :global(.who-phase--round-ended .who-band__dot) {
+    background: #ff6a3d;
+    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.22);
+  }
+
+  .who-band__round {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.78rem;
+    font-weight: 580;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Two weights only: muted scaffolding ("ROUND" + "//") at 580 and a single
+     bright cluster ("01 LIVE") at 780. The indicator reads as one tight value. */
+  .who-band__round-label,
+  .who-band__round-sep {
+    color: rgba(255, 255, 255, 0.48);
+    font-weight: 580;
+  }
+
+  .who-band__round strong,
+  .who-band__round-state {
     color: #fff;
-    font-size: 0.94rem;
     font-weight: 780;
   }
 
-  .who-stage__art {
-    min-height: 12.5rem;
-    overflow: hidden;
-    border-radius: var(--radius);
+  /* Viewport-spanning dark band — anchored on the page's centered container
+     (.room-page) so the band's center IS the viewport's center. At lg+ the
+     band carries the dark gradient + radials; at mobile, the band collapses
+     to a card-on-cream (background suppressed) so the hero is the moment
+     without the broadcast bleed. */
+  .who-stage-bleed {
+    position: relative;
+    color: #fff;
   }
 
-  .who-stage__art::before {
-    position: absolute;
-    inset: 12% 4% 2% 16%;
-    content: "";
+  @media (min-width: 1024px) {
+    .who-stage-bleed {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      background:
+        radial-gradient(circle at 86% 18%, rgba(255, 217, 92, 0.22), transparent 26rem),
+        radial-gradient(circle at 14% 88%, rgba(35, 183, 210, 0.16), transparent 28rem),
+        linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
+      border-block: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
+    }
+  }
+
+  :global(.who-phase--planning .who-stage-bleed) {
     background:
-      radial-gradient(circle at 50% 48%, rgba(35, 183, 210, 0.2), transparent 10rem),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 45% 55% 50% 50%;
-    transform: rotate(-10deg);
+      radial-gradient(circle at 84% 22%, rgba(35, 183, 210, 0.22), transparent 28rem),
+      radial-gradient(circle at 18% 84%, rgba(255, 106, 61, 0.12), transparent 28rem),
+      linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
   }
 
-  .who-stage__prop {
-    position: absolute;
-    pointer-events: none;
-    filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.32));
+  :global(.who-phase--round-ended .who-stage-bleed) {
+    background:
+      radial-gradient(circle at 86% 18%, rgba(255, 106, 61, 0.2), transparent 28rem),
+      radial-gradient(circle at 14% 86%, rgba(255, 217, 92, 0.14), transparent 28rem),
+      linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
   }
 
-  .who-stage__prop--role {
-    right: 6%;
-    bottom: -8%;
-    width: min(72%, 15rem);
-    transform: rotate(7deg);
+  /* Inner container restores the page's centered max-width and re-uses
+     the 2-col grid for hero (left) + rail (right) — so content stays
+     in the original column while the gradient fills the viewport. */
+  .who-stage-bleed__inner {
+    width: 100%;
   }
 
-  .who-stage__prop--name {
-    top: 10%;
-    left: 2%;
-    width: min(54%, 11rem);
-    opacity: 0.88;
-    transform: rotate(-8deg);
+  @media (min-width: 1024px) {
+    .who-stage-bleed__inner {
+      max-width: 78rem;
+      margin-inline: auto;
+      padding: 1.5rem clamp(1.5rem, 5vw, 3rem) 2rem;
+    }
   }
 
-  .who-stage__mini-card,
-  .who-spotlight {
+  @media (min-width: 1536px) {
+    .who-stage-bleed__inner {
+      max-width: 86rem;
+    }
+  }
+
+  /* Hero now sits inside the bleed band — no surface of its own at lg+.
+     At mobile the hero retains its self-contained dark card recipe since
+     the bleed wrapper is transparent there. */
+  .who-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+    padding: 1.4rem 1.3rem;
     color: #fff;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025)),
-      rgba(10, 10, 12, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+      radial-gradient(circle at 86% 18%, rgba(255, 217, 92, 0.22), transparent 13rem),
+      radial-gradient(circle at 14% 88%, rgba(35, 183, 210, 0.16), transparent 14rem),
+      linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: var(--radius);
-    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.34);
-    backdrop-filter: blur(22px);
+    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
   }
 
-  .who-stage__mini-card {
-    position: absolute;
-    right: 0.35rem;
-    bottom: 0.35rem;
-    display: grid;
-    gap: 0.45rem;
-    width: min(82%, 12.5rem);
-    padding: 0.82rem;
+  :global(.who-phase--planning .who-hero) {
+    background:
+      radial-gradient(circle at 84% 22%, rgba(35, 183, 210, 0.22), transparent 14rem),
+      radial-gradient(circle at 18% 84%, rgba(255, 106, 61, 0.12), transparent 14rem),
+      linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
   }
 
-  .who-stage__mini-card :global(svg),
-  .who-spotlight :global(svg) {
-    width: 1rem;
-    height: 1rem;
+  :global(.who-phase--round-ended .who-hero) {
+    background:
+      radial-gradient(circle at 86% 18%, rgba(255, 106, 61, 0.2), transparent 14rem),
+      radial-gradient(circle at 14% 86%, rgba(255, 217, 92, 0.14), transparent 14rem),
+      linear-gradient(145deg, #19191d 0%, #101014 58%, #07080a 100%);
   }
 
-  .who-stage__mini-card span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    color: rgba(255, 255, 255, 0.62);
+  /* lg+: the bleed wrapper owns the dark surface, so the hero strips its
+     own card chrome (background/border/shadow/radius) and just lays out
+     its content over the band. */
+  @media (min-width: 1024px) {
+    .who-hero {
+      grid-template-columns: 1.5fr 1fr;
+      gap: 2rem;
+      padding: 1rem 0 0;
+      min-height: 18rem;
+      align-items: center;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    :global(.who-phase--planning .who-hero),
+    :global(.who-phase--round-ended .who-hero) {
+      background: transparent;
+    }
   }
 
-  .who-stage__mini-card strong {
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1.75rem;
-    font-weight: 680;
-    line-height: 0.92;
-  }
-
-  .who-spotlight {
+  .who-hero__copy {
     display: flex;
-    min-width: 0;
     flex-direction: column;
-    justify-content: flex-end;
-    gap: 0.65rem;
-    padding: 1rem;
+    gap: 0.95rem;
+    min-width: 0;
   }
 
-  .who-spotlight__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    color: rgba(255, 255, 255, 0.62);
-  }
-
-  .who-spotlight strong {
+  .who-hero__title {
+    margin: 0;
+    color: #fff;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.4rem, 7vw, 4.2rem);
+    font-size: clamp(2.2rem, 5.6vw, 3.8rem);
     font-weight: 680;
-    line-height: 0.84;
+    line-height: 0.94;
+    letter-spacing: 0;
     overflow-wrap: anywhere;
   }
 
-  .who-spotlight p {
-    color: rgba(255, 255, 255, 0.58);
-    font-size: 0.84rem;
-    line-height: 1.45;
+  @media (min-width: 1024px) {
+    .who-hero__title {
+      font-size: clamp(2.8rem, 5.2vw, 4.5rem);
+    }
   }
 
-  .who-spotlight--winner {
+  .who-hero__copy-text {
+    margin: 0;
+    max-width: 32ch;
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  @media (min-width: 1024px) {
+    .who-hero__copy-text {
+      font-size: 1rem;
+      max-width: 36ch;
+    }
+  }
+
+  /* The spotlight box on the right 40% — owns the mystery name. Quieter container so the name dominates. */
+  .who-hero__spotlight {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.05rem 1.15rem;
+    color: #fff;
     background:
-      radial-gradient(circle at 100% 0%, rgba(245, 215, 92, 0.16), transparent 8rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025)),
-      rgba(10, 10, 12, 0.88);
+      linear-gradient(180deg, rgba(255, 217, 92, 0.085), rgba(255, 255, 255, 0.02)),
+      rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 217, 92, 0.34);
+    border-radius: var(--radius);
+    /* The spotlight sits inside the hero — its drop must read lighter than the hero's,
+       not heavier. Matches the landing inline-card recipe scaled for the dark surface. */
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(18px);
+    min-width: 0;
   }
 
+  .who-hero__spotlight::after {
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    content: "";
+    background: radial-gradient(circle at 100% 0%, rgba(255, 217, 92, 0.2), transparent 60%);
+    border-radius: inherit;
+  }
+
+  .who-hero__spotlight-eyebrow {
+    position: relative;
+    z-index: 1;
+    color: rgba(255, 217, 92, 0.85);
+    font-size: 0.7rem;
+    font-weight: 780;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .who-hero__spotlight-name {
+    position: relative;
+    z-index: 1;
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(2.6rem, 8vw, 4.4rem);
+    font-weight: 680;
+    line-height: 0.88;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 1024px) {
+    .who-hero__spotlight-name {
+      font-size: clamp(3rem, 5vw, 4.5rem);
+    }
+
+    /* Optical nudge: pull the spotlight toward the hero's top-right corner radial
+       so the yellow halo reads as the spotlight's atmosphere, not as a collision. */
+    .who-hero__spotlight {
+      margin-top: -0.2rem;
+      margin-right: -0.4rem;
+    }
+  }
+
+  .who-hero__spotlight-meta {
+    position: relative;
+    z-index: 1;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  /* Tally — replaces the nested dark-card-in-dark-card counter. Inline typography
+     in the hero's right column: eyebrow → ClashDisplay number → meta. No container,
+     no border, no background. The hero itself is the surface. */
+  .who-hero__tally {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .who-hero__tally {
+      align-items: flex-end;
+      text-align: right;
+    }
+  }
+
+  .who-hero__tally-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.7rem;
+    font-weight: 780;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Yellow accent dot prefixed to the eyebrow on revealed, cyan on planning —
+     small semantic anchor without painting the whole label. */
+  .who-hero__tally-eyebrow::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    background: #23b7d2;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.22);
+  }
+
+  .who-hero__tally--reveal .who-hero__tally-eyebrow::before {
+    background: #ff6a3d;
+    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.22);
+  }
+
+  .who-hero__tally-number {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.05em;
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(2.8rem, 6vw, 4rem);
+    font-weight: 680;
+    line-height: 0.92;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .who-hero__tally-number span {
+    color: rgba(255, 255, 255, 0.32);
+    font-weight: 460;
+  }
+
+  .who-hero__tally-meta {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.78rem;
+    font-weight: 580;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  /* Inline rail strip — only visible at lg (no rail column). */
+  .stage-rail-strip {
+    display: none;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .stage-rail-strip {
+      display: block;
+    }
+  }
+
+  /* Card grid breathing — light radial under the cards keeps them from floating in a void. */
   :global(.who-card-table) {
     position: relative;
   }
@@ -411,47 +752,107 @@
     z-index: -1;
     pointer-events: none;
     content: "";
-    background: radial-gradient(ellipse at center, rgba(16, 16, 20, 0.055), transparent 70%);
+    background: radial-gradient(ellipse at center, rgba(16, 16, 20, 0.045), transparent 70%);
   }
 
-  @media (max-width: 1023px) {
-    .who-stage {
-      grid-template-columns: 1fr;
-    }
+  /* The closing "Everyone's roles" section — §4.6 calls for a tabular review band
+     between the winner hero and the CTA. The role-card grid below carries the data;
+     the head provides the editorial framing (eyebrow → display, 1:5 ratio). */
+  .who-cast {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
 
-    .who-stage__art {
-      min-height: 11rem;
+  @media (min-width: 1024px) {
+    .who-cast {
+      gap: 1.4rem;
     }
+  }
+
+  .who-cast__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-inline: 0.1rem;
+  }
+
+  .who-cast__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    color: rgba(16, 16, 20, 0.6);
+    font-family:
+      Inter,
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    font-size: 0.7rem;
+    font-weight: 780;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .who-cast__eyebrow i {
+    width: 0.42rem;
+    height: 0.42rem;
+    background: #ff9a4b;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(255, 154, 75, 0.18);
+  }
+
+  /* Panel-title ramp per §4.2 — eyebrow → display at roughly 1:5. */
+  .who-cast__title {
+    margin: 0;
+    color: #101014;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(1.85rem, 3.4vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .who-cast__title {
+      font-size: clamp(2.2rem, 3.6vw, 2.8rem);
+    }
+  }
+
+  .who-cast__copy {
+    margin: 0;
+    max-width: 48ch;
+    color: rgba(16, 16, 20, 0.58);
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
 
   @media (max-width: 640px) {
-    .who-stage {
+    .who-hero {
+      padding: 1.1rem;
       min-height: auto;
-      padding: 0.92rem;
     }
 
-    .who-stage::after {
-      inset: 0.72rem;
+    .who-hero__title {
+      font-size: clamp(1.85rem, 8vw, 2.5rem);
     }
 
-    .who-stage h2 {
-      font-size: 2.35rem;
+    .who-hero__spotlight-name {
+      font-size: clamp(2rem, 11vw, 3.1rem);
     }
 
-    .who-stage__stats {
-      width: 100%;
+    .who-band {
+      padding: 0.42rem 0.7rem;
+      gap: 0.55rem;
     }
 
-    .who-stage__stats div {
-      flex: 1 1 8rem;
-    }
-
-    .who-stage__art {
-      min-height: 9.8rem;
-    }
-
-    .who-spotlight strong {
-      font-size: 2.55rem;
+    .who-band__round {
+      font-size: 0.72rem;
     }
   }
 </style>

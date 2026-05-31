@@ -3,13 +3,17 @@
 
   type Props = {
     boxed?: boolean;
+    /** "panel" matches the §4.2 panel-title ramp (1.65–2.2rem); "phase" uses the larger phase-headline ramp (2.5–4rem). */
+    scale?: "panel" | "phase";
     class?: string;
     children: Snippet;
   };
-  let { boxed = false, class: className = "", children }: Props = $props();
+  let { boxed = false, scale = "panel", class: className = "", children }: Props = $props();
 </script>
 
-<div class="game-phase-header {boxed ? 'game-phase-header--boxed' : ''} {className}">
+<div
+  class="game-phase-header scale-{scale} {boxed ? 'game-phase-header--boxed' : ''} {className}"
+>
   {@render children()}
 </div>
 
@@ -41,10 +45,19 @@
   .game-phase-header :global(h2) {
     color: #101014;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(1.65rem, 3.2vw, 2.45rem);
-    font-weight: 650;
-    line-height: 1;
+    font-weight: 600;
+    line-height: 1.05;
     letter-spacing: 0;
+  }
+
+  .scale-panel :global(h2) {
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+  }
+
+  .scale-phase :global(h2) {
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
+    font-weight: 680;
+    line-height: 0.96;
   }
 
   .game-phase-header :global(p) {
@@ -62,6 +75,10 @@
     .game-phase-header {
       align-items: stretch;
       flex-direction: column;
+    }
+
+    .scale-phase :global(h2) {
+      font-size: clamp(1.85rem, 7vw, 2.5rem);
     }
   }
 </style>

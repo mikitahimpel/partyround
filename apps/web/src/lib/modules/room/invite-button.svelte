@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
   import { Copy, Share2, Check } from "@lucide/svelte";
-  import { toast } from "svelte-sonner";
+  import { useInvite } from "./use-invite.svelte";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -9,40 +9,14 @@
   };
   let { roomCode }: Props = $props();
 
-  let copied = $state(false);
-
-  function getInviteUrl() {
-    return `${window.location.origin}/join/${roomCode}`;
-  }
-
-  async function share() {
-    const url = getInviteUrl();
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: m.room_invite_share_title(), url });
-        return;
-      } catch {
-        // User cancelled or share failed, fall through to copy
-      }
-    }
-    await copyLink();
-  }
-
-  async function copyLink() {
-    await navigator.clipboard.writeText(getInviteUrl());
-    copied = true;
-    toast.success(m.room_invite_link_copied_toast());
-    setTimeout(() => { copied = false; }, 2000);
-  }
-
-  const canShare = $derived(typeof navigator !== "undefined" && !!navigator.share);
+  const invite = useInvite(() => roomCode);
 </script>
 
-<Button variant="outline" size="sm" onclick={share} class="invite-button">
-  {#if copied}
+<Button variant="outline" size="sm" onclick={invite.share} class="invite-button">
+  {#if invite.copied}
     <Check class="invite-button__icon" />
     {m.room_invite_copied()}
-  {:else if canShare}
+  {:else if invite.canShare()}
     <Share2 class="invite-button__icon" />
     {m.room_invite_share()}
   {:else}
@@ -59,15 +33,11 @@
   }
 
   :global(.invite-button) {
-    transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease,
-      transform 180ms ease,
-      background-color 180ms ease;
+    transition: all 200ms;
   }
 
   :global(.invite-button:hover) {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
 
   :global(.invite-button:active) {

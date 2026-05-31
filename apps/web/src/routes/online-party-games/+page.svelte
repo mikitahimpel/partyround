@@ -69,8 +69,8 @@
   <PublicNav>
     <BrandLockup />
     <div class="partygames-nav__actions">
-      <Button variant="ghost" size="sm" href="/login">{m.landing_partygames_nav_sign_in()}</Button>
-      <Button variant="ghost" size="sm" href="/join/DEMO42">{m.landing_partygames_nav_join_demo()}</Button>
+      <Button variant="outline" size="sm" href="/login">{m.landing_partygames_nav_sign_in()}</Button>
+      <Button variant="outline" size="sm" href="/join/DEMO42">{m.landing_partygames_nav_join_demo()}</Button>
     </div>
   </PublicNav>
 

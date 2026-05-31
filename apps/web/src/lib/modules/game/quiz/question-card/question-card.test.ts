@@ -33,7 +33,12 @@ describe("QuestionCard", () => {
       },
     });
 
-    expect(screen.getByText("Question 3/5")).toBeTruthy();
+    const index = screen.getByText((_, el) => {
+      if (!el || el.tagName !== "SPAN") return false;
+      const normalized = el.textContent?.replace(/\s+/g, " ").trim();
+      return normalized === "Q03 / 05";
+    });
+    expect(index).toBeTruthy();
   });
 
   test("renders difficulty", () => {

@@ -159,10 +159,60 @@
     background: rgba(255, 106, 61, 0.14);
   }
 
-  @media (max-width: 640px) {
+  /* Mobile: collapse each player card into a compact single-line row.
+     A 6-player lobby was making the page a heavy scroll; the data is the
+     same (avatar, name, host badge, ready status) at less than half the
+     visual weight. */
+  @media (max-width: 767px) {
+    :global(.player-card) {
+      min-height: 3.5rem;
+      border-radius: 14px;
+      box-shadow: none;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
     :global(.player-card__content) {
       grid-template-columns: minmax(0, 1fr) auto;
-      padding: 0.78rem;
+      gap: 0.65rem;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .player-card__identity {
+      gap: 0.6rem;
+    }
+
+    :global(.player-card .avatar-circle) {
+      width: 2rem;
+      height: 2rem;
+      font-size: 0.7rem;
+    }
+
+    .player-card__details {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .player-card__meta-row {
+      display: none;
+    }
+
+    .player-card__name {
+      font-size: 0.92rem;
+      font-weight: 720;
+    }
+
+    /* Host pill rides inline with the name on the compact row. */
+    .status-pill--admin {
+      order: 2;
+      padding: 0.16rem 0.4rem;
+      font-size: 0.6rem;
+    }
+
+    .player-card__status {
+      padding: 0.2rem 0.5rem;
+      font-size: 0.62rem;
     }
   }
 </style>

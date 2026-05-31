@@ -28,6 +28,15 @@
     font-size: 1rem;
   }
 
+  @media (min-width: 1024px) {
+    .game-command-row > :global([data-slot="button"]) {
+      min-width: 11rem;
+      min-height: 4rem;
+      padding-inline: 1.6rem;
+      font-size: 1.05rem;
+    }
+  }
+
   @media (max-width: 640px) {
     .game-command-row {
       align-items: stretch;

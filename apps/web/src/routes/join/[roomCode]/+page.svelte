@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { ArrowLeft, Clock3, Users } from "@lucide/svelte";
+  import { Clock3, House, Users } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
   import { BrandLockup, PublicNav, PublicStage } from "$lib/components/layout";
   import { AuthHero, AuthHeroSwitch, GuestJoinForm } from "$lib/modules/auth";
@@ -20,8 +20,8 @@
 <PublicStage variant="auth">
   <PublicNav>
     <BrandLockup />
-    <Button variant="ghost" size="sm" href="/">
-      <ArrowLeft />
+    <Button variant="outline" size="sm" href="/">
+      <House />
       {m.auth_nav_home()}
     </Button>
   </PublicNav>

@@ -63,7 +63,7 @@
 
 {:else}
   {#key currentStatus}
-    <div class="game-state-fade">
+    <div class="phase-stage">
       {#if currentStatus === "waiting"}
         <LobbyPhase
           players={players.data}
@@ -96,23 +96,27 @@
 {/if}
 
 <style>
-  .game-state-fade {
-    animation: room-state-fade-in 0.3s ease-out;
+  .phase-stage {
+    animation: phase-stage-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  @keyframes room-state-fade-in {
-    from {
+  @keyframes phase-stage-enter {
+    0% {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(12px);
     }
-    to {
+    20% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    100% {
       opacity: 1;
       transform: translateY(0);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .game-state-fade {
+    .phase-stage {
       animation: none;
     }
   }

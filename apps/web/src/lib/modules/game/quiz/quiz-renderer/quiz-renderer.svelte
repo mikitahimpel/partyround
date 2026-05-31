@@ -74,7 +74,11 @@
     {:else if element.type === "hint"}
       <p class="quiz-renderer__hint">{element.props.text}</p>
     {:else if element.type === "image"}
-      <img src={element.props.url} alt={element.props.alt} class="quiz-renderer__image" />
+      <img
+        src={element.props.url}
+        alt={element.props.alt}
+        class="quiz-renderer__image"
+      />
     {/if}
   {/if}
 {/snippet}
@@ -83,28 +87,33 @@
 
 <style>
   .quiz-renderer__hint {
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
+    margin: 0;
+    padding: 0.7rem 0.95rem;
+    color: rgba(16, 16, 20, 0.62);
+    font-size: 0.92rem;
     font-style: italic;
-    color: #737373;
+    line-height: 1.5;
+    background: rgba(16, 16, 20, 0.04);
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: 0.7rem;
   }
 
   .quiz-renderer__image {
     display: block;
-    width: min(100%, 42rem);
+    width: 100%;
+    max-width: 44rem;
     max-height: min(52vh, 28rem);
     height: auto;
     margin-inline: auto;
     object-fit: contain;
-    object-position: center top;
-    border: 1px solid rgba(16, 16, 20, 0.1);
+    object-position: center;
+    border: 1px solid rgba(16, 16, 20, 0.08);
     border-radius: var(--radius);
     box-shadow: 0 18px 42px rgba(16, 16, 20, 0.08);
   }
 
   @media (max-width: 640px) {
     .quiz-renderer__image {
-      width: 100%;
       max-height: 20rem;
     }
   }
