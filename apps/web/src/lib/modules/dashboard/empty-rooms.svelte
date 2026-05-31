@@ -1,11 +1,10 @@
 <script lang="ts">
   import { Button } from "$lib/ui/components/button";
   import { Gamepad2 } from "@lucide/svelte";
-  import { PublicPanel } from "$lib/components/layout";
   import * as m from "$lib/paraglide/messages";
 </script>
 
-<PublicPanel class="empty-room-state">
+<div class="empty-room-state">
   <div class="empty-room-state__icon">
     <Gamepad2 />
   </div>
@@ -13,50 +12,57 @@
     <p>{m.dashboard_empty_title()}</p>
     <span>{m.dashboard_empty_subtitle()}</span>
   </div>
-  <Button href="/app/room/create">{m.dashboard_empty_cta()}</Button>
-</PublicPanel>
+  <Button href="/app/room/create" size="lg">{m.dashboard_empty_cta()}</Button>
+</div>
 
 <style>
-  .empty-room-state__copy {
-    text-align: center;
-  }
-  .empty-room-state__copy > * + * {
-    margin-top: var(--space-1);
-  }
-
-  :global(.empty-room-state) {
+  .empty-room-state {
     display: flex;
-    min-height: 16rem;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: clamp(1.75rem, 4vw, 2.5rem);
+    gap: var(--space-5, 1.25rem);
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 5vw, 3rem) clamp(1.5rem, 4vw, 2.5rem);
+    text-align: center;
+    background:
+      radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0)),
+      rgba(16, 16, 20, 0.018);
+    border: 1px dashed rgba(16, 16, 20, 0.16);
+    border-radius: var(--radius);
+  }
+
+  .empty-room-state__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
   }
 
   .empty-room-state__icon {
     display: grid;
-    width: 4rem;
-    height: 4rem;
-    color: rgba(16, 16, 20, 0.46);
+    width: 3rem;
+    height: 3rem;
+    color: rgba(16, 16, 20, 0.42);
     place-items: center;
-    background: rgba(16, 16, 20, 0.055);
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius-full);
   }
 
   .empty-room-state__icon :global(svg) {
-    width: 2rem;
-    height: 2rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
-  :global(.empty-room-state p) {
+  .empty-room-state__copy p {
+    margin: 0;
     color: #101014;
     font-size: 1.05rem;
     font-weight: 740;
   }
 
-  :global(.empty-room-state span) {
+  .empty-room-state__copy span {
     color: rgba(16, 16, 20, 0.55);
     font-size: 0.92rem;
   }
