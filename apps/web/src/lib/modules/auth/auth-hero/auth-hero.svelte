@@ -63,13 +63,15 @@
     position: relative;
     z-index: 10;
     flex: 1;
+    min-height: 0;
     display: grid;
     align-content: center;
     align-items: center;
     width: min(100%, 78rem);
     margin-inline: auto;
-    gap: clamp(2.5rem, 5vw, 5rem);
-    padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 5vw, 3rem) clamp(2rem, 5vw, 4rem);
+    gap: clamp(1.5rem, 4vw, 5rem);
+    padding-inline: clamp(1.5rem, 5vw, 3rem);
+    padding-block: clamp(0.5rem, 2.5dvh, 2.5rem);
   }
 
   @media (min-width: 1024px) {
@@ -89,15 +91,16 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-5);
+    gap: clamp(0.6rem, 2dvh, 1.4rem);
     min-width: 0;
+    min-height: 0;
   }
 
   .auth-hero__title {
     margin: 0;
     max-width: 14ch;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-size: clamp(1.9rem, min(5vw, 6.5dvh), 4rem);
     font-weight: 680;
     line-height: 0.96;
     letter-spacing: 0;
@@ -108,11 +111,16 @@
   :global(.auth-hero__panel) {
     width: 100%;
     max-width: 30rem;
-    padding: clamp(1.25rem, 2.5vw, 1.85rem);
+    padding-inline: clamp(1.25rem, 2.5vw, 1.85rem);
+    padding-block: clamp(1rem, 2.4dvh, 1.85rem);
   }
 
   :global(.auth-hero__panel .auth-panel) {
-    gap: 1.15rem;
+    gap: clamp(0.85rem, 2dvh, 1.15rem);
+  }
+
+  :global(.auth-hero__panel .auth-panel__form) {
+    gap: clamp(0.7rem, 1.6dvh, 1rem);
   }
 
   :global(.auth-hero__panel .auth-panel__head),
@@ -126,8 +134,17 @@
 
   @media (min-width: 1024px) {
     .auth-hero__art--desktop {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
+      min-height: 0;
+    }
+
+    .auth-hero__art--desktop :global(.auth-hero__scene) {
+      width: 100%;
+      height: auto;
+      max-height: 76dvh;
     }
   }
 
@@ -155,11 +172,11 @@
 
   @media (max-width: 640px) {
     .auth-hero__copy {
-      gap: 0.65rem;
+      gap: clamp(0.5rem, 1.6dvh, 0.65rem);
     }
 
     .auth-hero__title {
-      font-size: 2rem;
+      font-size: clamp(1.6rem, min(8vw, 5dvh), 2rem);
       line-height: 1;
     }
 
@@ -173,7 +190,53 @@
     }
 
     :global(.auth-hero__panel) {
-      padding: 1rem 1.1rem;
+      padding-inline: 1.1rem;
+      padding-block: clamp(0.85rem, 2dvh, 1rem);
+    }
+  }
+
+  @media (max-height: 520px) and (max-width: 1023px) {
+    .auth-hero__art--mobile {
+      display: none;
+    }
+
+    .auth-hero__title {
+      font-size: clamp(1.5rem, 6dvh, 2rem);
+    }
+  }
+
+  /* Short landscape (e.g. phone turned sideways): the page is wide but very
+     short. A single stacked column can't fit the form, so lay the copy out as
+     two columns — text on the left, form panel pulled to the right and
+     vertically centered — using the spare width instead of overflowing height. */
+  @media (max-height: 520px) and (min-width: 700px) {
+    .auth-hero__copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      grid-template-rows: auto auto auto 1fr;
+      align-items: start;
+      column-gap: clamp(1.5rem, 5vw, 4rem);
+      row-gap: clamp(0.3rem, 1.2dvh, 0.8rem);
+    }
+
+    :global(.auth-hero__panel) {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      align-self: center;
+      padding-block: 0.65rem;
+    }
+
+    :global(.auth-hero__panel .auth-panel),
+    :global(.auth-hero__panel .auth-panel__form) {
+      gap: 0.5rem;
+    }
+
+    :global(.auth-hero__panel .auth-panel__field) {
+      gap: 0.2rem;
+    }
+
+    .auth-hero__copy :global(.auth-hero-switch) {
+      grid-column: 1;
     }
   }
 </style>

@@ -1,9 +1,7 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { Button } from "$lib/ui/components/button";
-  import { PublicKicker } from "$lib/components/layout";
-  import { GamePhaseHeader } from "$lib/modules/game/core";
   import { LoadingState } from "$lib/ui/components/alert";
-  import QuestionCard from "./question-card/question-card.svelte";
   import SingleSelectControl from "./single-select-control/single-select-control.svelte";
   import MultiSelectControl from "./multi-select-control/multi-select-control.svelte";
   import TextInputControl from "./text-input-control/text-input-control.svelte";
@@ -17,7 +15,18 @@
     submittedAnswer?: QuizAnswer;
     answeredCount: number;
     totalPlayers: number;
-    onSubmitAnswer: (answer: { questionId: string; selectedOptionIds: string[]; textAnswer?: string }) => void;
+    onSubmitAnswer: (answer: {
+      questionId: string;
+      selectedOptionIds: string[];
+      textAnswer?: string;
+    }) => void;
+    /** Optional content rendered between the hero and the answer body — used at lg
+     *  to slot the presence strip in the canonical hero → presence → answers order. */
+    betweenHeroAndBody?: Snippet;
+    /** Wrapper rendered around just the hero — used by the parent to anchor the
+     *  viewport-spanning dark band on the page-centered container. The snippet
+     *  receives a snippet that renders the hero markup. */
+    heroWrapper?: Snippet<[Snippet]>;
   };
 
   let {
@@ -28,6 +37,8 @@
     answeredCount,
     totalPlayers,
     onSubmitAnswer,
+    betweenHeroAndBody,
+    heroWrapper,
   }: Props = $props();
 
   let selectedOption = $state<string | null>(null);
@@ -39,14 +50,27 @@
     Boolean(submittedAnswer) ||
       Boolean(currentQuestion && localSubmittedQuestionId === currentQuestion.id),
   );
-  const displaySelectedOption = $derived(submittedAnswer?.selectedOptionIds[0] ?? selectedOption);
-  const displaySelectedOptions = $derived(submittedAnswer?.selectedOptionIds ?? selectedOptions);
+  const displaySelectedOption = $derived(
+    submittedAnswer?.selectedOptionIds[0] ?? selectedOption,
+  );
+  const displaySelectedOptions = $derived(
+    submittedAnswer?.selectedOptionIds ?? selectedOptions,
+  );
   const answerProgress = $derived(
-    m.game_quiz_playing_progress_value({ answered: answeredCount, total: totalPlayers }),
+    m.game_quiz_playing_progress_value({
+      answered: answeredCount,
+      total: totalPlayers,
+    }),
   );
   const answerProgressPercent = $derived(
-    totalPlayers > 0 ? Math.min(100, Math.max(0, (answeredCount / totalPlayers) * 100)) : 0,
+    totalPlayers > 0
+      ? Math.min(100, Math.max(0, (answeredCount / totalPlayers) * 100))
+      : 0,
   );
+
+  function pad(n: number) {
+    return n.toString().padStart(2, "0");
+  }
 
   function markSubmitted() {
     if (currentQuestion) localSubmittedQuestionId = currentQuestion.id;
@@ -54,145 +78,465 @@
 
   function submitSingleSelect() {
     if (!currentQuestion || !selectedOption || isSubmitted) return;
-    onSubmitAnswer({ questionId: currentQuestion.id, selectedOptionIds: [selectedOption] });
+    onSubmitAnswer({
+      questionId: currentQuestion.id,
+      selectedOptionIds: [selectedOption],
+    });
     markSubmitted();
   }
 
   function submitMultiSelect() {
     if (!currentQuestion || selectedOptions.length === 0 || isSubmitted) return;
-    onSubmitAnswer({ questionId: currentQuestion.id, selectedOptionIds: selectedOptions });
+    onSubmitAnswer({
+      questionId: currentQuestion.id,
+      selectedOptionIds: selectedOptions,
+    });
     markSubmitted();
   }
 
   function submitTextInput() {
     if (!currentQuestion || !textAnswer.trim() || isSubmitted) return;
-    onSubmitAnswer({ questionId: currentQuestion.id, selectedOptionIds: [], textAnswer: textAnswer.trim() });
+    onSubmitAnswer({
+      questionId: currentQuestion.id,
+      selectedOptionIds: [],
+      textAnswer: textAnswer.trim(),
+    });
     markSubmitted();
   }
 </script>
 
-<GamePhaseHeader>
-  <div>
-    <PublicKicker>{m.game_quiz_playing_kicker()}</PublicKicker>
-    <h2>{m.game_quiz_playing_question_heading({ number: questionIndex + 1 })}</h2>
-    <p>{m.game_quiz_playing_subtitle()}</p>
-  </div>
-</GamePhaseHeader>
+{#snippet hero()}
+  {#if currentQuestion}
+    <section
+      class="quiz-playing__hero quiz-playing__hero--{currentQuestion.difficulty}"
+      aria-label={m.game_quiz_playing_kicker()}
+    >
+      <header class="quiz-playing__hero-meta">
+        <span class="quiz-playing__index">
+          Q<strong>{pad(questionIndex + 1)}</strong>
+          <span class="quiz-playing__index-sep">/</span>
+          <span class="quiz-playing__index-total">{pad(totalQuestions)}</span>
+        </span>
+        <span class="quiz-playing__chips">
+          <span class="quiz-playing__chip quiz-playing__chip--difficulty">
+            {currentQuestion.difficulty}
+          </span>
+          {#if currentQuestion.points}
+            <span class="quiz-playing__chip quiz-playing__chip--points">
+              {m.game_quiz_question_card_points({
+                points: currentQuestion.points,
+              })}
+            </span>
+          {/if}
+        </span>
+      </header>
+
+      <h1 class="quiz-playing__question">{currentQuestion.question}</h1>
+
+      <footer class="quiz-playing__hero-foot">
+        <div class="quiz-playing__progress" role="status" aria-live="polite">
+          <span class="quiz-playing__progress-label">
+            {isSubmitted
+              ? m.game_quiz_playing_progress_submitted()
+              : m.game_quiz_playing_progress_waiting()}
+          </span>
+          <span class="quiz-playing__progress-value">{answerProgress}</span>
+        </div>
+        <div
+          class="quiz-playing__meter"
+          aria-hidden="true"
+          style={`--answer-progress: ${answerProgressPercent}%`}
+        >
+          <span></span>
+        </div>
+      </footer>
+    </section>
+  {/if}
+{/snippet}
 
 {#if currentQuestion}
-  <QuestionCard
-    questionText={currentQuestion.question}
-    questionNumber={questionIndex + 1}
-    {totalQuestions}
-    difficulty={currentQuestion.difficulty}
-    points={currentQuestion.points}
-  >
-    {#if currentQuestion.controlType === "single-select"}
-      <SingleSelectControl
-        options={currentQuestion.options}
-        selected={displaySelectedOption}
-        onSelect={(id) => { selectedOption = id; }}
-        disabled={isSubmitted}
-      />
-      <div class="quiz-playing__submit-row">
-        <Button onclick={submitSingleSelect} disabled={!selectedOption || isSubmitted} class="quiz-playing__submit-button">
-          {m.game_quiz_playing_submit_answer()}
-        </Button>
-      </div>
-    {:else if currentQuestion.controlType === "multi-select"}
-      <MultiSelectControl
-        options={currentQuestion.options}
-        selected={displaySelectedOptions}
-        onToggle={(id) => {
-          selectedOptions = selectedOptions.includes(id)
-            ? selectedOptions.filter((o) => o !== id)
-            : [...selectedOptions, id];
-        }}
-        disabled={isSubmitted}
-      />
-      <div class="quiz-playing__submit-row">
-        <Button onclick={submitMultiSelect} disabled={selectedOptions.length === 0 || isSubmitted} class="quiz-playing__submit-button">
-          {m.game_quiz_playing_submit_answer()}
-        </Button>
-      </div>
-    {:else if currentQuestion.controlType === "text-input"}
-      <TextInputControl bind:value={textAnswer} onSubmit={submitTextInput} disabled={isSubmitted} />
+  <div class="quiz-playing">
+    {#if heroWrapper}
+      {@render heroWrapper(hero)}
+    {:else}
+      {@render hero()}
     {/if}
 
-    <div class="answer-progress-card" role="status" aria-live="polite">
-      <div>
-        <span>{isSubmitted ? m.game_quiz_playing_progress_submitted() : m.game_quiz_playing_progress_waiting()}</span>
-        <strong>{answerProgress}</strong>
-      </div>
-      <div class="answer-progress-card__meter" style={`--answer-progress: ${answerProgressPercent}%`}>
-        <span></span>
-      </div>
+    <div class="quiz-playing__body-wrap">
+      {#if betweenHeroAndBody}
+        {@render betweenHeroAndBody()}
+      {/if}
+
+      <section class="quiz-playing__body" aria-label="Answers">
+      {#if currentQuestion.controlType === "single-select"}
+        <SingleSelectControl
+          options={currentQuestion.options}
+          selected={displaySelectedOption}
+          onSelect={(id) => {
+            selectedOption = id;
+          }}
+          disabled={isSubmitted}
+        />
+        <div class="quiz-playing__submit-row">
+          <Button
+            onclick={submitSingleSelect}
+            disabled={!selectedOption || isSubmitted}
+            size="lg"
+            class="quiz-playing__submit"
+          >
+            {m.game_quiz_playing_submit_answer()}
+          </Button>
+        </div>
+      {:else if currentQuestion.controlType === "multi-select"}
+        <MultiSelectControl
+          options={currentQuestion.options}
+          selected={displaySelectedOptions}
+          onToggle={(id) => {
+            selectedOptions = selectedOptions.includes(id)
+              ? selectedOptions.filter((o) => o !== id)
+              : [...selectedOptions, id];
+          }}
+          disabled={isSubmitted}
+        />
+        <div class="quiz-playing__submit-row">
+          <Button
+            onclick={submitMultiSelect}
+            disabled={selectedOptions.length === 0 || isSubmitted}
+            size="lg"
+            class="quiz-playing__submit"
+          >
+            {m.game_quiz_playing_submit_answer()}
+          </Button>
+        </div>
+      {:else if currentQuestion.controlType === "text-input"}
+        <TextInputControl
+          bind:value={textAnswer}
+          onSubmit={submitTextInput}
+          disabled={isSubmitted}
+        />
+      {/if}
+      </section>
     </div>
-  </QuestionCard>
+  </div>
 {:else}
   <LoadingState>{m.game_quiz_playing_waiting_questions()}</LoadingState>
 {/if}
 
 <style>
-  .quiz-playing__submit-row {
-    margin-top: var(--space-4);
-  }
-  :global(.quiz-playing__submit-button) {
-    width: 100%;
-  }
-
-  .answer-progress-card {
+  .quiz-playing {
     display: grid;
-    gap: 0.62rem;
-    margin-top: 1rem;
-    padding: 0.82rem;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 8rem),
-      rgba(16, 16, 20, 0.045);
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: var(--radius);
+    gap: 1rem;
+    min-width: 0;
   }
 
-  .answer-progress-card div:first-child {
+  /* Body wrap — at xl+ the body sits in the same column as the hero above
+     (left col of the 2-col grid). Below the bleed band, the rail column is
+     empty, so we mirror the grid template with a single populated cell. */
+  .quiz-playing__body-wrap {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .quiz-playing__body-wrap {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      column-gap: 1.5rem;
+    }
+
+    .quiz-playing__body-wrap > * {
+      grid-column: 1;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .quiz-playing__body-wrap {
+      grid-template-columns: minmax(0, 56rem) 24rem;
+    }
+  }
+
+  /* Mobile-only hero panel — at lg+ the parent's bleed wrapper owns the
+     dark surface and this strips its chrome. */
+  .quiz-playing__hero {
+    position: relative;
+    display: grid;
+    gap: 1.2rem;
+    padding: clamp(1.1rem, 2.6vw, 1.6rem);
+    color: #fff;
+    background:
+      radial-gradient(circle at 86% 18%, rgba(84, 224, 212, 0.18), transparent 16rem),
+      radial-gradient(circle at 14% 88%, rgba(245, 215, 92, 0.1), transparent 14rem),
+      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
+    /* sub-stagger: hero panel = 80ms beat */
+    opacity: 0;
+    transform: scale(0.985);
+    animation: quiz-hero-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+
+  .quiz-playing__hero-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.6rem;
+    min-width: 0;
+    flex-wrap: wrap;
   }
 
-  .answer-progress-card span {
-    color: rgba(16, 16, 20, 0.58);
-    font-size: 0.86rem;
+  .quiz-playing__index {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.32rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz-playing__index strong {
+    color: #fff;
     font-weight: 680;
   }
 
-  .answer-progress-card strong {
-    color: #101014;
-    font-size: 0.86rem;
-    font-weight: 780;
+  .quiz-playing__index-sep {
+    margin: 0 0.06em;
+    color: rgba(255, 255, 255, 0.34);
+    font-weight: 500;
   }
 
-  .answer-progress-card__meter {
-    position: relative;
-    overflow: hidden;
-    height: 0.42rem;
-    background: rgba(16, 16, 20, 0.07);
+  .quiz-playing__index-total {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .quiz-playing__chips {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .quiz-playing__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.55rem;
+    padding-inline: 0.6rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.7rem;
+    font-weight: 780;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
   }
 
-  .answer-progress-card__meter span {
+  /* Difficulty stays the "key" yellow treatment regardless of level — the
+     value tells the player the level; the chip is the consistent label slot.
+     Three hue swaps for easy/medium/hard read as three competing accents on
+     a screen whose dominant accent is cyan. */
+  .quiz-playing__chip--difficulty {
+    color: rgba(245, 215, 92, 0.95);
+    background: rgba(245, 215, 92, 0.12);
+    border-color: rgba(245, 215, 92, 0.24);
+  }
+
+  /* Points chip — quiet metadata. The points value is contextual, not the
+     focal point during playing. Sits on a neutral ghost background so cyan
+     can hold dominance. */
+  .quiz-playing__chip--points {
+    color: rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.08);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The page's loudest object during playing — Clash, oversized */
+  .quiz-playing__question {
+    margin: 0;
+    max-width: 14ch;
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(1.95rem, 5.4vw, 2.45rem);
+    font-weight: 680;
+    line-height: 1;
+    letter-spacing: 0;
+    text-wrap: balance;
+    /* sub-stagger: question display = 180ms beat */
+    opacity: 0;
+    transform: translateY(18px);
+    animation: quiz-question-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  }
+
+  @media (min-width: 1024px) {
+    .quiz-playing__hero {
+      padding: 1rem 0 0;
+      gap: 1.65rem;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    .quiz-playing__question {
+      font-size: clamp(2.6rem, 4.8vw, 3.4rem);
+      line-height: 1.02;
+      max-width: 16ch;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .quiz-playing__question {
+      font-size: 3.4rem;
+    }
+  }
+
+  .quiz-playing__hero-foot {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .quiz-playing__progress {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .quiz-playing__progress-label {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.72rem;
+    font-weight: 720;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .quiz-playing__progress-value {
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 760;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .quiz-playing__meter {
+    position: relative;
+    overflow: hidden;
+    height: 0.32rem;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+  }
+
+  .quiz-playing__meter span {
     position: absolute;
     inset: 0 auto 0 0;
     width: var(--answer-progress, 0%);
-    background: #23b7d2;
+    background: #54e0d4;
     border-radius: inherit;
-    box-shadow: 0 0 18px rgba(35, 183, 210, 0.24);
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  @media (max-width: 640px) {
-    .answer-progress-card div:first-child {
-      align-items: flex-start;
-      flex-direction: column;
+  /* Answer grid + submit body */
+  .quiz-playing__body {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .quiz-playing__body {
+      gap: 1.2rem;
+    }
+  }
+
+  .quiz-playing__submit-row {
+    display: flex;
+    justify-content: stretch;
+  }
+
+  /* Mobile-first: light cream Submit that lifts off the dark question hero.
+     Inverts visual weight so the action floor reads as its own band, not as
+     the hero's afterglow. Desktop reverts to the default dark fill via the
+     lg+ block below. */
+  :global(.quiz-playing__submit) {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 3.5rem;
+    background: #f5f4ef;
+    color: #101014;
+    border-radius: 0.85rem;
+    box-shadow:
+      0 16px 32px rgba(16, 16, 20, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 0 0 1px rgba(16, 16, 20, 0.08);
+  }
+
+  :global(.quiz-playing__submit:hover:not([disabled])) {
+    background: #fff;
+  }
+
+  @media (min-width: 1024px) {
+    .quiz-playing__submit-row {
+      justify-content: flex-end;
+    }
+
+    :global(.quiz-playing__submit) {
+      flex: 0 0 auto;
+      min-width: 16rem;
+      min-height: 4rem;
+      padding-inline: 1.8rem;
+      font-size: 1.05rem;
+      background: #0a0a0a;
+      color: #fff;
+      border-radius: 0.9rem;
+      box-shadow:
+        0 18px 38px rgba(16, 16, 20, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    :global(.quiz-playing__submit:hover:not([disabled])) {
+      background: #262626;
+    }
+  }
+
+  @keyframes quiz-hero-rise {
+    from {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes quiz-question-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quiz-playing__hero,
+    .quiz-playing__question {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    .quiz-playing__meter span {
+      transition: none;
     }
   }
 </style>

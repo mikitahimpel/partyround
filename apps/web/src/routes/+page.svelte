@@ -92,7 +92,7 @@
   <PublicNav>
     <BrandLockup />
     <div class="landing-nav__group">
-      <Button variant="ghost" size="sm" href="/login" rel="nofollow">{m.landing_home_nav_sign_in()}</Button>
+      <Button variant="outline" size="sm" href="/login" rel="nofollow">{m.landing_home_nav_sign_in()}</Button>
     </div>
   </PublicNav>
 

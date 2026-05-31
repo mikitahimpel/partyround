@@ -12,11 +12,34 @@
     selected: ReadonlyArray<string>;
     onToggle: (optionId: string) => void;
     disabled?: boolean;
+    /**
+     * Optional set of option ids that are the correct answers — when provided,
+     * each option renders in a reveal state instead of an interactive state.
+     */
+    correctIds?: ReadonlyArray<string> | null;
   };
-  let { options, selected, onToggle, disabled = false }: Props = $props();
+  let {
+    options,
+    selected,
+    onToggle,
+    disabled = false,
+    correctIds = null,
+  }: Props = $props();
+
+  const correctSet = $derived(correctIds ? new Set(correctIds) : null);
+
+  function revealFor(optionId: string) {
+    if (!correctSet) return null;
+    if (correctSet.has(optionId)) return "correct" as const;
+    return "incorrect" as const;
+  }
 </script>
 
-<div class="answer-options" role="group" aria-label={m.game_quiz_multi_select_aria()}>
+<div
+  class="quiz-options"
+  role="group"
+  aria-label={m.game_quiz_multi_select_aria()}
+>
   {#each options as option, index}
     <AnswerOptionButton
       selected={selected.includes(option.id)}
@@ -25,13 +48,21 @@
       ariaPressed={selected.includes(option.id)}
       keyLabel={String.fromCharCode(65 + index)}
       label={option.label}
+      reveal={revealFor(option.id)}
     />
   {/each}
 </div>
 
 <style>
-  .answer-options {
+  .quiz-options {
     display: grid;
     gap: 0.72rem;
+  }
+
+  @media (min-width: 1024px) {
+    .quiz-options {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.95rem;
+    }
   }
 </style>

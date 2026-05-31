@@ -21,8 +21,13 @@
   const playerCount = $derived(entries.length);
 
   const answerLabel = (entry: ScoreEntry) =>
-    m.game_quiz_scoreboard_correct_long({ correct: entry.correctCount, total: entry.totalCount });
-  const subtitle = $derived(m.game_quiz_scoreboard_subtitle({ count: playerCount }));
+    m.game_quiz_scoreboard_correct_long({
+      correct: entry.correctCount,
+      total: entry.totalCount,
+    });
+  const subtitle = $derived(
+    m.game_quiz_scoreboard_subtitle({ count: playerCount }),
+  );
 </script>
 
 <Podium entries={entries} />
@@ -36,7 +41,10 @@
   </Card.Header>
   <Card.Content class="scoreboard__content">
     <div class="scoreboard-table" role="table" aria-label={title}>
-      <div class="scoreboard-table__row scoreboard-table__row--head" role="row">
+      <div
+        class="scoreboard-table__row scoreboard-table__row--head"
+        role="row"
+      >
         <span role="columnheader">{m.game_quiz_scoreboard_column_rank()}</span>
         <span role="columnheader">{m.game_quiz_scoreboard_column_player()}</span>
         <span role="columnheader">{m.game_quiz_scoreboard_column_correct()}</span>
@@ -44,20 +52,31 @@
       </div>
       {#each sorted as entry, i}
         <div
-          class="scoreboard-table__row {i === 0 ? 'scoreboard-table__row--leader' : ''}"
+          class="scoreboard-table__row {i === 0
+            ? 'scoreboard-table__row--leader'
+            : ''}"
           data-testid="scoreboard-entry"
           role="row"
         >
           <span class="scoreboard-table__rank" role="cell">{i + 1}</span>
-          <span class="scoreboard-table__name" role="cell" title={entry.name}>{entry.name}</span>
-          <span class="scoreboard-table__metric scoreboard-table__metric--answers" role="cell">
+          <span class="scoreboard-table__name" role="cell" title={entry.name}>
+            {entry.name}
+          </span>
+          <span
+            class="scoreboard-table__metric scoreboard-table__metric--answers"
+            role="cell"
+          >
             <span class="scoreboard-table__metric-long">{answerLabel(entry)}</span>
             <span class="scoreboard-table__metric-short">
               {entry.correctCount}/{entry.totalCount}
             </span>
           </span>
-          <span class="scoreboard-table__metric scoreboard-table__metric--points" role="cell">
-            {m.game_quiz_scoreboard_points({ score: entry.score })}
+          <span
+            class="scoreboard-table__metric scoreboard-table__metric--points"
+            role="cell"
+          >
+            <strong>{entry.score}</strong>
+            <span class="scoreboard-table__pts">{m.game_quiz_scoreboard_column_points()}</span>
           </span>
         </div>
       {/each}
@@ -72,6 +91,13 @@
     width: 100%;
     max-width: 42rem;
   }
+
+  @media (min-width: 1024px) {
+    :global(.scoreboard__card) {
+      max-width: none;
+    }
+  }
+
   :global(.scoreboard__content) {
     min-width: 0;
   }
@@ -100,27 +126,38 @@
     min-height: 2.25rem;
     padding-block: 0.5rem;
     color: rgba(16, 16, 20, 0.46);
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-weight: 720;
+    letter-spacing: 0;
     text-transform: uppercase;
     background: #fafafa;
   }
 
   .scoreboard-table__row--leader {
-    background: #fffdf7;
-    box-shadow: inset 2px 0 0 #ff6a3d;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 154, 75, 0.08) 0%,
+      rgba(255, 255, 255, 0) 70%
+    );
+    box-shadow: inset 3px 0 0 #ff9a4b;
   }
 
   .scoreboard-table__rank {
     color: rgba(16, 16, 20, 0.42);
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 1rem;
+    font-weight: 680;
     font-variant-numeric: tabular-nums;
-    font-weight: 720;
+  }
+
+  .scoreboard-table__row--leader .scoreboard-table__rank {
+    color: #c2410c;
   }
 
   .scoreboard-table__name {
     min-width: 0;
     color: #101014;
-    font-weight: 650;
+    font-weight: 640;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -128,9 +165,9 @@
 
   .scoreboard-table__metric {
     justify-self: end;
-    color: rgba(16, 16, 20, 0.6);
+    color: rgba(16, 16, 20, 0.58);
     font-size: 0.88rem;
-    font-weight: 640;
+    font-weight: 620;
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
@@ -145,8 +182,62 @@
   }
 
   .scoreboard-table__metric--points {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
     color: #101014;
     font-weight: 760;
+  }
+
+  .scoreboard-table__metric--points strong {
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 1.1rem;
+    font-weight: 680;
+  }
+
+  .scoreboard-table__pts {
+    color: rgba(16, 16, 20, 0.42);
+    font-size: 0.7rem;
+    font-weight: 720;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Desktop scoreboard: more breathing room, bigger numbers, sharper hierarchy */
+  @media (min-width: 1024px) {
+    .scoreboard-table__row {
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(7rem, auto) minmax(7rem, auto);
+      gap: 1rem;
+      min-height: 3.85rem;
+      padding: 0.85rem 1.5rem;
+    }
+
+    .scoreboard-table__row--head {
+      min-height: 2.45rem;
+      padding-block: 0.65rem;
+      font-size: 0.68rem;
+    }
+
+    .scoreboard-table__rank {
+      font-size: 1.2rem;
+    }
+
+    .scoreboard-table__name {
+      font-size: 1rem;
+    }
+
+    .scoreboard-table__metric {
+      font-size: 0.94rem;
+    }
+
+    .scoreboard-table__metric--points strong {
+      font-size: 1.55rem;
+    }
+
+    .scoreboard-table__row--leader .scoreboard-table__metric--points strong {
+      font-size: 1.85rem;
+      color: #c2410c;
+    }
   }
 
   @media (max-width: 640px) {
@@ -171,6 +262,14 @@
 
     .scoreboard-table__metric-short {
       display: inline;
+    }
+
+    .scoreboard-table__metric--points strong {
+      font-size: 1.05rem;
+    }
+
+    .scoreboard-table__pts {
+      display: none;
     }
   }
 </style>

@@ -28,6 +28,14 @@
       0 18px 42px rgba(16, 16, 20, 0.05);
   }
 
+  /* At lg+, the scoreboard owns the full main column — no cap. */
+  @media (min-width: 1024px) {
+    .scoreboard-card {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
   .scoreboard-card :global(.scoreboard-card__header) {
     display: flex;
     align-items: center;
@@ -37,6 +45,12 @@
     border-bottom: 1px solid rgba(16, 16, 20, 0.08);
   }
 
+  @media (min-width: 1024px) {
+    .scoreboard-card :global(.scoreboard-card__header) {
+      padding: 1.3rem 1.5rem 1.2rem;
+    }
+  }
+
   .scoreboard-card :global(.scoreboard-card__header-copy) {
     display: grid;
     min-width: 0;
@@ -44,25 +58,32 @@
   }
 
   .scoreboard-card :global([data-slot="card-title"]) {
-    font-family:
-      Inter,
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      sans-serif;
-    font-size: 1.02rem;
-    font-weight: 760;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
     line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .scoreboard-card :global([data-slot="card-title"]) {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
   }
 
   .scoreboard-card :global(.scoreboard-card__header-copy p) {
     margin: 0;
     color: rgba(16, 16, 20, 0.52);
     font-size: 0.82rem;
-    font-weight: 560;
+    font-weight: 540;
     line-height: 1.35;
+  }
+
+  @media (min-width: 1024px) {
+    .scoreboard-card :global(.scoreboard-card__header-copy p) {
+      font-size: 0.92rem;
+    }
   }
 
   .scoreboard-card :global([data-slot="card-content"]) {
@@ -71,6 +92,12 @@
 
   .scoreboard-card :global(.team-scoreboard-list) {
     padding: 0.8rem;
+  }
+
+  @media (min-width: 1024px) {
+    .scoreboard-card :global(.team-scoreboard-list) {
+      padding: 1.2rem;
+    }
   }
 
   @media (max-width: 640px) {

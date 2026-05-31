@@ -31,5 +31,5 @@ export { default as GamePhase } from "./scaffold/game-phase.svelte";
 export { default as GamePhaseHeader } from "./scaffold/game-phase-header.svelte";
 export { default as GameCommandRow } from "./scaffold/game-command-row.svelte";
 export { default as GameFormCard } from "./scaffold/game-form-card.svelte";
-export { default as LobbyStatus } from "./scaffold/lobby-status.svelte";
 export { default as PlayerListGrid } from "./scaffold/player-list-grid.svelte";
+export { default as PresenceRail } from "./presence-rail/presence-rail.svelte";

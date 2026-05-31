@@ -3,15 +3,21 @@
 
   type Props = {
     status?: string;
+    /** No-op — incoming entrance is handled by the route-level .phase-stage
+     *  wrapper plus per-phase children's sub-stagger choreography. */
     animate?: boolean;
     class?: string;
     children: Snippet;
   };
-  let { status, animate = true, class: className = "", children }: Props = $props();
+  let {
+    status,
+    class: className = "",
+    children,
+  }: Props = $props();
 </script>
 
 <div
-  class="game-phase {animate ? 'game-phase--animate' : ''} {status ? `game-phase--${status}` : ''} {className}"
+  class="game-phase {status ? `game-phase--${status}` : ''} {className}"
 >
   {@render children()}
 </div>
@@ -73,26 +79,5 @@
     color: rgba(16, 16, 20, 0.58);
     font-size: 0.94rem;
     line-height: 1.55;
-  }
-
-  .game-phase--animate {
-    animation: game-phase-fade-in 0.3s ease-out;
-  }
-
-  @keyframes game-phase-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .game-phase--animate {
-      animation: none;
-    }
   }
 </style>

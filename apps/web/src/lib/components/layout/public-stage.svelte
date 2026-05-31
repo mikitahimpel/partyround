@@ -67,6 +67,19 @@
       linear-gradient(145deg, #fbfaf6 0%, #f0f2ec 52%, #e7eef0 100%);
   }
 
+  .public-stage--auth {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  @media (max-height: 520px) {
+    .public-stage--auth :global(.public-nav) {
+      padding-block: 0.5rem;
+    }
+  }
+
   .public-stage--landing::before {
     position: absolute;
     inset: 0;

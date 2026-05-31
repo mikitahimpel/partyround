@@ -31,16 +31,18 @@
   <div class="landing-how__grid">
     {#each steps as step (step.num)}
       <article class="landing-how__card" aria-label={step.title}>
-        <img
-          class="landing-how__image"
-          src={step.image}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width="512"
-          height="512"
-        />
-        <span class="landing-how__num">{step.num}</span>
+        <div class="landing-how__media">
+          <img
+            class="landing-how__image"
+            src={step.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="512"
+            height="512"
+          />
+          <span class="landing-how__num">{step.num}</span>
+        </div>
         <h3>{step.title}</h3>
         <p>{step.copy}</p>
       </article>
@@ -113,12 +115,16 @@
     box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
   }
 
+  .landing-how__media {
+    position: relative;
+    margin: 0 0 0.85rem;
+  }
+
   .landing-how__image {
     display: block;
     box-sizing: border-box;
     width: 100%;
     height: auto;
-    margin: 0 0 0.85rem;
     padding: 0.9rem;
     aspect-ratio: 16 / 10;
     object-fit: contain;
@@ -132,10 +138,16 @@
   }
 
   .landing-how__num {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.9rem;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 0.875rem;
+    font-size: 1.05rem;
     font-weight: 600;
-    color: #9a9aa3;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.92);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 4px rgba(8, 6, 8, 0.45);
   }
 
   .landing-how__card h3 {

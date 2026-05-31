@@ -20,6 +20,10 @@
 </div>
 
 <style>
+  /* Public style API: consumers can recolor surfaces via component-level
+     `--card-bg=`, `--card-border=`, `--card-shadow=`, `--card-radius=`,
+     `--card-backdrop=` without fighting source-order specificity.
+     Defaults below are the byte-equivalent originals. */
   .card {
     display: flex;
     flex-direction: column;
@@ -27,12 +31,14 @@
     padding-top: var(--space-7);
     padding-bottom: var(--space-7);
     color: var(--card-foreground);
-    background: rgba(255, 255, 255, 0.74);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow:
+    background: var(--card-bg, rgba(255, 255, 255, 0.74));
+    border: var(--card-border, 1px solid rgba(16, 16, 20, 0.1));
+    border-radius: var(--card-radius, var(--radius));
+    box-shadow: var(
+      --card-shadow,
       0 28px 80px rgba(16, 16, 20, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(22px);
+      inset 0 1px 0 rgba(255, 255, 255, 0.72)
+    );
+    backdrop-filter: var(--card-backdrop, blur(22px));
   }
 </style>

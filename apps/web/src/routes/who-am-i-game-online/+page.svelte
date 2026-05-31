@@ -89,7 +89,7 @@
 <PublicStage variant="landing" class="landing-stage">
   <PublicNav>
     <BrandLockup />
-    <Button variant="ghost" size="sm" href="/online-party-games">{m.landing_whoami_nav_all_games()}</Button>
+    <Button variant="outline" size="sm" href="/online-party-games">{m.landing_whoami_nav_all_games()}</Button>
   </PublicNav>
 
   <section class="landing-hero">

@@ -37,7 +37,7 @@
 
   .scene-card--compact {
     aspect-ratio: auto;
-    height: 10rem;
+    height: clamp(6rem, 22dvh, 10rem);
   }
 
   @media (max-width: 640px) {
