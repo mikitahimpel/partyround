@@ -85,15 +85,15 @@
   .guest-join-form__error {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.7rem 0.85rem;
-    margin: 0;
+    gap: var(--space-2);
+    padding: var(--space-2_5) var(--space-3_5);
+    margin-bottom: 0;
     color: #8a2a18;
-    font-size: 0.86rem;
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
     background: linear-gradient(180deg, rgba(255, 240, 234, 0.92), rgba(255, 230, 222, 0.78));
     border: 1px solid rgba(220, 90, 60, 0.22);
-    border-radius: 0.85rem;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 8px 22px rgba(220, 90, 60, 0.08),
       inset 0 1px 0 rgba(255, 255, 255, 0.6);
