@@ -3,17 +3,47 @@
 
   type Props = {
     src: string;
+    webpSrc?: string;
     alt?: string;
     compact?: boolean;
     class?: string;
+    width?: number | string;
+    height?: number | string;
+    loading?: "eager" | "lazy";
+    fetchpriority?: "high" | "low" | "auto";
     children?: Snippet;
   };
 
-  let { src, alt = "", compact = false, class: className = "", children }: Props = $props();
+  let {
+    src,
+    webpSrc,
+    alt = "",
+    compact = false,
+    class: className = "",
+    width,
+    height,
+    loading = "lazy",
+    fetchpriority,
+    children,
+  }: Props = $props();
 </script>
 
 <div class="scene-card {compact ? 'scene-card--compact' : ''} {className}" aria-hidden={alt ? undefined : true}>
-  <img class="scene-card__img" {src} {alt} />
+  <picture class="scene-card__picture">
+    {#if webpSrc}
+      <source srcset={webpSrc} type="image/webp" />
+    {/if}
+    <img
+      class="scene-card__img"
+      {src}
+      {alt}
+      {width}
+      {height}
+      {loading}
+      {fetchpriority}
+      decoding="async"
+    />
+  </picture>
   {#if children}
     {@render children()}
   {/if}
@@ -47,22 +77,29 @@
     }
   }
 
-  .scene-card__img {
+  .scene-card__picture {
     position: absolute;
     top: 4%;
     right: 2%;
     bottom: 2%;
     left: 6%;
+  }
+
+  .scene-card__img {
+    display: block;
     width: 92%;
     height: auto;
     filter: saturate(0.82) brightness(0.96) contrast(1.05);
   }
 
-  .scene-card--compact .scene-card__img {
+  .scene-card--compact .scene-card__picture {
     top: 0;
     right: 0;
     bottom: 0;
     left: 0;
+  }
+
+  .scene-card--compact .scene-card__img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -95,7 +132,7 @@
     background: radial-gradient(ellipse at 30% 50%, transparent 40%, rgba(8, 6, 8, 0.55) 100%);
   }
 
-  .scene-card :global(> *:not(.scene-card__img)) {
+  .scene-card :global(> *:not(.scene-card__picture)) {
     z-index: 3;
   }
 </style>

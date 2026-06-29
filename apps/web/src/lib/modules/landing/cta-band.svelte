@@ -6,10 +6,13 @@
     title: string;
     copy?: string;
     artSrc?: string;
+    artWebpSrc?: string;
+    artWidth?: number | string;
+    artHeight?: number | string;
     actions: Snippet;
   };
 
-  let { kicker, title, copy, artSrc, actions }: Props = $props();
+  let { kicker, title, copy, artSrc, artWebpSrc, artWidth, artHeight, actions }: Props = $props();
 </script>
 
 <section class="landing-cta">
@@ -26,7 +29,19 @@
     </div>
     {#if artSrc}
       <div class="landing-cta__art" aria-hidden="true">
-        <img src={artSrc} alt="" />
+        <picture>
+          {#if artWebpSrc}
+            <source srcset={artWebpSrc} type="image/webp" />
+          {/if}
+          <img
+            src={artSrc}
+            alt=""
+            width={artWidth}
+            height={artHeight}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </div>
     {/if}
   </div>
