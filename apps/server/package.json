@@ -22,7 +22,7 @@
     "@effect/sql-drizzle": "^0.50.0",
     "@partyround/db": "workspace:*",
     "@partyround/schema": "workspace:*",
-    "better-auth": "^1.6.9",
+    "better-auth": "^1.6.11",
     "drizzle-orm": "^0.45.2",
     "effect": "^3.21.2",
     "hono": "catalog:"
