@@ -84,6 +84,21 @@
       })),
     },
   ]);
+
+  const proofPoints = $derived([
+    {
+      value: m.landing_home_proof_1_value(),
+      label: m.landing_home_proof_1_label(),
+    },
+    {
+      value: m.landing_home_proof_2_value(),
+      label: m.landing_home_proof_2_label(),
+    },
+    {
+      value: m.landing_home_proof_3_value(),
+      label: m.landing_home_proof_3_label(),
+    },
+  ]);
 </script>
 
 <Seo {title} {description} path="/" jsonLd={homeSchema} />
@@ -138,7 +153,15 @@
       </div>
     </div>
 
-    <SceneCard src="/images/props/game-room-hero.png" class="landing-hero-scene">
+    <SceneCard
+      src="/images/props/game-room-hero.png"
+      webpSrc="/images/props/game-room-hero.webp"
+      width="1024"
+      height="1024"
+      loading="eager"
+      fetchpriority="high"
+      class="landing-hero-scene"
+    >
       <LiveRoomChip
         status="open"
         statusLabel={m.landing_home_hero_card_status_open()}
@@ -150,6 +173,15 @@
     </SceneCard>
   </section>
 
+  <section class="landing-proof" aria-label={m.landing_home_proof_label()}>
+    {#each proofPoints as point}
+      <article>
+        <strong>{point.value}</strong>
+        <span>{point.label}</span>
+      </article>
+    {/each}
+  </section>
+
   <HowItPlaysSection
     kicker={m.landing_home_how_kicker()}
     title={m.landing_home_how_title()}
@@ -159,18 +191,21 @@
         title: m.landing_home_how_step_1_title(),
         copy: m.landing_home_how_step_1_copy(),
         image: "/images/props/landing-how-open-room.png",
+        webpImage: "/images/props/landing-how-open-room.webp",
       },
       {
         num: "02",
         title: m.landing_home_how_step_2_title(),
         copy: m.landing_home_how_step_2_copy(),
         image: "/images/props/landing-how-gather-seats.png",
+        webpImage: "/images/props/landing-how-gather-seats.webp",
       },
       {
         num: "03",
         title: m.landing_home_how_step_3_title(),
         copy: m.landing_home_how_step_3_copy(),
         image: "/images/props/landing-how-run-round.png",
+        webpImage: "/images/props/landing-how-run-round.webp",
       },
     ]}
   />
@@ -182,7 +217,18 @@
     <div class="landing-modes__grid">
       <a href="/who-am-i-game-online" class="landing-mode">
         <div class="landing-mode__img">
-          <img src="/images/props/who-am-i-stage-cutout.png" alt="" aria-hidden="true" />
+          <picture>
+            <source srcset="/images/props/who-am-i-stage-cutout.webp" type="image/webp" />
+            <img
+              src="/images/props/who-am-i-stage-cutout.png"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              width="1024"
+              height="1024"
+            />
+          </picture>
         </div>
         <div class="landing-mode__row">
           <h3>{m.landing_home_modes_whoami_title()}</h3>
@@ -197,7 +243,18 @@
       </a>
       <a href="/quiz-game-with-friends" class="landing-mode">
         <div class="landing-mode__img">
-          <img src="/images/props/question-card-stack.png" alt="" aria-hidden="true" />
+          <picture>
+            <source srcset="/images/props/question-card-stack.webp" type="image/webp" />
+            <img
+              src="/images/props/question-card-stack.png"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              width="1024"
+              height="1024"
+            />
+          </picture>
         </div>
         <div class="landing-mode__row">
           <h3>{m.landing_home_modes_quiz_title()}</h3>
@@ -217,6 +274,9 @@
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
     artSrc="/images/props/invite-code-tile.png"
+    artWebpSrc="/images/props/invite-code-tile.webp"
+    artWidth="1536"
+    artHeight="1024"
   >
     {#snippet actions()}
       <Button
@@ -357,6 +417,50 @@
     width: 100%;
   }
 
+  .landing-proof {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 78rem;
+    margin: -0.5rem auto 0;
+    padding: 0 clamp(1.5rem, 5vw, 3rem) 2.5rem;
+  }
+
+  @media (min-width: 720px) {
+    .landing-proof {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .landing-proof article {
+    display: grid;
+    gap: 0.25rem;
+    min-height: 5.35rem;
+    padding: 1rem 1.1rem;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 34px rgba(16, 16, 20, 0.055);
+    backdrop-filter: blur(18px);
+  }
+
+  .landing-proof strong {
+    color: #101014;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(1.08rem, 2vw, 1.35rem);
+    font-weight: 650;
+    line-height: 1.05;
+  }
+
+  .landing-proof span {
+    color: #626268;
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+
   :global(.landing-primary-button) {
     min-width: min(100%, 15rem);
   }
@@ -445,15 +549,23 @@
     background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(8, 6, 8, 0.55) 100%);
   }
 
-  .landing-mode__img img {
+  .landing-mode__img picture {
     position: absolute;
     top: 50%;
     left: 50%;
-    max-width: 70%;
-    max-height: 84%;
+    display: grid;
+    width: 70%;
+    height: 84%;
+    place-items: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .landing-mode__img img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
     filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
-    transform: translate(-50%, -50%);
   }
 
   .landing-mode__row {

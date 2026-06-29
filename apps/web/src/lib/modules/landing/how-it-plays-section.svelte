@@ -6,6 +6,7 @@
     title: string;
     copy: string;
     image: string;
+    webpImage?: string;
   };
 
   type Props = {
@@ -32,15 +33,20 @@
     {#each steps as step (step.num)}
       <article class="landing-how__card" aria-label={step.title}>
         <div class="landing-how__media">
-          <img
-            class="landing-how__image"
-            src={step.image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            width="512"
-            height="512"
-          />
+          <picture>
+            {#if step.webpImage}
+              <source srcset={step.webpImage} type="image/webp" />
+            {/if}
+            <img
+              class="landing-how__image"
+              src={step.image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width="1024"
+              height="1024"
+            />
+          </picture>
           <span class="landing-how__num">{step.num}</span>
         </div>
         <h3>{step.title}</h3>
