@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { ArrowRight, Sparkles } from "@lucide/svelte";
+  import { ArrowRight, Gamepad2, Sparkles, Trophy, Users } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
   import {
     BrandLockup,
@@ -209,6 +209,82 @@
       },
     ]}
   />
+
+  <section class="landing-made-for">
+    <div class="landing-made-for__copy">
+      <PublicKicker>{m.landing_home_made_for_kicker()}</PublicKicker>
+      <h2>{m.landing_home_made_for_title()}</h2>
+      <p>{m.landing_home_made_for_body()}</p>
+      <div class="landing-made-for__actions">
+        <Button href="/signup" size="lg" rel="nofollow" class="landing-made-for__btn">
+          {m.landing_home_made_for_create()}
+          <ArrowRight />
+        </Button>
+        <Button
+          href="/online-party-games"
+          size="lg"
+          variant="outline"
+          class="landing-secondary-button landing-made-for__btn"
+        >
+          {m.landing_home_made_for_browse()}
+        </Button>
+      </div>
+    </div>
+
+    <div class="landing-made-for__showcase">
+      <article class="landing-made-for__feature">
+        <img src="/images/props/lobby-invite-stage.png" alt="" aria-hidden="true" />
+        <div class="landing-made-for__shade"></div>
+        <div class="landing-made-for__feature-content">
+          <div class="landing-made-for__feature-top">
+            <span class="landing-made-for__live">
+              <i></i>
+              {m.landing_home_made_for_live()}
+            </span>
+            <div>
+              <p>{m.landing_home_made_for_remote_label()}</p>
+              <h3>{m.landing_home_made_for_remote_title()}</h3>
+              <span>{m.landing_home_made_for_remote_copy()}</span>
+            </div>
+          </div>
+
+          <dl class="landing-made-for__stats">
+            <div>
+              <dt>{m.landing_home_made_for_room_code()}</dt>
+              <dd>DEMO42</dd>
+            </div>
+            <div>
+              <dt>{m.landing_home_made_for_joined()}</dt>
+              <dd>4</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+
+      <div class="landing-made-for__tiles">
+        <article>
+          <Users />
+          <p>{m.landing_home_made_for_remote_label()}</p>
+          <h3>{m.landing_home_made_for_tile_remote()}</h3>
+        </article>
+        <article>
+          <Gamepad2 />
+          <p>{m.landing_home_made_for_parties_label()}</p>
+          <h3>{m.landing_home_made_for_tile_parties()}</h3>
+        </article>
+        <article>
+          <Trophy />
+          <p>{m.landing_home_made_for_teams_label()}</p>
+          <h3>{m.landing_home_made_for_tile_teams()}</h3>
+        </article>
+        <article>
+          <Sparkles />
+          <p>{m.landing_home_made_for_classes_label()}</p>
+          <h3>{m.landing_home_made_for_tile_classes()}</h3>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <section class="landing-modes">
     <div class="landing-how__head">
@@ -484,6 +560,296 @@
     font-size: 0.72rem;
     font-weight: 780;
     border-left: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .landing-made-for {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: 0 clamp(1.5rem, 5vw, 3rem) 5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .landing-made-for {
+      grid-template-columns: 0.74fr 1fr;
+      align-items: center;
+    }
+  }
+
+  .landing-made-for__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .landing-made-for__copy h2 {
+    margin: 0;
+    max-width: 15ch;
+    color: #08080a;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(2rem, 4.4vw, 3.4rem);
+    font-weight: 680;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .landing-made-for__copy p {
+    margin: 0;
+    max-width: 34rem;
+    color: #525258;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .landing-made-for__actions {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    .landing-made-for__actions {
+      width: auto;
+      flex-direction: row;
+    }
+  }
+
+  :global(.landing-made-for__btn) {
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    :global(.landing-made-for__btn) {
+      width: auto;
+    }
+  }
+
+  .landing-made-for__showcase {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .landing-made-for__feature {
+    position: relative;
+    min-height: 26rem;
+    overflow: hidden;
+    color: #fff;
+    background: #101014;
+    border: 1px solid rgba(16, 16, 20, 0.12);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.18);
+  }
+
+  .landing-made-for__feature img {
+    position: absolute;
+    right: -7rem;
+    bottom: -6.75rem;
+    width: min(34rem, 92vw);
+    max-width: none;
+    opacity: 0.82;
+  }
+
+  .landing-made-for__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(16, 16, 20, 0.96) 0%, rgba(16, 16, 20, 0.76) 48%, rgba(16, 16, 20, 0.2) 100%),
+      linear-gradient(180deg, rgba(16, 16, 20, 0.18), rgba(16, 16, 20, 0.44));
+  }
+
+  .landing-made-for__feature-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 26rem;
+    gap: 2rem;
+    padding: clamp(1.25rem, 4vw, 1.75rem);
+  }
+
+  .landing-made-for__feature-top {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 24rem;
+  }
+
+  .landing-made-for__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    min-height: 2rem;
+    padding: 0.34rem 0.58rem;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 0.68rem;
+    font-weight: 780;
+    line-height: 1;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 0.5rem;
+    box-shadow: 0 14px 32px rgba(16, 16, 20, 0.16);
+  }
+
+  .landing-made-for__live i {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: #ff6a3d;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.16);
+  }
+
+  .landing-made-for__feature p {
+    margin: 0 0 0.72rem;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.72rem;
+    font-weight: 760;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .landing-made-for__feature h3 {
+    margin: 0;
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    font-weight: 650;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .landing-made-for__feature span:not(.landing-made-for__live) {
+    display: block;
+    margin-top: 1rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .landing-made-for__stats {
+    display: grid;
+    max-width: 24rem;
+    gap: 0;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 0.9rem;
+  }
+
+  .landing-made-for__stats div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: 0.82rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .landing-made-for__stats div + div {
+    margin-top: 0.82rem;
+  }
+
+  .landing-made-for__stats dt {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .landing-made-for__stats dd {
+    margin: 0;
+    color: #fff;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 650;
+  }
+
+  .landing-made-for__tiles {
+    display: grid;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 34px rgba(16, 16, 20, 0.06);
+    backdrop-filter: blur(18px);
+  }
+
+  @media (min-width: 640px) {
+    .landing-made-for__tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .landing-made-for__tiles article {
+    min-height: 10rem;
+    padding: 1.1rem;
+    border-bottom: 1px solid rgba(16, 16, 20, 0.1);
+  }
+
+  @media (min-width: 640px) {
+    .landing-made-for__tiles article:nth-child(odd) {
+      border-right: 1px solid rgba(16, 16, 20, 0.1);
+    }
+
+    .landing-made-for__tiles article:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+
+  .landing-made-for__tiles article:last-child {
+    border-bottom: 0;
+  }
+
+  .landing-made-for__tiles article :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-bottom: 1rem;
+    color: #101014;
+  }
+
+  .landing-made-for__tiles p {
+    margin: 0;
+    color: #73737a;
+    font-size: 0.72rem;
+    font-weight: 760;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .landing-made-for__tiles h3 {
+    margin: 0.58rem 0 0;
+    color: #101014;
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+    font-weight: 650;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 640px) {
+    .landing-made-for__feature {
+      min-height: 25rem;
+    }
+
+    .landing-made-for__feature img {
+      right: -10rem;
+      bottom: -5.75rem;
+      width: 31rem;
+    }
+
+    .landing-made-for__shade {
+      background:
+        linear-gradient(90deg, rgba(16, 16, 20, 0.94), rgba(16, 16, 20, 0.54)),
+        linear-gradient(180deg, rgba(16, 16, 20, 0.22), rgba(16, 16, 20, 0.58));
+    }
+
+    .landing-made-for__tiles article {
+      min-height: 8.75rem;
+    }
   }
 
   .landing-modes {
