@@ -1,21 +1,12 @@
 import type { RequestHandler } from "./$types";
-
-type CloudflarePlatform = {
-  env?: {
-    API_WORKER?: Fetcher;
-  };
-};
+import { fetchApi } from "$lib/server/api-proxy";
 
 const handler: RequestHandler = async ({ request, platform, params }) => {
-  const apiWorker = (platform as CloudflarePlatform | undefined)?.env?.API_WORKER;
-  const url = new URL(request.url);
-
-  if (!apiWorker) {
+  const response = await fetchApi(platform, `/${params.path}`, request);
+  if (!response) {
     return Response.json({ error: "API Worker binding is not configured." }, { status: 503 });
   }
-
-  url.pathname = `/${params.path}`;
-  return apiWorker.fetch(new Request(url.toString(), request));
+  return response;
 };
 
 export const GET = handler;

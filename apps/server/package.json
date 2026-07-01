@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --dir ../.. dev",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

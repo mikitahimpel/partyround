@@ -2,6 +2,8 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { defineConfig } from "vite";
 
+const apiOrigin = process.env.PARTYROUND_API_ORIGIN;
+
 export default defineConfig({
   plugins: [
     paraglideVitePlugin({
@@ -27,4 +29,16 @@ export default defineConfig({
       },
     },
   },
+  server: apiOrigin
+    ? {
+        proxy: {
+          "/api": {
+            target: apiOrigin,
+            changeOrigin: true,
+            ws: true,
+            rewrite: (path) => path.replace(/^\/api(?=\/|$)/, "") || "/",
+          },
+        },
+      }
+    : undefined,
 });

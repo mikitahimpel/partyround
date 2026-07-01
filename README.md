@@ -5,13 +5,19 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 ## Prerequisites
 
 - pnpm 11.x
-- Node.js 22+ for the pinned pnpm runtime
+- Node.js 24 LTS for the pinned pnpm runtime
 - Cloudflare/Alchemy access for deployed environments
 
 ## Setup
 
 ```bash
 pnpm install
+```
+
+Copy the root example env once and keep local secrets there:
+
+```bash
+cp .env.example .env
 ```
 
 Optional AI features use worker secrets. The server selects the AI provider from the configured
@@ -32,9 +38,15 @@ Without an AI key, the core room and game flows still build and run, while AI ge
 pnpm dev
 ```
 
-Alchemy starts the Cloudflare/SvelteKit stack and binds D1, R2, and the room Durable Object. The local workerd entrypoint is printed by the dev server, typically `http://localhost:1337`.
+Alchemy loads the root `.env` automatically for optional local worker secrets such as AI keys.
+Run `pnpm auth:cloudflare` once and choose the browser/OAuth profile flow for Cloudflare access.
 
-For a plain Vite frontend server:
+Alchemy starts the API Worker with D1, R2, and the room Durable Object on
+`http://localhost:1337`, then runs the SvelteKit Vite dev server with HMR on
+`http://localhost:5173`. Browser requests to `/api/*` are proxied from Vite to the local API
+Worker, so the web app stays same-origin during development.
+
+For a frontend-only Vite server without the Alchemy API/bindings:
 
 ```bash
 pnpm dev:vite

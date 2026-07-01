@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "alchemy": "alchemy",
+    "auth:cloudflare": "alchemy login --configure alchemy.run.ts",
     "dev": "alchemy dev alchemy.run.ts",
     "dev:vite": "cd apps/web && pnpm vite dev",
     "vpr": "vp run",
@@ -13,19 +14,19 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260503.1",
-    "@effect/platform-node": "4.0.0-beta.58",
+    "@effect/platform-node": "4.0.0-beta.92",
     "@sveltejs/kit": "^2.59.0",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
-    "@types/node": "^25.5.0",
-    "alchemy": "2.0.0-beta.36",
-    "effect": "4.0.0-beta.58",
+    "@types/node": "^24.13.2",
+    "alchemy": "2.0.0-beta.59",
+    "effect": "4.0.0-beta.92",
     "typescript": "catalog:",
     "vite": "^8.0.16",
     "vite-plus": "^0.1.20",
     "vitest": "^4.1.5"
   },
   "engines": {
-    "node": ">=22",
+    "node": ">=24 <25",
     "pnpm": ">=11 <12"
   },
   "packageManager": "pnpm@11.0.5"

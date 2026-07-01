@@ -31,3 +31,6 @@ overrides:
   "ws@>=8.0.0 <8.21.0": "^8.21.0"
   "@sveltejs/kit@>=2.38.0 <2.60.1": "^2.60.1"
   "better-auth@>=1.6.0 <1.6.11": "^1.6.11"
+
+patchedDependencies:
+  "@distilled.cloud/cloudflare-runtime": patches/@distilled.cloud__cloudflare-runtime.patch

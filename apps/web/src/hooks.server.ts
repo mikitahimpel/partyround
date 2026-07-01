@@ -2,12 +2,7 @@ import { redirect, type Handle, type HandleServerError } from "@sveltejs/kit";
 import { sequence } from "@sveltejs/kit/hooks";
 import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
 import { paraglideMiddleware } from "$lib/paraglide/server";
-
-type CloudflarePlatform = {
-  env?: {
-    API_WORKER?: Fetcher;
-  };
-};
+import { fetchApi } from "$lib/server/api-proxy";
 
 const isGuestRoomPath = (pathname: string): boolean =>
   pathname.startsWith("/app/room/") && pathname !== "/app/room/create";
@@ -40,16 +35,10 @@ const handleAuth: Handle = async ({ event, resolve }) => {
     throw redirect(302, "/login");
   }
 
-  const apiWorker = (event.platform as CloudflarePlatform | undefined)?.env?.API_WORKER;
-  if (apiWorker) {
-    const validationUrl = new URL("/users/me", event.url);
-    const validation = await apiWorker.fetch(
-      new Request(validationUrl, { headers: event.request.headers }),
-    );
+  const validation = await fetchApi(event.platform, "/users/me", event.request);
 
-    if (!validation.ok) {
-      throw redirect(302, "/login");
-    }
+  if (validation && !validation.ok) {
+    throw redirect(302, "/login");
   }
 
   return resolve(event);
