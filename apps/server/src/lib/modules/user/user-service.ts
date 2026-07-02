@@ -53,7 +53,7 @@ export const UserNameLookupLive = Layer.effect(
     const repository = yield* UserRepository;
 
     const getNames = (userIds: ReadonlyArray<string>) =>
-      Effect.map(repository.findByIds(userIds), (rows) => {
+      Effect.map(repository.findNamesByIds(userIds), (rows) => {
         const map = new Map<string, string>();
         for (const row of rows) {
           map.set(row.id, row.name);

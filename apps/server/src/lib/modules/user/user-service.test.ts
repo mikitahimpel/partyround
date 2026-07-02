@@ -10,6 +10,10 @@ const mockUsers = [
 
 const MockUserRepository = Layer.succeed(UserRepository, {
   findByIds: (ids) => Effect.succeed(ids.length === 0 ? [] : mockUsers),
+  findNamesByIds: (ids) =>
+    Effect.succeed(
+      ids.length === 0 ? [] : mockUsers.map(({ id, name }) => ({ id, name })),
+    ),
 });
 
 const TestLayer = UserServiceLive.pipe(Layer.provide(MockUserRepository));

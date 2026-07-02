@@ -64,9 +64,8 @@ export class RoomDO extends DurableObject {
       QuizRepositoryLive,
     ).pipe(Layer.provide(dbLayer));
 
-    const nameLookupLayer = UserNameLookupLive.pipe(
-      Layer.provide(UserRepositoryLive.pipe(Layer.provide(d1Layer))),
-    );
+    const userRepository = UserRepositoryLive.pipe(Layer.provide(d1Layer));
+    const nameLookupLayer = UserNameLookupLive.pipe(Layer.provide(userRepository));
 
     const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive).pipe(
       Layer.provide(Layer.mergeAll(repositories, nameLookupLayer)),

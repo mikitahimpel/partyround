@@ -28,13 +28,19 @@ export const PlayerServiceLive = Layer.effect(
     const names = yield* UserNameLookup;
 
     const enrichOne = (row: PlayerRow): Effect.Effect<Player, DatabaseError> =>
-      Effect.map(names.getName(row.userId), (displayName) => ({ ...row, displayName }));
+      Effect.map(
+        names.getName(row.userId).pipe(Effect.catchAll(() => Effect.succeed(row.userId))),
+        (displayName) => ({ ...row, displayName }),
+      );
 
     const enrichMany = (
       rows: ReadonlyArray<PlayerRow>,
     ): Effect.Effect<ReadonlyArray<Player>, DatabaseError> =>
-      Effect.map(names.getNames(rows.map((row) => row.userId)), (map) =>
-        rows.map((row) => ({ ...row, displayName: map.get(row.userId) ?? row.userId })),
+      Effect.map(
+        names
+          .getNames(rows.map((row) => row.userId))
+          .pipe(Effect.catchAll(() => Effect.succeed(new Map<string, string>()))),
+        (map) => rows.map((row) => ({ ...row, displayName: map.get(row.userId) ?? row.userId })),
       );
 
     return {

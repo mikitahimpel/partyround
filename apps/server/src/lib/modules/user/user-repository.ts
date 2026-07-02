@@ -11,12 +11,20 @@ export type UserRow = {
   readonly isGuest: boolean | null;
 };
 
+export type UserNameRow = {
+  readonly id: string;
+  readonly name: string;
+};
+
 export class UserRepository extends Context.Tag("UserRepository")<
   UserRepository,
   {
     readonly findByIds: (
       ids: ReadonlyArray<string>,
     ) => Effect.Effect<ReadonlyArray<UserRow>, DatabaseError>;
+    readonly findNamesByIds: (
+      ids: ReadonlyArray<string>,
+    ) => Effect.Effect<ReadonlyArray<UserNameRow>, DatabaseError>;
   }
 >() {}
 
@@ -32,6 +40,18 @@ export const UserRepositoryLive = Layer.effect(
             if (ids.length === 0) return [];
             return db
               .select({ id: user.id, name: user.name, email: user.email, isGuest: user.isGuest })
+              .from(user)
+              .where(inArray(user.id, [...ids]));
+          },
+          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        }),
+
+      findNamesByIds: (ids) =>
+        Effect.tryPromise({
+          try: async () => {
+            if (ids.length === 0) return [];
+            return db
+              .select({ id: user.id, name: user.name })
               .from(user)
               .where(inArray(user.id, [...ids]));
           },
