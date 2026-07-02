@@ -6,10 +6,10 @@ export default defineConfig({
       check: { command: "vp check" },
       typecheck: {
         command: [
-          "apps/web/node_modules/.bin/svelte-check --tsconfig apps/web/tsconfig.json",
-          "packages/shared/schema/node_modules/.bin/tsc -p packages/shared/schema/tsconfig.json --noEmit",
-          "packages/server/db/node_modules/.bin/tsc -p packages/server/db/tsconfig.json --noEmit",
-          "apps/server/node_modules/.bin/tsc -p apps/server/tsconfig.json --noEmit",
+          "pnpm --dir apps/web run typecheck",
+          "pnpm --dir packages/shared/schema run typecheck",
+          "pnpm --dir packages/server/db run typecheck",
+          "pnpm --dir apps/server run typecheck",
         ].join(" && "),
       },
       test: { command: "vp test" },
