@@ -43,4 +43,27 @@ describe("UserRepository", () => {
       Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
+
+  it("findNamesByIds returns matching user names", () =>
+    Effect.gen(function* () {
+      const repo = yield* UserRepository;
+      const result = yield* repo.findNamesByIds(["u1", "u2"]);
+      expect(result.map(({ id, name }) => ({ id, name }))).toEqual([
+        { id: "u1", name: "Alice" },
+        { id: "u2", name: "Bob" },
+      ]);
+    }).pipe(
+      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.runPromise,
+    ));
+
+  it("findNamesByIds returns empty array for empty input", () =>
+    Effect.gen(function* () {
+      const repo = yield* UserRepository;
+      const result = yield* repo.findNamesByIds([]);
+      expect(result).toHaveLength(0);
+    }).pipe(
+      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.runPromise,
+    ));
 });

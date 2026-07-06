@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "paraglide:generate": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && node -e \"const f='./src/lib/paraglide/server.js';const fs=require('fs');if(fs.existsSync(f)){const c=fs.readFileSync(f,'utf8');if(!c.startsWith('// @ts-nocheck'))fs.writeFileSync(f,'// @ts-nocheck\\n'+c);}\"",
+    "typecheck": "pnpm run paraglide:generate && svelte-check --tsconfig ./tsconfig.json",
     "preview": "vite preview",
-    "prepare": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && svelte-kit sync && node -e \"const f='./src/lib/paraglide/server.js';const fs=require('fs');if(fs.existsSync(f)){const c=fs.readFileSync(f,'utf8');if(!c.startsWith('// @ts-nocheck'))fs.writeFileSync(f,'// @ts-nocheck\\n'+c);}\" || echo ''"
+    "prepare": "pnpm run paraglide:generate && svelte-kit sync || echo ''"
   },
   "dependencies": {
     "@inlang/paraglide-js": "^2.18.0",
@@ -40,5 +41,9 @@
     "typescript": "catalog:",
     "vite": "^8.0.10",
     "vitest": "^4.1.5"
+  },
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=11 <12"
   }
 }

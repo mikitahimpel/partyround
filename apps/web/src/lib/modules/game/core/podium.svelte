@@ -302,9 +302,8 @@
     font-weight: 680;
     line-height: 1.02;
     letter-spacing: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   @media (min-width: 1024px) {
@@ -514,13 +513,12 @@
   .results-rank-card__name {
     min-width: 0;
     margin: 0;
-    overflow: hidden;
     color: #101014;
     font-size: clamp(0.94rem, 2.2vw, 1.05rem);
     font-weight: 720;
     line-height: 1.18;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .results-rank-card__score {

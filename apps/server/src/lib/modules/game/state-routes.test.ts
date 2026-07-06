@@ -4,7 +4,7 @@ import { GameService } from "./game-service";
 import { PlayerService } from "./player-service";
 import { RoleRepository } from "./role-repository";
 import { QuizRepository } from "./quiz-repository";
-import { getInitialState } from "./state-routes";
+import { getInitialState, getInitialStateForUser } from "./state-routes";
 import { DatabaseError } from "../../../lib/core";
 
 const mockGame = {
@@ -94,7 +94,7 @@ const TestLayer = Layer.mergeAll(MockGameService, MockPlayerService, MockRoleRep
 describe("getInitialState", () => {
   it("returns game, players, roles, questions, answers, and teams", () =>
     Effect.gen(function* () {
-      const result = yield* getInitialState;
+      const result = yield* getInitialStateForUser("u1");
       expect(result.game).toEqual(mockGame);
       expect(result.players).toEqual(mockPlayers);
       expect(result.roles).toEqual(mockRoles);
@@ -170,4 +170,168 @@ describe("getInitialState", () => {
       expect(result.players.every((p) => p.status !== "disconnected")).toBe(true);
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
+
+  it("hides role names from the player assigned to guess them in initial state", () =>
+    Effect.gen(function* () {
+      const result = yield* getInitialStateForUser("u2");
+      expect(result.roles).toEqual([{ ...mockRoles[0], name: null }]);
+    }).pipe(Effect.provide(TestLayer), Effect.runPromise));
+
+  it("omits quiz correctAnswers and hides active answer scoring from initial state", () => {
+    const question = {
+      id: "q1",
+      question: "What is 2+2?",
+      controlType: "single-select" as const,
+      options: [
+        { id: "a", label: "3" },
+        { id: "b", label: "4" },
+      ],
+      correctAnswers: ["b"],
+      difficulty: "easy" as const,
+      round: 1,
+      position: 0,
+      points: 10,
+    };
+
+    const QuizRepoWithQuestion = Layer.succeed(QuizRepository, {
+      insertQuestions: () => Effect.void,
+      getQuestionsByRound: () => Effect.succeed([question]),
+      createAnswer: () =>
+        Effect.succeed({
+          questionId: "q1",
+          userId: "u1",
+          selectedOptionIds: ["b"],
+          answeredAt: 0,
+          isCorrect: true,
+          points: 10,
+        }),
+      getAnswersByQuestion: () =>
+        Effect.succeed([
+          {
+            questionId: "q1",
+            userId: "u1",
+            selectedOptionIds: ["b"],
+            answeredAt: 0,
+            isCorrect: true,
+            points: 10,
+          },
+        ]),
+      createTeams: () => Effect.void,
+      getTeams: () => Effect.succeed([]),
+      recordSeenQuestions: () => Effect.void,
+      getSeenQuestionHashes: () => Effect.succeed([]),
+    });
+
+    const layer = Layer.mergeAll(
+      MockGameService,
+      MockPlayerService,
+      MockRoleRepo,
+      QuizRepoWithQuestion,
+    );
+
+    return Effect.gen(function* () {
+      const ownResult = yield* getInitialStateForUser("u1");
+      const otherResult = yield* getInitialStateForUser("u2");
+
+      expect(ownResult.questions).toHaveLength(1);
+      expect(ownResult.questions[0]).not.toHaveProperty("correctAnswers");
+      expect(ownResult.answers).toHaveLength(1);
+      expect(ownResult.answers[0]).toMatchObject({
+        questionId: "q1",
+        userId: "u1",
+        selectedOptionIds: ["b"],
+      });
+      expect(ownResult.answers[0]).not.toHaveProperty("isCorrect");
+      expect(ownResult.answers[0]).not.toHaveProperty("points");
+      expect(otherResult.answers[0]).toMatchObject({ questionId: "q1", userId: "u1" });
+      expect(otherResult.answers[0]).not.toHaveProperty("selectedOptionIds");
+      expect(otherResult.answers[0]).not.toHaveProperty("textAnswer");
+      expect(otherResult.answers[0]).not.toHaveProperty("isCorrect");
+      expect(otherResult.answers[0]).not.toHaveProperty("points");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it.each(["round-ended", "finished"] as const)(
+    "reveals quiz answer details from initial state after %s",
+    (status) => {
+      const question = {
+        id: "q1",
+        question: "What is 2+2?",
+        controlType: "single-select" as const,
+        options: [
+          { id: "a", label: "3" },
+          { id: "b", label: "4" },
+        ],
+        correctAnswers: ["b"],
+        difficulty: "easy" as const,
+        round: 1,
+        position: 0,
+        points: 10,
+      };
+
+      const RevealedGameService = Layer.succeed(GameService, {
+        get: () =>
+          Effect.succeed({
+            activeRound: 1,
+            status,
+            activeRolePosition: 0,
+          }),
+        create: () => Effect.succeed(mockGame),
+        getStarted: () => Effect.succeed({ status, activeRound: 1, activeRolePosition: 0 }),
+        updateStatus: () => Effect.succeed(mockGame),
+        updateActiveRound: () =>
+          Effect.succeed({ status: "playing" as const, activeRound: 1, activeRolePosition: 0 }),
+        updateActiveRolePosition: () =>
+          Effect.succeed({ status: "playing" as const, activeRound: 1, activeRolePosition: 0 }),
+      });
+
+      const QuizRepoWithQuestion = Layer.succeed(QuizRepository, {
+        insertQuestions: () => Effect.void,
+        getQuestionsByRound: () => Effect.succeed([question]),
+        createAnswer: () =>
+          Effect.succeed({
+            questionId: "q1",
+            userId: "u1",
+            selectedOptionIds: ["b"],
+            answeredAt: 0,
+            isCorrect: true,
+            points: 10,
+          }),
+        getAnswersByQuestion: () =>
+          Effect.succeed([
+            {
+              questionId: "q1",
+              userId: "u1",
+              selectedOptionIds: ["b"],
+              answeredAt: 0,
+              isCorrect: true,
+              points: 10,
+            },
+          ]),
+        createTeams: () => Effect.void,
+        getTeams: () => Effect.succeed([]),
+        recordSeenQuestions: () => Effect.void,
+        getSeenQuestionHashes: () => Effect.succeed([]),
+      });
+
+      const layer = Layer.mergeAll(
+        RevealedGameService,
+        MockPlayerService,
+        MockRoleRepo,
+        QuizRepoWithQuestion,
+      );
+
+      return Effect.gen(function* () {
+        const result = yield* getInitialStateForUser("u2");
+        expect(result.answers).toHaveLength(1);
+        expect(result.answers[0]).toMatchObject({
+          questionId: "q1",
+          userId: "u1",
+          selectedOptionIds: ["b"],
+          isCorrect: true,
+          points: 10,
+        });
+      }).pipe(Effect.provide(layer), Effect.runPromise);
+    },
+  );
 });

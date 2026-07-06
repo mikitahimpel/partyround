@@ -49,6 +49,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -226,6 +227,36 @@ describe("createWsClient", () => {
     // Should not throw
     ws.emit("message", { data: "not json" });
     expect(events).toHaveLength(0);
+  });
+
+  test("notifies reconnect listeners without emitting entity sentinel data", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+
+    const client = createWsClient("R1", "u1");
+    const entityEvents: any[] = [];
+    const connectionStates: boolean[] = [];
+    let reconnects = 0;
+
+    client.onEntity("player", (event) => entityEvents.push(event));
+    client.onConnectionChange((connected) => connectionStates.push(connected));
+    client.onReconnect(() => (reconnects += 1));
+
+    await Promise.resolve();
+    expect(connectionStates).toEqual([true]);
+
+    MockWebSocket.instances[0].emit("close", {});
+    expect(connectionStates).toEqual([true, false]);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await Promise.resolve();
+
+    expect(MockWebSocket.instances).toHaveLength(2);
+    expect(connectionStates).toEqual([true, false, true]);
+    expect(reconnects).toBe(1);
+    expect(entityEvents).toEqual([]);
+
+    client.close();
   });
 
   test("close stops reconnection and closes socket", async () => {

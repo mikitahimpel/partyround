@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from "vitest";
+import { beforeEach, describe, test, expect, vi } from "vitest";
 import { login, signup, logout } from "./auth-service";
 import type { ApiClient, SessionStore } from "$lib/core";
 
@@ -38,6 +38,10 @@ function createMockApiClient(response: unknown): ApiClient {
 }
 
 describe("auth-service", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   test("login calls API and stores userId", async () => {
     const sessionStore = createMockSessionStore();
     const apiClient = createMockApiClient({ user: { id: "u1" }, token: "tok-1" });
@@ -50,6 +54,28 @@ describe("auth-service", () => {
     });
     expect(sessionStore.getUserId()).toBe("u1");
     expect(sessionStore.getToken()).toBe("tok-1");
+    expect(goto).toHaveBeenCalledWith("/app/dashboard");
+  });
+
+  test("login returns to a safe app redirect", async () => {
+    const sessionStore = createMockSessionStore();
+    const apiClient = createMockApiClient({ user: { id: "u1" }, token: "tok-1" });
+
+    await login(apiClient, sessionStore, "test@example.com", "password123", {
+      redirectTo: "/app/room/create?mode=quiz",
+    });
+
+    expect(goto).toHaveBeenCalledWith("/app/room/create?mode=quiz");
+  });
+
+  test("login ignores unsafe redirects", async () => {
+    const sessionStore = createMockSessionStore();
+    const apiClient = createMockApiClient({ user: { id: "u1" }, token: "tok-1" });
+
+    await login(apiClient, sessionStore, "test@example.com", "password123", {
+      redirectTo: "https://example.com/phish",
+    });
+
     expect(goto).toHaveBeenCalledWith("/app/dashboard");
   });
 
@@ -67,6 +93,17 @@ describe("auth-service", () => {
     expect(sessionStore.getUserId()).toBe("u2");
     expect(sessionStore.getToken()).toBe("tok-2");
     expect(goto).toHaveBeenCalledWith("/app/dashboard");
+  });
+
+  test("signup returns to a safe app redirect", async () => {
+    const sessionStore = createMockSessionStore();
+    const apiClient = createMockApiClient({ user: { id: "u2" }, token: "tok-2" });
+
+    await signup(apiClient, sessionStore, "John", "john@example.com", "pass456", {
+      redirectTo: "/app/room/create?mode=who-am-i",
+    });
+
+    expect(goto).toHaveBeenCalledWith("/app/room/create?mode=who-am-i");
   });
 
   test("logout clears session and navigates to home", async () => {

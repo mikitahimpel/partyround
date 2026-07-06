@@ -50,6 +50,20 @@ export const QuizQuestion = Schema.Struct({
 });
 export type QuizQuestion = typeof QuizQuestion.Type;
 
+export const PublicQuizQuestion = Schema.Struct({
+  id: Schema.String,
+  question: Schema.String,
+  controlType: QuizControlType,
+  options: Schema.Array(QuizOption),
+  difficulty: QuizDifficulty,
+  round: Schema.optional(Schema.Number),
+  position: Schema.optional(Schema.Number),
+  explanation: Schema.optional(Schema.String),
+  timeLimit: Schema.optional(Schema.Number),
+  points: Schema.optional(Schema.Number),
+});
+export type PublicQuizQuestion = typeof PublicQuizQuestion.Type;
+
 export const QuizConfig = Schema.Struct({
   primaryTheme: Schema.String,
   secondaryTheme: Schema.optional(Schema.String),
@@ -78,6 +92,17 @@ export const QuizAnswer = Schema.Struct({
   points: Schema.Number,
 });
 export type QuizAnswer = typeof QuizAnswer.Type;
+
+export const PublicQuizAnswer = Schema.Struct({
+  questionId: Schema.String,
+  userId: Schema.String,
+  selectedOptionIds: Schema.optional(Schema.Array(Schema.String)),
+  textAnswer: Schema.optional(Schema.String),
+  answeredAt: Schema.Number,
+  isCorrect: Schema.optional(Schema.Boolean),
+  points: Schema.optional(Schema.Number),
+});
+export type PublicQuizAnswer = typeof PublicQuizAnswer.Type;
 
 export const QuizScore = Schema.Struct({
   entityId: Schema.String,

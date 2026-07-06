@@ -1,9 +1,14 @@
 import { goto } from "$app/navigation";
 import type { ApiClient, SessionStore } from "$lib/core";
+import { normalizeAuthRedirect } from "./auth-intent";
 
 type AuthResponse = {
   user?: { id: string };
   token?: string;
+};
+
+type AuthNavigationOptions = {
+  redirectTo?: string | null;
 };
 
 function storeAuthSession(sessionStore: SessionStore, data: AuthResponse): void {
@@ -17,10 +22,11 @@ export async function login(
   sessionStore: SessionStore,
   email: string,
   password: string,
+  options: AuthNavigationOptions = {},
 ): Promise<void> {
   const data = await apiClient.post<AuthResponse>("/auth/sign-in/email", { email, password });
   storeAuthSession(sessionStore, data);
-  await goto("/app/dashboard");
+  await goto(normalizeAuthRedirect(options.redirectTo));
 }
 
 export async function signup(
@@ -29,10 +35,11 @@ export async function signup(
   name: string,
   email: string,
   password: string,
+  options: AuthNavigationOptions = {},
 ): Promise<void> {
   const data = await apiClient.post<AuthResponse>("/auth/sign-up/email", { name, email, password });
   storeAuthSession(sessionStore, data);
-  await goto("/app/dashboard");
+  await goto(normalizeAuthRedirect(options.redirectTo));
 }
 
 export async function logout(apiClient: ApiClient, sessionStore: SessionStore): Promise<void> {

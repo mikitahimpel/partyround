@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
 import { makeD1Layer, makeDoSqliteLayer, doMigrations } from "@partyround/db";
-import type { GameModeId } from "@partyround/schema";
+import type { GameModeId, Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
@@ -9,8 +9,16 @@ import { RoomService } from "./lib/modules/room";
 import { GameRepositoryLive } from "./lib/modules/game/game-repository";
 import { GameServiceLive } from "./lib/modules/game/game-service";
 import { getEngineLayer } from "./lib/modules/game/engine/registry";
-import { getInitialState } from "./lib/modules/game/state-routes";
-import { handleConnect, handleDisconnect, handleWsMessage } from "./lib/modules/game/ws-handler";
+import { getInitialStateForUser } from "./lib/modules/game/state-routes";
+import {
+  authorizeStateAccess,
+  getRoomAdmission,
+  handleConnect,
+  handleDisconnect,
+  handleWsMessage,
+  shouldMarkPlayerDisconnected,
+  type RoomSocketAttachment,
+} from "./lib/modules/game/ws-handler";
 import { makeWsBroadcastLayer } from "./lib/modules/game/ws-broadcast";
 import { PlayerRepositoryLive } from "./lib/modules/game/player-repository";
 import { PlayerServiceLive } from "./lib/modules/game/player-service";
@@ -22,6 +30,8 @@ import { runWithLayer } from "./lib/run-effect";
 type RoomMetadata = {
   readonly mode: GameModeId;
   readonly createdBy: string;
+  readonly status: Room["status"];
+  readonly maxPlayers: number;
 };
 
 export class RoomDO extends DurableObject {
@@ -64,9 +74,8 @@ export class RoomDO extends DurableObject {
       QuizRepositoryLive,
     ).pipe(Layer.provide(dbLayer));
 
-    const nameLookupLayer = UserNameLookupLive.pipe(
-      Layer.provide(UserRepositoryLive.pipe(Layer.provide(d1Layer))),
-    );
+    const userRepository = UserRepositoryLive.pipe(Layer.provide(d1Layer));
+    const nameLookupLayer = UserNameLookupLive.pipe(Layer.provide(userRepository));
 
     const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive).pipe(
       Layer.provide(Layer.mergeAll(repositories, nameLookupLayer)),
@@ -93,15 +102,24 @@ export class RoomDO extends DurableObject {
 
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
+      const connectionId = crypto.randomUUID();
       server.serializeAttachment({
         userId,
+        connectionId,
         roomOwnerId: roomMetadata.createdBy,
         mode: roomMetadata.mode,
       });
       this.ctx.acceptWebSocket(server);
 
       try {
-        await runWithLayer(handleConnect(userId, roomMetadata.createdBy), this.#getLayer());
+        await runWithLayer(
+          handleConnect(userId, roomMetadata.createdBy, {
+            roomStatus: roomMetadata.status,
+            maxPlayers: roomMetadata.maxPlayers,
+            roomOwnerId: roomMetadata.createdBy,
+          }),
+          this.#getLayer(),
+        );
       } catch (e) {
         server.close();
         return new Response(String(e), { status: 403 });
@@ -110,12 +128,36 @@ export class RoomDO extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
 
+    if (url.pathname.endsWith("/admission")) {
+      try {
+        const admission = await runWithLayer(
+          getRoomAdmission({
+            roomStatus: roomMetadata.status,
+            maxPlayers: roomMetadata.maxPlayers,
+            roomOwnerId: roomMetadata.createdBy,
+          }),
+          this.#getLayer(),
+        );
+        return Response.json(admission, { status: admission.allowed ? 200 : 409 });
+      } catch (e) {
+        return Response.json({ allowed: false, error: String(e) }, { status: 500 });
+      }
+    }
+
     if (url.pathname.endsWith("/state")) {
       const authResult = await this.#authenticate(request, url);
       if (authResult instanceof Response) return authResult;
+      const userId = authResult;
+      const layer = this.#getLayer();
 
       try {
-        const state = await runWithLayer(getInitialState, this.#getLayer());
+        await runWithLayer(authorizeStateAccess(userId, roomMetadata.createdBy), layer);
+      } catch {
+        return new Response("Forbidden", { status: 403 });
+      }
+
+      try {
+        const state = await runWithLayer(getInitialStateForUser(userId), layer);
         return Response.json(state);
       } catch {
         return Response.json({
@@ -176,6 +218,7 @@ export class RoomDO extends DurableObject {
     if (typeof message !== "string") return;
     const attachment = ws.deserializeAttachment() as {
       userId?: string;
+      connectionId?: string;
       roomOwnerId?: string;
       mode?: GameModeId;
     };
@@ -195,9 +238,22 @@ export class RoomDO extends DurableObject {
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    const attachment = ws.deserializeAttachment() as { userId?: string };
+    const attachment = ws.deserializeAttachment() as RoomSocketAttachment;
     const userId = attachment?.userId;
     if (!userId) return;
+
+    const openConnections = (this.ctx.getWebSockets() as unknown as WebSocket[]).map((socket) =>
+      socket.deserializeAttachment(),
+    ) as RoomSocketAttachment[];
+    if (
+      !shouldMarkPlayerDisconnected({
+        userId,
+        closingConnectionId: attachment.connectionId,
+        openConnections,
+      })
+    ) {
+      return;
+    }
 
     try {
       await runWithLayer(handleDisconnect(userId), this.#getLayer());

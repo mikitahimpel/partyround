@@ -15,6 +15,7 @@ export type WsClient = {
   readonly sendAction: (action: string, payload: unknown) => void;
   readonly onEntity: <T>(entity: string, callback: (event: SyncEvent<T>) => void) => () => void;
   readonly onConnectionChange: (callback: (connected: boolean) => void) => () => void;
+  readonly onReconnect: (callback: () => void) => () => void;
   readonly onError: (callback: (error: WsError) => void) => () => void;
   readonly close: () => void;
 };
@@ -36,6 +37,7 @@ export function createWsClient(
 
   const listeners = new Map<string, Set<(event: SyncEvent) => void>>();
   const connectionListeners = new Set<(connected: boolean) => void>();
+  const reconnectListeners = new Set<() => void>();
   const errorListeners = new Set<(error: WsError) => void>();
   const messageQueue: string[] = [];
 
@@ -81,12 +83,9 @@ export function createWsClient(
     }
   }
 
-  function fireReconnectEvent() {
-    for (const entityListeners of listeners.values()) {
-      const syncEvent: SyncEvent = { action: "update", data: { __reconnect: true } };
-      for (const cb of entityListeners) {
-        cb(syncEvent);
-      }
+  function notifyReconnect() {
+    for (const cb of reconnectListeners) {
+      cb();
     }
   }
 
@@ -100,7 +99,7 @@ export function createWsClient(
       notifyConnection(true);
       flushQueue();
       if (isReconnect) {
-        fireReconnectEvent();
+        notifyReconnect();
       }
     });
 
@@ -158,6 +157,11 @@ export function createWsClient(
     onConnectionChange: (callback: (connected: boolean) => void) => {
       connectionListeners.add(callback);
       return () => connectionListeners.delete(callback);
+    },
+
+    onReconnect: (callback: () => void) => {
+      reconnectListeners.add(callback);
+      return () => reconnectListeners.delete(callback);
     },
 
     onError: (callback: (error: WsError) => void) => {

@@ -126,4 +126,13 @@
     height: 1.05rem;
     color: #c8421f;
   }
+
+  .auth-panel :global(.auth-panel__helper) {
+    margin: -0.25rem 0 0;
+    color: rgba(16, 16, 20, 0.64);
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: left;
+  }
 </style>

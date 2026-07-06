@@ -18,7 +18,12 @@
   import { Button } from "$lib/ui/components/button";
   import { LoadingState } from "$lib/ui/components/alert";
   import { PublicKicker } from "$lib/components/layout";
-  import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
+  import type {
+    Player,
+    PublicQuizQuestion,
+    QuizQuestion,
+    QuizTeamMode,
+  } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -28,8 +33,8 @@
     currentUserId: string;
     teamMode: QuizTeamMode;
     questionIndex: number;
-    questions: ReadonlyArray<QuizQuestion>;
-    currentQuestion: QuizQuestion | undefined;
+    questions: ReadonlyArray<PublicQuizQuestion>;
+    currentQuestion: PublicQuizQuestion | undefined;
   };
 
   let {
@@ -82,7 +87,7 @@
       return {
         userId: player.userId,
         name: displayNameFor(player.userId),
-        score: playerAnswers.reduce((sum, answer) => sum + answer.points, 0),
+        score: playerAnswers.reduce((sum, answer) => sum + (answer.points ?? 0), 0),
         correctCount: playerAnswers.filter((answer) => answer.isCorrect).length,
         totalCount: questions.length,
       };

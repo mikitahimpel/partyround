@@ -176,6 +176,7 @@
 
   .role-card__seat {
     gap: 0.64rem;
+    align-items: flex-start;
   }
 
   .role-card__seat > span {
@@ -185,13 +186,12 @@
   }
 
   .role-card__seat strong {
-    overflow: hidden;
     color: #101014;
     font-size: 0.92rem;
     font-weight: 760;
-    line-height: 1.1;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .role-card__seat em {

@@ -16,7 +16,11 @@ const MockUserNameLookup = Layer.succeed(UserNameLookup, {
     Effect.succeed(new Map(userIds.map((id) => [id, id] as const)) as ReadonlyMap<string, string>),
 });
 
-const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
+const makeTestLayer = (options?: {
+  players?: any[];
+  initialGame?: any;
+  broadcastViewers?: Array<string | undefined>;
+}) => {
   const broadcasts: any[] = [];
   const roles: any[] = [];
   let gameRow = options?.initialGame ?? {
@@ -83,6 +87,13 @@ const makeTestLayer = (options?: { players?: any[]; initialGame?: any }) => {
   const MockBroadcast = Layer.sync(WsBroadcast, () => ({
     broadcast: (msg: any) => {
       broadcasts.push(msg);
+      return Effect.void;
+    },
+    broadcastPerUser: (makeMessage: any) => {
+      for (const viewerUserId of options?.broadcastViewers ?? [undefined]) {
+        const msg = makeMessage(viewerUserId);
+        if (msg) broadcasts.push({ viewerUserId, ...msg });
+      }
       return Effect.void;
     },
     send: () => Effect.void,
@@ -168,6 +179,98 @@ describe("Who Am I Engine", () => {
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
+  it("hides unguessed role names from the player assigned to guess them", () => {
+    const { layer, roles, broadcasts } = makeTestLayer({
+      broadcastViewers: ["u1", "u2"],
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      yield* engine.setup([
+        { userId: "u1", isAdmin: true, status: "ready", displayName: "u1" },
+        { userId: "u2", isAdmin: false, status: "ready", displayName: "u2" },
+      ]);
+
+      const role = roles[0];
+      broadcasts.length = 0;
+      yield* engine.handleAction({
+        action: "setup-role-name",
+        payload: { name: "Ada Lovelace" },
+        userId: role.createdBy,
+      });
+
+      const roleUpdates = broadcasts.filter(
+        (b: any) => b.entity === "role" && b.action === "update",
+      );
+      const targetUpdate = roleUpdates.find((b: any) => b.viewerUserId === role.createdTo);
+      const creatorUpdate = roleUpdates.find((b: any) => b.viewerUserId === role.createdBy);
+
+      expect(targetUpdate?.data.name).toBeNull();
+      expect(creatorUpdate?.data.name).toBe("Ada Lovelace");
+      expect(role.name).toBe("Ada Lovelace");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("setup-role-name rejects phases outside planning without mutating the role", () => {
+    const { layer, roles, broadcasts } = makeTestLayer({
+      initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
+    });
+    roles.push({
+      createdBy: "u1",
+      createdTo: "u2",
+      name: null,
+      round: 1,
+      position: 0,
+      isGuessed: false,
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      const error = yield* engine
+        .handleAction({
+          action: "setup-role-name",
+          payload: { name: "Ada Lovelace" },
+          userId: "u1",
+        })
+        .pipe(Effect.flip);
+
+      expect(error._tag).toBe("GameError");
+      expect(error.code).toBe("INVALID_GAME_PHASE");
+      expect(roles[0].name).toBeNull();
+      expect(broadcasts.some((b: any) => b.entity === "role")).toBe(false);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("guess-role rejects phases outside playing without marking the role guessed", () => {
+    const { layer, roles, broadcasts } = makeTestLayer({
+      initialGame: { id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 },
+    });
+    roles.push({
+      createdBy: "u1",
+      createdTo: "u2",
+      name: "Ada Lovelace",
+      round: 1,
+      position: 0,
+      isGuessed: false,
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      const error = yield* engine
+        .handleAction({
+          action: "guess-role",
+          payload: { guess: "Ada Lovelace" },
+          userId: "u2",
+        })
+        .pipe(Effect.flip);
+
+      expect(error._tag).toBe("GameError");
+      expect(error.code).toBe("INVALID_GAME_PHASE");
+      expect(roles[0].isGuessed).toBe(false);
+      expect(broadcasts.some((b: any) => b.entity === "role")).toBe(false);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
   it("handleAction start fails with not enough players", () => {
     const { layer } = makeTestLayer({
       players: [{ userId: "u1", isAdmin: true, status: "ready" as const }],
@@ -180,6 +283,36 @@ describe("Who Am I Engine", () => {
         .pipe(Effect.flip);
       expect(error._tag).toBe("GameError");
       expect(error.code).toBe("NOT_ENOUGH_PLAYERS");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("start action rejects stale actions once the game has left waiting", () => {
+    const { layer } = makeTestLayer({
+      initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      const error = yield* engine
+        .handleAction({ action: "start", payload: {}, userId: "u1" })
+        .pipe(Effect.flip);
+      expect(error._tag).toBe("GameError");
+      expect(error.code).toBe("INVALID_GAME_PHASE");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("next-round rejects phases before the round has ended", () => {
+    const { layer } = makeTestLayer({
+      initialGame: { id: 1, status: "playing", activeRound: 1, activeRolePosition: 0 },
+    });
+
+    return Effect.gen(function* () {
+      const engine = yield* GameEngine;
+      const error = yield* engine
+        .handleAction({ action: "next-round", payload: {}, userId: "u1" })
+        .pipe(Effect.flip);
+      expect(error._tag).toBe("GameError");
+      expect(error.code).toBe("INVALID_GAME_PHASE");
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 });

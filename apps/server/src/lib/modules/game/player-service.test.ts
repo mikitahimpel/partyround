@@ -3,6 +3,7 @@ import { Effect, Layer } from "effect";
 import { PlayerService, PlayerServiceLive } from "./player-service";
 import { PlayerRepository } from "./player-repository";
 import { UserNameLookup } from "../user/user-service";
+import { DatabaseError } from "../../core";
 
 const makePlayerRepoLayer = (initialRows: any[] = []) => {
   const rows = [...initialRows];
@@ -29,6 +30,12 @@ const makeNameLookupLayer = (names: Record<string, string> = {}) =>
       Effect.succeed(
         new Map(userIds.map((id) => [id, names[id] ?? id] as const)) as ReadonlyMap<string, string>,
       ),
+  });
+
+const makeFailingNameLookupLayer = () =>
+  Layer.succeed(UserNameLookup, {
+    getName: () => Effect.fail(new DatabaseError({ message: "lookup failed" })),
+    getNames: () => Effect.fail(new DatabaseError({ message: "lookup failed" })),
   });
 
 describe("PlayerService", () => {
@@ -137,6 +144,20 @@ describe("PlayerService", () => {
               makeNameLookupLayer({ "guest-charlie": "Charlie" }),
             ),
           ),
+        ),
+      ),
+      Effect.runPromise,
+    ));
+
+  it("falls back to userId when display name lookup fails", () =>
+    Effect.gen(function* () {
+      const playerService = yield* PlayerService;
+      const result = yield* playerService.create({ userId: "user-without-name", isAdmin: false });
+      expect(result.displayName).toBe("user-without-name");
+    }).pipe(
+      Effect.provide(
+        PlayerServiceLive.pipe(
+          Layer.provide(Layer.mergeAll(makePlayerRepoLayer(), makeFailingNameLookupLayer())),
         ),
       ),
       Effect.runPromise,

@@ -3,12 +3,15 @@ import { GameService } from "../game-service";
 import { PlayerService } from "../player-service";
 import { QuizRepository } from "../quiz-repository";
 import { WsBroadcast } from "../ws-broadcast";
+import { toPublicQuizAnswer, toPublicQuizQuestion } from "../privacy";
 import {
   GameEngine,
   GameError,
   stateChange,
   type GameAction,
+  type GameStatus,
   type Player,
+  type QuizAnswer,
   type QuizQuestion,
 } from "@partyround/schema";
 
@@ -27,6 +30,17 @@ export const QuizEngineLive = Layer.effect(
 
     const broadcastSync = (entity: string, action: "insert" | "update", data: unknown) =>
       broadcast.broadcast({ type: "sync", entity, action, data });
+    const broadcastAnswerSync = (
+      action: "insert" | "update",
+      answer: QuizAnswer,
+      status?: GameStatus,
+    ) =>
+      broadcast.broadcastPerUser((viewerUserId) => ({
+        type: "sync",
+        entity: "answer",
+        action,
+        data: toPublicQuizAnswer(answer, viewerUserId, status),
+      }));
 
     const loadQuestionsForRound = (questions: ReadonlyArray<QuizQuestion>, activeRound: number) =>
       Effect.gen(function* () {
@@ -43,7 +57,8 @@ export const QuizEngineLive = Layer.effect(
         }));
 
         yield* quizRepository.insertQuestions(questionsWithRound).pipe(mapGameError);
-        for (const q of questionsWithRound) yield* broadcastSync("question", "insert", q);
+        for (const q of questionsWithRound)
+          yield* broadcastSync("question", "insert", toPublicQuizQuestion(q));
         return questionsWithRound;
       });
 
@@ -51,6 +66,15 @@ export const QuizEngineLive = Layer.effect(
       setup: (_players: ReadonlyArray<Player>) =>
         Effect.gen(function* () {
           const currentGame = yield* gameService.get().pipe(mapGameError);
+          if (currentGame.status !== "waiting" && currentGame.status !== "round-ended") {
+            return yield* Effect.fail(
+              new GameError({
+                message: "Cannot set up a round from this phase",
+                code: "INVALID_GAME_PHASE",
+              }),
+            );
+          }
+
           const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;
           const game = yield* gameService
             .updateActiveRound({ activeRound, status: "planning" })
@@ -66,9 +90,18 @@ export const QuizEngineLive = Layer.effect(
               const { teams } = action.payload as {
                 teams: Array<{ id: string; name: string; playerIds: string[] }>;
               };
+              const game = yield* gameService.get().pipe(mapGameError);
+              if (game.status !== "planning" || game.activeRound === null) {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot create teams outside the planning phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               yield* quizRepository.createTeams(teams).pipe(mapGameError);
               for (const t of teams) yield* broadcastSync("team", "insert", t);
-              const game = yield* gameService.get().pipe(mapGameError);
               return stateChange(
                 game,
                 teams.map((t) => ({ entity: "team", action: "insert" as const, data: t })),
@@ -77,21 +110,39 @@ export const QuizEngineLive = Layer.effect(
 
             case "load-questions": {
               const { questions } = action.payload as { questions: ReadonlyArray<QuizQuestion> };
-              const game = yield* gameService.getStarted().pipe(mapGameError);
+              const game = yield* gameService.get().pipe(mapGameError);
+              if (game.status !== "planning" || game.activeRound === null) {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot load questions outside the planning phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const questionsWithRound = yield* loadQuestionsForRound(questions, game.activeRound);
               return stateChange(
                 game,
                 questionsWithRound.map((q) => ({
                   entity: "question",
                   action: "insert" as const,
-                  data: q,
+                  data: toPublicQuizQuestion(q),
                 })),
               );
             }
 
             case "configure-quiz": {
               const { questions } = action.payload as { questions: ReadonlyArray<QuizQuestion> };
-              const game = yield* gameService.getStarted().pipe(mapGameError);
+              const game = yield* gameService.get().pipe(mapGameError);
+              if (game.status !== "planning" || game.activeRound === null) {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot configure quiz outside the planning phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const questionsWithRound = yield* loadQuestionsForRound(questions, game.activeRound);
               yield* gameService.updateStatus("playing").pipe(mapGameError);
               const updatedGame = yield* gameService.updateActiveRolePosition(0).pipe(mapGameError);
@@ -100,13 +151,23 @@ export const QuizEngineLive = Layer.effect(
                 ...questionsWithRound.map((q) => ({
                   entity: "question",
                   action: "insert" as const,
-                  data: q,
+                  data: toPublicQuizQuestion(q),
                 })),
                 { entity: "game", action: "update" as const, data: updatedGame },
               ]);
             }
 
             case "start-quiz": {
+              const currentGame = yield* gameService.get().pipe(mapGameError);
+              if (currentGame.status !== "planning" || currentGame.activeRound === null) {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot start quiz outside the planning phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               yield* gameService.updateStatus("playing").pipe(mapGameError);
               const game = yield* gameService.updateActiveRolePosition(0).pipe(mapGameError);
               yield* broadcastSync("game", "update", game);
@@ -120,6 +181,15 @@ export const QuizEngineLive = Layer.effect(
                 textAnswer?: string;
               };
               const game = yield* gameService.getStarted().pipe(mapGameError);
+              if (game.status !== "playing") {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot submit an answer outside the playing phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const questions = yield* quizRepository
                 .getQuestionsByRound(game.activeRound)
                 .pipe(mapGameError);
@@ -129,9 +199,30 @@ export const QuizEngineLive = Layer.effect(
                   new GameError({ message: "Question not found", code: "QUESTION_NOT_FOUND" }),
                 );
 
+              const currentQuestion = questions.find(
+                (q, index) => (q.position ?? index) === game.activeRolePosition,
+              );
+              if (currentQuestion?.id !== questionId) {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Question is not currently active",
+                    code: "QUESTION_NOT_ACTIVE",
+                  }),
+                );
+              }
+
               const correctAnswers = question.correctAnswers as string[];
+              const submittedTextAnswer =
+                question.controlType === "text-input"
+                  ? (textAnswer ?? selectedOptionIds?.[0])
+                  : textAnswer;
+              const normalizedTextAnswer = submittedTextAnswer?.toLowerCase().trim();
               const submitted =
-                selectedOptionIds ?? (textAnswer ? [textAnswer.toLowerCase().trim()] : []);
+                question.controlType === "text-input"
+                  ? normalizedTextAnswer
+                    ? [normalizedTextAnswer]
+                    : []
+                  : (selectedOptionIds ?? []);
               const isCorrect =
                 question.controlType === "text-input"
                   ? correctAnswers.some((a) => a.toLowerCase().trim() === submitted[0])
@@ -156,13 +247,13 @@ export const QuizEngineLive = Layer.effect(
                   questionId,
                   userId: action.userId,
                   selectedOptionIds: submitted,
-                  textAnswer,
+                  textAnswer: submittedTextAnswer,
                   answeredAt: Date.now(),
                   isCorrect,
                   points,
                 })
                 .pipe(mapGameError);
-              yield* broadcastSync("answer", "insert", row);
+              yield* broadcastAnswerSync("insert", row, game.status);
 
               const players = yield* playerService.getAll().pipe(mapGameError);
               const activePlayers = players.filter((p) => p.status !== "disconnected");
@@ -175,31 +266,54 @@ export const QuizEngineLive = Layer.effect(
                     .updateStatus("round-ended")
                     .pipe(mapGameError);
 
+                  const allAnswers: QuizAnswer[] = [];
+                  for (const q of questions) {
+                    const qAnswers = yield* quizRepository
+                      .getAnswersByQuestion(q.id)
+                      .pipe(mapGameError);
+                    allAnswers.push(...qAnswers);
+                  }
+
                   const teams = yield* quizRepository.getTeams().pipe(mapGameError);
+                  const teamScores =
+                    teams.length > 0
+                      ? teams.map((t) => {
+                          const memberIds = t.playerIds as string[];
+                          const memberAnswers = allAnswers.filter((a) =>
+                            memberIds.includes(a.userId),
+                          );
+                          return {
+                            teamId: t.id,
+                            teamName: t.name,
+                            score: memberAnswers.reduce((sum, a) => sum + a.points, 0),
+                          };
+                        })
+                      : [];
+
+                  yield* broadcastSync("game", "update", endedGame);
+                  for (const answer of allAnswers) {
+                    yield* broadcastAnswerSync("update", answer, endedGame.status);
+                  }
                   if (teams.length > 0) {
-                    const allAnswers: Array<{ userId: string; points: number }> = [];
-                    for (const q of questions) {
-                      const qAnswers = yield* quizRepository
-                        .getAnswersByQuestion(q.id)
-                        .pipe(mapGameError);
-                      allAnswers.push(
-                        ...qAnswers.map((a) => ({ userId: a.userId, points: a.points })),
-                      );
-                    }
-                    const teamScores = teams.map((t) => {
-                      const memberIds = t.playerIds as string[];
-                      const memberAnswers = allAnswers.filter((a) => memberIds.includes(a.userId));
-                      return {
-                        teamId: t.id,
-                        teamName: t.name,
-                        score: memberAnswers.reduce((sum, a) => sum + a.points, 0),
-                      };
-                    });
                     yield* broadcastSync("teamScores", "update", teamScores);
                   }
 
-                  yield* broadcastSync("game", "update", endedGame);
-                  return stateChange(endedGame);
+                  return stateChange(endedGame, [
+                    ...allAnswers.map((answer) => ({
+                      entity: "answer",
+                      action: "update" as const,
+                      data: toPublicQuizAnswer(answer, action.userId, endedGame.status),
+                    })),
+                    ...(teamScores.length > 0
+                      ? [
+                          {
+                            entity: "teamScores",
+                            action: "update" as const,
+                            data: teamScores,
+                          },
+                        ]
+                      : []),
+                  ]);
                 }
                 const updatedGame = yield* gameService
                   .updateActiveRolePosition(nextIndex)
@@ -222,6 +336,16 @@ export const QuizEngineLive = Layer.effect(
             }
 
             case "start": {
+              const game = yield* gameService.get().pipe(mapGameError);
+              if (game.status !== "waiting") {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot start game from this phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const allPlayers = yield* playerService.getAll().pipe(mapGameError);
               const activePlayers = allPlayers.filter((p) => p.status !== "disconnected");
               if (activePlayers.length < 2)
@@ -241,6 +365,16 @@ export const QuizEngineLive = Layer.effect(
             }
 
             case "next-round": {
+              const game = yield* gameService.get().pipe(mapGameError);
+              if (game.status !== "round-ended") {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot start the next round from this phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const allPlayers = yield* playerService.getAll().pipe(mapGameError);
               const activePlayers = allPlayers.filter((p) => p.status !== "disconnected");
               return yield* self.setup(activePlayers);

@@ -67,6 +67,48 @@ describe("SignupForm", () => {
     ).toBeTruthy();
   });
 
+  test("renders submit helper requirements", () => {
+    render(SignupFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
+    });
+
+    const helper = screen.getByText("Add a host name, valid email, and 6+ character password.");
+    const submitButton = screen.getByRole("button", { name: "Create host pass" });
+    expect(helper).toBeTruthy();
+    expect(submitButton.getAttribute("aria-describedby")).toBe(helper.id);
+  });
+
+  test("submit button is disabled until required fields have values", async () => {
+    render(SignupFormWrapper, {
+      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
+    });
+
+    const submitButton = screen.getByRole("button", { name: "Create host pass" });
+    expect(submitButton).toHaveProperty("disabled", true);
+
+    await fireEvent.input(screen.getByLabelText("Host name"), { target: { value: "Mikita" } });
+    await fireEvent.input(screen.getByLabelText("Host email"), {
+      target: { value: "host@example.com" },
+    });
+    await fireEvent.input(screen.getByLabelText("Password"), { target: { value: "password123" } });
+
+    await waitFor(() => expect(submitButton).toHaveProperty("disabled", false));
+  });
+
+  test("preserves return intent on the login link", () => {
+    render(SignupFormWrapper, {
+      props: {
+        sessionStore: createMockSessionStore(),
+        apiClient: createMockApiClient(),
+        redirectTo: "/app/room/create?mode=quiz",
+      },
+    });
+
+    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(
+      "/login?redirectTo=%2Fapp%2Froom%2Fcreate%3Fmode%3Dquiz",
+    );
+  });
+
   test("renders login link", () => {
     render(SignupFormWrapper, {
       props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },

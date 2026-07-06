@@ -4,8 +4,8 @@
   import { createCollection } from "@tanstack/svelte-db";
   import type {
     Player,
-    QuizAnswer,
-    QuizQuestion,
+    PublicQuizAnswer,
+    PublicQuizQuestion,
     QuizTeam,
   } from "@partyround/schema";
   import {
@@ -27,7 +27,7 @@
     { userId: "eli", displayName: "eli", isAdmin: false, status: "ready" },
   ];
 
-  const questions: ReadonlyArray<QuizQuestion> = [
+  const questions: ReadonlyArray<PublicQuizQuestion> = [
     {
       id: "q1",
       question: "Easy warmup",
@@ -38,7 +38,6 @@
         { id: "c", label: "Madrid" },
         { id: "d", label: "Rome" },
       ],
-      correctAnswers: ["a"],
       difficulty: "easy",
       points: 10,
     },
@@ -52,7 +51,6 @@
         { id: "c", label: "Tidal locking of planetary satellites" },
         { id: "d", label: "Quantum entanglement at galactic scales" },
       ],
-      correctAnswers: ["a"],
       difficulty: "medium",
       points: 20,
     },
@@ -62,30 +60,21 @@
   const questionIndex = 1;
 
   // Three of five players have already submitted — alice has not.
-  const answers: ReadonlyArray<QuizAnswer> = [
+  const answers: ReadonlyArray<PublicQuizAnswer> = [
     {
       questionId: currentQuestion.id,
       userId: "bob",
-      selectedOptionIds: ["a"],
       answeredAt: Date.now() - 8200,
-      isCorrect: true,
-      points: 20,
     },
     {
       questionId: currentQuestion.id,
       userId: "cara",
-      selectedOptionIds: ["c"],
       answeredAt: Date.now() - 5400,
-      isCorrect: false,
-      points: 0,
     },
     {
       questionId: currentQuestion.id,
       userId: "eli",
-      selectedOptionIds: ["a"],
       answeredAt: Date.now() - 2100,
-      isCorrect: true,
-      points: 20,
     },
   ];
 
@@ -105,7 +94,7 @@
     },
   });
 
-  const answersCollection = createCollection<QuizAnswer>({
+  const answersCollection = createCollection<PublicQuizAnswer>({
     id: "dev-answers",
     getKey: (a) => `${a.questionId}:${a.userId}`,
     sync: {

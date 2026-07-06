@@ -5,14 +5,14 @@
   import SingleSelectControl from "./single-select-control/single-select-control.svelte";
   import MultiSelectControl from "./multi-select-control/multi-select-control.svelte";
   import TextInputControl from "./text-input-control/text-input-control.svelte";
-  import type { QuizAnswer, QuizQuestion } from "@partyround/schema";
+  import type { PublicQuizAnswer, PublicQuizQuestion } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
-    currentQuestion: QuizQuestion | undefined;
+    currentQuestion: PublicQuizQuestion | undefined;
     questionIndex: number;
     totalQuestions: number;
-    submittedAnswer?: QuizAnswer;
+    submittedAnswer?: PublicQuizAnswer;
     answeredCount: number;
     totalPlayers: number;
     onSubmitAnswer: (answer: {
@@ -51,7 +51,7 @@
       Boolean(currentQuestion && localSubmittedQuestionId === currentQuestion.id),
   );
   const displaySelectedOption = $derived(
-    submittedAnswer?.selectedOptionIds[0] ?? selectedOption,
+    submittedAnswer?.selectedOptionIds?.[0] ?? selectedOption,
   );
   const displaySelectedOptions = $derived(
     submittedAnswer?.selectedOptionIds ?? selectedOptions,
@@ -67,9 +67,20 @@
       ? Math.min(100, Math.max(0, (answeredCount / totalPlayers) * 100))
       : 0,
   );
+  const canSubmitSingle = $derived(Boolean(selectedOption) && !isSubmitted);
+  const canSubmitMulti = $derived(selectedOptions.length > 0 && !isSubmitted);
+  const singleSubmitHint = $derived(submitHint(Boolean(selectedOption)));
+  const multiSubmitHint = $derived(submitHint(selectedOptions.length > 0));
+  const textSubmitHint = $derived(submitHint(textAnswer.trim().length > 0));
 
   function pad(n: number) {
     return n.toString().padStart(2, "0");
+  }
+
+  function submitHint(hasAnswer: boolean) {
+    if (isSubmitted) return m.game_quiz_playing_progress_submitted();
+    if (hasAnswer) return m.game_quiz_playing_submit_ready_hint();
+    return m.game_quiz_playing_progress_waiting();
   }
 
   function markSubmitted() {
@@ -168,53 +179,70 @@
       {/if}
 
       <section class="quiz-playing__body" aria-label="Answers">
-      {#if currentQuestion.controlType === "single-select"}
-        <SingleSelectControl
-          options={currentQuestion.options}
-          selected={displaySelectedOption}
-          onSelect={(id) => {
-            selectedOption = id;
-          }}
-          disabled={isSubmitted}
-        />
-        <div class="quiz-playing__submit-row">
-          <Button
-            onclick={submitSingleSelect}
-            disabled={!selectedOption || isSubmitted}
-            size="lg"
-            class="quiz-playing__submit"
-          >
-            {m.game_quiz_playing_submit_answer()}
-          </Button>
-        </div>
-      {:else if currentQuestion.controlType === "multi-select"}
-        <MultiSelectControl
-          options={currentQuestion.options}
-          selected={displaySelectedOptions}
-          onToggle={(id) => {
-            selectedOptions = selectedOptions.includes(id)
-              ? selectedOptions.filter((o) => o !== id)
-              : [...selectedOptions, id];
-          }}
-          disabled={isSubmitted}
-        />
-        <div class="quiz-playing__submit-row">
-          <Button
-            onclick={submitMultiSelect}
-            disabled={selectedOptions.length === 0 || isSubmitted}
-            size="lg"
-            class="quiz-playing__submit"
-          >
-            {m.game_quiz_playing_submit_answer()}
-          </Button>
-        </div>
-      {:else if currentQuestion.controlType === "text-input"}
-        <TextInputControl
-          bind:value={textAnswer}
-          onSubmit={submitTextInput}
-          disabled={isSubmitted}
-        />
-      {/if}
+        {#if currentQuestion.controlType === "single-select"}
+          <SingleSelectControl
+            options={currentQuestion.options}
+            selected={displaySelectedOption}
+            onSelect={(id) => {
+              selectedOption = id;
+            }}
+            disabled={isSubmitted}
+          />
+          <div class="quiz-playing__submit-row" class:is-submitted={isSubmitted}>
+            <p id="quiz-submit-hint" class="quiz-playing__submit-hint" aria-live="polite">
+              {singleSubmitHint}
+            </p>
+            <div class="quiz-playing__submit-action">
+              <Button
+                onclick={submitSingleSelect}
+                disabled={!canSubmitSingle}
+                size="lg"
+                class="quiz-playing__submit"
+                aria-describedby="quiz-submit-hint"
+              >
+                {m.game_quiz_playing_submit_answer()}
+              </Button>
+            </div>
+          </div>
+        {:else if currentQuestion.controlType === "multi-select"}
+          <MultiSelectControl
+            options={currentQuestion.options}
+            selected={displaySelectedOptions}
+            onToggle={(id) => {
+              selectedOptions = selectedOptions.includes(id)
+                ? selectedOptions.filter((o) => o !== id)
+                : [...selectedOptions, id];
+            }}
+            disabled={isSubmitted}
+          />
+          <div class="quiz-playing__submit-row" class:is-submitted={isSubmitted}>
+            <p id="quiz-submit-hint" class="quiz-playing__submit-hint" aria-live="polite">
+              {multiSubmitHint}
+            </p>
+            <div class="quiz-playing__submit-action">
+              <Button
+                onclick={submitMultiSelect}
+                disabled={!canSubmitMulti}
+                size="lg"
+                class="quiz-playing__submit"
+                aria-describedby="quiz-submit-hint"
+              >
+                {m.game_quiz_playing_submit_answer()}
+              </Button>
+            </div>
+          </div>
+        {:else if currentQuestion.controlType === "text-input"}
+          <div class="quiz-playing__text-answer">
+            <TextInputControl
+              bind:value={textAnswer}
+              onSubmit={submitTextInput}
+              disabled={isSubmitted}
+            />
+            <p id="quiz-text-submit-hint" class="quiz-playing__submit-hint" aria-live="polite">
+              {textSubmitHint}
+            </p>
+          </div>
+        {/if}
       </section>
     </div>
   </div>
@@ -456,16 +484,45 @@
   }
 
   .quiz-playing__submit-row {
-    display: flex;
-    justify-content: stretch;
+    display: grid;
+    gap: 0.55rem;
+    align-items: stretch;
+    padding: 0.64rem;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: var(--radius);
+    box-shadow:
+      0 18px 44px rgba(16, 16, 20, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px);
+  }
+
+  .quiz-playing__text-answer {
+    display: grid;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .quiz-playing__submit-action {
+    display: grid;
+    min-width: 0;
+  }
+
+  .quiz-playing__submit-hint {
+    margin: 0;
+    color: rgba(16, 16, 20, 0.62);
+    font-size: 0.82rem;
+    font-weight: 650;
+    line-height: 1.35;
   }
 
   /* Mobile-first: light cream Submit that lifts off the dark question hero.
      Inverts visual weight so the action floor reads as its own band, not as
      the hero's afterglow. Desktop reverts to the default dark fill via the
      lg+ block below. */
-  :global(.quiz-playing__submit) {
+  .quiz-playing__submit-action :global(.quiz-playing__submit) {
     flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     min-height: 3.5rem;
     background: #f5f4ef;
@@ -477,16 +534,52 @@
       inset 0 0 0 1px rgba(16, 16, 20, 0.08);
   }
 
-  :global(.quiz-playing__submit:hover:not([disabled])) {
+  .quiz-playing__submit-action :global(.quiz-playing__submit:hover:not([disabled])) {
     background: #fff;
+  }
+
+  .quiz-playing__submit-action :global(.quiz-playing__submit[disabled]),
+  .quiz-playing__text-answer :global(.quiz-text-answer__submit[disabled]) {
+    color: rgba(16, 16, 20, 0.68);
+    background: rgba(245, 244, 239, 0.86);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.74),
+      0 8px 20px rgba(16, 16, 20, 0.06);
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .quiz-playing__submit-row {
+      position: sticky;
+      bottom: 0.75rem;
+      z-index: 4;
+    }
   }
 
   @media (min-width: 1024px) {
     .quiz-playing__submit-row {
-      justify-content: flex-end;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
     }
 
-    :global(.quiz-playing__submit) {
+    .quiz-playing__submit-hint {
+      color: rgba(16, 16, 20, 0.56);
+      font-size: 0.88rem;
+    }
+
+    .quiz-playing__submit-action {
+      justify-self: end;
+    }
+
+    .quiz-playing__submit-action :global(.quiz-playing__submit) {
       flex: 0 0 auto;
       min-width: 16rem;
       min-height: 4rem;
@@ -500,8 +593,18 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    :global(.quiz-playing__submit:hover:not([disabled])) {
+    .quiz-playing__submit-action :global(.quiz-playing__submit:hover:not([disabled])) {
       background: #262626;
+    }
+
+    .quiz-playing__submit-action :global(.quiz-playing__submit[disabled]),
+    .quiz-playing__text-answer :global(.quiz-text-answer__submit[disabled]) {
+      color: rgba(255, 255, 255, 0.72);
+      background: rgba(16, 16, 20, 0.34);
+      border-color: rgba(16, 16, 20, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 8px 20px rgba(16, 16, 20, 0.08);
     }
   }
 

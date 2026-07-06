@@ -6,9 +6,15 @@
     disabled?: boolean;
     children: Snippet;
     class?: string;
+    "aria-describedby"?: string;
   };
 
-  let { disabled = false, children, class: className = "" }: Props = $props();
+  let {
+    disabled = false,
+    children,
+    class: className = "",
+    "aria-describedby": ariaDescribedby,
+  }: Props = $props();
 </script>
 
 <Button
@@ -16,6 +22,7 @@
   size="lg"
   {disabled}
   class={`auth-submit-button ${className}`}
+  aria-describedby={ariaDescribedby}
 >
   {@render children()}
 </Button>
@@ -35,6 +42,22 @@
 
   :global(.auth-submit-button:active:not(:disabled)) {
     background: #000000;
+  }
+
+  :global(.auth-submit-button.auth-submit-button:disabled) {
+    opacity: 1;
+    color: rgba(16, 16, 20, 0.62);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5)),
+      rgba(16, 16, 20, 0.055);
+    border: 1px solid rgba(16, 16, 20, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.74),
+      0 10px 24px rgba(16, 16, 20, 0.045);
+  }
+
+  :global(.auth-submit-button.auth-submit-button:disabled svg) {
+    color: rgba(16, 16, 20, 0.34);
   }
 
   :global(.auth-submit-button:focus-visible) {

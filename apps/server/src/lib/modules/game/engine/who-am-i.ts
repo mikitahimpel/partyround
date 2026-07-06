@@ -3,11 +3,13 @@ import { GameService } from "../game-service";
 import { PlayerService } from "../player-service";
 import { RoleRepository } from "../role-repository";
 import { WsBroadcast } from "../ws-broadcast";
+import { toVisibleRole } from "../privacy";
 import {
   GameEngine,
   GameError,
   stateChange,
   type GameAction,
+  type GameStatus,
   type Player,
   type Role,
 } from "@partyround/schema";
@@ -52,11 +54,27 @@ export const WhoAmIEngineLive = Layer.effect(
 
     const broadcastSync = (entity: string, action: "insert" | "update", data: unknown) =>
       broadcast.broadcast({ type: "sync", entity, action, data });
+    const broadcastRoleSync = (action: "insert" | "update", role: Role, status?: GameStatus) =>
+      broadcast.broadcastPerUser((viewerUserId) => ({
+        type: "sync",
+        entity: "role",
+        action,
+        data: toVisibleRole(role, viewerUserId, status),
+      }));
 
     const self = {
       setup: (players: ReadonlyArray<Player>) =>
         Effect.gen(function* () {
           const currentGame = yield* gameService.get().pipe(mapGameError);
+          if (currentGame.status !== "waiting" && currentGame.status !== "round-ended") {
+            return yield* Effect.fail(
+              new GameError({
+                message: "Cannot set up a round from this phase",
+                code: "INVALID_GAME_PHASE",
+              }),
+            );
+          }
+
           const activeRound = currentGame.activeRound === null ? 1 : currentGame.activeRound + 1;
           const game = yield* gameService
             .updateActiveRound({ activeRound, status: "planning" })
@@ -79,14 +97,14 @@ export const WhoAmIEngineLive = Layer.effect(
           }
 
           yield* broadcastSync("game", "update", game);
-          for (const r of roles) yield* broadcastSync("role", "insert", r);
+          for (const r of roles) yield* broadcastRoleSync("insert", r, game.status);
 
           return {
             game,
             events: roles.map((r) => ({
               entity: "role",
               action: "insert" as const,
-              data: r,
+              data: toVisibleRole(r, undefined, game.status),
             })),
           };
         }),
@@ -96,6 +114,16 @@ export const WhoAmIEngineLive = Layer.effect(
           switch (action.action) {
             case "setup-role-name": {
               const { name } = action.payload as { name: string };
+              const currentGame = yield* gameService.get().pipe(mapGameError);
+              if (currentGame.status !== "planning") {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot set up role names outside the planning phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const updated = yield* roleRepository
                 .updateName(action.userId, name)
                 .pipe(mapGameError);
@@ -106,7 +134,6 @@ export const WhoAmIEngineLive = Layer.effect(
                     code: "CANNOT_UPDATE_ROLE",
                   }),
                 );
-              yield* broadcastSync("role", "update", updated);
 
               const allRoles = yield* roleRepository
                 .getAllByRound(updated.round)
@@ -121,16 +148,30 @@ export const WhoAmIEngineLive = Layer.effect(
                     ),
                     mapGameError,
                   )
-                : yield* gameService.get().pipe(mapGameError);
+                : currentGame;
               if (allNamed) yield* broadcastSync("game", "update", game);
+              yield* broadcastRoleSync("update", updated, game.status);
               return stateChange(game, [
-                { entity: "role", action: "update" as const, data: updated },
+                {
+                  entity: "role",
+                  action: "update" as const,
+                  data: toVisibleRole(updated, action.userId, game.status),
+                },
               ]);
             }
 
             case "guess-role": {
               const { guess } = action.payload as { guess: string };
               const game = yield* gameService.getStarted().pipe(mapGameError);
+              if (game.status !== "playing") {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot guess roles outside the playing phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const userRole = yield* roleRepository
                 .getByUserAndRound(action.userId, game.activeRound)
                 .pipe(mapGameError);
@@ -161,7 +202,7 @@ export const WhoAmIEngineLive = Layer.effect(
               const guessedRole = yield* roleRepository
                 .markAsGuessed(action.userId, game.activeRound)
                 .pipe(mapGameError);
-              yield* broadcastSync("role", "update", guessedRole);
+              yield* broadcastRoleSync("update", guessedRole, game.status);
 
               const unguessed = yield* roleRepository
                 .getUnguessedByRound(game.activeRound)
@@ -173,7 +214,7 @@ export const WhoAmIEngineLive = Layer.effect(
                   {
                     entity: "role",
                     action: "update" as const,
-                    data: guessedRole,
+                    data: toVisibleRole(guessedRole, action.userId, endedGame.status),
                   },
                 ]);
               }
@@ -188,7 +229,7 @@ export const WhoAmIEngineLive = Layer.effect(
                 {
                   entity: "role",
                   action: "update" as const,
-                  data: guessedRole,
+                  data: toVisibleRole(guessedRole, action.userId, updatedGame.status),
                 },
               ]);
             }
@@ -205,6 +246,16 @@ export const WhoAmIEngineLive = Layer.effect(
             }
 
             case "start": {
+              const game = yield* gameService.get().pipe(mapGameError);
+              if (game.status !== "waiting") {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot start game from this phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const allPlayers = yield* playerService.getAll().pipe(mapGameError);
               const activePlayers = allPlayers.filter((p) => p.status !== "disconnected");
               if (activePlayers.length < 2)
@@ -230,6 +281,16 @@ export const WhoAmIEngineLive = Layer.effect(
             }
 
             case "next-round": {
+              const game = yield* gameService.get().pipe(mapGameError);
+              if (game.status !== "round-ended") {
+                return yield* Effect.fail(
+                  new GameError({
+                    message: "Cannot start the next round from this phase",
+                    code: "INVALID_GAME_PHASE",
+                  }),
+                );
+              }
+
               const allPlayers = yield* playerService.getAll().pipe(mapGameError);
               const activePlayers = allPlayers.filter((p) => p.status !== "disconnected");
               return yield* self.setup(activePlayers);
