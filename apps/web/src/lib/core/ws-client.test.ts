@@ -195,6 +195,28 @@ describe("createWsClient", () => {
     await vi.waitFor(() => expect(states).toContain(true));
   });
 
+  test("whenConnected resolves after the socket opens", async () => {
+    const client = createWsClient("R1", "u1");
+    let resolved = false;
+    const promise = client.whenConnected().then(() => {
+      resolved = true;
+    });
+
+    expect(resolved).toBe(false);
+
+    await promise;
+    expect(resolved).toBe(true);
+  });
+
+  test("whenConnected resolves immediately after the socket is already open", async () => {
+    const client = createWsClient("R1", "u1");
+
+    await client.whenConnected();
+    const promise = client.whenConnected();
+
+    await expect(promise).resolves.toBeUndefined();
+  });
+
   test("onError fires for error messages", async () => {
     const client = createWsClient("R1", "u1");
     await vi.waitFor(() => expect(MockWebSocket.instances).toHaveLength(1));

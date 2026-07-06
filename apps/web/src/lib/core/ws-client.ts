@@ -15,6 +15,7 @@ export type WsClient = {
   readonly sendAction: (action: string, payload: unknown) => void;
   readonly onEntity: <T>(entity: string, callback: (event: SyncEvent<T>) => void) => () => void;
   readonly onConnectionChange: (callback: (connected: boolean) => void) => () => void;
+  readonly whenConnected: () => Promise<void>;
   readonly onReconnect: (callback: () => void) => () => void;
   readonly onError: (callback: (error: WsError) => void) => () => void;
   readonly close: () => void;
@@ -37,11 +38,13 @@ export function createWsClient(
 
   const listeners = new Map<string, Set<(event: SyncEvent) => void>>();
   const connectionListeners = new Set<(connected: boolean) => void>();
+  const connectionWaiters = new Set<() => void>();
   const reconnectListeners = new Set<() => void>();
   const errorListeners = new Set<(error: WsError) => void>();
   const messageQueue: string[] = [];
 
   let ws: WebSocket | null = null;
+  let connected = false;
   let backoff = INITIAL_BACKOFF_MS;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let closed = false;
@@ -49,6 +52,14 @@ export function createWsClient(
   function notifyConnection(connected: boolean) {
     for (const cb of connectionListeners) {
       cb(connected);
+    }
+  }
+
+  function resolveConnectionWaiters() {
+    const waiters = [...connectionWaiters];
+    connectionWaiters.clear();
+    for (const resolve of waiters) {
+      resolve();
     }
   }
 
@@ -96,6 +107,8 @@ export function createWsClient(
 
     ws.addEventListener("open", () => {
       backoff = INITIAL_BACKOFF_MS;
+      connected = true;
+      resolveConnectionWaiters();
       notifyConnection(true);
       flushQueue();
       if (isReconnect) {
@@ -112,6 +125,7 @@ export function createWsClient(
     });
 
     ws.addEventListener("close", () => {
+      connected = false;
       if (closed) return;
       notifyConnection(false);
       scheduleReconnect();
@@ -159,6 +173,13 @@ export function createWsClient(
       return () => connectionListeners.delete(callback);
     },
 
+    whenConnected: () => {
+      if (connected) return Promise.resolve();
+      return new Promise((resolve) => {
+        connectionWaiters.add(resolve);
+      });
+    },
+
     onReconnect: (callback: () => void) => {
       reconnectListeners.add(callback);
       return () => reconnectListeners.delete(callback);
@@ -175,6 +196,7 @@ export function createWsClient(
         clearTimeout(reconnectTimer);
         reconnectTimer = null;
       }
+      connectionWaiters.clear();
       ws?.close();
     },
   };
