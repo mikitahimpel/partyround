@@ -110,6 +110,7 @@
         room = r;
         const ws = createWsClient(roomCode, userId, r.mode, token);
         wsClient = ws;
+        const getConnectedState = () => ws.whenConnected().then(() => getState());
 
         ws.onConnectionChange((isConnected) => {
           connected = isConnected;
@@ -120,27 +121,27 @@
 
         playersCollection = createPlayersCollection({
           wsClient: ws,
-          fetchInitial: () => getState().then((s) => s.players),
+          fetchInitial: () => getConnectedState().then((s) => s.players),
         });
         gameStateCollection = createGameStateCollection({
           wsClient: ws,
-          fetchInitial: () => getState().then((s) => s.game),
+          fetchInitial: () => getConnectedState().then((s) => s.game),
         });
         rolesCollection = createRolesCollection({
           wsClient: ws,
-          fetchInitial: () => getState().then((s) => s.roles),
+          fetchInitial: () => getConnectedState().then((s) => s.roles),
         });
         questionsCollection = createQuestionsCollection({
           wsClient: ws,
-          fetchInitial: () => getState().then((s) => s.questions),
+          fetchInitial: () => getConnectedState().then((s) => s.questions),
         });
         answersCollection = createAnswersCollection({
           wsClient: ws,
-          fetchInitial: () => getState().then((s) => s.answers),
+          fetchInitial: () => getConnectedState().then((s) => s.answers),
         });
         teamsCollection = createTeamsCollection({
           wsClient: ws,
-          fetchInitial: () => getState().then((s) => s.teams),
+          fetchInitial: () => getConnectedState().then((s) => s.teams),
         });
 
         ready = true;

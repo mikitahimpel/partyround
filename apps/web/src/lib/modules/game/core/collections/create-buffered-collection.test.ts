@@ -30,6 +30,10 @@ class FakeWsClient implements WsClient {
     return () => {};
   }
 
+  whenConnected() {
+    return Promise.resolve();
+  }
+
   onReconnect(callback: () => void) {
     this.reconnectListeners.add(callback);
     return () => this.reconnectListeners.delete(callback);
