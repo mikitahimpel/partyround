@@ -5,6 +5,7 @@
   import Seo from "$lib/components/seo.svelte";
   import { getSessionStore } from "$lib/core";
   import Header from "$lib/components/header.svelte";
+  import { buildAuthPageHref } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
@@ -26,7 +27,9 @@
       return;
     }
 
-    goto("/login");
+    goto(buildAuthPageHref("/login", `${page.url.pathname}${page.url.search}${page.url.hash}`), {
+      replaceState: true,
+    });
   });
 </script>
 

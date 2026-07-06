@@ -6,6 +6,7 @@
   import { getSessionStore, getApiClient } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { signup } from "../auth-service";
+  import { buildAuthPageHref } from "../auth-intent";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import {
@@ -18,7 +19,22 @@
 
   const sessionStore = getSessionStore();
   const apiClient = getApiClient();
-  let submitError: string | null = null;
+  const submitHelperId = "signup-submit-helper";
+  let submitError = $state<string | null>(null);
+
+  type Props = {
+    redirectTo?: string | null;
+    title?: string;
+    subtitle?: string;
+  };
+
+  let {
+    redirectTo = null,
+    title = m.auth_signup_title(),
+    subtitle = m.auth_signup_subtitle(),
+  }: Props = $props();
+
+  const loginHref = $derived(buildAuthPageHref("/login", redirectTo));
 
   function getSubmitErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message) return error.message;
@@ -37,6 +53,7 @@
           signupValue.name,
           signupValue.email,
           signupValue.password,
+          { redirectTo },
         );
       } catch (error) {
         submitError = getSubmitErrorMessage(error);
@@ -46,7 +63,7 @@
   }));
 </script>
 
-<AuthPanel title={m.auth_signup_title()} subtitle={m.auth_signup_subtitle()}>
+<AuthPanel {title} {subtitle}>
   <form
     class="auth-panel__form"
     novalidate
@@ -170,11 +187,24 @@
       </p>
     {/if}
 
+    <p id={submitHelperId} class="auth-panel__helper">{m.auth_signup_submit_helper()}</p>
+
     <form.Subscribe
-      selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
+      selector={(state) => ({
+        canSubmit: state.canSubmit,
+        isSubmitting: state.isSubmitting,
+        values: state.values,
+      })}
     >
       {#snippet children(state)}
-        <AuthSubmitButton disabled={!state.canSubmit || state.isSubmitting}>
+        <AuthSubmitButton
+          disabled={state.isSubmitting ||
+            !state.canSubmit ||
+            !state.values.name.trim() ||
+            !state.values.email.trim() ||
+            !state.values.password}
+          aria-describedby={submitHelperId}
+        >
           {state.isSubmitting ? m.auth_signup_submit_loading() : m.auth_signup_submit()}
           <ArrowRight />
         </AuthSubmitButton>
@@ -185,8 +215,7 @@
   {#snippet meta()}
     <span>
       {m.auth_signup_login_prompt()}
-      <a href="/login">{m.auth_signup_login_cta()}</a>
+      <a href={loginHref}>{m.auth_signup_login_cta()}</a>
     </span>
   {/snippet}
 </AuthPanel>
-

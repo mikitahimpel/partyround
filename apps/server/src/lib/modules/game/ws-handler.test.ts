@@ -1,17 +1,30 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { GameEngine } from "@partyround/schema";
-import { handleConnect, handleDisconnect, handleWsMessage } from "./ws-handler";
+import {
+  authorizeStateAccess,
+  getRoomAdmission,
+  handleConnect,
+  handleDisconnect,
+  handleWsMessage,
+  shouldMarkPlayerDisconnected,
+} from "./ws-handler";
 import { PlayerService, PlayerServiceLive } from "./player-service";
 import { PlayerRepository } from "./player-repository";
 import { UserNameLookup } from "../user/user-service";
 import { GameService } from "./game-service";
 import { WsBroadcast } from "./ws-broadcast";
 
-const makeTestLayer = (initialPlayers: any[] = []) => {
+type TestGameStatus = "waiting" | "planning" | "playing" | "paused" | "finished" | "round-ended";
+
+const makeTestLayer = (
+  initialPlayers: any[] = [],
+  options: { readonly gameStatus?: TestGameStatus } = {},
+) => {
   const players = [...initialPlayers];
   let gameCreated = false;
   const broadcasts: any[] = [];
+  const gameStatus = options.gameStatus ?? "waiting";
 
   const MockPlayerService = Layer.sync(PlayerService, () => ({
     create: ({ userId, isAdmin }: any) => {
@@ -43,8 +56,7 @@ const makeTestLayer = (initialPlayers: any[] = []) => {
         activeRolePosition: null,
       });
     },
-    get: () =>
-      Effect.succeed({ status: "waiting" as const, activeRound: null, activeRolePosition: null }),
+    get: () => Effect.succeed({ status: gameStatus, activeRound: null, activeRolePosition: null }),
     getStarted: () => Effect.fail({ _tag: "GameNotFoundError" } as any),
     updateStatus: (status: any) =>
       Effect.succeed({ status, activeRound: null, activeRolePosition: null }),
@@ -59,6 +71,7 @@ const makeTestLayer = (initialPlayers: any[] = []) => {
       broadcasts.push(msg);
       return Effect.void;
     },
+    broadcastPerUser: () => Effect.void,
     send: () => Effect.void,
   }));
 
@@ -151,6 +164,178 @@ describe("WS Handler", () => {
     }).pipe(Effect.provide(layer), Effect.runPromise);
   });
 
+  it("rejects first websocket player when room status is not joinable", () => {
+    const { layer, players, broadcasts, isGameCreated } = makeTestLayer();
+
+    return Effect.gen(function* () {
+      const error = yield* handleConnect("guest-1", "owner-1", {
+        roomStatus: "active",
+        maxPlayers: 4,
+      }).pipe(Effect.flip);
+
+      expect(error._tag).toBe("GameError");
+      expect((error as any).code).toBe("CONNECTION_NOT_ALLOWED");
+      expect(players).toHaveLength(0);
+      expect(broadcasts).toHaveLength(0);
+      expect(isGameCreated()).toBe(false);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("rejects new websocket players when active players are at capacity", () => {
+    const { layer, players, broadcasts } = makeTestLayer([
+      { userId: "user-1", isAdmin: true, status: "ready" },
+      { userId: "user-2", isAdmin: false, status: "not-ready" },
+    ]);
+
+    return Effect.gen(function* () {
+      const error = yield* handleConnect("user-3", "user-1", {
+        roomStatus: "open",
+        maxPlayers: 2,
+      }).pipe(Effect.flip);
+
+      expect(error._tag).toBe("GameError");
+      expect((error as any).code).toBe("ROOM_FULL");
+      expect(players.map((p) => p.userId)).toEqual(["user-1", "user-2"]);
+      expect(broadcasts).toHaveLength(0);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("reserves an owner slot when checking guest admission", () => {
+    const { layer } = makeTestLayer([{ userId: "guest-1", isAdmin: false, status: "ready" }]);
+
+    return Effect.gen(function* () {
+      const admission = yield* getRoomAdmission({
+        roomStatus: "open",
+        maxPlayers: 2,
+        roomOwnerId: "owner-1",
+      });
+
+      expect(admission.allowed).toBe(false);
+      expect(admission.code).toBe("ROOM_FULL");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("allows the room owner to join as admin when guests filled capacity first", () => {
+    const { layer, players, broadcasts } = makeTestLayer([
+      { userId: "guest-1", isAdmin: false, status: "ready" },
+      { userId: "guest-2", isAdmin: false, status: "ready" },
+    ]);
+
+    return Effect.gen(function* () {
+      const result = yield* handleConnect("owner-1", "owner-1", {
+        roomStatus: "open",
+        maxPlayers: 2,
+      });
+
+      expect(result.userId).toBe("owner-1");
+      expect(result.isAdmin).toBe(true);
+      expect(players.map((p) => p.userId)).toEqual(["guest-1", "guest-2", "owner-1"]);
+      expect(broadcasts[0].data.userId).toBe("owner-1");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("rejects disconnected non-owner reconnect when their slot was backfilled", () => {
+    const { layer, players, broadcasts } = makeTestLayer([
+      { userId: "owner-1", isAdmin: true, status: "ready" },
+      { userId: "guest-old", isAdmin: false, status: "disconnected" },
+      { userId: "guest-new", isAdmin: false, status: "ready" },
+    ]);
+
+    return Effect.gen(function* () {
+      const error = yield* handleConnect("guest-old", "owner-1", {
+        roomStatus: "open",
+        maxPlayers: 2,
+      }).pipe(Effect.flip);
+
+      expect(error._tag).toBe("GameError");
+      expect((error as any).code).toBe("ROOM_FULL");
+      expect(players.find((p) => p.userId === "guest-old")?.status).toBe("disconnected");
+      expect(broadcasts).toHaveLength(0);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("allows active duplicate reconnects without applying capacity as a new slot", () => {
+    const { layer, players, broadcasts } = makeTestLayer([
+      { userId: "owner-1", isAdmin: true, status: "ready" },
+      { userId: "guest-1", isAdmin: false, status: "ready" },
+    ]);
+
+    return Effect.gen(function* () {
+      const result = yield* handleConnect("guest-1", "owner-1", {
+        roomStatus: "open",
+        maxPlayers: 2,
+      });
+
+      expect(result.userId).toBe("guest-1");
+      expect(result.status).toBe("not-ready");
+      expect(players).toHaveLength(2);
+      expect(broadcasts[0].data.userId).toBe("guest-1");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("rejects new websocket players once the game is no longer waiting", () => {
+    const { layer, players, broadcasts } = makeTestLayer(
+      [{ userId: "user-1", isAdmin: true, status: "ready" }],
+      { gameStatus: "playing" },
+    );
+
+    return Effect.gen(function* () {
+      const error = yield* handleConnect("user-2", "user-1", {
+        roomStatus: "open",
+        maxPlayers: 4,
+      }).pipe(Effect.flip);
+
+      expect(error._tag).toBe("GameError");
+      expect((error as any).code).toBe("CONNECTION_NOT_ALLOWED");
+      expect(players).toHaveLength(1);
+      expect(broadcasts).toHaveLength(0);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("allows existing players to reconnect even when the room is no longer joinable", () => {
+    const { layer, broadcasts } = makeTestLayer([
+      { userId: "user-1", isAdmin: true, status: "disconnected" },
+    ]);
+
+    return Effect.gen(function* () {
+      const result = yield* handleConnect("user-1", "user-1", {
+        roomStatus: "active",
+        maxPlayers: 1,
+      });
+
+      expect(result.status).toBe("not-ready");
+      expect(broadcasts[0].action).toBe("insert");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("authorizes state reads for the room owner without a player row", () => {
+    const { layer } = makeTestLayer();
+
+    return Effect.gen(function* () {
+      const result = yield* authorizeStateAccess("owner-1", "owner-1");
+      expect(result).toBe(true);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("authorizes state reads for current players", () => {
+    const { layer } = makeTestLayer([{ userId: "user-2", isAdmin: false, status: "ready" }]);
+
+    return Effect.gen(function* () {
+      const result = yield* authorizeStateAccess("user-2", "owner-1");
+      expect(result).toBe(true);
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("rejects state reads from authenticated non-members", () => {
+    const { layer } = makeTestLayer([{ userId: "ghost", isAdmin: false, status: "disconnected" }]);
+
+    return Effect.gen(function* () {
+      const error = yield* authorizeStateAccess("ghost", "owner-1").pipe(Effect.flip);
+      expect(error._tag).toBe("GameError");
+      expect((error as any).code).toBe("UNAUTHORIZED");
+    }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
   it("rejects admin actions from non-owner even if stale player state says admin", () => {
     const { layer } = makeTestLayer([{ userId: "guest-1", isAdmin: true, status: "ready" }]);
 
@@ -179,6 +364,24 @@ describe("WS Handler", () => {
       expect(players[0].status).toBe("disconnected");
       expect(broadcasts[0].action).toBe("delete");
     }).pipe(Effect.provide(layer), Effect.runPromise);
+  });
+
+  it("does not disconnect a user when an older socket closes after a newer socket is open", () => {
+    expect(
+      shouldMarkPlayerDisconnected({
+        userId: "user-1",
+        closingConnectionId: "old",
+        openConnections: [{ userId: "user-1", connectionId: "new" }],
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldMarkPlayerDisconnected({
+        userId: "user-1",
+        closingConnectionId: "new",
+        openConnections: [],
+      }),
+    ).toBe(true);
   });
 
   describe("guest display names are broadcast to every client (bug #2)", () => {
@@ -244,6 +447,7 @@ describe("WS Handler", () => {
           broadcasts.push(msg);
           return Effect.void;
         },
+        broadcastPerUser: () => Effect.void,
         send: () => Effect.void,
       }));
 

@@ -40,33 +40,33 @@
   const eyebrowLabel = $derived(eyebrow ?? defaultEyebrow(mode));
   const subLabel = $derived(label ?? defaultLabel(mode));
 
-  function defaultEyebrow(m: PresenceMode) {
-    switch (m) {
+  function defaultEyebrow(modeName: PresenceMode) {
+    switch (modeName) {
       case "ready":
-        return "Ready check";
+        return m.game_presence_ready_eyebrow();
       case "submitted-roles":
-        return "Roles submitted";
+        return m.game_presence_submitted_roles_eyebrow();
       case "answered":
-        return "Progress";
+        return m.game_presence_answered_eyebrow();
       case "revealed":
-        return "Reveals";
+        return m.game_presence_revealed_eyebrow();
       case "standings":
-        return "Standings";
+        return m.game_presence_standings_eyebrow();
     }
   }
 
-  function defaultLabel(m: PresenceMode) {
-    switch (m) {
+  function defaultLabel(modeName: PresenceMode) {
+    switch (modeName) {
       case "ready":
-        return "Ready";
+        return m.game_presence_ready_label();
       case "submitted-roles":
-        return "Submitted";
+        return m.game_presence_submitted_label();
       case "answered":
-        return "Answered";
+        return m.game_presence_answered_label();
       case "revealed":
-        return "Revealed";
+        return m.game_presence_revealed_label();
       case "standings":
-        return "Players";
+        return m.game_presence_players_label();
     }
   }
 
@@ -79,11 +79,45 @@
   function rowLabel(item: PresenceItem) {
     return item.isCurrent ? m.game_player_list_you() : item.displayName;
   }
+
+  function activeStatusLabel(modeName: PresenceMode) {
+    switch (modeName) {
+      case "ready":
+        return m.game_player_list_status_ready();
+      case "submitted-roles":
+        return m.game_presence_status_submitted();
+      case "answered":
+        return m.game_presence_status_answered();
+      case "revealed":
+        return m.game_presence_status_revealed();
+      case "standings":
+        return m.game_presence_status_score();
+    }
+  }
+
+  function pendingStatusLabel(modeName: PresenceMode) {
+    switch (modeName) {
+      case "ready":
+      case "answered":
+        return m.game_player_list_status_waiting();
+      case "submitted-roles":
+        return m.game_presence_status_pending();
+      case "revealed":
+        return m.game_presence_status_hidden();
+      case "standings":
+        return m.game_presence_status_score();
+    }
+  }
+
+  function rowStatusLabel(item: PresenceItem) {
+    if (mode === "standings") return m.game_presence_status_score();
+    return item.state === true ? activeStatusLabel(mode) : pendingStatusLabel(mode);
+  }
 </script>
 
 <aside
   class="presence-rail layout-{layout}"
-  aria-label="Live presence"
+  aria-label={m.game_presence_rail_aria()}
   data-mode={mode}
 >
   <header class="presence-rail__head">
@@ -107,6 +141,7 @@
 
   <ul class="presence-rail__list" role="list">
     {#each items as item, index (item.id)}
+      {@const statusLabel = rowStatusLabel(item)}
       <li
         class="presence-rail__row"
         class:is-current={item.isCurrent}
@@ -130,11 +165,17 @@
             <span class="presence-rail__score">{typeof item.state === "number" ? item.state : 0}</span>
           {:else}
             <span
-              class="presence-rail__dot"
+              class="presence-rail__row-status"
               class:is-on={item.state === true}
               data-mode={mode}
-              aria-label={item.state === true ? `Active: ${eyebrowLabel}` : `Pending: ${eyebrowLabel}`}
-            ></span>
+              aria-label={m.game_presence_status_aria({
+                status: statusLabel,
+                context: eyebrowLabel,
+              })}
+            >
+              <span class="presence-rail__dot" aria-hidden="true"></span>
+              <span class="presence-rail__status-text">{statusLabel}</span>
+            </span>
           {/if}
         </span>
       </li>
@@ -335,36 +376,77 @@
     flex-shrink: 0;
   }
 
+  .presence-rail__row-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    min-height: 1.45rem;
+    padding: 0.18rem 0.48rem;
+    color: rgba(16, 16, 20, 0.56);
+    font-size: 0.62rem;
+    font-weight: 780;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    background: rgba(16, 16, 20, 0.055);
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: 999px;
+  }
+
+  .presence-rail__row-status.is-on {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.24);
+  }
+
+  .presence-rail__row-status[data-mode="answered"].is-on,
+  .presence-rail__row-status[data-mode="submitted-roles"].is-on {
+    color: #0f6674;
+    background: rgba(35, 183, 210, 0.14);
+    border-color: rgba(35, 183, 210, 0.26);
+  }
+
+  .presence-rail__row-status[data-mode="revealed"].is-on {
+    color: #854d0e;
+    background: rgba(245, 215, 92, 0.22);
+    border-color: rgba(245, 215, 92, 0.34);
+  }
+
   .presence-rail__dot {
-    width: 0.6rem;
-    height: 0.6rem;
+    flex-shrink: 0;
+    width: 0.44rem;
+    height: 0.44rem;
     border-radius: 999px;
     background: transparent;
-    border: 1.5px solid rgba(16, 16, 20, 0.28);
+    border: 1.5px solid rgba(16, 16, 20, 0.32);
     transition:
       background 300ms var(--ease-out),
       border-color 300ms var(--ease-out),
       transform 300ms var(--ease-out);
   }
 
-  .presence-rail__dot.is-on {
+  .presence-rail__row-status.is-on .presence-rail__dot {
     background: #16a34a;
     border-color: #16a34a;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
     animation: presence-pop 320ms var(--ease-out);
   }
 
-  .presence-rail__dot[data-mode="answered"].is-on,
-  .presence-rail__dot[data-mode="submitted-roles"].is-on {
+  .presence-rail__row-status[data-mode="answered"].is-on .presence-rail__dot,
+  .presence-rail__row-status[data-mode="submitted-roles"].is-on .presence-rail__dot {
     background: #23b7d2;
     border-color: #23b7d2;
-    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.18);
+    box-shadow: 0 0 0 3px rgba(35, 183, 210, 0.16);
   }
 
-  .presence-rail__dot[data-mode="revealed"].is-on {
+  .presence-rail__row-status[data-mode="revealed"].is-on .presence-rail__dot {
     background: #f5d75c;
     border-color: #f5d75c;
-    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.24);
+    box-shadow: 0 0 0 3px rgba(245, 215, 92, 0.22);
+  }
+
+  .presence-rail__status-text {
+    line-height: 1;
   }
 
   .presence-rail__score {
@@ -389,7 +471,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .presence-rail__dot.is-on {
+    .presence-rail__row-status.is-on .presence-rail__dot {
       animation: none;
     }
   }

@@ -49,6 +49,7 @@ describe("GuestJoinForm", () => {
     expect(screen.getByLabelText("Stage name")).toBeTruthy();
     expect(screen.getByPlaceholderText("What should friends call you?")).toBeTruthy();
     expect(screen.getByText("Enter room")).toBeTruthy();
+    expect(screen.getByText("Add a stage name to enter this room.")).toBeTruthy();
   });
 
   test("submit button is disabled when input is empty", () => {
@@ -62,6 +63,10 @@ describe("GuestJoinForm", () => {
 
     const button = screen.getByText("Enter room");
     expect(button).toHaveProperty("disabled", true);
+    expect(button.getAttribute("aria-describedby")).toBe("guest-join-submit-helper");
+    expect(document.getElementById("guest-join-submit-helper")?.textContent).toBe(
+      "Add a stage name to enter this room.",
+    );
   });
 
   test("submit button is enabled when name is entered", async () => {

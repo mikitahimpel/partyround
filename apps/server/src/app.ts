@@ -34,18 +34,21 @@ const proxyRoomRequest = (c: {
   return stub.fetch(c.req.raw);
 };
 
-const summarizeBinding = (value: unknown) => ({
-  configured: value !== undefined && value !== null,
-  type: typeof value,
-  isString: typeof value === "string",
-  length: typeof value === "string" ? value.length : undefined,
-});
+const getDiagnosticErrorName = (error: unknown) =>
+  error && typeof error === "object" && typeof (error as { name?: unknown }).name === "string"
+    ? (error as { name: string }).name
+    : "Error";
 
-const serializeThrown = (error: unknown) => ({
-  name: error && typeof error === "object" ? (error as { name?: string }).name : undefined,
-  message: error instanceof Error ? error.message : String(error),
-  stack: error instanceof Error ? error.stack : undefined,
-});
+const sanitizeLastAuthApiError = (error: ReturnType<typeof getLastAuthApiError>) =>
+  error
+    ? {
+        recorded: true,
+        name: error.name,
+        status: error.status,
+      }
+    : null;
+
+const getContentType = (headers: Headers) => headers.get("content-type")?.split(";")[0] ?? null;
 
 const base = new Hono<HonoEnv>()
   .use("/*", async (c, next) => {
@@ -68,15 +71,6 @@ const base = new Hono<HonoEnv>()
       return c.json({ error: "Not found" }, 404);
     }
 
-    const envSummary = {
-      db: summarizeBinding(c.env.DB),
-      roomDo: summarizeBinding(c.env.ROOM_DO),
-      images: summarizeBinding(c.env.IMAGES),
-      betterAuthSecret: summarizeBinding(c.env.BETTER_AUTH_SECRET),
-      betterAuthUrl: summarizeBinding(c.env.BETTER_AUTH_URL),
-      diagnosticToken: summarizeBinding(c.env.DIAGNOSTIC_TOKEN),
-    };
-
     try {
       const authUrl = new URL("/auth/get-session", c.req.url);
       const layer = buildWorkerLayer(c.env);
@@ -90,21 +84,19 @@ const base = new Hono<HonoEnv>()
       );
 
       return c.json({
-        env: envSummary,
         authProbe: {
           status: response.status,
-          contentType: response.headers.get("content-type"),
-          body: await response.text(),
+          contentType: getContentType(response.headers),
         },
-        lastAuthApiError: getLastAuthApiError(),
+        lastAuthApiError: sanitizeLastAuthApiError(getLastAuthApiError()),
       });
     } catch (error) {
       return c.json({
-        env: envSummary,
         authProbe: {
-          thrown: serializeThrown(error),
+          thrown: true,
+          errorName: getDiagnosticErrorName(error),
         },
-        lastAuthApiError: getLastAuthApiError(),
+        lastAuthApiError: sanitizeLastAuthApiError(getLastAuthApiError()),
       });
     }
   })

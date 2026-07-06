@@ -40,6 +40,9 @@
   const signalLabel = $derived(
     loadError ? m.room_layout_signal_offline() : connected ? m.room_layout_signal_live() : m.room_layout_signal_syncing(),
   );
+  const statusLabel = $derived(
+    loadError ? m.room_layout_signal_offline() : !connected ? m.room_layout_reconnecting() : signalLabel,
+  );
   const modeLabel = $derived(roomModeLabel(room?.mode));
 
   let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
@@ -86,7 +89,12 @@
 
   let statePromise: ReturnType<typeof fetchRoomState> | undefined;
   const getState = () => {
-    if (!statePromise) statePromise = fetchRoomState(apiClient, roomCode, token);
+    if (!statePromise) {
+      statePromise = fetchRoomState(apiClient, roomCode, token).catch((error: unknown) => {
+        statePromise = undefined;
+        throw error;
+      });
+    }
     return statePromise;
   };
 
@@ -105,6 +113,9 @@
 
         ws.onConnectionChange((isConnected) => {
           connected = isConnected;
+          if (!isConnected) {
+            statePromise = undefined;
+          }
         });
 
         playersCollection = createPlayersCollection({
@@ -151,19 +162,21 @@
     </a>
     <h1 class="room-status-band__name" title={room?.name ?? roomCode}>{room?.name ?? roomCode}</h1>
     <div class="room-status-band__meta">
-      <span class="room-status-band__cell">{m.room_layout_mode_label()} <span>{modeLabel}</span></span>
-      <span class="room-status-band__sep">·</span>
-      <span class="room-status-band__cell">
+      <span class="room-status-band__cell room-status-band__cell--mode">{m.room_layout_mode_label()} <span>{modeLabel}</span></span>
+      <span class="room-status-band__sep" aria-hidden="true">·</span>
+      <span class="room-status-band__cell room-status-band__cell--seats">
         {m.room_layout_seats_label()} <span>{room ? m.room_layout_seats_value({ count: room.maxPlayers }) : m.room_layout_seats_unknown()}</span>
       </span>
     </div>
     <span
       class="room-status-band__signal"
       class:is-warning={!connected || loadError}
+      aria-label={statusLabel}
       aria-live="polite"
+      title={statusLabel}
     >
       <i></i>
-      {loadError ? m.room_layout_signal_offline() : !connected ? m.room_layout_reconnecting() : signalLabel}
+      <span class="room-status-band__signal-text">{statusLabel}</span>
     </span>
   </div>
 
@@ -384,25 +397,81 @@
     .room-page {
       padding-inline: 0.75rem;
       padding-bottom: 5.5rem;
+      gap: 0.9rem;
     }
 
     .room-status-band {
-      gap: 0.5rem;
+      display: grid;
+      grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+      grid-template-areas:
+        "back name signal"
+        "back meta signal";
+      column-gap: 0.65rem;
+      row-gap: 0.18rem;
+      align-items: center;
+      flex-wrap: nowrap;
+      padding: 0.45rem 0.6rem 0.45rem 0.45rem;
       font-size: 0.78rem;
     }
 
+    .room-status-band__back {
+      grid-area: back;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
     .room-status-band__name {
-      font-size: 0.85rem;
-      max-width: 9rem;
+      grid-area: name;
+      font-size: 0.88rem;
+      line-height: 1.05;
+      max-width: none;
     }
 
     .room-status-band__meta {
-      gap: 0.4rem;
+      grid-area: meta;
+      overflow: hidden;
       font-size: 0.74rem;
     }
 
     .room-status-band__cell {
       font-size: 0.74rem;
+    }
+
+    .room-status-band__cell--mode {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .room-status-band__cell--mode span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .room-status-band__cell--seats,
+    .room-status-band__sep {
+      display: none;
+    }
+
+    .room-status-band__signal {
+      grid-area: signal;
+      justify-content: center;
+      justify-self: end;
+      width: 2rem;
+      height: 2rem;
+      margin-left: 0;
+      padding: 0;
+    }
+
+    .room-status-band__signal-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
   }
 </style>

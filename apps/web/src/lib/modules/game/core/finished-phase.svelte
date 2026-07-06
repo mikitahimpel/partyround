@@ -37,9 +37,9 @@
   const hasPodium = $derived(sortedEntries.length > 0);
 </script>
 
-<Confetti />
 <GamePhase status="finished" animate={false} class="finished-phase">
   <section class="finished-phase__stage" aria-live="assertive">
+    <Confetti />
     <div class="finished-phase__eyebrow">
       <i></i>
       {kicker}
@@ -95,6 +95,8 @@
   /* §4.6 — finished is the only phase that hides the rail. Force a single full-width
      column at lg+ so the winner hero, runners, and scoreboard claim the entire stage. */
   :global(.finished-phase) {
+    position: relative;
+    z-index: 2;
     gap: 1.4rem;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -146,6 +148,8 @@
      as a fake 100% progress bar across the top of the hero. justify-self: start
      keeps the chip at its content width, where it belongs. */
   .finished-phase__eyebrow {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-self: start;
@@ -178,6 +182,8 @@
   }
 
   .finished-phase__winner-block {
+    position: relative;
+    z-index: 2;
     display: grid;
     gap: 1rem;
     min-width: 0;

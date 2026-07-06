@@ -89,6 +89,11 @@ const makeTestLayer = () => {
       broadcasts.push(msg);
       return Effect.void;
     },
+    broadcastPerUser: (makeMessage: any) => {
+      const msg = makeMessage(undefined);
+      if (msg) broadcasts.push(msg);
+      return Effect.void;
+    },
     send: () => Effect.void,
   }));
 

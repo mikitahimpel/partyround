@@ -37,13 +37,15 @@
       class="quiz-text-answer__input"
     />
   </div>
-  <Button
-    type="submit"
-    disabled={disabled || !value.trim()}
-    class="quiz-text-answer__submit"
-  >
-    {m.game_quiz_text_input_submit()}
-  </Button>
+  <div class="quiz-text-answer__submit-action">
+    <Button
+      type="submit"
+      disabled={disabled || !value.trim()}
+      class="quiz-text-answer__submit"
+    >
+      {m.game_quiz_text_input_submit()}
+    </Button>
+  </div>
 </form>
 
 <style>
@@ -64,6 +66,11 @@
     display: grid;
     min-width: 0;
     gap: 0.45rem;
+  }
+
+  .quiz-text-answer__submit-action {
+    display: grid;
+    min-width: 0;
   }
 
   :global(.quiz-text-answer__label) {
@@ -111,7 +118,8 @@
 
   /* Mobile-first: light cream Submit, matching single/multi-select pattern.
      Inverts visual weight against the dark question hero above. */
-  :global(.quiz-text-answer__submit) {
+  .quiz-text-answer__submit-action :global(.quiz-text-answer__submit) {
+    width: 100%;
     min-height: 3.5rem;
     padding-inline: 1.5rem;
     background: #f5f4ef;
@@ -123,12 +131,12 @@
       inset 0 0 0 1px rgba(16, 16, 20, 0.08);
   }
 
-  :global(.quiz-text-answer__submit:hover:not([disabled])) {
+  .quiz-text-answer__submit-action :global(.quiz-text-answer__submit:hover:not([disabled])) {
     background: #fff;
   }
 
   @media (min-width: 1024px) {
-    :global(.quiz-text-answer__submit) {
+    .quiz-text-answer__submit-action :global(.quiz-text-answer__submit) {
       min-height: 4rem;
       min-width: 11rem;
       padding-inline: 1.8rem;
@@ -141,7 +149,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    :global(.quiz-text-answer__submit:hover:not([disabled])) {
+    .quiz-text-answer__submit-action :global(.quiz-text-answer__submit:hover:not([disabled])) {
       background: #262626;
     }
   }

@@ -18,6 +18,7 @@
   let displayName = $state("");
   let joining = $state(false);
   let submitError = $state<string | null>(null);
+  const submitHelperId = "guest-join-submit-helper";
 
   async function handleSubmit() {
     const trimmedName = displayName.trim();
@@ -57,11 +58,16 @@
     </p>
   {/if}
 
+  <p id={submitHelperId} class="guest-join-form__helper">
+    {m.auth_guest_join_submit_helper()}
+  </p>
+
   <Button
     type="submit"
     class="join-submit-button guest-join-form__submit"
     size="lg"
     disabled={joining || !displayName.trim()}
+    aria-describedby={submitHelperId}
   >
     {joining ? m.auth_guest_join_submit_loading() : m.auth_guest_join_submit()}
     <ArrowRight />
@@ -107,8 +113,17 @@
     color: #c8421f;
   }
 
-  :global(.join-submit-button:disabled) {
-    color: rgba(16, 16, 20, 0.42);
+  .guest-join-form__helper {
+    margin: calc(-1 * var(--space-1)) 0 0;
+    color: rgba(16, 16, 20, 0.64);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    line-height: 1.45;
+    text-align: left;
+  }
+
+  :global(.join-submit-button.join-submit-button:disabled) {
+    color: rgba(16, 16, 20, 0.62);
     opacity: 1;
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.46)),
@@ -119,8 +134,8 @@
       0 10px 24px rgba(16, 16, 20, 0.045);
   }
 
-  :global(.join-submit-button:disabled svg) {
-    color: rgba(16, 16, 20, 0.24);
+  :global(.join-submit-button.join-submit-button:disabled svg) {
+    color: rgba(16, 16, 20, 0.34);
   }
 
   :global(.join-submit-button:focus-visible) {

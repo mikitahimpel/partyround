@@ -79,4 +79,54 @@ describe("app routes", () => {
       }
     }
   });
+
+  test("hides diagnostics when the diagnostic token is missing", async () => {
+    const env = {
+      DIAGNOSTIC_TOKEN: "diag-secret",
+      BETTER_AUTH_SECRET: "auth-secret",
+    } as unknown as Env;
+
+    const response = await app.fetch(new Request("http://localhost/diagnostics/auth"), env);
+    const text = await response.text();
+
+    expect(response.status).toBe(404);
+    expect(text).toBe(JSON.stringify({ error: "Not found" }));
+    expect(text).not.toContain("diag-secret");
+    expect(text).not.toContain("auth-secret");
+  });
+
+  test("authorized diagnostics omit binding, body, and stack details", async () => {
+    const env = {
+      DB: undefined,
+      IMAGES: {},
+      ROOM_DO: {
+        idFromName: vi.fn(),
+        get: vi.fn(),
+      },
+      BETTER_AUTH_SECRET: "auth-secret",
+      BETTER_AUTH_URL: "https://auth.internal.example",
+      DIAGNOSTIC_TOKEN: "diag-secret",
+    } as unknown as Env;
+
+    const response = await app.fetch(
+      new Request("http://localhost/diagnostics/auth", {
+        headers: { "x-diagnostic-token": "diag-secret" },
+      }),
+      env,
+    );
+    const body = await response.json();
+    const serialized = JSON.stringify(body);
+
+    expect(response.status).toBe(200);
+    expect(body).not.toHaveProperty("env");
+    expect(body).toHaveProperty("authProbe");
+    expect((body as any).authProbe).not.toHaveProperty("body");
+    expect(serialized).not.toContain("auth-secret");
+    expect(serialized).not.toContain("diag-secret");
+    expect(serialized).not.toContain("auth.internal.example");
+    expect(serialized).not.toContain("stack");
+    expect(serialized).not.toContain("message");
+    expect(serialized).not.toContain("configured");
+    expect(serialized).not.toContain("length");
+  });
 });

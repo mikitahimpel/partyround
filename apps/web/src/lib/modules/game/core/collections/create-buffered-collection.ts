@@ -18,41 +18,91 @@ export function createBufferedCollection<T extends object>({
 }: BufferedCollectionOptions<T>) {
   const buffer: Array<{ action: SyncAction; data: T }> = [];
   let ready = false;
+  let loadingSnapshot = false;
+  let loadGeneration = 0;
 
   return createCollection({
     id,
     getKey,
     sync: {
-      sync: ({ begin, write, commit, markReady }) => {
-        const unsubscribe = wsClient.onEntity<T>(entity, (event) => {
-          if (!ready) {
+      sync: ({ collection, begin, write, commit, markReady, truncate }) => {
+        const markReadyOnce = () => {
+          if (ready) return;
+          ready = true;
+          markReady();
+        };
+
+        const writeEvent = (
+          event: { action: SyncAction; data: T },
+          options?: { upsertInsert?: boolean },
+        ) => {
+          const type =
+            options?.upsertInsert && event.action === "insert" && collection.has(getKey(event.data))
+              ? "update"
+              : event.action;
+          begin();
+          write({ type, value: event.data });
+          commit();
+        };
+
+        const flushBuffer = () => {
+          const bufferedEvents = buffer.splice(0);
+          for (const buffered of bufferedEvents) {
+            writeEvent(buffered, { upsertInsert: true });
+          }
+        };
+
+        const loadSnapshot = (replaceExisting: boolean) => {
+          const generation = ++loadGeneration;
+          loadingSnapshot = true;
+          buffer.length = 0;
+
+          fetchInitial()
+            .then((items) => {
+              if (generation !== loadGeneration) return;
+
+              begin();
+              if (replaceExisting) {
+                truncate();
+              }
+              for (const item of items) {
+                write({ type: "insert", value: item });
+              }
+              commit();
+
+              loadingSnapshot = false;
+              markReadyOnce();
+              flushBuffer();
+            })
+            .catch(() => {
+              if (generation !== loadGeneration) return;
+
+              loadingSnapshot = false;
+              markReadyOnce();
+              flushBuffer();
+            });
+        };
+
+        const unsubscribeEntity = wsClient.onEntity<T>(entity, (event) => {
+          if (!ready || loadingSnapshot) {
             buffer.push({ action: event.action, data: event.data });
             return;
           }
-          begin();
-          write({ type: event.action, value: event.data });
-          commit();
+          writeEvent(event);
         });
 
-        fetchInitial()
-          .then((items) => {
-            begin();
-            for (const item of items) {
-              write({ type: "insert", value: item });
-            }
-            commit();
+        const unsubscribeReconnect = wsClient.onReconnect(() => loadSnapshot(true));
 
-            for (const buffered of buffer) {
-              begin();
-              write({ type: buffered.action, value: buffered.data });
-              commit();
-            }
-            ready = true;
-            markReady();
-          })
-          .catch(() => markReady());
+        loadSnapshot(false);
 
-        return unsubscribe;
+        return () => {
+          unsubscribeEntity();
+          unsubscribeReconnect();
+          loadGeneration += 1;
+          loadingSnapshot = false;
+          ready = false;
+          buffer.length = 0;
+        };
       },
     },
   });

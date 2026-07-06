@@ -40,6 +40,13 @@
         ? m.game_lobby_start_ready()
         : m.game_lobby_start_waiting(),
   );
+  const actionNote = $derived(
+    needsMore
+      ? m.game_lobby_action_note_need_more()
+      : allReady
+        ? m.game_lobby_action_note_all_ready()
+        : m.game_lobby_action_note_waiting(),
+  );
 
   const railItems = $derived(
     players.map((player) => ({
@@ -119,29 +126,41 @@
           </div>
         {/if}
 
-        <footer class="lobby-actions" class:is-solo={!isAdmin} class:has-start={isAdmin}>
-          <Button
-            onclick={onReady}
-            variant="outline"
-            size="default"
-            class="lobby-actions__ready"
-            aria-pressed={isReady}
-          >
-            {isReady ? m.game_lobby_status_you_ready() : m.game_lobby_ready_button()}
-          </Button>
-          {#if isAdmin}
+        <footer
+          class="lobby-actions"
+          class:is-solo={!isAdmin}
+          class:has-start={isAdmin}
+          aria-label={m.game_lobby_status_start_label()}
+        >
+          <div class="lobby-actions__buttons">
             <Button
-              onclick={onStart}
-              disabled={!allReady}
-              size="lg"
-              class="lobby-actions__start"
-              aria-label={allReady
-                ? m.game_lobby_start_button_aria_ready()
-                : m.game_lobby_start_button_aria_waiting()}
+              onclick={onReady}
+              variant="outline"
+              size="default"
+              class="lobby-actions__ready"
+              aria-pressed={isReady}
+              aria-describedby="lobby-actions-note"
             >
-              {m.game_lobby_start_button()}
+              {isReady ? m.game_lobby_status_you_ready() : m.game_lobby_ready_button()}
             </Button>
-          {/if}
+            {#if isAdmin}
+              <Button
+                onclick={onStart}
+                disabled={!allReady}
+                size="lg"
+                class="lobby-actions__start"
+                aria-describedby="lobby-actions-note"
+                aria-label={allReady
+                  ? m.game_lobby_start_button_aria_ready()
+                  : m.game_lobby_start_button_aria_waiting()}
+              >
+                {m.game_lobby_start_button()}
+              </Button>
+            {/if}
+          </div>
+          <p id="lobby-actions-note" class="lobby-actions__note" aria-live="polite">
+            {actionNote}
+          </p>
         </footer>
       </section>
     </div>
@@ -493,13 +512,26 @@
      secondary visual treatment — the host's primary CTA is the only loud thing
      on the page. */
   .lobby-actions {
+    display: grid;
+    gap: 0.62rem;
+  }
+
+  .lobby-actions__buttons {
     display: flex;
     align-items: center;
     gap: 0.8rem;
   }
 
-  .lobby-actions.is-solo {
+  .lobby-actions.is-solo .lobby-actions__buttons {
     justify-content: center;
+  }
+
+  .lobby-actions__note {
+    margin: 0;
+    color: rgba(16, 16, 20, 0.58);
+    font-size: 0.82rem;
+    font-weight: 620;
+    line-height: 1.35;
   }
 
   :global(.lobby-actions__ready) {
@@ -514,6 +546,16 @@
     font-size: 1.05rem;
     font-weight: 720;
     border-radius: var(--radius);
+  }
+
+  .lobby-actions.has-start :global(.lobby-actions__start:disabled) {
+    color: rgba(16, 16, 20, 0.68);
+    background: rgba(16, 16, 20, 0.1);
+    border: 1px solid rgba(16, 16, 20, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.58),
+      0 10px 24px rgba(16, 16, 20, 0.06);
+    opacity: 1;
   }
 
   .lobby-actions.is-solo :global(.lobby-actions__ready) {
@@ -562,6 +604,18 @@
     }
 
     .lobby-actions {
+      order: 1;
+    }
+
+    .lobby-empty {
+      order: 2;
+    }
+
+    .lobby-ready-panel__mobile-list {
+      order: 3;
+    }
+
+    .lobby-actions__buttons {
       flex-direction: column-reverse;
       gap: 0.55rem;
     }
