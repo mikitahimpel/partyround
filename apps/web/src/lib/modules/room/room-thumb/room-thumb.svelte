@@ -151,10 +151,12 @@
     overflow: hidden;
     background: #f1efe9;
     border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 0.78rem;
-    box-shadow:
+    border-radius: var(--room-thumb-radius, 0.78rem);
+    box-shadow: var(
+      --room-thumb-shadow,
       0 12px 22px rgba(16, 16, 20, 0.08),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5)
+    );
   }
 
   .room-thumb::after {

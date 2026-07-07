@@ -124,7 +124,7 @@
   {:else if roomsQuery.isError}
     <Alert variant="error">{m.dashboard_rooms_error()}</Alert>
   {:else if rooms.length > 0}
-    <section class="dashboard-rooms" class:single={rooms.length === 1}>
+    <section class="dashboard-rooms">
       <header class="dashboard-rooms__head">
         <h2 class="dashboard-rooms__title">
           {m.dashboard_rooms_heading()}
@@ -297,15 +297,15 @@
     justify-self: end;
   }
 
+  .dashboard-rooms {
+    width: 100%;
+  }
+
   .dashboard-rooms__head {
     display: flex;
     align-items: end;
     justify-content: space-between;
     margin-bottom: 1rem;
-  }
-
-  .dashboard-rooms.single {
-    max-width: 48rem;
   }
 
   .dashboard-rooms__title {
@@ -370,10 +370,6 @@
   }
 
   @media (max-width: 640px) {
-    .dashboard-rooms.single {
-      max-width: none;
-    }
-
     .dashboard-deck__title {
       font-size: 2.1rem;
       line-height: 1;

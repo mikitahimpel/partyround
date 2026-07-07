@@ -70,40 +70,42 @@
 <style>
   .dashboard-room {
     --room-accent: #23b7d2;
-    --room-accent-soft: rgba(35, 183, 210, 0.12);
-    --room-thumb-size: 4.55rem;
+    --room-accent-soft: rgba(35, 183, 210, 0.09);
+    --room-thumb-size: 4.35rem;
+    --room-thumb-shadow:
+      0 8px 16px rgba(16, 16, 20, 0.06),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.44);
 
     position: relative;
     display: grid;
     grid-template-columns: var(--room-thumb-size) minmax(0, 1fr) auto;
     gap: 1.05rem;
     align-items: center;
-    min-height: 6.45rem;
+    width: 100%;
+    min-height: 6.2rem;
+    box-sizing: border-box;
     overflow: hidden;
-    padding: 0.9rem 0.95rem;
+    padding: 0.82rem 1.05rem;
     background:
-      linear-gradient(90deg, var(--room-accent-soft), transparent 11rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.82)),
-      #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow:
-      0 16px 34px rgba(16, 16, 20, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.76);
+      linear-gradient(90deg, var(--room-accent-soft), transparent 13rem),
+      rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(16, 16, 20, 0.085);
+    border-radius: 0.95rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.74);
     transition:
-      transform 200ms,
+      background 200ms,
       border-color 200ms,
       box-shadow 200ms;
   }
 
   .dashboard-room--who-am-i {
     --room-accent: #f5b700;
-    --room-accent-soft: rgba(245, 183, 0, 0.14);
+    --room-accent-soft: rgba(245, 183, 0, 0.1);
   }
 
   .dashboard-room--quiz {
     --room-accent: #23b7d2;
-    --room-accent-soft: rgba(35, 183, 210, 0.13);
+    --room-accent-soft: rgba(35, 183, 210, 0.09);
   }
 
   .dashboard-room::before {
@@ -116,11 +118,11 @@
   }
 
   .dashboard-room:hover {
-    transform: translateY(-2px);
     border-color: rgba(16, 16, 20, 0.18);
-    box-shadow:
-      0 22px 44px rgba(16, 16, 20, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    background:
+      linear-gradient(90deg, var(--room-accent-soft), transparent 13rem),
+      rgba(255, 255, 255, 0.86);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
   }
 
   .dashboard-room.is-disabled {
@@ -128,11 +130,11 @@
   }
 
   .dashboard-room.is-disabled:hover {
-    transform: none;
-    border-color: rgba(16, 16, 20, 0.1);
-    box-shadow:
-      0 16px 34px rgba(16, 16, 20, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.76);
+    border-color: rgba(16, 16, 20, 0.085);
+    background:
+      linear-gradient(90deg, var(--room-accent-soft), transparent 13rem),
+      rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.74);
   }
 
   .dashboard-room:focus-visible {
@@ -140,7 +142,6 @@
     border-color: rgba(16, 16, 20, 0.24);
     box-shadow:
       0 0 0 3px rgba(35, 183, 210, 0.18),
-      0 22px 44px rgba(16, 16, 20, 0.1),
       inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
