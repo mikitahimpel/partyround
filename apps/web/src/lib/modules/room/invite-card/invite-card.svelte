@@ -127,9 +127,9 @@
     overflow: hidden;
     color: #fff;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.15;
+    font-size: 1rem;
+    font-weight: 640;
+    line-height: 1.2;
     letter-spacing: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -137,12 +137,14 @@
   }
 
   .invite-card__url-host {
-    color: rgba(255, 255, 255, 0.5);
-    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 560;
   }
 
   .invite-card__url-code {
     color: #fff;
+    margin-left: 0.08rem;
+    font-weight: 760;
   }
 
   .invite-card__hint {

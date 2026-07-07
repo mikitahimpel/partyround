@@ -26,9 +26,11 @@
     items: ReadonlyArray<PresenceItem>;
     label?: string;
     eyebrow?: string;
+    counterCurrent?: number;
+    counterTotal?: number;
   };
 
-  let { mode, layout, items, label, eyebrow }: Props = $props();
+  let { mode, layout, items, label, eyebrow, counterCurrent, counterTotal }: Props = $props();
 
   const total = $derived(items.length);
   const activeCount = $derived(
@@ -36,6 +38,8 @@
       ? 0
       : items.filter((item) => item.state === true).length,
   );
+  const displayedCount = $derived(counterCurrent ?? activeCount);
+  const displayedTotal = $derived(counterTotal ?? total);
 
   const eyebrowLabel = $derived(eyebrow ?? defaultEyebrow(mode));
   const subLabel = $derived(label ?? defaultLabel(mode));
@@ -74,6 +78,10 @@
 
   function pad(n: number) {
     return n.toString().padStart(2, "0");
+  }
+
+  function formatCounter(n: number) {
+    return mode === "ready" ? String(n) : pad(n);
   }
 
   function rowLabel(item: PresenceItem) {
@@ -124,9 +132,9 @@
     <div class="presence-rail__head-text">
       {#if showCounter}
         <span class="presence-rail__counter" aria-live="polite">
-          <strong>{pad(activeCount)}</strong>
+          <strong>{formatCounter(displayedCount)}</strong>
           <span class="presence-rail__counter-sep">/</span>
-          <span class="presence-rail__counter-total">{pad(total)}</span>
+          <span class="presence-rail__counter-total">{formatCounter(displayedTotal)}</span>
           <span class="presence-rail__counter-suffix">{subLabel}</span>
         </span>
       {:else}

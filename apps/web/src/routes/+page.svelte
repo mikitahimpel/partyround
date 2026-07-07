@@ -299,7 +299,7 @@
               src="/images/props/who-am-i-stage-cutout.png"
               alt=""
               aria-hidden="true"
-              loading="lazy"
+              loading="eager"
               decoding="async"
               width="1024"
               height="1024"
@@ -320,12 +320,11 @@
       <a href="/quiz-game-with-friends" class="landing-mode">
         <div class="landing-mode__img">
           <picture>
-            <source srcset="/images/props/question-card-stack.webp" type="image/webp" />
             <img
-              src="/images/props/question-card-stack.png"
+              src="/images/props/quiz-podium-stage-cutout.png"
               alt=""
               aria-hidden="true"
-              loading="lazy"
+              loading="eager"
               decoding="async"
               width="1024"
               height="1024"
@@ -897,7 +896,10 @@
   .landing-mode__img {
     position: relative;
     width: 100%;
-    height: 12.5rem;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    min-height: clamp(13.5rem, 56vw, 15rem);
+    max-height: 18.5rem;
     overflow: hidden;
     background:
       radial-gradient(ellipse at 25% 35%, rgba(150, 95, 70, 0.45), transparent 55%),
@@ -917,21 +919,22 @@
 
   .landing-mode__img picture {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    width: 70%;
-    height: 84%;
-    place-items: center;
-    transform: translate(-50%, -50%);
+    inset: clamp(0.75rem, 1.6vw, 1rem);
+    display: block;
   }
 
   .landing-mode__img img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
     display: block;
+    width: auto;
+    height: 100%;
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
     filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
+    transform: translate(-50%, -50%);
   }
 
   .landing-mode__row {
@@ -984,6 +987,10 @@
   @media (max-width: 640px) {
     .landing-actions :global(.flex) {
       gap: 0.75rem;
+    }
+
+    .landing-mode__img {
+      min-height: 0;
     }
   }
 

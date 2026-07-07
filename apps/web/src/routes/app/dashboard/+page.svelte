@@ -297,6 +297,10 @@
     justify-self: end;
   }
 
+  .dashboard-rooms {
+    width: 100%;
+  }
+
   .dashboard-rooms__head {
     display: flex;
     align-items: end;

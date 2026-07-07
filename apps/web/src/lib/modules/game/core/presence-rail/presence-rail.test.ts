@@ -46,4 +46,21 @@ describe("PresenceRail", () => {
     expect(screen.getByLabelText("Answered: Progress")).toBeTruthy();
     expect(screen.getByText("waiting")).toBeTruthy();
   });
+
+  test("renders custom ready counter values without padding", () => {
+    render(PresenceRail, {
+      props: {
+        mode: "ready",
+        layout: "rail",
+        items: items.slice(0, 1),
+        label: "Players",
+        counterCurrent: 1,
+        counterTotal: 2,
+      },
+    });
+
+    expect(screen.getByText("1")).toBeTruthy();
+    expect(screen.getByText("2")).toBeTruthy();
+    expect(screen.getByText("Players")).toBeTruthy();
+  });
 });

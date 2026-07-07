@@ -223,9 +223,12 @@
   .room-page {
     position: relative;
     z-index: 1;
-    width: min(100%, 28rem);
+    width: min(
+      calc(100% - var(--app-shell-gutter, 1rem) - var(--app-shell-gutter, 1rem)),
+      var(--app-shell-max-width, 72rem)
+    );
     margin-inline: auto;
-    padding: clamp(0.85rem, 2.5vw, 1.75rem) clamp(0.75rem, 5vw, 3rem) 4rem;
+    padding: clamp(0.85rem, 2.5vw, 1.75rem) 0 4rem;
     display: flex;
     flex-direction: column;
     gap: 1.15rem;
@@ -233,15 +236,7 @@
 
   @media (min-width: 1024px) {
     .room-page {
-      width: min(100%, 78rem);
-      padding-inline: clamp(1.5rem, 5vw, 3rem);
       gap: 1.4rem;
-    }
-  }
-
-  @media (min-width: 1536px) {
-    .room-page {
-      width: min(100%, 86rem);
     }
   }
 
@@ -394,9 +389,19 @@
     min-width: 0;
   }
 
+  @media (min-width: 1024px) {
+    .room-page :global(.quiz-stage-bleed__inner),
+    .room-page :global(.who-stage-bleed__inner) {
+      max-width: calc(
+        var(--app-shell-max-width, 72rem) + var(--app-shell-gutter, 3rem) +
+          var(--app-shell-gutter, 3rem)
+      );
+      padding-inline: var(--app-shell-gutter, clamp(1.25rem, 5vw, 3rem));
+    }
+  }
+
   @media (max-width: 640px) {
     .room-page {
-      padding-inline: 0.75rem;
       padding-bottom: 5.5rem;
       gap: 0.9rem;
     }
