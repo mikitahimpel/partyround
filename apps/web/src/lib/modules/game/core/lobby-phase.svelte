@@ -1,11 +1,13 @@
 <script lang="ts">
+  import { onDestroy, onMount } from "svelte";
   import { Button } from "$lib/ui/components/button";
-  import { Check } from "@lucide/svelte";
+  import { Check, Copy } from "@lucide/svelte";
+  import { toast } from "svelte-sonner";
   import type { Player } from "@partyround/schema";
   import PlayerList from "./player-list/player-list.svelte";
   import GamePhase from "./scaffold/game-phase.svelte";
   import PresenceRail from "./presence-rail/presence-rail.svelte";
-  import { InviteButton, InviteCard } from "$lib/modules/room";
+  import { useInvite } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -64,6 +66,48 @@
   );
 
   const codeCharacters = $derived(Array.from(roomCode));
+  const invite = useInvite(() => roomCode);
+  let resolvedUrl = $state("");
+  let codeCopied = $state(false);
+  let codeCopiedTimer: ReturnType<typeof setTimeout> | null = null;
+  const displayUrl = $derived(resolvedUrl ? stripScheme(resolvedUrl) : "");
+
+  onMount(() => {
+    resolvedUrl = invite.inviteUrl();
+  });
+
+  onDestroy(() => {
+    if (codeCopiedTimer) clearTimeout(codeCopiedTimer);
+  });
+
+  function stripScheme(url: string) {
+    return url.replace(/^https?:\/\//, "");
+  }
+
+  function markCodeCopied() {
+    codeCopied = true;
+    if (codeCopiedTimer) clearTimeout(codeCopiedTimer);
+    codeCopiedTimer = setTimeout(() => {
+      codeCopied = false;
+      codeCopiedTimer = null;
+    }, 2000);
+  }
+
+  async function copyRoomCode() {
+    try {
+      await navigator.clipboard.writeText(roomCode);
+      toast.success(m.room_invite_code_copied_toast());
+      markCodeCopied();
+    } catch {
+      // Clipboard rejection is handled by the browser; keep the lobby surface stable.
+    }
+  }
+
+  function copyInviteLink() {
+    invite.copy().catch(() => {
+      // Clipboard rejection is handled by the browser; keep the lobby surface stable.
+    });
+  }
 </script>
 
 <GamePhase animate={false} class="lobby-phase">
@@ -82,13 +126,41 @@
           </div>
           <p class="lobby-hero__help">{m.room_layout_code_card_help()}</p>
         </div>
-        <div class="lobby-hero__share">
-          <div class="lobby-hero__share-card">
-            <InviteCard {roomCode} />
+        <div class="lobby-hero__share" aria-label={m.room_invite_players_title()}>
+          <div class="lobby-hero__share-copy">
+            <h2 class="lobby-hero__share-title">{m.room_invite_players_title()}</h2>
+            <p>{m.game_lobby_share_copy()}</p>
           </div>
-          <div class="lobby-hero__share-button">
-            <InviteButton {roomCode} />
+
+          <div class="lobby-hero__share-actions">
+            <Button onclick={copyInviteLink} size="lg" class="lobby-hero__copy-primary">
+              {#if invite.copied}
+                <Check class="lobby-hero__action-icon" aria-hidden="true" />
+                {m.room_invite_copied()}
+              {:else}
+                <Copy class="lobby-hero__action-icon" aria-hidden="true" />
+                {m.room_invite_copy_link()}
+              {/if}
+            </Button>
+            <Button onclick={copyRoomCode} variant="outline" size="lg" class="lobby-hero__copy-code">
+              {#if codeCopied}
+                <Check class="lobby-hero__action-icon" aria-hidden="true" />
+                {m.room_invite_copied()}
+              {:else}
+                {m.room_invite_copy_code()}
+              {/if}
+            </Button>
           </div>
+
+          <button
+            type="button"
+            class="lobby-hero__link-field"
+            onclick={copyInviteLink}
+            title={resolvedUrl}
+            aria-label={m.room_invite_copy_link()}
+          >
+            <span>{displayUrl || "..."}</span>
+          </button>
         </div>
       </section>
 
@@ -240,15 +312,15 @@
     }
   }
 
-  /* Hero — single source of room code + share */
+  /* Hero: one continuous invite surface; right side is an action zone, not a nested card. */
   .lobby-hero {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
-    gap: 1rem;
+    gap: clamp(1rem, 2.8vw, 1.4rem);
     overflow: hidden;
-    padding: clamp(1.1rem, 3vw, 1.65rem);
+    padding: clamp(1.1rem, 3vw, 1.55rem);
     color: rgba(255, 255, 255, 0.92);
     background:
       radial-gradient(circle at 86% 30%, rgba(245, 215, 92, 0.16), transparent 14rem),
@@ -256,23 +328,22 @@
       linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
     border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: var(--radius);
-    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
+    box-shadow: 0 20px 56px rgba(16, 16, 20, 0.18);
   }
 
   @media (min-width: 768px) {
     .lobby-hero {
-      grid-template-columns: minmax(0, 1.12fr) minmax(15rem, 0.78fr);
-      gap: clamp(1rem, 2vw, 1.5rem);
-      min-height: 15rem;
-      padding: clamp(1.45rem, 3vw, 2rem);
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.72fr);
+      min-height: 13.5rem;
+      padding: clamp(1.35rem, 3vw, 1.85rem);
     }
   }
 
   @media (min-width: 1280px) {
     .lobby-hero {
-      grid-template-columns: minmax(0, 1.05fr) minmax(17rem, 0.72fr);
-      min-height: 17rem;
-      padding: 2rem 2.15rem;
+      grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.68fr);
+      min-height: 14.5rem;
+      padding: 1.7rem 1.9rem;
     }
   }
 
@@ -308,12 +379,12 @@
   }
 
   .lobby-hero__code {
-    margin-top: 0.95rem;
+    margin-top: 0.85rem;
     color: #fff;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.65rem, 14vw, 4.5rem);
-    font-weight: 600;
-    line-height: 0.92;
+    font-size: clamp(2.45rem, 15vw, 4rem);
+    font-weight: 680;
+    line-height: 0.94;
     letter-spacing: 0.02em;
     overflow-wrap: anywhere;
     display: inline-flex;
@@ -323,9 +394,9 @@
 
   @media (min-width: 1024px) {
     .lobby-hero__code {
-      font: 680 clamp(4.25rem, 8vw, 5.5rem)/0.92 "ClashDisplay-Variable", sans-serif;
+      font: 680 clamp(3.65rem, 6vw, 4.55rem) / 0.94 "ClashDisplay-Variable", sans-serif;
       letter-spacing: 0.02em;
-      margin-top: 1.05rem;
+      margin-top: 0.95rem;
     }
   }
 
@@ -336,7 +407,7 @@
   }
 
   .lobby-hero__help {
-    margin: 0.6rem 0 0;
+    margin: 0.65rem 0 0;
     max-width: 32ch;
     color: rgba(255, 255, 255, 0.68);
     font-size: 0.88rem;
@@ -345,63 +416,139 @@
 
   @media (min-width: 1024px) {
     .lobby-hero__help {
-      margin-top: 0.95rem;
-      font-size: 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
       max-width: 36ch;
     }
   }
 
   .lobby-hero__share {
-    display: flex;
+    display: grid;
+    align-content: center;
+    gap: 0.85rem;
     min-width: 0;
     align-self: stretch;
     justify-self: stretch;
   }
 
-  .lobby-hero__share-card {
-    display: none;
-    width: 100%;
+  @media (min-width: 768px) {
+    .lobby-hero__share {
+      padding-left: clamp(1rem, 2.4vw, 1.45rem);
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
   }
 
-  .lobby-hero__share-card :global(.invite-card) {
-    width: 100%;
-    min-height: 100%;
-    justify-content: center;
-    padding: 1rem;
+  .lobby-hero__share-copy {
+    display: grid;
+    gap: 0.28rem;
   }
 
-  .lobby-hero__share-card :global(.invite-card__url) {
-    font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+  .lobby-hero__share-title {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-family: "ClashDisplay-Variable", sans-serif;
+    font-size: clamp(1.05rem, 1.7vw, 1.28rem);
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: 0;
   }
 
-  .lobby-hero__share-button {
-    width: 100%;
+  .lobby-hero__share-copy p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.84rem;
+    font-weight: 560;
+    line-height: 1.35;
   }
 
-  .lobby-hero__share-button :global(.invite-button) {
+  .lobby-hero__share-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  @media (min-width: 480px) {
+    .lobby-hero__share-actions {
+      grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 0.72fr);
+    }
+  }
+
+  :global(.btn.lobby-hero__copy-primary) {
     width: 100%;
+    min-height: 2.9rem;
     justify-content: center;
     color: #101014;
     background: #fff;
     border-color: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   }
 
-  .lobby-hero__share-button :global(.invite-button:hover) {
+  :global(.btn.lobby-hero__copy-primary:hover) {
     color: #101014;
     background: #fff;
     border-color: #fff;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+    box-shadow: 0 13px 30px rgba(0, 0, 0, 0.26);
   }
 
-  @media (min-width: 768px) {
-    .lobby-hero__share-card {
-      display: flex;
-    }
+  :global(.btn.lobby-hero__copy-code) {
+    width: 100%;
+    min-height: 2.9rem;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+  }
 
-    .lobby-hero__share-button {
-      display: none;
-    }
+  :global(.btn.lobby-hero__copy-code:hover) {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  :global(.lobby-hero__action-icon) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .lobby-hero__link-field {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 2.55rem;
+    padding: 0 0.75rem;
+    color: rgba(255, 255, 255, 0.58);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 640;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: calc(var(--radius) * 0.72);
+    cursor: pointer;
+    transition:
+      background 160ms,
+      border-color 160ms,
+      color 160ms;
+  }
+
+  .lobby-hero__link-field:hover {
+    color: rgba(255, 255, 255, 0.74);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .lobby-hero__link-field:focus-visible {
+    outline: 3px solid color-mix(in oklch, #23b7d2 42%, transparent);
+    outline-offset: 3px;
+  }
+
+  .lobby-hero__link-field span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Inline rail strip — only visible at lg (no rail column) */
@@ -634,11 +781,8 @@
 
     .lobby-hero__share {
       justify-self: stretch;
-    }
-
-    .lobby-hero__share-button :global(.invite-button) {
-      width: 100%;
-      justify-content: center;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .lobby-ready-panel__head {

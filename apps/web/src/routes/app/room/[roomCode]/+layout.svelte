@@ -20,9 +20,10 @@
     fetchRoomState,
   } from "$lib/modules/game/core";
   import { fetchRoomByCode } from "$lib/modules/room";
-  import { Alert, LoadingState } from "$lib/ui/components/alert";
+  import { Alert } from "$lib/ui/components/alert";
   import type { GameModeId, Room } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
+  import RoomLoadingState from "./room-loading-state.svelte";
 
   let { children } = $props();
 
@@ -185,7 +186,7 @@
     {#if loadError}
       <Alert variant="error">{m.room_layout_load_error()}</Alert>
     {:else if !ready}
-      <LoadingState>{m.room_layout_connecting()}</LoadingState>
+      <RoomLoadingState />
     {:else}
       {@render children()}
     {/if}
