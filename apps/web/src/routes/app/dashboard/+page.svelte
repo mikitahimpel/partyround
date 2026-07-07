@@ -54,46 +54,53 @@
 <div class="dashboard-page">
   <section class="dashboard-deck">
     <div class="dashboard-deck__form">
-      <PublicKicker variant="cyan">{m.dashboard_quick_kicker()}</PublicKicker>
-      <h1 class="dashboard-deck__title">{m.dashboard_quick_title()}</h1>
-
-      <div class="dashboard-deck__field">
-        <Label for="quick-name">{m.dashboard_quick_name_label()}</Label>
-        <Input
-          id="quick-name"
-          placeholder={m.dashboard_quick_name_placeholder()}
-          bind:value={quickName}
-        />
+      <div class="dashboard-deck__intro">
+        <PublicKicker variant="cyan">{m.dashboard_quick_kicker()}</PublicKicker>
+        <h1 class="dashboard-deck__title">{m.dashboard_quick_title()}</h1>
       </div>
 
-      <div class="dashboard-deck__field">
-        <Label>{m.dashboard_quick_mode_label()}</Label>
-        <div class="dashboard-deck__opts">
-          <button
-            type="button"
-            class="dashboard-deck__opt"
-            class:active={quickMode === "who-am-i"}
-            onclick={() => (quickMode = "who-am-i")}
-          >
-            <span class="dashboard-deck__opt-name">{m.dashboard_quick_mode_whoami_name()}</span>
-            <span class="dashboard-deck__opt-meta">{m.dashboard_quick_mode_whoami_meta()}</span>
-          </button>
-          <button
-            type="button"
-            class="dashboard-deck__opt"
-            class:active={quickMode === "quiz"}
-            onclick={() => (quickMode = "quiz")}
-          >
-            <span class="dashboard-deck__opt-name">{m.dashboard_quick_mode_quiz_name()}</span>
-            <span class="dashboard-deck__opt-meta">{m.dashboard_quick_mode_quiz_meta()}</span>
-          </button>
+      <div class="dashboard-deck__quick">
+        <div class="dashboard-deck__field">
+          <Label for="quick-name" class="dashboard-deck__label">{m.dashboard_quick_name_label()}</Label>
+          <Input
+            id="quick-name"
+            class="dashboard-deck__input"
+            placeholder={m.dashboard_quick_name_placeholder()}
+            bind:value={quickName}
+          />
         </div>
-      </div>
 
-      <Button onclick={openLobby} size="lg" class="dashboard-deck__cta">
-        {m.dashboard_quick_open_lobby()}
-        <ArrowRight />
-      </Button>
+        <div class="dashboard-deck__mode">
+          <Label class="dashboard-deck__label">{m.dashboard_quick_mode_label()}</Label>
+          <div class="dashboard-deck__opts" role="group" aria-label={m.dashboard_quick_mode_label()}>
+            <button
+              type="button"
+              class="dashboard-deck__opt"
+              class:active={quickMode === "who-am-i"}
+              aria-pressed={quickMode === "who-am-i"}
+              onclick={() => (quickMode = "who-am-i")}
+            >
+              <span class="dashboard-deck__opt-name">{m.dashboard_quick_mode_whoami_name()}</span>
+              <span class="dashboard-deck__opt-meta">{m.dashboard_quick_mode_whoami_meta()}</span>
+            </button>
+            <button
+              type="button"
+              class="dashboard-deck__opt"
+              class:active={quickMode === "quiz"}
+              aria-pressed={quickMode === "quiz"}
+              onclick={() => (quickMode = "quiz")}
+            >
+              <span class="dashboard-deck__opt-name">{m.dashboard_quick_mode_quiz_name()}</span>
+              <span class="dashboard-deck__opt-meta">{m.dashboard_quick_mode_quiz_meta()}</span>
+            </button>
+          </div>
+        </div>
+
+        <Button onclick={openLobby} size="lg" class="dashboard-deck__cta">
+          {m.dashboard_quick_open_lobby()}
+          <ArrowRight />
+        </Button>
+      </div>
     </div>
 
     <div class="dashboard-deck__art">
@@ -177,12 +184,12 @@
   .dashboard-deck {
     display: grid;
     align-items: stretch;
-    gap: clamp(1.75rem, 4vw, 3.5rem);
+    gap: clamp(1.8rem, 5vw, 4.25rem);
   }
 
   @media (min-width: 720px) {
     .dashboard-deck {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 0.94fr) minmax(21rem, 1fr);
       align-items: center;
     }
   }
@@ -191,13 +198,20 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1rem;
+    gap: clamp(1.35rem, 2.7vw, 2rem);
     min-width: 0;
   }
 
+  .dashboard-deck__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(0.7rem, 1.4vw, 0.95rem);
+  }
+
   .dashboard-deck__title {
-    margin: 0 0 0.25rem;
-    max-width: 14ch;
+    margin: 0;
+    max-width: 12.5ch;
     color: #08080a;
     font-family: "ClashDisplay-Variable", sans-serif;
     font-size: clamp(2.1rem, 4.6vw, 3.4rem);
@@ -207,45 +221,95 @@
     text-wrap: balance;
   }
 
+  .dashboard-deck__quick {
+    display: grid;
+    gap: clamp(0.95rem, 1.8vw, 1.15rem);
+    width: 100%;
+    max-width: 34rem;
+    padding: clamp(0.95rem, 2.1vw, 1.2rem);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: var(--radius-lg, 0.9rem);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.74)),
+      rgba(255, 255, 255, 0.82);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.88) inset,
+      0 20px 55px rgba(16, 16, 20, 0.08);
+  }
+
   .dashboard-deck__field {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.52rem;
     width: 100%;
-    max-width: 32rem;
+  }
+
+  :global(.dashboard-deck__label) {
+    color: rgba(16, 16, 20, 0.58);
+  }
+
+  :global(.dashboard-deck__input) {
+    height: 3.15rem;
+    border-color: rgba(16, 16, 20, 0.12);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 1px 2px rgba(16, 16, 20, 0.04);
+  }
+
+  .dashboard-deck__mode {
+    display: grid;
+    gap: 0.52rem;
   }
 
   .dashboard-deck__opts {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: calc(var(--radius-lg, 0.9rem) - 0.1rem);
+    background: rgba(16, 16, 20, 0.045);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.78) inset;
   }
 
   .dashboard-deck__opt {
     display: flex;
     flex-direction: column;
-    gap: 0.32rem;
-    padding: 0.85rem 0.95rem;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius-md, 0.85rem);
-    text-align: left;
+    justify-content: center;
+    gap: 0.18rem;
+    min-width: 0;
+    min-height: 3.35rem;
+    padding: 0.58rem 0.72rem;
+    background: transparent;
+    border: 0;
+    border-radius: calc(var(--radius-lg, 0.9rem) - 0.28rem);
+    text-align: center;
     cursor: pointer;
     font: inherit;
     transition:
       background 160ms,
-      border-color 160ms,
-      color 160ms;
+      box-shadow 160ms,
+      color 160ms,
+      transform 160ms;
   }
 
   .dashboard-deck__opt:hover {
-    background: rgba(255, 255, 255, 0.88);
-    border-color: rgba(16, 16, 20, 0.18);
+    background: rgba(255, 255, 255, 0.7);
   }
 
   .dashboard-deck__opt.active {
     background: #0a0a0c;
-    border-color: #0a0a0c;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 10px 24px rgba(16, 16, 20, 0.18);
+  }
+
+  .dashboard-deck__opt:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 3px color-mix(in oklch, var(--ring) 45%, transparent),
+      0 10px 24px rgba(16, 16, 20, 0.16);
   }
 
   .dashboard-deck__opt.active .dashboard-deck__opt-name {
@@ -258,25 +322,30 @@
 
   .dashboard-deck__opt-name {
     color: #101014;
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     font-weight: 700;
+    line-height: 1.05;
   }
 
   .dashboard-deck__opt-meta {
     color: rgba(16, 16, 20, 0.55);
-    font-size: 0.78rem;
+    font-size: 0.72rem;
+    font-weight: 620;
+    line-height: 1.1;
   }
 
   :global(.dashboard-deck__cta) {
-    margin-top: 0.5rem;
+    margin-top: 0.15rem;
     width: 100%;
-    max-width: 32rem;
+    max-width: none;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.15) inset,
+      0 14px 30px rgba(16, 16, 20, 0.16);
   }
 
   @media (min-width: 720px) {
     :global(.dashboard-deck__cta) {
-      width: auto;
-      min-width: 14rem;
+      min-width: 0;
     }
   }
 
@@ -288,12 +357,13 @@
   @media (min-width: 720px) {
     .dashboard-deck__art {
       display: block;
+      align-self: center;
     }
   }
 
   :global(.dashboard-deck__scene) {
     width: 100%;
-    max-width: 32rem;
+    max-width: 34rem;
     justify-self: end;
   }
 
@@ -370,9 +440,22 @@
   }
 
   @media (max-width: 640px) {
+    .dashboard-page {
+      padding-top: 1rem;
+    }
+
     .dashboard-deck__title {
       font-size: 2.1rem;
       line-height: 1;
+    }
+
+    .dashboard-deck__quick {
+      padding: 0.88rem;
+    }
+
+    .dashboard-deck__opt {
+      min-height: 3.25rem;
+      padding-inline: 0.55rem;
     }
   }
 </style>
