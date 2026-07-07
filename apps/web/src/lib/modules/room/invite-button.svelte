@@ -18,7 +18,8 @@
     {m.room_invite_copied()}
   {:else if invite.canShare()}
     <Share2 class="invite-button__icon" />
-    {m.room_invite_share()}
+    <span class="invite-button__label">{m.room_invite_share()}</span>
+    <span class="invite-button__hint">{m.room_invite_copy_link()}</span>
   {:else}
     <Copy class="invite-button__icon" />
     {m.room_invite_copy_link()}
@@ -30,6 +31,14 @@
     width: var(--space-4);
     height: var(--space-4);
     margin-right: var(--space-1_5);
+  }
+
+  .invite-button__hint {
+    display: none;
+    margin-left: var(--space-1);
+    color: rgba(16, 16, 20, 0.58);
+    font-size: 0.8em;
+    font-weight: 700;
   }
 
   :global(.invite-button) {
@@ -48,6 +57,14 @@
     :global(.lobby-phase__invite .invite-button) {
       flex: 1;
       justify-content: center;
+    }
+
+    .invite-button__label::after {
+      content: " ·";
+    }
+
+    .invite-button__hint {
+      display: inline;
     }
   }
 </style>

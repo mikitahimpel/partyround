@@ -79,14 +79,17 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    padding: 0.75rem clamp(0.75rem, 3vw, 1.5rem) 0;
+    padding: 0.75rem 0 0;
   }
 
   .app-topbar__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: min(100%, var(--app-shell-max-width, 64rem));
+    width: min(
+      calc(100% - var(--app-shell-gutter, 1rem) - var(--app-shell-gutter, 1rem)),
+      var(--app-shell-max-width, 64rem)
+    );
     min-height: 3.25rem;
     margin-inline: auto;
     padding: 0.4rem 0.55rem 0.4rem 0.7rem;
@@ -137,7 +140,7 @@
 
   @media (max-width: 640px) {
     .app-topbar {
-      padding-inline: 0.7rem;
+      padding-top: 0.7rem;
     }
 
     .app-topbar__inner {

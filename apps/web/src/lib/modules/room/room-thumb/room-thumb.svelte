@@ -109,7 +109,7 @@
         font-family="Inter, system-ui, sans-serif"
         font-weight="720"
         font-size="6.5"
-        letter-spacing="1.5"
+        letter-spacing="0"
         fill="rgba(255,255,255,0.45)">NO THUMB</text
       >
     </svg>
@@ -134,7 +134,7 @@
         font-family="'ClashDisplay-Variable', system-ui, sans-serif"
         font-weight="700"
         font-size="22"
-        letter-spacing="-0.5"
+        letter-spacing="0"
         fill={PALETTE.ink}>{tile.initials}</text
       >
     </svg>
@@ -151,8 +151,19 @@
     overflow: hidden;
     background: #f1efe9;
     border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 0.5rem;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+    border-radius: 0.78rem;
+    box-shadow:
+      0 12px 22px rgba(16, 16, 20, 0.08),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+
+  .room-thumb::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent 42%, rgba(16, 16, 20, 0.08));
+    mix-blend-mode: soft-light;
   }
 
   .room-thumb.is-fallback {

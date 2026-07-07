@@ -48,9 +48,11 @@
 
   let roomMode = $state<GameModeId>("who-am-i");
   let teamMode = $state<QuizTeamMode>("ffa");
+  let maxPlayers = $state<number | null>(null);
   fetchRoomByCode(apiClient, roomCode).then((room) => {
     roomMode = room.mode;
     teamMode = room.settings.teamMode ?? "ffa";
+    maxPlayers = room.maxPlayers;
   });
 </script>
 
@@ -72,6 +74,7 @@
           isReady={currentPlayer?.status === "ready"}
           {allReady}
           {roomCode}
+          {maxPlayers}
           onReady={() => sendAction("ready", {})}
           onStart={() => sendAction("start", {})}
         />

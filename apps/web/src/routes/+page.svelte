@@ -299,7 +299,7 @@
               src="/images/props/who-am-i-stage-cutout.png"
               alt=""
               aria-hidden="true"
-              loading="lazy"
+              loading="eager"
               decoding="async"
               width="1024"
               height="1024"
@@ -320,12 +320,11 @@
       <a href="/quiz-game-with-friends" class="landing-mode">
         <div class="landing-mode__img">
           <picture>
-            <source srcset="/images/props/question-card-stack.webp" type="image/webp" />
             <img
-              src="/images/props/question-card-stack.png"
+              src="/images/props/quiz-podium-stage-cutout.png"
               alt=""
               aria-hidden="true"
-              loading="lazy"
+              loading="eager"
               decoding="async"
               width="1024"
               height="1024"
@@ -920,16 +919,16 @@
     top: 50%;
     left: 50%;
     display: grid;
-    width: 70%;
-    height: 84%;
+    width: 82%;
+    height: 92%;
     place-items: center;
     transform: translate(-50%, -50%);
   }
 
   .landing-mode__img img {
     display: block;
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
   }

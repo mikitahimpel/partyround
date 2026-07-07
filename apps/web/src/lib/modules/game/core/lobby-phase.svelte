@@ -15,6 +15,7 @@
     isReady: boolean;
     allReady: boolean;
     roomCode: string;
+    maxPlayers?: number | null;
     onReady: () => void;
     onStart: () => void;
   };
@@ -26,13 +27,17 @@
     isReady,
     allReady,
     roomCode,
+    maxPlayers = null,
     onReady,
     onStart,
   }: Props = $props();
 
-  const readyCount = $derived(players.filter((p) => p.status === "ready").length);
-  const total = $derived(players.length);
-  const needsMore = $derived(total < 2);
+  const MINIMUM_START_SEATS = 2;
+
+  const occupiedSeats = $derived(players.length);
+  const fallbackSeatCapacity = $derived(Math.max(MINIMUM_START_SEATS, occupiedSeats));
+  const seatCapacity = $derived(Math.max(maxPlayers ?? fallbackSeatCapacity, fallbackSeatCapacity));
+  const needsMore = $derived(occupiedSeats < MINIMUM_START_SEATS);
   const startStatus = $derived(
     needsMore
       ? m.game_lobby_start_need_more()
@@ -88,16 +93,27 @@
       </section>
 
       <div class="lobby-rail-strip">
-        <PresenceRail mode="ready" layout="strip" items={railItems} />
+        <PresenceRail
+          mode="ready"
+          layout="strip"
+          items={railItems}
+          label={m.game_lobby_players_kicker()}
+          counterCurrent={occupiedSeats}
+          counterTotal={seatCapacity}
+        />
       </div>
 
       <section class="lobby-ready-panel" aria-label={m.game_lobby_status_aria()}>
         <header class="lobby-ready-panel__head">
           <div class="lobby-ready-panel__title-row">
-            <h2 class="lobby-ready-panel__metric" aria-live="polite">
-              {readyCount}<span class="lobby-ready-panel__divider">/</span>{total}
+            <h2
+              class="lobby-ready-panel__metric"
+              aria-live="polite"
+              aria-label={`${occupiedSeats} of ${seatCapacity} seats filled`}
+            >
+              {occupiedSeats}<span class="lobby-ready-panel__divider">/</span>{seatCapacity}
             </h2>
-            <span class="lobby-ready-panel__caption">{m.game_lobby_players_kicker()} {m.game_lobby_status_ready_label().toLowerCase()}</span>
+            <span class="lobby-ready-panel__caption">{m.game_lobby_players_kicker()}</span>
           </div>
           <span
             class="lobby-ready-panel__pill"
@@ -108,13 +124,14 @@
               <Check class="lobby-ready-panel__pill-icon" aria-hidden="true" />
               {m.game_lobby_status_you_ready()}
             {:else}
+              <span class="lobby-ready-panel__pill-dot" aria-hidden="true"></span>
               {startStatus}
             {/if}
           </span>
         </header>
 
         <div class="lobby-ready-panel__mobile-list">
-          {#if total > 0}
+          {#if occupiedSeats > 0}
             <PlayerList {players} {currentUserId} />
           {/if}
         </div>
@@ -166,7 +183,14 @@
     </div>
 
     <aside class="lobby-grid__rail">
-      <PresenceRail mode="ready" layout="rail" items={railItems} />
+      <PresenceRail
+        mode="ready"
+        layout="rail"
+        items={railItems}
+        label={m.game_lobby_players_kicker()}
+        counterCurrent={occupiedSeats}
+        counterTotal={seatCapacity}
+      />
     </aside>
   </div>
 </GamePhase>
@@ -220,11 +244,11 @@
   .lobby-hero {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1rem;
     overflow: hidden;
-    padding: clamp(1.25rem, 3vw, 1.75rem);
+    padding: clamp(1.1rem, 3vw, 1.65rem);
     color: rgba(255, 255, 255, 0.92);
     background:
       radial-gradient(circle at 86% 30%, rgba(245, 215, 92, 0.16), transparent 14rem),
@@ -235,17 +259,28 @@
     box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
     .lobby-hero {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      padding: 2.4rem 2.6rem 2.2rem;
-      min-height: 22rem;
+      grid-template-columns: minmax(0, 1.12fr) minmax(15rem, 0.78fr);
+      gap: clamp(1rem, 2vw, 1.5rem);
+      min-height: 15rem;
+      padding: clamp(1.45rem, 3vw, 2rem);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .lobby-hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(17rem, 0.72fr);
+      min-height: 17rem;
+      padding: 2rem 2.15rem;
     }
   }
 
   .lobby-hero__lead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
     min-width: 0;
   }
 
@@ -276,10 +311,10 @@
     margin-top: 0.95rem;
     color: #fff;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-size: clamp(2.65rem, 14vw, 4.5rem);
     font-weight: 600;
     line-height: 0.92;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     overflow-wrap: anywhere;
     display: inline-flex;
     flex-wrap: wrap;
@@ -288,29 +323,16 @@
 
   @media (min-width: 1024px) {
     .lobby-hero__code {
-      font: 680 clamp(4.5rem, 9vw, 7rem)/0.92 "ClashDisplay-Variable", sans-serif;
-      letter-spacing: 0.04em;
-      margin-top: 1.4rem;
+      font: 680 clamp(4.25rem, 8vw, 5.5rem)/0.92 "ClashDisplay-Variable", sans-serif;
+      letter-spacing: 0.02em;
+      margin-top: 1.05rem;
     }
   }
 
   .lobby-hero__char {
     display: inline-block;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: lobby-char-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    animation-delay: calc(180ms + var(--char-index) * 60ms);
-  }
-
-  @keyframes lobby-char-rise {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    opacity: 1;
+    text-shadow: 0 0.16em 0.32em rgba(0, 0, 0, 0.34);
   }
 
   .lobby-hero__help {
@@ -323,29 +345,42 @@
 
   @media (min-width: 1024px) {
     .lobby-hero__help {
-      margin-top: 1.2rem;
+      margin-top: 0.95rem;
       font-size: 1rem;
       max-width: 36ch;
     }
   }
 
   .lobby-hero__share {
-    align-self: end;
-    justify-self: end;
-  }
-
-  @media (min-width: 1024px) {
-    .lobby-hero__share {
-      margin-top: 1.6rem;
-      align-self: flex-end;
-    }
+    display: flex;
+    min-width: 0;
+    align-self: stretch;
+    justify-self: stretch;
   }
 
   .lobby-hero__share-card {
     display: none;
+    width: 100%;
+  }
+
+  .lobby-hero__share-card :global(.invite-card) {
+    width: 100%;
+    min-height: 100%;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .lobby-hero__share-card :global(.invite-card__url) {
+    font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+  }
+
+  .lobby-hero__share-button {
+    width: 100%;
   }
 
   .lobby-hero__share-button :global(.invite-button) {
+    width: 100%;
+    justify-content: center;
     color: #101014;
     background: #fff;
     border-color: rgba(255, 255, 255, 0.9);
@@ -359,9 +394,9 @@
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
     .lobby-hero__share-card {
-      display: block;
+      display: flex;
     }
 
     .lobby-hero__share-button {
@@ -437,7 +472,9 @@
   .lobby-ready-panel__pill {
     display: inline-flex;
     align-items: center;
+    gap: 0.42rem;
     flex-shrink: 0;
+    min-height: 2rem;
     padding: 0.36rem 0.7rem;
     color: rgba(16, 16, 20, 0.62);
     font-size: 0.7rem;
@@ -447,6 +484,14 @@
     background: rgba(16, 16, 20, 0.05);
     border: 1px solid rgba(16, 16, 20, 0.08);
     border-radius: 999px;
+  }
+
+  .lobby-ready-panel__pill-dot {
+    width: 0.48rem;
+    height: 0.48rem;
+    background: #23b7d2;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.12);
   }
 
   .lobby-ready-panel__pill.is-ready {
@@ -566,7 +611,6 @@
   :global(.lobby-ready-panel__pill-icon) {
     width: 0.85rem;
     height: 0.85rem;
-    margin-right: 0.32rem;
     stroke-width: 3;
   }
 
@@ -603,7 +647,12 @@
       gap: 0.55rem;
     }
 
-    .lobby-actions {
+    .lobby-ready-panel {
+      gap: 0.85rem;
+      padding: 1.15rem;
+    }
+
+    .lobby-ready-panel__mobile-list {
       order: 1;
     }
 
@@ -611,7 +660,7 @@
       order: 2;
     }
 
-    .lobby-ready-panel__mobile-list {
+    .lobby-actions {
       order: 3;
     }
 

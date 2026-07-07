@@ -51,6 +51,7 @@
 
 <style>
   .app-shell {
+    --app-shell-gutter: clamp(1.25rem, 5vw, 3rem);
     --app-shell-max-width: 64rem;
     display: grid;
     min-height: 100svh;
@@ -82,16 +83,18 @@
   }
 
   .app-shell:has(:global(.room-page)) {
+    --app-shell-max-width: 72rem;
     background:
       radial-gradient(circle at 16% 10%, rgba(35, 183, 210, 0.08), transparent 18rem),
       linear-gradient(145deg, #f7f8fa 0%, #eef2f4 55%, #f7f1e9 100%);
   }
 
   .app-shell:has(:global(.dashboard-page)) {
-    --app-shell-max-width: 78rem;
+    --app-shell-max-width: 72rem;
   }
 
   .app-shell:has(:global(.create-page)) {
+    --app-shell-gutter: clamp(0.75rem, 3vw, 1.5rem);
     --app-shell-max-width: 46rem;
   }
 
