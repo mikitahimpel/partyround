@@ -469,13 +469,14 @@
 
   @media (min-width: 480px) {
     .lobby-hero__share-actions {
-      grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 0.72fr);
+      grid-template-columns: minmax(0, 1fr) minmax(9.75rem, 0.82fr);
     }
   }
 
   :global(.btn.lobby-hero__copy-primary) {
     width: 100%;
     min-height: 2.9rem;
+    padding-inline: 1.15rem;
     justify-content: center;
     color: #101014;
     background: #fff;
@@ -493,6 +494,7 @@
   :global(.btn.lobby-hero__copy-code) {
     width: 100%;
     min-height: 2.9rem;
+    padding-inline: 1.15rem;
     justify-content: center;
     color: rgba(255, 255, 255, 0.88);
     background: rgba(255, 255, 255, 0.07);
