@@ -698,8 +698,8 @@
     line-height: 1.45;
   }
 
-  /* Footer actions: Start Game is the primary anchor (dark fill, taller, wider).
-     Ready is a secondary affordance (outline, shorter, narrower). When there's
+  /* Footer actions: Start Game is the primary anchor (dark fill, wider).
+     Ready is a secondary affordance (outline, narrower). When there's
      no Start button (non-admin), Ready takes a wider solo width but stays the
      secondary visual treatment — the host's primary CTA is the only loud thing
      on the page. */
@@ -710,7 +710,7 @@
 
   .lobby-actions__buttons {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     gap: 0.8rem;
   }
 
@@ -728,14 +728,14 @@
 
   :global(.lobby-actions__ready) {
     flex: 0 1 11rem;
-    min-height: 2.75rem;
+    min-height: 3rem;
   }
 
-  /* Start Game owns the row — taller, wider, dark primary. */
+  /* Start Game owns the row — wider, dark primary, same height as Ready. */
   .lobby-actions.has-start :global(.lobby-actions__start) {
     flex: 1 1 0;
-    min-height: 4rem;
-    font-size: 1.05rem;
+    min-height: 3rem;
+    font-size: 0.95rem;
     font-weight: 720;
     border-radius: var(--radius);
   }
@@ -769,7 +769,7 @@
     }
 
     .lobby-actions.has-start :global(.lobby-actions__start) {
-      min-height: 4rem;
+      min-height: 3rem;
     }
   }
 
