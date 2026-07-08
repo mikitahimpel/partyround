@@ -295,6 +295,10 @@
   "room_layout_connecting": "Connecting...",
   "room_layout_code_card_kicker": "Room code",
   "room_layout_code_card_help": "Share with the chat, the call, or the couch.",
+  "room_loading_stage_title": "Getting the room ready",
+  "room_loading_stage_copy": "Syncing players, seats, and game state.",
+  "room_loading_still_connecting": "Still connecting",
+  "room_loading_slow_copy": "This usually resolves in a moment. Check your connection if it keeps waiting.",
   "room_layout_next_kicker": "Where to next",
   "room_layout_back_to_dashboard": "Back to dashboard",
   "room_create_kicker": "New lobby",
@@ -354,7 +358,10 @@
   "room_invite_card_hint": "Paste the link anywhere.",
   "room_invite_copied": "Copied",
   "room_invite_share": "Invite",
+  "room_invite_players_title": "Invite players",
   "room_invite_copy_link": "Copy Link",
+  "room_invite_copy_code": "Copy room code",
+  "room_invite_code_copied_toast": "Room code copied!",
   "game_lobby_players_kicker": "Players",
   "game_lobby_players_count": [
     {

@@ -20,7 +20,7 @@
       : m.game_player_list_status_waiting();
 </script>
 
-<PlayerListGrid>
+<PlayerListGrid class="player-card-grid">
   {#each players as player}
     <Card.Root
       class="player-card {player.userId === currentUserId ? 'player-card--current' : ''}"
@@ -54,17 +54,22 @@
 </PlayerListGrid>
 
 <style>
-  :global(.player-card) {
+  :global(.player-list-grid.player-card-grid) {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  :global(.card.player-card) {
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64)),
       rgba(255, 255, 255, 0.72);
     gap: 0;
     overflow: hidden;
-    padding-block: 0;
+    padding: 0;
     border-radius: var(--radius);
   }
 
-  :global(.player-card--current) {
+  :global(.card.player-card--current) {
     border-color: rgba(35, 183, 210, 0.45);
     background:
       radial-gradient(circle at 94% 18%, rgba(35, 183, 210, 0.13), transparent 7rem),
@@ -75,13 +80,14 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.76);
   }
 
-  :global(.player-card__content) {
+  :global(.card-content.player-card__content) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1rem;
     min-width: 0;
-    padding: 0.9rem;
+    min-height: 5rem;
+    padding: 1rem 1.1rem;
   }
 
   .player-card__identity {
@@ -94,7 +100,8 @@
   .player-card__details {
     display: grid;
     min-width: 0;
-    gap: 0.28rem;
+    justify-items: start;
+    gap: 0.3rem;
   }
 
   .player-card__name-row,
@@ -131,8 +138,9 @@
   .status-pill {
     display: inline-flex;
     align-items: center;
+    justify-self: start;
     min-height: 1.55rem;
-    padding: 0.24rem 0.5rem;
+    padding: 0.24rem 0.58rem;
     font-size: 0.68rem;
     font-weight: 780;
     line-height: 1;
@@ -159,21 +167,26 @@
     background: rgba(255, 106, 61, 0.14);
   }
 
+  .player-card__status {
+    justify-self: end;
+  }
+
   /* Mobile: collapse each player card into a compact single-line row.
      A 6-player lobby was making the page a heavy scroll; the data is the
      same (avatar, name, host badge, ready status) at less than half the
      visual weight. */
   @media (max-width: 767px) {
-    :global(.player-card) {
+    :global(.card.player-card) {
       min-height: 3.5rem;
       border-radius: 14px;
       box-shadow: none;
       background: rgba(255, 255, 255, 0.78);
     }
 
-    :global(.player-card__content) {
+    :global(.card-content.player-card__content) {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0.65rem;
+      min-height: 0;
       padding: 0.55rem 0.75rem;
     }
 

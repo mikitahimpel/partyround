@@ -295,6 +295,10 @@
   "room_layout_connecting": "Подключаемся...",
   "room_layout_code_card_kicker": "Код комнаты",
   "room_layout_code_card_help": "Кинь его в чат, в звонок или покажи соседу по дивану.",
+  "room_loading_stage_title": "Готовим комнату",
+  "room_loading_stage_copy": "Синхронизируем игроков, места и состояние игры.",
+  "room_loading_still_connecting": "Всё ещё подключаемся",
+  "room_loading_slow_copy": "Обычно это занимает пару секунд. Проверь соединение, если ожидание затянулось.",
   "room_layout_next_kicker": "Куда дальше",
   "room_layout_back_to_dashboard": "Назад на панель",
   "room_create_kicker": "Новое лобби",
@@ -354,7 +358,10 @@
   "room_invite_card_hint": "Вставь ссылку, куда удобно.",
   "room_invite_copied": "Скопировано",
   "room_invite_share": "Пригласить",
+  "room_invite_players_title": "Пригласить игроков",
   "room_invite_copy_link": "Скопировать ссылку",
+  "room_invite_copy_code": "Скопировать код",
+  "room_invite_code_copied_toast": "Код комнаты скопирован!",
   "game_lobby_players_kicker": "Игроки",
   "game_lobby_players_count": [
     {

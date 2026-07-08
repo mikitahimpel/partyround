@@ -161,7 +161,7 @@
           <AvatarCircle name={item.displayName} size="sm" />
         </span>
         <span class="presence-rail__row-name" title={item.displayName}>
-          {rowLabel(item)}
+          <span class="presence-rail__row-label">{rowLabel(item)}</span>
           {#if item.isAdmin}
             <span class="presence-rail__row-host" aria-label={m.game_player_list_host_aria()}>
               {m.game_player_list_host_pill()}
@@ -336,8 +336,24 @@
     transition: background 200ms var(--ease-out);
   }
 
+  .presence-rail.layout-rail .presence-rail__row {
+    min-height: 4.25rem;
+    padding: 0.72rem 0.78rem;
+    gap: 0.75rem;
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid rgba(16, 16, 20, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.66);
+  }
+
   .presence-rail__row.is-current {
     background: var(--rail-accent-soft);
+  }
+
+  .presence-rail.layout-rail .presence-rail__row.is-current {
+    background:
+      radial-gradient(circle at 96% 24%, rgba(35, 183, 210, 0.12), transparent 5rem),
+      rgba(235, 250, 253, 0.82);
+    border-color: rgba(35, 183, 210, 0.24);
   }
 
   .presence-rail__row.is-leader {
@@ -366,6 +382,15 @@
     white-space: nowrap;
   }
 
+  .presence-rail.layout-rail .presence-rail__row-name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    font-size: 0.92rem;
+    font-weight: 720;
+  }
+
   .presence-rail__row-host {
     flex-shrink: 0;
     padding: 0.14rem 0.4rem;
@@ -378,10 +403,26 @@
     border-radius: 999px;
   }
 
+  .presence-rail__row-label {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .presence-rail.layout-rail .presence-rail__row-host {
+    padding: 0.17rem 0.45rem;
+  }
+
   .presence-rail__row-indicator {
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
+  }
+
+  .presence-rail.layout-rail .presence-rail__row-indicator {
+    justify-self: end;
   }
 
   .presence-rail__row-status {

@@ -11,10 +11,10 @@
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
   import { QuizGame } from "$lib/modules/game/quiz";
   import { fetchRoomByCode } from "$lib/modules/room";
-  import { LoadingState } from "$lib/ui/components/alert";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import type { GameModeId, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
+  import RoomLoadingState from "./room-loading-state.svelte";
 
   const roomCode = page.params.roomCode ?? "";
   const userId = getSessionStore().getUserId() ?? "anonymous";
@@ -61,7 +61,7 @@
 </svelte:head>
 
 {#if !gameState.isReady}
-  <LoadingState>{m.room_lobby_loading_state()}</LoadingState>
+  <RoomLoadingState />
 
 {:else}
   {#key currentStatus}
