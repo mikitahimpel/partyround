@@ -178,7 +178,7 @@
   @media (max-width: 767px) {
     :global(.card.player-card) {
       min-height: 3.5rem;
-      border-radius: 14px;
+      border-radius: var(--radius);
       box-shadow: none;
       background: rgba(255, 255, 255, 0.78);
     }

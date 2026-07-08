@@ -332,7 +332,7 @@
     gap: 0.7rem;
     min-height: 3rem;
     padding: 0.45rem 0.55rem;
-    border-radius: 14px;
+    border-radius: var(--radius);
     transition: background 200ms var(--ease-out);
   }
 

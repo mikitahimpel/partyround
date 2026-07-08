@@ -90,7 +90,7 @@
       linear-gradient(90deg, var(--room-accent-soft), transparent 13rem),
       rgba(255, 255, 255, 0.7);
     border: 1px solid rgba(16, 16, 20, 0.085);
-    border-radius: 0.95rem;
+    border-radius: var(--radius);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.74);
     transition:
       background 200ms,
