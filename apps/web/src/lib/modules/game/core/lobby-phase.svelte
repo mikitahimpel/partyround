@@ -467,16 +467,10 @@
     gap: 0.55rem;
   }
 
-  @media (min-width: 480px) {
-    .lobby-hero__share-actions {
-      grid-template-columns: minmax(0, 1fr) minmax(9.75rem, 0.82fr);
-    }
-  }
-
   :global(.btn.lobby-hero__copy-primary) {
     width: 100%;
     min-height: 2.9rem;
-    padding-inline: 1.15rem;
+    padding-inline: 1.35rem;
     justify-content: center;
     color: #101014;
     background: #fff;
@@ -494,7 +488,7 @@
   :global(.btn.lobby-hero__copy-code) {
     width: 100%;
     min-height: 2.9rem;
-    padding-inline: 1.15rem;
+    padding-inline: 1.35rem;
     justify-content: center;
     color: rgba(255, 255, 255, 0.88);
     background: rgba(255, 255, 255, 0.07);
@@ -728,21 +722,23 @@
     line-height: 1.35;
   }
 
-  :global(.lobby-actions__ready) {
+  :global(.btn.lobby-actions__ready) {
     flex: 0 1 11rem;
-    min-height: 3rem;
+    height: 3.5rem;
+    min-height: 3.5rem;
   }
 
   /* Start Game owns the row — wider, dark primary, same height as Ready. */
-  .lobby-actions.has-start :global(.lobby-actions__start) {
+  .lobby-actions.has-start :global(.btn.lobby-actions__start) {
     flex: 1 1 0;
-    min-height: 3rem;
+    height: 3.5rem;
+    min-height: 3.5rem;
     font-size: 0.95rem;
     font-weight: 720;
     border-radius: var(--radius);
   }
 
-  .lobby-actions.has-start :global(.lobby-actions__start:disabled) {
+  .lobby-actions.has-start :global(.btn.lobby-actions__start:disabled) {
     color: rgba(16, 16, 20, 0.68);
     background: rgba(16, 16, 20, 0.1);
     border: 1px solid rgba(16, 16, 20, 0.12);
@@ -764,14 +760,16 @@
   }
 
   @media (min-width: 1024px) {
-    :global(.lobby-actions__ready) {
+    :global(.btn.lobby-actions__ready) {
       flex: 0 1 12rem;
-      min-height: 3rem;
+      height: 3.5rem;
+      min-height: 3.5rem;
       font-size: 0.95rem;
     }
 
-    .lobby-actions.has-start :global(.lobby-actions__start) {
-      min-height: 3rem;
+    .lobby-actions.has-start :global(.btn.lobby-actions__start) {
+      height: 3.5rem;
+      min-height: 3.5rem;
     }
   }
 
@@ -811,12 +809,12 @@
     }
 
     .lobby-actions__buttons {
-      flex-direction: column-reverse;
+      flex-direction: column;
       gap: 0.55rem;
     }
 
-    :global(.lobby-actions__ready),
-    .lobby-actions.has-start :global(.lobby-actions__start) {
+    :global(.btn.lobby-actions__ready),
+    .lobby-actions.has-start :global(.btn.lobby-actions__start) {
       width: 100%;
       flex: 0 0 auto;
     }
