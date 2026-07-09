@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { describe, it } from "node:test";
 import {
+  buildLedgerDefaultRepairStatements,
   buildLegacyLedgerStatements,
   extractCreatedObjects,
   findDatabaseId,
   findLegacyBaseline,
+  ledgerNeedsAppliedAtDefault,
   normalizeCreateSql,
   parseWranglerJson,
 } from "./apply-d1-migrations.mjs";
@@ -139,6 +141,44 @@ describe("D1 migration safety", () => {
         .get("0000_initial.sql");
       assert.equal(row.name, "0000_initial.sql");
       assert.ok(row.applied_at);
+    } finally {
+      database.close();
+    }
+  });
+
+  it("repairs a missing applied_at default before Wrangler applies another migration", () => {
+    const database = new DatabaseSync(":memory:");
+    try {
+      database.exec(
+        "CREATE TABLE d1_migrations (" +
+          "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+          "name TEXT UNIQUE, " +
+          "applied_at TIMESTAMP NOT NULL);" +
+          "INSERT INTO d1_migrations (name, applied_at) " +
+          "VALUES ('0000_initial.sql', '2026-07-09 21:00:00');",
+      );
+      assert.equal(
+        ledgerNeedsAppliedAtDefault(database.prepare("PRAGMA table_info(d1_migrations);").all()),
+        true,
+      );
+
+      database.exec(buildLedgerDefaultRepairStatements().join("\n"));
+      database.exec("INSERT INTO d1_migrations (name) VALUES ('0001_questions.sql');");
+
+      assert.equal(
+        ledgerNeedsAppliedAtDefault(database.prepare("PRAGMA table_info(d1_migrations);").all()),
+        false,
+      );
+      assert.deepEqual(
+        database
+          .prepare("SELECT name, applied_at FROM d1_migrations ORDER BY id;")
+          .all()
+          .map((row) => ({ name: row.name, hasAppliedAt: Boolean(row.applied_at) })),
+        [
+          { name: "0000_initial.sql", hasAppliedAt: true },
+          { name: "0001_questions.sql", hasAppliedAt: true },
+        ],
+      );
     } finally {
       database.close();
     }

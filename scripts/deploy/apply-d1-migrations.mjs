@@ -9,6 +9,7 @@ const execFileAsync = promisify(execFile);
 const DATABASE_NAME = "partyround-db";
 const WRANGLER_VERSION = "4.107.1";
 const MIGRATIONS_TABLE = "d1_migrations";
+const REPAIRED_MIGRATIONS_TABLE = `${MIGRATIONS_TABLE}_partyround_repair`;
 
 const wranglerArguments = (arguments_) => ["dlx", `wrangler@${WRANGLER_VERSION}`, ...arguments_];
 
@@ -188,11 +189,14 @@ export const findLegacyBaseline = (migrations, schemaRows, appliedNames = []) =>
 
 const quoteSqlString = (value) => `'${value.replaceAll("'", "''")}'`;
 
+const createLedgerTableStatement = (tableName, ifNotExists = false) =>
+  `CREATE TABLE ${ifNotExists ? "IF NOT EXISTS " : ""}${tableName} (` +
+  "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+  "name TEXT UNIQUE, " +
+  "applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);";
+
 export const buildLegacyLedgerStatements = (baseline) => [
-  `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (` +
-    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-    "name TEXT UNIQUE, " +
-    "applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);",
+  createLedgerTableStatement(MIGRATIONS_TABLE, true),
   ...baseline.map(
     (name) =>
       `INSERT INTO ${MIGRATIONS_TABLE} (name, applied_at) ` +
@@ -200,11 +204,32 @@ export const buildLegacyLedgerStatements = (baseline) => [
   ),
 ];
 
+export const ledgerNeedsAppliedAtDefault = (columns) => {
+  const columnNames = new Set(columns.map((column) => column.name));
+  const missing = ["id", "name", "applied_at"].filter((name) => !columnNames.has(name));
+  if (missing.length > 0) {
+    throw new Error(`D1 migration ledger is missing required columns: ${missing.join(", ")}.`);
+  }
+  const appliedAt = columns.find((column) => column.name === "applied_at");
+  return appliedAt.dflt_value == null || String(appliedAt.dflt_value).trim() === "";
+};
+
+export const buildLedgerDefaultRepairStatements = () => [
+  `DROP TABLE IF EXISTS ${REPAIRED_MIGRATIONS_TABLE};`,
+  createLedgerTableStatement(REPAIRED_MIGRATIONS_TABLE),
+  `INSERT INTO ${REPAIRED_MIGRATIONS_TABLE} (id, name, applied_at) ` +
+    `SELECT id, name, COALESCE(applied_at, CURRENT_TIMESTAMP) FROM ${MIGRATIONS_TABLE};`,
+  `DROP TABLE ${MIGRATIONS_TABLE};`,
+  `ALTER TABLE ${REPAIRED_MIGRATIONS_TABLE} RENAME TO ${MIGRATIONS_TABLE};`,
+];
+
 const ensureLegacySchemaIsTracked = async (migrations) => {
   const schemaRows = await queryD1(
     "SELECT name, type, sql FROM sqlite_master WHERE type IN ('table', 'index') ORDER BY name;",
   );
   const hasLedger = schemaRows.some((row) => row.type === "table" && row.name === MIGRATIONS_TABLE);
+  const ledgerColumns = hasLedger ? await queryD1(`PRAGMA table_info(${MIGRATIONS_TABLE});`) : [];
+  const repairLedgerDefault = hasLedger && ledgerNeedsAppliedAtDefault(ledgerColumns);
   const appliedRows = hasLedger
     ? await queryD1(`SELECT name FROM ${MIGRATIONS_TABLE} ORDER BY id;`)
     : [];
@@ -214,12 +239,20 @@ const ensureLegacySchemaIsTracked = async (migrations) => {
     appliedRows.map((row) => row.name),
   );
 
-  if (baseline.length === 0) return;
+  if (baseline.length === 0 && !repairLedgerDefault) return;
 
-  console.warn(
-    `Adopting verified legacy D1 schema into Wrangler's migration ledger: ${baseline.join(", ")}`,
-  );
-  const statements = buildLegacyLedgerStatements(baseline);
+  if (repairLedgerDefault) {
+    console.warn("Repairing the legacy D1 migration ledger to restore the applied_at default.");
+  }
+  if (baseline.length > 0) {
+    console.warn(
+      `Adopting verified legacy D1 schema into Wrangler's migration ledger: ${baseline.join(", ")}`,
+    );
+  }
+  const statements = [
+    ...(repairLedgerDefault ? buildLedgerDefaultRepairStatements() : []),
+    ...(baseline.length > 0 ? buildLegacyLedgerStatements(baseline) : []),
+  ];
   await runWrangler([
     "d1",
     "execute",
