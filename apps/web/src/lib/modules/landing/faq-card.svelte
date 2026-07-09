@@ -14,24 +14,27 @@
     <span class="faq-card__question">{question}</span>
     <span class="faq-card__chevron" aria-hidden="true"></span>
   </summary>
-  {@render children()}
+  <div class="faq-card__answer">
+    {@render children()}
+  </div>
 </details>
 
 <style>
   .faq-card {
     position: relative;
     overflow: hidden;
-    padding: 1.25rem;
     background:
-      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 9rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62)),
-      rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
+      linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78)),
+      rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(16, 16, 20, 0.11);
+    border-radius: 1.25rem;
     box-shadow:
-      0 18px 46px rgba(16, 16, 20, 0.075),
-      inset 0 1px 0 rgba(255, 255, 255, 0.74);
-    backdrop-filter: blur(18px);
+      0 8px 24px rgba(16, 16, 20, 0.055),
+      inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
   }
 
   .faq-card summary {
@@ -39,7 +42,21 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    min-height: 4.5rem;
+    padding: 1rem 1.15rem 1rem 1.25rem;
+    cursor: pointer;
     list-style: none;
+    border-radius: inherit;
+    transition: background-color 160ms ease;
+  }
+
+  .faq-card summary:hover {
+    background: rgba(35, 183, 210, 0.045);
+  }
+
+  .faq-card summary:focus-visible {
+    outline: 3px solid rgba(35, 183, 210, 0.35);
+    outline-offset: -3px;
   }
 
   .faq-card summary::-webkit-details-marker {
@@ -48,21 +65,67 @@
 
   .faq-card__question {
     min-width: 0;
+    line-height: 1.2;
+    text-wrap: balance;
   }
 
   .faq-card__chevron {
-    display: inline-block;
+    position: relative;
+    display: grid;
     flex: none;
-    width: 0.65rem;
-    height: 0.65rem;
-    border-right: 2px solid rgba(16, 16, 20, 0.46);
-    border-bottom: 2px solid rgba(16, 16, 20, 0.46);
-    transform: rotate(45deg);
-    transform-origin: 65% 65%;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    background: rgba(16, 16, 20, 0.045);
+    border: 1px solid rgba(16, 16, 20, 0.08);
+    border-radius: 999px;
+  }
+
+  .faq-card__chevron::after {
+    width: 0.48rem;
+    height: 0.48rem;
+    content: "";
+    border-right: 2px solid rgba(16, 16, 20, 0.56);
+    border-bottom: 2px solid rgba(16, 16, 20, 0.56);
+    transform: translateY(-0.1rem) rotate(45deg);
     transition: transform 180ms ease;
   }
 
-  .faq-card[open] .faq-card__chevron {
-    transform: rotate(-135deg);
+  .faq-card[open] {
+    border-color: rgba(16, 16, 20, 0.15);
+    box-shadow:
+      0 12px 30px rgba(16, 16, 20, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  }
+
+  .faq-card[open] .faq-card__chevron::after {
+    transform: translateY(0.12rem) rotate(-135deg);
+  }
+
+  .faq-card__answer {
+    margin: 0 1.25rem;
+    padding: 1rem 0 1.15rem;
+    border-top: 1px solid rgba(16, 16, 20, 0.08);
+  }
+
+  @media (max-width: 640px) {
+    .faq-card {
+      border-radius: 1rem;
+    }
+
+    .faq-card summary {
+      min-height: 4rem;
+      padding: 0.85rem 0.85rem 0.85rem 1rem;
+    }
+
+    .faq-card__chevron {
+      width: 1.8rem;
+      height: 1.8rem;
+    }
+
+    .faq-card__answer {
+      margin-inline: 1rem;
+      padding-block: 0.85rem 1rem;
+    }
   }
 </style>
