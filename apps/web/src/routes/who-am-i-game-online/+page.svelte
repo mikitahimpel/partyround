@@ -312,6 +312,7 @@
     display: grid;
     width: 100%;
     max-width: 78rem;
+    align-items: start;
     gap: var(--space-8);
     margin-inline: auto;
     padding: 0 clamp(1.5rem, 5vw, 3rem) 5rem;
@@ -345,18 +346,20 @@
 
   .landing-faq__list {
     display: grid;
+    align-content: start;
     gap: var(--space-3);
   }
 
   :global(.landing-faq__summary) {
     cursor: pointer;
-    font-size: var(--text-xl);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
     font-weight: var(--font-semibold);
+    line-height: 1.2;
     color: #0a0a0a;
   }
 
   :global(.landing-faq__answer) {
-    margin-top: var(--space-3);
+    margin: 0;
     font-size: var(--text-sm);
     line-height: 1.5rem;
     color: #525252;

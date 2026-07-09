@@ -321,6 +321,7 @@
     display: grid;
     width: 100%;
     max-width: 72rem;
+    align-items: start;
     gap: var(--space-8);
     padding-top: var(--space-10);
     padding-bottom: var(--space-10);
@@ -347,16 +348,18 @@
 
   .partygames-faq {
     display: grid;
+    align-content: start;
     gap: var(--space-3);
   }
   :global(.partygames-faq__summary) {
     cursor: pointer;
-    font-size: var(--text-xl);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
     font-weight: var(--font-semibold);
+    line-height: 1.2;
     color: #0a0a0a;
   }
   :global(.partygames-faq__answer) {
-    margin-top: var(--space-3);
+    margin: 0;
     font-size: var(--text-sm);
     line-height: 1.5rem;
     color: rgba(16, 16, 20, 0.55);
