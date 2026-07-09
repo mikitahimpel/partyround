@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
 import { describe, it } from "node:test";
 import {
+  buildLegacyLedgerStatements,
   extractCreatedObjects,
   findDatabaseId,
   findLegacyBaseline,
@@ -119,6 +121,27 @@ describe("D1 migration safety", () => {
         findLegacyBaseline(migrations, [{ ...schemaRows[0], sql: "CREATE TABLE user (bad int);" }]),
       /does not match/,
     );
+  });
+
+  it("populates applied_at when adopting an existing Wrangler ledger", () => {
+    const database = new DatabaseSync(":memory:");
+    try {
+      database.exec(
+        "CREATE TABLE d1_migrations (" +
+          "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+          "name TEXT UNIQUE, " +
+          "applied_at TIMESTAMP NOT NULL);",
+      );
+      database.exec(buildLegacyLedgerStatements(["0000_initial.sql"]).join("\n"));
+
+      const row = database
+        .prepare("SELECT name, applied_at FROM d1_migrations WHERE name = ?;")
+        .get("0000_initial.sql");
+      assert.equal(row.name, "0000_initial.sql");
+      assert.ok(row.applied_at);
+    } finally {
+      database.close();
+    }
   });
 });
 
