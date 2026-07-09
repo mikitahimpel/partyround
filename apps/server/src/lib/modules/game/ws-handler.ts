@@ -22,6 +22,7 @@ type RoomAdmissionOptions = {
   readonly roomStatus?: Room["status"];
   readonly maxPlayers?: number;
   readonly roomOwnerId?: string;
+  readonly displayName?: string;
 };
 
 type AdmissionCode = "ROOM_NOT_ACCEPTING_PLAYERS" | "ROOM_FULL" | "GAME_NOT_WAITING";
@@ -400,7 +401,11 @@ export const handleConnect = (
     }
 
     yield* Effect.log(`Player joined: ${userId} (${existingPlayers.length + 1} players)`);
-    const player = yield* playerService.create({ userId, isAdmin: isRoomOwner });
+    const player = yield* playerService.create({
+      userId,
+      isAdmin: isRoomOwner,
+      displayName: options.displayName,
+    });
     yield* broadcast.broadcast({ type: "sync", entity: "player", action: "insert", data: player });
     return player;
   });

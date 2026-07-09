@@ -40,7 +40,7 @@
       : m.dashboard_hero_scene_joined({ count: 0 }),
   );
 
-  function openLobby() {
+  function reviewSettings() {
     const params = new URLSearchParams({ mode: quickMode });
     if (quickName.trim()) params.set("name", quickName.trim());
     goto(`/app/room/create?${params.toString()}`);
@@ -96,7 +96,7 @@
           </div>
         </div>
 
-        <Button onclick={openLobby} size="lg" class="dashboard-deck__cta">
+        <Button onclick={reviewSettings} size="lg" class="dashboard-deck__cta">
           {m.dashboard_quick_open_lobby()}
           <ArrowRight />
         </Button>

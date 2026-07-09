@@ -39,6 +39,7 @@
       title: m.landing_quiz_feature1_title(),
       copy: m.landing_quiz_feature1_copy(),
       image: "/images/props/question-card-stack.png",
+      webpImage: "/images/props/question-card-stack.webp",
     },
     {
       num: "02",
@@ -104,23 +105,21 @@
       <div class="landing-actions">
         <div class="landing-actions__row">
           <Button
-            href="/join/DEMO42"
+            href="/signup"
             size="lg"
             rel="nofollow"
             class="landing-primary-button landing-actions__btn"
           >
-            <span>{m.landing_quiz_cta_join_demo()}</span>
-            <span class="landing-button-code">DEMO42</span>
+            <span>{m.landing_quiz_cta_create()}</span>
             <ArrowRight />
           </Button>
           <Button
-            href="/login"
+            href="/online-party-games"
             size="lg"
             variant="outline"
-            rel="nofollow"
             class="landing-secondary-button landing-actions__btn"
           >
-            {m.landing_quiz_cta_create()}
+            {m.landing_quiz_nav_all_games()}
           </Button>
         </div>
       </div>
@@ -129,11 +128,11 @@
     <SceneCard src="/images/props/quiz-podium-stage-cutout.png" class="landing-hero-scene">
       <LiveRoomChip
         status="live"
-        statusLabel={m.landing_quiz_card_meta_label()}
-        round={m.landing_quiz_card_meta_round()}
+        statusLabel={m.landing_room_preview_status()}
+        round={m.landing_room_preview_round()}
         code="DEMO42"
         playerCount={4}
-        joinedLabel={m.landing_quiz_card_players_caption({ count: 4 })}
+        joinedLabel={m.landing_room_preview_players({ count: 4 })}
       />
     </SceneCard>
   </section>
@@ -166,6 +165,9 @@
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
     artSrc="/images/props/invite-code-tile.png"
+    artWebpSrc="/images/props/invite-code-tile.webp"
+    artWidth="1536"
+    artHeight="1024"
   >
     {#snippet actions()}
       <Button

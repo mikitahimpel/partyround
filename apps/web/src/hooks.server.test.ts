@@ -52,8 +52,12 @@ const loadHooks = async (localDev: boolean): Promise<HookModule> => {
   return import("./hooks.server");
 };
 
-const createEvent = (pathname: string, sessionCookie?: string): HandleInput["event"] => {
-  const url = new URL(`https://partyround.test${pathname}`);
+const createEvent = (
+  pathname: string,
+  sessionCookie?: string,
+  origin = "https://partyround.test",
+): HandleInput["event"] => {
+  const url = new URL(pathname, origin);
 
   return {
     url,
@@ -76,6 +80,71 @@ afterEach(() => {
 });
 
 describe("server hooks", () => {
+  it("adds versioned browser security headers to production responses", async () => {
+    const hooks = await loadHooks(false);
+    const response = await hooks.handle({
+      event: createEvent("/"),
+      resolve: createResolve(),
+    });
+
+    expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+    expect(response.headers.get("content-security-policy")).toContain(
+      "connect-src 'self' ws: wss:",
+    );
+    expect(response.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
+    expect(response.headers.get("permissions-policy")).toContain("microphone=()");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    expect(response.headers.get("strict-transport-security")).toBe("max-age=31536000");
+  });
+
+  it("preserves proxied response status, body, cookies, and upstream headers", async () => {
+    const hooks = await loadHooks(false);
+    const upstream = new Response('{"ok":true}', {
+      status: 201,
+      headers: {
+        "content-type": "application/json",
+        "set-cookie": "session=abc; Path=/; HttpOnly",
+        "x-upstream": "partyround-api",
+      },
+    });
+
+    const response = hooks.addSecurityResponseHeaders(
+      upstream,
+      new URL("https://partyround.test/api/auth/sign-in"),
+      false,
+    );
+
+    expect(response.status).toBe(201);
+    expect(await response.text()).toBe('{"ok":true}');
+    expect(response.headers.get("content-type")).toBe("application/json");
+    expect(response.headers.get("set-cookie")).toContain("session=abc");
+    expect(response.headers.get("x-upstream")).toBe("partyround-api");
+  });
+
+  it("does not send HSTS for local HTTP development", async () => {
+    const hooks = await loadHooks(true);
+    const response = await hooks.handle({
+      event: createEvent("/", undefined, "http://localhost:5173"),
+      resolve: createResolve(),
+    });
+
+    expect(response.headers.get("content-security-policy")).toBeTruthy();
+    expect(response.headers.has("strict-transport-security")).toBe(false);
+  });
+
+  it("adds security headers to production 404 responses from the hook", async () => {
+    const hooks = await loadHooks(false);
+    const response = await hooks.handle({
+      event: createEvent("/dev/lobby"),
+      resolve: createResolve(),
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("strict-transport-security")).toBe("max-age=31536000");
+  });
+
   it("redacts browser-facing production error diagnostics", async () => {
     const hooks = await loadHooks(false);
     const error = new Error("database password leaked");

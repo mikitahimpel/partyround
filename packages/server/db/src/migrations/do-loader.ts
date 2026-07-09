@@ -60,7 +60,12 @@ CREATE TABLE IF NOT EXISTS \`quiz_team\` (
 	\`player_ids\` text NOT NULL
 );`;
 
-export const doMigrations = [[0, "initial", migration0000]] as const;
+const migration0001 = `ALTER TABLE \`player\` ADD COLUMN \`display_name\` text;`;
+
+export const doMigrations = [
+  [0, "initial", migration0000],
+  [1, "player-display-name", migration0001],
+] as const;
 
 export const doMigrationLoader = Effect.succeed(
   doMigrations.map(([id, name, sql]) => ({

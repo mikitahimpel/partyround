@@ -1,4 +1,4 @@
-export { AuthService, AuthServiceLive } from "./auth-service";
+export { AuthService, AuthServiceLive, makeAuthServiceLive } from "./auth-service";
 export {
   AuthAdapter,
   AuthAdapterLive,

@@ -23,9 +23,9 @@ export class AuthAdapter extends Context.Tag("AuthAdapter")<AuthAdapter, BetterA
 const defaultTrustedOrigins = [
   "https://partyround.gimpelllll.workers.dev",
   "https://partyround.app",
-  "http://localhost:5173",
-  "http://localhost:5179",
 ];
+
+const localTrustedOrigins = ["http://localhost:5173", "http://localhost:5179"];
 
 const splitOrigins = (value?: string) =>
   (value ?? "")
@@ -42,6 +42,16 @@ const normalizeOrigin = (value: string) => {
   }
 };
 
+const isLocalOrigin = (value?: string) => {
+  if (!value) return false;
+  try {
+    const hostname = new URL(value).hostname;
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+  } catch {
+    return false;
+  }
+};
+
 export const getAuthTrustedOrigins = (
   env?: Pick<Env, "BETTER_AUTH_URL" | "BETTER_AUTH_TRUSTED_ORIGINS">,
 ) =>
@@ -51,6 +61,7 @@ export const getAuthTrustedOrigins = (
         ...splitOrigins(env?.BETTER_AUTH_URL),
         ...splitOrigins(env?.BETTER_AUTH_TRUSTED_ORIGINS),
         ...defaultTrustedOrigins,
+        ...(splitOrigins(env?.BETTER_AUTH_URL).some(isLocalOrigin) ? localTrustedOrigins : []),
       ].map(normalizeOrigin),
     ),
   );

@@ -1,6 +1,6 @@
 import { Layer } from "effect";
 import { makeD1Layer } from "@partyround/db";
-import { AuthServiceLive, makeAuthAdapterLive } from "./modules/auth";
+import { makeAuthServiceLive, makeAuthAdapterLive } from "./modules/auth";
 import { QuizRepositoryLive } from "./modules/game/quiz-repository";
 import { RoomRepositoryLive, RoomServiceLive } from "./modules/room";
 import { UserRepositoryLive, UserServiceLive } from "./modules/user";
@@ -16,9 +16,11 @@ export const buildWorkerLayer = (env: Env) => {
     makeAuthAdapterLive(env),
   ).pipe(Layer.provide(dbLayer));
 
-  const services = Layer.mergeAll(AuthServiceLive, RoomServiceLive, UserServiceLive).pipe(
-    Layer.provide(repositories),
-  );
+  const services = Layer.mergeAll(
+    makeAuthServiceLive(env.BETTER_AUTH_SECRET),
+    RoomServiceLive,
+    UserServiceLive,
+  ).pipe(Layer.provide(repositories));
 
   return Layer.mergeAll(services, repositories);
 };

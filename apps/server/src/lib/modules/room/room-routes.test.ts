@@ -4,7 +4,14 @@ import type { Room } from "@partyround/schema";
 import { QuizGeneratorService, hashQuestion, QuizRepository } from "../game";
 import { AuthService } from "../auth";
 import { RoomService } from "./room-service";
-import { handleJoinRoom } from "./room-routes";
+import {
+  handleCreateRoom,
+  handleGenerateQuiz,
+  handleJoinRoom,
+  handleQuizChat,
+  handleSuggestRoles,
+  handleUpdateRoom,
+} from "./room-routes";
 
 const makeTestLayer = (initialSeenHashes: string[] = []) => {
   const recordedHashes: string[] = [];
@@ -153,9 +160,11 @@ const baseRoom: Room = {
 const makeJoinRouteHarness = ({
   admission,
   room = baseRoom,
+  body = { code: "ABC123", displayName: "Alice" },
 }: {
   readonly admission: { readonly allowed: boolean; readonly code?: string };
   readonly room?: Room;
+  readonly body?: unknown;
 }) => {
   const createdGuestSessions: string[] = [];
   const idFromName = vi.fn().mockReturnValue("room-do-id");
@@ -180,13 +189,16 @@ const makeJoinRouteHarness = ({
   });
 
   const layer = Layer.mergeAll(MockRoomService, MockAuth);
-  const request = new Request("http://localhost/rooms/ABC123/join");
+  const request = new Request("http://localhost/rooms/ABC123/join", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
   const context = {
     env: {
       ROOM_DO: { idFromName, get },
     },
     req: {
-      json: async () => ({ displayName: "Alice" }),
       param: () => "ABC123",
       raw: request,
     },
@@ -253,5 +265,124 @@ describe("handleJoinRoom", () => {
     expect(response.status).toBe(409);
     expect(body.error).toBe("Room is not accepting players");
     expect(createdGuestSessions).toEqual([]);
+  });
+
+  it("rejects an invalid display name before checking admission or creating a guest", async () => {
+    const { context, createdGuestSessions, doFetch } = makeJoinRouteHarness({
+      admission: { allowed: true },
+      body: { displayName: "x".repeat(41) },
+    });
+
+    const response = await handleJoinRoom(context);
+
+    expect(response.status).toBe(400);
+    expect(createdGuestSessions).toEqual([]);
+    expect(doFetch).not.toHaveBeenCalled();
+  });
+});
+
+const makeInvalidBodyContext = (path: string, body: unknown) => {
+  const request = new Request(`http://localhost${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return {
+    env: {},
+    req: {
+      raw: request,
+      param: () => "ABC123",
+    },
+    get: () => undefined,
+    json: (value: unknown, status?: number) => Response.json(value, { status: status ?? 200 }),
+  };
+};
+
+describe("room HTTP request validation", () => {
+  it("rejects invalid room creation limits", async () => {
+    const response = await handleCreateRoom(
+      makeInvalidBodyContext("/rooms", {
+        name: "My room",
+        mode: "who-am-i",
+        settings: { maxPlayers: 100 },
+      }),
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects invalid room update fields", async () => {
+    const response = await handleUpdateRoom(
+      makeInvalidBodyContext("/rooms/ABC123", { status: "destroyed" }),
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects oversized role suggestion themes before loading the AI provider", async () => {
+    const response = await handleSuggestRoles(
+      makeInvalidBodyContext("/rooms/ABC123/suggest-roles", { theme: "x".repeat(201) }),
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects out-of-range quiz generation config", async () => {
+    const response = await handleGenerateQuiz(
+      makeInvalidBodyContext("/rooms/ABC123/generate-quiz", {
+        config: {
+          primaryTheme: "Geography",
+          category: "geography",
+          difficulty: "easy",
+          teamMode: "ffa",
+          questionCount: 31,
+        },
+      }),
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects excessive quiz chat history", async () => {
+    const response = await handleQuizChat(
+      makeInvalidBodyContext("/rooms/ABC123/quiz-chat", {
+        messages: Array.from({ length: 21 }, () => ({ role: "user", content: "hello" })),
+      }),
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("prevents stateless guests from creating rooms to bypass account AI quotas", async () => {
+    let createCalls = 0;
+    const MockRoomService = Layer.succeed(RoomService, {
+      create: () => {
+        createCalls += 1;
+        return Effect.succeed(baseRoom);
+      },
+      getByCode: () => Effect.succeed(baseRoom),
+      listByUser: () => Effect.succeed([]),
+      update: () => Effect.succeed(baseRoom),
+    });
+    const MockGuestAuth = Layer.succeed(AuthService, {
+      handler: async () => new Response("ok"),
+      getSession: () =>
+        Effect.succeed({
+          user: { id: "guest-1", name: "Guest", email: null, isGuest: true },
+        }),
+      createGuestSession: () => Effect.die("not used"),
+    });
+    const layer = Layer.merge(MockRoomService, MockGuestAuth);
+    const context: any = makeInvalidBodyContext("/rooms", {
+      name: "My room",
+      mode: "who-am-i",
+      settings: { maxPlayers: 8 },
+    });
+    context.get = () => layer;
+
+    const response = await handleCreateRoom(context);
+
+    expect(response.status).toBe(401);
+    expect(createCalls).toBe(0);
   });
 });

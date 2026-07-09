@@ -1,6 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import { AuthError } from "./auth-errors";
 import { AuthAdapter } from "./auth-adapter";
+import { createGuestToken, isGuestToken, verifyGuestToken } from "./guest-token";
 
 export type AuthClient = {
   readonly handler: (request: Request) => Promise<Response>;
@@ -17,50 +18,54 @@ export type AuthClient = {
 
 export class AuthService extends Context.Tag("AuthService")<AuthService, AuthClient>() {}
 
-export const AuthServiceLive = Layer.effect(
-  AuthService,
-  Effect.gen(function* () {
-    const auth = yield* AuthAdapter;
+export const makeAuthServiceLive = (secret?: string) =>
+  Layer.effect(
+    AuthService,
+    Effect.gen(function* () {
+      const auth = yield* AuthAdapter;
 
-    return {
-      handler: (request: Request) => auth.handler(request),
+      return {
+        handler: (request: Request) => auth.handler(request),
 
-      getSession: (headers: Headers) =>
-        Effect.tryPromise({
-          try: async () => {
-            const session = await auth.api.getSession({ headers });
-            if (!session) return null;
-            return {
-              user: {
-                id: session.user.id,
-                name: session.user.name,
-                email: session.user.email,
-                isGuest: false,
-              },
-            };
-          },
-          catch: (e): AuthError => new AuthError({ message: String(e) }),
-        }),
+        getSession: (headers: Headers) =>
+          Effect.tryPromise({
+            try: async () => {
+              const authorization = headers.get("authorization");
+              const bearerToken = authorization?.match(/^Bearer ([^\s]+)$/i)?.[1];
+              if (bearerToken && isGuestToken(bearerToken)) {
+                const guest = await verifyGuestToken(secret, bearerToken);
+                if (!guest) return null;
+                return {
+                  user: {
+                    id: guest.sub,
+                    name: guest.name,
+                    email: null,
+                    isGuest: true,
+                  },
+                };
+              }
 
-      createGuestSession: (displayName: string) =>
-        Effect.tryPromise({
-          try: async () => {
-            const guestId = crypto.randomUUID();
-            const guestEmail = `guest-${guestId}@partyround.local`;
-            const guestPassword = crypto.randomUUID();
+              const session = await auth.api.getSession({ headers });
+              if (!session) return null;
+              return {
+                user: {
+                  id: session.user.id,
+                  name: session.user.name,
+                  email: session.user.email,
+                  isGuest: /^guest-.*@partyround\.local$/i.test(session.user.email),
+                },
+              };
+            },
+            catch: (e): AuthError => new AuthError({ message: String(e) }),
+          }),
 
-            const signUpResponse = await auth.api.signUpEmail({
-              body: { name: displayName, email: guestEmail, password: guestPassword },
-            });
+        createGuestSession: (displayName: string) =>
+          Effect.tryPromise({
+            try: () => createGuestToken(secret, displayName),
+            catch: (e): AuthError => new AuthError({ message: String(e) }),
+          }),
+      };
+    }),
+  );
 
-            if (!signUpResponse) {
-              throw new Error("Failed to create guest session");
-            }
-
-            return { userId: signUpResponse.user.id, token: signUpResponse.token };
-          },
-          catch: (e): AuthError => new AuthError({ message: String(e) }),
-        }),
-    };
-  }),
-);
+export const AuthServiceLive = makeAuthServiceLive();

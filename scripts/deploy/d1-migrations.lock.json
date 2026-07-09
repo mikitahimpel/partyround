@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "migrations": [
+    {
+      "name": "0000_regular_nocturne.sql",
+      "sha256": "198dad56cdf90135b8f56fd204472858a8a0597afe2202445e718d59b08b903d"
+    },
+    {
+      "name": "0001_tired_ben_urich.sql",
+      "sha256": "5d7b7cd71e12e577e51028e29d923dd9eec3378e005dda186031b1fd14a7de8b"
+    },
+    {
+      "name": "0002_cleanup_legacy_guests.sql",
+      "sha256": "a37218291595c4c37425f1d41611e5185d01f3f618ea4d5f3566d203d5c71c65"
+    }
+  ]
+}

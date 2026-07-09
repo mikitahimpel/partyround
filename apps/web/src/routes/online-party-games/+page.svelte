@@ -70,7 +70,7 @@
     <BrandLockup />
     <div class="partygames-nav__actions">
       <Button variant="outline" size="sm" href="/login">{m.landing_partygames_nav_sign_in()}</Button>
-      <Button variant="outline" size="sm" href="/join/DEMO42">{m.landing_partygames_nav_join_demo()}</Button>
+      <Button size="sm" href="/signup">{m.landing_partygames_cta_create()}</Button>
     </div>
   </PublicNav>
 
@@ -89,8 +89,8 @@
           {m.landing_partygames_cta_create()}
           <ArrowRight />
         </Button>
-        <Button href="/join/DEMO42" size="lg" variant="outline" class="partygames-hero__cta">
-          {m.landing_partygames_cta_demo()}
+        <Button href="/who-am-i-game-online" size="lg" variant="outline" class="partygames-hero__cta">
+          {m.landing_partygames_cta_explore()}
         </Button>
       </div>
     </div>
@@ -98,11 +98,11 @@
     <SceneCard src="/images/props/lobby-invite-stage.png" class="partygames-hero__scene">
       <LiveRoomChip
         status="live"
-        statusLabel={m.landing_partygames_card_meta_label()}
-        round={m.landing_partygames_card_meta_status()}
+        statusLabel={m.landing_room_preview_status()}
+        round={m.landing_room_preview_round()}
         code={m.landing_partygames_card_headline()}
         playerCount={4}
-        joinedLabel={m.landing_partygames_card_players_caption({ count: 4 })}
+        joinedLabel={m.landing_room_preview_players({ count: 4 })}
       />
     </SceneCard>
   </section>
@@ -158,6 +158,9 @@
     title={m.landing_partygames_cta_band_title()}
     copy={m.landing_partygames_cta_band_copy()}
     artSrc="/images/props/invite-code-tile.png"
+    artWebpSrc="/images/props/invite-code-tile.webp"
+    artWidth="1536"
+    artHeight="1024"
   >
     {#snippet actions()}
       <Button

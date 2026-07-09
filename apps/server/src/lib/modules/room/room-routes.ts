@@ -2,11 +2,20 @@ import { Hono } from "hono";
 import { Cause, Effect, Exit, Layer } from "effect";
 import type { Env } from "../../../env";
 import type { Room } from "@partyround/schema";
-import { RoomFullError, RoomNotAcceptingPlayersError, RoomService } from ".";
+import { AiRateLimitError, RoomFullError, RoomNotAcceptingPlayersError, RoomService } from ".";
 import { AuthService, UnauthorizedError } from "../auth";
 import { DatabaseError, requireAuth, getAiConfig } from "../../core";
 import { runWithLayerForHono } from "../../run-effect";
-import { QuizRepository } from "../game/quiz-repository";
+import { QuizRepository } from "../game";
+import {
+  CreateRoomBody,
+  GenerateQuizBody,
+  JoinRoomBody,
+  QuizChatBody,
+  readValidatedJson,
+  SuggestRolesBody,
+  UpdateRoomBody,
+} from "./room-request-validation";
 
 type HonoEnv = { Bindings: Env; Variables: { layer: any } };
 
@@ -25,7 +34,7 @@ type AdmissionResponse = {
   readonly gameStatus?: string | null;
 };
 
-const runJoinWithLayerForHono = async <A>(
+const runRoomWithLayerForHono = async <A>(
   c: RoomRouteContext,
   effect: Effect.Effect<A, unknown, any>,
   layer: Layer.Layer<any, any, any>,
@@ -47,9 +56,45 @@ const runJoinWithLayerForHono = async <A>(
   if (tag === "RoomNotAcceptingPlayersError") {
     return c.json({ error: "Room is not accepting players" }, 409);
   }
+  if (tag === "AiRateLimitError") {
+    const retryAfterSeconds = Math.max(1, Number((error as any).retryAfterSeconds) || 1);
+    const response = c.json({ error: "Too many AI requests", retryAfterSeconds }, 429);
+    response.headers.set("Retry-After", String(retryAfterSeconds));
+    return response;
+  }
 
   return runWithLayerForHono(c, Effect.fail(error), layer);
 };
+
+type AiQuotaAction = "suggest-roles" | "generate-quiz" | "quiz-chat";
+
+const consumeAiQuota = (c: RoomRouteContext, userId: string, action: AiQuotaAction) =>
+  Effect.tryPromise({
+    try: async () => {
+      const id = c.env.ROOM_DO.idFromName(`ai-quota:${userId}`);
+      const stub = c.env.ROOM_DO.get(id);
+      const url = new URL(`/internal/ai-quota/${action}`, c.req.raw.url);
+      const response = await stub.fetch(new Request(url, { method: "POST" }));
+      if (response.status === 429) {
+        const body = (await response.json().catch(() => ({}))) as {
+          readonly retryAfterSeconds?: number;
+        };
+        throw new AiRateLimitError({
+          retryAfterSeconds: Math.max(1, body.retryAfterSeconds ?? 60),
+        });
+      }
+      if (!response.ok) {
+        throw new DatabaseError({
+          message: `AI quota check failed with status ${response.status}`,
+        });
+      }
+    },
+    catch: (error): AiRateLimitError | DatabaseError => {
+      if (error instanceof AiRateLimitError) return error;
+      if (error instanceof DatabaseError) return error;
+      return new DatabaseError({ message: String(error) });
+    },
+  });
 
 const ensureRoomStatusAcceptsPlayers = (room: Room) =>
   JOINABLE_ROOM_STATUSES.has(room.status)
@@ -94,12 +139,19 @@ const getOwnedRoom = (code: string, headers: Headers) =>
   });
 
 export const handleCreateRoom = async (c: RoomRouteContext) => {
-  const body = await c.req.json();
+  const parsed = await readValidatedJson(c, CreateRoomBody);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
 
-  return runWithLayerForHono(
+  return runRoomWithLayerForHono(
     c,
     Effect.gen(function* () {
       const user = yield* requireAuth(c.req.raw.headers);
+      if (user.isGuest) {
+        return yield* Effect.fail(
+          new UnauthorizedError({ message: "Guest users cannot create rooms" }),
+        );
+      }
       const roomService = yield* RoomService;
       return yield* roomService.create({
         name: body.name,
@@ -120,7 +172,7 @@ export const handleGetRoom = async (c: RoomRouteContext) =>
   );
 
 export const handleListRooms = async (c: RoomRouteContext) => {
-  return runWithLayerForHono(
+  return runRoomWithLayerForHono(
     c,
     Effect.gen(function* () {
       const user = yield* requireAuth(c.req.raw.headers);
@@ -132,9 +184,11 @@ export const handleListRooms = async (c: RoomRouteContext) => {
 };
 
 export const handleUpdateRoom = async (c: RoomRouteContext) => {
-  const body = await c.req.json();
+  const parsed = await readValidatedJson(c, UpdateRoomBody);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
 
-  return runWithLayerForHono(
+  return runRoomWithLayerForHono(
     c,
     Effect.gen(function* () {
       const { roomService } = yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
@@ -145,9 +199,11 @@ export const handleUpdateRoom = async (c: RoomRouteContext) => {
 };
 
 export const handleJoinRoom = async (c: RoomRouteContext) => {
-  const body = await c.req.json();
+  const parsed = await readValidatedJson(c, JoinRoomBody, 4 * 1024);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
 
-  return runJoinWithLayerForHono(
+  return runRoomWithLayerForHono(
     c,
     Effect.gen(function* () {
       const code = c.req.param("code");
@@ -165,21 +221,23 @@ export const handleJoinRoom = async (c: RoomRouteContext) => {
 };
 
 export const handleSuggestRoles = async (c: RoomRouteContext) => {
-  const body = await c.req.json();
+  const parsed = await readValidatedJson(c, SuggestRolesBody, 8 * 1024);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
-  const { makeAiModelLayer } = await import("../game/ai/model-layer");
-  const { RoleSuggesterService, makeRoleSuggesterLayer } =
-    await import("../game/ai/role-suggester");
+  const { makeAiModelLayer, RoleSuggesterService, makeRoleSuggesterLayer } =
+    await import("../game");
   const layer = Layer.merge(makeRoleSuggesterLayer(), c.get("layer")).pipe(
     Layer.provide(makeAiModelLayer(aiConfig)),
   );
 
-  return runWithLayerForHono(
+  return runRoomWithLayerForHono(
     c,
     Effect.gen(function* () {
-      yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
+      const { user } = yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
+      yield* consumeAiQuota(c, user.id, "suggest-roles");
       return yield* Effect.flatMap(RoleSuggesterService, (s) => s.suggest(body.theme));
     }),
     layer,
@@ -187,15 +245,21 @@ export const handleSuggestRoles = async (c: RoomRouteContext) => {
 };
 
 export const handleGenerateQuiz = async (c: RoomRouteContext) => {
-  const body = await c.req.json();
+  const parsed = await readValidatedJson(c, GenerateQuizBody);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
 
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
-  const { makeAiModelLayer } = await import("../game/ai/model-layer");
-  const { CoverImageService, makeCoverImageLayer } = await import("../game/ai/cover-image");
-  const { QuizGeneratorService, hashQuestion, makeQuizGeneratorLayer } =
-    await import("../game/ai/quiz-generator");
+  const {
+    makeAiModelLayer,
+    CoverImageService,
+    makeCoverImageLayer,
+    QuizGeneratorService,
+    hashQuestion,
+    makeQuizGeneratorLayer,
+  } = await import("../game");
   const layer = Layer.merge(
     Layer.merge(makeQuizGeneratorLayer(), makeCoverImageLayer(c.env.IMAGES)),
     c.get("layer"),
@@ -203,10 +267,11 @@ export const handleGenerateQuiz = async (c: RoomRouteContext) => {
 
   const locale = typeof body.locale === "string" ? body.locale : "en";
 
-  return runWithLayerForHono(
+  return runRoomWithLayerForHono(
     c,
     Effect.gen(function* () {
       const { user } = yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
+      yield* consumeAiQuota(c, user.id, "generate-quiz");
       const quizRepo = yield* QuizRepository;
 
       const excludeHashes = yield* quizRepo.getSeenQuestionHashes(user.id);
@@ -235,24 +300,26 @@ export const handleGenerateQuiz = async (c: RoomRouteContext) => {
 };
 
 export const handleQuizChat = async (c: RoomRouteContext) => {
-  const body = await c.req.json();
+  const parsed = await readValidatedJson(c, QuizChatBody, 128 * 1024);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
 
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
-  const { makeAiModelLayer } = await import("../game/ai/model-layer");
-  const { QuizChatService, makeQuizChatLayer } = await import("../game/ai/quiz-chat");
+  const { makeAiModelLayer, QuizChatService, makeQuizChatLayer } = await import("../game");
   const layer = Layer.merge(makeQuizChatLayer(), c.get("layer")).pipe(
     Layer.provide(makeAiModelLayer(aiConfig)),
   );
 
   const locale = typeof body.locale === "string" ? body.locale : "en";
-  const messages = Array.isArray(body.messages) ? body.messages : [];
+  const messages = body.messages;
 
-  return runWithLayerForHono(
+  return runRoomWithLayerForHono(
     c,
     Effect.gen(function* () {
-      yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
+      const { user } = yield* getOwnedRoom(c.req.param("code"), c.req.raw.headers);
+      yield* consumeAiQuota(c, user.id, "quiz-chat");
       return yield* Effect.flatMap(QuizChatService, (s) =>
         s.chat({
           messages,

@@ -7,6 +7,7 @@ import type { PlayerStatus } from "@partyround/schema";
 
 export type PlayerRow = {
   readonly userId: string;
+  readonly displayName?: string | null;
   readonly isAdmin: boolean;
   readonly status: PlayerStatus;
 };
@@ -16,6 +17,7 @@ export class PlayerRepository extends Context.Tag("PlayerRepository")<
   {
     readonly insert: (args: {
       userId: string;
+      displayName?: string;
       isAdmin: boolean;
       status: PlayerStatus;
     }) => Effect.Effect<PlayerRow, DatabaseError>;
@@ -31,6 +33,7 @@ export class PlayerRepository extends Context.Tag("PlayerRepository")<
 
 const mapRow = (row: typeof player.$inferSelect): PlayerRow => ({
   userId: row.userId,
+  displayName: row.displayName,
   isAdmin: Boolean(row.isAdmin),
   status: row.status as PlayerStatus,
 });

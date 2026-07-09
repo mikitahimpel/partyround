@@ -2,13 +2,14 @@ import { Context, Effect, Layer } from "effect";
 import type { Player, PlayerStatus } from "@partyround/schema";
 import { DatabaseError } from "../../core";
 import { PlayerRepository, type PlayerRow } from "./player-repository";
-import { UserNameLookup } from "../user/user-service";
+import { UserNameLookup } from "../user";
 
 export class PlayerService extends Context.Tag("PlayerService")<
   PlayerService,
   {
     readonly create: (args: {
       userId: string;
+      displayName?: string;
       isAdmin: boolean;
     }) => Effect.Effect<Player, DatabaseError>;
     readonly getAll: () => Effect.Effect<ReadonlyArray<Player>, DatabaseError>;
@@ -28,10 +29,12 @@ export const PlayerServiceLive = Layer.effect(
     const names = yield* UserNameLookup;
 
     const enrichOne = (row: PlayerRow): Effect.Effect<Player, DatabaseError> =>
-      Effect.map(
-        names.getName(row.userId).pipe(Effect.catchAll(() => Effect.succeed(row.userId))),
-        (displayName) => ({ ...row, displayName }),
-      );
+      row.displayName
+        ? Effect.succeed({ ...row, displayName: row.displayName })
+        : Effect.map(
+            names.getName(row.userId).pipe(Effect.catchAll(() => Effect.succeed(row.userId))),
+            (displayName) => ({ ...row, displayName }),
+          );
 
     const enrichMany = (
       rows: ReadonlyArray<PlayerRow>,
@@ -40,12 +43,19 @@ export const PlayerServiceLive = Layer.effect(
         names
           .getNames(rows.map((row) => row.userId))
           .pipe(Effect.catchAll(() => Effect.succeed(new Map<string, string>()))),
-        (map) => rows.map((row) => ({ ...row, displayName: map.get(row.userId) ?? row.userId })),
+        (map) =>
+          rows.map((row) => ({
+            ...row,
+            displayName: row.displayName ?? map.get(row.userId) ?? row.userId,
+          })),
       );
 
     return {
-      create: ({ userId, isAdmin }) =>
-        Effect.flatMap(repository.insert({ userId, isAdmin, status: "not-ready" }), enrichOne),
+      create: ({ userId, displayName, isAdmin }) =>
+        Effect.flatMap(
+          repository.insert({ userId, displayName, isAdmin, status: "not-ready" }),
+          enrichOne,
+        ),
 
       getAll: () => Effect.flatMap(repository.findAll(), enrichMany),
 

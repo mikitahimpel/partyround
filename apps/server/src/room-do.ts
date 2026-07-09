@@ -5,7 +5,7 @@ import type { GameModeId, Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
-import { RoomService } from "./lib/modules/room";
+import { consumeQuota, RoomService, type AiQuotaState } from "./lib/modules/room";
 import { GameRepositoryLive } from "./lib/modules/game/game-repository";
 import { GameServiceLive } from "./lib/modules/game/game-service";
 import { getEngineLayer } from "./lib/modules/game/engine/registry";
@@ -34,6 +34,14 @@ type RoomMetadata = {
   readonly maxPlayers: number;
 };
 
+const AI_QUOTAS = {
+  "suggest-roles": { limit: 10, windowMs: 10 * 60 * 1000 },
+  "generate-quiz": { limit: 5, windowMs: 10 * 60 * 1000 },
+  "quiz-chat": { limit: 20, windowMs: 10 * 60 * 1000 },
+} as const;
+
+type AiQuotaAction = keyof typeof AI_QUOTAS;
+
 export class RoomDO extends DurableObject {
   #mode: GameModeId = "who-am-i";
   readonly #env: Env;
@@ -52,7 +60,15 @@ export class RoomDO extends DurableObject {
           .map((s) => s.trim())
           .filter((s) => s.length > 0);
         for (const stmt of statements) {
-          ctx.storage.sql.exec(`${stmt};`);
+          try {
+            ctx.storage.sql.exec(`${stmt};`);
+          } catch (error) {
+            const isAlreadyAppliedAddColumn =
+              stmt.startsWith("ALTER TABLE") &&
+              stmt.includes("ADD COLUMN") &&
+              String(error).toLowerCase().includes("duplicate column name");
+            if (!isAlreadyAppliedAddColumn) throw error;
+          }
         }
       }
       this.#resetActivity();
@@ -91,6 +107,11 @@ export class RoomDO extends DurableObject {
     this.#resetActivity();
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith("/internal/ai-quota/")) {
+      if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+      return this.#consumeAiQuota(url);
+    }
+
     const roomMetadata = await this.#getRoomMetadata(url);
     if (roomMetadata instanceof Response) return roomMetadata;
     this.#mode = roomMetadata.mode;
@@ -98,7 +119,7 @@ export class RoomDO extends DurableObject {
     if (request.headers.get("Upgrade") === "websocket") {
       const authResult = await this.#authenticate(request, url);
       if (authResult instanceof Response) return authResult;
-      const userId = authResult;
+      const userId = authResult.id;
 
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
@@ -117,6 +138,7 @@ export class RoomDO extends DurableObject {
             roomStatus: roomMetadata.status,
             maxPlayers: roomMetadata.maxPlayers,
             roomOwnerId: roomMetadata.createdBy,
+            displayName: authResult.name,
           }),
           this.#getLayer(),
         );
@@ -147,7 +169,7 @@ export class RoomDO extends DurableObject {
     if (url.pathname.endsWith("/state")) {
       const authResult = await this.#authenticate(request, url);
       if (authResult instanceof Response) return authResult;
-      const userId = authResult;
+      const userId = authResult.id;
       const layer = this.#getLayer();
 
       try {
@@ -193,7 +215,10 @@ export class RoomDO extends DurableObject {
     return match?.[1] ? decodeURIComponent(match[1]) : null;
   }
 
-  async #authenticate(request: Request, url: URL): Promise<string | Response> {
+  async #authenticate(
+    request: Request,
+    url: URL,
+  ): Promise<{ readonly id: string; readonly name: string } | Response> {
     const requestedUserId = url.searchParams.get("userId");
     const token = url.searchParams.get("token");
     const headers = new Headers(request.headers);
@@ -207,10 +232,34 @@ export class RoomDO extends DurableObject {
       if (requestedUserId && requestedUserId !== user.id) {
         return new Response("Authenticated user mismatch", { status: 403 });
       }
-      return user.id;
+      return { id: user.id, name: user.name };
     } catch {
       return new Response("Unauthorized", { status: 401 });
     }
+  }
+
+  async #consumeAiQuota(url: URL): Promise<Response> {
+    const action = url.pathname.split("/internal/ai-quota/")[1] as AiQuotaAction | undefined;
+    if (!action || !(action in AI_QUOTAS)) {
+      return new Response("Not Found", { status: 404 });
+    }
+
+    const now = Date.now();
+    const config = AI_QUOTAS[action];
+    const key = `ai-quota:${action}`;
+    const current = await this.ctx.storage.get<AiQuotaState>(key);
+    const decision = consumeQuota(current, config, now);
+
+    if (!decision.allowed) {
+      const { retryAfterSeconds } = decision;
+      return Response.json(
+        { error: "Too many AI requests", retryAfterSeconds },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+      );
+    }
+
+    await this.ctx.storage.put(key, decision.state);
+    return new Response(null, { status: 204 });
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
