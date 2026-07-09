@@ -12,3 +12,7 @@ export class RoomNotAcceptingPlayersError extends Data.TaggedError("RoomNotAccep
   readonly code: string;
   readonly status?: string;
 }> {}
+
+export class AiRateLimitError extends Data.TaggedError("AiRateLimitError")<{
+  readonly retryAfterSeconds: number;
+}> {}

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { PlayerService, PlayerServiceLive } from "./player-service";
 import { PlayerRepository } from "./player-repository";
-import { UserNameLookup } from "../user/user-service";
+import { UserNameLookup } from "../user";
 import { DatabaseError } from "../../core";
 
 const makePlayerRepoLayer = (initialRows: any[] = []) => {
@@ -133,17 +133,16 @@ describe("PlayerService", () => {
   it("includes displayName on newly-created guest player", () =>
     Effect.gen(function* () {
       const playerService = yield* PlayerService;
-      const result = yield* playerService.create({ userId: "guest-charlie", isAdmin: false });
+      const result = yield* playerService.create({
+        userId: "guest-charlie",
+        displayName: "Charlie",
+        isAdmin: false,
+      });
       expect(result.displayName).toBe("Charlie");
     }).pipe(
       Effect.provide(
         PlayerServiceLive.pipe(
-          Layer.provide(
-            Layer.mergeAll(
-              makePlayerRepoLayer(),
-              makeNameLookupLayer({ "guest-charlie": "Charlie" }),
-            ),
-          ),
+          Layer.provide(Layer.mergeAll(makePlayerRepoLayer(), makeFailingNameLookupLayer())),
         ),
       ),
       Effect.runPromise,

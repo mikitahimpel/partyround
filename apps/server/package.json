@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "pnpm --dir ../.. dev",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "cd ../.. && pnpm exec vitest run --project server"
   },
   "dependencies": {
     "@effect/ai": "0.35.0",

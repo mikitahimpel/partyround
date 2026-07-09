@@ -50,6 +50,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check deployment safeguards
+        run: |
+          node --test scripts/deploy/production-deploy.test.mjs
+          node scripts/deploy/validate-d1-migrations.mjs
+
       - name: Check formatting and lint
         run: pnpm vpr check
 

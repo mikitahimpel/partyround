@@ -230,7 +230,7 @@
               aria-pressed={isReady}
               aria-describedby="lobby-actions-note"
             >
-              {isReady ? m.game_lobby_status_you_ready() : m.game_lobby_ready_button()}
+              {isReady ? m.game_lobby_status_you_not_ready() : m.game_lobby_ready_button()}
             </Button>
             {#if isAdmin}
               <Button

@@ -2,8 +2,9 @@ import * as Alchemy from "alchemy";
 import * as Cloudflare from "alchemy/Cloudflare";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
-import type * as Redacted from "effect/Redacted";
+import * as Redacted from "effect/Redacted";
 import type { RoomDO } from "./apps/server/src/room-do";
+import { validateProductionAuthConfig } from "./scripts/deploy/production-config.ts";
 
 const DB = Cloudflare.D1.Database("partyround-db", {
   name: "partyround-db",
@@ -21,6 +22,7 @@ const workerSecretNames = [
 ] as const;
 
 const loadWorkerSecretEnv = Effect.gen(function* () {
+  const stage = yield* Alchemy.Stage;
   const env: Record<string, Redacted.Redacted<string>> = {};
   for (const name of workerSecretNames) {
     const value = yield* Config.redacted(name).pipe(Effect.orElseSucceed(() => undefined));
@@ -28,6 +30,16 @@ const loadWorkerSecretEnv = Effect.gen(function* () {
       env[name] = value;
     }
   }
+
+  if (stage === "production") {
+    validateProductionAuthConfig({
+      BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET
+        ? Redacted.value(env.BETTER_AUTH_SECRET)
+        : undefined,
+      BETTER_AUTH_URL: env.BETTER_AUTH_URL ? Redacted.value(env.BETTER_AUTH_URL) : undefined,
+    });
+  }
+
   return env;
 });
 

@@ -48,8 +48,23 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Validate production configuration
+        run: node scripts/deploy/validate-production-env.mjs
+        env:
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL }}
+
       - name: Bootstrap Cloudflare state store
         run: pnpm alchemy cloudflare bootstrap
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # The existing production DB predates Wrangler's migration ledger. The script
+      # adopts that legacy state only after every expected table/index DDL matches.
+      # A brand-new stage must provision its D1 database once before this migrate-first flow.
+      - name: Apply tracked D1 migrations
+        run: node scripts/deploy/apply-d1-migrations.mjs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -66,29 +81,9 @@ jobs:
           GOOGLE_AI_API_KEY: ${{ secrets.GOOGLE_AI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
-      - name: Apply D1 schema
-        run: |
-          set -euo pipefail
-          tmpdir="$(mktemp -d)"
-          trap 'rm -rf "$tmpdir"' EXIT
-
-          for file in packages/server/db/src/migrations/d1/*.sql; do
-            target="$tmpdir/$(basename "$file")"
-            sed \
-              -e 's/--> statement-breakpoint//g' \
-              -e 's/CREATE TABLE `/CREATE TABLE IF NOT EXISTS `/g' \
-              -e 's/CREATE UNIQUE INDEX `/CREATE UNIQUE INDEX IF NOT EXISTS `/g' \
-              "$file" > "$target"
-            pnpm dlx wrangler@4 d1 execute partyround-db --remote --yes --file "$target"
-          done
+      - name: Smoke test production origin
+        run: node scripts/deploy/smoke-production.mjs
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Verify D1 schema
-        run: >
-          pnpm dlx wrangler@4 d1 execute partyround-db --remote --json
-          --command "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'user';"
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL }}
+          PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL }}
+          GITHUB_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}

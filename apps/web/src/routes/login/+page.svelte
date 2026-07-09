@@ -50,7 +50,7 @@
   </PublicNav>
 
   <AuthHero
-    kicker="LIVE NOW"
+    kicker={m.auth_login_kicker()}
     kickerVariant="cyan"
     title={heroTitle}
     subtitle={panelSubtitle}
@@ -60,7 +60,14 @@
       <LoginForm redirectTo={redirectTo} subtitle={panelSubtitle} />
     {/snippet}
     {#snippet sceneChip()}
-      <LiveRoomChip status="live" round="ROUND 02" code="DEMO42" playerCount={4} />
+      <LiveRoomChip
+        status="live"
+        statusLabel={m.landing_room_preview_status()}
+        round={m.landing_room_preview_round()}
+        code="DEMO42"
+        playerCount={4}
+        joinedLabel={m.landing_room_preview_players({ count: 4 })}
+      />
     {/snippet}
     {#snippet footer()}
       <AuthHeroSwitch>

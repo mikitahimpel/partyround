@@ -45,6 +45,7 @@
       title: m.landing_whoami_feature2_title(),
       copy: m.landing_whoami_feature2_copy(),
       image: "/images/props/who-am-i-stage-cutout.png",
+      webpImage: "/images/props/who-am-i-stage-cutout.webp",
     },
     {
       num: "03",
@@ -104,36 +105,38 @@
       <div class="landing-actions">
         <div class="landing-actions__row">
           <Button
-            href="/join/DEMO42"
+            href="/signup"
             size="lg"
             rel="nofollow"
             class="landing-primary-button landing-actions__btn"
           >
-            <span>{m.landing_whoami_cta_join_demo()}</span>
-            <span class="landing-button-code">DEMO42</span>
+            <span>{m.landing_whoami_cta_create()}</span>
             <ArrowRight />
           </Button>
           <Button
-            href="/login"
+            href="/online-party-games"
             size="lg"
             variant="outline"
-            rel="nofollow"
             class="landing-secondary-button landing-actions__btn"
           >
-            {m.landing_whoami_cta_create()}
+            {m.landing_whoami_nav_all_games()}
           </Button>
         </div>
       </div>
     </div>
 
-    <SceneCard src="/images/props/who-am-i-stage-cutout.png" class="landing-hero-scene">
+    <SceneCard
+      src="/images/props/who-am-i-stage-cutout.png"
+      webpSrc="/images/props/who-am-i-stage-cutout.webp"
+      class="landing-hero-scene"
+    >
       <LiveRoomChip
         status="open"
-        statusLabel={m.landing_home_hero_card_status_open()}
-        round={m.landing_whoami_card_meta_round()}
+        statusLabel={m.landing_room_preview_status()}
+        round={m.landing_room_preview_round()}
         code="DEMO42"
         playerCount={4}
-        joinedLabel={m.landing_whoami_card_players_caption({ count: 4 })}
+        joinedLabel={m.landing_room_preview_players({ count: 4 })}
       />
     </SceneCard>
   </section>
@@ -166,6 +169,9 @@
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
     artSrc="/images/props/invite-code-tile.png"
+    artWebpSrc="/images/props/invite-code-tile.webp"
+    artWidth="1536"
+    artHeight="1024"
   >
     {#snippet actions()}
       <Button

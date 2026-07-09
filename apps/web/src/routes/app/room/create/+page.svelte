@@ -44,6 +44,11 @@
   }
 </script>
 
+<svelte:head>
+  <title>{m.room_create_head_title()}</title>
+  <meta name="description" content={m.room_create_head_description()} />
+</svelte:head>
+
 <form class="create-page" onsubmit={handleSubmit}>
   <div class="create-meta-band">
     <div class="create-meta" aria-label={m.room_create_meta_aria()}>

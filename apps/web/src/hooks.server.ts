@@ -14,6 +14,52 @@ import {
 export const GENERIC_ERROR_MESSAGE = "Something went wrong";
 const isLocalDev = import.meta.env.DEV;
 
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "connect-src 'self' ws: wss:",
+  "font-src 'self' data:",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "img-src 'self' data: blob: https:",
+  "object-src 'none'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+].join("; ");
+
+export const SECURITY_RESPONSE_HEADERS = {
+  "content-security-policy": CONTENT_SECURITY_POLICY,
+  "permissions-policy":
+    "camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+} as const;
+
+export const addSecurityResponseHeaders = (
+  response: Response,
+  requestUrl: URL,
+  localDev = isLocalDev,
+): Response => {
+  // A WebSocket upgrade response cannot be reconstructed with the standard
+  // Response constructor, and document security headers do not apply to it.
+  if (response.status === 101) return response;
+
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_RESPONSE_HEADERS)) {
+    headers.set(name, value);
+  }
+  if (!localDev && requestUrl.protocol === "https:") {
+    headers.set("strict-transport-security", "max-age=31536000");
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+};
+
 const isGuestRoomPath = (pathname: string): boolean =>
   pathname.startsWith("/app/room/") && pathname !== "/app/room/create";
 
@@ -84,6 +130,9 @@ const handleDevPreviewRoutes: Handle = ({ event, resolve }) => {
   return resolve(event);
 };
 
+const handleSecurityHeaders: Handle = async ({ event, resolve }) =>
+  addSecurityResponseHeaders(await resolve(event), event.url);
+
 const handleAuth: Handle = async ({ event, resolve }) => {
   const canonicalPathname = getCanonicalUrl(event.url).pathname;
 
@@ -111,7 +160,12 @@ const handleAuth: Handle = async ({ event, resolve }) => {
   return resolve(event);
 };
 
-export const handle: Handle = sequence(handleDevPreviewRoutes, handleParaglide, handleAuth);
+export const handle: Handle = sequence(
+  handleSecurityHeaders,
+  handleDevPreviewRoutes,
+  handleParaglide,
+  handleAuth,
+);
 
 export const handleError: HandleServerError = ({ error, event, status, message }) => {
   const err = toErrorLike(error);

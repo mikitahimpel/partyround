@@ -25,6 +25,7 @@
         variant="ghost"
         size="sm"
         href="/app/dashboard"
+        aria-label={m.nav_rooms()}
         class="app-topbar__btn"
       >
         <LayoutDashboard class="app-topbar__icon" strokeWidth={1.75} />
@@ -36,6 +37,7 @@
         variant="ghost"
         size="sm"
         onclick={handleLogout}
+        aria-label={m.nav_sign_out()}
         class="app-topbar__btn"
       >
         <LogOut class="app-topbar__icon" strokeWidth={1.75} />

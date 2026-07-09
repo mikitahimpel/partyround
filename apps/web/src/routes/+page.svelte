@@ -124,32 +124,25 @@
       <div class="landing-actions">
         <div class="landing-actions__row">
           <Button
-            href="/join/DEMO42"
+            href="/signup"
             size="lg"
             rel="nofollow"
             class="landing-primary-button landing-actions__btn"
           >
-            <span>{m.landing_home_cta_enter_room()}</span>
-            <span class="landing-button-code">DEMO42</span>
+            <Sparkles />
+            <span>{m.landing_home_cta_create_lobby()}</span>
             <ArrowRight />
           </Button>
           <Button
-            href="/signup"
+            href="/online-party-games"
             size="lg"
             variant="outline"
-            rel="nofollow"
             class="landing-secondary-button landing-actions__btn"
           >
-            <Sparkles />
-            {m.landing_home_cta_create_lobby()}
+            <Gamepad2 />
+            {m.landing_home_explore_link()}
           </Button>
         </div>
-        <a
-          href="/online-party-games"
-          class="landing-explore-link"
-        >
-          {m.landing_home_explore_link()}
-        </a>
       </div>
     </div>
 
@@ -164,11 +157,11 @@
     >
       <LiveRoomChip
         status="open"
-        statusLabel={m.landing_home_hero_card_status_open()}
-        round={m.landing_home_hero_card_round()}
+        statusLabel={m.landing_room_preview_status()}
+        round={m.landing_room_preview_round()}
         code="DEMO42"
         playerCount={4}
-        joinedLabel={m.landing_home_hero_card_joined({ count: 4 })}
+        joinedLabel={m.landing_room_preview_players({ count: 4 })}
       />
     </SceneCard>
   </section>
@@ -458,19 +451,6 @@
     :global(.landing-actions__btn) {
       width: auto;
     }
-  }
-
-  .landing-explore-link {
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
-    font-weight: var(--font-semibold);
-    color: rgba(16, 16, 20, 0.55);
-    text-underline-offset: 4px;
-  }
-
-  .landing-explore-link:hover {
-    color: #0a0a0a;
-    text-decoration: underline;
   }
 
   :global(.landing-hero-scene) {

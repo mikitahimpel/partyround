@@ -15,6 +15,13 @@
       "when": 1778143770301,
       "tag": "0001_tired_ben_urich",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1783626521544,
+      "tag": "0002_cleanup_legacy_guests",
+      "breakpoints": true
     }
   ]
 }
