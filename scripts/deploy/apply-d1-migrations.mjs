@@ -188,6 +188,18 @@ export const findLegacyBaseline = (migrations, schemaRows, appliedNames = []) =>
 
 const quoteSqlString = (value) => `'${value.replaceAll("'", "''")}'`;
 
+export const buildLegacyLedgerStatements = (baseline) => [
+  `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (` +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+    "name TEXT UNIQUE, " +
+    "applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);",
+  ...baseline.map(
+    (name) =>
+      `INSERT INTO ${MIGRATIONS_TABLE} (name, applied_at) ` +
+      `VALUES (${quoteSqlString(name)}, CURRENT_TIMESTAMP);`,
+  ),
+];
+
 const ensureLegacySchemaIsTracked = async (migrations) => {
   const schemaRows = await queryD1(
     "SELECT name, type, sql FROM sqlite_master WHERE type IN ('table', 'index') ORDER BY name;",
@@ -207,15 +219,7 @@ const ensureLegacySchemaIsTracked = async (migrations) => {
   console.warn(
     `Adopting verified legacy D1 schema into Wrangler's migration ledger: ${baseline.join(", ")}`,
   );
-  const statements = [
-    `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (` +
-      "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-      "name TEXT UNIQUE, " +
-      "applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);",
-    ...baseline.map(
-      (name) => `INSERT INTO ${MIGRATIONS_TABLE} (name) VALUES (${quoteSqlString(name)});`,
-    ),
-  ];
+  const statements = buildLegacyLedgerStatements(baseline);
   await runWrangler([
     "d1",
     "execute",
