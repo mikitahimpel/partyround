@@ -96,7 +96,9 @@ describe("AuthService", () => {
     Effect.gen(function* () {
       const auth = yield* AuthService;
       const guestSession = yield* auth.createGuestSession("Alice");
-      const tampered = `${guestSession.token.slice(0, -1)}x`;
+      const [prefix, payload, signature] = guestSession.token.split(".");
+      const tamperedSignature = `${signature[0] === "A" ? "B" : "A"}${signature.slice(1)}`;
+      const tampered = `${prefix}.${payload}.${tamperedSignature}`;
       const result = yield* auth.getSession(new Headers({ authorization: `Bearer ${tampered}` }));
 
       expect(result).toBeNull();
