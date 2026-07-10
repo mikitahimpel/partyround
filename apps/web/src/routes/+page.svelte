@@ -111,69 +111,71 @@
     </div>
   </PublicNav>
 
-  <section class="landing-hero">
-    <div class="landing-hero__content">
-      <PublicKicker>{m.landing_home_hero_kicker()}</PublicKicker>
-      <div class="landing-hero__title-stack">
-        <DisplayTitle>{m.landing_home_hero_title()}</DisplayTitle>
-        <DisplayCopy>
-          {m.landing_home_hero_subtitle()}
-        </DisplayCopy>
-      </div>
+  <div class="landing-first-screen">
+    <section class="landing-hero">
+      <div class="landing-hero__content">
+        <PublicKicker>{m.landing_home_hero_kicker()}</PublicKicker>
+        <div class="landing-hero__title-stack">
+          <DisplayTitle>{m.landing_home_hero_title()}</DisplayTitle>
+          <DisplayCopy>
+            {m.landing_home_hero_subtitle()}
+          </DisplayCopy>
+        </div>
 
-      <div class="landing-actions">
-        <div class="landing-actions__row">
-          <Button
-            href="/signup"
-            size="lg"
-            rel="nofollow"
-            class="landing-primary-button landing-actions__btn"
-          >
-            <Sparkles />
-            <span>{m.landing_home_cta_create_lobby()}</span>
-            <ArrowRight />
-          </Button>
-          <Button
-            href="/online-party-games"
-            size="lg"
-            variant="outline"
-            class="landing-secondary-button landing-actions__btn"
-          >
-            <Gamepad2 />
-            {m.landing_home_explore_link()}
-          </Button>
+        <div class="landing-actions">
+          <div class="landing-actions__row">
+            <Button
+              href="/signup"
+              size="lg"
+              rel="nofollow"
+              class="landing-primary-button landing-actions__btn"
+            >
+              <Sparkles />
+              <span>{m.landing_home_cta_create_lobby()}</span>
+              <ArrowRight />
+            </Button>
+            <Button
+              href="/online-party-games"
+              size="lg"
+              variant="outline"
+              class="landing-secondary-button landing-actions__btn"
+            >
+              <Gamepad2 />
+              {m.landing_home_explore_link()}
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <SceneCard
-      src="/images/props/game-room-hero.png"
-      webpSrc="/images/props/game-room-hero.webp"
-      width="1024"
-      height="1024"
-      loading="eager"
-      fetchpriority="high"
-      class="landing-hero-scene"
-    >
-      <LiveRoomChip
-        status="open"
-        statusLabel={m.landing_room_preview_status()}
-        round={m.landing_room_preview_round()}
-        code="DEMO42"
-        playerCount={4}
-        joinedLabel={m.landing_room_preview_players({ count: 4 })}
-      />
-    </SceneCard>
-  </section>
+      <SceneCard
+        src="/images/props/game-room-hero.png"
+        webpSrc="/images/props/game-room-hero.webp"
+        width="1024"
+        height="1024"
+        loading="eager"
+        fetchpriority="high"
+        class="landing-hero-scene"
+      >
+        <LiveRoomChip
+          status="open"
+          statusLabel={m.landing_room_preview_status()}
+          round={m.landing_room_preview_round()}
+          code="DEMO42"
+          playerCount={4}
+          joinedLabel={m.landing_room_preview_players({ count: 4 })}
+        />
+      </SceneCard>
+    </section>
 
-  <section class="landing-proof" aria-label={m.landing_home_proof_label()}>
-    {#each proofPoints as point}
-      <article>
-        <strong>{point.value}</strong>
-        <span>{point.label}</span>
-      </article>
-    {/each}
-  </section>
+    <section class="landing-proof" aria-label={m.landing_home_proof_label()}>
+      {#each proofPoints as point}
+        <article>
+          <strong>{point.value}</strong>
+          <span>{point.label}</span>
+        </article>
+      {/each}
+    </section>
+  </div>
 
   <HowItPlaysSection
     kicker={m.landing_home_how_kicker()}
@@ -375,6 +377,10 @@
     padding-bottom: var(--space-16);
   }
 
+  .landing-first-screen {
+    width: 100%;
+  }
+
   .landing-hero {
     position: relative;
     z-index: 10;
@@ -390,8 +396,16 @@
   }
 
   @media (min-width: 1024px) {
+    .landing-first-screen {
+      display: flex;
+      min-height: calc(100dvh - 5rem);
+      flex-direction: column;
+    }
+
     .landing-hero {
+      flex: 1;
       grid-template-columns: 1fr 1.05fr;
+      min-height: 0;
     }
   }
 
@@ -420,7 +434,7 @@
   }
 
   :global(.public-stage.landing-stage .display-title) {
-    font-size: clamp(2.25rem, min(5.6vw, 9.5dvh), 6.25rem);
+    font-size: clamp(2.25rem, min(5vw, 7.75dvh), 5.25rem);
     line-height: 0.96;
   }
 
@@ -463,6 +477,16 @@
     :global(.landing-hero-scene) {
       justify-self: end;
       max-width: none;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .landing-hero {
+      padding-block: 0.5rem 0.75rem;
+    }
+
+    :global(.landing-hero-scene) {
+      max-width: min(100%, 32rem);
     }
   }
 
@@ -554,8 +578,12 @@
 
   @media (min-width: 1024px) {
     .landing-made-for {
-      grid-template-columns: 0.74fr 1fr;
-      align-items: center;
+      grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.08fr);
+      align-items: start;
+    }
+
+    .landing-made-for__copy {
+      padding-top: clamp(1.25rem, 3vw, 2.5rem);
     }
   }
 
@@ -568,21 +596,21 @@
 
   .landing-made-for__copy h2 {
     margin: 0;
-    max-width: 15ch;
+    max-width: 13ch;
     color: #08080a;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2rem, 4.4vw, 3.4rem);
+    font-size: clamp(2rem, 3.8vw, 3.15rem);
     font-weight: 680;
-    line-height: 1.04;
+    line-height: 1.02;
     text-wrap: balance;
   }
 
   .landing-made-for__copy p {
     margin: 0;
-    max-width: 34rem;
+    max-width: 31rem;
     color: #525258;
     font-size: 1rem;
-    line-height: 1.7;
+    line-height: 1.62;
   }
 
   .landing-made-for__actions {
@@ -611,12 +639,12 @@
 
   .landing-made-for__showcase {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   .landing-made-for__feature {
     position: relative;
-    min-height: 26rem;
+    min-height: 22rem;
     overflow: hidden;
     color: #fff;
     background: #101014;
@@ -627,11 +655,11 @@
 
   .landing-made-for__feature img {
     position: absolute;
-    right: -7rem;
-    bottom: -6.75rem;
-    width: min(34rem, 92vw);
+    right: -4rem;
+    bottom: -7.75rem;
+    width: min(31rem, 84vw);
     max-width: none;
-    opacity: 0.82;
+    opacity: 0.76;
   }
 
   .landing-made-for__shade {
@@ -648,15 +676,15 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 26rem;
-    gap: 2rem;
+    min-height: 22rem;
+    gap: 1.5rem;
     padding: clamp(1.25rem, 4vw, 1.75rem);
   }
 
   .landing-made-for__feature-top {
     display: grid;
-    gap: var(--space-4);
-    max-width: 24rem;
+    gap: var(--space-3);
+    max-width: 25rem;
   }
 
   .landing-made-for__live {
@@ -698,7 +726,7 @@
     margin: 0;
     color: #fff;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    font-size: clamp(2rem, 3.8vw, 2.8rem);
     font-weight: 650;
     line-height: 0.98;
     text-wrap: balance;
@@ -709,29 +737,28 @@
     margin-top: 1rem;
     color: rgba(255, 255, 255, 0.72);
     font-size: 0.92rem;
-    line-height: 1.55;
+    line-height: 1.5;
   }
 
   .landing-made-for__stats {
     display: grid;
-    max-width: 24rem;
-    gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 25rem;
+    gap: 1rem;
     margin: 0;
     color: rgba(255, 255, 255, 0.74);
     font-size: 0.9rem;
   }
 
   .landing-made-for__stats div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
+    display: grid;
+    gap: 0.32rem;
     padding-top: 0.82rem;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
   }
 
   .landing-made-for__stats div + div {
-    margin-top: 0.82rem;
+    margin-top: 0;
   }
 
   .landing-made-for__stats dt {
@@ -749,12 +776,7 @@
 
   .landing-made-for__tiles {
     display: grid;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow: 0 14px 34px rgba(16, 16, 20, 0.06);
-    backdrop-filter: blur(18px);
+    gap: var(--space-3);
   }
 
   @media (min-width: 640px) {
@@ -764,29 +786,25 @@
   }
 
   .landing-made-for__tiles article {
-    min-height: 10rem;
-    padding: 1.1rem;
-    border-bottom: 1px solid rgba(16, 16, 20, 0.1);
-  }
-
-  @media (min-width: 640px) {
-    .landing-made-for__tiles article:nth-child(odd) {
-      border-right: 1px solid rgba(16, 16, 20, 0.1);
-    }
-
-    .landing-made-for__tiles article:nth-last-child(-n + 2) {
-      border-bottom: 0;
-    }
-  }
-
-  .landing-made-for__tiles article:last-child {
-    border-bottom: 0;
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.78rem;
+    row-gap: 0.3rem;
+    min-height: 5.35rem;
+    padding: 0.95rem 1rem;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(16, 16, 20, 0.1);
+    border-radius: 1rem;
+    box-shadow: 0 12px 28px rgba(16, 16, 20, 0.05);
+    backdrop-filter: blur(18px);
   }
 
   .landing-made-for__tiles article :global(svg) {
+    grid-row: 1 / span 2;
     width: 1.25rem;
     height: 1.25rem;
-    margin-bottom: 1rem;
+    margin-top: 0.08rem;
     color: #101014;
   }
 
@@ -800,10 +818,10 @@
   }
 
   .landing-made-for__tiles h3 {
-    margin: 0.58rem 0 0;
+    margin: 0;
     color: #101014;
     font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
     font-weight: 650;
     line-height: 1.08;
     text-wrap: balance;
@@ -811,13 +829,13 @@
 
   @media (max-width: 640px) {
     .landing-made-for__feature {
-      min-height: 25rem;
+      min-height: 23rem;
     }
 
     .landing-made-for__feature img {
-      right: -10rem;
-      bottom: -5.75rem;
-      width: 31rem;
+      right: -9rem;
+      bottom: -6.75rem;
+      width: 29rem;
     }
 
     .landing-made-for__shade {
@@ -826,8 +844,8 @@
         linear-gradient(180deg, rgba(16, 16, 20, 0.22), rgba(16, 16, 20, 0.58));
     }
 
-    .landing-made-for__tiles article {
-      min-height: 8.75rem;
+    .landing-made-for__feature-content {
+      min-height: 23rem;
     }
   }
 
