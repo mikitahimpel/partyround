@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import { Gamepad2 } from "@lucide/svelte";
   import * as m from "$lib/paraglide/messages";
 </script>

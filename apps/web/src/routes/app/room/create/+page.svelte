@@ -3,9 +3,9 @@
   import { page } from "$app/state";
   import { createMutation } from "@tanstack/svelte-query";
   import { ArrowLeft, ArrowRight } from "@lucide/svelte";
-  import { Button } from "$lib/ui/components/button";
-  import { Input } from "$lib/ui/components/input";
-  import { Alert } from "$lib/ui/components/alert";
+  import { Button } from "@partyround/ui/button";
+  import { Input } from "@partyround/ui/input";
+  import { Alert } from "@partyround/ui/alert";
   import { getApiClient } from "$lib/core";
   import { RoomCreateForm, createRoom, type CreateRoomParams } from "$lib/modules/room";
   import type { QuizTeamMode } from "@partyround/schema";

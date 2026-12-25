@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ArrowRight, CircleAlert } from "@lucide/svelte";
-  import { Button } from "$lib/ui/components/button";
-  import { Input } from "$lib/ui/components/input";
-  import { Label } from "$lib/ui/components/label";
+  import { Button } from "@partyround/ui/button";
+  import { Input } from "@partyround/ui/input";
+  import { Label } from "@partyround/ui/label";
   import { joinRoomAsGuest } from "$lib/modules/room";
   import { getSessionStore, getApiClient } from "$lib/core";
   import * as m from "$lib/paraglide/messages";

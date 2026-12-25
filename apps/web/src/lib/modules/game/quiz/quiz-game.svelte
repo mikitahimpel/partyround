@@ -15,8 +15,8 @@
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
   import Scoreboard from "./scoreboard/scoreboard.svelte";
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
-  import { Button } from "$lib/ui/components/button";
-  import { LoadingState } from "$lib/ui/components/alert";
+  import { Button } from "@partyround/ui/button";
+  import { LoadingState } from "@partyround/ui/alert";
   import { PublicKicker } from "$lib/components/layout";
   import type {
     Player,

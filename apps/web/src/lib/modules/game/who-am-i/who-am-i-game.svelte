@@ -11,7 +11,7 @@
     PresenceRail,
     FinishedPhase,
   } from "$lib/modules/game/core";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import { useLiveQuery } from "@tanstack/svelte-db";
   import CreateRoleForm from "./create-role-view/create-role-view.svelte";
   import GuessRoleForm from "./guess-role-view/guess-role-view.svelte";

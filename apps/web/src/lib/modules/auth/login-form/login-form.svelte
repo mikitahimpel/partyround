@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ArrowRight, CircleAlert } from "@lucide/svelte";
   import { createForm } from "@tanstack/svelte-form";
-  import { Input } from "$lib/ui/components/input";
-  import { Label } from "$lib/ui/components/label";
+  import { Input } from "@partyround/ui/input";
+  import { Label } from "@partyround/ui/label";
   import { getSessionStore, getApiClient } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { login } from "../auth-service";

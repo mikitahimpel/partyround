@@ -15,14 +15,15 @@
     "@inlang/paraglide-js": "^2.18.0",
     "@json-render/core": "^0.14.1",
     "@json-render/svelte": "^0.14.1",
+    "@partyround/design-tokens": "workspace:*",
     "@partyround/schema": "workspace:*",
+    "@partyround/ui": "workspace:*",
     "@tabler/icons-svelte": "^3.34.0",
     "@tanstack/svelte-db": "^0.1.76",
     "@tanstack/svelte-form": "^1.28.5",
     "@tanstack/svelte-query": "^6.1.8",
     "canvas-confetti": "^1.9.4",
-    "effect": "^3.21.2",
-    "svelte-sonner": "^1.1.0"
+    "effect": "^3.21.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260503.1",

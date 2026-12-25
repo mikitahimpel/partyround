@@ -11,7 +11,7 @@
     getAuthIntent,
   } from "$lib/modules/auth";
   import { LiveRoomChip } from "$lib/modules/landing";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import * as m from "$lib/paraglide/messages";
 
   const redirectTo = $derived(page.url.searchParams.get("redirectTo"));

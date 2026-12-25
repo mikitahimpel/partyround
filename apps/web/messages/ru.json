@@ -581,5 +581,21 @@
   "game_quiz_chat_thinking": "Набирает…",
   "game_quiz_chat_questions_updated": "Превью обновлено ниже.",
   "game_quiz_chat_error": "Не удалось связаться с моделью. Попробуй ещё раз.",
-  "game_quiz_chat_kicker": "Итерация с ИИ"
+  "game_quiz_chat_kicker": "Итерация с ИИ",
+  "command_palette_label": "Палитра команд",
+  "command_palette_placeholder": "Поиск комнат и игр…",
+  "command_palette_empty": "Ничего не найдено",
+  "command_palette_group_rooms": "Комнаты",
+  "command_palette_group_games": "Начать игру",
+  "command_palette_group_navigate": "Перейти",
+  "command_palette_create_room": "Создать комнату",
+  "command_palette_join_room": "Войти по коду",
+  "command_palette_new_game": "Новая комната: {game}",
+  "command_palette_dashboard": "Мои комнаты",
+  "command_palette_home": "Главная",
+  "command_palette_code_placeholder": "Код комнаты",
+  "command_palette_join_code": "Войти в комнату {code}",
+  "command_palette_code_incomplete": "Код комнаты состоит из 6 символов",
+  "command_palette_open": "Открыть",
+  "command_palette_back": "Назад"
 }

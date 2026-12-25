@@ -2,15 +2,15 @@
   import { createQuery } from "@tanstack/svelte-query";
   import { ArrowRight } from "@lucide/svelte";
   import { goto } from "$app/navigation";
-  import { Button } from "$lib/ui/components/button";
-  import { Input } from "$lib/ui/components/input";
-  import { Label } from "$lib/ui/components/label";
+  import { Button } from "@partyround/ui/button";
+  import { Input } from "@partyround/ui/input";
+  import { Label } from "@partyround/ui/label";
   import { getApiClient } from "$lib/core";
   import { EmptyRooms, fetchMyRooms } from "$lib/modules/dashboard";
   import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
   import { SceneCard, LiveRoomChip } from "$lib/modules/landing";
   import { PublicKicker, PublicPanel } from "$lib/components/layout";
-  import { Alert } from "$lib/ui/components/alert";
+  import { Alert } from "@partyround/ui/alert";
   import * as m from "$lib/paraglide/messages";
 
   const apiClient = getApiClient();

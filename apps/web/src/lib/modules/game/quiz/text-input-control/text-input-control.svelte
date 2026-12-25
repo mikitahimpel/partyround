@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Input } from "$lib/ui/components/input";
-  import { Button } from "$lib/ui/components/button";
-  import { Label } from "$lib/ui/components/label";
+  import { Input } from "@partyround/ui/input";
+  import { Button } from "@partyround/ui/button";
+  import { Label } from "@partyround/ui/label";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {

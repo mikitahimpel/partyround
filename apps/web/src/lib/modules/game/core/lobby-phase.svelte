@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import { Check, Copy } from "@lucide/svelte";
-  import { toast } from "svelte-sonner";
+  import { toast } from "@partyround/ui/toast";
   import type { Player } from "@partyround/schema";
   import PlayerList from "./player-list/player-list.svelte";
   import GamePhase from "./scaffold/game-phase.svelte";

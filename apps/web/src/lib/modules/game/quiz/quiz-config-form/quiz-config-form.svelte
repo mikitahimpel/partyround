@@ -1,9 +1,9 @@
 <script lang="ts">
   import { createMutation } from "@tanstack/svelte-query";
-  import { Button } from "$lib/ui/components/button";
-  import { Input } from "$lib/ui/components/input";
-  import { Label } from "$lib/ui/components/label";
-  import * as Card from "$lib/ui/components/card";
+  import { Button } from "@partyround/ui/button";
+  import { Input } from "@partyround/ui/input";
+  import { Label } from "@partyround/ui/label";
+  import * as Card from "@partyround/ui/card";
   import { GameFormCard } from "$lib/modules/game/core";
   import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@partyround/schema";

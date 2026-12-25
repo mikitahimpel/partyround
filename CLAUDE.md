@@ -20,6 +20,8 @@ apps/
 packages/
   server/db/          # Drizzle schemas, migrations, Effect SQL layers
   shared/schema/      # Shared domain types & WS message schemas (Effect Schema)
+  shared/design-tokens/ # Colour, type, spacing, radius, elevation, motion tokens + tokens.css
+  web/ui/             # Svelte design-system components (@partyround/ui)
 ```
 
 ## Architecture & Conventions

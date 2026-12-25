@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as Card from "$lib/ui/components/card";
+  import * as Card from "@partyround/ui/card";
   import ScoreboardCard from "../scoreboard-card/scoreboard-card.svelte";
   import * as m from "$lib/paraglide/messages";
 

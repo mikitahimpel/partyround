@@ -577,5 +577,21 @@
   "game_quiz_chat_thinking": "Drafting…",
   "game_quiz_chat_questions_updated": "Updated preview below.",
   "game_quiz_chat_error": "Couldn't reach the model. Try again.",
-  "game_quiz_chat_kicker": "Iterate with AI"
+  "game_quiz_chat_kicker": "Iterate with AI",
+  "command_palette_label": "Command palette",
+  "command_palette_placeholder": "Search for rooms and games…",
+  "command_palette_empty": "No matching commands",
+  "command_palette_group_rooms": "Rooms",
+  "command_palette_group_games": "Start a game",
+  "command_palette_group_navigate": "Go to",
+  "command_palette_create_room": "Create room",
+  "command_palette_join_room": "Join room by code",
+  "command_palette_new_game": "New {game} room",
+  "command_palette_dashboard": "Dashboard",
+  "command_palette_home": "Home",
+  "command_palette_code_placeholder": "Room code",
+  "command_palette_join_code": "Join room {code}",
+  "command_palette_code_incomplete": "Room codes have 6 characters",
+  "command_palette_open": "Open",
+  "command_palette_back": "Back"
 }

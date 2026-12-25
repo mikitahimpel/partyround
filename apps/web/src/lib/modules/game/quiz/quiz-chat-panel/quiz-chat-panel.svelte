@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createMutation } from "@tanstack/svelte-query";
   import { tick } from "svelte";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
