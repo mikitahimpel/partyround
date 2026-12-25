@@ -6,13 +6,15 @@
     "alchemy": "alchemy",
     "auth:cloudflare": "alchemy login --configure alchemy.run.ts",
     "dev": "alchemy dev alchemy.run.ts",
-    "dev:vite": "cd apps/web && pnpm vite dev",
+    "dev:vite": "cd apps/web && pnpm exec vp dev",
     "vpr": "vp run",
     "deploy": "alchemy deploy alchemy.run.ts",
     "destroy": "alchemy destroy alchemy.run.ts",
     "db:generate": "cd packages/server/db && npx drizzle-kit generate"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/frontend-frameworks": "catalog:",
     "@cloudflare/workers-types": "catalog:",
     "@effect/platform-node": "catalog:",
     "@sveltejs/kit": "catalog:",

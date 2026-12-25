@@ -13,6 +13,8 @@ allowBuilds:
 strictDepBuilds: false
 
 catalog:
+  "@alchemy.run/cloudflare": "2.0.0-beta.88"
+  "@alchemy.run/frontend-frameworks": "2.0.0-beta.88"
   "@cloudflare/workers-types": "^5.20261223.1"
   "@effect/ai-anthropic": "4.2.2"
   "@effect/ai-openai-compat": "4.2.2"
@@ -48,6 +50,17 @@ catalog:
   "svelte-check": "^4.8.2"
   "svelte-sonner": "^1.2.3"
   "typescript": "^7.1.2"
-  "vite": "^8.4.6"
+  "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
   "vite-plus": "^1.12.0"
-  "vitest": "^5.1.2"
+  "vitest": "5.1.2"
+
+# Vite+ ships its own Vite core and a pinned Vitest; every Vite and Vitest consumer resolves to them.
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vitest@*: 5.1.2
+  # One @types/node keeps Vitest's peer set, and so its instance, the same in every package.
+  "@types/node": "catalog:"
+  # Advisories pulled in through drizzle-kit, tsx and paraglide-js.
+  "esbuild@<=0.24.2": "^0.25.12"
+  "esbuild@>=0.27.3 <0.28.1": "^0.28.1"
+  "semver@>=7.0.0 <7.8.6": "^7.8.6"

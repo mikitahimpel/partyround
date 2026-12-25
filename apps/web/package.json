@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "dev": "vp dev",
+    "build": "vp build",
     "paraglide:generate": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && node -e \"const f='./src/lib/paraglide/server.js';const fs=require('fs');if(fs.existsSync(f)){const c=fs.readFileSync(f,'utf8');if(!c.startsWith('// @ts-nocheck'))fs.writeFileSync(f,'// @ts-nocheck\\n'+c);}\"",
     "typecheck": "pnpm run paraglide:generate && svelte-check --tsconfig ./tsconfig.json",
-    "preview": "vite preview",
+    "preview": "vp preview",
     "prepare": "pnpm run paraglide:generate && svelte-kit sync || echo ''"
   },
   "dependencies": {
@@ -43,6 +43,7 @@
     "svelte-check": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {
