@@ -19,3 +19,9 @@ export { QuizChatService, QuizChatMessage, QuizChatReplySpec } from "./ai/quiz-c
 export { RoleSuggesterService } from "./ai/role-suggester";
 export { CoverImageService, makeCoverImageLayer } from "./ai/cover-image";
 export * from "./game-errors";
+export {
+  AiGateway,
+  type AiOperations,
+  type QuizDraft,
+  type QuizDraftRequest,
+} from "./ai/ai-gateway";

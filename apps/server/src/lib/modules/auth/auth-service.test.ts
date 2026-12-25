@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { Effect, Layer } from "effect";
-import { AuthService, makeAuthServiceLive } from "./auth-service";
+import { Effect, Layer, Option, Redacted } from "effect";
+import { AuthService, AuthServiceLive } from "./auth-service";
+import { AuthConfig } from "../../runtime/config";
 import { AuthAdapter } from "./auth-adapter";
 
 const TEST_SECRET = "test-auth-secret-at-least-16-characters";
@@ -32,7 +33,17 @@ const MockAuthAdapter = Layer.succeed(AuthAdapter, {
   },
 });
 
-const TestLayer = makeAuthServiceLive(TEST_SECRET).pipe(Layer.provide(MockAuthAdapter));
+const TestAuthConfig = Layer.succeed(AuthConfig, {
+  secret: Option.some(Redacted.make(TEST_SECRET)),
+  baseUrl: Option.none(),
+  trustedOrigins: [],
+  diagnosticToken: Option.none(),
+});
+
+const TestLayer = AuthServiceLive.pipe(
+  Layer.provide(MockAuthAdapter),
+  Layer.provide(TestAuthConfig),
+);
 
 describe("AuthService", () => {
   it("getSession returns user for valid session cookie", () =>

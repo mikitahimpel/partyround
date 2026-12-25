@@ -1,10 +1,10 @@
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer } from "better-auth/plugins";
 import { Database } from "@partyround/db";
 import * as schema from "@partyround/db/schema/user";
-import type { Env } from "../../../env";
+import { AuthConfig, authSecret } from "../../runtime/config";
 
 export type BetterAuthInstance = {
   readonly handler: (request: Request) => Promise<Response>;
@@ -29,11 +29,10 @@ const defaultTrustedOrigins = [
 
 const localTrustedOrigins = ["http://localhost:5173", "http://localhost:5179"];
 
-const splitOrigins = (value?: string) =>
-  (value ?? "")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+type OriginSettings = {
+  readonly baseUrl?: string;
+  readonly trustedOrigins?: ReadonlyArray<string>;
+};
 
 const normalizeOrigin = (value: string) => {
   try {
@@ -54,19 +53,17 @@ const isLocalOrigin = (value?: string) => {
   }
 };
 
-export const getAuthTrustedOrigins = (
-  env?: Pick<Env, "BETTER_AUTH_URL" | "BETTER_AUTH_TRUSTED_ORIGINS">,
-) =>
-  Array.from(
-    new Set(
-      [
-        ...splitOrigins(env?.BETTER_AUTH_URL),
-        ...splitOrigins(env?.BETTER_AUTH_TRUSTED_ORIGINS),
-        ...defaultTrustedOrigins,
-        ...(splitOrigins(env?.BETTER_AUTH_URL).some(isLocalOrigin) ? localTrustedOrigins : []),
-      ].map(normalizeOrigin),
-    ),
-  );
+export const getAuthTrustedOrigins = (settings: OriginSettings = {}) => {
+  const baseOrigins = settings.baseUrl ? [settings.baseUrl] : [];
+  const localOrigins = isLocalOrigin(settings.baseUrl) ? localTrustedOrigins : [];
+  const origins = [
+    ...baseOrigins,
+    ...(settings.trustedOrigins ?? []),
+    ...defaultTrustedOrigins,
+    ...localOrigins,
+  ];
+  return Array.from(new Set(origins.map(normalizeOrigin)));
+};
 
 type AuthApiDiagnosticError = {
   readonly name?: string;
@@ -92,33 +89,28 @@ const serializeAuthError = (error: unknown): AuthApiDiagnosticError => {
 
 export const getLastAuthApiError = () => lastAuthApiError;
 
-export const makeAuthAdapterLive = (
-  env?: Pick<Env, "BETTER_AUTH_SECRET" | "BETTER_AUTH_URL" | "BETTER_AUTH_TRUSTED_ORIGINS">,
-) =>
-  Layer.effect(
-    AuthAdapter,
-    Effect.gen(function* () {
-      const { client } = yield* Database;
-      const auth = betterAuth({
-        database: drizzleAdapter(client, {
-          provider: "sqlite",
-          schema,
-        }),
-        ...(env?.BETTER_AUTH_SECRET ? { secret: env.BETTER_AUTH_SECRET } : {}),
-        ...(env?.BETTER_AUTH_URL ? { baseURL: env.BETTER_AUTH_URL } : {}),
-        trustedOrigins: getAuthTrustedOrigins(env),
-        basePath: "/auth",
-        emailAndPassword: { enabled: true },
-        onAPIError: {
-          onError: (error) => {
-            lastAuthApiError = serializeAuthError(error);
-            console.error("Better Auth API error:", lastAuthApiError);
-          },
-        },
-        plugins: [bearer()],
-      });
-      return auth as unknown as BetterAuthInstance;
-    }),
-  );
+const recordAuthApiError = (error: unknown) => {
+  lastAuthApiError = serializeAuthError(error);
+  const { stack: _stack, ...summary } = lastAuthApiError;
+  Effect.runFork(Effect.logError("Better Auth API error").pipe(Effect.annotateLogs(summary)));
+};
 
-export const AuthAdapterLive = makeAuthAdapterLive();
+const makeAuthAdapter = Effect.gen(function* () {
+  const { client } = yield* Database;
+  const config = yield* AuthConfig;
+  const secret = authSecret(config);
+  const baseUrl = Option.getOrUndefined(config.baseUrl);
+  const auth = betterAuth({
+    database: drizzleAdapter(client, { provider: "sqlite", schema }),
+    ...(secret ? { secret } : {}),
+    ...(baseUrl ? { baseURL: baseUrl } : {}),
+    trustedOrigins: getAuthTrustedOrigins({ baseUrl, trustedOrigins: config.trustedOrigins }),
+    basePath: "/auth",
+    emailAndPassword: { enabled: true },
+    onAPIError: { onError: recordAuthApiError },
+    plugins: [bearer()],
+  });
+  return auth as unknown as BetterAuthInstance;
+});
+
+export const AuthAdapterLive = Layer.effect(AuthAdapter, makeAuthAdapter);

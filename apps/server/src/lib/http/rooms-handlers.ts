@@ -1,0 +1,61 @@
+import { Effect } from "effect";
+import { HttpApiBuilder } from "effect/http-api";
+import { CurrentUser, PartyRoundApi } from "@partyround/protocol";
+import { AuthService } from "../modules/auth";
+import {
+  Admission,
+  RoomFullError,
+  RoomGateway,
+  RoomNotAcceptingPlayersError,
+  RoomService,
+} from "../modules/room";
+import { toApiError } from "./api-errors";
+import { ensureJoinableStatus, requireOwnedRoom, requireRegisteredUser } from "./room-access";
+
+const DEFAULT_GUEST_NAME = "Guest";
+
+const admitOrFail = (code: string) =>
+  Admission.$match({
+    Admitted: () => Effect.void,
+    RoomFull: () => Effect.fail(new RoomFullError({ code })),
+    Closed: () => Effect.fail(new RoomNotAcceptingPlayersError({ code })),
+  });
+
+export const RoomsHandlersLive = HttpApiBuilder.group(PartyRoundApi, "rooms", (handlers) =>
+  Effect.gen(function* () {
+    const rooms = yield* RoomService;
+    const gateway = yield* RoomGateway;
+    const auth = yield* AuthService;
+
+    return handlers
+      .handle("create", ({ payload }) =>
+        Effect.gen(function* () {
+          const user = yield* requireRegisteredUser();
+          return yield* rooms.create({ ...payload, createdBy: user.id });
+        }).pipe(Effect.catch(toApiError)),
+      )
+      .handle("list", () =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          return yield* rooms.listByUser(user.id);
+        }).pipe(Effect.catch(toApiError)),
+      )
+      .handle("get", ({ params }) => rooms.getByCode(params.code).pipe(Effect.catch(toApiError)))
+      .handle("update", ({ params, payload }) =>
+        Effect.gen(function* () {
+          yield* requireOwnedRoom(rooms, params.code);
+          return yield* rooms.update(params.code, payload);
+        }).pipe(Effect.catch(toApiError)),
+      )
+      .handle("join", ({ params, payload }) =>
+        Effect.gen(function* () {
+          const room = yield* rooms.getByCode(params.code);
+          yield* ensureJoinableStatus(room);
+          const admission = yield* gateway.admission(params.code);
+          yield* admitOrFail(params.code)(admission);
+          const guest = yield* auth.createGuestSession(payload.displayName ?? DEFAULT_GUEST_NAME);
+          return { room, userId: guest.userId, token: guest.token };
+        }).pipe(Effect.catch(toApiError)),
+      );
+  }),
+);

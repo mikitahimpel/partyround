@@ -20,3 +20,13 @@ export class RoomNotAcceptingPlayersError extends Schema.TaggedError<RoomNotAcce
 export class AiRateLimitError extends Schema.TaggedError<AiRateLimitError>()("AiRateLimitError", {
   retryAfterSeconds: Schema.Number,
 }) {}
+
+export class RoomAccessDeniedError extends Schema.TaggedError<RoomAccessDeniedError>()(
+  "RoomAccessDeniedError",
+  { message: Schema.String },
+) {}
+
+export class RoomGatewayError extends Schema.TaggedError<RoomGatewayError>()("RoomGatewayError", {
+  message: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
+}) {}
