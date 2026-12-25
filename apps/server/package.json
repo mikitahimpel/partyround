@@ -14,23 +14,18 @@
     "test": "cd ../.. && pnpm exec vitest run --project server"
   },
   "dependencies": {
-    "@effect/ai": "0.35.0",
-    "@effect/ai-anthropic": "0.25.0",
-    "@effect/ai-google": "0.14.0",
-    "@effect/experimental": "0.60.0",
-    "@effect/platform": "^0.96.1",
-    "@effect/rpc": "0.75.0",
-    "@effect/sql-drizzle": "^0.50.0",
+    "@effect/ai-anthropic": "catalog:",
+    "@effect/ai-openai-compat": "catalog:",
     "@partyround/db": "workspace:*",
     "@partyround/schema": "workspace:*",
-    "better-auth": "^1.6.11",
-    "drizzle-orm": "^0.45.2",
-    "effect": "^3.21.2",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:",
     "hono": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260503.1",
+    "@cloudflare/workers-types": "catalog:",
     "typescript": "catalog:",
-    "vitest": "^4.1.5"
+    "vitest": "catalog:"
   }
 }
