@@ -1,13 +1,7 @@
 {
   "extends": "$app/tsconfig",
-  "include": [
-    "src",
-    "*"
-  ],
-  "exclude": [
-    "src/service-worker",
-    "worker.ts"
-  ],
+  "include": ["src", "*"],
+  "exclude": ["src/service-worker", "worker.ts"],
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -19,10 +13,7 @@
     "strict": true,
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "types": [
-      "$app/types",
-      "@cloudflare/workers-types"
-    ]
+    "types": ["$app/types", "@cloudflare/workers-types"]
   },
   "contentMappers": [
     {
