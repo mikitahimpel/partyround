@@ -3,12 +3,14 @@ import { Schema } from "effect";
 export const GameModeId = Schema.Literals(["who-am-i", "quiz"]);
 export type GameModeId = typeof GameModeId.Type;
 
-export const GameStatus = Schema.Literals(["waiting",
+export const GameStatus = Schema.Literals([
+  "waiting",
   "planning",
   "playing",
   "paused",
   "finished",
-  "round-ended"]);
+  "round-ended",
+]);
 export type GameStatus = typeof GameStatus.Type;
 
 export const Game = Schema.Struct({

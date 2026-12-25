@@ -3,7 +3,8 @@ import { Schema } from "effect";
 export const QuizDifficulty = Schema.Literals(["easy", "medium", "hard", "mixed"]);
 export type QuizDifficulty = typeof QuizDifficulty.Type;
 
-export const QuizCategory = Schema.Literals(["geography",
+export const QuizCategory = Schema.Literals([
+  "geography",
   "history",
   "science",
   "nature",
@@ -18,7 +19,8 @@ export const QuizCategory = Schema.Literals(["geography",
   "persons",
   "food",
   "languages",
-  "general"]);
+  "general",
+]);
 export type QuizCategory = typeof QuizCategory.Type;
 
 export const QuizTeamMode = Schema.Literals(["ffa", "teams"]);
