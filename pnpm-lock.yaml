@@ -24,6 +24,9 @@ catalogs:
     '@effect/platform-node':
       specifier: 4.2.2
       version: 4.2.2
+    '@effect/vitest':
+      specifier: 4.2.2
+      version: 4.2.2
     '@fontsource-variable/inter':
       specifier: ^5.3.2
       version: 5.3.2
@@ -96,9 +99,6 @@ catalogs:
     effect:
       specifier: 4.2.2
       version: 4.2.2
-    hono:
-      specifier: ^5.0.5
-      version: 5.0.5
     jsdom:
       specifier: ^31.3.0
       version: 31.3.0
@@ -187,6 +187,9 @@ importers:
       '@partyround/db':
         specifier: workspace:*
         version: link:../../packages/server/db
+      '@partyround/protocol':
+        specifier: workspace:*
+        version: link:../../packages/shared/protocol
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../packages/shared/schema
@@ -199,13 +202,13 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 4.2.2
-      hono:
-        specifier: 'catalog:'
-        version: 5.0.5
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
         version: 5.20261223.1
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -340,6 +343,25 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+
+  packages/shared/protocol:
+    dependencies:
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/shared/schema:
     dependencies:
@@ -894,6 +916,12 @@ packages:
     resolution: {integrity: sha512-nRo5pXxwL0GOIvKDbfX8v49ke2hLHSGP5UJESNXx87E4P0ykzSSzHu2n4fiUNJjgqEB7KubkKVfKgcMiL3GuOw==}
     peerDependencies:
       effect: ^4.2.2
+
+  '@effect/vitest@4.2.2':
+    resolution: {integrity: sha512-AGtOutaOrjsVsRKEcx+1cn8Q+uySJNGrXS30QlHWEs0RpphJ7oWw6Z8KC0oB2frQk/Te0zwwSBBcr307nvYpzw==}
+    peerDependencies:
+      effect: ^4.2.2
+      vitest: 5.1.2
 
   '@emnapi/core@1.11.1':
     resolution: {integrity: sha512-RSvbQmHzdKzNsLYa/wHrbc3KN4sYLKAdPZxqiM2HATqv/SBk2/ENSHpvXGaLOMcsAyz0poEGqkmmKYG3OWiJEQ==}
@@ -3141,10 +3169,6 @@ packages:
   get-tsconfig@4.13.7:
     resolution: {integrity: sha512-7tN6rFgBlMgpBML5j8typ92BKFi2sFQvIdpAqLA2beia5avZDrMs0FLZiM5etShWq5irVyGcGMEA1jcDaK7A/Q==}
 
-  hono@5.0.5:
-    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
-    engines: {node: '>=22.12.0'}
-
   html-encoding-sniffer@7.0.0:
     resolution: {integrity: sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==}
     engines: {node: ^22.13.0 || >=24.0.0}
@@ -4290,6 +4314,11 @@ snapshots:
     dependencies:
       '@cloudflare/workers-types': 5.20261217.1
       effect: 4.2.2
+
+  '@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2)':
+    dependencies:
+      effect: 4.2.2
+      vitest: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
 
   '@emnapi/core@1.11.1':
     dependencies:
@@ -5824,8 +5853,6 @@ snapshots:
   get-tsconfig@4.13.7:
     dependencies:
       resolve-pkg-maps: 1.0.0
-
-  hono@5.0.5: {}
 
   html-encoding-sniffer@7.0.0(@noble/hashes@2.2.0):
     dependencies:

@@ -1,5 +1,9 @@
 import { defineConfig } from "vite-plus";
 
+// Vite+ swaps `vitest` for its own copy only in transformed code, so @effect/vitest is inlined to
+// register its tests with the runner that is actually running.
+const EFFECT_VITEST_INLINE = ["@effect/vitest"];
+
 export default defineConfig({
   run: {
     tasks: {
@@ -8,6 +12,7 @@ export default defineConfig({
         command: [
           "pnpm --dir apps/web run typecheck",
           "pnpm --dir packages/shared/schema run typecheck",
+          "pnpm --dir packages/shared/protocol run typecheck",
           "pnpm --dir packages/shared/design-tokens run typecheck",
           "pnpm --dir packages/web/ui run typecheck",
           "pnpm --dir packages/server/db run typecheck",
@@ -27,6 +32,14 @@ export default defineConfig({
         test: {
           name: "server",
           include: ["apps/server/src/**/*.test.ts"],
+          server: { deps: { inline: EFFECT_VITEST_INLINE } },
+        },
+      },
+      {
+        test: {
+          name: "protocol",
+          include: ["packages/shared/protocol/src/**/*.test.ts"],
+          server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
       {
