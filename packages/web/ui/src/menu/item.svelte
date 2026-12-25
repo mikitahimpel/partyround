@@ -30,14 +30,15 @@
     user-select: none;
     align-items: center;
     gap: var(--space-2);
-    border-radius: var(--radius-sm);
-    padding: var(--space-1_5) var(--space-2);
-    font-size: var(--text-sm);
+    border-radius: calc(var(--radius-lg) - var(--space-1));
+    min-height: var(--space-8);
+    padding: 0 var(--space-2);
+    font-size: var(--text-callout);
     outline: none;
   }
   :global(.ui-dropdown-item[data-highlighted]) {
-    background: var(--accent);
-    color: var(--accent-foreground);
+    background: var(--color-fill-hover);
+    color: var(--color-foreground);
   }
   :global(.ui-dropdown-item[data-disabled]) {
     pointer-events: none;
@@ -47,16 +48,13 @@
     padding-left: var(--space-8);
   }
   :global(.ui-dropdown-item[data-variant="destructive"]) {
-    color: var(--destructive);
+    color: var(--color-danger-text);
   }
   :global(.ui-dropdown-item[data-variant="destructive"][data-highlighted]) {
-    background: color-mix(in oklch, var(--destructive) 10%, transparent);
-  }
-  :global(.dark .ui-dropdown-item[data-variant="destructive"][data-highlighted]) {
-    background: color-mix(in oklch, var(--destructive) 20%, transparent);
+    background: color-mix(in oklch, var(--color-danger-text) 10%, transparent);
   }
   :global(.ui-dropdown-item[data-variant="destructive"] svg) {
-    color: var(--destructive) !important;
+    color: var(--color-danger-text) !important;
   }
   :global(.ui-dropdown-item svg) {
     pointer-events: none;
@@ -67,6 +65,6 @@
     height: var(--space-4);
   }
   :global(.ui-dropdown-item svg:not([class*="text-"])) {
-    color: var(--muted-foreground);
+    color: var(--color-foreground-subtle);
   }
 </style>

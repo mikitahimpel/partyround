@@ -20,7 +20,7 @@
     fetchRoomState,
   } from "$lib/modules/game/core";
   import { fetchRoomByCode } from "$lib/modules/room";
-  import { Alert } from "$lib/ui/components/alert";
+  import { Alert } from "@partyround/ui/alert";
   import type { GameModeId, Room } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import RoomLoadingState from "./room-loading-state.svelte";

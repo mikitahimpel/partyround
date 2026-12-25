@@ -1,12 +1,12 @@
 <script lang="ts">
   import { Languages } from "@lucide/svelte";
   import { page } from "$app/state";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
-  } from "$lib/ui/components/dropdown-menu";
+  } from "@partyround/ui/menu";
   import {
     getLocale,
     locales,

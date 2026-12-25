@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { Button } from "$lib/ui/components/button";
-  import { LoadingState } from "$lib/ui/components/alert";
+  import { Button } from "@partyround/ui/button";
+  import { LoadingState } from "@partyround/ui/alert";
   import SingleSelectControl from "./single-select-control/single-select-control.svelte";
   import MultiSelectControl from "./multi-select-control/multi-select-control.svelte";
   import TextInputControl from "./text-input-control/text-input-control.svelte";

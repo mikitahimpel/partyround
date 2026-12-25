@@ -1,5 +1,5 @@
 <script lang="ts">
-  import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
+  import { PlayerAvatar as AvatarCircle } from "@partyround/ui/avatar";
   import * as m from "$lib/paraglide/messages";
 
   interface PodiumEntry {

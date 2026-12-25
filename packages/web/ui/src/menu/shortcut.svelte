@@ -1,29 +1,28 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import { Kbd, type ShortcutKey } from "../kbd/index.ts";
 
-  let {
-    ref = $bindable(null),
-    class: className,
-    children,
-    ...restProps
-  }: WithElementRef<HTMLAttributes<HTMLSpanElement>> = $props();
+  type Props = HTMLAttributes<HTMLSpanElement> & {
+    keys?: ReadonlyArray<ShortcutKey>;
+  };
+
+  let { keys, class: className, children, ...restProps }: Props = $props();
 </script>
 
-<span
-  bind:this={ref}
-  data-slot="dropdown-menu-shortcut"
-  class="ui-dropdown-shortcut {className ?? ''}"
-  {...restProps}
->
-  {@render children?.()}
+<span data-slot="dropdown-menu-shortcut" class="ui-dropdown-shortcut {className ?? ''}" {...restProps}>
+  {#if keys}
+    <Kbd {keys} />
+  {:else}
+    {@render children?.()}
+  {/if}
 </span>
 
 <style>
   .ui-dropdown-shortcut {
+    display: inline-flex;
     margin-left: auto;
-    font-size: var(--text-xs);
-    letter-spacing: normal;
-    color: var(--muted-foreground);
+    padding-left: var(--space-4);
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-caption);
   }
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
   import type { HTMLAttributes } from "svelte/elements";
 
   let {
@@ -23,10 +23,10 @@
   .card-footer {
     display: flex;
     align-items: center;
-    padding-left: var(--space-6);
-    padding-right: var(--space-6);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
   }
   :global(.border-t) .card-footer {
-    padding-top: var(--space-6);
+    padding-top: var(--space-5);
   }
 </style>

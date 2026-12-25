@@ -9,7 +9,7 @@
     PublicPanel,
     PublicStage,
   } from "$lib/components/layout";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import * as m from "$lib/paraglide/messages";
 
   const isNotFound = $derived(page.status === 404);

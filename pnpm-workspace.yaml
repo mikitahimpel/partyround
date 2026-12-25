@@ -2,6 +2,7 @@ packages:
   - "apps/*"
   - "packages/shared/*"
   - "packages/server/*"
+  - "packages/web/*"
 
 allowBuilds:
   esbuild: true

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
 
   let {
     ref = $bindable(null),
@@ -21,7 +21,7 @@
 
 <style>
   .card-content {
-    padding-left: var(--space-6);
-    padding-right: var(--space-6);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
   }
 </style>

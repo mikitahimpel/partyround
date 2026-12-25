@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import Confetti from "$lib/ui/components/confetti.svelte";
-  import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
+  import { PlayerAvatar as AvatarCircle } from "@partyround/ui/avatar";
   import GamePhase from "./scaffold/game-phase.svelte";
   import Podium from "./podium.svelte";
   import * as m from "$lib/paraglide/messages";

@@ -24,17 +24,30 @@
 
 <style>
   :global(.ui-dropdown-content) {
-    z-index: 50;
-    min-width: 8rem;
     max-height: var(--bits-dropdown-menu-content-available-height);
-    transform-origin: var(--bits-dropdown-menu-content-transform-origin);
-    overflow-y: auto;
+    z-index: 50;
+    min-width: 12rem;
     overflow-x: hidden;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--popover);
-    color: var(--popover-foreground);
+    overflow-y: auto;
     padding: var(--space-1);
-    box-shadow: var(--shadow-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-raised);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-popover);
+    transform-origin: var(--bits-dropdown-menu-content-transform-origin);
+    font-size: var(--text-callout);
+    line-height: var(--text-callout--line-height);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.ui-dropdown-content[data-state="open"]) {
+      animation: ui-menu-in var(--duration-fast) var(--ease-out);
+    }
+  }
+  @keyframes -global-ui-menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
   }
 </style>

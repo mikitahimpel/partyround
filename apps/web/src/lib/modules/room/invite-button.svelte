@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import { Copy, Share2, Check } from "@lucide/svelte";
   import { useInvite } from "./use-invite.svelte";
   import * as m from "$lib/paraglide/messages";

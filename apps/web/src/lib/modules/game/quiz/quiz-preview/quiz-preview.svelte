@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Button } from "$lib/ui/components/button";
-  import * as Card from "$lib/ui/components/card";
+  import { Button } from "@partyround/ui/button";
+  import * as Card from "@partyround/ui/card";
   import { GameCommandRow, GameFormCard } from "$lib/modules/game/core";
   import type { QuizQuestion } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";

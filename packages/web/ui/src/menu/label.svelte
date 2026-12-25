@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
   import type { HTMLAttributes } from "svelte/elements";
 
   let {
@@ -25,9 +25,13 @@
 
 <style>
   .ui-dropdown-label {
-    padding: var(--space-1_5) var(--space-2);
-    font-size: var(--text-sm);
-    font-weight: var(--font-semibold);
+    display: flex;
+    align-items: center;
+    min-height: var(--space-7);
+    padding: 0 var(--space-2);
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-caption);
+    font-weight: var(--text-caption--font-weight);
   }
   .ui-dropdown-label[data-inset] {
     padding-left: var(--space-8);

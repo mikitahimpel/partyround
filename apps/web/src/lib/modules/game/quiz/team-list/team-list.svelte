@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as Card from "$lib/ui/components/card";
+  import * as Card from "@partyround/ui/card";
   import { GameFormCard } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
 

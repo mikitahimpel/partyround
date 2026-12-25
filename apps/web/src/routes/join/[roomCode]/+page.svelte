@@ -4,7 +4,7 @@
   import Seo from "$lib/components/seo.svelte";
   import { BrandLockup, PublicNav, PublicStage } from "$lib/components/layout";
   import { AuthHero, AuthHeroSwitch, GuestJoinForm } from "$lib/modules/auth";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import * as m from "$lib/paraglide/messages";
 
   const roomCode = page.params.roomCode ?? "";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
   import type { HTMLAttributes } from "svelte/elements";
 
   let {
@@ -25,9 +25,9 @@
     grid-auto-rows: min-content;
     grid-template-rows: auto auto;
     align-items: start;
-    gap: var(--space-1_5);
-    padding-left: var(--space-6);
-    padding-right: var(--space-6);
+    gap: var(--space-1);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
     container-type: inline-size;
     container-name: card-header;
   }
@@ -35,6 +35,6 @@
     grid-template-columns: 1fr auto;
   }
   :global(.border-b) .card-header {
-    padding-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
   }
 </style>

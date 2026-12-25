@@ -1,35 +1,26 @@
-const COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#f59e0b",
-  "#84cc16",
-  "#22c55e",
-  "#14b8a6",
-  "#06b6d4",
-  "#3b82f6",
-  "#6366f1",
-  "#8b5cf6",
-  "#a855f7",
-  "#ec4899",
-] as const;
+import { playerColors } from "@partyround/design-tokens";
 
-function hashString(str: string): number {
+const HASH_SHIFT = 5;
+
+function hashName(name: string): number {
   let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash << 5) - hash + str.charCodeAt(i);
+  for (const character of name) {
+    hash = (hash << HASH_SHIFT) - hash + character.charCodeAt(0);
     hash |= 0;
   }
   return Math.abs(hash);
 }
 
-export function getAvatarColor(name: string): string {
-  return COLORS[hashString(name) % COLORS.length];
+/** The seat colour a name always gets, as a CSS variable from the design tokens. */
+export function playerColor(name: string): string {
+  const seat = (hashName(name) % playerColors.length) + 1;
+  return `var(--color-player-${seat})`;
 }
 
-export function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
   }
-  return name.slice(0, 2).toUpperCase();
+  return name.trim().slice(0, 2).toUpperCase();
 }

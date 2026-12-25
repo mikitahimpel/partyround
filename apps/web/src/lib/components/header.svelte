@@ -1,6 +1,6 @@
 <script lang="ts">
   import { LayoutDashboard, LogOut } from "@lucide/svelte";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import { getSessionStore, getApiClient } from "$lib/core";
   import { logout } from "$lib/modules/auth/auth-service";
   import LanguageSwitcher from "./language-switcher.svelte";

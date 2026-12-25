@@ -2,7 +2,7 @@
   import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
   import CheckIcon from "@lucide/svelte/icons/check";
   import MinusIcon from "@lucide/svelte/icons/minus";
-  import type { WithoutChildrenOrChild } from "$lib/ui/utils.js";
+  import type { WithoutChildrenOrChild } from "../utils/types.ts";
   import type { Snippet } from "svelte";
 
   let {
@@ -45,14 +45,14 @@
     user-select: none;
     align-items: center;
     gap: var(--space-2);
-    border-radius: var(--radius-sm);
+    border-radius: calc(var(--radius-lg) - var(--space-1));
     padding: var(--space-1_5) var(--space-2) var(--space-1_5) var(--space-8);
-    font-size: var(--text-sm);
+    font-size: var(--text-callout);
     outline: none;
   }
   :global(.ui-dropdown-checkbox-item:focus) {
-    background: var(--accent);
-    color: var(--accent-foreground);
+    background: var(--color-fill-hover);
+    color: var(--color-foreground);
   }
   :global(.ui-dropdown-checkbox-item[data-disabled]) {
     pointer-events: none;

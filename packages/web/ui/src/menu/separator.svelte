@@ -19,6 +19,6 @@
   :global(.ui-dropdown-separator) {
     height: 1px;
     margin: var(--space-1) calc(-1 * var(--space-1));
-    background: var(--border);
+    background: var(--color-border);
   }
 </style>

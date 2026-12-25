@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
 
   let {
     ref = $bindable(null),
@@ -21,8 +21,8 @@
 
 <style>
   .card-description {
-    font-size: var(--text-sm);
-    line-height: var(--leading-base);
-    color: #737373;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
   }
 </style>

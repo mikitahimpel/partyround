@@ -2,7 +2,7 @@
   import "../app.css";
   import { QueryClientProvider, QueryClient } from "@tanstack/svelte-query";
   import { setApiClient, createApiClient, setSessionStore, createSessionStore } from "$lib/core";
-  import { Toaster } from "svelte-sonner";
+  import { Toaster } from "@partyround/ui/toast";
 
   let { children } = $props();
 
@@ -16,4 +16,4 @@
 <QueryClientProvider client={queryClient}>
   {@render children()}
 </QueryClientProvider>
-<Toaster richColors position="top-right" />
+<Toaster position="top-right" />

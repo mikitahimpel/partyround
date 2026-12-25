@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as Card from "$lib/ui/components/card";
-  import AvatarCircle from "$lib/ui/components/avatar-circle.svelte";
+  import * as Card from "@partyround/ui/card";
+  import { PlayerAvatar as AvatarCircle } from "@partyround/ui/avatar";
   import PlayerListGrid from "../scaffold/player-list-grid.svelte";
   import type { Player } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";

@@ -18,15 +18,13 @@
 <style>
   :global(.label) {
     display: flex;
-    user-select: none;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-xs);
-    font-weight: var(--font-semibold);
-    text-transform: uppercase;
-    line-height: 1;
-    letter-spacing: normal;
-    color: #737373;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-callout--line-height);
+    user-select: none;
   }
   :global(.peer:disabled ~ .label),
   :global([data-disabled="true"] .label) {

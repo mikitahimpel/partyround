@@ -3,7 +3,7 @@
     HTMLInputAttributes,
     HTMLInputTypeAttribute,
   } from "svelte/elements";
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
 
   type InputType = Exclude<HTMLInputTypeAttribute, "file">;
 
@@ -48,57 +48,66 @@
 
 <style>
   .input {
+    --input-height: var(--space-9);
     display: flex;
     width: 100%;
     min-width: 0;
-    height: var(--space-11);
-    border-radius: var(--radius-lg);
-    border: 1px solid rgba(10, 10, 10, 0.12);
-    background: rgba(255, 255, 255, 0.78);
-    padding: var(--space-2) var(--space-3_5);
-    font-size: var(--text-sm);
-    font-weight: var(--font-medium);
-    color: #0a0a0a;
+    height: var(--input-height);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-fill);
+    color: var(--color-foreground);
+    font-size: var(--text-body);
+    letter-spacing: var(--text-body--letter-spacing);
     outline: none;
-    transition: border-color var(--duration-base), box-shadow var(--duration-base);
+    transition:
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      background-color var(--duration-fast) ease;
   }
   .input--file {
-    padding-top: var(--space-2);
-    padding-bottom: 0;
+    padding-top: var(--space-1_5);
   }
   .input::placeholder {
-    color: #a3a3a3;
+    color: var(--color-foreground-subtle);
   }
   .input::selection {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--color-accent-soft);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .input:hover {
+      border-color: var(--color-border-strong);
+    }
   }
   .input:focus-visible {
-    border-color: rgba(10, 10, 10, 0.28);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 45%, transparent);
+    border-color: var(--color-accent);
+    background: transparent;
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
   }
   .input:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
   .input[aria-invalid="true"] {
-    border-color: var(--destructive);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px var(--color-danger-soft);
   }
   .input[type="number"] {
+    font-variant-numeric: tabular-nums;
     -moz-appearance: textfield;
     appearance: textfield;
   }
   .input[type="number"]::-webkit-outer-spin-button,
   .input[type="number"]::-webkit-inner-spin-button {
-    -webkit-appearance: none;
     margin: 0;
+    -webkit-appearance: none;
   }
-
-  :global(.dark) .input {
-    background: color-mix(in oklch, var(--input) 30%, transparent);
-  }
-  :global(.dark) .input[aria-invalid="true"] {
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 40%, transparent);
+  /* 16px text stops iOS Safari from zooming into a focused field. */
+  @media (pointer: coarse) {
+    .input {
+      --input-height: var(--space-11);
+      font-size: var(--text-body-lg);
+    }
   }
 </style>

@@ -22,9 +22,13 @@
 
 <style>
   :global(.ui-dropdown-group-heading) {
-    padding: var(--space-1_5) var(--space-2);
-    font-size: var(--text-sm);
-    font-weight: var(--font-semibold);
+    display: flex;
+    align-items: center;
+    min-height: var(--space-7);
+    padding: 0 var(--space-2);
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-caption);
+    font-weight: var(--text-caption--font-weight);
   }
   :global(.ui-dropdown-group-heading[data-inset]) {
     padding-left: var(--space-8);

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
 
   let {
     ref = $bindable(null),
@@ -13,7 +13,7 @@
 <div
   bind:this={ref}
   data-slot="card-title"
-  class="card-title font-clash {className ?? ''}"
+  class="card-title {className ?? ''}"
   {...restProps}
 >
   {@render children?.()}
@@ -21,10 +21,10 @@
 
 <style>
   .card-title {
-    font-size: var(--text-2xl);
-    font-weight: var(--font-semibold);
-    line-height: 1;
-    letter-spacing: normal;
-    color: #0a0a0a;
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--text-title-3--font-weight);
+    line-height: var(--text-title-3--line-height);
+    letter-spacing: var(--text-title-3--letter-spacing);
   }
 </style>

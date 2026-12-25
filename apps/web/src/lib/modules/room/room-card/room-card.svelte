@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowRight, Users } from "@lucide/svelte";
-  import * as Card from "$lib/ui/components/card";
+  import * as Card from "@partyround/ui/card";
   import RoomThumb from "../room-thumb/room-thumb.svelte";
   import type { Room } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";

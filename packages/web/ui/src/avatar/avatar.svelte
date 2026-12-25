@@ -19,10 +19,11 @@
   :global(.ui-avatar) {
     position: relative;
     display: flex;
-    width: var(--space-12);
-    height: var(--space-12);
     flex-shrink: 0;
+    width: var(--avatar-size, var(--space-8));
+    height: var(--avatar-size, var(--space-8));
     overflow: hidden;
-    border-radius: 1rem;
+    border-radius: var(--radius-full);
+    box-shadow: inset 0 0 0 1px var(--color-border);
   }
 </style>

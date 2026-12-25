@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
 
   type Props = {
     disabled?: boolean;

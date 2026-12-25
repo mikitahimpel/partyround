@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { WithElementRef } from "../utils/types.ts";
 
   let {
     ref = $bindable(null),
@@ -20,25 +20,18 @@
 </div>
 
 <style>
-  /* Public style API: consumers can recolor surfaces via component-level
-     `--card-bg=`, `--card-border=`, `--card-shadow=`, `--card-radius=`,
-     `--card-backdrop=` without fighting source-order specificity.
-     Defaults below are the byte-equivalent originals. */
+  /* Public style API: consumers recolor a card with `--card-bg`, `--card-border`,
+     `--card-shadow`, `--card-radius` and `--card-backdrop` instead of fighting specificity. */
   .card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    padding-top: var(--space-7);
-    padding-bottom: var(--space-7);
-    color: var(--card-foreground);
-    background: var(--card-bg, rgba(255, 255, 255, 0.74));
-    border: var(--card-border, 1px solid rgba(16, 16, 20, 0.1));
-    border-radius: var(--card-radius, var(--radius));
-    box-shadow: var(
-      --card-shadow,
-      0 28px 80px rgba(16, 16, 20, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.72)
-    );
-    backdrop-filter: var(--card-backdrop, blur(22px));
+    gap: var(--space-4);
+    padding: var(--space-5) 0;
+    border: var(--card-border, 1px solid var(--color-border));
+    border-radius: var(--card-radius, var(--radius-xl));
+    background: var(--card-bg, var(--color-surface));
+    color: var(--color-foreground);
+    box-shadow: var(--card-shadow, var(--shadow-edge), var(--shadow-sm));
+    backdrop-filter: var(--card-backdrop, none);
   }
 </style>

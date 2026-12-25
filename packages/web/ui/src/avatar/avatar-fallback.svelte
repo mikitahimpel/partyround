@@ -18,13 +18,13 @@
 <style>
   :global(.ui-avatar-fallback) {
     display: flex;
-    width: 100%;
-    height: 100%;
     align-items: center;
     justify-content: center;
-    border-radius: 1rem;
-    background: var(--muted);
-    font-weight: var(--font-bold);
-    font-size: var(--text-2xl);
+    width: 100%;
+    height: 100%;
+    background: var(--color-fill-active);
+    color: var(--color-foreground-muted);
+    font-size: calc(var(--avatar-size, var(--space-8)) * 0.4);
+    font-weight: var(--font-weight-semibold);
   }
 </style>

@@ -1,18 +1,16 @@
 <script lang="ts" module>
-  import type {
-    HTMLAnchorAttributes,
-    HTMLButtonAttributes,
-  } from "svelte/elements";
-  import type { WithElementRef } from "$lib/ui/utils.js";
+  import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
+  import type { WithElementRef } from "../utils/types.ts";
 
   export type ButtonVariant =
     | "default"
-    | "destructive"
-    | "outline"
+    | "accent"
     | "secondary"
+    | "outline"
     | "ghost"
+    | "destructive"
     | "link";
-  export type ButtonSize = "default" | "sm" | "lg" | "icon";
+  export type ButtonSize = "sm" | "default" | "lg" | "icon" | "icon-sm";
 
   export type ButtonProps = WithElementRef<HTMLButtonAttributes> &
     WithElementRef<HTMLAnchorAttributes> & {
@@ -63,164 +61,137 @@
 
 <style>
   .btn {
+    --btn-height: var(--space-9);
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    white-space: nowrap;
-    font-weight: var(--font-semibold);
-    outline: none;
-    border: 0;
-    cursor: pointer;
-    transition: all var(--duration-base);
+    height: var(--btn-height);
+    padding: 0 var(--space-3_5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
     background: transparent;
-    -webkit-tap-highlight-color: transparent;
+    color: var(--color-foreground);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--text-body--letter-spacing);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      color var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-out);
   }
   .btn:focus-visible {
-    border-color: var(--ring);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 45%, transparent);
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
   .btn:active {
-    transform: translateY(1px);
+    transform: scale(0.97);
   }
   .btn[disabled],
   .btn[aria-disabled="true"] {
     pointer-events: none;
-    opacity: 0.5;
+    opacity: 0.45;
   }
   .btn[aria-invalid="true"] {
-    border-color: var(--destructive);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
+    border-color: var(--color-danger);
   }
   .btn :global(svg) {
-    pointer-events: none;
     flex-shrink: 0;
+    pointer-events: none;
   }
   .btn :global(svg:not([class*="size-"])) {
     width: var(--space-4);
     height: var(--space-4);
   }
 
-  /* Variants */
   .variant-default {
-    background: #0a0a0a;
-    color: #ffffff;
-    box-shadow: var(--shadow-xl);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
   }
-  .variant-default:hover {
-    background: #262626;
+  .variant-accent {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
   }
-
-  .variant-destructive {
-    background: #dc2626;
-    color: #ffffff;
-    box-shadow: 0 18px 36px rgba(220, 38, 38, 0.18);
-  }
-  .variant-destructive:hover {
-    background: #ef4444;
-  }
-  .variant-destructive:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);
-  }
-
-  .variant-outline {
-    border: 1px solid rgba(10, 10, 10, 0.12);
-    background: rgba(255, 255, 255, 0.45);
-    color: #0a0a0a;
-    backdrop-filter: blur(8px);
-  }
-  .variant-outline:hover {
-    background: rgba(255, 255, 255, 0.8);
-  }
-
   .variant-secondary {
-    border: 1px solid rgba(10, 10, 10, 0.1);
-    background: #ffffff;
-    color: #0a0a0a;
-    box-shadow: var(--shadow-lg);
+    background: var(--color-fill);
+    color: var(--color-foreground);
   }
-  .variant-secondary:hover {
-    border-color: rgba(10, 10, 10, 0.18);
-    background: #fafafa;
+  .variant-outline {
+    border-color: var(--color-border-strong);
+    background: transparent;
   }
-
   .variant-ghost {
-    color: #404040;
+    color: var(--color-foreground-muted);
   }
-  .variant-ghost:hover {
-    background: rgba(10, 10, 10, 0.05);
-    color: #0a0a0a;
+  .variant-destructive {
+    background: var(--color-danger-soft);
+    color: var(--color-danger-text);
   }
-
   .variant-link {
     height: auto;
-    border-radius: 0;
     padding: 0;
-    color: #0a0a0a;
+    border-radius: 0;
+    color: var(--color-accent-text);
     text-underline-offset: 4px;
   }
-  .variant-link:hover {
-    text-decoration: underline;
-  }
 
-  /* Sizes */
-  .size-default {
-    height: var(--space-11);
-    border-radius: var(--radius-lg);
-    padding: var(--space-2_5) var(--space-5);
-    font-size: var(--text-sm);
-  }
-  .size-default:has(> :global(svg)) {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
+  @media (hover: hover) and (pointer: fine) {
+    .variant-default:hover {
+      background: var(--color-primary-hover);
+    }
+    .variant-accent:hover {
+      background: var(--color-accent-hover);
+    }
+    .variant-secondary:hover,
+    .variant-outline:hover {
+      background: var(--color-fill-hover);
+    }
+    .variant-ghost:hover {
+      background: var(--color-fill);
+      color: var(--color-foreground);
+    }
+    .variant-destructive:hover {
+      background: var(--color-danger);
+      color: var(--color-primary-foreground);
+    }
+    .variant-link:hover {
+      text-decoration: underline;
+    }
   }
 
   .size-sm {
-    height: var(--space-9);
+    --btn-height: var(--space-7);
     gap: var(--space-1_5);
-    border-radius: var(--radius-lg);
-    padding-left: var(--space-3_5);
-    padding-right: var(--space-3_5);
-    font-size: var(--text-sm);
+    padding: 0 var(--space-2_5);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-callout);
   }
-  .size-sm:has(> :global(svg)) {
-    padding-left: var(--space-3);
-    padding-right: var(--space-3);
-  }
-
   .size-lg {
-    height: var(--space-12);
+    --btn-height: var(--space-11);
+    padding: 0 var(--space-5);
     border-radius: var(--radius-lg);
-    padding: 0 var(--space-6);
-    font-size: var(--text-base);
+    font-size: var(--text-body-lg);
   }
-  .size-lg:has(> :global(svg)) {
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
+  .size-icon,
+  .size-icon-sm {
+    width: var(--btn-height);
+    padding: 0;
+  }
+  .size-icon-sm {
+    --btn-height: var(--space-7);
+    border-radius: var(--radius-sm);
   }
 
-  .size-icon {
-    width: var(--space-10);
-    height: var(--space-10);
-    border-radius: var(--radius-lg);
-  }
-
-  /* Dark mode */
-  :global(.dark) .variant-outline {
-    background: color-mix(in oklch, var(--input) 30%, transparent);
-    border-color: var(--input);
-  }
-  :global(.dark) .variant-outline:hover {
-    background: color-mix(in oklch, var(--input) 50%, transparent);
-  }
-  :global(.dark) .variant-ghost:hover {
-    background: color-mix(in oklch, var(--accent) 50%, transparent);
-  }
-  :global(.dark) .btn[aria-invalid="true"] {
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 40%, transparent);
-  }
-  :global(.dark) .variant-destructive:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 40%, transparent);
+  /* Touch targets: coarse pointers get at least 44px without changing the desktop density. */
+  @media (pointer: coarse) {
+    .size-default,
+    .size-icon {
+      --btn-height: var(--space-11);
+    }
   }
 </style>

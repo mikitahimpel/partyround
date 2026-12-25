@@ -1,7 +1,7 @@
 <script lang="ts">
   import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
   import CircleIcon from "@lucide/svelte/icons/circle";
-  import type { WithoutChild } from "$lib/ui/utils.js";
+  import type { WithoutChild } from "../utils/types.ts";
 
   let {
     ref = $bindable(null),
@@ -35,14 +35,14 @@
     user-select: none;
     align-items: center;
     gap: var(--space-2);
-    border-radius: var(--radius-sm);
+    border-radius: calc(var(--radius-lg) - var(--space-1));
     padding: var(--space-1_5) var(--space-2) var(--space-1_5) var(--space-8);
-    font-size: var(--text-sm);
+    font-size: var(--text-callout);
     outline: none;
   }
   :global(.ui-dropdown-radio-item:focus) {
-    background: var(--accent);
-    color: var(--accent-foreground);
+    background: var(--color-fill-hover);
+    color: var(--color-foreground);
   }
   :global(.ui-dropdown-radio-item[data-disabled]) {
     pointer-events: none;

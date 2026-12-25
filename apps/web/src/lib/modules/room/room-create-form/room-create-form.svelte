@@ -1,7 +1,7 @@
 <script lang="ts">
   import { slide } from "svelte/transition";
   import { Minus, Plus, Users, User } from "@lucide/svelte";
-  import { Button } from "$lib/ui/components/button";
+  import { Button } from "@partyround/ui/button";
   import type { QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 

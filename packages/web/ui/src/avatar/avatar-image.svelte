@@ -17,8 +17,9 @@
 
 <style>
   :global(.ui-avatar-image) {
-    aspect-ratio: 1 / 1;
     width: 100%;
     height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
   }
 </style>

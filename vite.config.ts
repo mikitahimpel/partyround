@@ -8,6 +8,8 @@ export default defineConfig({
         command: [
           "pnpm --dir apps/web run typecheck",
           "pnpm --dir packages/shared/schema run typecheck",
+          "pnpm --dir packages/shared/design-tokens run typecheck",
+          "pnpm --dir packages/web/ui run typecheck",
           "pnpm --dir packages/server/db run typecheck",
           "pnpm --dir apps/server run typecheck",
         ].join(" && "),
@@ -27,7 +29,14 @@ export default defineConfig({
           include: ["apps/server/src/**/*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "design-tokens",
+          include: ["packages/shared/design-tokens/src/**/*.test.ts"],
+        },
+      },
       "apps/web/vitest.config.ts",
+      "packages/web/ui/vitest.config.ts",
     ],
   },
   fmt: {
@@ -37,6 +46,7 @@ export default defineConfig({
       "**/.svelte-kit/**",
       "**/.wrangler/**",
       "pnpm-lock.yaml",
+      "packages/shared/design-tokens/css/tokens.css",
     ],
     semi: true,
     singleQuote: false,
