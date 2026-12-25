@@ -17,7 +17,7 @@ export default defineConfig({
       test: { command: "vp test" },
       build: {
         command: "pnpm -r build",
-        env: ["NODE_ENV"],
+        cache: { env: ["NODE_ENV"] },
       },
     },
   },
@@ -47,6 +47,8 @@ export default defineConfig({
       "**/.wrangler/**",
       "pnpm-lock.yaml",
       "packages/shared/design-tokens/css/tokens.css",
+      // vite-plus 1 started formatting Svelte markup, and its rewrap adds visible whitespace.
+      "**/*.svelte",
     ],
     semi: true,
     singleQuote: false,

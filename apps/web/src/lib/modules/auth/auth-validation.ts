@@ -54,7 +54,10 @@ export function validateField<S extends Schema.Decoder<unknown>>(
   return Result.isFailure(result) ? getValidationMessage(result.failure) : undefined;
 }
 
-export function decodeForm<S extends Schema.Decoder<unknown>>(schema: S, value: unknown): S["Type"] {
+export function decodeForm<S extends Schema.Decoder<unknown>>(
+  schema: S,
+  value: unknown,
+): S["Type"] {
   const result = Schema.decodeUnknownResult(schema)(value);
   if (Result.isSuccess(result)) return result.success;
   throw new Error(getValidationMessage(result.failure));
