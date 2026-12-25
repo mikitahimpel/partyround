@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "alchemy": "alchemy",
-    "auth:cloudflare": "alchemy login --configure alchemy.run.ts",
+    "auth:cloudflare": "alchemy profile edit --add Cloudflare",
     "dev": "alchemy dev alchemy.run.ts",
     "dev:vite": "cd apps/web && pnpm exec vp dev",
     "vpr": "vp run",

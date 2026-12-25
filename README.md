@@ -39,7 +39,7 @@ pnpm dev
 ```
 
 Alchemy loads the root `.env` automatically for optional local worker secrets such as AI keys.
-Run `pnpm auth:cloudflare` once and choose the browser/OAuth profile flow for Cloudflare access.
+Run `pnpm auth:cloudflare` once to add Cloudflare to your Alchemy profile.
 
 Alchemy starts the API Worker with D1, R2, and the room Durable Object on
 `http://localhost:1337`, then runs the SvelteKit Vite dev server with HMR on
