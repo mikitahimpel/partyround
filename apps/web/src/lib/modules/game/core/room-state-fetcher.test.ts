@@ -1,95 +1,70 @@
 import { describe, test, expect, expectTypeOf } from "vitest";
-import { fetchRoomState } from "./room-state-fetcher";
-import type { ApiClient } from "$lib/core";
 import type { PublicQuizAnswer, PublicQuizQuestion } from "@partyround/schema";
+import { createRecordingApiClient } from "$lib/core/api-client.test-support";
+import { fetchRoomState } from "./room-state-fetcher";
 
-const mockApiClient = (data: any): ApiClient => ({
-  fetch: async () => Response.json(data),
-  get: async <T = unknown>() => data as T,
-  post: async <T = unknown>() => ({}) as T,
-});
-
-const nonOkApiClient: ApiClient = {
-  fetch: async () => new Response("unavailable", { status: 503 }),
-  get: async () => {
-    throw new Error("not used");
-  },
-  post: async () => {
-    throw new Error("not used");
-  },
+const publicQuestion: PublicQuizQuestion = {
+  id: "q1",
+  question: "Test?",
+  controlType: "single-select",
+  options: [{ id: "o1", label: "One" }],
+  difficulty: "easy",
 };
 
-const failingApiClient: ApiClient = {
-  fetch: async () => {
-    throw new Error("network error");
-  },
-  get: async () => {
-    throw new Error("network error");
-  },
-  post: async () => {
-    throw new Error("network error");
-  },
+const publicAnswer: PublicQuizAnswer = {
+  questionId: "q1",
+  userId: "u1",
+  answeredAt: 123,
+};
+
+const fullState = {
+  game: { status: "playing", activeRound: 1, activeRolePosition: 0 },
+  players: [{ userId: "u1", displayName: "Ann", isAdmin: true, status: "ready" }],
+  roles: [
+    { createdBy: "u1", createdTo: "u2", name: "Batman", position: 0, round: 1, isGuessed: false },
+  ],
+  questions: [publicQuestion],
+  answers: [publicAnswer],
+  teams: [{ id: "t1", name: "Team A", playerIds: ["u1"] }],
 };
 
 describe("fetchRoomState", () => {
-  test("returns full state when API returns all fields", async () => {
-    const publicQuestion: PublicQuizQuestion = {
-      id: "q1",
-      question: "Test?",
-      controlType: "single-select",
-      options: [{ id: "o1", label: "One" }],
-      difficulty: "easy",
-    };
-    const publicAnswer: PublicQuizAnswer = {
-      questionId: "q1",
-      userId: "u1",
-      answeredAt: 123,
-    };
+  test("reads the room's state snapshot", async () => {
+    const { apiClient, requests } = createRecordingApiClient(() => Response.json(fullState));
 
-    const state = await fetchRoomState(
-      mockApiClient({
-        game: { status: "playing", activeRound: 1, activeRolePosition: 0 },
-        players: [{ userId: "u1", isAdmin: true, status: "ready" }],
-        roles: [{ createdBy: "u1", createdTo: "u2", round: 1, name: "Batman" }],
-        questions: [publicQuestion],
-        answers: [publicAnswer],
-        teams: [{ id: "t1", name: "Team A", playerIds: ["u1"] }],
-      }),
-      "ABC123",
-    );
+    const state = await fetchRoomState(apiClient, "ABC123");
 
+    expect(requests[0]).toMatchObject({ method: "GET", path: "/api/rooms/ABC123/state" });
     expectTypeOf(state.questions).toEqualTypeOf<ReadonlyArray<PublicQuizQuestion>>();
     expectTypeOf(state.answers).toEqualTypeOf<ReadonlyArray<PublicQuizAnswer>>();
-    expect(state.game).toEqual({ status: "playing", activeRound: 1, activeRolePosition: 0 });
-    expect(state.players).toHaveLength(1);
-    expect(state.roles).toHaveLength(1);
-    expect(state.questions).toHaveLength(1);
-    expect(state.answers).toHaveLength(1);
-    expect(state.teams).toHaveLength(1);
+    expect(state).toEqual(fullState);
+  });
+
+  test("drops fields outside the public schema", async () => {
+    const leaky = {
+      ...fullState,
+      questions: [{ ...publicQuestion, correctAnswers: ["o1"] }],
+      answers: [{ ...publicAnswer, internalNote: "secret" }],
+    };
+    const { apiClient } = createRecordingApiClient(() => Response.json(leaky));
+
+    const state = await fetchRoomState(apiClient, "ABC123");
+
     expect(state.questions[0]).not.toHaveProperty("correctAnswers");
-    expect(state.answers[0]).not.toHaveProperty("selectedOptionIds");
-    expect(state.answers[0]).not.toHaveProperty("isCorrect");
-    expect(state.answers[0]).not.toHaveProperty("points");
+    expect(state.answers[0]).not.toHaveProperty("internalNote");
   });
 
-  test("defaults missing fields to null/empty arrays", async () => {
-    const state = await fetchRoomState(mockApiClient({}), "ABC123");
+  test("rejects a malformed snapshot", async () => {
+    const { apiClient } = createRecordingApiClient(() => Response.json({ players: "nope" }));
 
-    expect(state.game).toBeNull();
-    expect(state.players).toEqual([]);
-    expect(state.roles).toEqual([]);
-    expect(state.questions).toEqual([]);
-    expect(state.answers).toEqual([]);
-    expect(state.teams).toEqual([]);
+    await expect(fetchRoomState(apiClient, "ABC123")).rejects.toThrow("Request failed");
   });
 
-  test("rejects on network error", async () => {
-    await expect(fetchRoomState(failingApiClient, "ABC123")).rejects.toThrow("network error");
-  });
-
-  test("rejects on non-ok response", async () => {
-    await expect(fetchRoomState(nonOkApiClient, "ABC123")).rejects.toThrow(
-      "Failed to fetch room state: 503",
+  test("rejects with the server's refusal", async () => {
+    const { apiClient } = createRecordingApiClient(() =>
+      Response.json({ _tag: "Forbidden", message: "Not allowed for this room" }, { status: 403 }),
     );
+
+    await expect(fetchRoomState(apiClient, "ABC123")).rejects.toThrow("Not allowed for this room");
   });
 });

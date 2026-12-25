@@ -31,9 +31,8 @@ function createMockSessionStore(): SessionStore {
 
 function createMockApiClient(response: unknown): ApiClient {
   return {
-    fetch: vi.fn(),
-    get: vi.fn(),
-    post: vi.fn().mockResolvedValue(response),
+    call: vi.fn(),
+    postAuth: vi.fn().mockResolvedValue(response),
   };
 }
 
@@ -48,7 +47,7 @@ describe("auth-service", () => {
 
     await login(apiClient, sessionStore, "test@example.com", "password123");
 
-    expect(apiClient.post).toHaveBeenCalledWith("/auth/sign-in/email", {
+    expect(apiClient.postAuth).toHaveBeenCalledWith("/auth/sign-in/email", {
       email: "test@example.com",
       password: "password123",
     });
@@ -85,7 +84,7 @@ describe("auth-service", () => {
 
     await signup(apiClient, sessionStore, "John", "john@example.com", "pass456");
 
-    expect(apiClient.post).toHaveBeenCalledWith("/auth/sign-up/email", {
+    expect(apiClient.postAuth).toHaveBeenCalledWith("/auth/sign-up/email", {
       name: "John",
       email: "john@example.com",
       password: "pass456",
@@ -114,7 +113,7 @@ describe("auth-service", () => {
 
     await logout(apiClient, sessionStore);
 
-    expect(apiClient.post).toHaveBeenCalledWith("/auth/sign-out", {});
+    expect(apiClient.postAuth).toHaveBeenCalledWith("/auth/sign-out", {});
     expect(sessionStore.getUserId()).toBe(null);
     expect(sessionStore.getToken()).toBe(null);
     expect(goto).toHaveBeenCalledWith("/");

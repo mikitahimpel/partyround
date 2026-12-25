@@ -31,9 +31,8 @@ function createMockSessionStore(): SessionStore {
 
 function createMockApiClient(): ApiClient {
   return {
-    fetch: vi.fn(),
-    get: vi.fn(),
-    post: vi.fn().mockResolvedValue({ token: "tok-456", user: { id: "u2" } }),
+    call: vi.fn(),
+    postAuth: vi.fn().mockResolvedValue({ token: "tok-456", user: { id: "u2" } }),
   };
 }
 
@@ -130,7 +129,7 @@ describe("SignupForm", () => {
     expect(await screen.findByText("Name is required")).toBeTruthy();
     expect(screen.getByText("Email is required")).toBeTruthy();
     expect(screen.getByText("Password is required")).toBeTruthy();
-    expect(apiClient.post).not.toHaveBeenCalled();
+    expect(apiClient.postAuth).not.toHaveBeenCalled();
   });
 
   test("validates email and password rules before submitting", async () => {
@@ -151,12 +150,12 @@ describe("SignupForm", () => {
     expect(await screen.findByText("Name must be at least 2 characters")).toBeTruthy();
     expect(screen.getByText("Enter a valid email address")).toBeTruthy();
     expect(screen.getByText("Password must be at least 6 characters")).toBeTruthy();
-    expect(apiClient.post).not.toHaveBeenCalled();
+    expect(apiClient.postAuth).not.toHaveBeenCalled();
   });
 
   test("shows signup errors returned by the API", async () => {
     const apiClient = createMockApiClient();
-    vi.mocked(apiClient.post).mockRejectedValueOnce(new Error("Email is already in use"));
+    vi.mocked(apiClient.postAuth).mockRejectedValueOnce(new Error("Email is already in use"));
     render(SignupFormWrapper, {
       props: { sessionStore: createMockSessionStore(), apiClient },
     });

@@ -1,70 +1,90 @@
 import { getContext, setContext } from "svelte";
+import { Effect, Layer, Option, Schema } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import { HttpApiClient } from "effect/http-api";
+import { isApiError, PartyRoundApi, type PartyRoundClient } from "@partyround/protocol";
 
 const API_CTX = Symbol("api-client");
+const AUTH_TOKEN_KEY = "authToken";
+const FALLBACK_MESSAGE = "Request failed";
+
+export type AuthPath = `/auth/${string}`;
 
 export type ApiClient = {
-  readonly fetch: (path: string, init?: RequestInit) => Promise<Response>;
-  readonly get: <T = unknown>(path: string) => Promise<T>;
-  readonly post: <T = unknown>(path: string, body: unknown) => Promise<T>;
+  readonly call: <A>(request: (api: PartyRoundClient) => Effect.Effect<A, unknown>) => Promise<A>;
+  readonly postAuth: (path: AuthPath, body: unknown) => Promise<unknown>;
 };
 
-async function parseJsonResponse<T>(response: Response): Promise<T> {
-  const data = await response.json().catch(() => undefined);
+export type ApiClientOptions = {
+  readonly fetch?: typeof globalThis.fetch;
+};
 
-  if (!response.ok) {
-    const message =
-      typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
-        ? data.error
-        : typeof data === "object" &&
-            data !== null &&
-            "message" in data &&
-            typeof data.message === "string"
-          ? data.message
-          : `Request failed with status ${response.status}`;
-
-    throw new Error(message);
-  }
-
-  return data as T;
-}
+const AuthFailure = Schema.Struct({ message: Schema.String });
+const decodeAuthFailure = Schema.decodeUnknownOption(AuthFailure);
 
 const getStoredAuthToken = (): string | null => {
   if (typeof localStorage === "undefined" || typeof localStorage.getItem !== "function") {
     return null;
   }
-  return localStorage.getItem("authToken");
+  return localStorage.getItem(AUTH_TOKEN_KEY);
 };
 
-export function createApiClient(baseUrl: string): ApiClient {
-  const authFetch = (path: string, init?: RequestInit): Promise<Response> => {
-    const headers = new Headers(init?.headers);
+const withStoredToken = (request: HttpClientRequest.HttpClientRequest) => {
+  const token = getStoredAuthToken();
+  if (!token || request.headers.authorization) return request;
+  return HttpClientRequest.bearerToken(request, token);
+};
+
+const toRequestError = (error: unknown) =>
+  new Error(isApiError(error) ? error.message : FALLBACK_MESSAGE, { cause: error });
+
+const fetchFrom = (options: ApiClientOptions): typeof globalThis.fetch =>
+  options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+
+const fetchLayer = (options: ApiClientOptions) =>
+  Layer.mergeAll(
+    FetchHttpClient.layer,
+    Layer.succeed(FetchHttpClient.RequestInit, { credentials: "include" }),
+    Layer.succeed(FetchHttpClient.Fetch, fetchFrom(options)),
+  );
+
+const makeTypedClient = (baseUrl: string) =>
+  HttpApiClient.make(PartyRoundApi, {
+    baseUrl: new URL(baseUrl, globalThis.location?.origin ?? "http://localhost"),
+    transformClient: HttpClient.mapRequest(withStoredToken),
+  });
+
+const authFailureMessage = async (response: Response) => {
+  const body: unknown = await response.json().catch(() => null);
+  return Option.match(decodeAuthFailure(body), {
+    onNone: () => FALLBACK_MESSAGE,
+    onSome: (failure) => failure.message,
+  });
+};
+
+const makeAuthPoster =
+  (baseUrl: string, options: ApiClientOptions) => async (path: AuthPath, body: unknown) => {
+    const headers = new Headers({ "content-type": "application/json" });
     const token = getStoredAuthToken();
-
-    headers.set("Content-Type", "application/json");
-    if (token && !headers.has("Authorization")) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-
-    return globalThis.fetch(`${baseUrl}${path}`, {
-      ...init,
+    if (token) headers.set("authorization", `Bearer ${token}`);
+    const response = await fetchFrom(options)(`${baseUrl}${path}`, {
+      method: "POST",
       headers,
+      body: JSON.stringify(body),
       credentials: "include",
     });
+    if (!response.ok) throw new Error(await authFailureMessage(response));
+    return response.json();
   };
 
+export function createApiClient(baseUrl: string, options: ApiClientOptions = {}): ApiClient {
+  const transport = fetchLayer(options);
+  const client = Effect.runSync(makeTypedClient(baseUrl).pipe(Effect.provide(transport)));
+  const run = <A>(effect: Effect.Effect<A, unknown>) =>
+    Effect.runPromise(effect.pipe(Effect.mapError(toRequestError), Effect.provide(transport)));
   return {
-    fetch: authFetch,
-    get: async <T = unknown>(path: string): Promise<T> => {
-      const response = await authFetch(path);
-      return parseJsonResponse<T>(response);
-    },
-    post: async <T = unknown>(path: string, body: unknown): Promise<T> => {
-      const response = await authFetch(path, {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
-      return parseJsonResponse<T>(response);
-    },
+    call: (request) => run(request(client)),
+    postAuth: makeAuthPoster(baseUrl, options),
   };
 }
 

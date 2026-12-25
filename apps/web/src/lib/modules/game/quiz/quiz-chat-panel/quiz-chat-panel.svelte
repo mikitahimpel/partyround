@@ -9,11 +9,6 @@
   type ChatRole = "user" | "assistant";
   type ChatTurn = { role: ChatRole; content: string };
 
-  type ChatResponse = {
-    reply: string;
-    questions?: ReadonlyArray<QuizQuestion>;
-  };
-
   type Props = {
     roomCode: string;
     config?: QuizConfig;
@@ -33,11 +28,16 @@
 
   const mutation = createMutation(() => ({
     mutationFn: async (turns: ChatTurn[]) => {
-      return apiClient.post<ChatResponse>(`/rooms/${roomCode}/quiz-chat`, {
-        messages: turns,
-        config,
-        currentQuestions: currentQuestions ?? undefined,
-      });
+      return apiClient.call((api) =>
+        api.ai.quizChat({
+          params: { code: roomCode },
+          payload: {
+            messages: turns,
+            config,
+            currentQuestions: currentQuestions ?? undefined,
+          },
+        }),
+      );
     },
     onSuccess: (data) => {
       const replyText = data.questions && data.questions.length > 0

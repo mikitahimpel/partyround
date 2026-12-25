@@ -91,7 +91,7 @@
   let statePromise: ReturnType<typeof fetchRoomState> | undefined;
   const getState = () => {
     if (!statePromise) {
-      statePromise = fetchRoomState(apiClient, roomCode, token).catch((error: unknown) => {
+      statePromise = fetchRoomState(apiClient, roomCode).catch((error: unknown) => {
         statePromise = undefined;
         throw error;
       });

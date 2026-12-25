@@ -63,9 +63,8 @@
 
   const mutation = createMutation(() => ({
     mutationFn: async (config: QuizConfig) => {
-      return apiClient.post<{ questions: ReadonlyArray<QuizQuestion> }>(
-        `/rooms/${roomCode}/generate-quiz`,
-        { config },
+      return apiClient.call((api) =>
+        api.ai.generateQuiz({ params: { code: roomCode }, payload: { config } }),
       );
     },
     onSuccess: (data) => {

@@ -230,6 +230,9 @@ importers:
       '@partyround/design-tokens':
         specifier: workspace:*
         version: link:../../packages/shared/design-tokens
+      '@partyround/protocol':
+        specifier: workspace:*
+        version: link:../../packages/shared/protocol
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../packages/shared/schema

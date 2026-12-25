@@ -1,7 +1,20 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
 import GuestJoinFormWrapper from "./guest-join-form.test-wrapper.svelte";
-import type { SessionStore, ApiClient } from "$lib/core";
+import type { SessionStore } from "$lib/core";
+import { createRecordingApiClient } from "$lib/core/api-client.test-support";
+
+const joinedRoom = {
+  id: "r1",
+  code: "ABC123",
+  name: "Lobby",
+  mode: "who-am-i",
+  status: "created",
+  maxPlayers: 8,
+  createdBy: "host-1",
+  coverImageUrl: null,
+  settings: { maxPlayers: 8 },
+};
 
 vi.mock("$app/navigation", () => ({
   goto: vi.fn(),
@@ -28,12 +41,10 @@ function createMockSessionStore(): SessionStore {
   };
 }
 
-function createMockApiClient(): ApiClient {
-  return {
-    fetch: vi.fn(),
-    get: vi.fn(),
-    post: vi.fn().mockResolvedValue({ userId: "guest-1", token: "guest-token" }),
-  };
+function createMockApiClient() {
+  return createRecordingApiClient(() =>
+    Response.json({ room: joinedRoom, userId: "guest-1", token: "guest-token" }),
+  );
 }
 
 describe("GuestJoinForm", () => {
@@ -42,7 +53,7 @@ describe("GuestJoinForm", () => {
       props: {
         roomCode: "ABC123",
         sessionStore: createMockSessionStore(),
-        apiClient: createMockApiClient(),
+        apiClient: createMockApiClient().apiClient,
       },
     });
 
@@ -57,7 +68,7 @@ describe("GuestJoinForm", () => {
       props: {
         roomCode: "ABC123",
         sessionStore: createMockSessionStore(),
-        apiClient: createMockApiClient(),
+        apiClient: createMockApiClient().apiClient,
       },
     });
 
@@ -74,7 +85,7 @@ describe("GuestJoinForm", () => {
       props: {
         roomCode: "ABC123",
         sessionStore: createMockSessionStore(),
-        apiClient: createMockApiClient(),
+        apiClient: createMockApiClient().apiClient,
       },
     });
 
@@ -86,7 +97,7 @@ describe("GuestJoinForm", () => {
   });
 
   test("clicking enter room posts the guest join request", async () => {
-    const apiClient = createMockApiClient();
+    const { apiClient, requests } = createMockApiClient();
 
     render(GuestJoinFormWrapper, {
       props: {
@@ -101,9 +112,10 @@ describe("GuestJoinForm", () => {
     await fireEvent.click(screen.getByText("Enter room"));
 
     await vi.waitFor(() =>
-      expect(apiClient.post).toHaveBeenCalledWith("/rooms/ABC123/join", {
-        code: "ABC123",
-        displayName: "John",
+      expect(requests[0]).toMatchObject({
+        method: "POST",
+        path: "/api/rooms/ABC123/join",
+        body: { code: "ABC123", displayName: "John" },
       }),
     );
   });

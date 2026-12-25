@@ -31,9 +31,8 @@ function createMockSessionStore(): SessionStore {
 
 function createMockApiClient(): ApiClient {
   return {
-    fetch: vi.fn(),
-    get: vi.fn(),
-    post: vi.fn().mockResolvedValue({ token: "tok-123", user: { id: "u1" } }),
+    call: vi.fn(),
+    postAuth: vi.fn().mockResolvedValue({ token: "tok-123", user: { id: "u1" } }),
   };
 }
 
@@ -128,7 +127,7 @@ describe("LoginForm", () => {
 
     expect(await screen.findByText("Email is required")).toBeTruthy();
     expect(screen.getByText("Password is required")).toBeTruthy();
-    expect(apiClient.post).not.toHaveBeenCalled();
+    expect(apiClient.postAuth).not.toHaveBeenCalled();
   });
 
   test("validates email format before submitting", async () => {
@@ -144,12 +143,12 @@ describe("LoginForm", () => {
     await fireEvent.submit(screen.getByRole("button", { name: "Enter lobby" }).closest("form")!);
 
     expect(await screen.findByText("Enter a valid email address")).toBeTruthy();
-    expect(apiClient.post).not.toHaveBeenCalled();
+    expect(apiClient.postAuth).not.toHaveBeenCalled();
   });
 
   test("shows authentication errors returned by the API", async () => {
     const apiClient = createMockApiClient();
-    vi.mocked(apiClient.post).mockRejectedValueOnce(new Error("Invalid email or password"));
+    vi.mocked(apiClient.postAuth).mockRejectedValueOnce(new Error("Invalid email or password"));
     render(LoginFormWrapper, {
       props: { sessionStore: createMockSessionStore(), apiClient },
     });
