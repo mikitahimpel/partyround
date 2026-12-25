@@ -22,9 +22,9 @@
   const theme = $derived<ThemeName>(page.url.searchParams.get("theme") === "light" ? "light" : "dark");
 
   function selectTheme(value: string) {
-    const url = new URL(page.url);
+    const url = new URL(page.url.href);
     url.searchParams.set("theme", value);
-    void goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+    void goto(url, { replace: true, reset: false });
   }
 </script>
 
