@@ -130,6 +130,9 @@ importers:
       '@json-render/svelte':
         specifier: ^0.14.1
         version: 0.14.1(svelte@5.55.7)(zod@4.4.2)
+      '@partyround/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/shared/design-tokens
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../packages/shared/schema

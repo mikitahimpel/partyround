@@ -15,6 +15,7 @@
     "@inlang/paraglide-js": "^2.18.0",
     "@json-render/core": "^0.14.1",
     "@json-render/svelte": "^0.14.1",
+    "@partyround/design-tokens": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/ui": "workspace:*",
     "@tabler/icons-svelte": "^3.34.0",

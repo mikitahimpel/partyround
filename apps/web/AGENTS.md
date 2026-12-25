@@ -23,7 +23,11 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/dashboard` — dashboard services
 - `$lib/core` — ApiClient, WsClient, SessionStore, AuthContext
 - `$lib/components/layout` — page chrome primitives (`PublicStage`, `PublicNav`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`, `PublicPanel`)
-- `$lib/ui/components/alert` — `Alert`, `LoadingState`
+- `$lib/modules/command-palette` — `CommandPalette` (⌘K) and its state machine
+- `$lib/modules/design-catalog` — the `/dev/design` sections
+- `@partyround/ui/<component>` — design-system components (`button`, `input`, `label`, `card`,
+  `dialog`, `menu`, `toast`, `command`, `avatar`, `badge`, `segmented-control`, `kbd`,
+  `skeleton`, `alert`)
 
 ## Component Architecture
 
@@ -35,9 +39,14 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 
 Default to scoped `<style>` blocks on the component that owns the markup. Do not add new rules to `apps/web/src/app.css`.
 
+Design tokens come from `@partyround/design-tokens` (generated `tokens.css`, loaded through
+`@partyround/ui/foundation.css`). Use the `--color-*`, `--text-<role>`, `--space-*`, `--radius-*`,
+`--shadow-*`, `--duration-*` and `--ease-*` names; shadcn names such as `--accent` and
+`--muted-foreground` are legacy aliases. Change a token in the package and run its `generate`
+script, never in `app.css`.
+
 `app.css` is reserved for:
 
-- Design tokens (`--space-*`, `--text-*`, `--radius-*`, color tokens, etc.)
 - Element resets (`*`, `html`, `body`, form controls, links)
 - `@font-face`, `@keyframes`, `prefers-reduced-motion`
 - The `.font-clash` utility
