@@ -1,16 +1,16 @@
 import { Schema } from "effect";
 
-export const GameModeId = Schema.Literal("who-am-i", "quiz");
+export const GameModeId = Schema.Literals(["who-am-i", "quiz"]);
 export type GameModeId = typeof GameModeId.Type;
 
-export const GameStatus = Schema.Literal(
+export const GameStatus = Schema.Literals([
   "waiting",
   "planning",
   "playing",
   "paused",
   "finished",
   "round-ended",
-);
+]);
 export type GameStatus = typeof GameStatus.Type;
 
 export const Game = Schema.Struct({
@@ -21,7 +21,7 @@ export const Game = Schema.Struct({
 export type Game = typeof Game.Type;
 
 export const StartedGame = Schema.Struct({
-  status: Schema.Literal("planning", "playing", "paused", "finished", "round-ended"),
+  status: Schema.Literals(["planning", "playing", "paused", "finished", "round-ended"]),
   activeRound: Schema.Number,
   activeRolePosition: Schema.Number,
 });

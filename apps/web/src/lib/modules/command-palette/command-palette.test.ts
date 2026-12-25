@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { beforeAll, describe, expect, it } from "vitest";
 import CommandPalette from "./command-palette.svelte";
 
@@ -32,6 +32,7 @@ describe("CommandPalette", () => {
     await pressPaletteShortcut();
     await screen.findByText("Create room");
     await pressPaletteShortcut();
-    expect(screen.queryByText("Create room")).toBeNull();
+    // bits-ui keeps closing content mounted until its exit presence settles.
+    await waitFor(() => expect(screen.queryByText("Create room")).toBeNull());
   });
 });

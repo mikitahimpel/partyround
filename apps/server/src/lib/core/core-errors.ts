@@ -1,5 +1,1 @@
-import { Data } from "effect";
-
-export class DatabaseError extends Data.TaggedError("DatabaseError")<{
-  readonly message: string;
-}> {}
+export { DatabaseError } from "@partyround/db";

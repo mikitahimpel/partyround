@@ -8,7 +8,5 @@ export * from "./schema/game";
 export * from "./schema/role";
 export * from "./schema/quiz";
 
-// Effect SQL layers
-export { makeD1Layer } from "./layers/d1";
-export { makeDoSqliteLayer } from "./layers/do-sqlite";
+export { Database, DatabaseError, type SqliteDatabase } from "./database";
 export { doMigrations } from "./migrations/do-loader";

@@ -9,7 +9,7 @@ import {
   handleWsMessage,
   shouldMarkPlayerDisconnected,
 } from "./ws-handler";
-import { PlayerService, PlayerServiceLive } from "./player-service";
+import { PlayerService } from "./player-service";
 import { PlayerRepository } from "./player-repository";
 import { UserNameLookup } from "../user/user-service";
 import { GameService } from "./game-service";
@@ -451,7 +451,7 @@ describe("WS Handler", () => {
         send: () => Effect.void,
       }));
 
-      const playerServiceLayer = PlayerServiceLive.pipe(
+      const playerServiceLayer = PlayerService.layer.pipe(
         Layer.provide(Layer.mergeAll(MockPlayerRepository, MockUserNameLookup)),
       );
 

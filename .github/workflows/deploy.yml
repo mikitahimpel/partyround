@@ -55,7 +55,7 @@ jobs:
           BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL }}
 
       - name: Bootstrap Cloudflare state store
-        run: pnpm alchemy cloudflare bootstrap
+        run: pnpm alchemy state bootstrap --backend cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

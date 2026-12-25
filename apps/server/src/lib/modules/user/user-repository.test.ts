@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { UserRepository, UserRepositoryLive } from "./user-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { UserRepository } from "./user-repository";
+import { Database } from "@partyround/db";
 
 const mockUsers = [
   { id: "u1", name: "Alice", email: "alice@test.com", isGuest: false },
@@ -9,17 +9,13 @@ const mockUsers = [
 ];
 
 const makeMockDrizzle = (users: any[] = mockUsers) =>
-  Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        select: () => ({
-          from: () => ({
-            where: () => Promise.resolve([...users]),
-          }),
-        }),
-      }) as any,
-  );
+  Database.fromClient({
+    select: () => ({
+      from: () => ({
+        where: () => Promise.resolve([...users]),
+      }),
+    }),
+  } as any);
 
 describe("UserRepository", () => {
   it("findByIds returns matching users", () =>
@@ -30,7 +26,7 @@ describe("UserRepository", () => {
       expect(result[0].id).toBe("u1");
       expect(result[1].id).toBe("u2");
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -40,7 +36,7 @@ describe("UserRepository", () => {
       const result = yield* repo.findByIds([]);
       expect(result).toHaveLength(0);
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -53,7 +49,7 @@ describe("UserRepository", () => {
         { id: "u2", name: "Bob" },
       ]);
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -63,7 +59,7 @@ describe("UserRepository", () => {
       const result = yield* repo.findNamesByIds([]);
       expect(result).toHaveLength(0);
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 });

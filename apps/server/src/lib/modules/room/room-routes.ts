@@ -227,9 +227,8 @@ export const handleSuggestRoles = async (c: RoomRouteContext) => {
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
-  const { makeAiModelLayer, RoleSuggesterService, makeRoleSuggesterLayer } =
-    await import("../game");
-  const layer = Layer.merge(makeRoleSuggesterLayer(), c.get("layer")).pipe(
+  const { makeAiModelLayer, RoleSuggesterService } = await import("../game");
+  const layer = Layer.merge(RoleSuggesterService.layer, c.get("layer")).pipe(
     Layer.provide(makeAiModelLayer(aiConfig)),
   );
 
@@ -258,10 +257,9 @@ export const handleGenerateQuiz = async (c: RoomRouteContext) => {
     makeCoverImageLayer,
     QuizGeneratorService,
     hashQuestion,
-    makeQuizGeneratorLayer,
   } = await import("../game");
   const layer = Layer.merge(
-    Layer.merge(makeQuizGeneratorLayer(), makeCoverImageLayer(c.env.IMAGES)),
+    Layer.merge(QuizGeneratorService.layer, makeCoverImageLayer(c.env.IMAGES)),
     c.get("layer"),
   ).pipe(Layer.provide(makeAiModelLayer(aiConfig)));
 
@@ -307,8 +305,8 @@ export const handleQuizChat = async (c: RoomRouteContext) => {
   const aiConfig = getAiConfig(c.env);
   if (!aiConfig) return c.json({ error: "AI provider not configured" }, 503);
 
-  const { makeAiModelLayer, QuizChatService, makeQuizChatLayer } = await import("../game");
-  const layer = Layer.merge(makeQuizChatLayer(), c.get("layer")).pipe(
+  const { makeAiModelLayer, QuizChatService } = await import("../game");
+  const layer = Layer.merge(QuizChatService.layer, c.get("layer")).pipe(
     Layer.provide(makeAiModelLayer(aiConfig)),
   );
 

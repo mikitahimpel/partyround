@@ -1,5 +1,5 @@
 import * as Alchemy from "alchemy";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
@@ -25,7 +25,7 @@ const loadWorkerSecretEnv = Effect.gen(function* () {
   const stage = yield* Alchemy.Stage;
   const env: Record<string, Redacted.Redacted<string>> = {};
   for (const name of workerSecretNames) {
-    const value = yield* Config.redacted(name).pipe(Effect.orElseSucceed(() => undefined));
+    const value = yield* Config.Redacted(name).pipe(Effect.orElseSucceed(() => undefined));
     if (value !== undefined) {
       env[name] = value;
     }
@@ -54,7 +54,6 @@ export default Alchemy.Stack(
     const Api = Cloudflare.Worker("partyround-api", {
       name: "partyround-api",
       main: "./apps/server/src/worker.ts",
-      url: true,
       compatibility: {
         date: "2024-09-23",
         flags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
@@ -75,9 +74,8 @@ export default Alchemy.Stack(
     const Web = Cloudflare.Website.StaticSite("partyround", {
       name: "partyround",
       command: "pnpm --filter @partyround/web build",
-      outdir: "apps/web/.svelte-kit/cloudflare",
+      outdir: "apps/web/.cloudflare/output/v1/workers/default/assets",
       main: "./apps/web/worker.ts",
-      url: true,
       compatibility: {
         date: "2024-09-23",
         flags: ["nodejs_compat"],
@@ -87,7 +85,7 @@ export default Alchemy.Stack(
       },
       dev: {
         command:
-          "pnpm --filter @partyround/web exec vite dev --host localhost --port 5173 --strictPort",
+          "pnpm --filter @partyround/web exec vp dev --host localhost --port 5173 --strictPort",
         env: {
           PARTYROUND_API_ORIGIN: "http://localhost:1337",
         },

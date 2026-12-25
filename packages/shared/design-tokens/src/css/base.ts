@@ -23,17 +23,19 @@ function fontDeclarations(): ReadonlyArray<Declaration> {
     ["font-sans", fontFamilies.sans.join(", ")],
     ["font-mono", fontFamilies.mono.join(", ")],
   ];
-  const weights = Object.entries(fontWeights).map(
-    ([name, weight]): Declaration => [`font-weight-${name}`, String(weight)],
-  );
+  const weights = Object.entries(fontWeights).map(([name, weight]): Declaration => [
+    `font-weight-${name}`,
+    String(weight),
+  ]);
   const roles = Object.entries(typeScale).flatMap(([role, style]) => typeDeclarations(role, style));
   return [...families, ...weights, ...roles];
 }
 
 function spacingDeclarations(): ReadonlyArray<Declaration> {
-  const scale = spacingSteps.map(
-    (step): Declaration => [`space-${stepName(step)}`, rem(spacingPx(step))],
-  );
+  const scale = spacingSteps.map((step): Declaration => [
+    `space-${stepName(step)}`,
+    rem(spacingPx(step)),
+  ]);
   return [["spacing", rem(SPACING_UNIT_PX)], ["space-px", "1px"], ...scale];
 }
 
@@ -42,12 +44,14 @@ function radiusDeclarations(): ReadonlyArray<Declaration> {
 }
 
 function motionDeclarations(): ReadonlyArray<Declaration> {
-  const timing = Object.entries(durations).map(
-    ([name, value]): Declaration => [`duration-${name}`, `${value}ms`],
-  );
-  const curves = Object.entries(easings).map(
-    ([name, curve]): Declaration => [`ease-${name}`, cubicBezierCss(curve)],
-  );
+  const timing = Object.entries(durations).map(([name, value]): Declaration => [
+    `duration-${name}`,
+    `${value}ms`,
+  ]);
+  const curves = Object.entries(easings).map(([name, curve]): Declaration => [
+    `ease-${name}`,
+    cubicBezierCss(curve),
+  ]);
   const springCurves = Object.entries(springs).flatMap(([name, spring]): Declaration[] => [
     [`ease-spring-${name}`, springToCssEasing(spring)],
     [`duration-spring-${name}`, `${springSettleMs(spring)}ms`],

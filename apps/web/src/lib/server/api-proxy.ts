@@ -1,4 +1,4 @@
-import { env } from "$env/dynamic/private";
+import { PARTYROUND_API_ORIGIN } from "$app/env/private";
 
 type CloudflarePlatform = {
   env?: {
@@ -6,7 +6,7 @@ type CloudflarePlatform = {
   };
 };
 
-const getApiOrigin = () => env.PARTYROUND_API_ORIGIN?.replace(/\/+$/, "");
+const getApiOrigin = () => PARTYROUND_API_ORIGIN?.replace(/\/+$/, "");
 
 export const fetchApi = (
   platform: App.Platform | undefined,

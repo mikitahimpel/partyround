@@ -1,22 +1,12 @@
 import { Context, Effect, Layer } from "effect";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 import { game } from "@partyround/db/schema/game";
-import { DatabaseError } from "../../core";
 import type { Game, GameStatus } from "@partyround/schema";
 
-export class GameRepository extends Context.Tag("GameRepository")<
-  GameRepository,
-  {
-    readonly insert: () => Effect.Effect<Game, DatabaseError>;
-    readonly findFirst: () => Effect.Effect<Game | undefined, DatabaseError>;
-    readonly updateStatus: (status: GameStatus) => Effect.Effect<Game, DatabaseError>;
-    readonly updateActiveRound: (args: {
-      activeRound: number;
-      status: GameStatus;
-    }) => Effect.Effect<Game, DatabaseError>;
-    readonly updateActiveRolePosition: (position: number) => Effect.Effect<Game, DatabaseError>;
-  }
->() {}
+export type ActiveRoundUpdate = {
+  readonly activeRound: number;
+  readonly status: GameStatus;
+};
 
 const mapRow = (row: typeof game.$inferSelect): Game => ({
   status: row.status as GameStatus,
@@ -24,56 +14,51 @@ const mapRow = (row: typeof game.$inferSelect): Game => ({
   activeRolePosition: row.activeRolePosition ?? null,
 });
 
-export const GameRepositoryLive = Layer.effect(
-  GameRepository,
-  Effect.gen(function* () {
-    const db = yield* SqliteDrizzle;
+export class GameRepository extends Context.Service<GameRepository>()("GameRepository", {
+  make: Effect.gen(function* () {
+    const database = yield* Database;
 
-    return {
-      insert: () =>
-        Effect.tryPromise({
-          try: async () => {
-            const [row] = await db.insert(game).values({}).returning();
-            return mapRow(row);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
+    const insert = Effect.fn("GameRepository.insert")(function* () {
+      return yield* database.use(async (db) => {
+        const [row] = await db.insert(game).values({}).returning();
+        return mapRow(row);
+      });
+    });
 
-      findFirst: () =>
-        Effect.tryPromise({
-          try: async () => {
-            const rows = await db.select().from(game);
-            return rows[0] ? mapRow(rows[0]) : undefined;
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
+    const findFirst = Effect.fn("GameRepository.findFirst")(function* () {
+      return yield* database.use(async (db) => {
+        const rows = await db.select().from(game);
+        return rows[0] ? mapRow(rows[0]) : undefined;
+      });
+    });
 
-      updateStatus: (status) =>
-        Effect.tryPromise({
-          try: async () => {
-            const [row] = await db.update(game).set({ status }).returning();
-            return mapRow(row);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
+    const updateStatus = Effect.fn("GameRepository.updateStatus")(function* (status: GameStatus) {
+      return yield* database.use(async (db) => {
+        const [row] = await db.update(game).set({ status }).returning();
+        return mapRow(row);
+      });
+    });
 
-      updateActiveRound: ({ activeRound, status }) =>
-        Effect.tryPromise({
-          try: async () => {
-            const [row] = await db.update(game).set({ activeRound, status }).returning();
-            return mapRow(row);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
+    const updateActiveRound = Effect.fn("GameRepository.updateActiveRound")(function* (
+      update: ActiveRoundUpdate,
+    ) {
+      return yield* database.use(async (db) => {
+        const [row] = await db.update(game).set(update).returning();
+        return mapRow(row);
+      });
+    });
 
-      updateActiveRolePosition: (position) =>
-        Effect.tryPromise({
-          try: async () => {
-            const [row] = await db.update(game).set({ activeRolePosition: position }).returning();
-            return mapRow(row);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
-    };
+    const updateActiveRolePosition = Effect.fn("GameRepository.updateActiveRolePosition")(
+      function* (position: number) {
+        return yield* database.use(async (db) => {
+          const [row] = await db.update(game).set({ activeRolePosition: position }).returning();
+          return mapRow(row);
+        });
+      },
+    );
+
+    return { insert, findFirst, updateStatus, updateActiveRound, updateActiveRolePosition };
   }),
-);
+}) {
+  static readonly layer = Layer.effect(GameRepository, GameRepository.make);
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { makeAnthropicLanguageModelLayer } from "./anthropic";
 
 describe("makeAnthropicLanguageModelLayer", () => {

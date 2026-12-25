@@ -1,17 +1,19 @@
-import { Either, Schema } from "effect";
+import { Result, Schema } from "effect";
+
+const STRICT_PARSE_OPTIONS = { onExcessProperty: "error" } as const;
 
 const boundedString = (minimum: number, maximum: number) =>
-  Schema.String.pipe(Schema.minLength(minimum), Schema.maxLength(maximum), Schema.pattern(/\S/));
+  Schema.String.check(Schema.isBetweenLength(minimum, maximum), Schema.isPattern(/\S/));
 
 const boundedInteger = (minimum: number, maximum: number) =>
-  Schema.Number.pipe(Schema.int(), Schema.between(minimum, maximum));
+  Schema.Int.check(Schema.isBetween({ minimum, maximum }));
 
-const Locale = Schema.Literal("en", "ru");
-const GameMode = Schema.Literal("who-am-i", "quiz");
-const RoomStatus = Schema.Literal("created", "open", "active", "completed", "archived");
-const QuizTeamMode = Schema.Literal("ffa", "teams");
-const QuizDifficulty = Schema.Literal("easy", "medium", "hard", "mixed");
-const QuizCategory = Schema.Literal(
+const Locale = Schema.Literals(["en", "ru"]);
+const GameMode = Schema.Literals(["who-am-i", "quiz"]);
+const RoomStatus = Schema.Literals(["created", "open", "active", "completed", "archived"]);
+const QuizTeamMode = Schema.Literals(["ffa", "teams"]);
+const QuizDifficulty = Schema.Literals(["easy", "medium", "hard", "mixed"]);
+const QuizCategory = Schema.Literals([
   "geography",
   "history",
   "science",
@@ -28,7 +30,7 @@ const QuizCategory = Schema.Literal(
   "food",
   "languages",
   "general",
-);
+]);
 
 const QuizConfigBody = Schema.Struct({
   primaryTheme: boundedString(1, 120),
@@ -56,9 +58,9 @@ const QuizOptionBody = Schema.Struct({
 const QuizQuestionBody = Schema.Struct({
   id: boundedString(1, 100),
   question: boundedString(1, 1_000),
-  controlType: Schema.Literal("single-select", "multi-select", "text-input"),
-  options: Schema.Array(QuizOptionBody).pipe(Schema.maxItems(12)),
-  correctAnswers: Schema.Array(boundedString(1, 300)).pipe(Schema.maxItems(12)),
+  controlType: Schema.Literals(["single-select", "multi-select", "text-input"]),
+  options: Schema.Array(QuizOptionBody).check(Schema.isMaxLength(12)),
+  correctAnswers: Schema.Array(boundedString(1, 300)).check(Schema.isMaxLength(12)),
   difficulty: QuizDifficulty,
   round: Schema.optional(boundedInteger(0, 100)),
   position: Schema.optional(boundedInteger(0, 100)),
@@ -96,11 +98,11 @@ export const GenerateQuizBody = Schema.Struct({
 export const QuizChatBody = Schema.Struct({
   messages: Schema.Array(
     Schema.Struct({
-      role: Schema.Literal("user", "assistant"),
+      role: Schema.Literals(["user", "assistant"]),
       content: boundedString(1, 2_000),
     }),
-  ).pipe(Schema.minItems(1), Schema.maxItems(20)),
-  currentQuestions: Schema.optional(Schema.Array(QuizQuestionBody).pipe(Schema.maxItems(30))),
+  ).check(Schema.isBetweenLength(1, 20)),
+  currentQuestions: Schema.optional(Schema.Array(QuizQuestionBody).check(Schema.isMaxLength(30))),
   config: Schema.optional(QuizConfigBody),
   locale: Schema.optional(Locale),
 });
@@ -110,7 +112,7 @@ type InvalidBody = { readonly ok: false; readonly response: Response };
 
 export const readValidatedJson = async <A, I>(
   c: any,
-  schema: Schema.Schema<A, I, never>,
+  schema: Schema.Codec<A, I>,
   maximumBytes = 64 * 1024,
 ): Promise<ValidBody<A> | InvalidBody> => {
   const declaredLength = Number(c.req.raw.headers.get("content-length"));
@@ -129,9 +131,9 @@ export const readValidatedJson = async <A, I>(
     return { ok: false, response: c.json({ error: "Invalid JSON request body" }, 400) };
   }
 
-  const result = Schema.decodeUnknownEither(schema, { onExcessProperty: "error" })(input);
-  if (Either.isLeft(result)) {
+  const result = Schema.decodeUnknownResult(schema, STRICT_PARSE_OPTIONS)(input);
+  if (Result.isFailure(result)) {
     return { ok: false, response: c.json({ error: "Invalid request body" }, 400) };
   }
-  return { ok: true, value: result.right };
+  return { ok: true, value: result.success };
 };

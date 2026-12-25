@@ -1,8 +1,7 @@
 import { Context, Effect, Layer } from "effect";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 import { inArray } from "drizzle-orm";
 import { user } from "@partyround/db/schema/user";
-import { DatabaseError } from "../../core";
 
 export type UserRow = {
   readonly id: string;
@@ -16,47 +15,39 @@ export type UserNameRow = {
   readonly name: string;
 };
 
-export class UserRepository extends Context.Tag("UserRepository")<
-  UserRepository,
-  {
-    readonly findByIds: (
+const NO_USERS: ReadonlyArray<UserRow> = [];
+const NO_NAMES: ReadonlyArray<UserNameRow> = [];
+
+export class UserRepository extends Context.Service<UserRepository>()("UserRepository", {
+  make: Effect.gen(function* () {
+    const database = yield* Database;
+
+    const findByIds = Effect.fn("UserRepository.findByIds")(function* (ids: ReadonlyArray<string>) {
+      if (ids.length === 0) return NO_USERS;
+      const rows: ReadonlyArray<UserRow> = yield* database.use((db) =>
+        db
+          .select({ id: user.id, name: user.name, email: user.email, isGuest: user.isGuest })
+          .from(user)
+          .where(inArray(user.id, [...ids])),
+      );
+      return rows;
+    });
+
+    const findNamesByIds = Effect.fn("UserRepository.findNamesByIds")(function* (
       ids: ReadonlyArray<string>,
-    ) => Effect.Effect<ReadonlyArray<UserRow>, DatabaseError>;
-    readonly findNamesByIds: (
-      ids: ReadonlyArray<string>,
-    ) => Effect.Effect<ReadonlyArray<UserNameRow>, DatabaseError>;
-  }
->() {}
+    ) {
+      if (ids.length === 0) return NO_NAMES;
+      const rows: ReadonlyArray<UserNameRow> = yield* database.use((db) =>
+        db
+          .select({ id: user.id, name: user.name })
+          .from(user)
+          .where(inArray(user.id, [...ids])),
+      );
+      return rows;
+    });
 
-export const UserRepositoryLive = Layer.effect(
-  UserRepository,
-  Effect.gen(function* () {
-    const db = yield* SqliteDrizzle;
-
-    return {
-      findByIds: (ids) =>
-        Effect.tryPromise({
-          try: async () => {
-            if (ids.length === 0) return [];
-            return db
-              .select({ id: user.id, name: user.name, email: user.email, isGuest: user.isGuest })
-              .from(user)
-              .where(inArray(user.id, [...ids]));
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
-
-      findNamesByIds: (ids) =>
-        Effect.tryPromise({
-          try: async () => {
-            if (ids.length === 0) return [];
-            return db
-              .select({ id: user.id, name: user.name })
-              .from(user)
-              .where(inArray(user.id, [...ids]));
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
-        }),
-    };
+    return { findByIds, findNamesByIds };
   }),
-);
+}) {
+  static readonly layer = Layer.effect(UserRepository, UserRepository.make);
+}

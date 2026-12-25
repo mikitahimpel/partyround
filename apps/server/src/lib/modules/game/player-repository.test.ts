@@ -1,45 +1,41 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { PlayerRepository, PlayerRepositoryLive } from "./player-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { PlayerRepository } from "./player-repository";
+import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialPlayers: any[] = []) => {
   const players = [...initialPlayers];
-  return Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        insert: () => ({
-          values: (row: any) => ({
-            returning: () => {
-              const p = { ...row };
-              players.push(p);
-              return Promise.resolve([p]);
-            },
-          }),
-        }),
-        select: () => ({
-          from: () => {
-            const result = Promise.resolve([...players]);
-            (result as any).where = () => Promise.resolve([...players]);
-            return result;
+  return Database.fromClient({
+    insert: () => ({
+      values: (row: any) => ({
+        returning: () => {
+          const p = { ...row };
+          players.push(p);
+          return Promise.resolve([p]);
+        },
+      }),
+    }),
+    select: () => ({
+      from: () => {
+        const result = Promise.resolve([...players]);
+        (result as any).where = () => Promise.resolve([...players]);
+        return result;
+      },
+    }),
+    update: () => ({
+      set: (values: any) => ({
+        where: () => ({
+          returning: () => {
+            if (players.length > 0) Object.assign(players[0], values);
+            return Promise.resolve([players[0]]);
           },
         }),
-        update: () => ({
-          set: (values: any) => ({
-            where: () => ({
-              returning: () => {
-                if (players.length > 0) Object.assign(players[0], values);
-                return Promise.resolve([players[0]]);
-              },
-            }),
-          }),
-        }),
-        delete: () => ({
-          where: () => Promise.resolve(),
-        }),
-      }) as any,
-  );
+      }),
+    }),
+    delete: () => ({
+      where: () => Promise.resolve(),
+    }),
+  } as any);
 };
 
 describe("PlayerRepository", () => {
@@ -51,7 +47,7 @@ describe("PlayerRepository", () => {
       expect(result.isAdmin).toBe(true);
       expect(result.status).toBe("ready");
     }).pipe(
-      Effect.provide(PlayerRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(PlayerRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -62,7 +58,7 @@ describe("PlayerRepository", () => {
       expect(result).toHaveLength(2);
     }).pipe(
       Effect.provide(
-        PlayerRepositoryLive.pipe(
+        PlayerRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
               { userId: "u1", isAdmin: true, status: "ready" },
@@ -81,7 +77,7 @@ describe("PlayerRepository", () => {
       expect(result.status).toBe("disconnected");
     }).pipe(
       Effect.provide(
-        PlayerRepositoryLive.pipe(
+        PlayerRepository.layer.pipe(
           Layer.provide(makeMockDrizzle([{ userId: "u1", isAdmin: true, status: "ready" }])),
         ),
       ),
@@ -94,7 +90,7 @@ describe("PlayerRepository", () => {
       const result = yield* repo.remove("u1");
       expect(result).toBeUndefined();
     }).pipe(
-      Effect.provide(PlayerRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(PlayerRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 });

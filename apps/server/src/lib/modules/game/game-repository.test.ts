@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { GameRepository, GameRepositoryLive } from "./game-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { GameRepository } from "./game-repository";
+import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialGame?: any) => {
   let row = initialGame ?? {
@@ -9,28 +9,24 @@ const makeMockDrizzle = (initialGame?: any) => {
     activeRound: null,
     activeRolePosition: null,
   };
-  return Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        insert: () => ({
-          values: () => ({
-            returning: () => Promise.resolve([{ ...row }]),
-          }),
-        }),
-        select: () => ({
-          from: () => Promise.resolve(row ? [{ ...row }] : []),
-        }),
-        update: () => ({
-          set: (values: any) => ({
-            returning: () => {
-              row = { ...row, ...values };
-              return Promise.resolve([{ ...row }]);
-            },
-          }),
-        }),
-      }) as any,
-  );
+  return Database.fromClient({
+    insert: () => ({
+      values: () => ({
+        returning: () => Promise.resolve([{ ...row }]),
+      }),
+    }),
+    select: () => ({
+      from: () => Promise.resolve(row ? [{ ...row }] : []),
+    }),
+    update: () => ({
+      set: (values: any) => ({
+        returning: () => {
+          row = { ...row, ...values };
+          return Promise.resolve([{ ...row }]);
+        },
+      }),
+    }),
+  } as any);
 };
 
 describe("GameRepository", () => {
@@ -42,7 +38,7 @@ describe("GameRepository", () => {
       expect(result.activeRound).toBeNull();
       expect(result.activeRolePosition).toBeNull();
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -54,7 +50,7 @@ describe("GameRepository", () => {
       expect(result!.status).toBe("playing");
     }).pipe(
       Effect.provide(
-        GameRepositoryLive.pipe(
+        GameRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle({ status: "playing", activeRound: 1, activeRolePosition: 0 }),
           ),
@@ -70,17 +66,13 @@ describe("GameRepository", () => {
       expect(result).toBeUndefined();
     }).pipe(
       Effect.provide(
-        GameRepositoryLive.pipe(
+        GameRepository.layer.pipe(
           Layer.provide(
-            Layer.sync(
-              SqliteDrizzle,
-              () =>
-                ({
-                  select: () => ({
-                    from: () => Promise.resolve([]),
-                  }),
-                }) as any,
-            ),
+            Database.fromClient({
+              select: () => ({
+                from: () => Promise.resolve([]),
+              }),
+            } as any),
           ),
         ),
       ),
@@ -93,7 +85,7 @@ describe("GameRepository", () => {
       const result = yield* repo.updateStatus("playing");
       expect(result.status).toBe("playing");
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -104,7 +96,7 @@ describe("GameRepository", () => {
       expect(result.activeRound).toBe(2);
       expect(result.status).toBe("planning");
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -114,7 +106,7 @@ describe("GameRepository", () => {
       const result = yield* repo.updateActiveRolePosition(3);
       expect(result.activeRolePosition).toBe(3);
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 });

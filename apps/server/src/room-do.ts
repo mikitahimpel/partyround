@@ -1,13 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
-import { makeD1Layer, makeDoSqliteLayer, doMigrations } from "@partyround/db";
+import { Database, doMigrations } from "@partyround/db";
 import type { GameModeId, Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
 import { consumeQuota, RoomService, type AiQuotaState } from "./lib/modules/room";
-import { GameRepositoryLive } from "./lib/modules/game/game-repository";
-import { GameServiceLive } from "./lib/modules/game/game-service";
+import { GameRepository } from "./lib/modules/game/game-repository";
+import { GameService } from "./lib/modules/game/game-service";
 import { getEngineLayer } from "./lib/modules/game/engine/registry";
 import { getInitialStateForUser } from "./lib/modules/game/state-routes";
 import {
@@ -20,11 +20,11 @@ import {
   type RoomSocketAttachment,
 } from "./lib/modules/game/ws-handler";
 import { makeWsBroadcastLayer } from "./lib/modules/game/ws-broadcast";
-import { PlayerRepositoryLive } from "./lib/modules/game/player-repository";
-import { PlayerServiceLive } from "./lib/modules/game/player-service";
-import { QuizRepositoryLive } from "./lib/modules/game/quiz-repository";
-import { RoleRepositoryLive } from "./lib/modules/game/role-repository";
-import { UserNameLookupLive, UserRepositoryLive } from "./lib/modules/user";
+import { PlayerRepository } from "./lib/modules/game/player-repository";
+import { PlayerService } from "./lib/modules/game/player-service";
+import { QuizRepository } from "./lib/modules/game/quiz-repository";
+import { RoleRepository } from "./lib/modules/game/role-repository";
+import { UserNameLookup, UserRepository } from "./lib/modules/user";
 import { runWithLayer } from "./lib/run-effect";
 
 type RoomMetadata = {
@@ -80,20 +80,20 @@ export class RoomDO extends DurableObject {
       () => this.ctx.getWebSockets() as unknown as WebSocket[],
     );
 
-    const dbLayer = makeDoSqliteLayer(this.ctx.storage.sql);
-    const d1Layer = makeD1Layer(this.#env.DB);
+    const dbLayer = Database.fromDurableObjectStorage(this.ctx.storage.sql);
+    const d1Layer = Database.fromD1(this.#env.DB);
 
     const repositories = Layer.mergeAll(
-      PlayerRepositoryLive,
-      GameRepositoryLive,
-      RoleRepositoryLive,
-      QuizRepositoryLive,
+      PlayerRepository.layer,
+      GameRepository.layer,
+      RoleRepository.layer,
+      QuizRepository.layer,
     ).pipe(Layer.provide(dbLayer));
 
-    const userRepository = UserRepositoryLive.pipe(Layer.provide(d1Layer));
-    const nameLookupLayer = UserNameLookupLive.pipe(Layer.provide(userRepository));
+    const userRepository = UserRepository.layer.pipe(Layer.provide(d1Layer));
+    const nameLookupLayer = UserNameLookup.layer.pipe(Layer.provide(userRepository));
 
-    const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive).pipe(
+    const services = Layer.mergeAll(PlayerService.layer, GameService.layer).pipe(
       Layer.provide(Layer.mergeAll(repositories, nameLookupLayer)),
     );
     const engineLayer = getEngineLayer(this.#mode).pipe(

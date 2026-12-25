@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { UserService, UserServiceLive } from "./user-service";
+import { UserService } from "./user-service";
 import { UserRepository } from "./user-repository";
 
 const mockUsers = [
@@ -14,7 +14,7 @@ const MockUserRepository = Layer.succeed(UserRepository, {
     Effect.succeed(ids.length === 0 ? [] : mockUsers.map(({ id, name }) => ({ id, name }))),
 });
 
-const TestLayer = UserServiceLive.pipe(Layer.provide(MockUserRepository));
+const TestLayer = UserService.layer.pipe(Layer.provide(MockUserRepository));
 
 describe("UserService", () => {
   it("getByIds returns users", () =>

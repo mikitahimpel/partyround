@@ -2,7 +2,7 @@ import { Context, Effect, Layer } from "effect";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer } from "better-auth/plugins";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 import * as schema from "@partyround/db/schema/user";
 import type { Env } from "../../../env";
 
@@ -18,7 +18,9 @@ export type BetterAuthInstance = {
   };
 };
 
-export class AuthAdapter extends Context.Tag("AuthAdapter")<AuthAdapter, BetterAuthInstance>() {}
+export class AuthAdapter extends Context.Service<AuthAdapter, BetterAuthInstance>()(
+  "AuthAdapter",
+) {}
 
 const defaultTrustedOrigins = [
   "https://partyround.gimpelllll.workers.dev",
@@ -96,9 +98,9 @@ export const makeAuthAdapterLive = (
   Layer.effect(
     AuthAdapter,
     Effect.gen(function* () {
-      const db: unknown = yield* SqliteDrizzle;
+      const { client } = yield* Database;
       const auth = betterAuth({
-        database: drizzleAdapter(db as Parameters<typeof drizzleAdapter>[0], {
+        database: drizzleAdapter(client, {
           provider: "sqlite",
           schema,
         }),

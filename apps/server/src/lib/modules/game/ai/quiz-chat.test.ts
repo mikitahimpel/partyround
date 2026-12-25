@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer, Stream } from "effect";
-import { LanguageModel } from "@effect/ai";
-import { QuizChatService, makeQuizChatLayer } from "./quiz-chat";
+import { LanguageModel } from "effect/ai";
+import { QuizChatService } from "./quiz-chat";
 import { textResponseParts } from "./model";
 
 const makeMockLanguageModel = (jsonBody: object) =>
@@ -27,7 +27,7 @@ describe("QuizChatService", () => {
       expect(result.questions).toBeUndefined();
     }).pipe(
       Effect.provide(
-        makeQuizChatLayer().pipe(
+        QuizChatService.layer.pipe(
           Layer.provide(makeMockLanguageModel({ reply: "How about music, film, and sitcoms?" })),
         ),
       ),
@@ -46,7 +46,7 @@ describe("QuizChatService", () => {
       expect(result.questions?.[0]?.question).toBe("Who wrote the first computer program?");
     }).pipe(
       Effect.provide(
-        makeQuizChatLayer().pipe(
+        QuizChatService.layer.pipe(
           Layer.provide(
             makeMockLanguageModel({
               reply: "Swapped in an Ada Lovelace question.",
@@ -82,7 +82,7 @@ describe("QuizChatService", () => {
       expect(error.attempt).toBe(2);
     }).pipe(
       Effect.provide(
-        makeQuizChatLayer().pipe(Layer.provide(makeMockLanguageModel({ wrong: "shape" }))),
+        QuizChatService.layer.pipe(Layer.provide(makeMockLanguageModel({ wrong: "shape" }))),
       ),
       Effect.runPromise,
     ));

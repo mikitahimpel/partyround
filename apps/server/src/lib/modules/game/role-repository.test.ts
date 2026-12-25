@@ -1,40 +1,36 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { RoleRepository, RoleRepositoryLive } from "./role-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { RoleRepository } from "./role-repository";
+import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialRoles: any[] = []) => {
   const roles = [...initialRoles];
-  return Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        insert: () => ({
-          values: (row: any) => ({
-            returning: () => {
-              const r = { ...row, name: null, isGuessed: false };
-              roles.push(r);
-              return Promise.resolve([r]);
-            },
-          }),
+  return Database.fromClient({
+    insert: () => ({
+      values: (row: any) => ({
+        returning: () => {
+          const r = { ...row, name: null, isGuessed: false };
+          roles.push(r);
+          return Promise.resolve([r]);
+        },
+      }),
+    }),
+    select: () => ({
+      from: () => ({
+        where: () => Promise.resolve([...roles]),
+      }),
+    }),
+    update: () => ({
+      set: (values: any) => ({
+        where: () => ({
+          returning: () => {
+            if (roles.length > 0) Object.assign(roles[0], values);
+            return Promise.resolve([roles[0]]);
+          },
         }),
-        select: () => ({
-          from: () => ({
-            where: () => Promise.resolve([...roles]),
-          }),
-        }),
-        update: () => ({
-          set: (values: any) => ({
-            where: () => ({
-              returning: () => {
-                if (roles.length > 0) Object.assign(roles[0], values);
-                return Promise.resolve([roles[0]]);
-              },
-            }),
-          }),
-        }),
-      }) as any,
-  );
+      }),
+    }),
+  } as any);
 };
 
 describe("RoleRepository", () => {
@@ -53,7 +49,7 @@ describe("RoleRepository", () => {
       expect(result.name).toBe(null);
       expect(result.isGuessed).toBe(false);
     }).pipe(
-      Effect.provide(RoleRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(RoleRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -64,7 +60,7 @@ describe("RoleRepository", () => {
       expect(result).toHaveLength(2);
     }).pipe(
       Effect.provide(
-        RoleRepositoryLive.pipe(
+        RoleRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
               {
