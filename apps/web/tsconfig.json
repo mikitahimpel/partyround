@@ -5,7 +5,8 @@
     "*"
   ],
   "exclude": [
-    "src/service-worker"
+    "src/service-worker",
+    "worker.ts"
   ],
   "compilerOptions": {
     "allowJs": true,
@@ -18,7 +19,14 @@
     "strict": true,
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "types": ["$app/types", "@cloudflare/workers-types"]
+    "types": [
+      "$app/types",
+      "@cloudflare/workers-types"
+    ]
   },
-  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }]
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper"
+    }
+  ]
 }
