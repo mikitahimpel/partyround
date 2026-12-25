@@ -36,7 +36,8 @@ export const writing = (): WhoAmIState => WhoAmI.initial({}, context());
 
 export const guessing = (): WhoAmIState =>
   writing().cards.reduce(
-    (state, card) => applyOk(state, card.author, { _tag: "WriteRole", name: roleNameFor(card.author) }),
+    (state, card) =>
+      applyOk(state, card.author, { _tag: "WriteRole", name: roleNameFor(card.author) }),
     writing(),
   );
 

@@ -9,8 +9,7 @@ import { roomStep, type RoomContext, type RoomTransition } from "./room-step";
 export const START_COUNTDOWN_MS = 3000;
 export const COUNTDOWN_TIMER_ID = "room:countdown";
 
-const allReady = (seats: ReadonlyArray<Seat>) =>
-  seats.every((seat) => seat.readiness === "ready");
+const allReady = (seats: ReadonlyArray<Seat>) => seats.every((seat) => seat.readiness === "ready");
 
 export const cancelCountdown = <Game, Action, Event>(
   seats: ReadonlyArray<Seat>,

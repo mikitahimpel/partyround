@@ -5,7 +5,7 @@ import CreateRoleWrapper from "./create-role-view.test-wrapper.svelte";
 describe("CreateRoleView", () => {
   test("renders the form", () => {
     render(CreateRoleWrapper, {
-      props: { sendAction: vi.fn() },
+      props: { sendGame: vi.fn() },
     });
 
     expect(screen.getByText("Create a Role")).toBeTruthy();
@@ -16,28 +16,28 @@ describe("CreateRoleView", () => {
 
   test("submit button is disabled when input is empty", () => {
     render(CreateRoleWrapper, {
-      props: { sendAction: vi.fn() },
+      props: { sendGame: vi.fn() },
     });
 
     expect(screen.getByText("Submit Role")).toHaveProperty("disabled", true);
   });
 
   test("submits the role name", async () => {
-    const sendAction = vi.fn();
+    const sendGame = vi.fn();
     render(CreateRoleWrapper, {
-      props: { sendAction },
+      props: { sendGame },
     });
 
     const input = screen.getByLabelText("Character Name");
     await fireEvent.input(input, { target: { value: "Albert Einstein" } });
     await fireEvent.click(screen.getByText("Submit Role"));
 
-    expect(sendAction).toHaveBeenCalledWith("setup-role-name", { name: "Albert Einstein" });
+    expect(sendGame).toHaveBeenCalledWith({ _tag: "WriteRole", name: "Albert Einstein" });
   });
 
   test("shows confirmation after submission", async () => {
     render(CreateRoleWrapper, {
-      props: { sendAction: vi.fn() },
+      props: { sendGame: vi.fn() },
     });
 
     const input = screen.getByLabelText("Character Name");

@@ -26,9 +26,10 @@ const checkKnownTag = (schema: TaggedMessageSchema<unknown>) => (json: unknown) 
 const decodeJson =
   <T>(schema: TaggedMessageSchema<T>) =>
   (json: unknown) =>
-    Schema.decodeUnknownResult(schema, STRICT)(json).pipe(
-      Result.mapError((error) => malformed(String(error.issue))),
-    );
+    Schema.decodeUnknownResult(
+      schema,
+      STRICT,
+    )(json).pipe(Result.mapError((error) => malformed(String(error.issue))));
 
 export const decodeMessageResult =
   <T>(schema: TaggedMessageSchema<T>) =>

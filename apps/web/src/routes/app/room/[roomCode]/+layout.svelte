@@ -17,7 +17,7 @@
     createQuestionsCollection,
     createAnswersCollection,
     createTeamsCollection,
-    fetchRoomState,
+    createRoomRowsSource,
   } from "$lib/modules/game/core";
   import { fetchRoomByCode } from "$lib/modules/room";
   import { Alert } from "@partyround/ui/alert";
@@ -85,19 +85,9 @@
     },
   });
   setActionsContext({
-    sendAction: (action: string, payload: unknown) => wsClient?.sendAction(action, payload),
+    sendRoom: (command) => wsClient?.send({ _tag: "Room", command }),
+    sendGame: (action) => wsClient?.send({ _tag: "Game", action }),
   });
-
-  let statePromise: ReturnType<typeof fetchRoomState> | undefined;
-  const getState = () => {
-    if (!statePromise) {
-      statePromise = fetchRoomState(apiClient, roomCode).catch((error: unknown) => {
-        statePromise = undefined;
-        throw error;
-      });
-    }
-    return statePromise;
-  };
 
   function roomModeLabel(mode: GameModeId | undefined) {
     if (mode === "quiz") return m.room_layout_mode_quiz();
@@ -111,39 +101,17 @@
         room = r;
         const ws = createWsClient(roomCode, userId, r.mode, token);
         wsClient = ws;
-        const getConnectedState = () => ws.whenConnected().then(() => getState());
-
         ws.onConnectionChange((isConnected) => {
           connected = isConnected;
-          if (!isConnected) {
-            statePromise = undefined;
-          }
         });
 
-        playersCollection = createPlayersCollection({
-          wsClient: ws,
-          fetchInitial: () => getConnectedState().then((s) => s.players),
-        });
-        gameStateCollection = createGameStateCollection({
-          wsClient: ws,
-          fetchInitial: () => getConnectedState().then((s) => s.game),
-        });
-        rolesCollection = createRolesCollection({
-          wsClient: ws,
-          fetchInitial: () => getConnectedState().then((s) => s.roles),
-        });
-        questionsCollection = createQuestionsCollection({
-          wsClient: ws,
-          fetchInitial: () => getConnectedState().then((s) => s.questions),
-        });
-        answersCollection = createAnswersCollection({
-          wsClient: ws,
-          fetchInitial: () => getConnectedState().then((s) => s.answers),
-        });
-        teamsCollection = createTeamsCollection({
-          wsClient: ws,
-          fetchInitial: () => getConnectedState().then((s) => s.teams),
-        });
+        const rows = createRoomRowsSource(ws, r.mode);
+        playersCollection = createPlayersCollection(rows);
+        gameStateCollection = createGameStateCollection(rows);
+        rolesCollection = createRolesCollection(rows);
+        questionsCollection = createQuestionsCollection(rows);
+        answersCollection = createAnswersCollection(rows);
+        teamsCollection = createTeamsCollection(rows);
 
         ready = true;
       })

@@ -17,7 +17,9 @@ export const mapTimerInput = <A, B>(
   command: TimerCommand<A>,
   wrap: (input: A) => B,
 ): TimerCommand<B> =>
-  command._tag === "Cancel" ? cancel(command.id) : schedule(command.id, command.at, wrap(command.input));
+  command._tag === "Cancel"
+    ? cancel(command.id)
+    : schedule(command.id, command.at, wrap(command.input));
 
 export const makePendingTimer = <S extends Schema.Top>(input: S) =>
   Schema.Struct({ id: Schema.String, at: Schema.Number, input });

@@ -30,7 +30,9 @@ const roundTrips = (state: QuizState) => {
 };
 
 const leaksNoAnswerKey = (state: QuizState) =>
-  PLAYERS.every((player) => !JSON.stringify(Quiz.projectPlayer(state, player)).includes("correctAnswers"));
+  PLAYERS.every(
+    (player) => !JSON.stringify(Quiz.projectPlayer(state, player)).includes("correctAnswers"),
+  );
 
 const oneAnswerPerPlayer = (state: QuizState) => {
   if (state._tag === "Planning") return true;

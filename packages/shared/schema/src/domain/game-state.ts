@@ -4,6 +4,7 @@ export const GameModeId = Schema.Literals(["who-am-i", "quiz"]);
 export type GameModeId = typeof GameModeId.Type;
 
 export const GameStatus = Schema.Literals([
+  "starting",
   "waiting",
   "planning",
   "playing",

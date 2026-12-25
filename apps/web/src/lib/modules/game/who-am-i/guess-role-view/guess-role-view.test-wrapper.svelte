@@ -1,10 +1,11 @@
 <script lang="ts">
+  import type { GameActionMessage } from "$lib/modules/game/core";
   import { setActionsContext } from "$lib/modules/game/core";
   import GuessRoleView from "./guess-role-view.svelte";
 
-  export let sendAction: (action: string, payload: unknown) => void = () => {};
+  export let sendGame: (action: GameActionMessage) => void = () => {};
 
-  setActionsContext({ sendAction });
+  setActionsContext({ sendRoom: () => {}, sendGame });
 </script>
 
 <GuessRoleView />

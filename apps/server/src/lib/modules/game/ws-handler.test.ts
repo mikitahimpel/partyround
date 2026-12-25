@@ -61,7 +61,10 @@ describe("room host", () => {
       yield* send("ben", game({ _tag: "WriteRole", name: "Napoleon" }));
       const playing = yield* storedRoom;
       if (playing._tag !== "Playing") throw new Error("expected Playing");
-      const guessing = playing.game as { turn: number; cards: Array<{ holder: string; position: number }> };
+      const guessing = playing.game as {
+        turn: number;
+        cards: Array<{ holder: string; position: number }>;
+      };
       const first = guessing.cards.find((card) => card.position === guessing.turn)?.holder ?? "";
       const second = first === "ana" ? "ben" : "ana";
       const nameFor = (player: string) => (player === "ana" ? "Napoleon" : "Cleopatra");

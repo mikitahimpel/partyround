@@ -32,7 +32,11 @@ const readyLobby = [
   { _tag: "Ready", playerId: "guest" },
 ] satisfies ReadonlyArray<CounterInput>;
 
-const startedRoom = [...readyLobby, { _tag: "Start", playerId: "host" }, { _tag: "Countdown" }] satisfies ReadonlyArray<CounterInput>;
+const startedRoom = [
+  ...readyLobby,
+  { _tag: "Start", playerId: "host" },
+  { _tag: "Countdown" },
+] satisfies ReadonlyArray<CounterInput>;
 
 const rejection = (state: CounterRoom, input: CounterInput) => {
   const result = apply(state, input);
@@ -47,10 +51,17 @@ describe("room machine", () => {
   });
 
   it("starts a countdown and schedules it as data", () => {
-    const step = Result.getOrThrow(apply(applyAll(readyLobby), { _tag: "Start", playerId: "host" }));
+    const step = Result.getOrThrow(
+      apply(applyAll(readyLobby), { _tag: "Start", playerId: "host" }),
+    );
     expect(step.state).toMatchObject({ _tag: "Starting", startsAt: NOW + START_COUNTDOWN_MS });
     expect(step.timers).toEqual([
-      { _tag: "Schedule", id: "room:countdown", at: NOW + START_COUNTDOWN_MS, input: { _tag: "Countdown" } },
+      {
+        _tag: "Schedule",
+        id: "room:countdown",
+        at: NOW + START_COUNTDOWN_MS,
+        input: { _tag: "Countdown" },
+      },
     ]);
   });
 

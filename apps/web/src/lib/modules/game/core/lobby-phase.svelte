@@ -18,6 +18,7 @@
     allReady: boolean;
     roomCode: string;
     maxPlayers?: number | null;
+    isStarting?: boolean;
     onReady: () => void;
     onStart: () => void;
   };
@@ -30,6 +31,7 @@
     allReady,
     roomCode,
     maxPlayers = null,
+    isStarting = false,
     onReady,
     onStart,
   }: Props = $props();
@@ -48,7 +50,9 @@
         : m.game_lobby_start_waiting(),
   );
   const actionNote = $derived(
-    needsMore
+    isStarting
+      ? m.game_lobby_action_note_starting()
+      : needsMore
       ? m.game_lobby_action_note_need_more()
       : allReady
         ? m.game_lobby_action_note_all_ready()
@@ -224,6 +228,7 @@
           <div class="lobby-actions__buttons">
             <Button
               onclick={onReady}
+              disabled={isStarting}
               variant="outline"
               size="default"
               class="lobby-actions__ready"
@@ -235,7 +240,7 @@
             {#if isAdmin}
               <Button
                 onclick={onStart}
-                disabled={!allReady}
+                disabled={!allReady || isStarting}
                 size="lg"
                 class="lobby-actions__start"
                 aria-describedby="lobby-actions-note"
@@ -243,7 +248,7 @@
                   ? m.game_lobby_start_button_aria_ready()
                   : m.game_lobby_start_button_aria_waiting()}
               >
-                {m.game_lobby_start_button()}
+                {isStarting ? m.game_lobby_starting_button() : m.game_lobby_start_button()}
               </Button>
             {/if}
           </div>

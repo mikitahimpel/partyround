@@ -45,10 +45,7 @@ const admissionRequestFor = (room: Room) => ({
 
 export class RoomDO extends DurableObject {
   readonly #env: Env;
-  readonly #runtime: ManagedRuntime.ManagedRuntime<
-    RoomStore | RoomConnections | RoomAlarm,
-    never
-  >;
+  readonly #runtime: ManagedRuntime.ManagedRuntime<RoomStore | RoomConnections | RoomAlarm, never>;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -95,7 +92,8 @@ export class RoomDO extends DurableObject {
     const room = await this.#getRoom(url);
     if (room instanceof Response) return room;
 
-    if (request.headers.get("Upgrade") === "websocket") return this.#acceptSocket(request, url, room);
+    if (request.headers.get("Upgrade") === "websocket")
+      return this.#acceptSocket(request, url, room);
     if (url.pathname.endsWith("/admission")) return this.#admission(room);
     if (url.pathname.endsWith("/state")) return this.#state(request, url, room);
     return new Response("Not Found", { status: 404 });

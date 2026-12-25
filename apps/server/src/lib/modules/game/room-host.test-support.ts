@@ -46,9 +46,7 @@ export const makeRoomHost = (players: ReadonlyArray<string>) => {
       })),
   });
   const alarm = Layer.succeed(RoomAlarm, { scheduleAt: (at: number) => void alarms.push(at) });
-  const store = RoomStore.layer.pipe(
-    Layer.provide(SqliteClient.layer({ db: memorySqlStorage() })),
-  );
+  const store = RoomStore.layer.pipe(Layer.provide(SqliteClient.layer({ db: memorySqlStorage() })));
   const layer = Layer.mergeAll(store, connections, alarm, TestClock.layer());
   const lastSnapshot = (player: string) =>
     (outbox.get(player) ?? []).findLast(Schema.is(SnapshotShape)) as

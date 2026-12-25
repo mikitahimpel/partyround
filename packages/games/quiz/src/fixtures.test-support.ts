@@ -64,6 +64,10 @@ export const answerAll = (state: QuizState, answer: QuizAction) =>
   PLAYERS.reduce((current, player) => applyOk(current, player, answer), state);
 
 export const roundOver = (): QuizState => {
-  const first = answerAll(answering(), { _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["a"] });
+  const first = answerAll(answering(), {
+    _tag: "SubmitAnswer",
+    questionId: "q1",
+    selectedOptionIds: ["a"],
+  });
   return answerAll(first, { _tag: "SubmitAnswer", questionId: "q2", textAnswer: " paris " });
 };

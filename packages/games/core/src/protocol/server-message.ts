@@ -8,9 +8,13 @@ import { ProtocolReason } from "./protocol-error";
 export const ServerRejectionReason = Schema.Union([RejectionReason, ProtocolReason]);
 export type ServerRejectionReason = typeof ServerRejectionReason.Type;
 
-export const makeServerMessageSchema = <View extends Schema.Top, Event extends Schema.Top>(
-  schemas: { readonly view: View; readonly event: Event },
-) =>
+export const makeServerMessageSchema = <
+  View extends Schema.Top,
+  Event extends Schema.Top,
+>(schemas: {
+  readonly view: View;
+  readonly event: Event;
+}) =>
   Schema.TaggedUnion({
     Snapshot: { room: makeRoomViewSchema(schemas.view) },
     Event: { event: makeRoomEventSchema(schemas.event) },

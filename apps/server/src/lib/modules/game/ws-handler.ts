@@ -44,9 +44,9 @@ const openRoom = Effect.fn("openRoom")(function* (opening: RoomOpening) {
   const stored = yield* store.load();
   if (Option.isSome(stored)) return stored.value;
   const definition = gameFor(opening.mode);
-  const config = yield* Schema.decodeUnknownEffect(definition.schemas.config)(opening.settings).pipe(
-    Effect.orDie,
-  );
+  const config = yield* Schema.decodeUnknownEffect(definition.schemas.config)(
+    opening.settings,
+  ).pipe(Effect.orDie);
   return { definition, record: { config, room: emptyRoom(), timers: [] } } satisfies StoredRoom;
 });
 

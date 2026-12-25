@@ -17,7 +17,8 @@ describe("Quiz projections", () => {
   it("shows players their own choice but not other players' choices", () => {
     const own = Quiz.projectPlayer(answered(), HOST);
     const other = Quiz.projectPlayer(answered(), "ben");
-    if (own._tag !== "Answering" || other._tag !== "Answering") throw new Error("expected Answering");
+    if (own._tag !== "Answering" || other._tag !== "Answering")
+      throw new Error("expected Answering");
     expect(own.answers[0]).toMatchObject({ selectedOptionIds: ["a"] });
     expect(other.answers[0]).not.toHaveProperty("selectedOptionIds");
     expect(other.answers[0]).not.toHaveProperty("isCorrect");

@@ -89,4 +89,3 @@ export const transition = (
         : reject("NotHost", "Only the host starts the next round"),
   });
 };
-

@@ -56,10 +56,12 @@ export interface GameDefinition<
 // `any` is the existential here: a registry holds games whose types differ per entry.
 export type AnyGameDefinition = GameDefinition<string, any, any, any, any, any, any>;
 
-export type GameState<G> = G extends GameDefinition<any, any, infer S, any, any, any, any> ? S : never;
+export type GameState<G> =
+  G extends GameDefinition<any, any, infer S, any, any, any, any> ? S : never;
 export type GameAction<G> =
   G extends GameDefinition<any, any, any, infer A, any, any, any> ? A : never;
-export type GameEvent<G> = G extends GameDefinition<any, any, any, any, infer E, any, any> ? E : never;
+export type GameEvent<G> =
+  G extends GameDefinition<any, any, any, any, infer E, any, any> ? E : never;
 export type GamePlayerView<G> =
   G extends GameDefinition<any, any, any, any, any, infer V, any> ? V : never;
 

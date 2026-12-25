@@ -7,7 +7,7 @@
   import RoleSuggestions from "../role-suggestions/role-suggestions.svelte";
   import * as m from "$lib/paraglide/messages";
 
-  const { sendAction } = getActionsContext();
+  const { sendGame } = getActionsContext();
 
   let roleName = $state("");
   let submitted = $state(false);
@@ -31,7 +31,7 @@
 
   function handleSubmit() {
     if (!roleName.trim()) return;
-    sendAction("setup-role-name", { name: roleName.trim() });
+    sendGame({ _tag: "WriteRole", name: roleName.trim() });
     submitted = true;
   }
 </script>

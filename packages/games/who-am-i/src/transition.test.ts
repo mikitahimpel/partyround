@@ -97,7 +97,11 @@ describe("Who Am I transition", () => {
   });
 
   it("refuses timer-driven actions", () => {
-    const result = WhoAmI.transition(writing(), { actor: { _tag: "Timer" }, action: actions.NextRound }, context());
+    const result = WhoAmI.transition(
+      writing(),
+      { actor: { _tag: "Timer" }, action: actions.NextRound },
+      context(),
+    );
     expect(Result.isFailure(result)).toBe(true);
   });
 });
