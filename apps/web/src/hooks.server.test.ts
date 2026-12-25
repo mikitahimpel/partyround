@@ -25,7 +25,7 @@ vi.mock("@sveltejs/kit/hooks", () => ({
 
         return handler({
           event: currentEvent,
-          resolve: (nextEvent) => applyHandle(index + 1, nextEvent),
+          resolve: async (nextEvent) => applyHandle(index + 1, nextEvent),
         });
       };
 
