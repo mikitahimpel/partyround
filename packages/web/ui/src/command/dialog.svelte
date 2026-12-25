@@ -10,6 +10,7 @@
     children: Snippet;
     footer?: Snippet;
     onOpenChange?: (open: boolean) => void;
+    onEscapeKeydown?: (event: KeyboardEvent) => void;
   };
 
   let {
@@ -20,6 +21,7 @@
     children,
     footer,
     onOpenChange,
+    onEscapeKeydown,
   }: Props = $props();
 </script>
 
@@ -27,7 +29,7 @@
 <DialogPrimitive.Root bind:open {onOpenChange}>
   <DialogPrimitive.Portal>
     <DialogPrimitive.Overlay class="ui-command-overlay" />
-    <DialogPrimitive.Content class="ui-command-dialog" aria-label={label}>
+    <DialogPrimitive.Content class="ui-command-dialog" aria-label={label} {onEscapeKeydown}>
       <CommandPrimitive.Root bind:value {shouldFilter} {label} class="ui-command" loop>
         {@render children()}
       </CommandPrimitive.Root>

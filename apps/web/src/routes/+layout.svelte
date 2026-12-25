@@ -3,6 +3,7 @@
   import { QueryClientProvider, QueryClient } from "@tanstack/svelte-query";
   import { setApiClient, createApiClient, setSessionStore, createSessionStore } from "$lib/core";
   import { Toaster } from "@partyround/ui/toast";
+  import { CommandPalette } from "$lib/modules/command-palette";
 
   let { children } = $props();
 
@@ -17,3 +18,4 @@
   {@render children()}
 </QueryClientProvider>
 <Toaster position="top-right" />
+<CommandPalette />
