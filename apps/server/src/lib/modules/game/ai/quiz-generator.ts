@@ -1,5 +1,5 @@
 import { Context, Effect, Layer } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { QuizGeneratedSpec, type QuizConfig } from "@partyround/schema";
 import { AiGenerationError } from "../game-errors";
 
@@ -19,7 +19,7 @@ const resolveLanguageName = (locale: string | undefined): string => {
   return LOCALE_LANGUAGE_NAMES.en;
 };
 
-export class QuizGeneratorService extends Context.Tag("QuizGeneratorService")<
+export class QuizGeneratorService extends Context.Service<
   QuizGeneratorService,
   {
     readonly generate: (args: {
@@ -28,7 +28,7 @@ export class QuizGeneratorService extends Context.Tag("QuizGeneratorService")<
       locale?: string;
     }) => Effect.Effect<typeof QuizGeneratedSpec.Type, AiGenerationError>;
   }
->() {}
+>()("QuizGeneratorService") {}
 
 const MAX_RETRIES = 3;
 
@@ -133,7 +133,7 @@ export const makeQuizGeneratorLayer = () =>
                 .pipe(Effect.mapError(mapAttemptError(n)));
               return response.value;
             }).pipe(
-              Effect.catchAll((error) => {
+              Effect.catch((error) => {
                 if (n >= MAX_RETRIES) return Effect.fail(error);
                 return attempt(n + 1);
               }),

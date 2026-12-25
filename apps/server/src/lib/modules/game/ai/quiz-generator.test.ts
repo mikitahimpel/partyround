@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer, Stream } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { QuizGeneratorService, hashQuestion, makeQuizGeneratorLayer } from "./quiz-generator";
 import { textResponseParts } from "./model";
 

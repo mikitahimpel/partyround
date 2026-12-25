@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { UserRepository, UserRepositoryLive } from "./user-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 
 const mockUsers = [
   { id: "u1", name: "Alice", email: "alice@test.com", isGuest: false },
@@ -9,17 +9,13 @@ const mockUsers = [
 ];
 
 const makeMockDrizzle = (users: any[] = mockUsers) =>
-  Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        select: () => ({
-          from: () => ({
-            where: () => Promise.resolve([...users]),
-          }),
-        }),
-      }) as any,
-  );
+  Database.fromClient({
+    select: () => ({
+      from: () => ({
+        where: () => Promise.resolve([...users]),
+      }),
+    }),
+  } as any);
 
 describe("UserRepository", () => {
   it("findByIds returns matching users", () =>

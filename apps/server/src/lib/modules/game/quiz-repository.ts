@@ -1,11 +1,11 @@
-import { DatabaseError } from "../../core";
+import type { DatabaseError } from "../../core";
 import { Context, Effect, Layer } from "effect";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 import { eq } from "drizzle-orm";
 import { quizQuestion, quizAnswer, quizTeam, questionHistory } from "@partyround/db/schema/quiz";
 import type { QuizQuestion, QuizAnswer, QuizTeam } from "@partyround/schema";
 
-export class QuizRepository extends Context.Tag("QuizRepository")<
+export class QuizRepository extends Context.Service<
   QuizRepository,
   {
     readonly insertQuestions: (
@@ -62,7 +62,7 @@ export class QuizRepository extends Context.Tag("QuizRepository")<
       userId: string,
     ) => Effect.Effect<ReadonlyArray<string>, DatabaseError>;
   }
->() {}
+>()("QuizRepository") {}
 
 const mapQuestion = (row: typeof quizQuestion.$inferSelect): QuizQuestion => ({
   id: row.id,
@@ -97,124 +97,100 @@ const mapTeam = (row: typeof quizTeam.$inferSelect): QuizTeam => ({
 export const QuizRepositoryLive = Layer.effect(
   QuizRepository,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle;
+    const database = yield* Database;
 
     return {
       insertQuestions: (questions) =>
-        Effect.tryPromise({
-          try: async () => {
-            for (const q of questions) {
-              await db.insert(quizQuestion).values({
-                id: q.id,
-                question: q.question,
-                controlType: q.controlType,
-                options: q.options.map((option) => ({ id: option.id, label: option.label })),
-                correctAnswers: [...q.correctAnswers],
-                difficulty: q.difficulty,
-                explanation: q.explanation ?? null,
-                round: q.round,
-                position: q.position,
-                timeLimit: q.timeLimit ?? null,
-                points: q.points ?? 10,
-                uiSpec: q.uiSpec ?? null,
-              });
-            }
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          for (const q of questions) {
+            await db.insert(quizQuestion).values({
+              id: q.id,
+              question: q.question,
+              controlType: q.controlType,
+              options: q.options.map((option) => ({ id: option.id, label: option.label })),
+              correctAnswers: [...q.correctAnswers],
+              difficulty: q.difficulty,
+              explanation: q.explanation ?? null,
+              round: q.round,
+              position: q.position,
+              timeLimit: q.timeLimit ?? null,
+              points: q.points ?? 10,
+              uiSpec: q.uiSpec ?? null,
+            });
+          }
         }),
 
       getQuestionsByRound: (round) =>
-        Effect.tryPromise({
-          try: async () => {
-            const rows = await db.select().from(quizQuestion).where(eq(quizQuestion.round, round));
-            return rows.map(mapQuestion);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          const rows = await db.select().from(quizQuestion).where(eq(quizQuestion.round, round));
+          return rows.map(mapQuestion);
         }),
 
       createAnswer: (args) =>
-        Effect.tryPromise({
-          try: async () => {
-            const [row] = await db
-              .insert(quizAnswer)
-              .values({
-                questionId: args.questionId,
-                userId: args.userId,
-                selectedOptionIds: args.selectedOptionIds,
-                textAnswer: args.textAnswer ?? null,
-                answeredAt: args.answeredAt,
-                isCorrect: args.isCorrect,
-                points: args.points,
-              })
-              .returning();
-            return mapAnswer(row);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          const [row] = await db
+            .insert(quizAnswer)
+            .values({
+              questionId: args.questionId,
+              userId: args.userId,
+              selectedOptionIds: args.selectedOptionIds,
+              textAnswer: args.textAnswer ?? null,
+              answeredAt: args.answeredAt,
+              isCorrect: args.isCorrect,
+              points: args.points,
+            })
+            .returning();
+          return mapAnswer(row);
         }),
 
       getAnswersByQuestion: (questionId) =>
-        Effect.tryPromise({
-          try: async () => {
-            const rows = await db
-              .select()
-              .from(quizAnswer)
-              .where(eq(quizAnswer.questionId, questionId));
-            return rows.map(mapAnswer);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          const rows = await db
+            .select()
+            .from(quizAnswer)
+            .where(eq(quizAnswer.questionId, questionId));
+          return rows.map(mapAnswer);
         }),
 
       createTeams: (teams) =>
-        Effect.tryPromise({
-          try: async () => {
-            for (const t of teams) {
-              await db.insert(quizTeam).values({
-                id: t.id,
-                name: t.name,
-                playerIds: t.playerIds,
-              });
-            }
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          for (const t of teams) {
+            await db.insert(quizTeam).values({
+              id: t.id,
+              name: t.name,
+              playerIds: t.playerIds,
+            });
+          }
         }),
 
       getTeams: () =>
-        Effect.tryPromise({
-          try: async () => {
-            const rows = await db.select().from(quizTeam);
-            return rows.map(mapTeam);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          const rows = await db.select().from(quizTeam);
+          return rows.map(mapTeam);
         }),
 
       recordSeenQuestions: (userId, questionHashes) =>
-        Effect.tryPromise({
-          try: async () => {
-            const now = Date.now();
-            for (const hash of questionHashes) {
-              await db
-                .insert(questionHistory)
-                .values({
-                  questionHash: hash,
-                  userId,
-                  seenAt: now,
-                })
-                .onConflictDoNothing();
-            }
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          const now = Date.now();
+          for (const hash of questionHashes) {
+            await db
+              .insert(questionHistory)
+              .values({
+                questionHash: hash,
+                userId,
+                seenAt: now,
+              })
+              .onConflictDoNothing();
+          }
         }),
 
       getSeenQuestionHashes: (userId) =>
-        Effect.tryPromise({
-          try: async () => {
-            const rows = await db
-              .select({ hash: questionHistory.questionHash })
-              .from(questionHistory)
-              .where(eq(questionHistory.userId, userId));
-            return rows.map((r) => r.hash);
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          const rows = await db
+            .select({ hash: questionHistory.questionHash })
+            .from(questionHistory)
+            .where(eq(questionHistory.userId, userId));
+          return rows.map((r) => r.hash);
         }),
     };
   }),

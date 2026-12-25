@@ -1,8 +1,8 @@
 import { Context, Effect, Layer } from "effect";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 import { inArray } from "drizzle-orm";
 import { user } from "@partyround/db/schema/user";
-import { DatabaseError } from "../../core";
+import type { DatabaseError } from "../../core";
 
 export type UserRow = {
   readonly id: string;
@@ -16,7 +16,7 @@ export type UserNameRow = {
   readonly name: string;
 };
 
-export class UserRepository extends Context.Tag("UserRepository")<
+export class UserRepository extends Context.Service<
   UserRepository,
   {
     readonly findByIds: (
@@ -26,36 +26,30 @@ export class UserRepository extends Context.Tag("UserRepository")<
       ids: ReadonlyArray<string>,
     ) => Effect.Effect<ReadonlyArray<UserNameRow>, DatabaseError>;
   }
->() {}
+>()("UserRepository") {}
 
 export const UserRepositoryLive = Layer.effect(
   UserRepository,
   Effect.gen(function* () {
-    const db = yield* SqliteDrizzle;
+    const database = yield* Database;
 
     return {
       findByIds: (ids) =>
-        Effect.tryPromise({
-          try: async () => {
-            if (ids.length === 0) return [];
-            return db
-              .select({ id: user.id, name: user.name, email: user.email, isGuest: user.isGuest })
-              .from(user)
-              .where(inArray(user.id, [...ids]));
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          if (ids.length === 0) return [];
+          return db
+            .select({ id: user.id, name: user.name, email: user.email, isGuest: user.isGuest })
+            .from(user)
+            .where(inArray(user.id, [...ids]));
         }),
 
       findNamesByIds: (ids) =>
-        Effect.tryPromise({
-          try: async () => {
-            if (ids.length === 0) return [];
-            return db
-              .select({ id: user.id, name: user.name })
-              .from(user)
-              .where(inArray(user.id, [...ids]));
-          },
-          catch: (e): DatabaseError => new DatabaseError({ message: String(e) }),
+        database.use(async (db) => {
+          if (ids.length === 0) return [];
+          return db
+            .select({ id: user.id, name: user.name })
+            .from(user)
+            .where(inArray(user.id, [...ids]));
         }),
     };
   }),

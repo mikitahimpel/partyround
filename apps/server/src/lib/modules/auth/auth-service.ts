@@ -16,7 +16,7 @@ export type AuthClient = {
   ) => Effect.Effect<{ userId: string; token: string }, AuthError>;
 };
 
-export class AuthService extends Context.Tag("AuthService")<AuthService, AuthClient>() {}
+export class AuthService extends Context.Service<AuthService, AuthClient>()("AuthService") {}
 
 export const makeAuthServiceLive = (secret?: string) =>
   Layer.effect(

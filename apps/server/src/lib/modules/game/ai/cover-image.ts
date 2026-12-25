@@ -1,12 +1,12 @@
 import { Context, Effect, Layer } from "effect";
 import { AiGenerationError } from "../game-errors";
 
-export class CoverImageService extends Context.Tag("CoverImageService")<
+export class CoverImageService extends Context.Service<
   CoverImageService,
   {
     readonly generate: (prompt: string) => Effect.Effect<string, AiGenerationError>;
   }
->() {}
+>()("CoverImageService") {}
 
 const generateGradientSvg = (prompt: string): string => {
   let hash = 0;

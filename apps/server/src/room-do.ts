@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
-import { makeD1Layer, makeDoSqliteLayer, doMigrations } from "@partyround/db";
+import { Database, doMigrations } from "@partyround/db";
 import type { GameModeId, Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
@@ -80,8 +80,8 @@ export class RoomDO extends DurableObject {
       () => this.ctx.getWebSockets() as unknown as WebSocket[],
     );
 
-    const dbLayer = makeDoSqliteLayer(this.ctx.storage.sql);
-    const d1Layer = makeD1Layer(this.#env.DB);
+    const dbLayer = Database.fromDurableObjectStorage(this.ctx.storage.sql);
+    const d1Layer = Database.fromD1(this.#env.DB);
 
     const repositories = Layer.mergeAll(
       PlayerRepositoryLive,

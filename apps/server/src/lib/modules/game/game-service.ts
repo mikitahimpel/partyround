@@ -4,7 +4,7 @@ import { DatabaseError } from "../../core";
 import { GameNotFoundError, GameNotStartedError } from "./game-errors";
 import { GameRepository } from "./game-repository";
 
-export class GameService extends Context.Tag("GameService")<
+export class GameService extends Context.Service<
   GameService,
   {
     readonly create: () => Effect.Effect<Game, DatabaseError>;
@@ -22,7 +22,7 @@ export class GameService extends Context.Tag("GameService")<
       position: number,
     ) => Effect.Effect<StartedGame, DatabaseError>;
   }
->() {}
+>()("GameService") {}
 
 const toStartedGame = (g: Game): StartedGame => ({
   status: g.status as StartedGame["status"],
@@ -39,10 +39,8 @@ export const GameServiceLive = Layer.effect(
       create: () => repository.insert(),
 
       get: () =>
-        Effect.flatMap(
-          repository.findFirst(),
-          (g): Effect.Effect<Game, GameNotFoundError> =>
-            g === undefined ? Effect.fail(new GameNotFoundError()) : Effect.succeed(g),
+        Effect.flatMap(repository.findFirst(), (g): Effect.Effect<Game, GameNotFoundError> =>
+          g === undefined ? Effect.fail(new GameNotFoundError()) : Effect.succeed(g),
         ),
 
       getStarted: () =>

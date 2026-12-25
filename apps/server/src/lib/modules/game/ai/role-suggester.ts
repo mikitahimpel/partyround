@@ -1,13 +1,13 @@
 import { Context, Effect, Layer, Schema } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { AiGenerationError } from "../game-errors";
 
-export class RoleSuggesterService extends Context.Tag("RoleSuggesterService")<
+export class RoleSuggesterService extends Context.Service<
   RoleSuggesterService,
   {
     readonly suggest: (theme?: string) => Effect.Effect<string[], AiGenerationError>;
   }
->() {}
+>()("RoleSuggesterService") {}
 
 const MAX_RETRIES = 2;
 
@@ -66,7 +66,7 @@ export const makeRoleSuggesterLayer = () =>
               }
               return [...response.value.suggestions];
             }).pipe(
-              Effect.catchAll((error) => {
+              Effect.catch((error) => {
                 if (n >= MAX_RETRIES) return Effect.fail(error);
                 return attempt(n + 1);
               }),

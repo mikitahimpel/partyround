@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer, Stream } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { QuizChatService, makeQuizChatLayer } from "./quiz-chat";
 import { textResponseParts } from "./model";
 

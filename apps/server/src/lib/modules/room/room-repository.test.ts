@@ -1,39 +1,35 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { RoomRepository, RoomRepositoryLive } from "./room-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialRooms: any[] = []) => {
   const rooms = [...initialRooms];
-  return Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        insert: () => ({
-          values: (row: any) => ({
-            returning: () => {
-              rooms.push(row);
-              return Promise.resolve([row]);
-            },
-          }),
+  return Database.fromClient({
+    insert: () => ({
+      values: (row: any) => ({
+        returning: () => {
+          rooms.push(row);
+          return Promise.resolve([row]);
+        },
+      }),
+    }),
+    select: () => ({
+      from: () => ({
+        where: () => Promise.resolve([...rooms]),
+      }),
+    }),
+    update: () => ({
+      set: () => ({
+        where: () => ({
+          returning: () => {
+            const updated = rooms[0] ? { ...rooms[0] } : undefined;
+            return Promise.resolve(updated ? [updated] : []);
+          },
         }),
-        select: () => ({
-          from: () => ({
-            where: () => Promise.resolve([...rooms]),
-          }),
-        }),
-        update: () => ({
-          set: () => ({
-            where: () => ({
-              returning: () => {
-                const updated = rooms[0] ? { ...rooms[0] } : undefined;
-                return Promise.resolve(updated ? [updated] : []);
-              },
-            }),
-          }),
-        }),
-      }) as any,
-  );
+      }),
+    }),
+  } as any);
 };
 
 describe("RoomRepository", () => {

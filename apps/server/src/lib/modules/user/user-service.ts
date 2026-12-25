@@ -9,16 +9,16 @@ export type UserInfo = {
   readonly isGuest: boolean;
 };
 
-export class UserService extends Context.Tag("UserService")<
+export class UserService extends Context.Service<
   UserService,
   {
     readonly getByIds: (
       ids: ReadonlyArray<string>,
     ) => Effect.Effect<ReadonlyArray<UserInfo>, DatabaseError>;
   }
->() {}
+>()("UserService") {}
 
-export class UserNameLookup extends Context.Tag("UserNameLookup")<
+export class UserNameLookup extends Context.Service<
   UserNameLookup,
   {
     readonly getName: (userId: string) => Effect.Effect<string, DatabaseError>;
@@ -26,7 +26,7 @@ export class UserNameLookup extends Context.Tag("UserNameLookup")<
       userIds: ReadonlyArray<string>,
     ) => Effect.Effect<ReadonlyMap<string, string>, DatabaseError>;
   }
->() {}
+>()("UserNameLookup") {}
 
 export const UserServiceLive = Layer.effect(
   UserService,

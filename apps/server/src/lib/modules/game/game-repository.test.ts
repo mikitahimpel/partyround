@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { GameRepository, GameRepositoryLive } from "./game-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialGame?: any) => {
   let row = initialGame ?? {
@@ -9,28 +9,24 @@ const makeMockDrizzle = (initialGame?: any) => {
     activeRound: null,
     activeRolePosition: null,
   };
-  return Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        insert: () => ({
-          values: () => ({
-            returning: () => Promise.resolve([{ ...row }]),
-          }),
-        }),
-        select: () => ({
-          from: () => Promise.resolve(row ? [{ ...row }] : []),
-        }),
-        update: () => ({
-          set: (values: any) => ({
-            returning: () => {
-              row = { ...row, ...values };
-              return Promise.resolve([{ ...row }]);
-            },
-          }),
-        }),
-      }) as any,
-  );
+  return Database.fromClient({
+    insert: () => ({
+      values: () => ({
+        returning: () => Promise.resolve([{ ...row }]),
+      }),
+    }),
+    select: () => ({
+      from: () => Promise.resolve(row ? [{ ...row }] : []),
+    }),
+    update: () => ({
+      set: (values: any) => ({
+        returning: () => {
+          row = { ...row, ...values };
+          return Promise.resolve([{ ...row }]);
+        },
+      }),
+    }),
+  } as any);
 };
 
 describe("GameRepository", () => {
@@ -72,15 +68,11 @@ describe("GameRepository", () => {
       Effect.provide(
         GameRepositoryLive.pipe(
           Layer.provide(
-            Layer.sync(
-              SqliteDrizzle,
-              () =>
-                ({
-                  select: () => ({
-                    from: () => Promise.resolve([]),
-                  }),
-                }) as any,
-            ),
+            Database.fromClient({
+              select: () => ({
+                from: () => Promise.resolve([]),
+              }),
+            } as any),
           ),
         ),
       ),

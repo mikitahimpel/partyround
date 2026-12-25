@@ -264,7 +264,7 @@ export const handleWsMessage = (userId: string, raw: string, roomOwnerId?: strin
   Effect.gen(function* () {
     yield* Effect.logDebug(`WS message from ${userId}`);
     const parsed = JSON.parse(raw);
-    const msg = yield* Schema.decode(ClientMessage)(parsed);
+    const msg = yield* Schema.decodeUnknownEffect(ClientMessage)(parsed);
 
     if (msg.type === "action") {
       yield* Effect.log(`Action: ${msg.action} from ${userId}`);

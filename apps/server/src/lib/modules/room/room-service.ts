@@ -13,7 +13,7 @@ const generateRoomCode = (): string => {
   return code;
 };
 
-export class RoomService extends Context.Tag("RoomService")<
+export class RoomService extends Context.Service<
   RoomService,
   {
     readonly create: (args: {
@@ -29,7 +29,7 @@ export class RoomService extends Context.Tag("RoomService")<
       values: { name?: string; status?: Room["status"]; settings?: RoomSettings },
     ) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>;
   }
->() {}
+>()("RoomService") {}
 
 export const RoomServiceLive = Layer.effect(
   RoomService,

@@ -4,7 +4,7 @@ import { DatabaseError } from "../../core";
 import { PlayerRepository, type PlayerRow } from "./player-repository";
 import { UserNameLookup } from "../user";
 
-export class PlayerService extends Context.Tag("PlayerService")<
+export class PlayerService extends Context.Service<
   PlayerService,
   {
     readonly create: (args: {
@@ -20,7 +20,7 @@ export class PlayerService extends Context.Tag("PlayerService")<
     }) => Effect.Effect<Player, DatabaseError>;
     readonly remove: (userId: string) => Effect.Effect<void, DatabaseError>;
   }
->() {}
+>()("PlayerService") {}
 
 export const PlayerServiceLive = Layer.effect(
   PlayerService,
@@ -32,7 +32,7 @@ export const PlayerServiceLive = Layer.effect(
       row.displayName
         ? Effect.succeed({ ...row, displayName: row.displayName })
         : Effect.map(
-            names.getName(row.userId).pipe(Effect.catchAll(() => Effect.succeed(row.userId))),
+            names.getName(row.userId).pipe(Effect.catch(() => Effect.succeed(row.userId))),
             (displayName) => ({ ...row, displayName }),
           );
 
@@ -42,7 +42,7 @@ export const PlayerServiceLive = Layer.effect(
       Effect.map(
         names
           .getNames(rows.map((row) => row.userId))
-          .pipe(Effect.catchAll(() => Effect.succeed(new Map<string, string>()))),
+          .pipe(Effect.catch(() => Effect.succeed(new Map<string, string>()))),
         (map) =>
           rows.map((row) => ({
             ...row,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer, Stream } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { RoleSuggesterService, makeRoleSuggesterLayer } from "./role-suggester";
 import { AiGenerationError } from "../game-errors";
 import { textResponseParts } from "./model";

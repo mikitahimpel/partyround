@@ -1,7 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import type { ServerMessage } from "@partyround/schema/ws/server-message";
 
-export class WsBroadcast extends Context.Tag("WsBroadcast")<
+export class WsBroadcast extends Context.Service<
   WsBroadcast,
   {
     readonly broadcast: (msg: ServerMessage) => Effect.Effect<void>;
@@ -10,7 +10,7 @@ export class WsBroadcast extends Context.Tag("WsBroadcast")<
     ) => Effect.Effect<void>;
     readonly send: (ws: WebSocket, msg: ServerMessage) => Effect.Effect<void>;
   }
->() {}
+>()("WsBroadcast") {}
 
 const getSocketUserId = (ws: WebSocket) => {
   const attachment = (

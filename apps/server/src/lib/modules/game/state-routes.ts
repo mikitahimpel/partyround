@@ -20,7 +20,7 @@ export const getInitialStateForUser = (viewerUserId?: string) =>
     const roleRepo = yield* RoleRepository;
     const quizRepo = yield* QuizRepository;
 
-    const game = yield* gameService.get().pipe(Effect.catchAll(() => Effect.succeed(null)));
+    const game = yield* gameService.get().pipe(Effect.catch(() => Effect.succeed(null)));
     const allPlayers = yield* playerService.getAll();
     const players = allPlayers.filter((p) => p.status !== "disconnected");
 
@@ -32,20 +32,20 @@ export const getInitialStateForUser = (viewerUserId?: string) =>
     if (game && game.activeRound !== null) {
       const storedRoles = yield* roleRepo
         .getAllByRound(game.activeRound)
-        .pipe(Effect.catchAll(() => Effect.succeed([] as ReadonlyArray<Role>)));
+        .pipe(Effect.catch(() => Effect.succeed([] as ReadonlyArray<Role>)));
       roles = storedRoles.map((role) => toVisibleRole(role, viewerUserId, game.status));
       teams = yield* quizRepo
         .getTeams()
-        .pipe(Effect.catchAll(() => Effect.succeed([] as ReadonlyArray<QuizTeam>)));
+        .pipe(Effect.catch(() => Effect.succeed([] as ReadonlyArray<QuizTeam>)));
       const storedQuestions = yield* quizRepo
         .getQuestionsByRound(game.activeRound)
-        .pipe(Effect.catchAll(() => Effect.succeed([] as ReadonlyArray<QuizQuestion>)));
+        .pipe(Effect.catch(() => Effect.succeed([] as ReadonlyArray<QuizQuestion>)));
       questions = storedQuestions.map(toPublicQuizQuestion);
       const answerGroups = yield* Effect.all(
         storedQuestions.map((q) =>
           quizRepo
             .getAnswersByQuestion(q.id)
-            .pipe(Effect.catchAll(() => Effect.succeed([] as ReadonlyArray<QuizAnswer>))),
+            .pipe(Effect.catch(() => Effect.succeed([] as ReadonlyArray<QuizAnswer>))),
         ),
       );
       answers = answerGroups

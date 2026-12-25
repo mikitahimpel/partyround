@@ -1,12 +1,12 @@
 import { Context, Effect, Layer, Schema } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { QuizConfig, QuizQuestion } from "@partyround/schema";
 import { AiGenerationError } from "../game-errors";
 
 export type QuizChatRole = "user" | "assistant";
 
 export const QuizChatMessage = Schema.Struct({
-  role: Schema.Literal("user", "assistant"),
+  role: Schema.Literals(["user", "assistant"]),
   content: Schema.String,
 });
 export type QuizChatMessage = typeof QuizChatMessage.Type;
@@ -17,7 +17,7 @@ export const QuizChatReplySpec = Schema.Struct({
 });
 export type QuizChatReplySpec = typeof QuizChatReplySpec.Type;
 
-export class QuizChatService extends Context.Tag("QuizChatService")<
+export class QuizChatService extends Context.Service<
   QuizChatService,
   {
     readonly chat: (args: {
@@ -27,7 +27,7 @@ export class QuizChatService extends Context.Tag("QuizChatService")<
       locale?: string;
     }) => Effect.Effect<QuizChatReplySpec, AiGenerationError>;
   }
->() {}
+>()("QuizChatService") {}
 
 const MAX_RETRIES = 2;
 
@@ -114,7 +114,7 @@ export const makeQuizChatLayer = () =>
                 .pipe(Effect.mapError(mapAttemptError(n)));
               return response.value;
             }).pipe(
-              Effect.catchAll((error) => {
+              Effect.catch((error) => {
                 if (n >= MAX_RETRIES) return Effect.fail(error);
                 return attempt(n + 1);
               }),

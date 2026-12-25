@@ -1,45 +1,41 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { PlayerRepository, PlayerRepositoryLive } from "./player-repository";
-import { SqliteDrizzle } from "@effect/sql-drizzle/Sqlite";
+import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialPlayers: any[] = []) => {
   const players = [...initialPlayers];
-  return Layer.sync(
-    SqliteDrizzle,
-    () =>
-      ({
-        insert: () => ({
-          values: (row: any) => ({
-            returning: () => {
-              const p = { ...row };
-              players.push(p);
-              return Promise.resolve([p]);
-            },
-          }),
-        }),
-        select: () => ({
-          from: () => {
-            const result = Promise.resolve([...players]);
-            (result as any).where = () => Promise.resolve([...players]);
-            return result;
+  return Database.fromClient({
+    insert: () => ({
+      values: (row: any) => ({
+        returning: () => {
+          const p = { ...row };
+          players.push(p);
+          return Promise.resolve([p]);
+        },
+      }),
+    }),
+    select: () => ({
+      from: () => {
+        const result = Promise.resolve([...players]);
+        (result as any).where = () => Promise.resolve([...players]);
+        return result;
+      },
+    }),
+    update: () => ({
+      set: (values: any) => ({
+        where: () => ({
+          returning: () => {
+            if (players.length > 0) Object.assign(players[0], values);
+            return Promise.resolve([players[0]]);
           },
         }),
-        update: () => ({
-          set: (values: any) => ({
-            where: () => ({
-              returning: () => {
-                if (players.length > 0) Object.assign(players[0], values);
-                return Promise.resolve([players[0]]);
-              },
-            }),
-          }),
-        }),
-        delete: () => ({
-          where: () => Promise.resolve(),
-        }),
-      }) as any,
-  );
+      }),
+    }),
+    delete: () => ({
+      where: () => Promise.resolve(),
+    }),
+  } as any);
 };
 
 describe("PlayerRepository", () => {
