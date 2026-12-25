@@ -1,0 +1,118 @@
+import { Result } from "effect";
+import { describe, expect, it } from "vitest";
+import { Counter } from "../testing/counter-game";
+import { playerInput, transitionRoom } from "./room-machine";
+import type { RoomInput } from "./room-input";
+import { emptyRoom, type RoomState } from "./room-state";
+import { START_COUNTDOWN_MS } from "./start-transitions";
+
+type CounterRoom = RoomState<{ readonly _tag: "Counting"; readonly count: number }>;
+type CounterInput = RoomInput<{ readonly _tag: "Bump" } | { readonly _tag: "Fail" }>;
+
+const NOW = 1_000;
+const context = { now: NOW, seed: 7, config: {} };
+
+const apply = (state: CounterRoom, input: CounterInput) =>
+  transitionRoom(Counter, state, input, context);
+
+const applyAll = (inputs: ReadonlyArray<CounterInput>) =>
+  inputs.reduce<CounterRoom>(
+    (state, input) => Result.getOrThrow(apply(state, input)).state,
+    emptyRoom(),
+  );
+
+const hostAndGuest: ReadonlyArray<CounterInput> = [
+  { _tag: "Join", playerId: "host", name: "Host", role: "host" },
+  { _tag: "Join", playerId: "guest", name: "Guest", role: "guest" },
+];
+
+const readyLobby = [
+  ...hostAndGuest,
+  { _tag: "Ready", playerId: "host" },
+  { _tag: "Ready", playerId: "guest" },
+] satisfies ReadonlyArray<CounterInput>;
+
+const startedRoom = [...readyLobby, { _tag: "Start", playerId: "host" }, { _tag: "Countdown" }] satisfies ReadonlyArray<CounterInput>;
+
+const rejection = (state: CounterRoom, input: CounterInput) => {
+  const result = apply(state, input);
+  return Result.isFailure(result) ? result.failure.reason : undefined;
+};
+
+describe("room machine", () => {
+  it("seats players in the lobby", () => {
+    const state = applyAll(hostAndGuest);
+    expect(state._tag).toBe("Lobby");
+    expect(state.seats.map((seat) => seat.playerId)).toEqual(["host", "guest"]);
+  });
+
+  it("starts a countdown and schedules it as data", () => {
+    const step = Result.getOrThrow(apply(applyAll(readyLobby), { _tag: "Start", playerId: "host" }));
+    expect(step.state).toMatchObject({ _tag: "Starting", startsAt: NOW + START_COUNTDOWN_MS });
+    expect(step.timers).toEqual([
+      { _tag: "Schedule", id: "room:countdown", at: NOW + START_COUNTDOWN_MS, input: { _tag: "Countdown" } },
+    ]);
+  });
+
+  it("refuses to start for a guest, too few players or players not ready", () => {
+    expect(rejection(applyAll(readyLobby), { _tag: "Start", playerId: "guest" })).toBe("NotHost");
+    expect(rejection(applyAll(hostAndGuest.slice(0, 1)), { _tag: "Start", playerId: "host" })).toBe(
+      "NotEnoughPlayers",
+    );
+    expect(rejection(applyAll(hostAndGuest), { _tag: "Start", playerId: "host" })).toBe(
+      "PlayersNotReady",
+    );
+  });
+
+  it("begins the game when the countdown fires", () => {
+    const state = applyAll(startedRoom);
+    expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "Counting", count: 0 } });
+  });
+
+  it("cancels the countdown when a player leaves", () => {
+    const starting = applyAll([...readyLobby, { _tag: "Start", playerId: "host" }]);
+    const step = Result.getOrThrow(apply(starting, { _tag: "Leave", playerId: "guest" }));
+    expect(step.state._tag).toBe("Lobby");
+    expect(step.timers).toEqual([{ _tag: "Cancel", id: "room:countdown" }]);
+  });
+
+  it("routes game actions and wraps game timers", () => {
+    const state = applyAll(startedRoom);
+    const step = Result.getOrThrow(apply(state, playerInput(state, "guest", { _tag: "Bump" })));
+    expect(step.events).toEqual([{ _tag: "Game", event: { _tag: "Bumped", count: 1 } }]);
+    expect(step.timers[0]).toMatchObject({
+      _tag: "Schedule",
+      input: { _tag: "Play", actor: { _tag: "Timer" }, action: { _tag: "Bump" } },
+    });
+  });
+
+  it("passes game rejections through and refuses offline players", () => {
+    const state = applyAll(startedRoom);
+    expect(rejection(state, playerInput(state, "guest", { _tag: "Fail" }))).toBe("Invalid");
+    const offline = Result.getOrThrow(apply(state, { _tag: "Leave", playerId: "guest" })).state;
+    expect(rejection(offline, playerInput(offline, "guest", { _tag: "Bump" }))).toBe("NotSeated");
+  });
+
+  it("keeps newcomers out once the game started but lets players return", () => {
+    const state = applyAll(startedRoom);
+    const newcomer: CounterInput = { _tag: "Join", playerId: "late", name: "Late", role: "guest" };
+    expect(rejection(state, newcomer)).toBe("WrongPhase");
+    const offline = Result.getOrThrow(apply(state, { _tag: "Leave", playerId: "guest" })).state;
+    const back = Result.getOrThrow(apply(offline, hostAndGuest[1] as CounterInput)).state;
+    expect(back.seats[1]?.presence).toBe("online");
+  });
+
+  it("lets only the host finish the game", () => {
+    const state = applyAll(startedRoom);
+    expect(rejection(state, { _tag: "End", playerId: "guest" })).toBe("NotHost");
+    const finished = Result.getOrThrow(apply(state, { _tag: "End", playerId: "host" })).state;
+    expect(finished._tag).toBe("Finished");
+  });
+
+  it("derives the actor role from the seat, not from the client", () => {
+    const state = applyAll(startedRoom);
+    expect(playerInput(state, "guest", { _tag: "Bump" })).toMatchObject({
+      actor: { _tag: "Player", role: "guest" },
+    });
+  });
+});

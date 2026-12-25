@@ -16,6 +16,10 @@ export default defineConfig({
           "pnpm --dir packages/shared/design-tokens run typecheck",
           "pnpm --dir packages/web/ui run typecheck",
           "pnpm --dir packages/server/db run typecheck",
+          "pnpm --dir packages/games/core run typecheck",
+          "pnpm --dir packages/games/who-am-i run typecheck",
+          "pnpm --dir packages/games/quiz run typecheck",
+          "pnpm --dir packages/games/registry run typecheck",
           "pnpm --dir apps/server run typecheck",
         ].join(" && "),
       },
@@ -40,6 +44,12 @@ export default defineConfig({
           name: "protocol",
           include: ["packages/shared/protocol/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
+        },
+      },
+      {
+        test: {
+          name: "games",
+          include: ["packages/games/*/src/**/*.test.ts"],
         },
       },
       {

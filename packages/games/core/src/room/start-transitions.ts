@@ -1,0 +1,73 @@
+import type { GameDefinition } from "../game-definition";
+import { reject } from "../rejection";
+import { findSeat, onlineSeats, type Seat } from "../seat";
+import { cancel, schedule } from "../timer";
+import type { RoomEvent } from "./room-event";
+import type { RoomState } from "./room-state";
+import { roomStep, type RoomContext, type RoomTransition } from "./room-step";
+
+export const START_COUNTDOWN_MS = 3000;
+export const COUNTDOWN_TIMER_ID = "room:countdown";
+
+const allReady = (seats: ReadonlyArray<Seat>) =>
+  seats.every((seat) => seat.readiness === "ready");
+
+export const cancelCountdown = <Game, Action, Event>(
+  seats: ReadonlyArray<Seat>,
+  events: ReadonlyArray<RoomEvent<Event>>,
+): RoomTransition<Game, Action, Event> =>
+  roomStep(
+    { _tag: "Lobby", seats },
+    [...events, { _tag: "CountdownCancelled" }],
+    [cancel(COUNTDOWN_TIMER_ID)],
+  );
+
+export const start = <Game, Action, Event>(
+  state: RoomState<Game>,
+  playerId: string,
+  minPlayers: number,
+  now: number,
+): RoomTransition<Game, Action, Event> => {
+  if (state._tag !== "Lobby") return reject("WrongPhase", "The game has already started");
+  if (findSeat(state.seats, playerId)?.role !== "host") {
+    return reject("NotHost", "Only the host can start the game");
+  }
+  const players = onlineSeats(state.seats);
+  if (players.length < minPlayers) return reject("NotEnoughPlayers", "Not enough players");
+  if (!allReady(players)) return reject("PlayersNotReady", "Not every player is ready");
+  const startsAt = now + START_COUNTDOWN_MS;
+  return roomStep(
+    { _tag: "Starting", seats: state.seats, startsAt },
+    [{ _tag: "CountdownStarted", startsAt }],
+    [schedule(COUNTDOWN_TIMER_ID, startsAt, { _tag: "Countdown" })],
+  );
+};
+
+export const beginGame = <Config, Game, Action, Event>(
+  definition: GameDefinition<string, Config, Game, Action, Event, unknown, unknown>,
+  state: RoomState<Game>,
+  context: RoomContext<Config>,
+): RoomTransition<Game, Action, Event> => {
+  if (state._tag !== "Starting") return reject("WrongPhase", "No countdown is running");
+  const players = onlineSeats(state.seats);
+  if (players.length < definition.minPlayers) return cancelCountdown(state.seats, []);
+  const game = definition.initial(context.config, {
+    now: context.now,
+    seed: context.seed,
+    players: players.map((seat) => seat.playerId),
+  });
+  return roomStep({ _tag: "Playing", seats: state.seats, game }, [{ _tag: "GameStarted" }]);
+};
+
+export const finish = <Game, Action, Event>(
+  state: RoomState<Game>,
+  playerId: string,
+): RoomTransition<Game, Action, Event> => {
+  if (state._tag !== "Playing") return reject("WrongPhase", "No game is being played");
+  if (findSeat(state.seats, playerId)?.role !== "host") {
+    return reject("NotHost", "Only the host can end the game");
+  }
+  return roomStep({ _tag: "Finished", seats: state.seats, game: state.game }, [
+    { _tag: "GameFinished" },
+  ]);
+};
