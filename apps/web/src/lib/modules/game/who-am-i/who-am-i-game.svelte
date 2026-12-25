@@ -207,7 +207,11 @@
             </PlayerListGrid>
             {#if isAdmin}
               <GameCommandRow>
-                <Button onclick={() => sendGame({ _tag: "NextRound" })} class="who-next-round-button" size="lg">
+                <Button
+                  onclick={() => sendGame({ _tag: "NextRound" })}
+                  class="who-next-round-button"
+                  size="lg"
+                >
                   <Eye />
                   {m.game_next_round_button()}
                 </Button>

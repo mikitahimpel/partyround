@@ -51,7 +51,8 @@ export class RoomStore extends Context.Service<RoomStore>()("RoomStore", {
         Effect.mapError(toStoreError),
       );
       yield* ensureTable;
-      yield* sql`INSERT INTO room_record (id, mode, record) VALUES (1, ${room.definition.id}, ${encoded})
+      const mode = room.definition.id;
+      yield* sql`INSERT INTO room_record (id, mode, record) VALUES (1, ${mode}, ${encoded})
         ON CONFLICT(id) DO UPDATE SET mode = excluded.mode, record = excluded.record`.pipe(
         Effect.mapError(toStoreError),
       );
