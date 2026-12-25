@@ -2,7 +2,6 @@ import { Context, Effect, Layer } from "effect";
 import { Database } from "@partyround/db";
 import { eq } from "drizzle-orm";
 import { room } from "@partyround/db/schema/room";
-import type { DatabaseError } from "../../core";
 import type { Room, GameModeId, RoomSettings } from "@partyround/schema";
 
 export type RoomInsert = {
@@ -19,18 +18,7 @@ export type RoomInsert = {
   updatedAt: Date;
 };
 
-export class RoomRepository extends Context.Service<
-  RoomRepository,
-  {
-    readonly insert: (values: RoomInsert) => Effect.Effect<Room, DatabaseError>;
-    readonly findByCode: (code: string) => Effect.Effect<Room | undefined, DatabaseError>;
-    readonly findByCreatedBy: (userId: string) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>;
-    readonly update: (
-      code: string,
-      values: Partial<{ name: string; status: string; settings: unknown }>,
-    ) => Effect.Effect<Room | undefined, DatabaseError>;
-  }
->()("RoomRepository") {}
+export type RoomUpdate = Partial<{ name: string; status: string; settings: unknown }>;
 
 const mapRow = (row: typeof room.$inferSelect): Room => ({
   id: row.id,
@@ -44,44 +32,45 @@ const mapRow = (row: typeof room.$inferSelect): Room => ({
   settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
 });
 
-export const RoomRepositoryLive = Layer.effect(
-  RoomRepository,
-  Effect.gen(function* () {
+export class RoomRepository extends Context.Service<RoomRepository>()("RoomRepository", {
+  make: Effect.gen(function* () {
     const database = yield* Database;
 
-    return {
-      insert: (values) =>
-        database.use(async (db) => {
-          const dbValues: typeof room.$inferInsert = {
-            ...values,
-            settings: JSON.parse(JSON.stringify(values.settings)),
-          };
-          const [row] = await db.insert(room).values(dbValues).returning();
-          return mapRow(row);
-        }),
+    const insert = Effect.fn("RoomRepository.insert")(function* (values: RoomInsert) {
+      return yield* database.use(async (db) => {
+        const dbValues: typeof room.$inferInsert = {
+          ...values,
+          settings: JSON.parse(JSON.stringify(values.settings)),
+        };
+        const [row] = await db.insert(room).values(dbValues).returning();
+        return mapRow(row);
+      });
+    });
 
-      findByCode: (code) =>
-        database.use(async (db) => {
-          const rows = await db.select().from(room).where(eq(room.code, code));
-          return rows[0] ? mapRow(rows[0]) : undefined;
-        }),
+    const findByCode = Effect.fn("RoomRepository.findByCode")(function* (code: string) {
+      return yield* database.use(async (db) => {
+        const rows = await db.select().from(room).where(eq(room.code, code));
+        return rows[0] ? mapRow(rows[0]) : undefined;
+      });
+    });
 
-      findByCreatedBy: (userId) =>
-        database.use(async (db) => {
-          const rows = await db.select().from(room).where(eq(room.createdBy, userId));
-          return rows.map(mapRow);
-        }),
+    const findByCreatedBy = Effect.fn("RoomRepository.findByCreatedBy")(function* (userId: string) {
+      return yield* database.use(async (db) => {
+        const rows = await db.select().from(room).where(eq(room.createdBy, userId));
+        return rows.map(mapRow);
+      });
+    });
 
-      update: (code, values) =>
-        database.use(async (db) => {
-          const updateData: Record<string, unknown> = { ...values, updatedAt: new Date() };
-          const [row] = await db
-            .update(room)
-            .set(updateData)
-            .where(eq(room.code, code))
-            .returning();
-          return row ? mapRow(row) : undefined;
-        }),
-    };
+    const update = Effect.fn("RoomRepository.update")(function* (code: string, values: RoomUpdate) {
+      return yield* database.use(async (db) => {
+        const updateData: Record<string, unknown> = { ...values, updatedAt: new Date() };
+        const [row] = await db.update(room).set(updateData).where(eq(room.code, code)).returning();
+        return row ? mapRow(row) : undefined;
+      });
+    });
+
+    return { insert, findByCode, findByCreatedBy, update };
   }),
-);
+}) {
+  static readonly layer = Layer.effect(RoomRepository, RoomRepository.make);
+}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { QuizRepository, QuizRepositoryLive } from "./quiz-repository";
+import { QuizRepository } from "./quiz-repository";
 import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialQuestions: any[] = []) => {
@@ -72,7 +72,7 @@ describe("QuizRepository", () => {
       ]);
       expect(insertCount).toBe(2);
     }).pipe(
-      Effect.provide(QuizRepositoryLive.pipe(Layer.provide(TrackingDrizzle))),
+      Effect.provide(QuizRepository.layer.pipe(Layer.provide(TrackingDrizzle))),
       Effect.runPromise,
     );
   });
@@ -88,7 +88,7 @@ describe("QuizRepository", () => {
       const result = yield* repo.getQuestionsByRound(1);
       expect(result).toHaveLength(2);
       expect(result[0].id).toBe("q1");
-    }).pipe(Effect.provide(QuizRepositoryLive.pipe(Layer.provide(layer))), Effect.runPromise);
+    }).pipe(Effect.provide(QuizRepository.layer.pipe(Layer.provide(layer))), Effect.runPromise);
   });
 
   it("createAnswer returns the created answer row", () => {
@@ -108,6 +108,6 @@ describe("QuizRepository", () => {
       expect(result.userId).toBe("u1");
       expect(result.isCorrect).toBe(true);
       expect(result.points).toBe(10);
-    }).pipe(Effect.provide(QuizRepositoryLive.pipe(Layer.provide(layer))), Effect.runPromise);
+    }).pipe(Effect.provide(QuizRepository.layer.pipe(Layer.provide(layer))), Effect.runPromise);
   });
 });

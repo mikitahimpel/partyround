@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { UserRepository, UserRepositoryLive } from "./user-repository";
+import { UserRepository } from "./user-repository";
 import { Database } from "@partyround/db";
 
 const mockUsers = [
@@ -26,7 +26,7 @@ describe("UserRepository", () => {
       expect(result[0].id).toBe("u1");
       expect(result[1].id).toBe("u2");
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -36,7 +36,7 @@ describe("UserRepository", () => {
       const result = yield* repo.findByIds([]);
       expect(result).toHaveLength(0);
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -49,7 +49,7 @@ describe("UserRepository", () => {
         { id: "u2", name: "Bob" },
       ]);
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -59,7 +59,7 @@ describe("UserRepository", () => {
       const result = yield* repo.findNamesByIds([]);
       expect(result).toHaveLength(0);
     }).pipe(
-      Effect.provide(UserRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(UserRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 });

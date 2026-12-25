@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { PlayerRepository, PlayerRepositoryLive } from "./player-repository";
+import { PlayerRepository } from "./player-repository";
 import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialPlayers: any[] = []) => {
@@ -47,7 +47,7 @@ describe("PlayerRepository", () => {
       expect(result.isAdmin).toBe(true);
       expect(result.status).toBe("ready");
     }).pipe(
-      Effect.provide(PlayerRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(PlayerRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -58,7 +58,7 @@ describe("PlayerRepository", () => {
       expect(result).toHaveLength(2);
     }).pipe(
       Effect.provide(
-        PlayerRepositoryLive.pipe(
+        PlayerRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
               { userId: "u1", isAdmin: true, status: "ready" },
@@ -77,7 +77,7 @@ describe("PlayerRepository", () => {
       expect(result.status).toBe("disconnected");
     }).pipe(
       Effect.provide(
-        PlayerRepositoryLive.pipe(
+        PlayerRepository.layer.pipe(
           Layer.provide(makeMockDrizzle([{ userId: "u1", isAdmin: true, status: "ready" }])),
         ),
       ),
@@ -90,7 +90,7 @@ describe("PlayerRepository", () => {
       const result = yield* repo.remove("u1");
       expect(result).toBeUndefined();
     }).pipe(
-      Effect.provide(PlayerRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(PlayerRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 });

@@ -1,15 +1,9 @@
 import { Context, Effect, Layer, Schema } from "effect";
 import { LanguageModel } from "effect/ai";
 import { AiGenerationError } from "../game-errors";
+import { toAttemptError, withAttempts } from "./generation-attempts";
 
-export class RoleSuggesterService extends Context.Service<
-  RoleSuggesterService,
-  {
-    readonly suggest: (theme?: string) => Effect.Effect<string[], AiGenerationError>;
-  }
->()("RoleSuggesterService") {}
-
-const MAX_RETRIES = 2;
+const MAX_ATTEMPTS = 2;
 
 const RoleSuggestionsSpec = Schema.Struct({
   suggestions: Schema.Array(Schema.String),
@@ -31,49 +25,37 @@ const buildPrompt = (theme?: string): string => {
   return parts.join("\n");
 };
 
-const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+const requestSuggestions = (
+  languageModel: LanguageModel.LanguageModel,
+  prompt: string,
+  attempt: number,
+) =>
+  Effect.gen(function* () {
+    const response = yield* languageModel
+      .generateObject({ prompt, schema: RoleSuggestionsSpec, objectName: "roleSuggestions" })
+      .pipe(Effect.mapError(toAttemptError(attempt)));
+    if (response.value.suggestions.length === 0) {
+      return yield* new AiGenerationError({ message: "Invalid suggestions array", attempt });
+    }
+    return [...response.value.suggestions];
+  });
 
-const mapAttemptError = (attempt: number) => (error: unknown) =>
-  new AiGenerationError({ message: errorMessage(error), attempt });
-
-export const makeRoleSuggesterLayer = () =>
-  Layer.effect(
-    RoleSuggesterService,
-    Effect.gen(function* () {
+export class RoleSuggesterService extends Context.Service<RoleSuggesterService>()(
+  "RoleSuggesterService",
+  {
+    make: Effect.gen(function* () {
       const languageModel = yield* LanguageModel.LanguageModel;
 
-      return {
-        suggest: (theme?: string) => {
-          const prompt = buildPrompt(theme);
+      const suggest = Effect.fn("RoleSuggesterService.suggest")(function* (theme?: string) {
+        const prompt = buildPrompt(theme);
+        return yield* withAttempts(MAX_ATTEMPTS, (attempt) =>
+          requestSuggestions(languageModel, prompt, attempt),
+        );
+      });
 
-          const attempt = (n: number): Effect.Effect<string[], AiGenerationError> =>
-            Effect.gen(function* () {
-              const response = yield* languageModel
-                .generateObject({
-                  prompt,
-                  schema: RoleSuggestionsSpec,
-                  objectName: "roleSuggestions",
-                })
-                .pipe(Effect.mapError(mapAttemptError(n)));
-              if (response.value.suggestions.length === 0) {
-                return yield* Effect.fail(
-                  new AiGenerationError({
-                    message: "Invalid suggestions array",
-                    attempt: n,
-                  }),
-                );
-              }
-              return [...response.value.suggestions];
-            }).pipe(
-              Effect.catch((error) => {
-                if (n >= MAX_RETRIES) return Effect.fail(error);
-                return attempt(n + 1);
-              }),
-            );
-
-          return attempt(1);
-        },
-      };
+      return { suggest };
     }),
-  );
+  },
+) {
+  static readonly layer = Layer.effect(RoleSuggesterService, RoleSuggesterService.make);
+}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { RoomRepository, RoomRepositoryLive } from "./room-repository";
+import { RoomRepository } from "./room-repository";
 import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialRooms: any[] = []) => {
@@ -53,7 +53,7 @@ describe("RoomRepository", () => {
       expect(result.code).toBe("ABC123");
       expect(result.name).toBe("Test Room");
     }).pipe(
-      Effect.provide(RoomRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(RoomRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -65,7 +65,7 @@ describe("RoomRepository", () => {
       expect(result!.name).toBe("Found Room");
     }).pipe(
       Effect.provide(
-        RoomRepositoryLive.pipe(
+        RoomRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
               {
@@ -91,7 +91,7 @@ describe("RoomRepository", () => {
       expect(result).toHaveLength(2);
     }).pipe(
       Effect.provide(
-        RoomRepositoryLive.pipe(
+        RoomRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
               { id: "r1", code: "A", name: "Room A", createdBy: "user-1" },

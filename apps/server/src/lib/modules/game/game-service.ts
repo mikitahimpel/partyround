@@ -1,64 +1,53 @@
 import { Context, Effect, Layer } from "effect";
 import type { Game, GameStatus, StartedGame } from "@partyround/schema";
-import { DatabaseError } from "../../core";
 import { GameNotFoundError, GameNotStartedError } from "./game-errors";
-import { GameRepository } from "./game-repository";
+import { GameRepository, type ActiveRoundUpdate } from "./game-repository";
 
-export class GameService extends Context.Service<
-  GameService,
-  {
-    readonly create: () => Effect.Effect<Game, DatabaseError>;
-    readonly get: () => Effect.Effect<Game, GameNotFoundError | DatabaseError>;
-    readonly getStarted: () => Effect.Effect<
-      StartedGame,
-      GameNotFoundError | GameNotStartedError | DatabaseError
-    >;
-    readonly updateStatus: (status: GameStatus) => Effect.Effect<Game, DatabaseError>;
-    readonly updateActiveRound: (args: {
-      activeRound: number;
-      status: GameStatus;
-    }) => Effect.Effect<StartedGame, DatabaseError>;
-    readonly updateActiveRolePosition: (
-      position: number,
-    ) => Effect.Effect<StartedGame, DatabaseError>;
-  }
->()("GameService") {}
-
-const toStartedGame = (g: Game): StartedGame => ({
-  status: g.status as StartedGame["status"],
-  activeRound: g.activeRound!,
-  activeRolePosition: g.activeRolePosition!,
+const toStartedGame = (game: Game): StartedGame => ({
+  status: game.status as StartedGame["status"],
+  activeRound: game.activeRound!,
+  activeRolePosition: game.activeRolePosition!,
 });
 
-export const GameServiceLive = Layer.effect(
-  GameService,
-  Effect.gen(function* () {
+export class GameService extends Context.Service<GameService>()("GameService", {
+  make: Effect.gen(function* () {
     const repository = yield* GameRepository;
 
-    return {
-      create: () => repository.insert(),
+    const create = Effect.fn("GameService.create")(function* () {
+      return yield* repository.insert();
+    });
 
-      get: () =>
-        Effect.flatMap(repository.findFirst(), (g): Effect.Effect<Game, GameNotFoundError> =>
-          g === undefined ? Effect.fail(new GameNotFoundError()) : Effect.succeed(g),
-        ),
+    const get = Effect.fn("GameService.get")(function* () {
+      const game = yield* repository.findFirst();
+      if (game === undefined) return yield* new GameNotFoundError();
+      return game;
+    });
 
-      getStarted: () =>
-        Effect.flatMap(
-          repository.findFirst(),
-          (g): Effect.Effect<StartedGame, GameNotFoundError | GameNotStartedError> => {
-            if (g === undefined) return Effect.fail(new GameNotFoundError());
-            if (g.status === "waiting") return Effect.fail(new GameNotStartedError());
-            return Effect.succeed(toStartedGame(g));
-          },
-        ),
+    const getStarted = Effect.fn("GameService.getStarted")(function* () {
+      const game = yield* repository.findFirst();
+      if (game === undefined) return yield* new GameNotFoundError();
+      if (game.status === "waiting") return yield* new GameNotStartedError();
+      return toStartedGame(game);
+    });
 
-      updateStatus: (status) => repository.updateStatus(status),
+    const updateStatus = Effect.fn("GameService.updateStatus")(function* (status: GameStatus) {
+      return yield* repository.updateStatus(status);
+    });
 
-      updateActiveRound: (args) => Effect.map(repository.updateActiveRound(args), toStartedGame),
+    const updateActiveRound = Effect.fn("GameService.updateActiveRound")(function* (
+      update: ActiveRoundUpdate,
+    ) {
+      return toStartedGame(yield* repository.updateActiveRound(update));
+    });
 
-      updateActiveRolePosition: (position) =>
-        Effect.map(repository.updateActiveRolePosition(position), toStartedGame),
-    };
+    const updateActiveRolePosition = Effect.fn("GameService.updateActiveRolePosition")(function* (
+      position: number,
+    ) {
+      return toStartedGame(yield* repository.updateActiveRolePosition(position));
+    });
+
+    return { create, get, getStarted, updateStatus, updateActiveRound, updateActiveRolePosition };
   }),
-);
+}) {
+  static readonly layer = Layer.effect(GameService, GameService.make);
+}

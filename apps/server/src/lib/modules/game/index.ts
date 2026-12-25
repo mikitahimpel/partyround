@@ -1,9 +1,9 @@
-export { GameService, GameServiceLive } from "./game-service";
-export { GameRepository, GameRepositoryLive } from "./game-repository";
-export { PlayerService, PlayerServiceLive } from "./player-service";
-export { PlayerRepository, PlayerRepositoryLive } from "./player-repository";
-export { RoleRepository, RoleRepositoryLive } from "./role-repository";
-export { QuizRepository, QuizRepositoryLive } from "./quiz-repository";
+export { GameService } from "./game-service";
+export { GameRepository } from "./game-repository";
+export { PlayerService } from "./player-service";
+export { PlayerRepository } from "./player-repository";
+export { RoleRepository } from "./role-repository";
+export { QuizRepository } from "./quiz-repository";
 export { WsBroadcast, makeWsBroadcastLayer } from "./ws-broadcast";
 export { WhoAmIEngineLive } from "./engine/who-am-i";
 export { QuizEngineLive } from "./engine/quiz";
@@ -14,13 +14,8 @@ export { makeAnthropicLanguageModelLayer } from "./ai/anthropic";
 export { makeGoogleLanguageModelLayer } from "./ai/google";
 export { makeAiModelLayer } from "./ai/model-layer";
 export { type AiModelConfig, type AiProvider } from "./ai/model";
-export { QuizGeneratorService, makeQuizGeneratorLayer, hashQuestion } from "./ai/quiz-generator";
-export {
-  QuizChatService,
-  makeQuizChatLayer,
-  QuizChatMessage,
-  QuizChatReplySpec,
-} from "./ai/quiz-chat";
-export { RoleSuggesterService, makeRoleSuggesterLayer } from "./ai/role-suggester";
+export { QuizGeneratorService, hashQuestion } from "./ai/quiz-generator";
+export { QuizChatService, QuizChatMessage, QuizChatReplySpec } from "./ai/quiz-chat";
+export { RoleSuggesterService } from "./ai/role-suggester";
 export { CoverImageService, makeCoverImageLayer } from "./ai/cover-image";
 export * from "./game-errors";

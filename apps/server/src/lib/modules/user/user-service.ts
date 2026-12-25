@@ -1,6 +1,5 @@
 import { Context, Effect, Layer } from "effect";
-import { DatabaseError } from "../../core";
-import { UserRepository } from "./user-repository";
+import { UserRepository, type UserNameRow, type UserRow } from "./user-repository";
 
 export type UserInfo = {
   readonly id: string;
@@ -9,61 +8,48 @@ export type UserInfo = {
   readonly isGuest: boolean;
 };
 
-export class UserService extends Context.Service<
-  UserService,
-  {
-    readonly getByIds: (
-      ids: ReadonlyArray<string>,
-    ) => Effect.Effect<ReadonlyArray<UserInfo>, DatabaseError>;
-  }
->()("UserService") {}
+const toUserInfo = (row: UserRow): UserInfo => ({
+  id: row.id,
+  name: row.name,
+  email: row.email ?? null,
+  isGuest: Boolean(row.isGuest),
+});
 
-export class UserNameLookup extends Context.Service<
-  UserNameLookup,
-  {
-    readonly getName: (userId: string) => Effect.Effect<string, DatabaseError>;
-    readonly getNames: (
+const toNameMap = (rows: ReadonlyArray<UserNameRow>): ReadonlyMap<string, string> =>
+  new Map(rows.map((row) => [row.id, row.name]));
+
+export class UserService extends Context.Service<UserService>()("UserService", {
+  make: Effect.gen(function* () {
+    const repository = yield* UserRepository;
+
+    const getByIds = Effect.fn("UserService.getByIds")(function* (ids: ReadonlyArray<string>) {
+      const rows = yield* repository.findByIds(ids);
+      return rows.map(toUserInfo);
+    });
+
+    return { getByIds };
+  }),
+}) {
+  static readonly layer = Layer.effect(UserService, UserService.make);
+}
+
+export class UserNameLookup extends Context.Service<UserNameLookup>()("UserNameLookup", {
+  make: Effect.gen(function* () {
+    const repository = yield* UserRepository;
+
+    const getNames = Effect.fn("UserNameLookup.getNames")(function* (
       userIds: ReadonlyArray<string>,
-    ) => Effect.Effect<ReadonlyMap<string, string>, DatabaseError>;
-  }
->()("UserNameLookup") {}
+    ) {
+      return toNameMap(yield* repository.findNamesByIds(userIds));
+    });
 
-export const UserServiceLive = Layer.effect(
-  UserService,
-  Effect.gen(function* () {
-    const repository = yield* UserRepository;
+    const getName = Effect.fn("UserNameLookup.getName")(function* (userId: string) {
+      const names = yield* getNames([userId]);
+      return names.get(userId) ?? userId;
+    });
 
-    return {
-      getByIds: (ids) =>
-        Effect.map(repository.findByIds(ids), (rows) =>
-          rows.map((r) => ({
-            id: r.id,
-            name: r.name,
-            email: r.email ?? null,
-            isGuest: Boolean(r.isGuest),
-          })),
-        ),
-    };
+    return { getName, getNames };
   }),
-);
-
-export const UserNameLookupLive = Layer.effect(
-  UserNameLookup,
-  Effect.gen(function* () {
-    const repository = yield* UserRepository;
-
-    const getNames = (userIds: ReadonlyArray<string>) =>
-      Effect.map(repository.findNamesByIds(userIds), (rows) => {
-        const map = new Map<string, string>();
-        for (const row of rows) {
-          map.set(row.id, row.name);
-        }
-        return map as ReadonlyMap<string, string>;
-      });
-
-    return {
-      getName: (userId) => Effect.map(getNames([userId]), (map) => map.get(userId) ?? userId),
-      getNames,
-    };
-  }),
-);
+}) {
+  static readonly layer = Layer.effect(UserNameLookup, UserNameLookup.make);
+}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { GameService, GameServiceLive } from "./game-service";
+import { GameService } from "./game-service";
 import { GameRepository } from "./game-repository";
 
 const makeGameRepoLayer = (initialRows: any[] = []) => {
@@ -40,7 +40,7 @@ describe("GameService", () => {
       expect(result.status).toBe("waiting");
       expect(result.activeRound).toBe(null);
     }).pipe(
-      Effect.provide(GameServiceLive.pipe(Layer.provide(makeGameRepoLayer()))),
+      Effect.provide(GameService.layer.pipe(Layer.provide(makeGameRepoLayer()))),
       Effect.runPromise,
     ));
 
@@ -52,7 +52,7 @@ describe("GameService", () => {
       expect(result.activeRound).toBe(1);
     }).pipe(
       Effect.provide(
-        GameServiceLive.pipe(
+        GameService.layer.pipe(
           Layer.provide(
             makeGameRepoLayer([
               { id: 1, status: "planning", activeRound: 1, activeRolePosition: 0 },
@@ -69,7 +69,7 @@ describe("GameService", () => {
       const error = yield* gameService.get().pipe(Effect.flip);
       expect(error._tag).toBe("GameNotFoundError");
     }).pipe(
-      Effect.provide(GameServiceLive.pipe(Layer.provide(makeGameRepoLayer()))),
+      Effect.provide(GameService.layer.pipe(Layer.provide(makeGameRepoLayer()))),
       Effect.runPromise,
     ));
 
@@ -80,7 +80,7 @@ describe("GameService", () => {
       expect(result.status).toBe("playing");
     }).pipe(
       Effect.provide(
-        GameServiceLive.pipe(
+        GameService.layer.pipe(
           Layer.provide(
             makeGameRepoLayer([
               { id: 1, status: "waiting", activeRound: null, activeRolePosition: null },

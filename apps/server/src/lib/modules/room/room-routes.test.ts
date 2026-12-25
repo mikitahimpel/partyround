@@ -24,7 +24,7 @@ const makeTestLayer = (initialSeenHashes: string[] = []) => {
     getAnswersByQuestion: () => Effect.succeed([]),
     createTeams: () => Effect.void,
     getTeams: () => Effect.succeed([]),
-    recordSeenQuestions: (_userId: string, hashes: string[]) => {
+    recordSeenQuestions: (_userId: string, hashes: ReadonlyArray<string>) => {
       recordedHashes.push(...hashes);
       return Effect.void;
     },

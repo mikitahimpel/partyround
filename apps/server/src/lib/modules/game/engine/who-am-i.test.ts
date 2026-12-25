@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { GameEngine } from "@partyround/schema";
 import { WhoAmIEngineLive } from "./who-am-i";
-import { GameServiceLive } from "../game-service";
+import { GameService } from "../game-service";
 import { GameRepository } from "../game-repository";
-import { PlayerServiceLive } from "../player-service";
+import { PlayerService } from "../player-service";
 import { PlayerRepository } from "../player-repository";
 import { RoleRepository } from "../role-repository";
 import { WsBroadcast } from "../ws-broadcast";
@@ -102,8 +102,8 @@ const makeTestLayer = (options?: {
   const layer = WhoAmIEngineLive.pipe(
     Layer.provide(
       Layer.mergeAll(
-        GameServiceLive.pipe(Layer.provide(MockGameRepo)),
-        PlayerServiceLive.pipe(Layer.provide(Layer.mergeAll(MockPlayerRepo, MockUserNameLookup))),
+        GameService.layer.pipe(Layer.provide(MockGameRepo)),
+        PlayerService.layer.pipe(Layer.provide(Layer.mergeAll(MockPlayerRepo, MockUserNameLookup))),
         MockRoleRepo,
         MockBroadcast,
       ),

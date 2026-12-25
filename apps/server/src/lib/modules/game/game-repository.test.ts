@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { GameRepository, GameRepositoryLive } from "./game-repository";
+import { GameRepository } from "./game-repository";
 import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialGame?: any) => {
@@ -38,7 +38,7 @@ describe("GameRepository", () => {
       expect(result.activeRound).toBeNull();
       expect(result.activeRolePosition).toBeNull();
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -50,7 +50,7 @@ describe("GameRepository", () => {
       expect(result!.status).toBe("playing");
     }).pipe(
       Effect.provide(
-        GameRepositoryLive.pipe(
+        GameRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle({ status: "playing", activeRound: 1, activeRolePosition: 0 }),
           ),
@@ -66,7 +66,7 @@ describe("GameRepository", () => {
       expect(result).toBeUndefined();
     }).pipe(
       Effect.provide(
-        GameRepositoryLive.pipe(
+        GameRepository.layer.pipe(
           Layer.provide(
             Database.fromClient({
               select: () => ({
@@ -85,7 +85,7 @@ describe("GameRepository", () => {
       const result = yield* repo.updateStatus("playing");
       expect(result.status).toBe("playing");
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -96,7 +96,7 @@ describe("GameRepository", () => {
       expect(result.activeRound).toBe(2);
       expect(result.status).toBe("planning");
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -106,7 +106,7 @@ describe("GameRepository", () => {
       const result = yield* repo.updateActiveRolePosition(3);
       expect(result.activeRolePosition).toBe(3);
     }).pipe(
-      Effect.provide(GameRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(GameRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 });

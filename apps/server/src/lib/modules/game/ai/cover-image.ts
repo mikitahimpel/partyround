@@ -38,22 +38,25 @@ const generateGradientSvg = (prompt: string): string => {
 const escapeXml = (str: string): string =>
   str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const COVER_CONTENT_TYPE = "image/svg+xml";
+
+const uploadCover = async (imagesBucket: R2Bucket, prompt: string): Promise<string> => {
+  const dataUrl = generateGradientSvg(prompt);
+  const key = `covers/${crypto.randomUUID()}.svg`;
+  const svgContent = atob(dataUrl.split(",")[1]!);
+  await imagesBucket.put(key, svgContent, { httpMetadata: { contentType: COVER_CONTENT_TYPE } });
+  return key;
+};
+
 export const makeCoverImageLayer = (imagesBucket: R2Bucket) =>
-  Layer.succeed(CoverImageService, {
-    generate: (prompt: string) =>
-      Effect.tryPromise({
-        try: async () => {
-          const dataUrl = generateGradientSvg(prompt);
-
-          const key = `covers/${crypto.randomUUID()}.svg`;
-          const svgContent = atob(dataUrl.split(",")[1]!);
-
-          await imagesBucket.put(key, svgContent, {
-            httpMetadata: { contentType: "image/svg+xml" },
-          });
-
-          return key;
-        },
-        catch: (e) => new AiGenerationError({ message: String(e), attempt: 1 }),
+  Layer.succeed(
+    CoverImageService,
+    CoverImageService.of({
+      generate: Effect.fn("CoverImageService.generate")(function* (prompt: string) {
+        return yield* Effect.tryPromise({
+          try: () => uploadCover(imagesBucket, prompt),
+          catch: (cause) => new AiGenerationError({ message: String(cause), attempt: 1 }),
+        });
       }),
-  });
+    }),
+  );

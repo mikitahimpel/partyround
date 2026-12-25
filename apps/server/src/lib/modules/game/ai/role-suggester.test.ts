@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer, Stream } from "effect";
 import { LanguageModel } from "effect/ai";
-import { RoleSuggesterService, makeRoleSuggesterLayer } from "./role-suggester";
+import { RoleSuggesterService } from "./role-suggester";
 import { AiGenerationError } from "../game-errors";
 import { textResponseParts } from "./model";
 
@@ -66,7 +66,7 @@ describe("RoleSuggesterService", () => {
       const result = yield* service.suggest("computer science");
       expect(result).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
     }).pipe(
-      Effect.provide(makeRoleSuggesterLayer().pipe(Layer.provide(MockLanguageModelLayer))),
+      Effect.provide(RoleSuggesterService.layer.pipe(Layer.provide(MockLanguageModelLayer))),
       Effect.runPromise,
     ));
 });

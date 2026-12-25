@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { handleConnect, handleWsMessage } from "./ws-handler";
-import { GameServiceLive } from "./game-service";
-import { PlayerServiceLive } from "./player-service";
+import { GameService } from "./game-service";
+import { PlayerService } from "./player-service";
 import { GameRepository } from "./game-repository";
 import { PlayerRepository } from "./player-repository";
 import { RoleRepository } from "./role-repository";
@@ -97,7 +97,7 @@ const makeTestLayer = () => {
     send: () => Effect.void,
   }));
 
-  const playerServiceLayer = PlayerServiceLive.pipe(
+  const playerServiceLayer = PlayerService.layer.pipe(
     Layer.provide(Layer.mergeAll(MockPlayerRepo, MockUserNameLookup)),
   );
 
@@ -105,14 +105,14 @@ const makeTestLayer = () => {
     WhoAmIEngineLive.pipe(
       Layer.provide(
         Layer.mergeAll(
-          GameServiceLive.pipe(Layer.provide(MockGameRepo)),
+          GameService.layer.pipe(Layer.provide(MockGameRepo)),
           playerServiceLayer,
           MockRoleRepo,
           MockBroadcast,
         ),
       ),
     ),
-    GameServiceLive.pipe(Layer.provide(MockGameRepo)),
+    GameService.layer.pipe(Layer.provide(MockGameRepo)),
     playerServiceLayer,
     MockBroadcast,
   );

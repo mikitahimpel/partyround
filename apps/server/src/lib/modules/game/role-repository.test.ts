@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { RoleRepository, RoleRepositoryLive } from "./role-repository";
+import { RoleRepository } from "./role-repository";
 import { Database } from "@partyround/db";
 
 const makeMockDrizzle = (initialRoles: any[] = []) => {
@@ -49,7 +49,7 @@ describe("RoleRepository", () => {
       expect(result.name).toBe(null);
       expect(result.isGuessed).toBe(false);
     }).pipe(
-      Effect.provide(RoleRepositoryLive.pipe(Layer.provide(makeMockDrizzle()))),
+      Effect.provide(RoleRepository.layer.pipe(Layer.provide(makeMockDrizzle()))),
       Effect.runPromise,
     ));
 
@@ -60,7 +60,7 @@ describe("RoleRepository", () => {
       expect(result).toHaveLength(2);
     }).pipe(
       Effect.provide(
-        RoleRepositoryLive.pipe(
+        RoleRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
               {

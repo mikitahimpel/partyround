@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { PlayerService, PlayerServiceLive } from "./player-service";
+import { PlayerService } from "./player-service";
 import { PlayerRepository } from "./player-repository";
 import { UserNameLookup } from "../user";
 import { DatabaseError } from "../../core";
@@ -49,7 +49,7 @@ describe("PlayerService", () => {
       expect(result.displayName).toBe("user-1");
     }).pipe(
       Effect.provide(
-        PlayerServiceLive.pipe(
+        PlayerService.layer.pipe(
           Layer.provide(Layer.mergeAll(makePlayerRepoLayer(), makeNameLookupLayer())),
         ),
       ),
@@ -65,7 +65,7 @@ describe("PlayerService", () => {
       expect(result[1].status).toBe("not-ready");
     }).pipe(
       Effect.provide(
-        PlayerServiceLive.pipe(
+        PlayerService.layer.pipe(
           Layer.provide(
             Layer.mergeAll(
               makePlayerRepoLayer([
@@ -87,7 +87,7 @@ describe("PlayerService", () => {
       expect(result.status).toBe("ready");
     }).pipe(
       Effect.provide(
-        PlayerServiceLive.pipe(
+        PlayerService.layer.pipe(
           Layer.provide(
             Layer.mergeAll(
               makePlayerRepoLayer([{ userId: "u1", isAdmin: true, status: "not-ready" }]),
@@ -110,7 +110,7 @@ describe("PlayerService", () => {
       ]);
     }).pipe(
       Effect.provide(
-        PlayerServiceLive.pipe(
+        PlayerService.layer.pipe(
           Layer.provide(
             Layer.mergeAll(
               makePlayerRepoLayer([
@@ -141,7 +141,7 @@ describe("PlayerService", () => {
       expect(result.displayName).toBe("Charlie");
     }).pipe(
       Effect.provide(
-        PlayerServiceLive.pipe(
+        PlayerService.layer.pipe(
           Layer.provide(Layer.mergeAll(makePlayerRepoLayer(), makeFailingNameLookupLayer())),
         ),
       ),
@@ -155,7 +155,7 @@ describe("PlayerService", () => {
       expect(result.displayName).toBe("user-without-name");
     }).pipe(
       Effect.provide(
-        PlayerServiceLive.pipe(
+        PlayerService.layer.pipe(
           Layer.provide(Layer.mergeAll(makePlayerRepoLayer(), makeFailingNameLookupLayer())),
         ),
       ),
