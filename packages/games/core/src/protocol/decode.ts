@@ -1,7 +1,6 @@
 import { Effect, Predicate, Result, Schema } from "effect";
 import { ProtocolError } from "./protocol-error";
 
-const JsonText = Schema.fromJsonString(Schema.Unknown);
 const STRICT = { onExcessProperty: "error" } as const;
 
 export interface TaggedMessageSchema<T> extends Schema.Codec<T, unknown> {
@@ -10,10 +9,11 @@ export interface TaggedMessageSchema<T> extends Schema.Codec<T, unknown> {
 
 const malformed = (message: string) => new ProtocolError({ reason: "MalformedMessage", message });
 
-const parseJson = (raw: string) =>
-  Schema.decodeUnknownResult(JsonText)(raw).pipe(
-    Result.mapError((error) => malformed(String(error.issue))),
-  );
+const parseJson = (raw: string): Result.Result<unknown, ProtocolError> =>
+  Result.try({
+    try: () => JSON.parse(raw) as unknown,
+    catch: (error) => malformed(`Invalid JSON: ${String(error)}`),
+  });
 
 const checkKnownTag = (schema: TaggedMessageSchema<unknown>) => (json: unknown) => {
   const tag = Predicate.hasProperty(json, "_tag") ? json._tag : undefined;
