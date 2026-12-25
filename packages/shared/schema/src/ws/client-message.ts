@@ -20,5 +20,5 @@ export const AiChatRequest = Schema.Struct({
 });
 export type AiChatRequest = typeof AiChatRequest.Type;
 
-export const ClientMessage = Schema.Union(ActionMessage, MutationMessage, AiChatRequest);
+export const ClientMessage = Schema.Union([ActionMessage, MutationMessage, AiChatRequest]);
 export type ClientMessage = typeof ClientMessage.Type;

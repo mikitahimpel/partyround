@@ -1,10 +1,9 @@
 import { Schema } from "effect";
 
-export const QuizDifficulty = Schema.Literal("easy", "medium", "hard", "mixed");
+export const QuizDifficulty = Schema.Literals(["easy", "medium", "hard", "mixed"]);
 export type QuizDifficulty = typeof QuizDifficulty.Type;
 
-export const QuizCategory = Schema.Literal(
-  "geography",
+export const QuizCategory = Schema.Literals(["geography",
   "history",
   "science",
   "nature",
@@ -19,14 +18,13 @@ export const QuizCategory = Schema.Literal(
   "persons",
   "food",
   "languages",
-  "general",
-);
+  "general"]);
 export type QuizCategory = typeof QuizCategory.Type;
 
-export const QuizTeamMode = Schema.Literal("ffa", "teams");
+export const QuizTeamMode = Schema.Literals(["ffa", "teams"]);
 export type QuizTeamMode = typeof QuizTeamMode.Type;
 
-export const QuizControlType = Schema.Literal("single-select", "multi-select", "text-input");
+export const QuizControlType = Schema.Literals(["single-select", "multi-select", "text-input"]);
 export type QuizControlType = typeof QuizControlType.Type;
 
 export const QuizOption = Schema.Struct({
@@ -106,7 +104,7 @@ export type PublicQuizAnswer = typeof PublicQuizAnswer.Type;
 
 export const QuizScore = Schema.Struct({
   entityId: Schema.String,
-  entityType: Schema.Literal("player", "team"),
+  entityType: Schema.Literals(["player", "team"]),
   score: Schema.Number,
   correctCount: Schema.Number,
   totalCount: Schema.Number,

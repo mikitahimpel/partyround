@@ -3,7 +3,7 @@ import { Schema } from "effect";
 export const SyncMessage = Schema.Struct({
   type: Schema.Literal("sync"),
   entity: Schema.String,
-  action: Schema.Literal("insert", "update", "delete"),
+  action: Schema.Literals(["insert", "update", "delete"]),
   data: Schema.Unknown,
 });
 export type SyncMessage = typeof SyncMessage.Type;
@@ -29,5 +29,5 @@ export const ErrorMessage = Schema.Struct({
 });
 export type ErrorMessage = typeof ErrorMessage.Type;
 
-export const ServerMessage = Schema.Union(SyncMessage, AckMessage, AiChatMessage, ErrorMessage);
+export const ServerMessage = Schema.Union([SyncMessage, AckMessage, AiChatMessage, ErrorMessage]);
 export type ServerMessage = typeof ServerMessage.Type;

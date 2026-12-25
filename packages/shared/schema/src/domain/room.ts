@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { GameModeId } from "./game-state";
 import { QuizConfig, QuizTeamMode } from "./quiz";
 
-export const RoomStatus = Schema.Literal("created", "open", "active", "completed", "archived");
+export const RoomStatus = Schema.Literals(["created", "open", "active", "completed", "archived"]);
 export type RoomStatus = typeof RoomStatus.Type;
 
 export const RoomSettings = Schema.Struct({

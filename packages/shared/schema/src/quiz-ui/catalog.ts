@@ -1,13 +1,13 @@
 import { Schema } from "effect";
 
-export const QuizUIElement = Schema.Union(
+export const QuizUIElement = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("question-card"),
     props: Schema.Struct({
       questionText: Schema.String,
       questionNumber: Schema.Number,
       totalQuestions: Schema.Number,
-      difficulty: Schema.Literal("easy", "medium", "hard", "mixed"),
+      difficulty: Schema.Literals(["easy", "medium", "hard", "mixed"]),
       timeLimit: Schema.optional(Schema.Number),
       points: Schema.optional(Schema.Number),
       explanation: Schema.optional(Schema.String),
@@ -64,11 +64,11 @@ export const QuizUIElement = Schema.Union(
     }),
     children: Schema.Array(Schema.String),
   }),
-);
+]);
 export type QuizUIElement = typeof QuizUIElement.Type;
 
 export const QuizUISpec = Schema.Struct({
   root: Schema.String,
-  elements: Schema.Record({ key: Schema.String, value: QuizUIElement }),
+  elements: Schema.Record(Schema.String, QuizUIElement),
 });
 export type QuizUISpec = typeof QuizUISpec.Type;
