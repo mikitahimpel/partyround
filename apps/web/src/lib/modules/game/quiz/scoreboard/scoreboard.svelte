@@ -72,11 +72,6 @@
 </Card.Root>
 
 <style>
-  /* The kit's CardDescription is a <p> and the app has no paragraph margin reset. */
-  :global(.scoreboard [data-slot="card-description"]) {
-    margin: 0;
-  }
-
   :global(.scoreboard.card) {
     gap: var(--space-3);
     padding-bottom: var(--space-2);

@@ -69,11 +69,6 @@
 </Card.Root>
 
 <style>
-  /* The kit's CardDescription is a <p> and the app has no paragraph margin reset. */
-  :global(.quiz-preview [data-slot="card-description"]) {
-    margin: 0;
-  }
-
   :global(.quiz-preview.card) {
     box-shadow: var(--shadow-xs);
   }

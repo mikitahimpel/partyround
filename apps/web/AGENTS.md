@@ -35,6 +35,8 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/landing` — public page sections (`PageHero`, `FeatureGrid`, `FaqSection`,
   `CtaBand`, …) and JSON-LD builders
 - `$lib/modules/design-catalog` — the `/dev/design` sections
+- `$lib/modules/dev-preview` — fixtures behind `/dev/room/[screen]`, one preview per room state
+  (loading, lobby, every game phase); `/dev/dashboard?state=` previews the rooms list
 - `@partyround/ui/<component>` — design-system components (`button`, `input`, `label`, `card`,
   `dialog`, `menu`, `toast`, `command`, `avatar`, `badge`, `segmented-control`, `kbd`,
   `skeleton`, `alert`)
@@ -64,7 +66,7 @@ script, never in `app.css`.
 - `@font-face`, `@keyframes`, `prefers-reduced-motion`
 - The `.font-clash` utility
 
-When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicHeader`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `GamePhase`/`GamePhaseHeader`/`GameCommandRow`/`GameFormCard`/`LobbyStatus`/`PlayerListGrid` (game scaffolding), `ScoreboardCard` (quiz scoreboards), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).
+When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicHeader`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `RoomFrame`/`RoomStatusBand` (room chrome), `GamePhase`/`GamePhaseHeader`/`PresenceRail` (game scaffolding), `StageLayout`/`SubmitBar` (quiz phases), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).
 
 ### Styling child components
 
