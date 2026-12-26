@@ -1,0 +1,107 @@
+import { Result } from "effect";
+import { describe, expect, it } from "vitest";
+import { WhoAmI } from "./definition";
+import type { WhoAmIAction, WhoAmIState } from "./schema";
+import {
+  apply,
+  applyOk,
+  context,
+  guessing,
+  HOST,
+  PLAYERS,
+  rejectionOf,
+  roleNameFor,
+  roundOver,
+  writing,
+} from "./fixtures.test-support";
+
+const phases: Record<WhoAmIState["_tag"], () => WhoAmIState> = {
+  Writing: writing,
+  Guessing: guessing,
+  RoundOver: roundOver,
+};
+
+const actions: Record<WhoAmIAction["_tag"], WhoAmIAction> = {
+  WriteRole: { _tag: "WriteRole", name: "Napoleon" },
+  Guess: { _tag: "Guess", guess: "Nobody" },
+  NextRound: { _tag: "NextRound" },
+};
+
+const holderOnTurn = (state: WhoAmIState) => {
+  if (state._tag !== "Guessing") return HOST;
+  return state.cards.find((card) => card.position === state.turn)?.holder ?? HOST;
+};
+
+// Every phase × action pair, as the host or the player whose turn it is.
+const expectedOutcome: Record<WhoAmIState["_tag"], Record<WhoAmIAction["_tag"], string>> = {
+  Writing: { WriteRole: "Accepted", Guess: "WrongPhase", NextRound: "WrongPhase" },
+  Guessing: { WriteRole: "WrongPhase", Guess: "Accepted", NextRound: "WrongPhase" },
+  RoundOver: { WriteRole: "WrongPhase", Guess: "WrongPhase", NextRound: "Accepted" },
+};
+
+describe("Who Am I transition", () => {
+  for (const [phase, makeState] of Object.entries(phases)) {
+    for (const [tag, action] of Object.entries(actions)) {
+      it(`${phase} × ${tag}`, () => {
+        const state = makeState();
+        const outcome = rejectionOf(state, holderOnTurn(state), action);
+        expect(outcome).toBe(expectedOutcome[state._tag][action._tag]);
+      });
+    }
+  }
+
+  it("deals one card per player, never to its author", () => {
+    const { cards } = writing();
+    expect(cards.map((card) => card.author).sort()).toEqual([...PLAYERS].sort());
+    expect(cards.every((card) => card.author !== card.holder)).toBe(true);
+    expect(new Set(cards.map((card) => card.position)).size).toBe(PLAYERS.length);
+  });
+
+  it("deals the same cards for the same seed", () => {
+    expect(WhoAmI.initial({}, context())).toEqual(WhoAmI.initial({}, context()));
+  });
+
+  it("starts guessing at the lowest position once every role is written", () => {
+    const state = guessing();
+    expect(state).toMatchObject({ _tag: "Guessing", turn: 0 });
+  });
+
+  it("keeps the turn on a missed guess and reports it", () => {
+    const state = guessing();
+    const holder = holderOnTurn(state);
+    const step = Result.getOrThrow(apply(state, holder, { _tag: "Guess", guess: "Wrong" }));
+    expect(step.state).toEqual(state);
+    expect(step.events).toEqual([{ _tag: "GuessMissed", playerId: holder }]);
+  });
+
+  it("refuses a guess out of turn", () => {
+    const state = guessing();
+    const other = PLAYERS.find((player) => player !== holderOnTurn(state)) ?? HOST;
+    expect(rejectionOf(state, other, actions.Guess)).toBe("NotYourTurn");
+  });
+
+  it("ends the round when every role is guessed, case-insensitively", () => {
+    expect(roundOver()._tag).toBe("RoundOver");
+    const state = guessing();
+    const card = state.cards.find((candidate) => candidate.holder === holderOnTurn(state));
+    const guess = ` ${roleNameFor(card?.author ?? "").toUpperCase()} `;
+    expect(applyOk(state, holderOnTurn(state), { _tag: "Guess", guess })._tag).toBe("Guessing");
+  });
+
+  it("lets only the host start the next round", () => {
+    expect(rejectionOf(roundOver(), "ben", actions.NextRound)).toBe("NotHost");
+    expect(applyOk(roundOver(), HOST, actions.NextRound)).toMatchObject({
+      _tag: "Writing",
+      round: 2,
+    });
+  });
+
+  it("refuses timer-driven actions", () => {
+    const result = WhoAmI.transition(
+      writing(),
+      { actor: { _tag: "Timer" }, action: actions.NextRound },
+      context(),
+    );
+    expect(Result.isFailure(result)).toBe(true);
+  });
+});

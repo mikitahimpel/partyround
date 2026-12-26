@@ -1,7 +1,7 @@
 import { Context, Effect, Layer } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { QuizGeneratedSpec, type QuizConfig } from "@partyround/schema";
-import { AiGenerationError } from "../game-errors";
+import { toAttemptError, withAttempts } from "./generation-attempts";
 
 export type { AiModelConfig, AiProvider } from "./model";
 
@@ -19,18 +19,7 @@ const resolveLanguageName = (locale: string | undefined): string => {
   return LOCALE_LANGUAGE_NAMES.en;
 };
 
-export class QuizGeneratorService extends Context.Tag("QuizGeneratorService")<
-  QuizGeneratorService,
-  {
-    readonly generate: (args: {
-      config: QuizConfig;
-      excludeHashes: ReadonlyArray<string>;
-      locale?: string;
-    }) => Effect.Effect<typeof QuizGeneratedSpec.Type, AiGenerationError>;
-  }
->() {}
-
-const MAX_RETRIES = 3;
+const MAX_ATTEMPTS = 3;
 
 const buildPrompt = (
   config: QuizConfig,
@@ -104,45 +93,35 @@ const hashQuestion = (q: string): string => {
   return Math.abs(hash).toString(36);
 };
 
-const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+export type QuizGenerationRequest = {
+  readonly config: QuizConfig;
+  readonly excludeHashes: ReadonlyArray<string>;
+  readonly locale?: string;
+};
 
-const mapAttemptError = (attempt: number) => (error: unknown) =>
-  new AiGenerationError({ message: errorMessage(error), attempt });
-
-export const makeQuizGeneratorLayer = () =>
-  Layer.effect(
-    QuizGeneratorService,
-    Effect.gen(function* () {
+export class QuizGeneratorService extends Context.Service<QuizGeneratorService>()(
+  "QuizGeneratorService",
+  {
+    make: Effect.gen(function* () {
       const languageModel = yield* LanguageModel.LanguageModel;
 
-      return {
-        generate: ({ config: quizConfig, excludeHashes, locale }) => {
-          const prompt = buildPrompt(quizConfig, excludeHashes, locale);
+      const generate = Effect.fn("QuizGeneratorService.generate")(function* (
+        request: QuizGenerationRequest,
+      ) {
+        const prompt = buildPrompt(request.config, request.excludeHashes, request.locale);
+        const response = yield* withAttempts(MAX_ATTEMPTS, (attempt) =>
+          languageModel
+            .generateObject({ prompt, schema: QuizGeneratedSpec, objectName: "quiz" })
+            .pipe(Effect.mapError(toAttemptError(attempt))),
+        );
+        return response.value;
+      });
 
-          const attempt = (
-            n: number,
-          ): Effect.Effect<typeof QuizGeneratedSpec.Type, AiGenerationError> =>
-            Effect.gen(function* () {
-              const response = yield* languageModel
-                .generateObject({
-                  prompt,
-                  schema: QuizGeneratedSpec,
-                  objectName: "quiz",
-                })
-                .pipe(Effect.mapError(mapAttemptError(n)));
-              return response.value;
-            }).pipe(
-              Effect.catchAll((error) => {
-                if (n >= MAX_RETRIES) return Effect.fail(error);
-                return attempt(n + 1);
-              }),
-            );
-
-          return attempt(1);
-        },
-      };
+      return { generate };
     }),
-  );
+  },
+) {
+  static readonly layer = Layer.effect(QuizGeneratorService, QuizGeneratorService.make);
+}
 
 export { hashQuestion };

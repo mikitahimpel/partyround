@@ -1,9 +1,15 @@
-import { redirect, type Handle, type HandleServerError } from "@sveltejs/kit";
-import { sequence } from "@sveltejs/kit/hooks";
+import { redirect } from "@sveltejs/kit";
+import {
+  sequence,
+  type CaughtError,
+  type Handle,
+  type HandleServerError,
+} from "@sveltejs/kit/hooks";
 import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
 import { fetchApi } from "$lib/server/api-proxy";
 import { paraglideMiddleware } from "$lib/paraglide/server";
 import { buildAuthPageHref } from "$lib/modules/auth/intent";
+import { handleTheme } from "$lib/modules/theme/theme-hook";
 import {
   baseLocale,
   deLocalizeUrl,
@@ -108,10 +114,10 @@ export const formatClientErrorMessage = (
 // Paraglide locale handler: detects locale from URL/cookie, runs the rest of
 // the request inside AsyncLocalStorage so `getLocale()` resolves correctly in
 // load functions and components, and swaps the `%paraglide.lang%` placeholder
-// in `app.html` for the active locale.
+// in `app.html` for the active locale. The `reroute` hook already de-localizes
+// paths, so the original request is resolved.
 const handleParaglide: Handle = ({ event, resolve }) =>
-  paraglideMiddleware(event.request, ({ request, locale }) => {
-    event.request = request;
+  paraglideMiddleware(event.request, ({ locale }) => {
     return resolve(event, {
       transformPageChunk: ({ html }) => html.replace("%paraglide.lang%", locale),
     });
@@ -164,10 +170,18 @@ export const handle: Handle = sequence(
   handleSecurityHeaders,
   handleDevPreviewRoutes,
   handleParaglide,
+  handleTheme,
   handleAuth,
 );
 
-export const handleError: HandleServerError = ({ error, event, status, message }) => {
+const UNEXPECTED_ERROR = { status: 500, message: "Internal Error" } as const;
+
+const describeCaughtError = (caught: CaughtError): { status: number; message: string } =>
+  caught.kind === "unknown" ? UNEXPECTED_ERROR : caught.error;
+
+export const handleError: HandleServerError = (caught) => {
+  const { error, event } = caught;
+  const { status, message } = describeCaughtError(caught);
   const err = toErrorLike(error);
   const detail = {
     status,

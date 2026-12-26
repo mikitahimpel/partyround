@@ -1,203 +1,193 @@
 import { DurableObject } from "cloudflare:workers";
-import { Effect, Layer } from "effect";
-import { makeD1Layer, makeDoSqliteLayer, doMigrations } from "@partyround/db";
-import type { GameModeId, Room } from "@partyround/schema";
+import { Cause, Effect, Exit, Layer, ManagedRuntime, Option } from "effect";
+import { DISPLAY_REVOKED_CLOSE_CODE } from "@partyround/game-core";
+import { SqliteClient } from "@effect/sql-sqlite-do";
+import type { Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
+import { DisplayService } from "./lib/modules/display";
 import { consumeQuota, RoomService, type AiQuotaState } from "./lib/modules/room";
-import { GameRepositoryLive } from "./lib/modules/game/game-repository";
-import { GameServiceLive } from "./lib/modules/game/game-service";
-import { getEngineLayer } from "./lib/modules/game/engine/registry";
-import { getInitialStateForUser } from "./lib/modules/game/state-routes";
 import {
-  authorizeStateAccess,
-  getRoomAdmission,
-  handleConnect,
-  handleDisconnect,
-  handleWsMessage,
+  connect,
+  connectDisplay,
+  disconnect,
+  DISPLAY_REVOKED_MESSAGE,
+  fireDueTimers,
+  getAdmission,
+  IDLE_TIMEOUT_MS,
+  isDisplay,
+  readAttachment,
+  receive,
+  RoomAlarm,
+  RoomConnections,
+  RoomStore,
   shouldMarkPlayerDisconnected,
-  type RoomSocketAttachment,
-} from "./lib/modules/game/ws-handler";
-import { makeWsBroadcastLayer } from "./lib/modules/game/ws-broadcast";
-import { PlayerRepositoryLive } from "./lib/modules/game/player-repository";
-import { PlayerServiceLive } from "./lib/modules/game/player-service";
-import { QuizRepositoryLive } from "./lib/modules/game/quiz-repository";
-import { RoleRepositoryLive } from "./lib/modules/game/role-repository";
-import { UserNameLookupLive, UserRepositoryLive } from "./lib/modules/user";
+  viewerOf,
+  type RoomOpening,
+  type SocketAttachment,
+} from "./lib/modules/game";
 import { runWithLayer } from "./lib/run-effect";
 
-type RoomMetadata = {
-  readonly mode: GameModeId;
-  readonly createdBy: string;
-  readonly status: Room["status"];
-  readonly maxPlayers: number;
-};
+const DISPLAY_SOCKET_SUFFIX = "/display";
+const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
+const HEARTBEAT_PING = "ping";
+const HEARTBEAT_PONG = "pong";
 
 const AI_QUOTAS = {
   "suggest-roles": { limit: 10, windowMs: 10 * 60 * 1000 },
   "generate-quiz": { limit: 5, windowMs: 10 * 60 * 1000 },
   "quiz-chat": { limit: 20, windowMs: 10 * 60 * 1000 },
+  "signal-deck": { limit: 5, windowMs: 10 * 60 * 1000 },
 } as const;
 
 type AiQuotaAction = keyof typeof AI_QUOTAS;
 
-export class RoomDO extends DurableObject {
-  #mode: GameModeId = "who-am-i";
-  readonly #env: Env;
+const attachmentOf = (socket: WebSocket) => readAttachment(socket.deserializeAttachment());
 
-  #resetActivity() {
-    this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
-  }
+const attach = (socket: WebSocket, attachment: SocketAttachment) => {
+  socket.serializeAttachment(attachment);
+};
+
+const openingFor = (room: Room): RoomOpening => ({ mode: room.mode, settings: room.settings });
+
+const admissionRequestFor = (room: Room) => ({
+  ownerId: room.createdBy,
+  roomStatus: room.status,
+  maxPlayers: room.maxPlayers,
+});
+
+export class RoomDO extends DurableObject {
+  readonly #env: Env;
+  readonly #runtime: ManagedRuntime.ManagedRuntime<RoomStore | RoomConnections | RoomAlarm, never>;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.#env = env;
-    ctx.blockConcurrencyWhile(async () => {
-      for (const [, , sql] of doMigrations) {
-        const statements = sql
-          .split(";")
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0);
-        for (const stmt of statements) {
-          try {
-            ctx.storage.sql.exec(`${stmt};`);
-          } catch (error) {
-            const isAlreadyAppliedAddColumn =
-              stmt.startsWith("ALTER TABLE") &&
-              stmt.includes("ADD COLUMN") &&
-              String(error).toLowerCase().includes("duplicate column name");
-            if (!isAlreadyAppliedAddColumn) throw error;
-          }
-        }
-      }
-      this.#resetActivity();
-    });
+    this.#runtime = ManagedRuntime.make(this.#layer());
+    // Answered by the runtime without waking the object: client heartbeats stay free.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HEARTBEAT_PING, HEARTBEAT_PONG));
   }
 
-  #getLayer() {
-    const broadcastLayer = makeWsBroadcastLayer(
-      () => this.ctx.getWebSockets() as unknown as WebSocket[],
-    );
+  #layer() {
+    const sql = SqliteClient.layer({ db: this.ctx.storage.sql });
+    const connections = Layer.succeed(RoomConnections, {
+      list: () => this.#sockets().flatMap((socket) => this.#connectionOf(socket)),
+    });
+    const alarm = Layer.succeed(RoomAlarm, {
+      scheduleAt: (at: number) => void this.ctx.storage.setAlarm(at),
+    });
+    return Layer.mergeAll(RoomStore.layer.pipe(Layer.provide(sql)), connections, alarm);
+  }
 
-    const dbLayer = makeDoSqliteLayer(this.ctx.storage.sql);
-    const d1Layer = makeD1Layer(this.#env.DB);
+  #sockets() {
+    return this.ctx.getWebSockets() as unknown as WebSocket[];
+  }
 
-    const repositories = Layer.mergeAll(
-      PlayerRepositoryLive,
-      GameRepositoryLive,
-      RoleRepositoryLive,
-      QuizRepositoryLive,
-    ).pipe(Layer.provide(dbLayer));
-
-    const userRepository = UserRepositoryLive.pipe(Layer.provide(d1Layer));
-    const nameLookupLayer = UserNameLookupLive.pipe(Layer.provide(userRepository));
-
-    const services = Layer.mergeAll(PlayerServiceLive, GameServiceLive).pipe(
-      Layer.provide(Layer.mergeAll(repositories, nameLookupLayer)),
-    );
-    const engineLayer = getEngineLayer(this.#mode).pipe(
-      Layer.provide(Layer.mergeAll(services, repositories, broadcastLayer)),
-    );
-
-    return Layer.mergeAll(services, repositories, broadcastLayer, engineLayer, nameLookupLayer);
+  #connectionOf(socket: WebSocket) {
+    const attachment = attachmentOf(socket);
+    if (Option.isNone(attachment) || socket.readyState !== WebSocket.OPEN) return [];
+    return [
+      {
+        viewer: viewerOf(attachment.value),
+        connectionId: attachment.value.connectionId,
+        send: (message: string) => socket.send(message),
+      },
+    ];
   }
 
   async fetch(request: Request): Promise<Response> {
-    this.#resetActivity();
     const url = new URL(request.url);
+
+    const revocation = DISPLAY_REVOCATION_PATH.exec(url.pathname);
+    if (revocation) return this.#revokeDisplay(request, decodeURIComponent(revocation[1]!));
 
     if (url.pathname.startsWith("/internal/ai-quota/")) {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+      this.ctx.storage.setAlarm(Date.now() + IDLE_TIMEOUT_MS);
       return this.#consumeAiQuota(url);
     }
 
-    const roomMetadata = await this.#getRoomMetadata(url);
-    if (roomMetadata instanceof Response) return roomMetadata;
-    this.#mode = roomMetadata.mode;
+    const room = await this.#getRoom(url);
+    if (room instanceof Response) return room;
 
-    if (request.headers.get("Upgrade") === "websocket") {
-      const authResult = await this.#authenticate(request, url);
-      if (authResult instanceof Response) return authResult;
-      const userId = authResult.id;
-
-      const pair = new WebSocketPair();
-      const [client, server] = Object.values(pair);
-      const connectionId = crypto.randomUUID();
-      server.serializeAttachment({
-        userId,
-        connectionId,
-        roomOwnerId: roomMetadata.createdBy,
-        mode: roomMetadata.mode,
-      });
-      this.ctx.acceptWebSocket(server);
-
-      try {
-        await runWithLayer(
-          handleConnect(userId, roomMetadata.createdBy, {
-            roomStatus: roomMetadata.status,
-            maxPlayers: roomMetadata.maxPlayers,
-            roomOwnerId: roomMetadata.createdBy,
-            displayName: authResult.name,
-          }),
-          this.#getLayer(),
-        );
-      } catch (e) {
-        server.close();
-        return new Response(String(e), { status: 403 });
-      }
-
-      return new Response(null, { status: 101, webSocket: client });
-    }
-
-    if (url.pathname.endsWith("/admission")) {
-      try {
-        const admission = await runWithLayer(
-          getRoomAdmission({
-            roomStatus: roomMetadata.status,
-            maxPlayers: roomMetadata.maxPlayers,
-            roomOwnerId: roomMetadata.createdBy,
-          }),
-          this.#getLayer(),
-        );
-        return Response.json(admission, { status: admission.allowed ? 200 : 409 });
-      } catch (e) {
-        return Response.json({ allowed: false, error: String(e) }, { status: 500 });
-      }
-    }
-
-    if (url.pathname.endsWith("/state")) {
-      const authResult = await this.#authenticate(request, url);
-      if (authResult instanceof Response) return authResult;
-      const userId = authResult.id;
-      const layer = this.#getLayer();
-
-      try {
-        await runWithLayer(authorizeStateAccess(userId, roomMetadata.createdBy), layer);
-      } catch {
-        return new Response("Forbidden", { status: 403 });
-      }
-
-      try {
-        const state = await runWithLayer(getInitialStateForUser(userId), layer);
-        return Response.json(state);
-      } catch {
-        return Response.json({
-          game: null,
-          players: [],
-          roles: [],
-          questions: [],
-          answers: [],
-          teams: [],
-        });
-      }
-    }
-
+    const upgrade = request.headers.get("Upgrade") === "websocket";
+    if (upgrade && url.pathname.endsWith(DISPLAY_SOCKET_SUFFIX))
+      return this.#acceptDisplay(url, room);
+    if (upgrade) return this.#acceptSocket(request, url, room);
+    if (url.pathname.endsWith("/admission")) return this.#admission(room);
     return new Response("Not Found", { status: 404 });
   }
 
-  async #getRoomMetadata(url: URL): Promise<RoomMetadata | Response> {
-    const roomCode = this.#getRoomCode(url);
+  async #acceptSocket(request: Request, url: URL, room: Room): Promise<Response> {
+    const user = await this.#authenticate(request, url);
+    if (user instanceof Response) return user;
+
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    attach(server, { _tag: "Player", userId: user.id, connectionId: crypto.randomUUID() });
+    this.ctx.acceptWebSocket(server);
+
+    const arrival = { playerId: user.id, name: user.name, ...admissionRequestFor(room) };
+    const exit = await this.#runtime.runPromiseExit(connect(openingFor(room), arrival));
+    if (Exit.isFailure(exit)) {
+      server.close(1008, "Not admitted");
+      return new Response(Cause.pretty(exit.cause), { status: 403 });
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // Browsers cannot set headers on a WebSocket handshake, so the display's id and token come in
+  // the query string, like the player's token.
+  async #acceptDisplay(url: URL, room: Room): Promise<Response> {
+    const displayId = url.searchParams.get("displayId") ?? "";
+    const token = url.searchParams.get("token") ?? "";
+    const authorized = await this.#authorizeDisplay(room.code, displayId, token);
+    if (!authorized) return new Response("Display not paired to this room", { status: 403 });
+
+    const exit = await this.#runtime.runPromiseExit(connectDisplay(openingFor(room)));
+    if (Exit.isFailure(exit)) return new Response(Cause.pretty(exit.cause), { status: 500 });
+
+    const [client, server] = Object.values(new WebSocketPair());
+    attach(server, { _tag: "Display", displayId, connectionId: crypto.randomUUID() });
+    this.ctx.acceptWebSocket(server);
+    server.send(exit.value);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async #authorizeDisplay(roomCode: string, displayId: string, token: string) {
+    const authorize = DisplayService.use((displays) =>
+      displays.authorize(roomCode, displayId, token),
+    );
+    const exit = await Effect.runPromiseExit(
+      authorize.pipe(Effect.provide(buildWorkerLayer(this.#env))),
+    );
+    return Exit.isSuccess(exit);
+  }
+
+  #revokeDisplay(request: Request, displayId: string): Response {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const sockets = this.#sockets().filter((socket) => isDisplay(attachmentOf(socket), displayId));
+    for (const socket of sockets) {
+      socket.send(DISPLAY_REVOKED_MESSAGE);
+      socket.close(DISPLAY_REVOKED_CLOSE_CODE, "Display revoked");
+    }
+    return new Response(null, { status: 204 });
+  }
+
+  async #admission(room: Room): Promise<Response> {
+    const exit = await this.#runtime.runPromiseExit(
+      getAdmission(openingFor(room), admissionRequestFor(room)),
+    );
+    if (Exit.isFailure(exit)) {
+      return Response.json({ allowed: false, error: Cause.pretty(exit.cause) }, { status: 500 });
+    }
+    return Response.json(exit.value, { status: exit.value.allowed ? 200 : 409 });
+  }
+
+  async #getRoom(url: URL): Promise<Room | Response> {
+    const match = /^\/ws\/room\/([^/]+)/.exec(url.pathname);
+    const roomCode = match?.[1] ? decodeURIComponent(match[1]) : null;
     if (!roomCode) return new Response("Not Found", { status: 404 });
 
     try {
@@ -208,11 +198,6 @@ export class RoomDO extends DurableObject {
     } catch {
       return new Response("Room not found", { status: 404 });
     }
-  }
-
-  #getRoomCode(url: URL): string | null {
-    const match = /^\/ws\/room\/([^/]+)/.exec(url.pathname);
-    return match?.[1] ? decodeURIComponent(match[1]) : null;
   }
 
   async #authenticate(
@@ -263,52 +248,32 @@ export class RoomDO extends DurableObject {
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
-    this.#resetActivity();
     if (typeof message !== "string") return;
-    const attachment = ws.deserializeAttachment() as {
-      userId?: string;
-      connectionId?: string;
-      roomOwnerId?: string;
-      mode?: GameModeId;
-    };
-    const userId = attachment?.userId;
-    if (!userId) return;
-    if (attachment.mode) this.#mode = attachment.mode;
+    const attachment = attachmentOf(ws);
+    if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
 
-    try {
-      const result = await runWithLayer(
-        handleWsMessage(userId, message, attachment.roomOwnerId),
-        this.#getLayer(),
-      );
-      if (result) ws.send(JSON.stringify(result));
-    } catch (e) {
-      ws.send(JSON.stringify({ type: "error", code: "INTERNAL_ERROR", message: String(e) }));
+    const exit = await this.#runtime.runPromiseExit(receive(attachment.value.userId, message));
+    if (Exit.isFailure(exit)) {
+      console.error("Room message failed:", Cause.pretty(exit.cause));
+      return;
     }
+    Option.map(exit.value, (reply) => ws.send(reply));
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    const attachment = ws.deserializeAttachment() as RoomSocketAttachment;
-    const userId = attachment?.userId;
-    if (!userId) return;
+    const attachment = attachmentOf(ws);
+    if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
+    const { userId, connectionId } = attachment.value;
 
-    const openConnections = (this.ctx.getWebSockets() as unknown as WebSocket[]).map((socket) =>
-      socket.deserializeAttachment(),
-    ) as RoomSocketAttachment[];
-    if (
-      !shouldMarkPlayerDisconnected({
-        userId,
-        closingConnectionId: attachment.connectionId,
-        openConnections,
-      })
-    ) {
-      return;
-    }
+    const openConnections = this.#sockets().flatMap((socket) => this.#connectionOf(socket));
+    const lastConnection = shouldMarkPlayerDisconnected({
+      playerId: userId,
+      closingConnectionId: connectionId,
+      openConnections,
+    });
+    if (!lastConnection) return;
 
-    try {
-      await runWithLayer(handleDisconnect(userId), this.#getLayer());
-    } catch {
-      /* disconnect errors are non-actionable */
-    }
+    await this.#runtime.runPromiseExit(disconnect(userId));
   }
 
   async webSocketError(_ws: WebSocket, error: unknown): Promise<void> {
@@ -316,12 +281,13 @@ export class RoomDO extends DurableObject {
   }
 
   async alarm(): Promise<void> {
-    const sockets = this.ctx.getWebSockets();
-    if (sockets.length === 0) {
+    const exit = await this.#runtime.runPromiseExit(fireDueTimers());
+    const fired = Exit.isSuccess(exit) ? exit.value : 0;
+    if (fired > 0) return;
+    if (this.#sockets().length === 0) {
       await this.ctx.storage.deleteAll();
       return;
     }
-    // Still active, reschedule
-    this.ctx.storage.setAlarm(Date.now() + 24 * 60 * 60 * 1000);
+    this.ctx.storage.setAlarm(Date.now() + IDLE_TIMEOUT_MS);
   }
 }

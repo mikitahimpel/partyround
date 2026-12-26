@@ -1,0 +1,48 @@
+import { Option } from "effect";
+import { credentialsAtom, sessionConfigAtom, type Credentials } from "@partyround/client-session";
+import { defaultAtomRegistry } from "@partyround/atom-svelte";
+
+const TOKEN_KEY = "authToken";
+const USER_ID_KEY = "userId";
+const API_PATH = "/api";
+
+const storage = (): Storage | null =>
+  typeof localStorage === "undefined" || typeof localStorage.getItem !== "function"
+    ? null
+    : localStorage;
+
+const readStored = (): Option.Option<Credentials> => {
+  const userId = storage()?.getItem(USER_ID_KEY);
+  if (!userId) return Option.none();
+  return Option.some({ userId, token: storage()?.getItem(TOKEN_KEY) ?? null });
+};
+
+const writeStored = (credentials: Credentials) => {
+  storage()?.setItem(USER_ID_KEY, credentials.userId);
+  if (credentials.token) storage()?.setItem(TOKEN_KEY, credentials.token);
+};
+
+const clearStored = () => {
+  storage()?.removeItem(USER_ID_KEY);
+  storage()?.removeItem(TOKEN_KEY);
+};
+
+// The browser keeps credentials in localStorage; the session package only sees the atom.
+export const startClientSession = (registry = defaultAtomRegistry()) => {
+  const origin = globalThis.location?.origin ?? "http://localhost";
+  registry.set(sessionConfigAtom, { apiUrl: `${origin}${API_PATH}` });
+  registry.set(credentialsAtom, readStored());
+};
+
+export const saveCredentials = (credentials: Credentials, registry = defaultAtomRegistry()) => {
+  writeStored(credentials);
+  registry.set(credentialsAtom, Option.some(credentials));
+};
+
+export const clearCredentials = (registry = defaultAtomRegistry()) => {
+  clearStored();
+  registry.set(credentialsAtom, Option.none());
+};
+
+export const currentCredentials = (registry = defaultAtomRegistry()) =>
+  registry.get(credentialsAtom);

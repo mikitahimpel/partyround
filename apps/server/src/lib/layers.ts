@@ -1,26 +1,7 @@
 import { Layer } from "effect";
-import { makeD1Layer } from "@partyround/db";
-import { makeAuthServiceLive, makeAuthAdapterLive } from "./modules/auth";
-import { QuizRepositoryLive } from "./modules/game/quiz-repository";
-import { RoomRepositoryLive, RoomServiceLive } from "./modules/room";
-import { UserRepositoryLive, UserServiceLive } from "./modules/user";
+import { CoreServicesLive } from "./runtime/app-layer";
+import { WorkerEnv } from "./runtime/worker-env";
 import type { Env } from "../env";
 
-export const buildWorkerLayer = (env: Env) => {
-  const dbLayer = makeD1Layer(env.DB);
-
-  const repositories = Layer.mergeAll(
-    RoomRepositoryLive,
-    UserRepositoryLive,
-    QuizRepositoryLive,
-    makeAuthAdapterLive(env),
-  ).pipe(Layer.provide(dbLayer));
-
-  const services = Layer.mergeAll(
-    makeAuthServiceLive(env.BETTER_AUTH_SECRET),
-    RoomServiceLive,
-    UserServiceLive,
-  ).pipe(Layer.provide(repositories));
-
-  return Layer.mergeAll(services, repositories);
-};
+export const buildWorkerLayer = (env: Env) =>
+  CoreServicesLive.pipe(Layer.provide(WorkerEnv.layer(env)));

@@ -12,21 +12,17 @@
 <style>
   .auth-hero-switch {
     margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.4;
-    color: rgba(16, 16, 20, 0.6);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-body);
     text-wrap: pretty;
   }
 
   .auth-hero-switch :global(a) {
-    color: #101014;
-    font-weight: 600;
-    text-decoration: none;
-    text-underline-offset: 4px;
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
     white-space: nowrap;
-  }
-
-  .auth-hero-switch :global(a:hover) {
     text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 3px;
   }
 </style>

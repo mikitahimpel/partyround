@@ -3,40 +3,36 @@
 
   type Props = {
     as?: "h1" | "h2";
+    size?: "hero" | "section";
     class?: string;
     children: Snippet;
   };
-  let { as: tag = "h1", class: className = "", children }: Props = $props();
+  let { as: tag = "h1", size = "hero", class: className = "", children }: Props = $props();
 </script>
 
-{#if tag === "h2"}
-  <h2 class="display-title {className}">{@render children()}</h2>
-{:else}
-  <h1 class="display-title {className}">{@render children()}</h1>
-{/if}
+<svelte:element this={tag} class="display-title display-title--{size} {className}">
+  {@render children()}
+</svelte:element>
 
 <style>
   .display-title {
-    max-width: 12ch;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(3.6rem, 7vw, 6.25rem);
-    font-weight: 680;
-    line-height: 0.94;
-    letter-spacing: 0;
-    overflow-wrap: anywhere;
+    max-width: 16ch;
+    margin: 0;
+    color: var(--color-foreground);
+    font-weight: var(--text-display--font-weight);
+    overflow-wrap: break-word;
     text-wrap: balance;
   }
 
-  @media (max-width: 1023px) {
-    .display-title {
-      max-width: 11ch;
-      font-size: 3.25rem;
-    }
+  .display-title--hero {
+    font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.038em;
   }
 
-  @media (max-width: 640px) {
-    .display-title {
-      font-size: 2.75rem;
-    }
+  .display-title--section {
+    font-size: clamp(1.875rem, 3vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.032em;
   }
 </style>

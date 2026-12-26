@@ -1,19 +1,25 @@
 <script lang="ts">
   import "../app.css";
-  import { QueryClientProvider, QueryClient } from "@tanstack/svelte-query";
-  import { setApiClient, createApiClient, setSessionStore, createSessionStore } from "$lib/core";
-  import { Toaster } from "svelte-sonner";
+  import { startClientSession } from "$lib/core";
+  import { Toaster } from "@partyround/ui/toast";
+  import {
+    CommandPalette,
+    createPaletteController,
+    setPaletteController,
+  } from "$lib/modules/command-palette";
+  import { createThemeStore, decodePreference, setThemeStore } from "$lib/modules/theme";
 
-  let { children } = $props();
+  let { children, data } = $props();
 
-  const sessionStore = createSessionStore();
-  const queryClient = new QueryClient();
+  // The cookie is read once on the server; the store owns the preference afterwards.
+  // svelte-ignore state_referenced_locally
+  const themeStore = createThemeStore(decodePreference(data.themePreference));
 
-  setSessionStore(sessionStore);
-  setApiClient(createApiClient("/api"));
+  startClientSession();
+  setPaletteController(createPaletteController());
+  setThemeStore(themeStore);
 </script>
 
-<QueryClientProvider client={queryClient}>
-  {@render children()}
-</QueryClientProvider>
-<Toaster richColors position="top-right" />
+{@render children()}
+<Toaster position="top-right" />
+<CommandPalette />

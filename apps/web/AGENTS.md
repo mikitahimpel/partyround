@@ -7,27 +7,46 @@ Never import from module internals. Always import through the module's `index.ts
 ```ts
 // WRONG — importing from module internals
 import RoleCard from "$lib/modules/game/core/role-card.svelte";
-import { getActionsContext } from "$lib/modules/game/core/actions-context";
+import { playersOf } from "$lib/modules/game/core/room-players";
 
 // CORRECT — import through submodule index
-import { RoleCard, getActionsContext } from "$lib/modules/game/core";
+import { RoleCard, playersOf } from "$lib/modules/game/core";
 ```
 
 Submodule paths are allowed — each submodule has its own `index.ts`:
 
-- `$lib/modules/game/core` — contexts, collections, shared components
-- `$lib/modules/game/quiz` — quiz components and game flow
-- `$lib/modules/game/who-am-i` — who-am-i components and game flow
-- `$lib/modules/room` — room components and services
-- `$lib/modules/auth` — auth forms and services
-- `$lib/modules/dashboard` — dashboard services
-- `$lib/core` — ApiClient, WsClient, SessionStore, AuthContext
-- `$lib/components/layout` — page chrome primitives (`PublicStage`, `PublicNav`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`, `PublicPanel`)
-- `$lib/ui/components/alert` — `Alert`, `LoadingState`
+- `$lib/modules/game/core` — room helpers (`playersOf`, `RoomLobby`, `RoomStage`) and shared
+  components
+- `$lib/modules/game/quiz` — quiz components and `QuizRoom` (binds the quiz session atoms)
+- `$lib/modules/game/who-am-i` — who-am-i components and `WhoAmIRoom`
+- `$lib/modules/room` — room components, `roomKeyOf` and `signalOf`
+- `$lib/modules/display` — the `/display` TV dashboard (`DisplayScreen`, `DisplayShell`,
+  per-game stages, board projections) and the host's `PairDisplayDialog` and `PairRoomPicker`
+- `$lib/modules/auth` — auth forms and form-field drafts
+- `$lib/modules/dashboard` — dashboard components
+- `$lib/core` — credentials storage, auth action atoms, error messages
+- `$lib/components/layout` — page chrome primitives (`PublicStage` with its `PublicHeader` and
+  `PublicFooter`, `PublicSection`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`,
+  `PublicPanel`)
+- `$lib/modules/command-palette` — `CommandPalette` (⌘K), its state machine and controller,
+  `PaletteTrigger` (the header entry) and `JoinRoomTrigger`
+- `$lib/modules/theme` — theme preference machine, `ThemeSwitcher`, and the server hook that
+  renders `data-theme` on every route
+- `$lib/modules/landing` — public page sections (`PageHero`, `FeatureGrid`, `FaqSection`,
+  `CtaBand`, …) and JSON-LD builders
+- `$lib/modules/design-catalog` — the `/dev/design` sections
+- `$lib/modules/dev-preview` — fixtures behind `/dev/room/[screen]`, one preview per room state
+  (loading, lobby, every game phase); `/dev/dashboard?state=` previews the rooms list
+- `@partyround/ui/<component>` — design-system components (`button`, `input`, `label`, `card`,
+  `dialog`, `menu`, `toast`, `command`, `avatar`, `badge`, `segmented-control`, `kbd`,
+  `skeleton`, `alert`)
 
 ## Component Architecture
 
-- Modules export building blocks (components, services, contexts)
+- State lives in `@partyround/client-session` atoms (HTTP through `AtomHttpApi`, rooms through
+  per-game session atoms); components read them with `fromAtom` and run actions with
+  `useAtomAction` from `@partyround/atom-svelte`. Local `$state` holds form drafts only.
+- Modules export building blocks (components and helpers)
 - Pages compose building blocks — no business logic in pages
 - Each game mode has its own game component (`WhoAmIGame`, `QuizGame`) that handles its phases internally
 
@@ -35,14 +54,19 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 
 Default to scoped `<style>` blocks on the component that owns the markup. Do not add new rules to `apps/web/src/app.css`.
 
+Design tokens come from `@partyround/design-tokens` (generated `tokens.css`, loaded through
+`@partyround/ui/foundation.css`). Use the `--color-*`, `--text-<role>`, `--space-*`, `--radius-*`,
+`--shadow-*`, `--duration-*` and `--ease-*` names; shadcn names such as `--accent` and
+`--muted-foreground` are legacy aliases. Change a token in the package and run its `generate`
+script, never in `app.css`.
+
 `app.css` is reserved for:
 
-- Design tokens (`--space-*`, `--text-*`, `--radius-*`, color tokens, etc.)
 - Element resets (`*`, `html`, `body`, form controls, links)
 - `@font-face`, `@keyframes`, `prefers-reduced-motion`
 - The `.font-clash` utility
 
-When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicNav`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `GamePhase`/`GamePhaseHeader`/`GameCommandRow`/`GameFormCard`/`LobbyStatus`/`PlayerListGrid` (game scaffolding), `ScoreboardCard` (quiz scoreboards), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).
+When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicHeader`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `RoomFrame`/`RoomStatusBand` (room chrome), `GamePhase`/`GamePhaseHeader`/`PresenceRail` (game scaffolding), `StageLayout`/`SubmitBar` (quiz phases), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).
 
 ### Styling child components
 
@@ -56,5 +80,7 @@ For descendant selectors that need to reach into a child component's rendered DO
 ## Testing
 
 - Use `@testing-library/svelte`.
-- Create wrapper components to inject contexts (ApiClient, WsClient, SessionStore, game contexts) rather than mocking imports.
-- No import mocks — inject dependencies through Svelte context.
+- Game components take a projected model and callbacks as props; test them with plain props.
+- For components that use atoms, render through `$lib/core/registry-scope.test-wrapper.svelte`
+  with a registry from `makeTestRegistry`, which swaps the HTTP transport for a fake fetch.
+- No import mocks of our own modules.

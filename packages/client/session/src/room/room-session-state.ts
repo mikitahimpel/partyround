@@ -1,0 +1,29 @@
+import { Data, type Option } from "effect";
+import type { RoomEvent, RoomState, ServerMessage } from "@partyround/game-core";
+import type { ConnectionState } from "../connection/connection-state";
+import { LinkInput } from "../socket/link-input";
+import type { ActionRejected } from "./session-errors";
+
+export type RoomSessionState<View, Event> = Data.TaggedEnum<{
+  Joining: {};
+  Live: {
+    readonly room: RoomState<View>;
+    readonly lastEvent: Option.Option<RoomEvent<Event>>;
+    readonly rejection: Option.Option<ActionRejected>;
+  };
+}>;
+
+interface RoomSessionStateDefinition extends Data.TaggedEnum.WithGenerics<2> {
+  readonly taggedEnum: RoomSessionState<this["A"], this["B"]>;
+}
+
+export const RoomSessionState = Data.taggedEnum<RoomSessionStateDefinition>();
+
+export type SessionInput<View, Event> = LinkInput<ServerMessage<View, Event>>;
+
+export const SessionInput = LinkInput;
+
+export interface SessionState<View, Event> {
+  readonly connection: ConnectionState;
+  readonly room: RoomSessionState<View, Event>;
+}

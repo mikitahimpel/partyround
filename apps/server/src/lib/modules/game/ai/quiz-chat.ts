@@ -1,12 +1,12 @@
 import { Context, Effect, Layer, Schema } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { QuizConfig, QuizQuestion } from "@partyround/schema";
-import { AiGenerationError } from "../game-errors";
+import { toAttemptError, withAttempts } from "./generation-attempts";
 
 export type QuizChatRole = "user" | "assistant";
 
 export const QuizChatMessage = Schema.Struct({
-  role: Schema.Literal("user", "assistant"),
+  role: Schema.Literals(["user", "assistant"]),
   content: Schema.String,
 });
 export type QuizChatMessage = typeof QuizChatMessage.Type;
@@ -17,19 +17,7 @@ export const QuizChatReplySpec = Schema.Struct({
 });
 export type QuizChatReplySpec = typeof QuizChatReplySpec.Type;
 
-export class QuizChatService extends Context.Tag("QuizChatService")<
-  QuizChatService,
-  {
-    readonly chat: (args: {
-      messages: ReadonlyArray<QuizChatMessage>;
-      currentQuestions?: ReadonlyArray<QuizQuestion>;
-      config?: QuizConfig;
-      locale?: string;
-    }) => Effect.Effect<QuizChatReplySpec, AiGenerationError>;
-  }
->() {}
-
-const MAX_RETRIES = 2;
+const MAX_ATTEMPTS = 2;
 
 const SYSTEM_PROMPT = `You are a quiz designer collaborating with a host who is iterating on a question set for a live multiplayer trivia round. Respond conversationally — be concise, friendly, and concrete. When the host clearly asks for changes to the questions ("regenerate", "swap", "add a question about X", "make these harder", "remove the geography ones"), include the FULL updated question set as it should now stand under the "questions" field, not just a diff. When the host is only chatting, brainstorming, or asking a question, OMIT the "questions" field entirely and return only a short "reply". Always keep the host's stated theme, difficulty, and total count consistent with the latest config unless the host asks to change them.
 
@@ -59,12 +47,14 @@ const renderQuestions = (questions?: ReadonlyArray<QuizQuestion>): string => {
     .join("\n");
 };
 
-const buildPrompt = (args: {
-  messages: ReadonlyArray<QuizChatMessage>;
-  currentQuestions?: ReadonlyArray<QuizQuestion>;
-  config?: QuizConfig;
-  locale?: string;
-}): string => {
+export type QuizChatRequest = {
+  readonly messages: ReadonlyArray<QuizChatMessage>;
+  readonly currentQuestions?: ReadonlyArray<QuizQuestion>;
+  readonly config?: QuizConfig;
+  readonly locale?: string;
+};
+
+const buildPrompt = (args: QuizChatRequest): string => {
   const transcript = args.messages
     .map((m) => `${m.role === "user" ? "Host" : "You"}: ${m.content}`)
     .join("\n");
@@ -87,43 +77,24 @@ const buildPrompt = (args: {
   ].join("\n");
 };
 
-const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+export class QuizChatService extends Context.Service<QuizChatService>()("QuizChatService", {
+  make: Effect.gen(function* () {
+    const languageModel = yield* LanguageModel.LanguageModel;
 
-const mapAttemptError = (attempt: number) => (error: unknown) =>
-  new AiGenerationError({ message: errorMessage(error), attempt });
+    const chat = Effect.fn("QuizChatService.chat")(function* (request: QuizChatRequest) {
+      const prompt = buildPrompt(request);
+      const response = yield* withAttempts(MAX_ATTEMPTS, (attempt) =>
+        languageModel
+          .generateObject({ prompt, schema: QuizChatReplySpec, objectName: "quizChatReply" })
+          .pipe(Effect.mapError(toAttemptError(attempt))),
+      );
+      return response.value;
+    });
 
-export const makeQuizChatLayer = () =>
-  Layer.effect(
-    QuizChatService,
-    Effect.gen(function* () {
-      const languageModel = yield* LanguageModel.LanguageModel;
-
-      return {
-        chat: (args) => {
-          const prompt = buildPrompt(args);
-
-          const attempt = (n: number): Effect.Effect<QuizChatReplySpec, AiGenerationError> =>
-            Effect.gen(function* () {
-              const response = yield* languageModel
-                .generateObject({
-                  prompt,
-                  schema: QuizChatReplySpec,
-                  objectName: "quizChatReply",
-                })
-                .pipe(Effect.mapError(mapAttemptError(n)));
-              return response.value;
-            }).pipe(
-              Effect.catchAll((error) => {
-                if (n >= MAX_RETRIES) return Effect.fail(error);
-                return attempt(n + 1);
-              }),
-            );
-
-          return attempt(1);
-        },
-      };
-    }),
-  );
+    return { chat };
+  }),
+}) {
+  static readonly layer = Layer.effect(QuizChatService, QuizChatService.make);
+}
 
 export { SYSTEM_PROMPT };

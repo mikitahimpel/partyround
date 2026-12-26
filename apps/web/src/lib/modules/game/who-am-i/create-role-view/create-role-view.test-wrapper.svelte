@@ -1,12 +1,17 @@
 <script lang="ts">
-  import { setActionsContext, setPlayersContext } from "$lib/modules/game/core";
+  import type { WhoAmIAction } from "@partyround/game-who-am-i";
   import CreateRoleView from "./create-role-view.svelte";
 
-  export let sendAction: (action: string, payload: unknown) => void = () => {};
-  export let userId = "test-user";
+  type Props = {
+    sendGame: (action: WhoAmIAction) => void;
+    suggestions?: ReadonlyArray<string>;
+  };
 
-  setActionsContext({ sendAction });
-  setPlayersContext({ userId, collection: { list: [] } as any });
+  let { sendGame, suggestions = ["Ada Lovelace", "Frida Kahlo"] }: Props = $props();
 </script>
 
-<CreateRoleView />
+<CreateRoleView
+  isSending={false}
+  {suggestions}
+  onWrite={(name) => sendGame({ _tag: "WriteRole", name })}
+/>

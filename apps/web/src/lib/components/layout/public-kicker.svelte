@@ -12,39 +12,32 @@
 
 <style>
   .public-kicker {
+    --kicker-dot: var(--color-accent);
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: var(--space-2);
     width: fit-content;
-    padding: 0.38rem 0.58rem;
-    color: rgba(16, 16, 20, 0.72);
-    font-size: 0.72rem;
-    font-weight: 780;
-    line-height: 1;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-caption--line-height);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: 0;
-    background: rgba(255, 255, 255, 0.66);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 999px;
-    box-shadow: 0 12px 32px rgba(16, 16, 20, 0.06);
   }
 
   .public-kicker::before {
-    width: 0.42rem;
-    height: 0.42rem;
+    width: 0.375rem;
+    height: 0.375rem;
     content: "";
-    background: #ff6a3d;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.14);
+    background: var(--kicker-dot);
+    border-radius: var(--radius-full);
   }
 
-  .public-kicker--cyan::before {
-    background: #23b7d2;
-    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.16);
+  .public-kicker--cyan {
+    --kicker-dot: var(--color-player-4);
   }
 
-  .public-kicker--yellow::before {
-    background: #f5d75c;
-    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
+  .public-kicker--yellow {
+    --kicker-dot: var(--color-player-2);
   }
 </style>

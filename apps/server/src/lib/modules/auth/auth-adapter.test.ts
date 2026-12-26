@@ -12,7 +12,7 @@ describe("getAuthTrustedOrigins", () => {
   });
 
   it("includes local app origins when the configured auth URL is local", () => {
-    const origins = getAuthTrustedOrigins({ BETTER_AUTH_URL: "http://localhost:5173" });
+    const origins = getAuthTrustedOrigins({ baseUrl: "http://localhost:5173" });
 
     expect(origins).toContain("http://localhost:5173");
     expect(origins).toContain("http://localhost:5179");
@@ -20,8 +20,8 @@ describe("getAuthTrustedOrigins", () => {
 
   it("normalizes configured origins and removes duplicates", () => {
     const origins = getAuthTrustedOrigins({
-      BETTER_AUTH_URL: "https://partyround.app/auth",
-      BETTER_AUTH_TRUSTED_ORIGINS: "https://partyround.app/, http://localhost:5179/",
+      baseUrl: "https://partyround.app/auth",
+      trustedOrigins: ["https://partyround.app/", "http://localhost:5179/"],
     });
 
     expect(origins.filter((origin) => origin === "https://partyround.app")).toHaveLength(1);

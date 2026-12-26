@@ -40,7 +40,7 @@
   role="radiogroup"
   aria-label={m.game_quiz_single_select_aria()}
 >
-  {#each options as option, index}
+  {#each options as option, index (option.id)}
     <AnswerOptionButton
       selected={selected === option.id}
       onclick={() => onSelect(option.id)}
@@ -57,13 +57,13 @@
 <style>
   .quiz-options {
     display: grid;
-    gap: 0.72rem;
+    gap: var(--space-2);
   }
 
   @media (min-width: 1024px) {
     .quiz-options {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.95rem;
+      gap: var(--space-3);
     }
   }
 </style>

@@ -1,0 +1,29 @@
+@import "@partyround/design-tokens/tokens.css";
+@import "@fontsource-variable/inter/opsz.css";
+
+html {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  font-optical-sizing: auto;
+  font-feature-settings:
+    "cv11" 1,
+    "ss03" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

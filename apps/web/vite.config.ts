@@ -1,4 +1,6 @@
+import adapter from "@sveltejs/adapter-cloudflare";
 import { sveltekit } from "@sveltejs/kit/vite";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { defineConfig } from "vite";
 
@@ -20,7 +22,11 @@ export default defineConfig({
         },
       ],
     }),
-    sveltekit(),
+    sveltekit({
+      adapter: adapter(),
+      alias: { $lib: "src/lib" },
+      preprocess: vitePreprocess(),
+    }),
   ],
   build: {
     rolldownOptions: {

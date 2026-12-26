@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import { LanguageModel } from "@effect/ai";
+import { LanguageModel } from "effect/ai";
 import { makeGoogleLanguageModelLayer } from "./google";
 
 describe("makeGoogleLanguageModelLayer", () => {
-  it("provides Effect LanguageModel through the Google provider package", () =>
+  it("provides Effect LanguageModel through the OpenAI-compatible Gemini endpoint", () =>
     Effect.gen(function* () {
       const model = yield* LanguageModel.LanguageModel;
 

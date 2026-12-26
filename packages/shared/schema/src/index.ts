@@ -1,6 +1,5 @@
 export * from "./domain/player";
 export * from "./domain/game-state";
-export * from "./domain/game-engine";
 export * from "./domain/room";
 export * from "./domain/who-am-i";
 export * from "./domain/quiz";

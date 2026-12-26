@@ -1,18 +1,32 @@
-import { Data } from "effect";
+import { Schema } from "effect";
 
-export class RoomNotFoundError extends Data.TaggedError("RoomNotFoundError")<{
-  readonly code: string;
-}> {}
+export class RoomNotFoundError extends Schema.TaggedError<RoomNotFoundError>()(
+  "RoomNotFoundError",
+  { code: Schema.String },
+) {}
 
-export class RoomFullError extends Data.TaggedError("RoomFullError")<{
-  readonly code: string;
-}> {}
+export class RoomFullError extends Schema.TaggedError<RoomFullError>()("RoomFullError", {
+  code: Schema.String,
+}) {}
 
-export class RoomNotAcceptingPlayersError extends Data.TaggedError("RoomNotAcceptingPlayersError")<{
-  readonly code: string;
-  readonly status?: string;
-}> {}
+export class RoomNotAcceptingPlayersError extends Schema.TaggedError<RoomNotAcceptingPlayersError>()(
+  "RoomNotAcceptingPlayersError",
+  {
+    code: Schema.String,
+    status: Schema.optional(Schema.String),
+  },
+) {}
 
-export class AiRateLimitError extends Data.TaggedError("AiRateLimitError")<{
-  readonly retryAfterSeconds: number;
-}> {}
+export class AiRateLimitError extends Schema.TaggedError<AiRateLimitError>()("AiRateLimitError", {
+  retryAfterSeconds: Schema.Number,
+}) {}
+
+export class RoomAccessDeniedError extends Schema.TaggedError<RoomAccessDeniedError>()(
+  "RoomAccessDeniedError",
+  { message: Schema.String },
+) {}
+
+export class RoomGatewayError extends Schema.TaggedError<RoomGatewayError>()("RoomGatewayError", {
+  message: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
+}) {}

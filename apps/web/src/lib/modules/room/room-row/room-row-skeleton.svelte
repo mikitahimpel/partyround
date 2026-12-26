@@ -1,60 +1,34 @@
-<div class="row">
-  <span class="thumb"></span>
-  <div class="body">
-    <div class="name"></div>
-    <div class="meta"></div>
+<script lang="ts">
+  import { Skeleton } from "@partyround/ui/skeleton";
+</script>
+
+<div class="room-row-skeleton" aria-hidden="true">
+  <Skeleton width="var(--space-10)" height="var(--space-10)" radius="var(--radius-md)" />
+  <div class="room-row-skeleton__text">
+    <Skeleton width="40%" height="var(--space-4)" />
+    <Skeleton width="62%" height="var(--space-3)" />
   </div>
+  <Skeleton width="var(--space-12)" height="var(--space-5)" radius="var(--radius-xs)" />
 </div>
 
 <style>
-  .row {
-    --room-thumb-size: 4rem;
+  .room-row-skeleton {
     display: grid;
-    grid-template-columns: var(--room-thumb-size) 1fr auto;
-    gap: 1rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-3);
     align-items: center;
-    padding: 1rem;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    pointer-events: none;
+    min-height: var(--space-16);
+    padding: var(--space-3) var(--space-4);
   }
 
-  .body {
-    min-width: 0;
+  .room-row-skeleton__text {
+    display: grid;
+    gap: var(--space-2);
   }
 
-  .thumb {
-    width: var(--room-thumb-size);
-    height: var(--room-thumb-size);
-    background: linear-gradient(110deg, #ececea 8%, #f5f4ef 18%, #ececea 33%);
-    background-size: 200% 100%;
-    border-radius: 0.5rem;
-    animation: room-row-shimmer 1.4s linear infinite;
-  }
-
-  .name,
-  .meta {
-    height: 0.85rem;
-    background: linear-gradient(110deg, #ececea 8%, #f5f4ef 18%, #ececea 33%);
-    background-size: 200% 100%;
-    border-radius: 999px;
-    animation: room-row-shimmer 1.4s linear infinite;
-  }
-
-  .name {
-    width: 55%;
-    margin-bottom: 0.5rem;
-  }
-
-  .meta {
-    width: 78%;
-    height: 0.6rem;
-  }
-
-  @keyframes room-row-shimmer {
-    to {
-      background-position-x: -200%;
+  @media (max-width: 639px) {
+    .room-row-skeleton {
+      padding: var(--space-3);
     }
   }
 </style>

@@ -1,5 +1,7 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  "extends": "$app/tsconfig",
+  "include": ["src", "*"],
+  "exclude": ["src/service-worker", "worker.ts"],
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -10,6 +12,12 @@
     "sourceMap": true,
     "strict": true,
     "moduleResolution": "bundler",
-    "types": ["@cloudflare/workers-types"]
-  }
+    "allowImportingTsExtensions": true,
+    "types": ["$app/types", "@cloudflare/workers-types"]
+  },
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper"
+    }
+  ]
 }

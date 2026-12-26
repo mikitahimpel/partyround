@@ -13,15 +13,17 @@
 <style>
   .display-copy {
     max-width: 34rem;
-    color: rgba(16, 16, 20, 0.68);
-    font-size: 1.08rem;
-    line-height: 1.75;
+    margin: 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+    letter-spacing: var(--text-body-lg--letter-spacing);
     text-wrap: pretty;
   }
 
   @media (max-width: 640px) {
     .display-copy {
-      font-size: 1rem;
+      font-size: var(--text-body-lg);
     }
   }
 </style>

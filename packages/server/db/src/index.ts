@@ -1,14 +1,6 @@
-// D1 schemas (main Worker)
 export * from "./schema/user";
 export * from "./schema/room";
+export * from "./schema/question-history";
 
-// DO SQLite schemas (per-room Durable Object)
-export * from "./schema/player";
-export * from "./schema/game";
-export * from "./schema/role";
-export * from "./schema/quiz";
-
-// Effect SQL layers
-export { makeD1Layer } from "./layers/d1";
-export { makeDoSqliteLayer } from "./layers/do-sqlite";
-export { doMigrations } from "./migrations/do-loader";
+export { Database, DatabaseError, type SqliteDatabase } from "./database";
+export * from "./schema/display-pairing";

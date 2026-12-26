@@ -1,10 +1,9 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { Clock3, House, Users } from "@lucide/svelte";
+  import { Clock3, Users } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
-  import { BrandLockup, PublicNav, PublicStage } from "$lib/components/layout";
+  import { PublicStage } from "$lib/components/layout";
   import { AuthHero, AuthHeroSwitch, GuestJoinForm } from "$lib/modules/auth";
-  import { Button } from "$lib/ui/components/button";
   import * as m from "$lib/paraglide/messages";
 
   const roomCode = page.params.roomCode ?? "";
@@ -18,14 +17,6 @@
 />
 
 <PublicStage variant="auth">
-  <PublicNav>
-    <BrandLockup />
-    <Button variant="outline" size="sm" href="/">
-      <House />
-      {m.auth_nav_home()}
-    </Button>
-  </PublicNav>
-
   <AuthHero
     kicker={m.auth_guest_join_kicker()}
     title={m.auth_guest_join_title()}
@@ -39,7 +30,7 @@
             <Users class="join-meta__icon" />
             {m.auth_guest_join_room_label()}
           </span>
-          <strong class="join-meta__value">{roomCode}</strong>
+          <strong class="join-meta__value join-meta__value--code">{roomCode}</strong>
         </div>
         <div>
           <span class="join-meta__label">
@@ -65,32 +56,31 @@
 <style>
   .join-meta {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--space-5);
     overflow: hidden;
-    margin-bottom: var(--space-4);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48)),
-      rgba(255, 255, 255, 0.58);
+    background: var(--color-fill);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
   }
 
   .join-meta > div {
-    padding: 0.82rem;
+    padding: var(--space-3);
   }
 
   .join-meta > div + div {
-    border-left: 1px solid rgba(16, 16, 20, 0.1);
+    border-left: 1px solid var(--color-border);
   }
 
   .join-meta__label {
     display: flex;
     align-items: center;
     gap: var(--space-1_5);
-    font-size: var(--text-xs);
-    font-weight: var(--font-semibold);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: rgba(16, 16, 20, 0.55);
   }
 
   :global(.join-meta__icon) {
@@ -99,10 +89,15 @@
   }
 
   .join-meta__value {
-    margin-top: var(--space-1);
     display: block;
-    font-size: var(--text-lg);
-    font-weight: var(--font-semibold);
-    color: #0a0a0a;
+    margin-top: var(--space-1);
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .join-meta__value--code {
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
   }
 </style>

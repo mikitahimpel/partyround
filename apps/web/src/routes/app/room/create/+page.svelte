@@ -1,46 +1,52 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { createMutation } from "@tanstack/svelte-query";
+  import { Exit } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { useAtomAction } from "@partyround/atom-svelte";
+  import { createRoomAtom, ROOMS_KEY } from "@partyround/client-session";
   import { ArrowLeft, ArrowRight } from "@lucide/svelte";
-  import { Button } from "$lib/ui/components/button";
-  import { Input } from "$lib/ui/components/input";
-  import { Alert } from "$lib/ui/components/alert";
-  import { getApiClient } from "$lib/core";
-  import { RoomCreateForm, createRoom, type CreateRoomParams } from "$lib/modules/room";
-  import type { QuizTeamMode } from "@partyround/schema";
+  import { Button } from "@partyround/ui/button";
+  import { Input } from "@partyround/ui/input";
+  import { Alert } from "@partyround/ui/alert";
+  import { Label } from "@partyround/ui/label";
+  import { RoomCreateForm } from "$lib/modules/room";
+  import { GameModeId, type QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
-  const apiClient = getApiClient();
+  const DEFAULT_SEATS = 8;
+  const DEFAULT_MODE: GameModeId = "who-am-i";
 
   const initialName = $derived(page.url.searchParams.get("name") ?? "");
-  const initialMode = $derived(
-    page.url.searchParams.get("mode") === "quiz"
-      ? ("quiz" as const)
-      : ("who-am-i" as const),
-  );
+  const initialMode = $derived(modeFromQuery(page.url.searchParams.get("mode")));
+
+  function modeFromQuery(value: string | null): GameModeId {
+    return GameModeId.literals.find((mode) => mode === value) ?? DEFAULT_MODE;
+  }
 
   let name = $state(untrack(() => initialName));
-  let mode = $state<"who-am-i" | "quiz">(untrack(() => initialMode));
-  let maxPlayers = $state(8);
+  let mode = $state<GameModeId>(untrack(() => initialMode));
+  let maxPlayers = $state(DEFAULT_SEATS);
   let teamMode = $state<QuizTeamMode>("ffa");
 
-  const mutation = createMutation(() => ({
-    mutationFn: (params: CreateRoomParams) => createRoom(apiClient, params),
-  }));
-
-  const modeLabel = $derived(
-    mode === "quiz" ? m.room_layout_mode_quiz() : m.room_layout_mode_whoami(),
+  const createRoom = useAtomAction(createRoomAtom);
+  const launchLabel = $derived(
+    createRoom.isRunning ? m.room_create_form_submit_loading() : m.room_create_actions_launch(),
   );
-  const seatsLabel = $derived(String(maxPlayers).padStart(2, "0"));
 
-  function handleSubmit(event: SubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    mutation.mutate({
-      name,
-      mode,
-      settings: mode === "quiz" ? { maxPlayers, teamMode } : { maxPlayers },
+    if (createRoom.isRunning) return;
+    const exit = await createRoom.trigger({
+      payload: {
+        name,
+        mode,
+        settings: mode === "quiz" ? { maxPlayers, teamMode } : { maxPlayers },
+      },
+      reactivityKeys: [ROOMS_KEY],
     });
+    if (Exit.isSuccess(exit)) await goto(`/app/room/${exit.value.code}`);
   }
 </script>
 
@@ -50,422 +56,188 @@
 </svelte:head>
 
 <form class="create-page" onsubmit={handleSubmit}>
-  <div class="create-meta-band">
-    <div class="create-meta" aria-label={m.room_create_meta_aria()}>
-      <a class="create-meta__back" href="/app/dashboard" aria-label={m.room_create_back_to_dashboard()}>
-        <ArrowLeft />
-      </a>
-      <span class="create-meta__kicker">
-        <i></i>
-        {m.room_create_meta_kicker()}
-      </span>
-      <span class="create-meta__cell">{m.room_layout_mode_label()} <strong>{modeLabel}</strong></span>
-      <span class="create-meta__sep">·</span>
-      <span class="create-meta__cell">{m.room_layout_seats_label()} <strong>{seatsLabel}</strong></span>
-      <span class="create-meta__status" aria-live="polite">
-        <i></i>
-        {m.room_create_meta_status()}
-      </span>
-    </div>
-  </div>
+  <header class="create-header">
+    <a
+      class="create-header__back"
+      href="/app/dashboard"
+      aria-label={m.room_create_back_to_dashboard()}
+    >
+      <ArrowLeft strokeWidth={1.75} />
+    </a>
+    <h1 class="create-header__title">{m.room_create_meta_kicker()}</h1>
+    <p class="create-header__help">{m.room_create_hero_help()}</p>
+  </header>
 
-  <div class="create-column">
-  <section class="create-hero">
-    <div class="create-hero__lead">
-      <span class="create-hero__kicker">
-        <i></i>
-        {m.room_create_hero_kicker()}
-      </span>
-      <h1 class="create-hero__title">{m.room_create_hero_title()}</h1>
-      <p class="create-hero__help">{m.room_create_hero_help()}</p>
-    </div>
-    <div class="create-hero__field">
-      <label for="name" class="create-hero__label">{m.room_create_form_name_label()}</label>
+  <div class="create-card">
+    <div class="create-card__field">
+      <Label for="name">{m.room_create_form_name_label()}</Label>
       <Input
         id="name"
         bind:value={name}
         placeholder={m.room_create_hero_name_placeholder()}
         required
-        class="create-hero__input"
         autocomplete="off"
       />
     </div>
-  </section>
 
-  <RoomCreateForm
-    {mode}
-    {maxPlayers}
-    {teamMode}
-    onModeChange={(next) => (mode = next)}
-    onMaxPlayersChange={(next) => (maxPlayers = next)}
-    onTeamModeChange={(next) => (teamMode = next)}
-  />
+    <RoomCreateForm
+      {mode}
+      {maxPlayers}
+      {teamMode}
+      onModeChange={(next) => (mode = next)}
+      onMaxPlayersChange={(next) => (maxPlayers = next)}
+      onTeamModeChange={(next) => (teamMode = next)}
+    />
 
-  {#if mutation.isError}
-    <Alert variant="error">{m.room_create_form_submit_error()}</Alert>
-  {/if}
+    {#if AsyncResult.isFailure(createRoom.result)}
+      <Alert variant="error">{m.room_create_form_submit_error()}</Alert>
+    {/if}
 
-  <footer class="create-actions">
-    <Button
-      href="/app/dashboard"
-      variant="outline"
-      size="lg"
-      class="create-actions__cancel"
-    >
-      {m.room_create_actions_cancel()}
-    </Button>
-    <Button
-      type="submit"
-      size="lg"
-      class="create-actions__launch"
-      disabled={mutation.isPending || !name}
-    >
-      {mutation.isPending ? m.room_create_form_submit_loading() : m.room_create_actions_launch()}
-      <ArrowRight class="create-actions__icon" />
-    </Button>
-  </footer>
+    <footer class="create-card__actions">
+      <Button href="/app/dashboard" variant="outline" size="lg">
+        {m.room_create_actions_cancel()}
+      </Button>
+      <Button
+        type="submit"
+        size="lg"
+        class="create-card__launch"
+        disabled={createRoom.isRunning || !name}
+      >
+        {launchLabel}
+        <ArrowRight aria-hidden="true" />
+      </Button>
+    </footer>
   </div>
 </form>
 
 <style>
   .create-page {
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    padding-block: clamp(0.85rem, 2.5vw, 1.75rem) 4rem;
-    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
-    min-height: 100dvh;
-  }
-
-  @media (min-width: 960px) {
-    .create-page {
-      justify-content: center;
-      padding-bottom: clamp(0.85rem, 2.5vw, 1.75rem);
-    }
-  }
-
-  .create-meta-band {
-    width: 100%;
-  }
-
-  .create-column {
-    width: min(100%, 46rem);
+    display: grid;
+    gap: var(--space-5);
+    width: min(100%, calc(var(--app-shell-max-width, 46rem) + 2 * var(--app-shell-gutter, 1rem)));
     margin-inline: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
+    padding: var(--space-6) var(--app-shell-gutter, 1rem) var(--space-16);
   }
 
-  /* Meta strip */
-  .create-meta {
-    width: min(100%, 46rem);
-    margin-inline: auto;
-    display: flex;
+  .create-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "back title"
+      ". help";
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.9rem;
-    padding: 0.6rem 0.7rem 0.6rem 0.6rem;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    color: #525258;
-    font-size: 0.82rem;
   }
 
-  .create-meta__back {
+  .create-header__back {
+    grid-area: back;
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    color: rgba(16, 16, 20, 0.62);
-    background: transparent;
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 999px;
+    width: var(--space-9);
+    height: var(--space-9);
+    color: var(--color-foreground-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     transition:
-      background 160ms,
-      color 160ms,
-      border-color 160ms;
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-out);
   }
 
-  .create-meta__back:hover {
-    color: #101014;
-    background: rgba(16, 16, 20, 0.05);
-    border-color: rgba(16, 16, 20, 0.16);
+  .create-header__back:active {
+    transform: scale(0.97);
   }
 
-  .create-meta__back :global(svg) {
-    width: 1rem;
-    height: 1rem;
+  .create-header__back:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
 
-  .create-meta__kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    padding: 0.32rem 0.62rem 0.32rem 0.55rem;
-    color: rgba(16, 16, 20, 0.78);
-    font-size: 0.72rem;
-    font-weight: 740;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.12);
-    border-radius: 999px;
+  .create-header__back :global(svg) {
+    width: var(--space-4);
+    height: var(--space-4);
   }
 
-  .create-meta__kicker i {
-    width: 0.42rem;
-    height: 0.42rem;
-    background: #23b7d2;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.18);
-  }
-
-  .create-meta__cell {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-  }
-
-  .create-meta__cell strong {
-    color: #101014;
-    font-weight: 720;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .create-meta__sep {
-    color: #cdcdd3;
-  }
-
-  .create-meta__status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    margin-left: auto;
-    padding: 0.32rem 0.78rem;
-    color: #8a6d12;
-    font-size: 0.74rem;
-    font-weight: 740;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: rgba(245, 215, 92, 0.22);
-    border: 1px solid rgba(245, 215, 92, 0.55);
-    border-radius: 999px;
-  }
-
-  .create-meta__status i {
-    width: 0.42rem;
-    height: 0.42rem;
-    background: #f5d75c;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
-    animation: create-pulse 2.2s ease-in-out infinite;
-  }
-
-  @keyframes create-pulse {
-    0%, 100% {
-      box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
-    }
-    50% {
-      box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.08);
+  @media (hover: hover) and (pointer: fine) {
+    .create-header__back:hover {
+      color: var(--color-foreground);
+      background: var(--color-fill);
     }
   }
 
-  /* Dark hero — clone of .lobby-hero */
-  .create-hero {
-    position: relative;
+  @media (pointer: coarse) {
+    .create-header__back {
+      width: var(--space-11);
+      height: var(--space-11);
+    }
+  }
+
+  .create-header__title {
+    grid-area: title;
+    margin: 0;
+    color: var(--color-foreground);
+    font-size: var(--text-title-1);
+    font-weight: var(--text-title-1--font-weight);
+    line-height: var(--text-title-1--line-height);
+    letter-spacing: var(--text-title-1--letter-spacing);
+  }
+
+  .create-header__help {
+    grid-area: help;
+    margin: 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .create-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.25rem;
-    overflow: hidden;
-    padding: clamp(1.25rem, 3vw, 1.75rem);
-    color: rgba(255, 255, 255, 0.92);
-    background:
-      radial-gradient(circle at 86% 30%, rgba(255, 106, 61, 0.16), transparent 14rem),
-      radial-gradient(circle at 14% 80%, rgba(35, 183, 210, 0.18), transparent 16rem),
-      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: var(--radius);
-    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
-    margin-top: 0;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xs);
   }
 
-  .create-hero__lead {
-    min-width: 0;
+  .create-card__field {
+    display: grid;
+    gap: var(--space-2);
   }
 
-  .create-hero__kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.32rem 0.6rem 0.32rem 0.55rem;
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 780;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-  }
-
-  .create-hero__kicker i {
-    width: 0.42rem;
-    height: 0.42rem;
-    background: #f5d75c;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(245, 215, 92, 0.22);
-    animation: create-pulse 2.2s ease-in-out infinite;
-  }
-
-  .create-hero__title {
-    margin: 0.85rem 0 0;
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2.4rem, 6vw, 3.6rem);
-    font-weight: 600;
-    line-height: 0.96;
-    letter-spacing: 0;
-    overflow-wrap: anywhere;
-    text-wrap: balance;
-  }
-
-  .create-hero__help {
-    margin: 0.6rem 0 0;
-    max-width: 42ch;
-    color: rgba(255, 255, 255, 0.68);
-    font-size: 0.88rem;
-    line-height: 1.5;
-  }
-
-  .create-hero__field {
-    align-self: end;
-    justify-self: end;
+  .create-card__actions {
     display: flex;
-    flex-direction: column;
-    gap: 0.42rem;
-    width: 18rem;
-    max-width: 100%;
+    gap: var(--space-2);
+    justify-content: flex-end;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
   }
 
-  .create-hero__label {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.7rem;
-    font-weight: 720;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
+  .create-card :global(.create-card__launch) {
+    min-width: 12rem;
   }
 
-  :global(.create-hero__input) {
-    width: 100%;
-    height: 3.25rem;
-    padding: 0 0.95rem;
-    color: #fff;
-    font-size: 0.95rem;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: none;
-  }
-
-  :global(.create-hero__input::placeholder) {
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  :global(.create-hero__input:focus-visible) {
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
-    outline: none;
-  }
-
-  /* Footer actions — clone of .lobby-actions */
-  .create-actions {
-    display: flex;
-    align-items: stretch;
-    gap: 0.65rem;
-  }
-
-  :global(.create-actions__cancel) {
-    flex: 0 0 auto;
-    min-width: 9rem;
-    min-height: 3.25rem;
-  }
-
-  :global(.create-actions__launch) {
-    flex: 1 1 auto;
-    min-height: 3.25rem;
-  }
-
-  :global(.create-actions__icon) {
-    width: 1.05rem;
-    height: 1.05rem;
-    margin-left: 0.4rem;
-  }
-
-  @media (max-width: 960px) {
-    .create-hero {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
-    .create-hero__field {
-      width: 100%;
-      justify-self: stretch;
-    }
-  }
-
-  @media (max-width: 640px) {
+  @media (min-width: 640px) {
     .create-page {
-      padding-block: 0.75rem 1.25rem;
-      padding-inline: 0.7rem;
-      gap: 0.85rem;
+      padding-top: var(--space-10);
     }
 
-    .create-column {
-      gap: 0.85rem;
+    .create-card {
+      padding: var(--space-6);
+    }
+  }
+
+  @media (max-width: 479px) {
+    .create-card__actions > :global(*) {
+      flex: 1;
     }
 
-    .create-meta {
-      gap: 0.55rem;
-      padding: 0.45rem 0.55rem 0.45rem 0.5rem;
-      font-size: 0.78rem;
-    }
-
-    .create-meta__cell,
-    .create-meta__sep,
-    .create-meta__status {
-      display: none;
-    }
-
-    .create-hero {
-      padding: 1rem 1rem 1.1rem;
-      gap: 0.8rem;
-    }
-
-    .create-hero__title {
-      margin-top: 0.55rem;
-      font-size: clamp(1.95rem, 8.5vw, 2.4rem);
-    }
-
-    .create-hero__help {
-      margin-top: 0.4rem;
-      font-size: 0.82rem;
-      line-height: 1.45;
-    }
-
-    :global(.create-hero__input) {
-      height: 2.85rem;
-    }
-
-    .create-actions {
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    :global(.create-actions__cancel),
-    :global(.create-actions__launch) {
-      min-height: 2.9rem;
+    .create-card :global(.create-card__launch) {
+      min-width: 0;
+      flex: 2;
     }
   }
 </style>

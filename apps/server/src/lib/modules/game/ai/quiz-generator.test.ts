@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer, Stream } from "effect";
-import { LanguageModel } from "@effect/ai";
-import { QuizGeneratorService, hashQuestion, makeQuizGeneratorLayer } from "./quiz-generator";
+import { LanguageModel } from "effect/ai";
+import { QuizGeneratorService, hashQuestion } from "./quiz-generator";
 import { textResponseParts } from "./model";
 
 const MockLanguageModelLayer = Layer.effect(
@@ -96,7 +96,7 @@ describe("quiz-generator pure functions", () => {
       expect(result.questions[0]?.question).toBe("Who wrote the first computer program?");
       expect(result.coverImagePrompt).toBe("Victorian computing machine");
     }).pipe(
-      Effect.provide(makeQuizGeneratorLayer().pipe(Layer.provide(MockLanguageModelLayer))),
+      Effect.provide(QuizGeneratorService.layer.pipe(Layer.provide(MockLanguageModelLayer))),
       Effect.runPromise,
     ));
 
@@ -119,7 +119,7 @@ describe("quiz-generator pure functions", () => {
       expect(error._tag).toBe("AiGenerationError");
       expect(error.attempt).toBe(3);
     }).pipe(
-      Effect.provide(makeQuizGeneratorLayer().pipe(Layer.provide(InvalidLanguageModelLayer))),
+      Effect.provide(QuizGeneratorService.layer.pipe(Layer.provide(InvalidLanguageModelLayer))),
       Effect.runPromise,
     ));
 });

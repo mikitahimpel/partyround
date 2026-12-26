@@ -1,5 +1,22 @@
-export { default as SceneCard } from "./scene-card.svelte";
-export { default as LiveRoomChip } from "./live-room-chip.svelte";
+export { default as SceneCard } from "./cards/scene-card.svelte";
+export { default as LiveRoomChip } from "./cards/live-room-chip.svelte";
+export { default as PageHero } from "./page-hero.svelte";
+export { default as ProofStrip } from "./proof-strip.svelte";
+export { default as SectionHeading } from "./section-heading.svelte";
 export { default as HowItPlaysSection } from "./how-it-plays-section.svelte";
+export { default as MadeForSection } from "./made-for-section.svelte";
+export { default as ModesSection } from "./modes-section.svelte";
+export { default as FeatureGrid } from "./feature-grid.svelte";
+export { default as FeatureCard } from "./cards/feature-card.svelte";
+export { default as FaqSection } from "./faq-section.svelte";
+export { default as FaqCard } from "./cards/faq-card.svelte";
 export { default as CtaBand } from "./cta-band.svelte";
-export { default as FaqCard } from "./faq-card.svelte";
+export {
+  faqPageSchema,
+  gameListSchema,
+  softwareApplicationSchema,
+  webPageSchema,
+  webSiteSchema,
+  type FaqEntry,
+  type GamePageEntry,
+} from "./landing-schema";

@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-export const PlayerStatus = Schema.Literal("not-ready", "ready", "disconnected");
+export const PlayerStatus = Schema.Literals(["not-ready", "ready", "disconnected"]);
 export type PlayerStatus = typeof PlayerStatus.Type;
 
 export const Player = Schema.Struct({

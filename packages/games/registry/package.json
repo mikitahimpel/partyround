@@ -1,0 +1,23 @@
+{
+  "name": "@partyround/games",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/game-core": "workspace:*",
+    "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-signal": "workspace:*",
+    "@partyround/game-who-am-i": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

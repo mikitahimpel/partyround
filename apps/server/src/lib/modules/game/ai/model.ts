@@ -1,4 +1,4 @@
-import { Response } from "@effect/ai";
+import type { Response } from "effect/ai";
 
 export type AiProvider = "anthropic" | "google";
 
@@ -22,9 +22,13 @@ export const textResponseParts = (text: string): Array<Response.PartEncoded> => 
     type: "finish",
     reason: "stop",
     usage: {
-      inputTokens: undefined,
-      outputTokens: undefined,
-      totalTokens: undefined,
+      inputTokens: {
+        uncached: undefined,
+        total: undefined,
+        cacheRead: undefined,
+        cacheWrite: undefined,
+      },
+      outputTokens: { total: undefined, text: undefined, reasoning: undefined },
     },
   },
 ];

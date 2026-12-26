@@ -1,12 +1,14 @@
 import { AnthropicClient, AnthropicLanguageModel } from "@effect/ai-anthropic";
-import { FetchHttpClient } from "@effect/platform";
 import { Layer, Redacted } from "effect";
+import { FetchHttpClient } from "effect/http";
+
+const MAX_OUTPUT_TOKENS = 4096;
 
 export const makeAnthropicLanguageModelLayer = (apiKey: string, model: string) =>
   AnthropicLanguageModel.layer({
     model,
     config: {
-      max_tokens: 4096,
+      max_tokens: MAX_OUTPUT_TOKENS,
     },
   }).pipe(
     Layer.provide(AnthropicClient.layer({ apiKey: Redacted.make(apiKey) })),

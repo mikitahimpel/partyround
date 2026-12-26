@@ -1,0 +1,50 @@
+import { Match } from "effect";
+import type { DisplayEvent } from "@partyround/game-core";
+import { initialConnection, transitionConnection } from "../connection/connection-machine";
+import { CloseReason, ConnectionEvent } from "../connection/connection-state";
+import { LinkInput } from "../socket/link-input";
+import {
+  DisplayScreen,
+  type DisplaySessionInput,
+  type DisplaySessionState,
+} from "./display-session-state";
+
+const revoked = <View>(state: DisplaySessionState<View>): DisplaySessionState<View> => ({
+  connection: transitionConnection(
+    state.connection,
+    ConnectionEvent.Close({ reason: CloseReason.Revoked() }),
+  ),
+  screen: DisplayScreen.Revoked(),
+});
+
+// Once revoked the display shows nothing of the room again, even if a late frame arrives.
+const withEvent = <View>(
+  state: DisplaySessionState<View>,
+  event: DisplayEvent<View>,
+): DisplaySessionState<View> => {
+  if (state.screen._tag === "Revoked") return state;
+  return Match.valueTags(event, {
+    Snapshot: ({ view }) => ({ ...state, screen: DisplayScreen.Showing({ view }) }),
+    Revoked: () => revoked(state),
+  });
+};
+
+export const transitionDisplaySession = <View>(
+  state: DisplaySessionState<View>,
+  input: DisplaySessionInput<View>,
+): DisplaySessionState<View> =>
+  LinkInput.$match(input, {
+    Connection: ({ event }) => ({
+      ...state,
+      connection: transitionConnection(state.connection, event),
+    }),
+    Server: ({ message }) => withEvent(state, message),
+  });
+
+export const isRevokedInput = <View>(input: DisplaySessionInput<View>) =>
+  input._tag === "Server" && input.message._tag === "Revoked";
+
+export const initialDisplaySession = <View>(): DisplaySessionState<View> => ({
+  connection: initialConnection,
+  screen: DisplayScreen.Waiting(),
+});

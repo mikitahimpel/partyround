@@ -1,4 +1,4 @@
-import { toast } from "svelte-sonner";
+import { toast } from "@partyround/ui/toast";
 import * as m from "$lib/paraglide/messages";
 
 export type UseInvite = {
