@@ -25,7 +25,12 @@ const guessedUpTo = (count: number) =>
 
 const revealed = hiddenRoles.map((role) => ({ ...role, name: NAMES[role.position] ?? null }));
 
-const writing: WhoAmIView = { _tag: "Writing", round: ROUND, roles: hiddenRoles };
+// The display learns that a card is written, never what it says.
+const writtenUpTo = (count: number) =>
+  hiddenRoles.map((role) => ({ ...role, written: role.position < count }));
+
+const writingStarted: WhoAmIView = { _tag: "Writing", round: ROUND, roles: writtenUpTo(2) };
+const writingAlmostDone: WhoAmIView = { _tag: "Writing", round: ROUND, roles: writtenUpTo(4) };
 const firstTurn: WhoAmIView = { _tag: "Guessing", round: ROUND, roles: hiddenRoles, turn: 0 };
 const laterTurn: WhoAmIView = {
   _tag: "Guessing",
@@ -36,7 +41,8 @@ const laterTurn: WhoAmIView = {
 const over: WhoAmIView = { _tag: "RoundOver", round: ROUND, roles: revealed };
 
 export const whoAmIDemo: ReadonlyArray<TvDemoBeat<WhoAmIView>> = [
-  () => writing,
+  () => writingStarted,
+  () => writingAlmostDone,
   () => firstTurn,
   () => laterTurn,
   () => over,

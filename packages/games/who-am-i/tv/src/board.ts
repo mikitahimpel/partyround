@@ -18,12 +18,21 @@ const markOf = (role: Role, turnRole: Role | undefined): BoardMark => {
   return "none";
 };
 
-/** Who Am I has no points: the board shows who has guessed and whose turn it is. */
+const writingBoard = (model: WhoAmIModel, seats: Seats): Board => {
+  const rows = model.roles.map((role) => ({
+    ...seatRow(seats, role.createdBy),
+    points: null,
+    mark: model.writers.includes(role.createdBy) ? ("done" as const) : ("none" as const),
+  }));
+  return Board.Progress({ rows });
+};
+
+/** Who Am I has no points: the board shows who has written, then who has guessed. */
 export const whoAmIBoard = (view: WhoAmIView, seats: Seats): Board => {
-  if (view._tag === "Writing") {
-    return Board.Empty();
-  }
   const model = tvModel(view, seats);
+  if (view._tag === "Writing") {
+    return writingBoard(model, seats);
+  }
   const rows = model.roles.map((role) => ({
     ...seatRow(seats, role.createdTo),
     points: null,

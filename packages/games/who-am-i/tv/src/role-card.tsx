@@ -42,20 +42,22 @@ export function RoleCard({ role, seats, isTurn }: RoleCardProps) {
 type PairCardProps = {
   readonly role: Role;
   readonly seats: Seats;
+  readonly written: boolean;
 };
 
 /** While roles are written the TV shows who writes for whom, never the role itself. */
-export function PairCard({ role, seats }: PairCardProps) {
+export function PairCard({ role, seats, written }: PairCardProps) {
+  const target = seatName(seats, role.createdTo);
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, written && styles.guessed]}>
       <View style={styles.holder}>
         <SeatDisc color={playerColor(seats, role.createdBy)} size={DISC_SIZE} />
         <TvText role="title-3" numberOfLines={1} style={styles.name}>
           {seatName(seats, role.createdBy)}
         </TvText>
       </View>
-      <TvText role="title-3" tone="muted" numberOfLines={1}>
-        writes for {seatName(seats, role.createdTo)}
+      <TvText role="title-3" tone={written ? "success" : "muted"} numberOfLines={1}>
+        {written ? `wrote for ${target}` : `writes for ${target}`}
       </TvText>
     </View>
   );

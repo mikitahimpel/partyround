@@ -1,5 +1,12 @@
 import { WhoAmIView } from "@partyround/game-who-am-i";
-import { seatName, StageHeading, tvSpace, type Seats, type TvStageProps } from "@partyround/tv-ui";
+import {
+  seatName,
+  StageHeading,
+  tvSpace,
+  TvText,
+  type Seats,
+  type TvStageProps,
+} from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
 import { tvModel } from "./board.ts";
@@ -14,9 +21,17 @@ function WritingStage({ view, seats }: { readonly view: WhoAmIView; readonly sea
       <StageHeading kicker={`Round ${view.round}`} title="Everyone writes a secret role" />
       <View style={styles.cards}>
         {model.roles.map((role) => (
-          <PairCard key={role.createdTo} role={role} seats={seats} />
+          <PairCard
+            key={role.createdTo}
+            role={role}
+            seats={seats}
+            written={model.writers.includes(role.createdBy)}
+          />
         ))}
       </View>
+      <TvText role="title-2" tone="muted" style={styles.footer}>
+        {model.writers.length} of {model.roles.length} written
+      </TvText>
     </View>
   );
 }
@@ -67,4 +82,5 @@ export function WhoAmIStage({ view, seats }: TvStageProps<WhoAmIView>) {
 const styles = StyleSheet.create({
   stage: { flex: 1, gap: tvSpace(6) },
   cards: { flexDirection: "row", flexWrap: "wrap", gap: tvSpace(4) },
+  footer: { marginTop: "auto" },
 });
