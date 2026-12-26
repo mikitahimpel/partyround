@@ -1,0 +1,110 @@
+# PartyRound MCP server
+
+PartyRound is a remote [MCP](https://modelcontextprotocol.io) server. Connect it to Claude and
+ask for something like "prepare the materials for three game nights for my company": Claude reads
+each game's rules, writes the content, saves validated packs to your Library and assembles game
+nights in your account.
+
+- Endpoint: `https://partyround.app/api/mcp` (Streamable HTTP)
+- Sign-in: OAuth 2.1 with your PartyRound account. The client registers itself; you approve it
+  on a consent screen.
+- Disconnect any time from the dashboard: **Connected apps** › **Disconnect**. The app loses
+  access at once.
+
+## Connect
+
+### Claude.ai and Claude Desktop
+
+1. Open **Settings › Connectors › Add custom connector**.
+2. Name it `PartyRound` and paste `https://partyround.app/api/mcp`.
+3. Click **Connect**, log in to PartyRound if asked, and **Allow** on the consent screen.
+
+Claude Desktop shares the connectors of your Claude account.
+
+### Claude Code
+
+```sh
+claude mcp add --transport http partyround https://partyround.app/api/mcp
+```
+
+Then run `/mcp` in Claude Code, pick `partyround` and authenticate. Claude Code opens the
+PartyRound consent screen in your browser.
+
+## Permissions
+
+| Scope           | Lets the app                                                           |
+| --------------- | ---------------------------------------------------------------------- |
+| `library:read`  | read games, packs and game nights                                      |
+| `library:write` | create, change, duplicate and delete packs and game nights; start them |
+| `offline_access`| stay connected (refresh tokens) until you disconnect it                |
+
+A client granted only `library:read` does not see the write tools.
+
+## Tools
+
+Every result carries a `link` to the item in the PartyRound web app.
+
+| Tool                | Does                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `list_games`        | Every game: id, player counts, rules summary and rules, authoring guide, pack JSON Schema |
+| `list_packs`        | Your packs, optionally for one game                                                      |
+| `get_pack`          | One pack with its content                                                                |
+| `create_pack`       | Saves a new pack for a game                                                              |
+| `update_pack`       | Replaces a pack's title, language and content                                            |
+| `delete_pack`       | Deletes a pack no game night uses                                                        |
+| `duplicate_pack`    | Copies a pack                                                                            |
+| `list_game_nights`  | Your game nights                                                                         |
+| `get_game_night`    | One game night with its rounds                                                           |
+| `create_game_night` | Title, date, notes and rounds, each `{ gameId, packId }` or a new pack inline            |
+| `update_game_night` | Replaces a game night                                                                    |
+| `delete_game_night` | Deletes a game night                                                                     |
+| `start_game_night`  | Opens a room for the night: join code and links for the host, players and TV pairing     |
+
+Pack content is validated with the same schema the web editor uses. A rejected pack comes back
+as a tool error that names the field and the limit (for example
+`content.questions[3].options: Expected at most 8 items`), so Claude can fix it and try again.
+
+### Resources and prompts
+
+- `partyround://games/{gameId}/rules`: each game's rules as markdown.
+- `prepare_game_night` (prompt): takes the audience, number of nights, games, language and tone,
+  and walks Claude through the tools above.
+
+## Example
+
+> Prepare three game nights for my 25-person design team, in English, playful but work-safe.
+> Use Quiz, Who Am I and Signal each night.
+
+Claude calls `list_games`, writes and saves one pack per game per night with `create_pack`,
+assembles three nights with `create_game_night`, and answers with links to each night. When
+you're ready to play, ask "start the first night": `start_game_night` returns the join code and
+links.
+
+## Limits
+
+Per user, every 10 minutes: 600 MCP requests and 120 writes. Over the limit, requests get
+HTTP 429 with `Retry-After`.
+
+## How it works
+
+- `apps/server/src/lib/runtime/worker-edge.ts` routes `/mcp` to the user's `MCP_DO` Durable
+  Object (by the token's subject) and serves OAuth discovery under `/.well-known/*`. The web app
+  proxies `/api/*` and `/.well-known/oauth-*` to the API Worker.
+- `apps/server/src/mcp-do.ts` hosts the Effect `McpServer` (`effect/ai`): the sessionful MCP
+  revisions keep sessions in memory, so each user's requests reach one instance.
+- `apps/server/src/lib/modules/mcp` defines the tools (`Tool`/`Toolkit` with Effect Schemas),
+  resources, the prompt, the request gate (token, grant, quota) and the scopes.
+- OAuth is `@better-auth/mcp` (built on `@better-auth/oauth-provider`) with the `jwt` plugin:
+  dynamic client registration, PKCE, JWT access tokens bound to the `/api/mcp` resource. The
+  consent screen is `apps/web/src/routes/oauth/consent`.
+
+### Local development
+
+```sh
+wrangler dev --local                         # API Worker on :1337, with D1 migrations applied
+PARTYROUND_API_ORIGIN=http://localhost:1337 pnpm dev:vite
+claude mcp add --transport http partyround-local http://localhost:5173/api/mcp
+```
+
+Set `BETTER_AUTH_URL=http://localhost:5173/api/auth` and a `BETTER_AUTH_SECRET` for the Worker;
+the issuer, the MCP resource and the consent page are derived from `BETTER_AUTH_URL`.
