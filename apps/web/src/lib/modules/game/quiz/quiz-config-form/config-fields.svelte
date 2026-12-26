@@ -15,6 +15,7 @@
     type QuizCategory,
     type QuizDifficulty,
   } from "./quiz-config-options";
+  import { categoryLabel } from "./quiz-category";
 
   type Props = {
     primaryTheme: string;
@@ -74,7 +75,7 @@
           <Label for="category">{m.game_quiz_config_category_label()}</Label>
           <select id="category" bind:value={category} class="config-fields__select">
             {#each QUIZ_CATEGORIES as option (option)}
-              <option value={option}>{option}</option>
+              <option value={option}>{categoryLabel(option)}</option>
             {/each}
           </select>
         </div>
@@ -153,7 +154,6 @@
     color: var(--color-foreground);
     font: inherit;
     font-size: var(--text-body);
-    text-transform: capitalize;
     background: var(--color-fill);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
