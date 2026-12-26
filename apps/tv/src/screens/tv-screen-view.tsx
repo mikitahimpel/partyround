@@ -1,21 +1,16 @@
-import { TvScreen } from "../display/tv-screen.ts";
+import { TvScreen } from "@partyround/display-screen";
+
+import { tvLooks } from "../state/display-atoms.ts";
 import { PairingScreen } from "./pairing-screen.tsx";
 import { RoomScreen } from "../room/room-screen.tsx";
-import {
-  codeExpiredLook,
-  loadingRoomLook,
-  revokedLook,
-  roomMissingLook,
-  startingLook,
-} from "./status-looks.ts";
 import { StatusScreen } from "./status-screens.tsx";
 
 export const renderScreen = TvScreen.$match({
-  Starting: () => <StatusScreen look={startingLook} />,
+  Starting: () => <StatusScreen look={tvLooks.starting} />,
   Pairing: (pairing) => <PairingScreen {...pairing} />,
-  CodeExpired: () => <StatusScreen look={codeExpiredLook} />,
-  Revoked: () => <StatusScreen look={revokedLook} />,
-  LoadingRoom: () => <StatusScreen look={loadingRoomLook} />,
-  RoomMissing: () => <StatusScreen look={roomMissingLook} />,
+  CodeExpired: () => <StatusScreen look={tvLooks.codeExpired} />,
+  Revoked: () => <StatusScreen look={tvLooks.revoked} />,
+  LoadingRoom: () => <StatusScreen look={tvLooks.loadingRoom} />,
+  RoomMissing: () => <StatusScreen look={tvLooks.roomMissing} />,
   InRoom: (inRoom) => <RoomScreen {...inRoom} />,
 });

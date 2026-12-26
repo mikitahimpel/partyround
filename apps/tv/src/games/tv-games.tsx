@@ -3,7 +3,7 @@ import { signalTv } from "@partyround/game-signal-tv";
 import { whoAmITv } from "@partyround/game-who-am-i-tv";
 import type { Seats } from "@partyround/tv-ui";
 
-import { GameStage } from "../display/tv-screen.ts";
+import { GameStage } from "@partyround/display-screen";
 
 type GameStageViewProps = {
   readonly stage: GameStage;

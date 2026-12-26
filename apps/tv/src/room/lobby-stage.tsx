@@ -10,10 +10,8 @@ import {
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-import type { RoomCard } from "../display/tv-screen.ts";
+import { type RoomCard, hostOf, SeatSlot, seatSlotsOf } from "@partyround/display-screen";
 import { HeroCard } from "../ui/hero-card.tsx";
-import { hostOf } from "../ui/url-host.ts";
-import { SeatSlot, seatSlotsOf } from "./lobby-seats.ts";
 
 const QR_SIZE = 220;
 const CODE_FONT_SIZE = 168;

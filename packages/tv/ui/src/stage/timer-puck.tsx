@@ -1,8 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
-import { secondsUntil } from "../clock.ts";
+import { secondsUntil } from "@partyround/display-model";
 import { Prop } from "../props/prop.tsx";
-import { stageColors } from "../theme/stage.ts";
+import { stageColors } from "@partyround/display-model";
 import { StageText } from "./stage-text.tsx";
 
 // The last seconds turn coral so the room notices time running out.

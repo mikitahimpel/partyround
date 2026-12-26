@@ -12,12 +12,10 @@ import { AsyncResult } from "effect/reactivity";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { HeaderSide } from "../room/room-header-model.ts";
+import { HeaderSide, hostOf, nowAtom } from "@partyround/display-screen";
 import { RoomHeader } from "../room/room-header.tsx";
-import { nowAtom } from "../state/display-atoms.ts";
 import { HeroCard } from "../ui/hero-card.tsx";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
-import { hostOf } from "../ui/url-host.ts";
 
 const QR_SIZE = 220;
 // The code fills about half the tile's screen height, like a label on a real tile.

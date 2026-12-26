@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { encode } from "uqr";
 
-import { qrRuns } from "./qr-runs.ts";
+import { qrRuns } from "@partyround/display-model";
 
 // Phones scan a TV across a room more reliably with stronger error correction.
 const QR_ERROR_CORRECTION = "Q";

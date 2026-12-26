@@ -5,13 +5,16 @@ import { AsyncResult } from "effect/reactivity";
 import { StyleSheet } from "react-native";
 import Animated from "react-native-reanimated";
 
-import type { RoomCard, RoomStage } from "../display/tv-screen.ts";
-import { gameEyebrowOf } from "../games/game-models.ts";
-import { nowAtom } from "../state/display-atoms.ts";
+import {
+  gameEyebrowOf,
+  nowAtom,
+  type RoomCard,
+  type RoomStage,
+  roomHeaderOf,
+  stageKeyOf,
+} from "@partyround/display-screen";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
 import { RoomHeader } from "./room-header.tsx";
-import { roomHeaderOf } from "./room-header-model.ts";
-import { stageKeyOf } from "./stage-key.ts";
 import { StageView } from "./stage-view.tsx";
 
 type RoomScreenProps = {

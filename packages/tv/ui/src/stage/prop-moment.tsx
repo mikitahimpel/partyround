@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import type { PropName } from "../props/prop-faces.ts";
+import type { PropName } from "@partyround/display-model";
 import { Prop } from "../props/prop.tsx";
-import { stageColors } from "../theme/stage.ts";
+import { stageColors } from "@partyround/display-model";
 import { Eyebrow } from "./eyebrow.tsx";
 import { StageText } from "./stage-text.tsx";
 

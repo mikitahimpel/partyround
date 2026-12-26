@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  // The session package it reads speaks WebSocket and TextDecoder, which both runtimes provide.
+  "compilerOptions": { "lib": ["ESNext", "DOM"] },
+  "include": ["src"]
+}

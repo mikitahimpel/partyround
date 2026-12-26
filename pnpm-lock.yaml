@@ -279,6 +279,9 @@ importers:
       '@partyround/client-session':
         specifier: workspace:*
         version: link:../../packages/client/session
+      '@partyround/display-screen':
+        specifier: workspace:*
+        version: link:../../packages/display/screen
       '@partyround/game-core':
         specifier: workspace:*
         version: link:../../packages/games/core
@@ -536,6 +539,74 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
 
+  packages/display/model:
+    dependencies:
+      '@partyround/design-tokens':
+        specifier: workspace:*
+        version: link:../../shared/design-tokens
+      '@partyround/game-core':
+        specifier: workspace:*
+        version: link:../../games/core
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+
+  packages/display/screen:
+    dependencies:
+      '@partyround/client-session':
+        specifier: workspace:*
+        version: link:../../client/session
+      '@partyround/display-model':
+        specifier: workspace:*
+        version: link:../model
+      '@partyround/game-core':
+        specifier: workspace:*
+        version: link:../../games/core
+      '@partyround/game-quiz':
+        specifier: workspace:*
+        version: link:../../games/quiz
+      '@partyround/game-quiz-display':
+        specifier: workspace:*
+        version: link:../../games/quiz/display
+      '@partyround/game-signal':
+        specifier: workspace:*
+        version: link:../../games/signal
+      '@partyround/game-signal-display':
+        specifier: workspace:*
+        version: link:../../games/signal/display
+      '@partyround/game-who-am-i':
+        specifier: workspace:*
+        version: link:../../games/who-am-i
+      '@partyround/game-who-am-i-display':
+        specifier: workspace:*
+        version: link:../../games/who-am-i/display
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../shared/schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+
   packages/games/core:
     dependencies:
       '@partyround/schema':
@@ -565,6 +636,34 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  packages/games/quiz/display:
+    dependencies:
+      '@partyround/display-model':
+        specifier: workspace:*
+        version: link:../../../display/model
+      '@partyround/game-core':
+        specifier: workspace:*
+        version: link:../../core
+      '@partyround/game-quiz':
+        specifier: workspace:*
+        version: link:..
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../../shared/schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+
   packages/games/quiz/tv:
     dependencies:
       '@partyround/game-core':
@@ -573,6 +672,9 @@ importers:
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:..
+      '@partyround/game-quiz-display':
+        specifier: workspace:*
+        version: link:../display
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../shared/schema
@@ -583,9 +685,6 @@ importers:
         specifier: 'catalog:'
         version: 4.2.2
     devDependencies:
-      '@effect/vitest':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -598,9 +697,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/games/registry:
     dependencies:
@@ -640,6 +736,31 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  packages/games/signal/display:
+    dependencies:
+      '@partyround/display-model':
+        specifier: workspace:*
+        version: link:../../../display/model
+      '@partyround/game-core':
+        specifier: workspace:*
+        version: link:../../core
+      '@partyround/game-signal':
+        specifier: workspace:*
+        version: link:..
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+
   packages/games/signal/tv:
     dependencies:
       '@partyround/game-core':
@@ -648,6 +769,9 @@ importers:
       '@partyround/game-signal':
         specifier: workspace:*
         version: link:..
+      '@partyround/game-signal-display':
+        specifier: workspace:*
+        version: link:../display
       '@partyround/tv-ui':
         specifier: workspace:*
         version: link:../../../tv/ui
@@ -655,9 +779,6 @@ importers:
         specifier: 'catalog:'
         version: 4.2.2
     devDependencies:
-      '@effect/vitest':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -670,9 +791,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/games/who-am-i:
     dependencies:
@@ -690,6 +808,34 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  packages/games/who-am-i/display:
+    dependencies:
+      '@partyround/display-model':
+        specifier: workspace:*
+        version: link:../../../display/model
+      '@partyround/game-core':
+        specifier: workspace:*
+        version: link:../../core
+      '@partyround/game-who-am-i':
+        specifier: workspace:*
+        version: link:..
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../../shared/schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+
   packages/games/who-am-i/tv:
     dependencies:
       '@partyround/game-core':
@@ -698,6 +844,9 @@ importers:
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:..
+      '@partyround/game-who-am-i-display':
+        specifier: workspace:*
+        version: link:../display
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../shared/schema
@@ -708,9 +857,6 @@ importers:
         specifier: 'catalog:'
         version: 4.2.2
     devDependencies:
-      '@effect/vitest':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -723,9 +869,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
 
   packages/server/db:
     dependencies:
@@ -798,6 +941,9 @@ importers:
       '@partyround/design-tokens':
         specifier: workspace:*
         version: link:../../shared/design-tokens
+      '@partyround/display-model':
+        specifier: workspace:*
+        version: link:../../display/model
       '@partyround/game-core':
         specifier: workspace:*
         version: link:../../games/core

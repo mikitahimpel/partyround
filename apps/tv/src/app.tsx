@@ -2,7 +2,7 @@ import { RegistryProvider } from "@effect/atom-react";
 import { sessionConfigAtom, storedDisplayAtom } from "@partyround/client-session";
 
 import { appConfig } from "./config/app-config.ts";
-import { readStoredDisplay } from "./display/display-storage.ts";
+import { readStoredDisplay } from "@partyround/display-screen";
 import { settingsStore } from "./display/settings-store.ts";
 import { DisplayScreen } from "./screens/display-screen.tsx";
 

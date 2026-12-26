@@ -13,6 +13,7 @@
   "dependencies": {
     "@effect/atom-react": "catalog:",
     "@partyround/client-session": "workspace:*",
+    "@partyround/display-screen": "workspace:*",
     "@partyround/game-core": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
     "@partyround/game-quiz-tv": "workspace:*",

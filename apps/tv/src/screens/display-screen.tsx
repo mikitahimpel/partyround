@@ -3,13 +3,15 @@ import { displayPairingAtom, type PairingState } from "@partyround/client-sessio
 import { useCallback } from "react";
 import { useTVEventHandler, type TVRemoteEvent } from "react-native";
 
-import { demoScreenAtom } from "../display/demo/demo-display.ts";
-import { DisplayMode, DisplayModeEvent } from "../display/display-mode.ts";
-import { keepDisplay } from "../display/display-storage.ts";
-import { liveScreenAtom } from "../display/live-display.ts";
+import {
+  demoScreenAtom,
+  DisplayMode,
+  DisplayModeEvent,
+  keepDisplay,
+  type TvScreen,
+} from "@partyround/display-screen";
 import { settingsStore } from "../display/settings-store.ts";
-import type { TvScreen } from "../display/tv-screen.ts";
-import { displayModeAtom } from "../state/display-atoms.ts";
+import { displayModeAtom, liveScreenAtom } from "../state/display-atoms.ts";
 import { renderScreen } from "./tv-screen-view.tsx";
 
 // Holding Play/Pause is the demo's hidden switch: nothing on screen ever offers it.

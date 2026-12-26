@@ -13,9 +13,14 @@ import {
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-import { quizBoard, tvModel } from "./board.ts";
+import {
+  quizBoard,
+  watcherModel,
+  answerTokens,
+  lockedInLabel,
+  rightLabel,
+} from "@partyround/game-quiz-display";
 import { Options } from "./options.tsx";
-import { answerTokens, lockedInLabel, rightLabel } from "./stage-model.ts";
 
 type Answering = typeof QuizView.cases.Answering.Type;
 type RoundOver = typeof QuizView.cases.RoundOver.Type;
@@ -46,7 +51,7 @@ function QuestionNumber({ index, total }: { readonly index: number; readonly tot
 }
 
 function AnsweringStage({ view, seats, now, timerEndsAt }: TvStageProps<Answering>) {
-  const question = tvModel(view, seats).currentQuestion;
+  const question = watcherModel(view, seats).currentQuestion;
   const tokens = answerTokens(view, seats);
   return (
     <View style={styles.stage}>

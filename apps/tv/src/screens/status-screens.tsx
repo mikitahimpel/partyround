@@ -1,21 +1,9 @@
 import { PropMoment, stageColors, stageEnter } from "@partyround/tv-ui";
-import type { PropName } from "@partyround/tv-ui";
+import type { StatusLook, StatusTone } from "@partyround/display-screen";
 import { StyleSheet } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { ScreenFrame } from "../ui/screen-frame.tsx";
-
-export type StatusTone = "game" | "warning" | "danger";
-
-export interface StatusLook {
-  readonly prop: PropName;
-  readonly eyebrow: string;
-  readonly title: string;
-  readonly detail: string;
-  readonly tone?: StatusTone;
-  readonly busy?: boolean;
-  readonly faded?: boolean;
-}
 
 const toneDots: Readonly<Record<StatusTone, string>> = {
   game: stageColors.coral,

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { stageColors } from "../theme/stage.ts";
+import { stageColors } from "@partyround/display-model";
 import { itemEnter } from "./motion.ts";
 import { StageText } from "./stage-text.tsx";
 

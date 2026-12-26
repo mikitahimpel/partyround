@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
-import { stageColors } from "../theme/stage.ts";
+import { stageColors } from "@partyround/display-model";
 import { StageText } from "./stage-text.tsx";
 
 const DOT_SIZE = 12;

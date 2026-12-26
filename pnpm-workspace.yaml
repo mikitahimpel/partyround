@@ -5,6 +5,8 @@ packages:
   - "packages/web/*"
   - "packages/games/*"
   - "packages/games/*/tv"
+  - "packages/games/*/display"
+  - "packages/display/*"
   - "packages/tv/*"
   - "packages/client/*"
 

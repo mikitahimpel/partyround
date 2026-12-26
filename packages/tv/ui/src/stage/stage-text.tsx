@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { type StyleProp, Text, type TextStyle } from "react-native";
 
-import { stageColors } from "../theme/stage.ts";
-import { MONO_FONT_FAMILY, stageType, type StageTypeRole } from "../theme/stage-type.ts";
+import { stageColors } from "@partyround/display-model";
+import { MONO_FONT_FAMILY, stageType, type StageTypeRole } from "@partyround/display-model";
 
 type StageTextProps = {
   readonly role: StageTypeRole;

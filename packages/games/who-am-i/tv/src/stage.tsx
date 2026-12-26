@@ -13,9 +13,8 @@ import {
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-import { tvModel } from "./board.ts";
+import { watcherModel, writerTokens, writtenLabel } from "@partyround/game-who-am-i-display";
 import { PairCard, RoleCard } from "./role-card.tsx";
-import { writerTokens, writtenLabel } from "./stage-model.ts";
 
 type Guessing = typeof WhoAmIView.cases.Guessing.Type;
 
@@ -29,7 +28,7 @@ const PAIR_BASIS = "47%";
 const ARRIVE_STAGGER_MS = 50;
 
 function WritingStage({ view, seats }: { readonly view: WhoAmIView; readonly seats: Seats }) {
-  const model = tvModel(view, seats);
+  const model = watcherModel(view, seats);
   const tokens = writerTokens(view, seats);
   return (
     <View style={styles.stage}>
@@ -76,7 +75,7 @@ type RoleGridProps = {
 };
 
 function RoleGrid({ view, seats, turn }: RoleGridProps) {
-  const model = tvModel(view, seats);
+  const model = watcherModel(view, seats);
   return (
     <View style={styles.grid}>
       {model.roles.map((role, index) => (
@@ -89,7 +88,7 @@ function RoleGrid({ view, seats, turn }: RoleGridProps) {
 }
 
 function GuessingStage({ view, seats }: { readonly view: Guessing; readonly seats: Seats }) {
-  const model = tvModel(view, seats);
+  const model = watcherModel(view, seats);
   const guesser = model.turnRole ? seatName(seats, model.turnRole.createdTo) : "Someone";
   return (
     <View style={styles.stage}>

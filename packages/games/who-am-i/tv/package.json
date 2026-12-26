@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./model": "./src/model.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -13,17 +12,16 @@
   "dependencies": {
     "@partyround/game-core": "workspace:*",
     "@partyround/game-who-am-i": "workspace:*",
+    "@partyround/game-who-am-i-display": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/tv-ui": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@effect/vitest": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",

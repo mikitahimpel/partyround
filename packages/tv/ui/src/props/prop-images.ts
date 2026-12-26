@@ -15,7 +15,7 @@ import questionCardStack from "../../assets/props/question-card-stack.webp";
 import quizPodiumStage from "../../assets/props/quiz-podium-stage-cutout.webp";
 import timerPuck from "../../assets/props/timer-puck.webp";
 import whoAmIStage from "../../assets/props/who-am-i-stage-cutout.webp";
-import type { PropName } from "./prop-faces.ts";
+import type { PropName } from "@partyround/display-model";
 
 /** Every prop image, bundled once here so screens never import an asset path themselves. */
 export const propImages: Readonly<Record<PropName, ImageSourcePropType>> = {

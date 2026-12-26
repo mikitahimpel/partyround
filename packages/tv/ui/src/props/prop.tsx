@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
 import { Image, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 
-import { faceFrame, fitProp, type PropName, propShapes, type Size } from "./prop-faces.ts";
+import {
+  faceFrame,
+  fitProp,
+  type PropName,
+  propShapes,
+  type Size,
+} from "@partyround/display-model";
 import { propImages } from "./prop-images.ts";
 
 type PropProps = {

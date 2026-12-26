@@ -44,9 +44,3 @@ export const appConfig: AppConfig = readAppConfig({
   apiUrl: emptyToUndefined(process.env.EXPO_PUBLIC_PARTYROUND_API_URL),
   display: emptyToUndefined(process.env.EXPO_PUBLIC_PARTYROUND_DISPLAY),
 });
-
-export const pairUrlOf = (config: AppConfig, code: string): string =>
-  `${config.webUrl}/app/pair?code=${encodeURIComponent(code)}`;
-
-export const joinUrlOf = (config: AppConfig, roomCode: string): string =>
-  `${config.webUrl}/join/${encodeURIComponent(roomCode)}`;
