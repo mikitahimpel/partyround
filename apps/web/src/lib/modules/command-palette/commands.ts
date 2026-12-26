@@ -4,13 +4,18 @@ import Gamepad from "@lucide/svelte/icons/gamepad-2";
 import Hash from "@lucide/svelte/icons/hash";
 import House from "@lucide/svelte/icons/house";
 import LayoutGrid from "@lucide/svelte/icons/layout-grid";
+import Monitor from "@lucide/svelte/icons/monitor";
+import Moon from "@lucide/svelte/icons/moon";
 import Plus from "@lucide/svelte/icons/plus";
 import Sparkles from "@lucide/svelte/icons/sparkles";
+import Sun from "@lucide/svelte/icons/sun";
 import * as m from "$lib/paraglide/messages";
+import { ThemePreference } from "$lib/modules/theme";
 
 export type PaletteAction = Data.TaggedEnum<{
   Navigate: { readonly href: string };
   StartJoining: {};
+  ChooseTheme: { readonly preference: ThemePreference };
 }>;
 
 export const PaletteAction = Data.taggedEnum<PaletteAction>();
@@ -87,10 +92,37 @@ function navigationCommands(): ReadonlyArray<PaletteCommand> {
   ];
 }
 
+function themeCommands(): ReadonlyArray<PaletteCommand> {
+  return [
+    {
+      id: "theme-system",
+      label: m.command_palette_theme_system(),
+      keywords: ["appearance", "auto"],
+      icon: Monitor,
+      action: PaletteAction.ChooseTheme({ preference: ThemePreference.System() }),
+    },
+    {
+      id: "theme-light",
+      label: m.command_palette_theme_light(),
+      keywords: ["appearance", "day"],
+      icon: Sun,
+      action: PaletteAction.ChooseTheme({ preference: ThemePreference.Light() }),
+    },
+    {
+      id: "theme-dark",
+      label: m.command_palette_theme_dark(),
+      keywords: ["appearance", "night"],
+      icon: Moon,
+      action: PaletteAction.ChooseTheme({ preference: ThemePreference.Dark() }),
+    },
+  ];
+}
+
 export function paletteSections(): ReadonlyArray<PaletteSection> {
   return [
     { heading: m.command_palette_group_rooms(), commands: roomCommands() },
     { heading: m.command_palette_group_games(), commands: gameCommands() },
     { heading: m.command_palette_group_navigate(), commands: navigationCommands() },
+    { heading: m.command_palette_group_theme(), commands: themeCommands() },
   ];
 }

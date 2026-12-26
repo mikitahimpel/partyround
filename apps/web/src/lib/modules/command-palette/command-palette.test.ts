@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { beforeAll, describe, expect, it } from "vitest";
-import CommandPalette from "./command-palette.svelte";
+import CommandPalette from "./command-palette.test-wrapper.svelte";
 
 // jsdom has no layout APIs; bits-ui's command list measures itself with them.
 class NoopResizeObserver {
@@ -34,5 +34,13 @@ describe("CommandPalette", () => {
     await pressPaletteShortcut();
     // bits-ui keeps closing content mounted until its exit presence settles.
     await waitFor(() => expect(screen.queryByText("Create room")).toBeNull());
+  });
+});
+
+describe("PaletteTrigger", () => {
+  it("opens the palette from the header button", async () => {
+    render(CommandPalette);
+    await fireEvent.click(screen.getByRole("button", { name: "Search or jump to" }));
+    expect(await screen.findByText("Create room")).toBeTruthy();
   });
 });
