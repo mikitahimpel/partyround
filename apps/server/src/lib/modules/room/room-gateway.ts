@@ -5,6 +5,7 @@ import { RoomGatewayError } from "./room-errors";
 const ROOM_ORIGIN = "https://room.internal";
 const ROOM_FULL_CODE = "ROOM_FULL";
 const ADMISSION_ANSWER_STATUSES = new Set([200, 409]);
+const NO_CONTENT = 204;
 
 const AdmissionAnswer = Schema.Struct({
   allowed: Schema.Boolean,
@@ -27,6 +28,9 @@ export const toAdmission = (answer: typeof AdmissionAnswer.Type): Admission => {
 const admissionUrl = (code: string) =>
   new URL(`/ws/room/${encodeURIComponent(code)}/admission`, ROOM_ORIGIN);
 
+export const displayRevocationUrl = (displayId: string) =>
+  new URL(`/internal/displays/${encodeURIComponent(displayId)}/revoke`, ROOM_ORIGIN);
+
 const gatewayError = (message: string) => (cause: unknown) =>
   new RoomGatewayError({ message, cause });
 
@@ -43,6 +47,10 @@ const decodeOrFail = <S extends Schema.Top & { readonly DecodingServices: never 
 
 type RoomGatewayShape = {
   readonly admission: (code: string) => Effect.Effect<Admission, RoomGatewayError>;
+  readonly revokeDisplay: (
+    code: string,
+    displayId: string,
+  ) => Effect.Effect<void, RoomGatewayError>;
 };
 
 export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>()("RoomGateway") {
@@ -68,7 +76,19 @@ export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>(
         return toAdmission(answer);
       });
 
-      return RoomGateway.of({ admission });
+      const revokeDisplay = Effect.fn("RoomGateway.revokeDisplay")(function* (
+        code: string,
+        displayId: string,
+      ) {
+        const request = new Request(displayRevocationUrl(displayId), { method: "POST" });
+        const response = yield* fetchRoom(code, request);
+        if (response.status === NO_CONTENT) return;
+        return yield* new RoomGatewayError({
+          message: `Display revocation failed with ${response.status}`,
+        });
+      });
+
+      return RoomGateway.of({ admission, revokeDisplay });
     }),
   );
 }

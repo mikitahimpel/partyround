@@ -14,6 +14,7 @@ import {
   fakeRoomService,
   fakeUserService,
 } from "./fakes";
+import { memoryDisplayService } from "./display-fakes";
 
 type Fakes = {
   readonly auth?: ReturnType<typeof fakeAuthService>;
@@ -22,6 +23,7 @@ type Fakes = {
   readonly gateway?: ReturnType<typeof fakeRoomGateway>;
   readonly ai?: ReturnType<typeof fakeAiGateway>;
   readonly quota?: ReturnType<typeof fakeAiQuota>;
+  readonly displays?: ReturnType<typeof memoryDisplayService>;
 };
 
 export type ApiCall = {
@@ -45,6 +47,7 @@ const servicesFrom = (fakes: Fakes) =>
     fakes.gateway ?? fakeRoomGateway(),
     fakes.ai ?? fakeAiGateway(Option.some(fakeAiOperations())),
     fakes.quota ?? fakeAiQuota(),
+    fakes.displays ?? memoryDisplayService(),
     fakeAuthConfig(),
   );
 

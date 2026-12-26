@@ -1,6 +1,7 @@
 import { Layer } from "effect";
 import { Database } from "@partyround/db";
 import { AuthAdapterLive, AuthServiceLive } from "../modules/auth";
+import { DisplayRepository, DisplayService, PairingSecrets } from "../modules/display";
 import { QuizRepository } from "../modules/game";
 import { AiQuota, RoomGateway, RoomRepository, RoomService } from "../modules/room";
 import { UserRepository, UserService } from "../modules/user";
@@ -14,6 +15,7 @@ const RepositoriesLive = Layer.mergeAll(
   RoomRepository.layer,
   UserRepository.layer,
   QuizRepository.layer,
+  DisplayRepository.layer,
   AuthAdapterLive,
 ).pipe(Layer.provide(DatabaseLive));
 
@@ -21,7 +23,12 @@ export const CoreServicesLive = Layer.mergeAll(
   AuthServiceLive,
   RoomService.layer,
   UserService.layer,
-).pipe(Layer.provideMerge(RepositoriesLive), Layer.provideMerge(AuthConfig.layer));
+  DisplayService.layer,
+).pipe(
+  Layer.provideMerge(RepositoriesLive),
+  Layer.provideMerge(PairingSecrets.layer),
+  Layer.provideMerge(AuthConfig.layer),
+);
 
 export const AppServicesLive = Layer.mergeAll(RoomGateway.layer, AiQuota.layer, AiGatewayLive).pipe(
   Layer.provideMerge(CoreServicesLive),
