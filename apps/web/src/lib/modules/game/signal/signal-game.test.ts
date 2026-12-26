@@ -10,7 +10,10 @@ import {
   tiedFinish,
 } from "./signal-fixtures.test-support";
 
-const renderGame = (model: SignalModel, overrides: { isHost?: boolean; playerCount?: number } = {}) => {
+const renderGame = (
+  model: SignalModel,
+  overrides: { isHost?: boolean; playerCount?: number } = {},
+) => {
   const onAction = vi.fn();
   render(SignalGame, {
     props: {

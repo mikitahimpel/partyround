@@ -8,8 +8,22 @@ export const CLEO = person("Cleo");
 
 export const CANDIDATES = ["Kettle", "Pillow", "Ladder", "Candle", "Mirror", "Blanket"];
 export const GRID = [
-  "Steam", "Soft", "Climb", "Wax", "Glass", "Warm", "Night", "Boil",
-  "Feather", "Rung", "Flame", "Reflect", "Wool", "Tea", "Sleep", "High",
+  "Steam",
+  "Soft",
+  "Climb",
+  "Wax",
+  "Glass",
+  "Warm",
+  "Night",
+  "Boil",
+  "Feather",
+  "Rung",
+  "Flame",
+  "Reflect",
+  "Wool",
+  "Tea",
+  "Sleep",
+  "High",
 ];
 
 export const round = (overrides: Partial<RoundInfo> = {}): RoundInfo => ({

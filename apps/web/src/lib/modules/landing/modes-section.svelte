@@ -27,6 +27,15 @@
       pill={m.landing_home_modes_pill_live()}
       image="/images/props/quiz-podium-stage-cutout.png"
     />
+    <ModeCard
+      href="/signal-word-game"
+      title={m.landing_home_modes_signal_title()}
+      body={m.landing_home_modes_signal_body()}
+      players={m.landing_home_modes_signal_players()}
+      duration={m.landing_home_modes_signal_duration()}
+      pill={m.landing_home_modes_pill_live()}
+      image="/images/props/signal-board.svg"
+    />
   </div>
 </PublicSection>
 
@@ -45,6 +54,12 @@
   @media (min-width: 768px) {
     .modes-section__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .modes-section__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

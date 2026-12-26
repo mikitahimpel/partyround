@@ -34,6 +34,11 @@
       path: "/quiz-game-with-friends",
       description: m.landing_home_game_quiz_description(),
     },
+    {
+      name: m.landing_home_game_signal_name(),
+      path: "/signal-word-game",
+      description: m.landing_home_game_signal_description(),
+    },
   ]);
 
   const homeSchema = $derived([

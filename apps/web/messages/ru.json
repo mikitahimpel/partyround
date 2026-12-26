@@ -378,13 +378,8 @@
   "game_lobby_players_kicker": "Игроки",
   "game_lobby_players_count": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} игрок в комнате",
         "countPlural=few": "{count} игрока в комнате",
@@ -542,13 +537,8 @@
   "game_quiz_scoreboard_title": "Таблица очков",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} игрок в рейтинге по очкам",
         "countPlural=few": "{count} игрока в рейтинге по очкам",
@@ -726,13 +716,8 @@
   "game_signal_setup_language_label": "Язык колоды",
   "game_signal_setup_deck_size": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} слово",
         "countPlural=few": "{count} слова",
@@ -745,13 +730,8 @@
   "game_signal_setup_cycles_title": "Раунды",
   "game_signal_setup_cycles_option": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Каждый по разу",
         "countPlural=few": "Каждый {count}×",
@@ -762,13 +742,8 @@
   ],
   "game_signal_setup_rounds_total": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Всего {count} раунд",
         "countPlural=few": "Всего {count} раунда",
@@ -814,13 +789,8 @@
   "game_signal_points_short": "+{points}",
   "game_signal_points": [
     {
-      "declarations": [
-        "input points",
-        "local pointsPlural = points: plural"
-      ],
-      "selectors": [
-        "pointsPlural"
-      ],
+      "declarations": ["input points", "local pointsPlural = points: plural"],
+      "selectors": ["pointsPlural"],
       "match": {
         "pointsPlural=one": "{points} очко",
         "pointsPlural=few": "{points} очка",
@@ -839,13 +809,8 @@
   "game_signal_locked_after": "после подсказки {number}",
   "game_signal_still_thinking": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} ещё думает",
         "countPlural=few": "{count} ещё думают",
@@ -858,13 +823,8 @@
   "game_signal_round_over_title": "Загадано «{word}»",
   "game_signal_round_over_found": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Угадал {count} игрок.",
         "countPlural=few": "Угадали {count} игрока.",
@@ -884,5 +844,39 @@
   "game_signal_finished_copy": "Колода: {deck}",
   "game_signal_podium_label": "Пьедестал",
   "game_signal_place": "№{rank}",
-  "game_signal_play_again_button": "Сыграть ещё"
+  "game_signal_play_again_button": "Сыграть ещё",
+  "landing_home_modes_signal_title": "Сигнал",
+  "landing_home_modes_signal_body": "Один игрок видит тайное слово и передаёт три подсказки из общей сетки. Ответь раньше, чтобы получить больше очков, или дождись следующей подсказки.",
+  "landing_home_modes_signal_players": "3–12 игроков",
+  "landing_home_modes_signal_duration": "~2 мин/раунд",
+  "landing_home_game_signal_name": "Словесная игра «Сигнал»",
+  "landing_home_game_signal_description": "Игра в подсказки: один сигнальщик, шесть слов-кандидатов, три подсказки и очки за ранний ответ.",
+  "public_footer_signal": "Сигнал",
+  "landing_partygames_feature2_copy_signal": ", передай подсказки в",
+  "landing_partygames_feature2_link_signal": "раунде «Сигнал»",
+  "landing_signal_seo_title": "«Сигнал» — онлайн-игра в подсказки для компании | PartyRound",
+  "landing_signal_seo_description": "Играй в «Сигнал» — бесплатную онлайн-игру в подсказки для 3–12 игроков. Сигнальщик выбирает три подсказки, остальные угадывают тайное слово. Без скачивания.",
+  "landing_signal_schema_name": "Онлайн-игра в подсказки «Сигнал»",
+  "landing_signal_kicker": "Словесная игра",
+  "landing_signal_hero_title": "Три подсказки. Одно тайное слово. Кто поймает сигнал первым?",
+  "landing_signal_hero_copy": "В каждом раунде один игрок — сигнальщик. Он видит загаданное слово среди шести и выбирает три подсказки из общей сетки. Остальные отвечают с телефонов, и чем раньше верный ответ, тем больше очков.",
+  "landing_signal_cta_create": "Открыть комнату «Сигнал»",
+  "landing_signal_nav_all_games": "Все игры",
+  "landing_signal_questions_title": "Как проходит раунд «Сигнала»",
+  "landing_signal_feature1_title": "Сигнальщик видит слово",
+  "landing_signal_feature1_copy": "Все видят шесть слов-кандидатов и сетку из шестнадцати подсказок. Только сигнальщик знает загаданное слово, и у него 45 секунд, чтобы выбрать три подсказки по порядку.",
+  "landing_signal_feature2_title": "Подсказки открываются по одной",
+  "landing_signal_feature2_copy": "Каждые восемь секунд открывается новая подсказка. Ответ после первой — 3 очка, после второй — 2, после третьей — 1. Ошибка не приносит очков и завершает твой раунд.",
+  "landing_signal_feature3_title": "Итоги показывают, кто понял",
+  "landing_signal_feature3_copy": "Загаданное слово открывается вместе с тем, кто что выбрал и когда. Сигнальщик получает очки за каждого угадавшего и бонус, если кто-то понял с первой подсказки.",
+  "landing_signal_questions_kicker": "Вопросы",
+  "landing_signal_questions_copy_before": "Ответы об игре «Сигнал» онлайн. Ищешь другое? Загляни в раздел",
+  "landing_signal_questions_hub_link": "онлайн-игр для компании",
+  "landing_signal_questions_copy_after": ".",
+  "landing_signal_faq_q1": "Сколько нужно игроков?",
+  "landing_signal_faq_a1": "В «Сигнал» играют от 3 до 12 человек. Каждый становится сигнальщиком по разу за круг, а ведущий может выбрать от одного до трёх кругов.",
+  "landing_signal_faq_q2": "Можно ли подсказать словами?",
+  "landing_signal_faq_a2": "Нет. Сигнальщик выбирает только слова из общей сетки, свободного текста нет, а остальные не видят загаданное слово до итогов.",
+  "landing_signal_faq_q3": "Есть ли «Сигнал» на других языках?",
+  "landing_signal_faq_a3": "Встроенные колоды есть на английском и русском, а ведущий может собрать новую колоду по любой теме с помощью ИИ."
 }

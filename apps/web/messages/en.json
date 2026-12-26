@@ -378,13 +378,8 @@
   "game_lobby_players_kicker": "Players",
   "game_lobby_players_count": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} player in the room",
         "countPlural=*": "{count} players in the room"
@@ -540,13 +535,8 @@
   "game_quiz_scoreboard_title": "Scoreboard",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} player ranked by points",
         "countPlural=*": "{count} players ranked by points"
@@ -722,13 +712,8 @@
   "game_signal_setup_language_label": "Deck language",
   "game_signal_setup_deck_size": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} words",
         "countPlural=*": "{count} words"
@@ -739,13 +724,8 @@
   "game_signal_setup_cycles_title": "Rounds",
   "game_signal_setup_cycles_option": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Each sends once",
         "countPlural=*": "Each sends {count}×"
@@ -754,13 +734,8 @@
   ],
   "game_signal_setup_rounds_total": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} round in total",
         "countPlural=*": "{count} rounds in total"
@@ -804,13 +779,8 @@
   "game_signal_points_short": "+{points}",
   "game_signal_points": [
     {
-      "declarations": [
-        "input points",
-        "local pointsPlural = points: plural"
-      ],
-      "selectors": [
-        "pointsPlural"
-      ],
+      "declarations": ["input points", "local pointsPlural = points: plural"],
+      "selectors": ["pointsPlural"],
       "match": {
         "pointsPlural=one": "{points} pt",
         "pointsPlural=*": "{points} pts"
@@ -827,13 +797,8 @@
   "game_signal_locked_after": "after clue {number}",
   "game_signal_still_thinking": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} still thinking",
         "countPlural=*": "{count} still thinking"
@@ -844,13 +809,8 @@
   "game_signal_round_over_title": "The word was “{word}”",
   "game_signal_round_over_found": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} player found it.",
         "countPlural=*": "{count} players found it."
@@ -868,5 +828,39 @@
   "game_signal_finished_copy": "Deck: {deck}",
   "game_signal_podium_label": "Podium",
   "game_signal_place": "#{rank}",
-  "game_signal_play_again_button": "Play again"
+  "game_signal_play_again_button": "Play again",
+  "landing_home_modes_signal_title": "Signal",
+  "landing_home_modes_signal_body": "One player sees the secret word and sends three clues from a shared grid. Lock in early for more points, or wait for the next clue.",
+  "landing_home_modes_signal_players": "3–12 players",
+  "landing_home_modes_signal_duration": "~2 min/round",
+  "landing_home_game_signal_name": "Signal word game",
+  "landing_home_game_signal_description": "A clue-giving word game: one Sender, six candidate words, three clues, and points for locking in early.",
+  "public_footer_signal": "Signal",
+  "landing_partygames_feature2_copy_signal": ", send clues in a",
+  "landing_partygames_feature2_link_signal": "Signal word round",
+  "landing_signal_seo_title": "Signal – Online Word Clue Game for Groups | PartyRound",
+  "landing_signal_seo_description": "Play Signal, a free online word clue game for 3–12 players. One Sender picks three clues, everyone else races to lock the secret word. No app download needed.",
+  "landing_signal_schema_name": "Signal Word Clue Game Online",
+  "landing_signal_kicker": "Word game",
+  "landing_signal_hero_title": "Three clues. One secret word. Who reads the signal first?",
+  "landing_signal_hero_copy": "Each round one player is the Sender. They see the target among six words and pick three clues from a shared grid. The rest of the room locks in on their phones, and the earlier you lock the right word, the more you score.",
+  "landing_signal_cta_create": "Start a Signal room",
+  "landing_signal_nav_all_games": "All party games",
+  "landing_signal_questions_title": "How a round of Signal plays",
+  "landing_signal_feature1_title": "The Sender sees the target",
+  "landing_signal_feature1_copy": "Everyone sees six candidate words and a grid of sixteen clues. Only the Sender knows which word is the target, and they have 45 seconds to choose three clues in order.",
+  "landing_signal_feature2_title": "Clues land one by one",
+  "landing_signal_feature2_copy": "Clues appear every eight seconds. Lock in after the first for 3 points, after the second for 2, after the third for 1. A wrong lock scores nothing and ends your round.",
+  "landing_signal_feature3_title": "The reveal shows who read it",
+  "landing_signal_feature3_copy": "The target is revealed with who locked what and when. The Sender scores for every correct guesser, with a bonus when someone gets it from the first clue.",
+  "landing_signal_questions_kicker": "Questions",
+  "landing_signal_questions_copy_before": "Answers about playing Signal online. Looking for something else? Browse the",
+  "landing_signal_questions_hub_link": "online party games",
+  "landing_signal_questions_copy_after": "hub.",
+  "landing_signal_faq_q1": "How many players does Signal need?",
+  "landing_signal_faq_a1": "Signal plays with 3 to 12 people. Every player is the Sender once per cycle, and the host can set one to three cycles.",
+  "landing_signal_faq_q2": "Can players cheat by typing clues?",
+  "landing_signal_faq_a2": "No. The Sender only picks words from the shared grid, so there is no free text to hint with, and guessers never see the target until the reveal.",
+  "landing_signal_faq_q3": "Is Signal available in other languages?",
+  "landing_signal_faq_a3": "Signal ships with built-in decks in English and Russian, and the host can make a new deck from any theme with AI."
 }
