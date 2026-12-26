@@ -1,0 +1,81 @@
+import type { WhoAmIModel } from "@partyround/game-who-am-i";
+import type { Role } from "@partyround/schema";
+
+const role = (
+  createdBy: string,
+  createdTo: string,
+  name: string | null,
+  position: number,
+  isGuessed = false,
+): Role => ({ createdBy, createdTo, name, position, round: 0, isGuessed });
+
+const writingRoles: ReadonlyArray<Role> = [
+  role("alice", "bob", null, 0),
+  role("bob", "cara", "Lionel Messi", 1),
+  role("cara", "dan", "Hayao Miyazaki", 2),
+  role("dan", "eli", null, 3),
+  role("eli", "fox", "Ada Lovelace", 4),
+  role("fox", "alice", null, 5),
+];
+
+// Guessing hides the viewer's own card: alice wears fox's role and sees everyone else's.
+const guessingRoles: ReadonlyArray<Role> = [
+  role("alice", "bob", "Beyoncé", 0, true),
+  role("bob", "cara", "Lionel Messi", 1),
+  role("cara", "dan", "Hayao Miyazaki", 2, true),
+  role("dan", "eli", "Frida Kahlo", 3),
+  role("eli", "fox", "Ada Lovelace", 4),
+  role("fox", "alice", null, 5),
+];
+
+const roundOverRoles: ReadonlyArray<Role> = guessingRoles.map((entry) => ({
+  ...entry,
+  name: entry.name ?? "Marie Curie",
+  isGuessed: entry.position !== 3,
+}));
+
+const guessedIn = (roles: ReadonlyArray<Role>) => roles.filter((entry) => entry.isGuessed).length;
+
+export const whoAmIWriting: WhoAmIModel = {
+  phase: "Writing",
+  round: 0,
+  roles: writingRoles,
+  guessedCount: 0,
+  turnRole: undefined,
+  isMyTurn: false,
+  hasWritten: false,
+};
+
+export const whoAmIWritten: WhoAmIModel = {
+  ...whoAmIWriting,
+  roles: writingRoles.map((entry) =>
+    entry.createdBy === "alice" ? { ...entry, name: "Beyoncé" } : entry,
+  ),
+  hasWritten: true,
+};
+
+export const whoAmIMyTurn: WhoAmIModel = {
+  phase: "Guessing",
+  round: 0,
+  roles: guessingRoles,
+  guessedCount: guessedIn(guessingRoles),
+  turnRole: guessingRoles[5],
+  isMyTurn: true,
+  hasWritten: true,
+};
+
+export const whoAmITheirTurn: WhoAmIModel = {
+  ...whoAmIMyTurn,
+  turnRole: guessingRoles[1],
+  isMyTurn: false,
+};
+
+export const whoAmIRoundOver: WhoAmIModel = {
+  phase: "RoundOver",
+  round: 0,
+  roles: roundOverRoles,
+  guessedCount: guessedIn(roundOverRoles),
+  turnRole: undefined,
+  isMyTurn: false,
+  hasWritten: true,
+};

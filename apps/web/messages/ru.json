@@ -378,8 +378,13 @@
   "game_lobby_players_kicker": "Игроки",
   "game_lobby_players_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} игрок в комнате",
         "countPlural=few": "{count} игрока в комнате",
@@ -537,8 +542,13 @@
   "game_quiz_scoreboard_title": "Таблица очков",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} игрок в рейтинге по очкам",
         "countPlural=few": "{count} игрока в рейтинге по очкам",
@@ -716,8 +726,13 @@
   "game_signal_setup_language_label": "Язык колоды",
   "game_signal_setup_deck_size": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} слово",
         "countPlural=few": "{count} слова",
@@ -730,8 +745,13 @@
   "game_signal_setup_cycles_title": "Раунды",
   "game_signal_setup_cycles_option": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Каждый по разу",
         "countPlural=few": "Каждый {count}×",
@@ -742,8 +762,13 @@
   ],
   "game_signal_setup_rounds_total": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Всего {count} раунд",
         "countPlural=few": "Всего {count} раунда",
@@ -789,8 +814,13 @@
   "game_signal_points_short": "+{points}",
   "game_signal_points": [
     {
-      "declarations": ["input points", "local pointsPlural = points: plural"],
-      "selectors": ["pointsPlural"],
+      "declarations": [
+        "input points",
+        "local pointsPlural = points: plural"
+      ],
+      "selectors": [
+        "pointsPlural"
+      ],
       "match": {
         "pointsPlural=one": "{points} очко",
         "pointsPlural=few": "{points} очка",
@@ -809,8 +839,13 @@
   "game_signal_locked_after": "после подсказки {number}",
   "game_signal_still_thinking": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} ещё думает",
         "countPlural=few": "{count} ещё думают",
@@ -823,8 +858,13 @@
   "game_signal_round_over_title": "Загадано «{word}»",
   "game_signal_round_over_found": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Угадал {count} игрок.",
         "countPlural=few": "Угадали {count} игрока.",
@@ -878,5 +918,6 @@
   "landing_signal_faq_q2": "Можно ли подсказать словами?",
   "landing_signal_faq_a2": "Нет. Сигнальщик выбирает только слова из общей сетки, свободного текста нет, а остальные не видят загаданное слово до итогов.",
   "landing_signal_faq_q3": "Есть ли «Сигнал» на других языках?",
-  "landing_signal_faq_a3": "Встроенные колоды есть на английском и русском, а ведущий может собрать новую колоду по любой теме с помощью ИИ."
+  "landing_signal_faq_a3": "Встроенные колоды есть на английском и русском, а ведущий может собрать новую колоду по любой теме с помощью ИИ.",
+  "room_layout_players_max": "До {count} игроков"
 }

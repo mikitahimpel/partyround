@@ -378,8 +378,13 @@
   "game_lobby_players_kicker": "Players",
   "game_lobby_players_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} player in the room",
         "countPlural=*": "{count} players in the room"
@@ -535,8 +540,13 @@
   "game_quiz_scoreboard_title": "Scoreboard",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} player ranked by points",
         "countPlural=*": "{count} players ranked by points"
@@ -712,8 +722,13 @@
   "game_signal_setup_language_label": "Deck language",
   "game_signal_setup_deck_size": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} words",
         "countPlural=*": "{count} words"
@@ -724,8 +739,13 @@
   "game_signal_setup_cycles_title": "Rounds",
   "game_signal_setup_cycles_option": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Each sends once",
         "countPlural=*": "Each sends {count}×"
@@ -734,8 +754,13 @@
   ],
   "game_signal_setup_rounds_total": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} round in total",
         "countPlural=*": "{count} rounds in total"
@@ -779,8 +804,13 @@
   "game_signal_points_short": "+{points}",
   "game_signal_points": [
     {
-      "declarations": ["input points", "local pointsPlural = points: plural"],
-      "selectors": ["pointsPlural"],
+      "declarations": [
+        "input points",
+        "local pointsPlural = points: plural"
+      ],
+      "selectors": [
+        "pointsPlural"
+      ],
       "match": {
         "pointsPlural=one": "{points} pt",
         "pointsPlural=*": "{points} pts"
@@ -797,8 +827,13 @@
   "game_signal_locked_after": "after clue {number}",
   "game_signal_still_thinking": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} still thinking",
         "countPlural=*": "{count} still thinking"
@@ -809,8 +844,13 @@
   "game_signal_round_over_title": "The word was “{word}”",
   "game_signal_round_over_found": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} player found it.",
         "countPlural=*": "{count} players found it."
@@ -862,5 +902,6 @@
   "landing_signal_faq_q2": "Can players cheat by typing clues?",
   "landing_signal_faq_a2": "No. The Sender only picks words from the shared grid, so there is no free text to hint with, and guessers never see the target until the reveal.",
   "landing_signal_faq_q3": "Is Signal available in other languages?",
-  "landing_signal_faq_a3": "Signal ships with built-in decks in English and Russian, and the host can make a new deck from any theme with AI."
+  "landing_signal_faq_a3": "Signal ships with built-in decks in English and Russian, and the host can make a new deck from any theme with AI.",
+  "room_layout_players_max": "Up to {count} players"
 }
