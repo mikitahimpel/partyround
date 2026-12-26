@@ -8,11 +8,13 @@ export const makeDisplayEventSchema = <S extends Schema.Top>(game: S) =>
   Schema.TaggedUnion({
     Snapshot: { view: makeDisplayViewSchema(game) },
     Revoked: {},
+    Switched: { mode: Schema.String },
   });
 
 export type DisplayEvent<View> =
   | { readonly _tag: "Snapshot"; readonly view: DisplayView<View> }
-  | { readonly _tag: "Revoked" };
+  | { readonly _tag: "Revoked" }
+  | { readonly _tag: "Switched"; readonly mode: string };
 
 export const displaySnapshot = <View>(view: DisplayView<View>): DisplayEvent<View> => ({
   _tag: "Snapshot",
@@ -20,3 +22,5 @@ export const displaySnapshot = <View>(view: DisplayView<View>): DisplayEvent<Vie
 });
 
 export const displayRevoked: DisplayEvent<never> = { _tag: "Revoked" };
+
+export const displaySwitched = (mode: string): DisplayEvent<never> => ({ _tag: "Switched", mode });

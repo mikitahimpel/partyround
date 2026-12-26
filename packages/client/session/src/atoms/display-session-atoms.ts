@@ -7,8 +7,8 @@ import { WhoAmI } from "@partyround/game-who-am-i";
 import type { GameModeId } from "@partyround/schema";
 import type { DisplayKey } from "../display/display-credentials";
 import {
+  endsDisplayLink,
   initialDisplaySession,
-  isRevokedInput,
   transitionDisplaySession,
 } from "../display/display-session-machine";
 import type { DisplaySessionState, GameDisplayView } from "../display/display-session-state";
@@ -19,12 +19,12 @@ export const makeDisplaySessionAtoms = <G extends AnyGameDefinition>(game: G) =>
   type State = DisplaySessionState<GameDisplayView<G>>;
   const initial = initialDisplaySession<GameDisplayView<G>>;
 
-  // A revoked display stops reading, so the socket closes instead of redialling a room that
-  // refuses it.
+  // A revoked or switched display stops reading, so the socket closes instead of redialling a
+  // room that refuses it or now plays another game.
   const sessionResult = Atom.family((key: DisplayKey) =>
     displayRuntime.atom(
       Stream.unwrap(DisplaySocket.use((socket) => socket.connect(game, key))).pipe(
-        Stream.takeUntil(isRevokedInput),
+        Stream.takeUntil(endsDisplayLink),
         Stream.scan(initial, transitionDisplaySession),
       ),
     ),

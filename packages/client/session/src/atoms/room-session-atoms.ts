@@ -1,4 +1,4 @@
-import { Effect, Stream } from "effect";
+import { Effect, Match, Stream } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {
   projectRoomForClient,
@@ -20,16 +20,22 @@ import { sessionRuntime } from "./session-runtime";
 
 export type RoomModel<Model> =
   | { readonly _tag: "Joining" }
-  | { readonly _tag: "InRoom"; readonly room: RoomState<Model> };
+  | { readonly _tag: "InRoom"; readonly room: RoomState<Model> }
+  | { readonly _tag: "Switched"; readonly mode: string };
 
 const modelOf = <G extends AnyGameDefinition, Model>(
   client: GameClient<G, Model>,
   room: RoomSessionState<GamePlayerView<G>, GameEvent<G>>,
   viewer: string,
 ): RoomModel<Model> =>
-  room._tag === "Joining"
-    ? { _tag: "Joining" }
-    : { _tag: "InRoom", room: projectRoomForClient(client, room.room, viewer) };
+  Match.valueTags(room, {
+    Joining: (): RoomModel<Model> => ({ _tag: "Joining" }),
+    Live: (live): RoomModel<Model> => ({
+      _tag: "InRoom",
+      room: projectRoomForClient(client, live.room, viewer),
+    }),
+    Switched: ({ mode }): RoomModel<Model> => ({ _tag: "Switched", mode }),
+  });
 
 export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
   client: GameClient<G, Model>,

@@ -10,7 +10,8 @@ export {
 export { connectDisplay, DISPLAY_REVOKED_MESSAGE } from "./display-socket";
 export { isDisplay, readAttachment, SocketAttachment, viewerOf } from "./socket-attachment";
 export { IDLE_TIMEOUT_MS } from "./room-apply";
-export { AdmissionDenied, RoomNotOpened, RoomStoreError } from "./room-errors";
+export { AdmissionDenied, PackRefused, RoomNotOpened, RoomStoreError } from "./room-errors";
+export { loadPack, RoomSetupRequest, switchGame } from "./room-setup";
 export {
   connect,
   disconnect,

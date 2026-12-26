@@ -6,6 +6,7 @@ export default defineConfig({
     "./src/schema/room.ts",
     "./src/schema/question-history.ts",
     "./src/schema/display-pairing.ts",
+    "./src/schema/library.ts",
   ],
   out: "./src/migrations/d1",
   dialect: "sqlite",

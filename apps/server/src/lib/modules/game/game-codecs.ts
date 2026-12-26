@@ -21,6 +21,8 @@ export interface RoomRecord {
   readonly config: unknown;
   readonly room: RoomState<unknown>;
   readonly timers: ReadonlyArray<PendingTimer<RoomInput<unknown>>>;
+  // A pack loaded before the game starts: the host's setup actions, applied once it does.
+  readonly setup?: ReadonlyArray<unknown>;
 }
 
 export interface GameCodecs {
@@ -39,6 +41,7 @@ const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
       config: schemas.config,
       room: makeRoomStateSchema(schemas.state),
       timers: Schema.Array(timer),
+      setup: Schema.optional(Schema.Array(schemas.action)),
     }),
     clientMessage: makeClientMessageSchema(schemas.action),
     serverMessage: makeServerMessageSchema({ view: schemas.playerView, event: schemas.event }),

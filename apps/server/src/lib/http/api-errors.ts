@@ -8,6 +8,7 @@ import {
   NotFound,
   RateLimited,
   Unauthorized,
+  Validation,
 } from "@partyround/protocol";
 import type { DatabaseError } from "@partyround/db";
 import type { AuthError, UnauthorizedError } from "../modules/auth";
@@ -18,12 +19,20 @@ import type {
 } from "../modules/display";
 import type { AiGenerationError, GameNotFoundError } from "../modules/game";
 import type {
+  GameNightNotFoundError,
+  LibraryRejectedError,
+  PackInUseError,
+  PackNotFoundError,
+  StoredItemCorruptError,
+} from "../modules/library";
+import type {
   AiRateLimitError,
   RoomAccessDeniedError,
   RoomFullError,
   RoomGatewayError,
   RoomNotAcceptingPlayersError,
   RoomNotFoundError,
+  RoomPackRefusedError,
 } from "../modules/room";
 
 export type DomainError =
@@ -40,7 +49,13 @@ export type DomainError =
   | RoomGatewayError
   | DisplayNotFoundError
   | PairingCodeNotFoundError
-  | PairingRejected;
+  | PairingRejected
+  | PackNotFoundError
+  | GameNightNotFoundError
+  | PackInUseError
+  | LibraryRejectedError
+  | StoredItemCorruptError
+  | RoomPackRefusedError;
 
 const INTERNAL_MESSAGE = "Internal server error";
 
@@ -73,6 +88,13 @@ const translate = Match.type<DomainError>().pipe(
     PairingCodeNotFoundError: () =>
       Effect.fail(new NotFound({ message: "Pairing code not found" })),
     PairingRejected: (error) => Effect.fail(new Conflict({ message: error.message })),
+    PackNotFoundError: () => Effect.fail(new NotFound({ message: "Pack not found" })),
+    GameNightNotFoundError: () => Effect.fail(new NotFound({ message: "Game night not found" })),
+    PackInUseError: () =>
+      Effect.fail(new Conflict({ message: "A game night plays this pack; remove it there first" })),
+    LibraryRejectedError: (error) => Effect.fail(new Validation({ message: error.message })),
+    RoomPackRefusedError: (error) => Effect.fail(new Conflict({ message: error.message })),
+    StoredItemCorruptError: internal,
     DatabaseError: internal,
     AiGenerationError: internal,
     RoomGatewayError: internal,

@@ -11,6 +11,8 @@ export type RoomSessionState<View, Event> = Data.TaggedEnum<{
     readonly lastEvent: Option.Option<RoomEvent<Event>>;
     readonly rejection: Option.Option<ActionRejected>;
   };
+  // The room moved on to another game; the page reloads the room and joins that game.
+  Switched: { readonly mode: string };
 }>;
 
 interface RoomSessionStateDefinition extends Data.TaggedEnum.WithGenerics<2> {

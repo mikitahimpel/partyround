@@ -19,6 +19,7 @@ export const makeServerMessageSchema = <
     Snapshot: { room: makeRoomViewSchema(schemas.view) },
     Event: { event: makeRoomEventSchema(schemas.event) },
     Rejected: { reason: ServerRejectionReason, message: Schema.String },
+    Switched: { mode: Schema.String },
   });
 
 export type ServerMessage<View, Event> =
@@ -28,4 +29,6 @@ export type ServerMessage<View, Event> =
       readonly _tag: "Rejected";
       readonly reason: ServerRejectionReason;
       readonly message: string;
-    };
+    }
+  // The room moved on to another game: reload the room and reconnect with that game's codecs.
+  | { readonly _tag: "Switched"; readonly mode: string };
