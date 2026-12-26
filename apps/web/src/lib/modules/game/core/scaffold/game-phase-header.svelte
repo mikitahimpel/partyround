@@ -3,7 +3,7 @@
 
   type Props = {
     boxed?: boolean;
-    /** "panel" matches the §4.2 panel-title ramp (1.65–2.2rem); "phase" uses the larger phase-headline ramp (2.5–4rem). */
+    /** "panel" sets the title in the title-2 role; "phase" gives it the title-1 role. */
     scale?: "panel" | "phase";
     class?: string;
     children: Snippet;
@@ -19,66 +19,56 @@
 
 <style>
   .game-phase-header {
-    position: relative;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.35rem;
+    gap: var(--space-4);
+    min-width: 0;
   }
 
   .game-phase-header--boxed {
-    overflow: hidden;
-    padding: 1rem;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(35, 183, 210, 0.08), transparent 9rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62)),
-      rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow:
-      0 18px 46px rgba(16, 16, 20, 0.075),
-      inset 0 1px 0 rgba(255, 255, 255, 0.74);
-    backdrop-filter: blur(18px);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xs);
   }
 
   .game-phase-header :global(h2) {
-    color: #101014;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: 0;
+    margin: 0;
+    color: var(--color-foreground);
   }
 
   .scale-panel :global(h2) {
-    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-size: var(--text-title-2);
+    font-weight: var(--text-title-2--font-weight);
+    line-height: var(--text-title-2--line-height);
+    letter-spacing: var(--text-title-2--letter-spacing);
   }
 
   .scale-phase :global(h2) {
-    font-size: clamp(2.5rem, 4.6vw, 4rem);
-    font-weight: 680;
-    line-height: 0.96;
+    font-size: var(--text-title-1);
+    font-weight: var(--text-title-1--font-weight);
+    line-height: var(--text-title-1--line-height);
+    letter-spacing: var(--text-title-1--letter-spacing);
   }
 
   .game-phase-header :global(p) {
-    margin-top: 0.45rem;
-    color: rgba(16, 16, 20, 0.58);
-    font-size: 0.95rem;
-    line-height: 1.65;
+    max-width: 40rem;
+    margin: var(--space-1) 0 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
   }
 
   .game-phase-header :global(.public-kicker) {
-    margin-bottom: 0.9rem;
+    margin-bottom: var(--space-3);
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 639px) {
     .game-phase-header {
-      align-items: stretch;
       flex-direction: column;
-    }
-
-    .scale-phase :global(h2) {
-      font-size: clamp(1.85rem, 7vw, 2.5rem);
+      align-items: stretch;
     }
   }
 </style>

@@ -14,27 +14,24 @@
 
 <style>
   .game-form-card {
-    position: relative;
     display: flex;
     flex-direction: column;
-    width: min(100%, 30rem);
-    overflow: hidden;
+    width: min(100%, 32rem);
+    min-width: 0;
     margin-inline: auto;
-    color: var(--card-foreground);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64)),
-      rgba(255, 255, 255, 0.72);
-    border-radius: var(--radius);
-    box-shadow:
-      0 18px 46px rgba(16, 16, 20, 0.075),
-      inset 0 1px 0 rgba(255, 255, 255, 0.74);
+    overflow: hidden;
+    color: var(--color-foreground);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xs);
   }
 
   .game-form-card :global([data-slot="card-header"]) {
-    padding: 1rem 1rem 0.72rem;
+    padding: var(--space-5) var(--space-5) var(--space-3);
   }
 
   .game-form-card :global([data-slot="card-content"]) {
-    padding: 0 1rem 1rem;
+    padding: 0 var(--space-5) var(--space-5);
   }
 </style>

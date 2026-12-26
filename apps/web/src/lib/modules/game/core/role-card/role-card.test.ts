@@ -29,12 +29,13 @@ describe("RoleCard", () => {
     expect(screen.getByText("Round 1")).toBeTruthy();
   });
 
-  test("shows ??? when role is not guessed", () => {
+  test("seals the identity when the role is not guessed", () => {
     render(RoleCard, {
       props: { role: { ...baseRole, isGuessed: false }, isCurrentUser: false },
     });
 
-    expect(screen.getByText("???")).toBeTruthy();
+    expect(screen.getByText("Secret identity")).toBeTruthy();
+    expect(screen.queryByText("Einstein")).toBeNull();
   });
 
   test("shows role name when guessed", () => {

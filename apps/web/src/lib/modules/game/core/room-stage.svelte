@@ -17,21 +17,13 @@
 
 <style>
   .phase-stage {
-    animation: phase-stage-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: phase-stage-enter var(--duration-enter) var(--ease-out) both;
   }
 
   @keyframes phase-stage-enter {
-    0% {
+    from {
       opacity: 0;
-      transform: translateY(12px);
-    }
-    20% {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
+      transform: translateY(8px);
     }
   }
 

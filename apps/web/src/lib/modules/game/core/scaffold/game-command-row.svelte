@@ -15,53 +15,36 @@
 <style>
   .game-command-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-2);
   }
 
   .game-command-row > :global([data-slot="button"]) {
-    min-width: 9.5rem;
-    min-height: 3.5rem;
-    padding-inline: 1.35rem;
-    font-size: 1rem;
+    min-width: 10rem;
   }
 
-  @media (min-width: 1024px) {
-    .game-command-row > :global([data-slot="button"]) {
-      min-width: 11rem;
-      min-height: 4rem;
-      padding-inline: 1.6rem;
-      font-size: 1.05rem;
-    }
-  }
-
-  @media (max-width: 640px) {
+  /* On a phone the row floats above the content so the main action stays under the thumb. */
+  @media (max-width: 639px) {
     .game-command-row {
-      align-items: stretch;
-      flex-direction: column;
       position: sticky;
-      bottom: 0.75rem;
+      bottom: var(--space-3);
       z-index: 8;
+      flex-direction: column;
+      align-items: stretch;
       width: 100%;
       min-width: 0;
-      padding: 0.65rem;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(16, 16, 20, 0.1);
-      border-radius: var(--radius);
-      box-shadow: 0 18px 44px rgba(16, 16, 20, 0.14);
-      backdrop-filter: blur(18px);
+      padding: var(--space-2);
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
     }
 
     .game-command-row > :global(*) {
       width: 100%;
       justify-content: center;
-    }
-
-    .game-command-row > :global([data-slot="button"]) {
-      min-height: 3.75rem;
-      font-size: 1.04rem;
     }
   }
 </style>
