@@ -4,6 +4,7 @@ packages:
   - "packages/server/*"
   - "packages/web/*"
   - "packages/games/*"
+  - "packages/client/*"
 
 allowBuilds:
   esbuild: true

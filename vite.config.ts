@@ -21,6 +21,8 @@ export default defineConfig({
           "pnpm --dir packages/games/quiz run typecheck",
           "pnpm --dir packages/games/signal run typecheck",
           "pnpm --dir packages/games/registry run typecheck",
+          "pnpm --dir packages/client/session run typecheck",
+          "pnpm --dir packages/client/atom-svelte run typecheck",
           "pnpm --dir apps/server run typecheck",
           "pnpm --dir apps/tv run typecheck",
         ].join(" && "),
@@ -58,6 +60,13 @@ export default defineConfig({
         test: {
           name: "tv",
           include: ["apps/tv/src/**/*.test.ts"],
+          server: { deps: { inline: EFFECT_VITEST_INLINE } },
+        },
+      },
+      {
+        test: {
+          name: "client",
+          include: ["packages/client/session/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },

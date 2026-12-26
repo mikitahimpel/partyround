@@ -1,0 +1,82 @@
+import { Option } from "effect";
+import { describe, expect, it } from "vitest";
+import type { RoomState, Seat, ServerMessage } from "@partyround/game-core";
+import type { WhoAmIEvent, WhoAmIView } from "@partyround/game-who-am-i";
+import { CloseReason, ConnectionEvent, ConnectionState } from "../connection/connection-state";
+import { initialSession, transitionSession } from "./room-session-machine";
+import { RoomSessionState, SessionInput, type SessionState } from "./room-session-state";
+import { ActionRejected } from "./session-errors";
+
+type Message = ServerMessage<WhoAmIView, WhoAmIEvent>;
+type Input = SessionInput<WhoAmIView, WhoAmIEvent>;
+type State = SessionState<WhoAmIView, WhoAmIEvent>;
+
+const ana: Seat = {
+  playerId: "ana",
+  name: "Ana",
+  role: "host",
+  presence: "online",
+  readiness: "waiting",
+};
+
+const lobby: RoomState<WhoAmIView> = { _tag: "Lobby", seats: [ana] };
+const playing: RoomState<WhoAmIView> = {
+  _tag: "Playing",
+  seats: [ana],
+  game: { _tag: "Writing", round: 1, roles: [] },
+};
+
+const server = (message: Message): Input => SessionInput.Server({ message });
+const connection = (event: ConnectionEvent): Input => SessionInput.Connection({ event });
+const run = (inputs: ReadonlyArray<Input>, from: State = initialSession()) =>
+  inputs.reduce<State>(transitionSession, from);
+
+const snapshot = (room: RoomState<WhoAmIView>) => server({ _tag: "Snapshot", room });
+const rejected = server({ _tag: "Rejected", reason: "NotHost", message: "Only the host" });
+const joined = server({
+  _tag: "Event",
+  event: { _tag: "PlayerJoined", playerId: "ben", name: "Ben" },
+});
+
+const roomOf = (state: State) => (state.room._tag === "Live" ? state.room.room : undefined);
+
+describe("room session machine", () => {
+  it("joins with the first snapshot and follows later ones", () => {
+    expect(run([]).room).toEqual(RoomSessionState.Joining());
+    expect(roomOf(run([snapshot(lobby)]))).toEqual(lobby);
+    expect(roomOf(run([snapshot(lobby), snapshot(playing)]))).toEqual(playing);
+  });
+
+  it("ignores events and rejections before the first snapshot", () => {
+    expect(run([joined, rejected]).room).toEqual(RoomSessionState.Joining());
+  });
+
+  it("keeps the latest event and rejection until dismissed", () => {
+    const state = run([snapshot(lobby), joined, rejected]);
+    expect(state.room._tag === "Live" && Option.isSome(state.room.lastEvent)).toBe(true);
+    const rejection = state.room._tag === "Live" ? state.room.rejection : Option.none();
+    expect(Option.getOrUndefined(rejection)).toEqual(
+      new ActionRejected({ reason: "NotHost", message: "Only the host" }),
+    );
+    const dismissed = run([SessionInput.Dismiss()], state);
+    expect(dismissed.room._tag === "Live" && Option.isNone(dismissed.room.rejection)).toBe(true);
+  });
+
+  it("keeps the room while the connection reconnects", () => {
+    const state = run([
+      connection(ConnectionEvent.Dial()),
+      connection(ConnectionEvent.Opened()),
+      snapshot(playing),
+      connection(ConnectionEvent.Dropped({ message: "1006" })),
+    ]);
+    expect(state.connection).toEqual(ConnectionState.Reconnecting({ attempt: 1 }));
+    expect(roomOf(state)).toEqual(playing);
+  });
+
+  it("records why the session closed", () => {
+    const closed = connection(ConnectionEvent.Close({ reason: CloseReason.GaveUp({ attempts: 8 }) }));
+    expect(run([closed]).connection).toEqual(
+      ConnectionState.Closed({ reason: CloseReason.GaveUp({ attempts: 8 }) }),
+    );
+  });
+});
