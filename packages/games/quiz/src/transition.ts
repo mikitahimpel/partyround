@@ -10,7 +10,7 @@ import {
   type Transition,
 } from "@partyround/game-core";
 import type { QuizQuestion, QuizTeam } from "@partyround/schema";
-import { scoreAnswer } from "./scoring";
+import { scoreAnswer, teamScores } from "./scoring";
 import type { QuizAction, QuizEvent, QuizState, SubmitAnswer } from "./schema";
 
 type QuizTransition = Transition<QuizState, QuizEvent, QuizAction>;
@@ -56,7 +56,7 @@ const advance = (state: Answering, events: ReadonlyArray<QuizEvent>): QuizTransi
   const { index: _finished, ...roundOver } = state;
   return step({ ...roundOver, _tag: "RoundOver" }, [
     ...events,
-    { _tag: "RoundEnded", round: state.round },
+    { _tag: "RoundEnded", round: state.round, teamScores: teamScores(state.teams, state.answers) },
   ]);
 };
 

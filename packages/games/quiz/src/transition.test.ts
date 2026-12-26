@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { QuizAction, QuizState } from "./schema";
 import {
   answering,
+  answerAll,
   apply,
   applyOk,
   HOST,
@@ -108,5 +109,82 @@ describe("Quiz transition", () => {
       round: 2,
       teams: [],
     });
+  });
+
+  it("scores a correct answer with the question's points and a wrong one with 0", () => {
+    const right = { _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["a"] } as const;
+    const wrong = { ...right, selectedOptionIds: ["b"] };
+    const afterRight = applyOk(answering(), HOST, right);
+    const afterBoth = applyOk(afterRight, "ben", wrong);
+    if (afterBoth._tag !== "Answering") throw new Error("expected Answering");
+    expect(
+      afterBoth.answers.map((answer) => [answer.userId, answer.isCorrect, answer.points]),
+    ).toEqual([
+      [HOST, true, 20],
+      ["ben", false, 0],
+    ]);
+  });
+
+  it("scores text answers trimmed and case-insensitively, keeping what was typed", () => {
+    const onText = applyOk(answering(), HOST, actions.SubmitAnswer);
+    const typed = applyOk(applyOk(onText, "ben", actions.SubmitAnswer), HOST, {
+      _tag: "SubmitAnswer",
+      questionId: "q2",
+      selectedOptionIds: [],
+      textAnswer: " PARIS ",
+    });
+    if (typed._tag !== "Answering") throw new Error("expected Answering");
+    expect(typed.answers.at(-1)).toMatchObject({
+      selectedOptionIds: ["paris"],
+      textAnswer: " PARIS ",
+      isCorrect: true,
+      points: 10,
+    });
+  });
+
+  it("scores a legacy text answer sent as the first selected option", () => {
+    const onText = answerAll(answering(), actions.SubmitAnswer);
+    const legacy = applyOk(onText, HOST, {
+      _tag: "SubmitAnswer",
+      questionId: "q2",
+      selectedOptionIds: [" Paris "],
+    });
+    if (legacy._tag !== "Answering") throw new Error("expected Answering");
+    expect(legacy.answers.at(-1)).toMatchObject({
+      selectedOptionIds: ["paris"],
+      textAnswer: " Paris ",
+      isCorrect: true,
+    });
+  });
+
+  it("sums each team's points when the round ends", () => {
+    const teams = [
+      { id: "t1", name: "Owls", playerIds: [HOST] },
+      { id: "t2", name: "Foxes", playerIds: ["ben"] },
+    ];
+    const withTeams = applyOk(planning(), HOST, { _tag: "CreateTeams", teams });
+    const running = applyOk(withTeams, HOST, { _tag: "Configure", questions: QUESTIONS });
+    const right = { _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["a"] } as const;
+    const first = applyOk(applyOk(running, HOST, right), "ben", {
+      ...right,
+      selectedOptionIds: [],
+    });
+    const text = { _tag: "SubmitAnswer", questionId: "q2", textAnswer: "paris" } as const;
+    const last = Result.getOrThrow(apply(applyOk(first, HOST, text), "ben", text));
+    expect(last.events.at(-1)).toEqual({
+      _tag: "RoundEnded",
+      round: 1,
+      teamScores: [
+        { teamId: "t1", score: 30 },
+        { teamId: "t2", score: 10 },
+      ],
+    });
+  });
+
+  it("advances once every connected player answered, ignoring disconnected ones", () => {
+    const connected = { players: [HOST] };
+    const step = Result.getOrThrow(apply(answering(), HOST, actions.SubmitAnswer, connected));
+    expect(step.state).toMatchObject({ _tag: "Answering", index: 1 });
+    expect(step.events.at(-1)).toEqual({ _tag: "QuestionAdvanced", index: 1 });
   });
 });

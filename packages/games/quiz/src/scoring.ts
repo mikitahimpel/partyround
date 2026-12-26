@@ -1,5 +1,5 @@
-import type { QuizAnswer, QuizQuestion } from "@partyround/schema";
-import type { SubmitAnswer } from "./schema";
+import type { QuizAnswer, QuizQuestion, QuizTeam } from "@partyround/schema";
+import type { SubmitAnswer, TeamScore } from "./schema";
 
 const DEFAULT_QUESTION_POINTS = 10;
 
@@ -43,3 +43,17 @@ export const scoreAnswer = (
     points: isCorrect ? (question.points ?? DEFAULT_QUESTION_POINTS) : 0,
   };
 };
+
+const pointsOf = (answers: ReadonlyArray<QuizAnswer>, playerId: string) =>
+  answers
+    .filter((answer) => answer.userId === playerId)
+    .reduce((sum, answer) => sum + answer.points, 0);
+
+export const teamScores = (
+  teams: ReadonlyArray<QuizTeam>,
+  answers: ReadonlyArray<QuizAnswer>,
+): ReadonlyArray<TeamScore> =>
+  teams.map((team) => ({
+    teamId: team.id,
+    score: team.playerIds.reduce((sum, playerId) => sum + pointsOf(answers, playerId), 0),
+  }));

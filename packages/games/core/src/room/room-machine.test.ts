@@ -75,6 +75,26 @@ describe("room machine", () => {
     );
   });
 
+  it("ignores a disconnected player's readiness when starting", () => {
+    const withGhost = applyAll([
+      ...hostAndGuest,
+      { _tag: "Join", playerId: "ghost", name: "Ghost", role: "guest" },
+      { _tag: "Leave", playerId: "ghost" },
+      { _tag: "Ready", playerId: "host" },
+      { _tag: "Ready", playerId: "guest" },
+    ]);
+    const step = Result.getOrThrow(apply(withGhost, { _tag: "Start", playerId: "host" }));
+    expect(step.state._tag).toBe("Starting");
+  });
+
+  it("refuses a stale start once the room left the lobby", () => {
+    const starting = applyAll([...readyLobby, { _tag: "Start", playerId: "host" }]);
+    expect(rejection(starting, { _tag: "Start", playerId: "host" })).toBe("WrongPhase");
+    expect(rejection(applyAll(startedRoom), { _tag: "Start", playerId: "host" })).toBe(
+      "WrongPhase",
+    );
+  });
+
   it("begins the game when the countdown fires", () => {
     const state = applyAll(startedRoom);
     expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "Counting", count: 0 } });

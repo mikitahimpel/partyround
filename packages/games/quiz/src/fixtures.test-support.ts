@@ -44,8 +44,12 @@ export const actor = (playerId: string): Actor => ({
   role: playerId === HOST ? "host" : "guest",
 });
 
-export const apply = (state: QuizState, playerId: string, action: QuizAction) =>
-  Quiz.transition(state, { actor: actor(playerId), action }, context());
+export const apply = (
+  state: QuizState,
+  playerId: string,
+  action: QuizAction,
+  overrides: Partial<GameContext> = {},
+) => Quiz.transition(state, { actor: actor(playerId), action }, context(overrides));
 
 export const applyOk = (state: QuizState, playerId: string, action: QuizAction) =>
   Result.getOrThrow(apply(state, playerId, action)).state;

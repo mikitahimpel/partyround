@@ -38,12 +38,15 @@ export const QuizAction = Schema.TaggedUnion({
 export type QuizAction = typeof QuizAction.Type;
 export type SubmitAnswer = typeof QuizAction.cases.SubmitAnswer.Type;
 
+export const TeamScore = Schema.Struct({ teamId: Schema.String, score: Schema.Number });
+export type TeamScore = typeof TeamScore.Type;
+
 export const QuizEvent = Schema.TaggedUnion({
   TeamsCreated: { teamCount: Schema.Number },
   QuizStarted: { questionCount: Schema.Number },
   AnswerSubmitted: { playerId: PlayerId, questionId: Schema.String },
   QuestionAdvanced: { index: Schema.Number },
-  RoundEnded: { round: Schema.Number },
+  RoundEnded: { round: Schema.Number, teamScores: Schema.Array(TeamScore) },
   RoundStarted: { round: Schema.Number },
 });
 export type QuizEvent = typeof QuizEvent.Type;
