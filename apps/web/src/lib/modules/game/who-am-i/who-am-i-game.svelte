@@ -28,6 +28,9 @@
   let { status, model, players, userId, isAdmin, isSending, onAction }: Props = $props();
 
   const sortedRoles = $derived(model.roles);
+  const playerNames = $derived(
+    new Map(players.map((player) => [player.userId, player.displayName] as const)),
+  );
   const guessedCount = $derived(sortedRoles.filter((role) => role.isGuessed).length);
   const currentMystery = $derived(
     model.turnRole ?? sortedRoles.find((role) => !role.isGuessed) ?? sortedRoles[0],
@@ -186,7 +189,11 @@
             {/if}
             <PlayerListGrid class="who-card-table">
               {#each sortedRoles as role}
-                <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+                <RoleCard
+                  {role}
+                  isCurrentUser={role.createdTo === userId}
+                  seatName={playerNames.get(role.createdTo)}
+                />
               {/each}
             </PlayerListGrid>
 
@@ -196,7 +203,11 @@
             </div>
             <PlayerListGrid class="who-card-table">
               {#each sortedRoles as role}
-                <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+                <RoleCard
+                  {role}
+                  isCurrentUser={role.createdTo === userId}
+                  seatName={playerNames.get(role.createdTo)}
+                />
               {/each}
             </PlayerListGrid>
             {#if isAdmin}
@@ -231,7 +242,11 @@
             </header>
             <PlayerListGrid class="who-card-table">
               {#each sortedRoles as role}
-                <RoleCard {role} isCurrentUser={role.createdTo === userId} />
+                <RoleCard
+                  {role}
+                  isCurrentUser={role.createdTo === userId}
+                  seatName={playerNames.get(role.createdTo)}
+                />
               {/each}
             </PlayerListGrid>
           </section>

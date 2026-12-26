@@ -12,12 +12,21 @@ describe("RoleCard", () => {
     isGuessed: false,
   };
 
-  test("renders the createdTo user id", () => {
+  test("falls back to the createdTo user id", () => {
     render(RoleCard, {
       props: { role: baseRole, isCurrentUser: false },
     });
 
     expect(screen.getByText("u2")).toBeTruthy();
+  });
+
+  test("names the seat holder when their name is known", () => {
+    render(RoleCard, {
+      props: { role: baseRole, isCurrentUser: false, seatName: "Ben" },
+    });
+
+    expect(screen.getByText("Ben")).toBeTruthy();
+    expect(screen.getByText("Round 1")).toBeTruthy();
   });
 
   test("shows ??? when role is not guessed", () => {
