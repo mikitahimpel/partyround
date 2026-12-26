@@ -1,4 +1,5 @@
 import { Effect, Layer, Option, Redacted } from "effect";
+import { builtInDeck } from "@partyround/game-signal";
 import type { Room } from "@partyround/schema";
 import { AuthService } from "../lib/modules/auth";
 import { AiGateway, type AiOperations } from "../lib/modules/game";
@@ -61,6 +62,7 @@ export const fakeAiOperations = (overrides: Partial<AiOperations> = {}): AiOpera
   suggestRoles: () => Effect.succeed(["Albert Einstein"]),
   draftQuiz: () => Effect.succeed({ questions: [sampleQuestion] }),
   chat: () => Effect.succeed({ reply: "Done" }),
+  generateSignalDeck: ({ locale }) => Effect.succeed({ ...builtInDeck(locale), id: "ai:test" }),
   ...overrides,
 });
 

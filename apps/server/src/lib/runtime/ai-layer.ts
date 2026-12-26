@@ -7,6 +7,7 @@ import {
   QuizChatService,
   QuizGeneratorService,
   RoleSuggesterService,
+  SignalDeckGeneratorService,
 } from "../modules/game";
 import { AiConfig } from "./config";
 import { WorkerEnv } from "./worker-env";
@@ -20,6 +21,7 @@ const configuredGateway = (model: AiModelConfig) =>
         RoleSuggesterService.layer,
         QuizGeneratorService.layer,
         QuizChatService.layer,
+        SignalDeckGeneratorService.layer,
       ).pipe(Layer.provide(makeAiModelLayer(model))),
     ),
     Layer.provide(coverImagesLive),

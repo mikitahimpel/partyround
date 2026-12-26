@@ -1,4 +1,5 @@
 import { Context, Effect, Layer, Option } from "effect";
+import type { Deck } from "@partyround/game-signal";
 import type { QuizConfig, QuizQuestion } from "@partyround/schema";
 import type { DatabaseError } from "@partyround/db";
 import type { AiGenerationError } from "../game-errors";
@@ -7,6 +8,7 @@ import { CoverImageService } from "./cover-image";
 import { QuizChatService, type QuizChatRequest, type QuizChatReplySpec } from "./quiz-chat";
 import { hashQuestion, QuizGeneratorService } from "./quiz-generator";
 import { RoleSuggesterService } from "./role-suggester";
+import { SignalDeckGeneratorService, type SignalDeckRequest } from "./signal-deck-generator";
 
 export type QuizDraftRequest = {
   readonly userId: string;
@@ -28,6 +30,9 @@ export type AiOperations = {
     request: QuizDraftRequest,
   ) => Effect.Effect<QuizDraft, AiGenerationError | DatabaseError>;
   readonly chat: (request: QuizChatRequest) => Effect.Effect<QuizChatReplySpec, AiGenerationError>;
+  readonly generateSignalDeck: (
+    request: SignalDeckRequest,
+  ) => Effect.Effect<Deck, AiGenerationError>;
 };
 
 export class AiGateway extends Context.Service<
@@ -44,6 +49,7 @@ export class AiGateway extends Context.Service<
       const quizChat = yield* QuizChatService;
       const coverImages = yield* CoverImageService;
       const quizRepository = yield* QuizRepository;
+      const signalDecks = yield* SignalDeckGeneratorService;
 
       const coverFor = (prompt: string | undefined) =>
         prompt === undefined ? Effect.undefined : coverImages.generate(prompt);
@@ -72,6 +78,7 @@ export class AiGateway extends Context.Service<
           suggestRoles: roleSuggester.suggest,
           draftQuiz,
           chat: quizChat.chat,
+          generateSignalDeck: signalDecks.generate,
         }),
       });
     }),
