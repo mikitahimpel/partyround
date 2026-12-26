@@ -469,12 +469,28 @@ importers:
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../quiz
+      '@partyround/game-signal':
+        specifier: workspace:*
+        version: link:../signal
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../who-am-i
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../shared/schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  packages/games/signal:
+    dependencies:
+      '@partyround/game-core':
+        specifier: workspace:*
+        version: link:../core
       effect:
         specifier: 'catalog:'
         version: 4.2.2

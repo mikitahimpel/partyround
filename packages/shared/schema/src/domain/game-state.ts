@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-export const GameModeId = Schema.Literals(["who-am-i", "quiz"]);
+export const GameModeId = Schema.Literals(["who-am-i", "quiz", "signal"]);
 export type GameModeId = typeof GameModeId.Type;
 
 export const GameStatus = Schema.Literals([

@@ -33,7 +33,9 @@
 </script>
 
 <script lang="ts">
-  type Mode = "who-am-i" | "quiz";
+  import type { GameModeId } from "@partyround/schema";
+
+  type Mode = GameModeId;
 
   type Props = {
     code: string | null | undefined;
