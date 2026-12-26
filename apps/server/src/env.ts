@@ -1,6 +1,7 @@
 export type Env = {
   DB: D1Database;
   ROOM_DO: DurableObjectNamespace;
+  MCP_DO: DurableObjectNamespace;
   IMAGES: R2Bucket;
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;

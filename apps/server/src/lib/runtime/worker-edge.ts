@@ -1,11 +1,12 @@
-import { ByteSize, Effect, Layer, ManagedRuntime } from "effect";
+import { ByteSize, Effect, Layer, ManagedRuntime, Option } from "effect";
 import { HttpIncomingMessage, HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
 import { PartyRoundApi } from "@partyround/protocol";
 import type { Env } from "../../env";
 import { AuthenticationLive } from "../http/authentication";
 import { ApiHandlersLive } from "../http/handlers";
-import { AuthService } from "../modules/auth";
+import { AuthAdapter, AuthService } from "../modules/auth";
+import { MCP_PATH, unverifiedSubject } from "../modules/mcp";
 import { AppServicesLive } from "./app-layer";
 import { WorkerEnv } from "./worker-env";
 
@@ -13,6 +14,16 @@ const MAX_BODY_KIBIBYTES = 128;
 const AUTH_PREFIX = "/auth/";
 // A player joins at /ws/room/:code, a paired display watches at /ws/room/:code/display.
 const ROOM_SOCKET_PATH = /^\/ws\/room\/([^/]+)(?:\/display)?$/;
+// OAuth discovery for MCP clients (RFC 8414, RFC 9728, OIDC), served by better-auth's provider.
+const OAUTH_DISCOVERY_DOCUMENTS = [
+  "oauth-authorization-server",
+  "oauth-protected-resource",
+  "openid-configuration",
+];
+const OAUTH_DISCOVERY_PATH = new RegExp(
+  `^/\\.well-known/(?:${OAUTH_DISCOVERY_DOCUMENTS.join("|")})(?:/|$)`,
+);
+const UNAUTHORIZED = 401;
 
 const BodyLimitLive = Layer.succeed(
   HttpIncomingMessage.MaxBodySize,
@@ -65,11 +76,29 @@ const handleAuth = async (edge: WorkerEdge, request: Request) => {
 const proxyRoomSocket = (env: Env, roomCode: string, request: Request) =>
   env.ROOM_DO.get(env.ROOM_DO.idFromName(decodeURIComponent(roomCode))).fetch(request);
 
+// A token without a readable subject cannot pick a user's MCP Durable Object; better-auth answers
+// with the challenge that starts (or restarts) the client's authorization.
+const challengeMcp = (edge: WorkerEdge, request: Request) =>
+  edge.runtime.runPromise(
+    AuthAdapter.use((auth) => {
+      const refuse = async () => new Response(null, { status: UNAUTHORIZED });
+      return Effect.promise(() => auth.guardMcpRequest(refuse)(request));
+    }),
+  );
+
+const routeMcp = (env: Env, request: Request) => {
+  const subject = unverifiedSubject(request);
+  if (Option.isNone(subject)) return challengeMcp(edgeFor(env), request);
+  return env.MCP_DO.get(env.MCP_DO.idFromName(subject.value)).fetch(request);
+};
+
 export const handleWorkerRequest = (request: Request, env: Env): Promise<Response> => {
   const { pathname } = new URL(request.url);
   const roomSocket = ROOM_SOCKET_PATH.exec(pathname);
   if (roomSocket) return proxyRoomSocket(env, roomSocket[1]!, request);
+  if (pathname === MCP_PATH) return routeMcp(env, request);
   const edge = edgeFor(env);
   if (pathname.startsWith(AUTH_PREFIX)) return handleAuth(edge, request);
+  if (OAUTH_DISCOVERY_PATH.test(pathname)) return handleAuth(edge, request);
   return edge.api(request);
 };
