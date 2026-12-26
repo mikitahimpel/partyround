@@ -27,11 +27,17 @@ const seat = (playerId: string, name: string, readiness: Seat["readiness"]): Sea
 });
 const seats = [seat("maya", "Maya", "ready"), seat("leo", "Leo", "waiting")];
 
-const stage = createRawSnippet((game: () => { readonly title: string }) => ({
-  render: () => `<p>${game().title}</p>`,
+type Game = { readonly title: string };
+
+// `render` cannot pass the component's type argument, so the stage sees the game as unknown.
+const titleOf = (game: unknown) =>
+  typeof game === "object" && game !== null && "title" in game ? String(game.title) : "";
+
+const stage = createRawSnippet((game: () => unknown, _seats: () => ReadonlyArray<Seat>) => ({
+  render: () => `<p>${titleOf(game())}</p>`,
 }));
 
-const renderRoom = (state: RoomState<{ readonly title: string }> | null) =>
+const renderRoom = (state: RoomState<Game> | null) =>
   render(DisplayRoom, {
     props: {
       room,
