@@ -13,3 +13,5 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.test
+# Paraglide compiler cache, regenerated on every build
+apps/web/project.inlang/cache/paraglide-js/
