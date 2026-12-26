@@ -1,0 +1,4 @@
+{
+  "extends": "../../../tv/tsconfig.react-native.json",
+  "include": ["src"]
+}
