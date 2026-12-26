@@ -16,6 +16,10 @@
     {
       "name": "0003_display_pairing.sql",
       "sha256": "1fa4a52066ed60241bcdf0334277506fc4880d58f76e3ab5ee9ef01195d12f5c"
+    },
+    {
+      "name": "0004_library.sql",
+      "sha256": "f8a33965cbfff4a998c604e7ab8d8e1222bc177a1b3f60ea29229cb005e0cbe3"
     }
   ]
 }
