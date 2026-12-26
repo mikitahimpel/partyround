@@ -3,6 +3,7 @@ import { Data } from "effect";
 export type CloseReason = Data.TaggedEnum<{
   Left: {};
   GaveUp: { readonly attempts: number };
+  Revoked: {};
 }>;
 export const CloseReason = Data.taggedEnum<CloseReason>();
 
