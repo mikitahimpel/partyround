@@ -27,3 +27,4 @@ export * from "./atoms/display-host-atoms";
 export * from "./atoms/display-pairing-atoms";
 export * from "./atoms/display-runtime";
 export * from "./atoms/display-session-atoms";
+export * from "./atoms/library-atoms";
