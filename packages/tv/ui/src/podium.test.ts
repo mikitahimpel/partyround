@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 
 import { boardRows, scoreBoard, type BoardRow } from "./board.ts";
-import { podiumPlaces } from "./podium.ts";
+import { podiumPlaces, rankedRows, winnerDetail, winnerHeadline } from "./podium.ts";
 
 const row = (name: string, points: number | null): BoardRow => ({
   id: name,
@@ -30,5 +30,29 @@ describe("podiumPlaces", () => {
       { rank: 1, names: ["Ana"] },
       { rank: 2, names: ["Ben", "Chloé"] },
     ]);
+  });
+});
+
+const ranked = (rows: ReadonlyArray<BoardRow>) => rankedRows(rows);
+
+describe("final standings", () => {
+  it("uses competition ranking", () => {
+    const rows = ranked([row("Ana", 20), row("Chloé", 20), row("Emi", 14), row("Ben", 9)]);
+    expect(rows.map((entry) => entry.rank)).toEqual([1, 1, 3, 4]);
+  });
+
+  it("names everyone tied for first in the headline", () => {
+    expect(winnerHeadline(ranked([row("Ana", 20), row("Chloé", 20), row("Ben", 2)]))).toBe(
+      "Ana & Chloé win",
+    );
+    expect(winnerHeadline(ranked([row("Ana", 3), row("Ben", 3), row("Chloé", 3)]))).toBe(
+      "Ana, Ben & Chloé win",
+    );
+    expect(winnerHeadline(ranked([row("Ana", 3), row("Ben", 1)]))).toBe("Ana wins");
+  });
+
+  it("says what the winners scored", () => {
+    expect(winnerDetail(ranked([row("Ana", 20), row("Chloé", 20)]))).toBe("Tied at 20 points");
+    expect(winnerDetail(ranked([row("Ana", 1), row("Ben", 0)]))).toBe("With 1 point");
   });
 });

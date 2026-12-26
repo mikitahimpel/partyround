@@ -1,27 +1,35 @@
-import { typeScale } from "@partyround/design-tokens";
 import { describe, expect, it } from "@effect/vitest";
 
 import { playerColor, seatColors, tvColors } from "./colors.ts";
 import { reanimatedSpring } from "./focus.ts";
-import { TV_MIN_FONT_SIZE, TV_TYPE_SCALE, tvTypeScale } from "./typography.ts";
+import { answerColor, answerColors, stageColors } from "./stage.ts";
+import { stageType, TV_MIN_FONT_SIZE } from "./stage-type.ts";
 
 const HEX_COLOR = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
 
 describe("tv theme", () => {
-  it("doubles the web type scale and never goes below the tvOS minimum", () => {
-    expect(tvTypeScale.display.fontSize).toBe(typeScale.display.sizePx * TV_TYPE_SCALE);
-    const sizes = Object.values(tvTypeScale).map((style) => style.fontSize);
+  it("never sets stage type below the tvOS minimum", () => {
+    const sizes = Object.values(stageType).map((style) => style.fontSize);
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(TV_MIN_FONT_SIZE);
   });
 
-  it("uses weights React Native can render", () => {
-    expect(tvTypeScale.display.fontWeight).toBe("700");
-    expect(tvTypeScale.body.fontWeight).toBe("400");
+  it("sets big headings tight and small labels open", () => {
+    expect(stageType.headline.letterSpacing).toBeLessThan(0);
+    expect(stageType.eyebrow.letterSpacing).toBeGreaterThan(0);
   });
 
-  it("converts every colour token to hex", () => {
-    const colors = [...Object.values(tvColors), ...seatColors];
+  it("uses hex colours throughout", () => {
+    const colors = [
+      ...Object.values(tvColors),
+      ...Object.values(stageColors),
+      ...seatColors,
+      ...answerColors,
+    ];
     expect(colors.every((color) => HEX_COLOR.test(color))).toBe(true);
+  });
+
+  it("cycles answer colours past the fourth answer", () => {
+    expect(answerColor(4)).toBe(answerColors[0]);
   });
 
   it("gives a player the colour of their seat", () => {

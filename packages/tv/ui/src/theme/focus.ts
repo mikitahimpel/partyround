@@ -5,12 +5,6 @@ export type TvSpringConfig = {
   readonly duration: number;
 };
 
-// tvOS lifts a focused card by roughly a tenth; less is lost at 3 m, more crowds neighbours.
-export const FOCUS_LIFT_SCALE = 1.1;
-export const FOCUS_SHADOW_OPACITY = 0.45;
-export const FOCUS_SHADOW_RADIUS = 36;
-export const FOCUS_SHADOW_OFFSET_Y = 18;
-
 const MILLIS_PER_SECOND = 1000;
 
 export function reanimatedSpring(spring: Spring): TvSpringConfig {
