@@ -5,7 +5,7 @@ import { Effect, Layer, Schema } from "effect";
 import { SqliteClient } from "@effect/sql-sqlite-do";
 import { TestClock } from "effect/testing";
 import type { Room } from "@partyround/schema";
-import { RoomAlarm, RoomConnections } from "./room-connections";
+import { RoomAlarm, RoomConnections, Viewer } from "./room-connections";
 import { RoomStore } from "./room-store";
 
 // Adapts node:sqlite to the slice of the Durable Object SqlStorage API the Effect client uses.
@@ -34,16 +34,23 @@ export const room = (overrides: Partial<Room> = {}): Room => ({
   ...overrides,
 });
 
-export const makeRoomHost = (players: ReadonlyArray<string>) => {
-  const outbox = new Map<string, Array<unknown>>(players.map((player) => [player, []]));
+export const makeRoomHost = (
+  players: ReadonlyArray<string>,
+  displays: ReadonlyArray<string> = [],
+) => {
+  const viewers = [...players, ...displays];
+  const outbox = new Map<string, Array<unknown>>(viewers.map((viewer) => [viewer, []]));
   const alarms: Array<number> = [];
+  const connectionTo = (viewer: Viewer, name: string) => ({
+    viewer,
+    connectionId: `${name}-socket`,
+    send: (message: string) => void outbox.get(name)?.push(JSON.parse(message)),
+  });
   const connections = Layer.succeed(RoomConnections, {
-    list: () =>
-      players.map((playerId) => ({
-        playerId,
-        connectionId: `${playerId}-socket`,
-        send: (message: string) => outbox.get(playerId)?.push(JSON.parse(message)),
-      })),
+    list: () => [
+      ...players.map((playerId) => connectionTo(Viewer.Player({ playerId }), playerId)),
+      ...displays.map((displayId) => connectionTo(Viewer.Display({ displayId }), displayId)),
+    ],
   });
   const alarm = Layer.succeed(RoomAlarm, { scheduleAt: (at: number) => void alarms.push(at) });
   const store = RoomStore.layer.pipe(Layer.provide(SqliteClient.layer({ db: memorySqlStorage() })));

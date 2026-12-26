@@ -1,6 +1,14 @@
 export { QuizRepository } from "./quiz-repository";
 export { RoomStore, type StoredRoom } from "./room-store";
-export { RoomAlarm, RoomConnections, shouldMarkPlayerDisconnected } from "./room-connections";
+export {
+  RoomAlarm,
+  RoomConnections,
+  shouldMarkPlayerDisconnected,
+  Viewer,
+  type RoomConnection,
+} from "./room-connections";
+export { connectDisplay, DISPLAY_REVOKED_MESSAGE } from "./display-socket";
+export { isDisplay, readAttachment, SocketAttachment, viewerOf } from "./socket-attachment";
 export { IDLE_TIMEOUT_MS } from "./room-apply";
 export { AdmissionDenied, RoomNotOpened, RoomStoreError } from "./room-errors";
 export {

@@ -11,7 +11,8 @@ import { WorkerEnv } from "./worker-env";
 
 const MAX_BODY_KIBIBYTES = 128;
 const AUTH_PREFIX = "/auth/";
-const ROOM_SOCKET_PATH = /^\/ws\/room\/([^/]+)$/;
+// A player joins at /ws/room/:code, a paired display watches at /ws/room/:code/display.
+const ROOM_SOCKET_PATH = /^\/ws\/room\/([^/]+)(?:\/display)?$/;
 
 const BodyLimitLive = Layer.succeed(
   HttpIncomingMessage.MaxBodySize,
