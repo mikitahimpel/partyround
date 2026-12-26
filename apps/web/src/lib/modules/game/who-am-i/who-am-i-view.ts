@@ -1,6 +1,7 @@
 import type { WhoAmIModel } from "@partyround/game-who-am-i";
 import type { Player, Role } from "@partyround/schema";
-import { rankByScore, type RankedStanding } from "$lib/modules/game/core";
+import { rankByScore } from "@partyround/game-core";
+import type { RankedStanding } from "$lib/modules/game/core";
 
 export type WhoAmIStatus = "planning" | "playing" | "round-ended" | "finished";
 

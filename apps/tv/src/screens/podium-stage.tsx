@@ -33,14 +33,14 @@ function riseFor(rank: number) {
 }
 
 const widthOf = (place: PodiumPlace) =>
-  Math.min(STEP_WIDTH + (place.rows.length - 1) * TIED_EXTRA_WIDTH, STEP_MAX_WIDTH);
+  Math.min(STEP_WIDTH + (place.standings.length - 1) * TIED_EXTRA_WIDTH, STEP_MAX_WIDTH);
 
 const namesOf = (rows: ReadonlyArray<BoardRow>) => rows.map((row) => row.name).join(" · ");
 
 function pointsLabel(place: PodiumPlace) {
-  const points = place.rows[0]?.points ?? 0;
+  const points = place.standings[0]?.points ?? 0;
   const unit = points === 1 ? "point" : "points";
-  return place.rows.length > 1 ? `${points} ${unit} each` : `${points} ${unit}`;
+  return place.standings.length > 1 ? `${points} ${unit} each` : `${points} ${unit}`;
 }
 
 function Discs({ rows }: { readonly rows: ReadonlyArray<BoardRow> }) {
@@ -61,9 +61,9 @@ function PodiumStep({ place }: { readonly place: PodiumPlace }) {
       entering={riseFor(place.rank)}
       style={[styles.column, { width: widthOf(place) }]}
     >
-      <Discs rows={place.rows} />
+      <Discs rows={place.standings} />
       <TvText role="title-1" numberOfLines={2} style={styles.names}>
-        {namesOf(place.rows)}
+        {namesOf(place.standings)}
       </TvText>
       <TvText role="title-3" tone="muted">
         {pointsLabel(place)}

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { placesOf, rankByScore, splitPodium, type Standing } from "./standings";
+import { placesOf, rankByScore, splitPodium } from "./standings";
 
-const standing = (id: string, score: number): Standing => ({ id, name: id, score });
+const standing = (id: string, score: number) => ({ id, score });
+
+type Standing = ReturnType<typeof standing>;
 
 const ranksOf = (standings: ReadonlyArray<Standing>) =>
   rankByScore(standings).map((entry) => [entry.id, entry.rank]);

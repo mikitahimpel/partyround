@@ -5,7 +5,8 @@
   import FinishedRankedList from "./finished/finished-ranked-list.svelte";
   import GamePhase from "./scaffold/game-phase.svelte";
   import Podium from "./podium.svelte";
-  import { splitPodium, type RankedStanding } from "./podium/standings";
+  import { splitPodium } from "@partyround/game-core";
+  import type { RankedStanding } from "./podium/standings";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
