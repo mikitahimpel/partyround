@@ -43,7 +43,7 @@
     <div class="room-band__actions">{@render actions()}</div>
   {/if}
   <Badge variant={SIGNAL_BADGE[signal]} class="room-band__signal" aria-live="polite">
-    <i class="room-band__dot" class:is-live={signal === "live"} aria-hidden="true"></i>
+    <i class={["room-band__dot", signal === "live" && "is-live"]} aria-hidden="true"></i>
     {signalLabel}
   </Badge>
 </div>
