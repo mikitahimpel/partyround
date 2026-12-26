@@ -7,6 +7,7 @@
   import { connectionFor, credentialsAtom, roomAtom } from "@partyround/client-session";
   import { Alert } from "@partyround/ui/alert";
   import type { GameModeId } from "@partyround/schema";
+  import { PairDisplayDialog } from "$lib/modules/display";
   import { RoomLoadingState, roomKeyOf, signalOf, type RoomSignal } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
 
@@ -24,6 +25,9 @@
     loadFailed ? "offline" : connection ? signalOf(connection.current) : "syncing",
   );
   const statusLabel = $derived(signalLabel(signal));
+  const isOwner = $derived(
+    room !== null && Option.getOrNull(credentials.current)?.userId === room.createdBy,
+  );
   const modeLabel = $derived(roomModeLabel(room?.mode));
 
   function signalLabel(value: RoomSignal) {
@@ -55,6 +59,9 @@
         {m.room_layout_seats_label()} <span>{room ? m.room_layout_seats_value({ count: room.maxPlayers }) : m.room_layout_seats_unknown()}</span>
       </span>
     </div>
+    {#if room && isOwner}
+      <span class="room-status-band__display"><PairDisplayDialog roomCode={room.code} /></span>
+    {/if}
     <span
       class="room-status-band__signal"
       class:is-warning={signal !== "live"}
@@ -251,6 +258,14 @@
     border-radius: 999px;
   }
 
+  .room-status-band__display {
+    margin-left: auto;
+  }
+
+  .room-status-band__display + .room-status-band__signal {
+    margin-left: 0;
+  }
+
   .room-status-band__signal i {
     width: 0.42rem;
     height: 0.42rem;
@@ -294,10 +309,10 @@
 
     .room-status-band {
       display: grid;
-      grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+      grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
       grid-template-areas:
-        "back name signal"
-        "back meta signal";
+        "back name display signal"
+        "back meta display signal";
       column-gap: 0.65rem;
       row-gap: 0.18rem;
       align-items: center;
@@ -344,6 +359,11 @@
     .room-status-band__cell--seats,
     .room-status-band__sep {
       display: none;
+    }
+
+    .room-status-band__display {
+      grid-area: display;
+      margin-left: 0;
     }
 
     .room-status-band__signal {
