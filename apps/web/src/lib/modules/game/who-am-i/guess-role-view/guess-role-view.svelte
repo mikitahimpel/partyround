@@ -6,13 +6,13 @@
   import { getActionsContext } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
 
-  const { sendAction } = getActionsContext();
+  const { sendGame } = getActionsContext();
 
   let guess = $state("");
 
   function handleGuess() {
     if (!guess.trim()) return;
-    sendAction("guess-role", { guess: guess.trim() });
+    sendGame({ _tag: "Guess", guess: guess.trim() });
     guess = "";
   }
 </script>

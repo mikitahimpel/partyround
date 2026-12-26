@@ -12,7 +12,12 @@ export {
 } from "./questions-context";
 export { setAnswersContext, getAnswersContext, type AnswersContext } from "./answers-context";
 export { setTeamsContext, getTeamsContext, type TeamsContext } from "./teams-context";
-export { setActionsContext, getActionsContext, type ActionsContext } from "./actions-context";
+export {
+  setActionsContext,
+  getActionsContext,
+  type ActionsContext,
+  type GameActionMessage,
+} from "./actions-context";
 export {
   createPlayersCollection,
   createGameStateCollection,
@@ -21,7 +26,8 @@ export {
   createAnswersCollection,
   createTeamsCollection,
 } from "./collections";
-export { fetchRoomState, type RoomState } from "./room-state-fetcher";
+export { toRoomRows, type RoomRows } from "./room-rows";
+export { createRoomRowsSource } from "./room-rows-source";
 export { default as PlayerList } from "./player-list/player-list.svelte";
 export { default as RoleCard } from "./role-card/role-card.svelte";
 export { default as LobbyPhase } from "./lobby-phase.svelte";

@@ -1,11 +1,5 @@
 export { setApiClient, getApiClient, createApiClient, type ApiClient } from "./api-client";
-export {
-  createWsClient,
-  type WsClient,
-  type WsError,
-  type SyncEvent,
-  type SyncAction,
-} from "./ws-client";
+export { createWsClient, type RoomSnapshot, type WsClient, type WsRejection } from "./ws-client";
 export { setAuthContext, getAuthContext, type AuthContext } from "./auth-context";
 export {
   setSessionStore,
@@ -13,3 +7,4 @@ export {
   createSessionStore,
   type SessionStore,
 } from "./session-store";
+export { createListeners, type Listeners } from "./listeners";

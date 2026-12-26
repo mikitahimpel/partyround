@@ -125,7 +125,7 @@
   setPlayersContext({ collection: playersCollection as any, userId });
   setAnswersContext({ collection: answersCollection as any });
   setTeamsContext({ collection: teamsCollection as any });
-  setActionsContext({ sendAction: () => {} });
+  setActionsContext({ sendRoom: () => {}, sendGame: () => {} });
 </script>
 
 <svelte:head>

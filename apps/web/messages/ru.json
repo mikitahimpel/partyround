@@ -401,6 +401,8 @@
   "game_lobby_action_note_waiting": "Ждём, когда все отметятся как готовые.",
   "game_lobby_ready_button": "Готов",
   "game_lobby_start_button": "Начать игру",
+  "game_lobby_starting_button": "Запуск…",
+  "game_lobby_action_note_starting": "Приготовьтесь, игра вот-вот начнётся.",
   "game_lobby_start_button_aria_ready": "Начать игру",
   "game_lobby_start_button_aria_waiting": "Начать игру (ждём, когда все игроки будут готовы)",
   "game_podium_results_aria": "Топ результатов",

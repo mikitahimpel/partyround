@@ -1,1 +1,0 @@
-ALTER TABLE `player` ADD `display_name` text;

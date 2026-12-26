@@ -399,6 +399,8 @@
   "game_lobby_action_note_waiting": "Waiting for everyone to mark ready.",
   "game_lobby_ready_button": "Ready",
   "game_lobby_start_button": "Start Game",
+  "game_lobby_starting_button": "Starting…",
+  "game_lobby_action_note_starting": "Get ready, the game starts in a moment.",
   "game_lobby_start_button_aria_ready": "Start Game",
   "game_lobby_start_button_aria_waiting": "Start Game (waiting for all players to be ready)",
   "game_podium_results_aria": "Top results",

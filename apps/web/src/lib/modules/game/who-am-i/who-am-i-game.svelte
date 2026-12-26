@@ -26,7 +26,7 @@
 
   const { collection: rolesCollection } = getRolesContext();
   const { collection: playersCollection, userId } = getPlayersContext();
-  const { sendAction } = getActionsContext();
+  const { sendGame } = getActionsContext();
 
   const roles = useLiveQuery((q) => q.from({ r: rolesCollection }));
   const players = useLiveQuery((q) => q.from({ p: playersCollection }));
@@ -207,7 +207,11 @@
             </PlayerListGrid>
             {#if isAdmin}
               <GameCommandRow>
-                <Button onclick={() => sendAction("next-round", {})} class="who-next-round-button" size="lg">
+                <Button
+                  onclick={() => sendGame({ _tag: "NextRound" })}
+                  class="who-next-round-button"
+                  size="lg"
+                >
                   <Eye />
                   {m.game_next_round_button()}
                 </Button>

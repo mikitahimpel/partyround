@@ -7,11 +7,11 @@ Never import from module internals. Always import through the module's `index.ts
 ```ts
 // WRONG — importing from module internals
 import { RoomService } from "$lib/modules/room/room-service";
-import { WhoAmIEngineLive } from "$lib/modules/game/engine/who-am-i";
+import { RoomStore } from "$lib/modules/game/room-store";
 
 // CORRECT — import through module index
 import { RoomService } from "$lib/modules/room";
-import { WhoAmIEngineLive } from "$lib/modules/game";
+import { RoomStore } from "$lib/modules/game";
 ```
 
 Module paths:
@@ -19,7 +19,7 @@ Module paths:
 - `$lib/modules/auth` — better-auth integration, session lookup
 - `$lib/modules/user` — user lookups
 - `$lib/modules/room` — room lifecycle, membership, `RoomGateway` and `AiQuota` (Durable Object clients)
-- `$lib/modules/game` — game state, players, roles, engines, WS handlers, AI services, `AiGateway`
+- `$lib/modules/game` — the room host (WS handler, room store, connections), AI services, `AiGateway`
 - `$lib/core` — auth helpers and shared errors for the room Durable Object
 - `$lib/http` — `HttpApiBuilder` group handlers, the `Authentication` middleware, `toApiError`
 - `$lib/runtime` — `WorkerEnv`, typed `Config` services, the layer graph and the Worker edge
@@ -54,17 +54,23 @@ Co-locate tests as `<file>.test.ts` next to the source.
 - Services and repositories are `Context.Service` classes with a static `layer`.
 - Errors are `Schema.TaggedError` subclasses living in `<module>-errors.ts`. Never `throw` inside an Effect chain — fail with a tagged error and let the caller handle it.
 - Compose layers once, in `src/lib/runtime/app-layer.ts`, and provide them at the edge (Worker, DO entry point). Inner code only depends on tags.
-- Use `getEngineLayer(mode)` to pick the right `GameEngine` (`WhoAmIEngineLive` / `QuizEngineLive`) per room mode — don't reference engine implementations directly from routes or services.
 
-## WebSocket Protocol
+## Games and the WebSocket protocol
 
-- Clients send `ActionMessage`s; the server broadcasts `SyncMessage`s (entity-based diffs).
-- Schemas live in `packages/shared/schema` — never define ad-hoc message shapes in the server.
-- Route incoming actions through `handleWsMessage` in `modules/game/ws-handler.ts`; outgoing broadcasts go through `WsBroadcast`.
+- Game rules live in `packages/games/*` as pure state machines; the server never holds rules.
+  See `docs/GAME_MODULES.md`.
+- `room-do.ts` and `modules/game/ws-handler.ts` are a thin host: decode the `ClientMessage`,
+  run the room machine's `transition`, persist the record (`RoomStore`, Effect SQL on the
+  Durable Object's SQLite), broadcast a per-player `Snapshot` plus the events.
+- Message schemas come from `@partyround/game-core` (`makeClientMessageSchema`,
+  `makeServerMessageSchema`); never define ad-hoc message shapes in the server.
+- Timers are data: transitions return `Schedule`/`Cancel` commands, the host keeps them in the
+  record and fires them from the Durable Object alarm (`fireDueTimers`).
 
 ## Testing
 
 - Mock dependencies with `Layer.succeed(Tag, stub)` — no import mocks, no `vi.mock` of internal modules.
 - Write new tests with `@effect/vitest` (`it.effect`). Endpoint tests send real Requests through
   `makeTestApi` (`src/test-support/api-harness.ts`), which serves `PartyRoundApi` over fakes.
-- Hit the real D1/SQLite layer in `integration.test.ts`; unit tests stay layer-mocked.
+- Room host tests run on real SQLite through `room-host.test-support.ts` (node:sqlite behind the
+  Durable Object `SqlStorage` interface).

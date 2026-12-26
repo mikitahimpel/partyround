@@ -61,7 +61,7 @@
 
   setPlayersContext({ collection: playersCollection as any, userId });
   setRolesContext({ collection: rolesCollection as any });
-  setActionsContext({ sendAction: () => {} });
+  setActionsContext({ sendRoom: () => {}, sendGame: () => {} });
 </script>
 
 <svelte:head>

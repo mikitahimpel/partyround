@@ -48,7 +48,7 @@
     currentQuestion,
   }: Props = $props();
 
-  const { sendAction } = getActionsContext();
+  const { sendGame } = getActionsContext();
   const { collection: playersCollection } = getPlayersContext();
   const { collection: answersCollection } = getAnswersContext();
   const { collection: teamsCollection } = getTeamsContext();
@@ -159,9 +159,9 @@
 
   function configureQuiz(questions: ReadonlyArray<QuizQuestion>) {
     if (teamMode === "teams" && teams.data.length === 0) {
-      sendAction("create-teams", { teams: buildBalancedTeams(activePlayers) });
+      sendGame({ _tag: "CreateTeams", teams: buildBalancedTeams(activePlayers) });
     }
-    sendAction("configure-quiz", { questions });
+    sendGame({ _tag: "Configure", questions });
   }
 </script>
 
@@ -199,7 +199,7 @@
         submittedAnswer={currentUserAnswer}
         answeredCount={currentQuestionAnswers.length}
         totalPlayers={activePlayers.length}
-        onSubmitAnswer={(answer) => sendAction("submit-answer", answer)}
+        onSubmitAnswer={(answer) => sendGame({ _tag: "SubmitAnswer", ...answer })}
       >
         {#snippet heroWrapper(hero)}
           <section class="quiz-stage-bleed">
@@ -267,7 +267,7 @@
 
           {#if isAdmin}
             <GameCommandRow class="quiz-ended-actions">
-              <Button onclick={() => sendAction("next-round", {})} size="lg">
+              <Button onclick={() => sendGame({ _tag: "NextRound" })} size="lg">
                 {m.game_next_round_button()}
               </Button>
             </GameCommandRow>

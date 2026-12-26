@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { GameActionMessage } from "$lib/modules/game/core";
   import { createCollection } from "@tanstack/svelte-db";
   import type {
     Player,
@@ -26,7 +27,7 @@
   export let players: ReadonlyArray<Player> = [];
   export let answers: ReadonlyArray<PublicQuizAnswer> = [];
   export let teams: ReadonlyArray<QuizTeam> = [];
-  export let sendAction: (action: string, payload: unknown) => void = () => {};
+  export let sendGame: (action: GameActionMessage) => void = () => {};
 
   function seededCollection<T extends object>(
     id: string,
@@ -70,7 +71,7 @@
   setPlayersContext({ collection: playersCollection as any, userId: currentUserId });
   setAnswersContext({ collection: answersCollection as any });
   setTeamsContext({ collection: teamsCollection as any });
-  setActionsContext({ sendAction });
+  setActionsContext({ sendRoom: () => {}, sendGame });
 </script>
 
 <QuizGame

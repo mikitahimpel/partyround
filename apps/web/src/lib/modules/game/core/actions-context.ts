@@ -1,15 +1,17 @@
 import { getContext, setContext } from "svelte";
-import type { WsClient } from "$lib/core";
+import type { RoomCommand } from "@partyround/game-core";
+import type { QuizAction } from "@partyround/game-quiz";
+import type { WhoAmIAction } from "@partyround/game-who-am-i";
 
 const ACTIONS_CTX = Symbol("actions-context");
 
+export type GameActionMessage = WhoAmIAction | QuizAction;
+
 export type ActionsContext = {
-  readonly sendAction: (action: string, payload: unknown) => void;
+  readonly sendRoom: (command: RoomCommand) => void;
+  readonly sendGame: (action: GameActionMessage) => void;
 };
 
-export const setActionsContext = (wsClient: Pick<WsClient, "sendAction">) =>
-  setContext(ACTIONS_CTX, {
-    sendAction: wsClient.sendAction,
-  } satisfies ActionsContext);
+export const setActionsContext = (actions: ActionsContext) => setContext(ACTIONS_CTX, actions);
 
 export const getActionsContext = (): ActionsContext => getContext(ACTIONS_CTX);

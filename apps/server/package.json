@@ -16,7 +16,10 @@
   "dependencies": {
     "@effect/ai-anthropic": "catalog:",
     "@effect/ai-openai-compat": "catalog:",
+    "@effect/sql-sqlite-do": "catalog:",
     "@partyround/db": "workspace:*",
+    "@partyround/game-core": "workspace:*",
+    "@partyround/games": "workspace:*",
     "@partyround/protocol": "workspace:*",
     "@partyround/schema": "workspace:*",
     "better-auth": "catalog:",

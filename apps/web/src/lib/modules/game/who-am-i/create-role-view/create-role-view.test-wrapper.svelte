@@ -1,11 +1,12 @@
 <script lang="ts">
+  import type { GameActionMessage } from "$lib/modules/game/core";
   import { setActionsContext, setPlayersContext } from "$lib/modules/game/core";
   import CreateRoleView from "./create-role-view.svelte";
 
-  export let sendAction: (action: string, payload: unknown) => void = () => {};
+  export let sendGame: (action: GameActionMessage) => void = () => {};
   export let userId = "test-user";
 
-  setActionsContext({ sendAction });
+  setActionsContext({ sendRoom: () => {}, sendGame });
   setPlayersContext({ userId, collection: { list: [] } as any });
 </script>
 

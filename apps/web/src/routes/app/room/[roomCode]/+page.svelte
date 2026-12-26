@@ -23,7 +23,7 @@
   const { collection: playersCollection } = getPlayersContext();
   const { collection: gameStateCollection } = getGameStateContext();
   const { collection: questionsCollection } = getQuestionsContext();
-  const { sendAction } = getActionsContext();
+  const { sendRoom } = getActionsContext();
 
   const players = useLiveQuery((q) => q.from({ p: playersCollection }));
   const gameState = useLiveQuery((q) => q.from({ g: gameStateCollection }));
@@ -66,7 +66,7 @@
 {:else}
   {#key currentStatus}
     <div class="phase-stage">
-      {#if currentStatus === "waiting"}
+      {#if currentStatus === "waiting" || currentStatus === "starting"}
         <LobbyPhase
           players={players.data}
           currentUserId={userId}
@@ -75,8 +75,9 @@
           {allReady}
           {roomCode}
           {maxPlayers}
-          onReady={() => sendAction("ready", {})}
-          onStart={() => sendAction("start", {})}
+          isStarting={currentStatus === "starting"}
+          onReady={() => sendRoom({ _tag: "Ready" })}
+          onStart={() => sendRoom({ _tag: "Start" })}
         />
 
       {:else if roomMode === "quiz"}
