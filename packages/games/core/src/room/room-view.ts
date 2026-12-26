@@ -27,7 +27,12 @@ export const projectRoomForPlayer = <Game, PlayerView>(
   playerId: string,
 ): RoomState<PlayerView> => projectRoom(state, (game) => definition.projectPlayer(game, playerId));
 
+export type DisplayProjection<Game, DisplayView> = Pick<
+  GameDefinition<string, never, Game, never, never, never, DisplayView>,
+  "projectDisplay"
+>;
+
 export const projectRoomForDisplay = <Game, DisplayView>(
-  definition: GameDefinition<string, unknown, Game, unknown, unknown, unknown, DisplayView>,
+  definition: DisplayProjection<Game, DisplayView>,
   state: RoomState<Game>,
 ): RoomState<DisplayView> => projectRoom(state, definition.projectDisplay);

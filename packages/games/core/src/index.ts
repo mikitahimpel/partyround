@@ -15,3 +15,5 @@ export * from "./protocol/client-message";
 export * from "./protocol/decode";
 export * from "./protocol/protocol-error";
 export * from "./protocol/server-message";
+export * from "./display/display-event";
+export * from "./display/display-view";

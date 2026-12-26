@@ -44,3 +44,30 @@ describe("RoomGateway.admission", () => {
     });
   });
 });
+
+describe("RoomGateway.revokeDisplay", () => {
+  it.effect("tells the room's Durable Object to drop the display", () => {
+    const { room, effect } = run(
+      () => new Response(null, { status: 204 }),
+      (gateway) => gateway.revokeDisplay("ABC123", "display-1"),
+    );
+    return Effect.gen(function* () {
+      yield* effect;
+      const request = room.roomFetch.mock.calls[0]![0];
+      expect(room.idFromName).toHaveBeenCalledWith("ABC123");
+      expect(request.method).toBe("POST");
+      expect(new URL(request.url).pathname).toBe("/internal/displays/display-1/revoke");
+    });
+  });
+
+  it.effect("fails when the room does not confirm", () => {
+    const { effect } = run(
+      () => new Response("boom", { status: 500 }),
+      (gateway) => gateway.revokeDisplay("ABC123", "display-1"),
+    );
+    return Effect.gen(function* () {
+      const error = yield* Effect.flip(effect);
+      expect(error._tag).toBe("RoomGatewayError");
+    });
+  });
+});

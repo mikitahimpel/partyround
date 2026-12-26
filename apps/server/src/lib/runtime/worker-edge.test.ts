@@ -30,6 +30,18 @@ describe("handleWorkerRequest", () => {
     expect(roomFetch).toHaveBeenCalledWith(request);
   });
 
+  it("hands a display's WebSocket handshake to the same Durable Object", async () => {
+    const { env, roomFetch, idFromName } = makeEnv();
+    const request = new Request("http://localhost/ws/room/ABC123/display?displayId=d1", {
+      headers: { Upgrade: "websocket" },
+    });
+
+    await handleWorkerRequest(request, env);
+
+    expect(idFromName).toHaveBeenCalledWith("ABC123");
+    expect(roomFetch).toHaveBeenCalledWith(request);
+  });
+
   it("keeps the room's internal endpoints private", async () => {
     const { env, roomFetch } = makeEnv();
     const request = new Request("http://localhost/ws/room/ABC123/admission");

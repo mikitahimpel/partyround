@@ -11,6 +11,11 @@ import {
 } from "@partyround/protocol";
 import type { DatabaseError } from "@partyround/db";
 import type { AuthError, UnauthorizedError } from "../modules/auth";
+import type {
+  DisplayNotFoundError,
+  PairingCodeNotFoundError,
+  PairingRejected,
+} from "../modules/display";
 import type { AiGenerationError, GameNotFoundError } from "../modules/game";
 import type {
   AiRateLimitError,
@@ -32,7 +37,10 @@ export type DomainError =
   | AiRateLimitError
   | DatabaseError
   | AiGenerationError
-  | RoomGatewayError;
+  | RoomGatewayError
+  | DisplayNotFoundError
+  | PairingCodeNotFoundError
+  | PairingRejected;
 
 const INTERNAL_MESSAGE = "Internal server error";
 
@@ -61,6 +69,10 @@ const translate = Match.type<DomainError>().pipe(
           retryAfterSeconds: Math.max(1, Math.ceil(error.retryAfterSeconds)),
         }),
       ),
+    DisplayNotFoundError: () => Effect.fail(new NotFound({ message: "Display not found" })),
+    PairingCodeNotFoundError: () =>
+      Effect.fail(new NotFound({ message: "Pairing code not found" })),
+    PairingRejected: (error) => Effect.fail(new Conflict({ message: error.message })),
     DatabaseError: internal,
     AiGenerationError: internal,
     RoomGatewayError: internal,

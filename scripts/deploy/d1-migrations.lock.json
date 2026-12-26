@@ -12,6 +12,10 @@
     {
       "name": "0002_cleanup_legacy_guests.sql",
       "sha256": "a37218291595c4c37425f1d41611e5185d01f3f618ea4d5f3566d203d5c71c65"
+    },
+    {
+      "name": "0003_display_pairing.sql",
+      "sha256": "1fa4a52066ed60241bcdf0334277506fc4880d58f76e3ab5ee9ef01195d12f5c"
     }
   ]
 }

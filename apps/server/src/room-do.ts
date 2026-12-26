@@ -1,27 +1,36 @@
 import { DurableObject } from "cloudflare:workers";
 import { Cause, Effect, Exit, Layer, ManagedRuntime, Option } from "effect";
+import { DISPLAY_REVOKED_CLOSE_CODE } from "@partyround/game-core";
 import { SqliteClient } from "@effect/sql-sqlite-do";
 import type { Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
+import { DisplayService } from "./lib/modules/display";
 import { consumeQuota, RoomService, type AiQuotaState } from "./lib/modules/room";
 import {
   connect,
+  connectDisplay,
   disconnect,
+  DISPLAY_REVOKED_MESSAGE,
   fireDueTimers,
   getAdmission,
   IDLE_TIMEOUT_MS,
+  isDisplay,
+  readAttachment,
   receive,
   RoomAlarm,
   RoomConnections,
   RoomStore,
   shouldMarkPlayerDisconnected,
+  viewerOf,
   type RoomOpening,
+  type SocketAttachment,
 } from "./lib/modules/game";
 import { runWithLayer } from "./lib/run-effect";
 
-type SocketAttachment = { readonly userId: string; readonly connectionId: string };
+const DISPLAY_SOCKET_SUFFIX = "/display";
+const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
 
 const AI_QUOTAS = {
   "suggest-roles": { limit: 10, windowMs: 10 * 60 * 1000 },
@@ -31,8 +40,11 @@ const AI_QUOTAS = {
 
 type AiQuotaAction = keyof typeof AI_QUOTAS;
 
-const readAttachment = (socket: WebSocket): SocketAttachment | undefined =>
-  socket.deserializeAttachment() ?? undefined;
+const attachmentOf = (socket: WebSocket) => readAttachment(socket.deserializeAttachment());
+
+const attach = (socket: WebSocket, attachment: SocketAttachment) => {
+  socket.serializeAttachment(attachment);
+};
 
 const openingFor = (room: Room): RoomOpening => ({ mode: room.mode, settings: room.settings });
 
@@ -68,12 +80,12 @@ export class RoomDO extends DurableObject {
   }
 
   #connectionOf(socket: WebSocket) {
-    const attachment = readAttachment(socket);
-    if (!attachment || socket.readyState !== WebSocket.OPEN) return [];
+    const attachment = attachmentOf(socket);
+    if (Option.isNone(attachment) || socket.readyState !== WebSocket.OPEN) return [];
     return [
       {
-        playerId: attachment.userId,
-        connectionId: attachment.connectionId,
+        viewer: viewerOf(attachment.value),
+        connectionId: attachment.value.connectionId,
         send: (message: string) => socket.send(message),
       },
     ];
@@ -81,6 +93,9 @@ export class RoomDO extends DurableObject {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+
+    const revocation = DISPLAY_REVOCATION_PATH.exec(url.pathname);
+    if (revocation) return this.#revokeDisplay(request, decodeURIComponent(revocation[1]!));
 
     if (url.pathname.startsWith("/internal/ai-quota/")) {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -91,8 +106,10 @@ export class RoomDO extends DurableObject {
     const room = await this.#getRoom(url);
     if (room instanceof Response) return room;
 
-    if (request.headers.get("Upgrade") === "websocket")
-      return this.#acceptSocket(request, url, room);
+    const upgrade = request.headers.get("Upgrade") === "websocket";
+    if (upgrade && url.pathname.endsWith(DISPLAY_SOCKET_SUFFIX))
+      return this.#acceptDisplay(url, room);
+    if (upgrade) return this.#acceptSocket(request, url, room);
     if (url.pathname.endsWith("/admission")) return this.#admission(room);
     return new Response("Not Found", { status: 404 });
   }
@@ -103,8 +120,7 @@ export class RoomDO extends DurableObject {
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    const attachment: SocketAttachment = { userId: user.id, connectionId: crypto.randomUUID() };
-    server.serializeAttachment(attachment);
+    attach(server, { _tag: "Player", userId: user.id, connectionId: crypto.randomUUID() });
     this.ctx.acceptWebSocket(server);
 
     const arrival = { playerId: user.id, name: user.name, ...admissionRequestFor(room) };
@@ -114,6 +130,44 @@ export class RoomDO extends DurableObject {
       return new Response(Cause.pretty(exit.cause), { status: 403 });
     }
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // Browsers cannot set headers on a WebSocket handshake, so the display's id and token come in
+  // the query string, like the player's token.
+  async #acceptDisplay(url: URL, room: Room): Promise<Response> {
+    const displayId = url.searchParams.get("displayId") ?? "";
+    const token = url.searchParams.get("token") ?? "";
+    const authorized = await this.#authorizeDisplay(room.code, displayId, token);
+    if (!authorized) return new Response("Display not paired to this room", { status: 403 });
+
+    const exit = await this.#runtime.runPromiseExit(connectDisplay(openingFor(room)));
+    if (Exit.isFailure(exit)) return new Response(Cause.pretty(exit.cause), { status: 500 });
+
+    const [client, server] = Object.values(new WebSocketPair());
+    attach(server, { _tag: "Display", displayId, connectionId: crypto.randomUUID() });
+    this.ctx.acceptWebSocket(server);
+    server.send(exit.value);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async #authorizeDisplay(roomCode: string, displayId: string, token: string) {
+    const authorize = DisplayService.use((displays) =>
+      displays.authorize(roomCode, displayId, token),
+    );
+    const exit = await Effect.runPromiseExit(
+      authorize.pipe(Effect.provide(buildWorkerLayer(this.#env))),
+    );
+    return Exit.isSuccess(exit);
+  }
+
+  #revokeDisplay(request: Request, displayId: string): Response {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const sockets = this.#sockets().filter((socket) => isDisplay(attachmentOf(socket), displayId));
+    for (const socket of sockets) {
+      socket.send(DISPLAY_REVOKED_MESSAGE);
+      socket.close(DISPLAY_REVOKED_CLOSE_CODE, "Display revoked");
+    }
+    return new Response(null, { status: 204 });
   }
 
   async #admission(room: Room): Promise<Response> {
@@ -190,10 +244,10 @@ export class RoomDO extends DurableObject {
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (typeof message !== "string") return;
-    const attachment = readAttachment(ws);
-    if (!attachment) return;
+    const attachment = attachmentOf(ws);
+    if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
 
-    const exit = await this.#runtime.runPromiseExit(receive(attachment.userId, message));
+    const exit = await this.#runtime.runPromiseExit(receive(attachment.value.userId, message));
     if (Exit.isFailure(exit)) {
       console.error("Room message failed:", Cause.pretty(exit.cause));
       return;
@@ -202,18 +256,19 @@ export class RoomDO extends DurableObject {
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    const attachment = readAttachment(ws);
-    if (!attachment) return;
+    const attachment = attachmentOf(ws);
+    if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
+    const { userId, connectionId } = attachment.value;
 
     const openConnections = this.#sockets().flatMap((socket) => this.#connectionOf(socket));
     const lastConnection = shouldMarkPlayerDisconnected({
-      playerId: attachment.userId,
-      closingConnectionId: attachment.connectionId,
+      playerId: userId,
+      closingConnectionId: connectionId,
       openConnections,
     });
     if (!lastConnection) return;
 
-    await this.#runtime.runPromiseExit(disconnect(attachment.userId));
+    await this.#runtime.runPromiseExit(disconnect(userId));
   }
 
   async webSocketError(_ws: WebSocket, error: unknown): Promise<void> {

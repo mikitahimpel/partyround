@@ -39,7 +39,7 @@ const loadRoom = Effect.fn("loadRoom")(function* () {
   });
 });
 
-const openRoom = Effect.fn("openRoom")(function* (opening: RoomOpening) {
+export const openRoom = Effect.fn("openRoom")(function* (opening: RoomOpening) {
   const store = yield* RoomStore;
   const stored = yield* store.load();
   if (Option.isSome(stored)) return stored.value;
