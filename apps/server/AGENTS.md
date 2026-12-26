@@ -20,6 +20,7 @@ Module paths:
 - `$lib/modules/user` — user lookups
 - `$lib/modules/room` — room lifecycle, membership, `RoomGateway` and `AiQuota` (Durable Object clients)
 - `$lib/modules/game` — the room host (WS handler, room store, connections), AI services, `AiGateway`
+- `$lib/modules/display` — display pairing (`DisplayService`, the pure pairing machine) for TVs
 - `$lib/core` — auth helpers and shared errors for the room Durable Object
 - `$lib/http` — `HttpApiBuilder` group handlers, the `Authentication` middleware, `toApiError`
 - `$lib/runtime` — `WorkerEnv`, typed `Config` services, the layer graph and the Worker edge
@@ -42,7 +43,8 @@ index.ts              # Public surface — re-export everything
   with `Effect.catch(toApiError)`; unclassified failures become a logged `Internal` with a
   correlation id.
 - `src/lib/runtime/worker-edge.ts` is the only place that sees raw Requests: better-auth is
-  mounted as-is under `/auth/*` and `/ws/room/:code` goes to the room Durable Object unchanged.
+  mounted as-is under `/auth/*`, and `/ws/room/:code` (players) and `/ws/room/:code/display`
+  (paired displays) go to the room Durable Object unchanged.
   Everything else is the HttpApi.
 - Raw Worker `env` enters once, through `WorkerEnv.layer(env)`; services read typed
   `AuthConfig`/`AiConfig` (`effect` `Config`) or `WorkerEnv` bindings, never `env` directly.

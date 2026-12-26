@@ -75,6 +75,23 @@ projected room), `Event { event }`, or `Rejected { reason, message }`. All of it
 the game's schemas (`makeClientMessageSchema`, `makeServerMessageSchema`), so the WebSocket
 carries no untyped payloads. Unknown tags and extra fields are rejected.
 
+## Displays
+
+A display (the TV dashboard, or a browser at `/display`) watches a room without a seat. It
+registers with `POST /displays` and shows the short pairing code it gets back; the room's host
+sends that code to `POST /rooms/:code/displays`, and the display learns it is paired by polling
+`GET /displays/:displayId`. Pairing is a state machine
+(`Unpaired { code, expiresAt } | Paired { roomCode } | Expired | Revoked`): a code lives ten
+minutes and pairs once, and the host can revoke a display with
+`DELETE /rooms/:code/displays/:displayId`.
+
+A paired display opens `/ws/room/:code/display?displayId=…&token=…` and receives
+`DisplayEvent`s (`makeDisplayEventSchema`): `Snapshot { view }`, where `view` is the room
+projected with the game's `projectDisplay` plus `timerEndsAt` (the next pending timer), and
+`Revoked`, after which the socket closes with `DISPLAY_REVOKED_CLOSE_CODE`. Displays never
+receive game events, so `projectDisplay` is the only thing that decides what a TV shows. It is
+watched by every player at once: show nothing a player may not see.
+
 ## Adding a game
 
 1. Add the id to `GameModeId` in `packages/shared/schema/src/domain/game-state.ts`.
@@ -95,6 +112,9 @@ Games are pure, so the tests call `transition` directly:
 
 - A table test of every phase × action pair: what happens or which `Rejected` comes back.
 - View tests that check `projectPlayer` hides what it should.
+- A display privacy test (`display-privacy.test.ts`) that generates any state with
+  `Arbitrary.schema` and checks the encoded display message (`displayWireFor`, `wireKeys`,
+  `wireStrings` from `@partyround/game-core/testing`) carries no secret field or value.
 - Property tests with `assertProperty` from `@partyround/game-core/testing` that run random
   action sequences, for example to show that state round-trips through its schema or that a
   player's view never shows their own secret.
