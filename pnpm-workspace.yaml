@@ -76,3 +76,5 @@ overrides:
   "esbuild@<=0.24.2": "^0.25.12"
   "esbuild@>=0.27.3 <0.28.1": "^0.28.1"
   "semver@>=7.0.0 <7.8.6": "^7.8.6"
+  # Advisories pulled in through Expo's @expo/fingerprint and config-tv's glob; same API in 11.
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
