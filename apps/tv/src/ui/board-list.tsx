@@ -3,6 +3,7 @@ import {
   type BoardMark,
   type BoardRow,
   boardRows,
+  enterSpring,
   SeatDisc,
   tvColors,
   tvRadius,
@@ -11,11 +12,10 @@ import {
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
-import { enterSpring } from "@partyround/tv-ui";
 
 const DISC_SIZE = 36;
 // The rail fits this many rows at 3 m; a larger table still sees the leaders.
-const MAX_ROWS = 8;
+const MAX_ROWS = 6;
 
 const MARK_LABELS: Readonly<Record<BoardMark, string>> = { turn: "Turn", done: "✓", none: "" };
 
@@ -57,13 +57,13 @@ export function BoardList({ board }: { readonly board: Board }) {
 const POINTS_WIDTH = 72;
 
 const styles = StyleSheet.create({
-  list: { gap: tvSpace(2) },
+  list: { gap: tvSpace(1.5) },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: tvSpace(3),
     paddingHorizontal: tvSpace(4),
-    paddingVertical: tvSpace(3),
+    paddingVertical: tvSpace(2),
     borderRadius: tvRadius("xl"),
     backgroundColor: tvColors.surface,
   },

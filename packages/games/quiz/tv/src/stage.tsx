@@ -1,13 +1,5 @@
 import { QuizView } from "@partyround/game-quiz";
-import {
-  playerColor,
-  PlayerChip,
-  StageHeading,
-  tvSpace,
-  TvText,
-  type Seats,
-  type TvStageProps,
-} from "@partyround/tv-ui";
+import { StageHeading, tvSpace, TvText, type Seats, type TvStageProps } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
 import { tvModel } from "./board.ts";
@@ -16,27 +8,6 @@ import { RoundSummary } from "./round-summary.tsx";
 
 type Answering = typeof QuizView.cases.Answering.Type;
 type RoundOver = typeof QuizView.cases.RoundOver.Type;
-
-function Answered({
-  answered,
-  seats,
-}: {
-  readonly answered: ReadonlyArray<string>;
-  readonly seats: Seats;
-}) {
-  return (
-    <View style={styles.chips}>
-      {seats.map((seat) => (
-        <PlayerChip
-          key={seat.playerId}
-          name={seat.name}
-          color={playerColor(seats, seat.playerId)}
-          dimmed={!answered.includes(seat.playerId)}
-        />
-      ))}
-    </View>
-  );
-}
 
 function AnsweringStage({ view, seats }: { readonly view: Answering; readonly seats: Seats }) {
   const model = tvModel(view, seats);
@@ -47,12 +18,9 @@ function AnsweringStage({ view, seats }: { readonly view: Answering; readonly se
     <View style={styles.stage}>
       <StageHeading kicker={kicker} title={question?.question ?? ""} />
       {question && <Options question={question} />}
-      <View style={styles.footer}>
-        <TvText role="title-3" tone="muted">
-          {answered.length} of {seats.length} answered
-        </TvText>
-        <Answered answered={answered} seats={seats} />
-      </View>
+      <TvText role="title-2" tone="muted" style={styles.footer}>
+        {answered.length} of {seats.length} answered
+      </TvText>
     </View>
   );
 }
@@ -80,7 +48,6 @@ export function QuizStage({ view, seats }: TvStageProps<QuizView>) {
 }
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, gap: tvSpace(10) },
-  footer: { marginTop: "auto", gap: tvSpace(3) },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: tvSpace(3) },
+  stage: { flex: 1, gap: tvSpace(6) },
+  footer: { marginTop: "auto" },
 });

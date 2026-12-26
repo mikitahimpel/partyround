@@ -5,18 +5,18 @@ import type { RoomCard } from "../display/tv-screen.ts";
 import { BoardList } from "./board-list.tsx";
 
 const RAIL_WIDTH = 480;
-const QR_SIZE = 150;
-const CODE_TRACKING = 8;
+const QR_SIZE = 132;
+const CODE_TRACKING = 6;
 
 /** The join code stays on every in-room screen so late arrivals can still get in. */
 function JoinCard({ room }: { readonly room: RoomCard }) {
   return (
     <View style={styles.join}>
       <View style={styles.joinCopy}>
-        <TvText role="callout" tone="muted">
+        <TvText role="callout" tone="muted" numberOfLines={1}>
           Join with code
         </TvText>
-        <TvText role="display" style={styles.code}>
+        <TvText role="title-1" numberOfLines={1} style={styles.code}>
           {room.code}
         </TvText>
       </View>
@@ -35,7 +35,7 @@ export function SideRail({ room, board }: { readonly room: RoomCard; readonly bo
 }
 
 const styles = StyleSheet.create({
-  rail: { width: RAIL_WIDTH, gap: tvSpace(6) },
+  rail: { width: RAIL_WIDTH, gap: tvSpace(4) },
   join: {
     flexDirection: "row",
     alignItems: "center",

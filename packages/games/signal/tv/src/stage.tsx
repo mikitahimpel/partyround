@@ -108,7 +108,7 @@ export function SignalStage({ view, seats, now }: TvStageProps<SignalView>) {
 }
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, gap: tvSpace(8) },
+  stage: { flex: 1, gap: tvSpace(6) },
   footer: { marginTop: "auto", gap: tvSpace(3) },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: tvSpace(3) },
 });

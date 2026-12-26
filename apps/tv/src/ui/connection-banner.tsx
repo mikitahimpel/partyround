@@ -27,8 +27,8 @@ export function ConnectionBanner({ connection }: { readonly connection: Connecti
 const styles = StyleSheet.create({
   banner: {
     paddingHorizontal: tvSpace(6),
-    paddingVertical: tvSpace(4),
-    marginBottom: tvSpace(6),
+    paddingVertical: tvSpace(2),
+    marginBottom: tvSpace(4),
     borderRadius: tvRadius("xl"),
     backgroundColor: tvColors["warning-soft"],
   },

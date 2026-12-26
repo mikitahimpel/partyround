@@ -24,7 +24,7 @@ export function Candidates({ words, targetIndex }: CandidatesProps) {
           ]}
         >
           <TvText
-            role="title-1"
+            role="title-2"
             numberOfLines={1}
             tone={index === targetIndex ? "inverse" : "default"}
           >
@@ -59,12 +59,12 @@ export function Clues({ clues }: { readonly clues: ReadonlyArray<string> }) {
 const FADED_OPACITY = 0.35;
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: tvSpace(4) },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: tvSpace(3) },
   candidate: {
     flexBasis: CANDIDATE_BASIS,
     flexGrow: 1,
     alignItems: "center",
-    paddingVertical: tvSpace(8),
+    paddingVertical: tvSpace(4),
     paddingHorizontal: tvSpace(4),
     borderRadius: tvRadius("2xl"),
     backgroundColor: tvColors.surface,
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   clue: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: tvSpace(6),
+    paddingVertical: tvSpace(4),
     borderRadius: tvRadius("2xl"),
     borderWidth: SLOT_BORDER_WIDTH,
     borderColor: tvColors["accent-soft"],

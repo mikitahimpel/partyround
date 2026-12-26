@@ -65,6 +65,6 @@ export function WhoAmIStage({ view, seats }: TvStageProps<WhoAmIView>) {
 }
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, gap: tvSpace(10) },
+  stage: { flex: 1, gap: tvSpace(6) },
   cards: { flexDirection: "row", flexWrap: "wrap", gap: tvSpace(4) },
 });

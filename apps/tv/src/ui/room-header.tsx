@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: tvSpace(6),
-    marginBottom: tvSpace(8),
+    marginBottom: tvSpace(5),
   },
   title: { flex: 1, flexDirection: "row", alignItems: "baseline", gap: tvSpace(5) },
   name: { flexShrink: 1 },

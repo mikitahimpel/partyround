@@ -11,7 +11,7 @@ import {
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-const DISC_SIZE = 44;
+const DISC_SIZE = 36;
 const HIDDEN_NAME = "?";
 // Three cards a row fill the stage beside the rail; up to twelve players still fit on screen.
 const CARD_BASIS = "31%";
@@ -32,7 +32,7 @@ export function RoleCard({ role, seats, isTurn }: RoleCardProps) {
           {seatName(seats, role.createdTo)}
         </TvText>
       </View>
-      <TvText role="title-1" tone={hidden ? "subtle" : "default"} numberOfLines={2}>
+      <TvText role="title-2" tone={hidden ? "subtle" : "default"} numberOfLines={2}>
         {role.name ?? HIDDEN_NAME}
       </TvText>
     </View>
@@ -67,8 +67,8 @@ const styles = StyleSheet.create({
   card: {
     flexBasis: CARD_BASIS,
     flexGrow: 0,
-    gap: tvSpace(3),
-    padding: tvSpace(6),
+    gap: tvSpace(2),
+    padding: tvSpace(5),
     borderRadius: tvRadius("2xl"),
     borderWidth: TURN_BORDER_WIDTH,
     borderColor: "transparent",
