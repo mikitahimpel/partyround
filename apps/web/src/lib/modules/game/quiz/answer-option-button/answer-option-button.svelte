@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Check from "@lucide/svelte/icons/check";
+
   type Reveal = "correct" | "incorrect" | null;
 
   type Props = {
@@ -7,10 +9,11 @@
     disabled?: boolean;
     keyLabel: string;
     label: string;
-    role?: "radio";
+    /** "radio" for one answer out of many, "checkbox" when several answers can be picked. */
+    role?: "radio" | "checkbox";
     ariaChecked?: boolean | "true" | "false";
     ariaPressed?: boolean | "true" | "false";
-    /** When set, locks the button into a reveal state (post-submit / round-ended). */
+    /** When set, locks the tile into a reveal state (post-submit / round-ended). */
     reveal?: Reveal;
   };
   let {
@@ -28,10 +31,15 @@
 
 <button
   type="button"
-  class="answer-option"
-  class:is-selected={selected}
-  class:is-reveal-correct={reveal === "correct"}
-  class:is-reveal-incorrect={reveal === "incorrect"}
+  class={[
+    "answer-option",
+    {
+      "is-selected": selected,
+      "is-checkbox": role === "checkbox",
+      "is-reveal-correct": reveal === "correct",
+      "is-reveal-incorrect": reveal === "incorrect",
+    },
+  ]}
   {onclick}
   {disabled}
   {role}
@@ -40,214 +48,157 @@
 >
   <span class="answer-option__key" aria-hidden="true">{keyLabel}</span>
   <span class="answer-option__label">{label}</span>
-  <span class="answer-option__mark" aria-hidden="true"></span>
+  <span class="answer-option__mark" aria-hidden="true">
+    <Check strokeWidth={3} />
+  </span>
 </button>
 
 <style>
   .answer-option {
-    --opt-bg: rgba(255, 255, 255, 0.88);
-    --opt-bg-hover: #fff;
-    --opt-border: rgba(16, 16, 20, 0.12);
-    --opt-border-width: 1px;
-    --opt-text: #101014;
-    --opt-key-bg: #f5d75c;
-    --opt-key-fg: #1b1a16;
-    --opt-mark: transparent;
-    --opt-shadow: 0 8px 22px rgba(16, 16, 20, 0.05);
-    position: relative;
     display: grid;
-    grid-template-columns: 2.4rem minmax(0, 1fr) 1.1rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.85rem;
+    gap: var(--space-3);
     width: 100%;
-    min-height: 3.25rem;
-    padding: 0.7rem 0.9rem;
-    color: var(--opt-text);
+    min-height: var(--space-14);
+    padding: var(--space-3) var(--space-3_5);
+    color: var(--color-foreground);
     font: inherit;
     text-align: left;
-    white-space: normal;
-    background: var(--opt-bg);
-    border: var(--opt-border-width) solid var(--opt-border);
-    border-radius: 0.78rem;
-    box-shadow: var(--opt-shadow);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     cursor: pointer;
-    /* Decisive press feedback: interactive game element during live play. */
-    transition: all 200ms var(--ease-out);
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-out);
   }
 
-  .answer-option:hover:not(:disabled):not(.is-selected) {
-    background:
-      linear-gradient(0deg, rgba(12, 10, 12, 0.04), rgba(12, 10, 12, 0.04)),
-      var(--opt-bg-hover);
-    border-color: rgba(16, 16, 20, 0.22);
-    box-shadow: 0 22px 50px rgba(16, 16, 20, 0.09);
-    transform: translateY(-1px);
+  @media (hover: hover) and (pointer: fine) {
+    .answer-option:hover:not(:disabled) {
+      background: var(--color-fill-hover);
+      border-color: var(--color-border-strong);
+    }
+
+    .answer-option.is-selected:hover:not(:disabled) {
+      background: var(--color-accent-soft);
+      border-color: var(--color-accent);
+    }
   }
 
-  .answer-option:active:not(:disabled):not(.is-selected) {
-    transform: translateY(0);
-    box-shadow: 0 8px 22px rgba(16, 16, 20, 0.05);
+  .answer-option:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   .answer-option:focus-visible {
-    outline: 2px solid color-mix(in oklch, var(--ring) 60%, transparent);
+    outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
 
   .answer-option:disabled {
-    cursor: not-allowed;
+    cursor: default;
   }
 
-  .answer-option:disabled:not(.is-selected):not(.is-reveal-correct):not(.is-reveal-incorrect) {
-    opacity: 0.55;
+  .answer-option:disabled:not(.is-selected):not(.is-reveal-correct) {
+    color: var(--color-foreground-muted);
+    background: transparent;
   }
 
-  /* Selected — armed state. The signature interaction. */
   .answer-option.is-selected {
-    --opt-bg: linear-gradient(150deg, #18181c 0%, #0c0a0c 100%);
-    --opt-border: rgba(84, 224, 212, 0.6);
-    --opt-border-width: 2px;
-    --opt-text: #fff;
-    --opt-key-bg: #54e0d4;
-    --opt-key-fg: #0c1b1a;
-    --opt-mark: #54e0d4;
-    --opt-shadow:
-      0 26px 56px rgba(16, 16, 20, 0.28),
-      0 0 0 1px rgba(84, 224, 212, 0.22),
-      inset 0 0 0 1px rgba(84, 224, 212, 0.32),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    transform: translateY(-2px) scale(1.01);
-    background: var(--opt-bg);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
   }
 
-  /* Reveal — correct */
   .answer-option.is-reveal-correct {
-    --opt-bg: linear-gradient(180deg, rgba(212, 245, 232, 0.92), rgba(255, 255, 255, 0.96));
-    --opt-border: rgba(16, 185, 129, 0.42);
-    --opt-text: #064e3b;
-    --opt-key-bg: #16a34a;
-    --opt-key-fg: #fff;
-    --opt-mark: #16a34a;
-    --opt-shadow:
-      0 24px 46px rgba(16, 185, 129, 0.14),
-      inset 2px 0 0 #16a34a;
-    transform: translateY(-2px) scale(1.012);
-    animation: answer-reveal-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    background: var(--color-success-soft);
+    border-color: var(--color-success);
   }
 
-  /* Reveal — incorrect (when this was the user's selection) */
   .answer-option.is-reveal-incorrect.is-selected {
-    --opt-bg: linear-gradient(150deg, #1a1416 0%, #0c0a0c 100%);
-    --opt-border: rgba(255, 154, 75, 0.32);
-    --opt-text: rgba(255, 255, 255, 0.82);
-    --opt-key-bg: rgba(255, 154, 75, 0.92);
-    --opt-key-fg: #1a0f06;
-    --opt-mark: rgba(255, 154, 75, 0.92);
-    --opt-shadow:
-      0 18px 40px rgba(16, 16, 20, 0.22),
-      inset 2px 0 0 #ff9a4b;
-    transform: translateY(0);
-  }
-
-  /* Reveal — incorrect (and not selected by user) — dim out */
-  .answer-option.is-reveal-incorrect:not(.is-selected) {
-    --opt-bg: rgba(255, 255, 255, 0.6);
-    --opt-border: rgba(16, 16, 20, 0.06);
-    --opt-text: rgba(16, 16, 20, 0.42);
-    --opt-key-bg: rgba(16, 16, 20, 0.06);
-    --opt-key-fg: rgba(16, 16, 20, 0.42);
-    --opt-shadow: none;
-    opacity: 0.62;
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger);
+    box-shadow: none;
   }
 
   .answer-option__key {
     display: grid;
     place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    color: var(--opt-key-fg);
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1.05rem;
-    font-weight: 680;
+    width: var(--space-7);
+    height: var(--space-7);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
     line-height: 1;
-    background: var(--opt-key-bg);
-    border-radius: 0.6rem;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    background: var(--color-fill);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
     transition:
-      background-color 200ms ease-out,
-      color 200ms ease-out;
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
+  }
+
+  .is-selected .answer-option__key {
+    color: var(--color-accent-foreground);
+    background: var(--color-accent);
+    border-color: transparent;
   }
 
   .answer-option__label {
     min-width: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.32;
-    letter-spacing: 0;
+    font-size: var(--text-body-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-body-lg--line-height);
+    letter-spacing: var(--text-body-lg--letter-spacing);
+    overflow-wrap: anywhere;
   }
 
-  /* Submitted-state dot — visible only when armed or revealed */
   .answer-option__mark {
-    width: 0.62rem;
-    height: 0.62rem;
-    border-radius: 999px;
-    background: var(--opt-mark);
-    transition: background-color 200ms ease-out;
+    display: grid;
+    place-items: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    color: transparent;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
+  }
+
+  .is-checkbox .answer-option__mark {
+    border-radius: var(--radius-xs);
+  }
+
+  .answer-option__mark :global(svg) {
+    width: var(--space-3);
+    height: var(--space-3);
+  }
+
+  .is-selected .answer-option__mark {
+    color: var(--color-accent-foreground);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .is-reveal-correct .answer-option__mark {
+    color: var(--color-surface);
+    background: var(--color-success);
+    border-color: var(--color-success);
   }
 
   @media (min-width: 1024px) {
     .answer-option {
-      --opt-border-width: 1.5px;
-      grid-template-columns: 3.4rem minmax(0, 1fr) 1.2rem;
-      gap: 1.2rem;
-      min-height: 6rem;
-      padding: 1.15rem 1.4rem;
-      border-radius: 0.95rem;
-    }
-
-    .answer-option__key {
-      width: 3.4rem;
-      height: 3.4rem;
-      font-size: 1.5rem;
-      border-radius: 0.7rem;
-    }
-
-    .answer-option__label {
-      font-size: 1.15rem;
-      font-weight: 600;
-      line-height: 1.3;
+      min-height: var(--space-16);
+      padding: var(--space-4);
     }
   }
 
-  @media (max-width: 640px) {
+  @media (pointer: coarse) {
     .answer-option {
-      min-height: 3.4rem;
-      padding: 0.65rem 0.8rem;
-    }
-  }
-
-  @keyframes answer-reveal-pop {
-    0% {
-      transform: translateY(-2px) scale(0.985);
-    }
-    55% {
-      transform: translateY(-2px) scale(1.028);
-    }
-    100% {
-      transform: translateY(-2px) scale(1.012);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .answer-option,
-    .answer-option__key {
-      transition: none;
-    }
-
-    .answer-option.is-selected,
-    .answer-option.is-reveal-correct {
-      transform: none;
-      animation: none;
+      min-height: var(--space-14);
     }
   }
 </style>

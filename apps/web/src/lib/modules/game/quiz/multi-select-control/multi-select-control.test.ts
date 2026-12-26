@@ -43,4 +43,15 @@ describe("MultiSelectControl", () => {
     expect(onToggle).toHaveBeenCalledWith("c");
     expect(onToggle).toHaveBeenCalledTimes(2);
   });
+
+  test("exposes options as checkboxes with their checked state", () => {
+    render(MultiSelectControl, {
+      props: { options, selected: ["b"], onToggle: vi.fn() },
+    });
+
+    const boxes = screen.getAllByRole("checkbox");
+    expect(boxes).toHaveLength(3);
+    expect(boxes[1].getAttribute("aria-checked")).toBe("true");
+    expect(boxes[0].getAttribute("aria-checked")).toBe("false");
+  });
 });

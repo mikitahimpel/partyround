@@ -12,10 +12,10 @@ const renderForm = () => {
 };
 
 describe("QuizConfigForm", () => {
-  test("renders quiz setup card", () => {
+  test("renders the quick generate card", () => {
     renderForm();
 
-    expect(screen.getByText("Quiz Setup")).toBeTruthy();
+    expect(screen.getAllByText("Quick generate").length).toBeGreaterThan(0);
     expect(screen.getByText("Configure your quiz round")).toBeTruthy();
   });
 

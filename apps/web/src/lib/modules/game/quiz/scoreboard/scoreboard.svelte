@@ -1,275 +1,194 @@
-<script lang="ts">
-  import * as Card from "@partyround/ui/card";
-  import { Podium } from "$lib/modules/game/core";
-  import ScoreboardCard from "../scoreboard-card/scoreboard-card.svelte";
-  import * as m from "$lib/paraglide/messages";
-
-  interface ScoreEntry {
+<script lang="ts" module>
+  export interface ScoreEntry {
+    userId?: string;
     name: string;
     score: number;
     correctCount: number;
     totalCount: number;
   }
+</script>
+
+<script lang="ts">
+  import * as Card from "@partyround/ui/card";
+  import { PlayerAvatar } from "@partyround/ui/avatar";
+  import { Badge } from "@partyround/ui/badge";
+  import * as m from "$lib/paraglide/messages";
 
   type Props = {
     entries: ReadonlyArray<ScoreEntry>;
     title?: string;
+    /** Marks the viewer's own row. */
+    viewerId?: string;
   };
-  let { entries, title = m.game_quiz_scoreboard_title() }: Props = $props();
+  let { entries, title = m.game_quiz_scoreboard_title(), viewerId }: Props = $props();
 
   const sorted = $derived([...entries].sort((a, b) => b.score - a.score));
-  const playerCount = $derived(entries.length);
+  const subtitle = $derived(m.game_quiz_scoreboard_subtitle({ count: entries.length }));
 
-  const answerLabel = (entry: ScoreEntry) =>
-    m.game_quiz_scoreboard_correct_long({
-      correct: entry.correctCount,
-      total: entry.totalCount,
-    });
-  const subtitle = $derived(
-    m.game_quiz_scoreboard_subtitle({ count: playerCount }),
-  );
+  function isViewer(entry: ScoreEntry) {
+    return viewerId !== undefined && entry.userId === viewerId;
+  }
 </script>
 
-<Podium entries={entries} />
-
-<ScoreboardCard class="scoreboard__card">
-  <Card.Header class="scoreboard-card__header">
-    <div class="scoreboard-card__header-copy">
-      <Card.Title>{title}</Card.Title>
-      <p>{subtitle}</p>
-    </div>
+<Card.Root class="scoreboard">
+  <Card.Header>
+    <Card.Title>{title}</Card.Title>
+    <Card.Description>{subtitle}</Card.Description>
   </Card.Header>
-  <Card.Content class="scoreboard__content">
-    <div class="scoreboard-table" role="table" aria-label={title}>
-      <div
-        class="scoreboard-table__row scoreboard-table__row--head"
-        role="row"
+  <ol class="scoreboard__list" aria-label={title}>
+    {#each sorted as entry, index (entry.userId ?? entry.name)}
+      <li
+        class={[
+          "scoreboard__row",
+          { "is-leader": index === 0, "is-viewer": isViewer(entry) },
+        ]}
+        data-testid="scoreboard-entry"
       >
-        <span role="columnheader">{m.game_quiz_scoreboard_column_rank()}</span>
-        <span role="columnheader">{m.game_quiz_scoreboard_column_player()}</span>
-        <span role="columnheader">{m.game_quiz_scoreboard_column_correct()}</span>
-        <span role="columnheader">{m.game_quiz_scoreboard_column_points()}</span>
-      </div>
-      {#each sorted as entry, i}
-        <div
-          class="scoreboard-table__row {i === 0
-            ? 'scoreboard-table__row--leader'
-            : ''}"
-          data-testid="scoreboard-entry"
-          role="row"
-        >
-          <span class="scoreboard-table__rank" role="cell">{i + 1}</span>
-          <span class="scoreboard-table__name" role="cell" title={entry.name}>
-            {entry.name}
+        <span class="scoreboard__rank">{index + 1}</span>
+        <PlayerAvatar name={entry.name} size="sm" />
+        <span class="scoreboard__who">
+          <span class="scoreboard__name" title={entry.name}>{entry.name}</span>
+          {#if isViewer(entry)}
+            <Badge variant="neutral">{m.game_quiz_player_you()}</Badge>
+          {/if}
+        </span>
+        <span class="scoreboard__correct">
+          <span class="scoreboard__correct-long">
+            {m.game_quiz_scoreboard_correct_long({
+              correct: entry.correctCount,
+              total: entry.totalCount,
+            })}
           </span>
-          <span
-            class="scoreboard-table__metric scoreboard-table__metric--answers"
-            role="cell"
-          >
-            <span class="scoreboard-table__metric-long">{answerLabel(entry)}</span>
-            <span class="scoreboard-table__metric-short">
-              {entry.correctCount}/{entry.totalCount}
-            </span>
+          <span class="scoreboard__correct-short" aria-hidden="true">
+            {entry.correctCount}/{entry.totalCount}
           </span>
-          <span
-            class="scoreboard-table__metric scoreboard-table__metric--points"
-            role="cell"
-          >
-            <strong>{entry.score}</strong>
-            <span class="scoreboard-table__pts">{m.game_quiz_scoreboard_column_points()}</span>
-          </span>
-        </div>
-      {/each}
-    </div>
-  </Card.Content>
-</ScoreboardCard>
+        </span>
+        <span class="scoreboard__score">
+          <strong>{entry.score}</strong> <span>{m.game_podium_points_suffix()}</span>
+        </span>
+      </li>
+    {/each}
+  </ol>
+</Card.Root>
 
 <style>
-  :global(.scoreboard__card) {
-    margin-left: auto;
-    margin-right: auto;
-    width: 100%;
-    max-width: 42rem;
+  /* The kit's CardDescription is a <p> and the app has no paragraph margin reset. */
+  :global(.scoreboard [data-slot="card-description"]) {
+    margin: 0;
   }
 
-  @media (min-width: 1024px) {
-    :global(.scoreboard__card) {
-      max-width: none;
-    }
+  :global(.scoreboard.card) {
+    gap: var(--space-3);
+    padding-bottom: var(--space-2);
+    box-shadow: var(--shadow-xs);
   }
 
-  :global(.scoreboard__content) {
-    min-width: 0;
-  }
-
-  .scoreboard-table {
+  .scoreboard__list {
     display: grid;
-    overflow: hidden;
-    background: #fff;
+    margin: 0;
+    padding: 0 var(--space-2);
+    list-style: none;
   }
 
-  .scoreboard-table__row {
+  .scoreboard__row {
     display: grid;
-    grid-template-columns: 2.55rem minmax(0, 1fr) minmax(6.2rem, auto) minmax(5rem, auto);
-    gap: 0.75rem;
+    grid-template-columns: var(--space-5) auto minmax(0, 1fr) auto auto;
     align-items: center;
-    min-height: 3.2rem;
-    padding: 0.72rem 1rem;
-    border-top: 1px solid rgba(16, 16, 20, 0.075);
+    gap: var(--space-3);
+    min-height: var(--space-12);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
   }
 
-  .scoreboard-table__row:first-child {
-    border-top: 0;
+  .scoreboard__row + .scoreboard__row {
+    box-shadow: 0 -1px 0 var(--color-border);
   }
 
-  .scoreboard-table__row--head {
-    min-height: 2.25rem;
-    padding-block: 0.5rem;
-    color: rgba(16, 16, 20, 0.46);
-    font-size: 0.7rem;
-    font-weight: 720;
-    letter-spacing: 0;
-    text-transform: uppercase;
-    background: #fafafa;
+  .scoreboard__row.is-viewer {
+    background: var(--color-fill);
+    box-shadow: none;
   }
 
-  .scoreboard-table__row--leader {
-    background: linear-gradient(
-      90deg,
-      rgba(255, 154, 75, 0.08) 0%,
-      rgba(255, 255, 255, 0) 70%
-    );
-    box-shadow: inset 3px 0 0 #ff9a4b;
+  .scoreboard__row.is-viewer + .scoreboard__row {
+    box-shadow: none;
   }
 
-  .scoreboard-table__rank {
-    color: rgba(16, 16, 20, 0.42);
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1rem;
-    font-weight: 680;
+  .scoreboard__rank {
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
-  .scoreboard-table__row--leader .scoreboard-table__rank {
-    color: #c2410c;
+  .is-leader .scoreboard__rank {
+    color: var(--color-accent-text);
   }
 
-  .scoreboard-table__name {
+  .scoreboard__who {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     min-width: 0;
-    color: #101014;
-    font-weight: 640;
+  }
+
+  .scoreboard__name {
     overflow: hidden;
+    color: var(--color-foreground);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-body--line-height);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .scoreboard-table__metric {
-    justify-self: end;
-    color: rgba(16, 16, 20, 0.58);
-    font-size: 0.88rem;
-    font-weight: 620;
+  .scoreboard__correct {
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scoreboard__correct-short {
+    display: none;
+  }
+
+  .scoreboard__score {
+    min-width: 4.5rem;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
   }
 
-  .scoreboard-table__metric-long {
-    display: inline;
+  .scoreboard__score strong {
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--text-title-3--font-weight);
+    letter-spacing: var(--text-title-3--letter-spacing);
   }
 
-  .scoreboard-table__metric-short {
-    display: none;
-  }
-
-  .scoreboard-table__metric--points {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.3rem;
-    color: #101014;
-    font-weight: 760;
-  }
-
-  .scoreboard-table__metric--points strong {
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1.1rem;
-    font-weight: 680;
-  }
-
-  .scoreboard-table__pts {
-    color: rgba(16, 16, 20, 0.42);
-    font-size: 0.7rem;
-    font-weight: 720;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  /* Desktop scoreboard: more breathing room, bigger numbers, sharper hierarchy */
-  @media (min-width: 1024px) {
-    .scoreboard-table__row {
-      grid-template-columns: 3rem minmax(0, 1fr) minmax(7rem, auto) minmax(7rem, auto);
-      gap: 1rem;
-      min-height: 3.85rem;
-      padding: 0.85rem 1.5rem;
+  @media (max-width: 639px) {
+    .scoreboard__row {
+      gap: var(--space-2_5);
+      padding-inline: var(--space-2);
     }
 
-    .scoreboard-table__row--head {
-      min-height: 2.45rem;
-      padding-block: 0.65rem;
-      font-size: 0.68rem;
+    .scoreboard__correct-long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
-    .scoreboard-table__rank {
-      font-size: 1.2rem;
-    }
-
-    .scoreboard-table__name {
-      font-size: 1rem;
-    }
-
-    .scoreboard-table__metric {
-      font-size: 0.94rem;
-    }
-
-    .scoreboard-table__metric--points strong {
-      font-size: 1.55rem;
-    }
-
-    .scoreboard-table__row--leader .scoreboard-table__metric--points strong {
-      font-size: 1.85rem;
-      color: #c2410c;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .scoreboard-table__row {
-      grid-template-columns: 2rem minmax(0, 1fr) minmax(3.4rem, auto) minmax(4.5rem, auto);
-      gap: 0.5rem;
-      min-height: 3.05rem;
-      padding: 0.66rem 0.75rem;
-    }
-
-    .scoreboard-table__row--head {
-      font-size: 0.61rem;
-    }
-
-    .scoreboard-table__metric {
-      font-size: 0.82rem;
-    }
-
-    .scoreboard-table__metric-long {
-      display: none;
-    }
-
-    .scoreboard-table__metric-short {
+    .scoreboard__correct-short {
       display: inline;
     }
 
-    .scoreboard-table__metric--points strong {
-      font-size: 1.05rem;
-    }
-
-    .scoreboard-table__pts {
-      display: none;
+    .scoreboard__score {
+      min-width: 3.5rem;
     }
   }
 </style>

@@ -55,8 +55,9 @@ describe("QuizPlayingPhase", () => {
       questionId: "q1",
       selectedOptionIds: ["b"],
     });
-    expect(submit).toHaveProperty("disabled", true);
+    expect(screen.queryByRole("button", { name: "Submit Answer" })).toBeNull();
     expect(screen.getAllByText("Answer submitted").length).toBeGreaterThan(0);
+    expect(screen.getByRole("radio", { name: /4/ })).toHaveProperty("disabled", true);
   });
 
   test("accepts submitted public answers without selected options", () => {
@@ -76,7 +77,7 @@ describe("QuizPlayingPhase", () => {
       },
     });
 
-    expect(screen.getByRole("button", { name: "Submit Answer" })).toHaveProperty("disabled", true);
+    expect(screen.queryByRole("button", { name: "Submit Answer" })).toBeNull();
     expect(screen.getAllByText("Answer submitted").length).toBeGreaterThan(0);
   });
 });

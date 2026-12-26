@@ -12,5 +12,4 @@ export { default as TeamScoreboard } from "./team-scoreboard/team-scoreboard.sve
 export { default as QuizRenderer } from "./quiz-renderer/quiz-renderer.svelte";
 export { default as QuizPlayingPhase } from "./quiz-playing-phase.svelte";
 export { default as QuizGame } from "./quiz-game.svelte";
-export { default as ScoreboardCard } from "./scoreboard-card/scoreboard-card.svelte";
 export { default as QuizRoom } from "./quiz-room.svelte";

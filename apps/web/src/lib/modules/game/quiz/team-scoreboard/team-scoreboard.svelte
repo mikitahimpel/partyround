@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as Card from "@partyround/ui/card";
-  import ScoreboardCard from "../scoreboard-card/scoreboard-card.svelte";
+  import { PlayerAvatar } from "@partyround/ui/avatar";
   import * as m from "$lib/paraglide/messages";
 
   interface TeamScore {
@@ -19,110 +19,127 @@
   const sorted = $derived([...teams].sort((a, b) => b.score - a.score));
 </script>
 
-<ScoreboardCard class="team-scoreboard__card">
-  <Card.Header class="scoreboard-card__header">
-    <div class="scoreboard-card__header-copy">
-      <Card.Title>{title}</Card.Title>
-      <p>{m.game_quiz_team_scoreboard_subtitle()}</p>
-    </div>
+<Card.Root class="team-scoreboard">
+  <Card.Header>
+    <Card.Title>{title}</Card.Title>
+    <Card.Description>{m.game_quiz_team_scoreboard_subtitle()}</Card.Description>
   </Card.Header>
-  <Card.Content class="team-scoreboard-list">
-    <div class="team-scoreboard-list__items">
-      {#each sorted as team, i}
-        <div class="inline-game-card {i === 0 ? 'inline-game-card--leader' : ''}">
-          <div class="team-scoreboard__row">
-            <div class="team-scoreboard__row-lead">
-              <span class="team-scoreboard__rank">{i + 1}</span>
-              <span class="team-scoreboard__name">{team.teamName}</span>
-            </div>
-            <span class="team-scoreboard__score">{team.score}</span>
-          </div>
-          <ul class="team-scoreboard__members">
-            {#each team.members as member}
-              <li class="team-scoreboard__member">
-                <span>{member.name}</span>
-                <span>{member.score}</span>
-              </li>
-            {/each}
-          </ul>
+  <ol class="team-scoreboard__teams" aria-label={title}>
+    {#each sorted as team, index (team.teamId)}
+      <li class={["team-scoreboard__team", { "is-leader": index === 0 }]}>
+        <div class="team-scoreboard__head">
+          <span class="team-scoreboard__rank">{index + 1}</span>
+          <span class="team-scoreboard__name">{team.teamName}</span>
+          <span class="team-scoreboard__score">{team.score}</span>
         </div>
-      {/each}
-    </div>
-  </Card.Content>
-</ScoreboardCard>
+        <ul class="team-scoreboard__members">
+          {#each team.members as member, position (position)}
+            <li class="team-scoreboard__member">
+              <PlayerAvatar name={member.name} size="sm" />
+              <span class="team-scoreboard__member-name">{member.name}</span>
+              <span class="team-scoreboard__member-score">{member.score}</span>
+            </li>
+          {/each}
+        </ul>
+      </li>
+    {/each}
+  </ol>
+</Card.Root>
 
 <style>
-  .inline-game-card {
-    position: relative;
-    overflow: hidden;
-    padding: 0.82rem 1rem;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow:
-      0 18px 46px rgba(16, 16, 20, 0.075),
-      inset 0 1px 0 rgba(255, 255, 255, 0.74);
-  }
-
-  .inline-game-card--leader {
-    background: #fffdf7;
-    box-shadow:
-      inset 2px 0 0 #ff6a3d,
-      0 18px 46px rgba(16, 16, 20, 0.075);
-  }
-
-  :global(.team-scoreboard__card) {
-    margin-left: auto;
-    margin-right: auto;
-    width: 100%;
-    max-width: 42rem;
-  }
-  .team-scoreboard-list__items {
-    display: grid;
-    gap: 0.72rem;
-  }
-  .team-scoreboard__row {
-    margin-bottom: var(--space-2);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .team-scoreboard__row-lead {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-  .team-scoreboard__rank {
-    width: var(--space-6);
-    font-size: var(--text-lg);
-    line-height: var(--leading-lg);
-    font-weight: 720;
-    color: rgba(16, 16, 20, 0.42);
-    font-variant-numeric: tabular-nums;
-  }
-  .team-scoreboard__name {
-    font-weight: 650;
-    color: #101014;
-  }
-  .team-scoreboard__score {
-    font-weight: 760;
-    color: #101014;
-    font-variant-numeric: tabular-nums;
-  }
-  .team-scoreboard__members {
+  /* The kit's CardDescription is a <p> and the app has no paragraph margin reset. */
+  :global(.team-scoreboard [data-slot="card-description"]) {
     margin: 0;
-    padding-left: var(--space-9);
+  }
+
+  :global(.team-scoreboard.card) {
+    gap: var(--space-3);
+    padding-bottom: var(--space-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .team-scoreboard__teams {
+    display: grid;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
-  .team-scoreboard__members > * + * {
-    margin-top: var(--space-1);
+
+  .team-scoreboard__team {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--color-border);
   }
-  .team-scoreboard__member {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
-    color: rgba(16, 16, 20, 0.6);
+
+  .team-scoreboard__head {
+    display: grid;
+    grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .team-scoreboard__rank {
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
+  }
+
+  .is-leader .team-scoreboard__rank {
+    color: var(--color-accent-text);
+  }
+
+  .team-scoreboard__name {
+    overflow: hidden;
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--text-title-3--font-weight);
+    line-height: var(--text-title-3--line-height);
+    letter-spacing: var(--text-title-3--letter-spacing);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team-scoreboard__score {
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--text-title-3--font-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .team-scoreboard__members {
+    display: grid;
+    margin: 0;
+    padding: 0 0 0 var(--space-8);
+    list-style: none;
+  }
+
+  .team-scoreboard__member {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2_5);
+    min-height: var(--space-9);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .team-scoreboard__member-name {
+    overflow: hidden;
+    color: var(--color-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639px) {
+    .team-scoreboard__team {
+      padding-inline: var(--space-4);
+    }
+
+    .team-scoreboard__members {
+      padding-left: var(--space-6);
+    }
   }
 </style>
