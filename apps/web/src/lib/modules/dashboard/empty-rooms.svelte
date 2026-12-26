@@ -1,69 +1,59 @@
 <script lang="ts">
+  import { DoorOpen } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
-  import { Gamepad2 } from "@lucide/svelte";
   import * as m from "$lib/paraglide/messages";
 </script>
 
-<div class="empty-room-state">
-  <div class="empty-room-state__icon">
-    <Gamepad2 />
-  </div>
-  <div class="empty-room-state__copy">
-    <p>{m.dashboard_empty_title()}</p>
-    <span>{m.dashboard_empty_subtitle()}</span>
-  </div>
-  <Button href="/app/room/create" size="lg">{m.dashboard_empty_cta()}</Button>
+<div class="empty-rooms">
+  <span class="empty-rooms__icon" aria-hidden="true"><DoorOpen strokeWidth={1.75} /></span>
+  <p class="empty-rooms__title">{m.dashboard_empty_title()}</p>
+  <p class="empty-rooms__copy">{m.dashboard_empty_subtitle()}</p>
+  <Button href="/app/room/create" variant="outline" class="empty-rooms__action">
+    {m.dashboard_empty_cta()}
+  </Button>
 </div>
 
 <style>
-  .empty-room-state {
+  .empty-rooms {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-5, 1.25rem);
-    width: 100%;
-    max-width: 32rem;
-    margin-inline: auto;
-    padding: clamp(2rem, 5vw, 3rem) clamp(1.5rem, 4vw, 2.5rem);
+    padding: var(--space-12) var(--space-6);
     text-align: center;
-    background:
-      radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0)),
-      rgba(16, 16, 20, 0.018);
-    border: 1px dashed rgba(16, 16, 20, 0.16);
-    border-radius: var(--radius);
   }
 
-  .empty-room-state__copy {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .empty-room-state__icon {
+  .empty-rooms__icon {
     display: grid;
-    width: 3rem;
-    height: 3rem;
-    color: rgba(16, 16, 20, 0.42);
+    width: var(--space-11);
+    height: var(--space-11);
     place-items: center;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius-full);
+    margin-bottom: var(--space-4);
+    color: var(--color-accent-text);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-lg);
   }
 
-  .empty-room-state__icon :global(svg) {
-    width: 1.5rem;
-    height: 1.5rem;
+  .empty-rooms__icon :global(svg) {
+    width: var(--space-5);
+    height: var(--space-5);
   }
 
-  .empty-room-state__copy p {
+  .empty-rooms__title {
     margin: 0;
-    color: #101014;
-    font-size: 1.05rem;
-    font-weight: 740;
+    color: var(--color-foreground);
+    font-size: var(--text-body-lg);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-body-lg--line-height);
   }
 
-  .empty-room-state__copy span {
-    color: rgba(16, 16, 20, 0.55);
-    font-size: 0.92rem;
+  .empty-rooms__copy {
+    margin: var(--space-1) 0 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .empty-rooms :global(.empty-rooms__action) {
+    margin-top: var(--space-5);
   }
 </style>

@@ -1,26 +1,6 @@
 <script lang="ts" module>
-  const PALETTE = {
-    ink: "#101014",
-    sand: "#f5f4ef",
-    orange: "#ff6a3d",
-    cyan: "#23b7d2",
-    yellow: "#f5d75c",
-    purple: "#7a5cff",
-    gold: "#f5b700",
-  } as const;
-
-  type PaletteKey = keyof typeof PALETTE;
-
-  const PAIRS: [PaletteKey, PaletteKey][] = [
-    ["cyan", "purple"],
-    ["orange", "yellow"],
-    ["purple", "orange"],
-    ["cyan", "yellow"],
-    ["orange", "cyan"],
-    ["yellow", "purple"],
-    ["gold", "cyan"],
-    ["purple", "cyan"],
-  ];
+  const PLAYER_COLOR_COUNT = 8;
+  const CORNERS = ["top-left", "top-right", "bottom-right", "bottom-left"] as const;
 
   function hash(input: string) {
     let h = 0x811c9dc5;
@@ -35,149 +15,116 @@
 <script lang="ts">
   import type { GameModeId } from "@partyround/schema";
 
-  type Mode = GameModeId;
-
   type Props = {
     code: string | null | undefined;
-    mode: Mode;
-    fallback?: boolean;
+    mode: GameModeId;
+    muted?: boolean;
   };
 
-  let { code, mode, fallback = false }: Props = $props();
+  let { code, mode, muted = false }: Props = $props();
 
-  const normalizedCode = $derived((code ?? "").toUpperCase());
-  const isFallback = $derived(fallback || normalizedCode.length === 0);
-
-  const tile = $derived.by(() => {
-    if (isFallback) return null;
-    const h = hash(normalizedCode);
-    const pair = PAIRS[h % PAIRS.length];
-    return {
-      c1: PALETTE[pair[0]],
-      c2: PALETTE[pair[1]],
-      rot: (h >>> 3) % 4,
-      split: 24 + ((h >>> 7) % 17),
-      initials: normalizedCode.slice(0, 2),
-      accent: mode === "who-am-i" ? PALETTE.orange : PALETTE.cyan,
-      clipId: `room-thumb-clip-${normalizedCode}-${h.toString(36)}`,
-    };
-  });
+  const seed = $derived(hash((code ?? mode).toUpperCase()));
+  const primary = $derived((seed % PLAYER_COLOR_COUNT) + 1);
+  const secondary = $derived((((seed >>> 4) + 3) % PLAYER_COLOR_COUNT) + 1);
+  const corner = $derived(CORNERS[(seed >>> 9) % CORNERS.length]);
 </script>
 
-<span class="room-thumb" class:is-fallback={isFallback} aria-hidden="true">
-  {#if isFallback}
-    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient
-          id="room-thumb-fallback"
-          x1="0"
-          y1="0"
-          x2="64"
-          y2="64"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0" stop-color="#1c1c22" />
-          <stop offset="1" stop-color="#0d0c10" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" fill="url(#room-thumb-fallback)" />
-      <g transform="translate(-8 -8) scale(1.4)">
-        {#if mode === "who-am-i"}
-          <g transform="translate(40 40)">
-            <rect x="-9" y="-11" width="18" height="22" rx="3" fill={PALETTE.sand} opacity="0.95" />
-            <circle cx="0" cy="-3" r="2.6" fill={PALETTE.ink} opacity="0.55" />
-            <path d="M-5 7 Q0 1 5 7" fill={PALETTE.ink} opacity="0.55" />
-          </g>
-        {:else}
-          <g transform="translate(40 40)">
-            <rect x="-10" y="-10" width="20" height="20" rx="3" fill={PALETTE.sand} opacity="0.95" />
-            <text
-              x="0"
-              y="5"
-              text-anchor="middle"
-              font-family="'ClashDisplay-Variable', system-ui, sans-serif"
-              font-weight="700"
-              font-size="16"
-              fill={PALETTE.ink}
-              opacity="0.7">?</text
-            >
-          </g>
-        {/if}
-      </g>
-      <text
-        x="32"
-        y="56"
-        text-anchor="middle"
-        font-family="Inter, system-ui, sans-serif"
-        font-weight="720"
-        font-size="6.5"
-        letter-spacing="0"
-        fill="rgba(255,255,255,0.45)">NO THUMB</text
-      >
-    </svg>
-  {:else if tile}
-    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <clipPath id={tile.clipId}>
-          <rect width="64" height="64" />
-        </clipPath>
-      </defs>
-      <g clip-path="url(#{tile.clipId})" transform="rotate({tile.rot * 90} 32 32)">
-        <rect width="64" height="64" fill={tile.c1} />
-        <polygon points="0,64 64,{tile.split} 64,64" fill={tile.c2} />
-        <rect width="64" height="64" fill="none" stroke="rgba(16,16,20,0.10)" />
-      </g>
-      <circle cx="52" cy="12" r="4.5" fill={PALETTE.ink} />
-      <circle cx="52" cy="12" r="3" fill={tile.accent} />
-      <text
-        x="32"
-        y="40"
-        text-anchor="middle"
-        font-family="'ClashDisplay-Variable', system-ui, sans-serif"
-        font-weight="700"
-        font-size="22"
-        letter-spacing="0"
-        fill={PALETTE.ink}>{tile.initials}</text
-      >
-    </svg>
-  {/if}
+<span
+  class={["room-thumb", `room-thumb--${mode}`, `corner-${corner}`, muted && "is-muted"]}
+  style:--thumb-primary="var(--color-player-{primary})"
+  style:--thumb-secondary="var(--color-player-{secondary})"
+  aria-hidden="true"
+>
+  <i class="room-thumb__shape"></i>
+  <i class="room-thumb__chip"></i>
 </span>
 
 <style>
   .room-thumb {
     position: relative;
     display: block;
-    width: var(--room-thumb-size, 3.25rem);
-    height: var(--room-thumb-size, 3.25rem);
     flex-shrink: 0;
+    width: var(--room-thumb-size, var(--space-10));
+    height: var(--room-thumb-size, var(--space-10));
     overflow: hidden;
-    background: #f1efe9;
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: var(--room-thumb-radius, 0.78rem);
-    box-shadow: var(
-      --room-thumb-shadow,
-      0 12px 22px rgba(16, 16, 20, 0.08),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.5)
-    );
+    background: color-mix(in oklch, var(--thumb-primary) 14%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
   }
 
-  .room-thumb::after {
+  .room-thumb__shape,
+  .room-thumb__chip {
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    content: "";
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent 42%, rgba(16, 16, 20, 0.08));
-    mix-blend-mode: soft-light;
   }
 
-  .room-thumb.is-fallback {
-    background: linear-gradient(135deg, #1c1c22 0%, #0d0c10 100%);
-    color: #f6f4ef;
+  /* The mode decides the shape: a head for Who Am I, a card for quiz-like modes. */
+  .room-thumb__shape {
+    width: 62%;
+    height: 62%;
+    background: var(--thumb-primary);
+    border-radius: var(--radius-full);
   }
 
-  .room-thumb svg {
-    display: block;
-    width: 100%;
-    height: 100%;
+  .room-thumb--quiz .room-thumb__shape,
+  .room-thumb--signal .room-thumb__shape {
+    border-radius: var(--radius-sm);
+    transform: rotate(-8deg);
+  }
+
+  .room-thumb__chip {
+    width: 26%;
+    height: 26%;
+    background: var(--thumb-secondary);
+    border-radius: var(--radius-xs);
+  }
+
+  .corner-top-left .room-thumb__shape {
+    top: 12%;
+    left: 12%;
+  }
+
+  .corner-top-left .room-thumb__chip {
+    right: 14%;
+    bottom: 14%;
+  }
+
+  .corner-top-right .room-thumb__shape {
+    top: 12%;
+    right: 12%;
+  }
+
+  .corner-top-right .room-thumb__chip {
+    bottom: 14%;
+    left: 14%;
+  }
+
+  .corner-bottom-right .room-thumb__shape {
+    right: 12%;
+    bottom: 12%;
+  }
+
+  .corner-bottom-right .room-thumb__chip {
+    top: 14%;
+    left: 14%;
+  }
+
+  .corner-bottom-left .room-thumb__shape {
+    bottom: 12%;
+    left: 12%;
+  }
+
+  .corner-bottom-left .room-thumb__chip {
+    top: 14%;
+    right: 14%;
+  }
+
+  .room-thumb.is-muted {
+    background: var(--color-fill);
+  }
+
+  .room-thumb.is-muted .room-thumb__shape,
+  .room-thumb.is-muted .room-thumb__chip {
+    background: var(--color-foreground-subtle);
+    opacity: 0.5;
   }
 </style>
