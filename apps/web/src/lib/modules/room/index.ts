@@ -7,9 +7,3 @@ export { default as AnimatedCover } from "./animated-cover/animated-cover.svelte
 export { default as InviteButton } from "./invite-button.svelte";
 export { default as InviteCard } from "./invite-card/invite-card.svelte";
 export { useInvite, type UseInvite } from "./use-invite.svelte";
-export {
-  createRoom,
-  fetchRoomByCode,
-  joinRoomAsGuest,
-  type CreateRoomParams,
-} from "./room-service";

@@ -1,17 +1,18 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { createMutation } from "@tanstack/svelte-query";
+  import { Exit } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { useAtomAction } from "@partyround/atom-svelte";
+  import { createRoomAtom, ROOMS_KEY } from "@partyround/client-session";
   import { ArrowLeft, ArrowRight } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Alert } from "@partyround/ui/alert";
-  import { getApiClient } from "$lib/core";
-  import { RoomCreateForm, createRoom, type CreateRoomParams } from "$lib/modules/room";
+  import { RoomCreateForm } from "$lib/modules/room";
   import type { QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
-
-  const apiClient = getApiClient();
 
   const initialName = $derived(page.url.searchParams.get("name") ?? "");
   const initialMode = $derived(
@@ -25,22 +26,25 @@
   let maxPlayers = $state(8);
   let teamMode = $state<QuizTeamMode>("ffa");
 
-  const mutation = createMutation(() => ({
-    mutationFn: (params: CreateRoomParams) => createRoom(apiClient, params),
-  }));
+  const createRoom = useAtomAction(createRoomAtom);
 
   const modeLabel = $derived(
     mode === "quiz" ? m.room_layout_mode_quiz() : m.room_layout_mode_whoami(),
   );
   const seatsLabel = $derived(String(maxPlayers).padStart(2, "0"));
 
-  function handleSubmit(event: SubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    mutation.mutate({
-      name,
-      mode,
-      settings: mode === "quiz" ? { maxPlayers, teamMode } : { maxPlayers },
+    if (createRoom.isRunning) return;
+    const exit = await createRoom.trigger({
+      payload: {
+        name,
+        mode,
+        settings: mode === "quiz" ? { maxPlayers, teamMode } : { maxPlayers },
+      },
+      reactivityKeys: [ROOMS_KEY],
     });
+    if (Exit.isSuccess(exit)) await goto(`/app/room/${exit.value.code}`);
   }
 </script>
 
@@ -101,7 +105,7 @@
     onTeamModeChange={(next) => (teamMode = next)}
   />
 
-  {#if mutation.isError}
+  {#if AsyncResult.isFailure(createRoom.result)}
     <Alert variant="error">{m.room_create_form_submit_error()}</Alert>
   {/if}
 
@@ -118,9 +122,9 @@
       type="submit"
       size="lg"
       class="create-actions__launch"
-      disabled={mutation.isPending || !name}
+      disabled={createRoom.isRunning || !name}
     >
-      {mutation.isPending ? m.room_create_form_submit_loading() : m.room_create_actions_launch()}
+      {createRoom.isRunning ? m.room_create_form_submit_loading() : m.room_create_actions_launch()}
       <ArrowRight class="create-actions__icon" />
     </Button>
   </footer>
