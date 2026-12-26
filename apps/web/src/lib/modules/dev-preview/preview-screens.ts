@@ -1,8 +1,10 @@
 import type { QuizModel } from "@partyround/game-quiz";
+import type { SignalModel } from "@partyround/game-signal";
 import type { WhoAmIModel } from "@partyround/game-who-am-i";
 import type { QuizTeamMode } from "@partyround/schema";
 import type { RoomSignal } from "$lib/modules/room";
 import * as quiz from "./quiz-fixtures";
+import * as signal from "./signal-fixtures";
 import * as whoAmI from "./who-am-i-fixtures";
 
 type WhoAmIStatus = "planning" | "playing" | "round-ended" | "finished";
@@ -24,12 +26,13 @@ export type PreviewBody =
       readonly model: QuizModel;
       readonly isAdmin: boolean;
       readonly teamMode: QuizTeamMode;
-    };
+    }
+  | { readonly _tag: "Signal"; readonly model: SignalModel; readonly isHost: boolean };
 
 export interface PreviewScreen {
   readonly id: string;
   readonly title: string;
-  readonly mode: "Who Am I" | "Quiz";
+  readonly mode: "Who Am I" | "Quiz" | "Signal";
   readonly signal: RoomSignal;
   readonly body: PreviewBody;
 }
@@ -66,6 +69,19 @@ const quizScreen = (
     isAdmin: options.isAdmin ?? true,
     teamMode: options.teamMode ?? "ffa",
   },
+});
+
+const signalScreen = (
+  id: string,
+  title: string,
+  model: SignalModel,
+  isHost = true,
+): PreviewScreen => ({
+  id,
+  title,
+  mode: "Signal",
+  signal: "live",
+  body: { _tag: "Signal", model, isHost },
 });
 
 export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
@@ -116,6 +132,13 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     teamMode: "teams",
   }),
   quizScreen("quiz-finished", "Quiz: podium", "finished", quiz.quizRoundOver),
+  signalScreen("signal-setup-host", "Signal: host picks a deck", signal.signalSetup),
+  signalScreen("signal-setup-guest", "Signal: guest waits", signal.signalSetup, false),
+  signalScreen("signal-sending", "Signal: you send clues", signal.signalSender),
+  signalScreen("signal-waiting", "Signal: waiting for clues", signal.signalWaitingForClues),
+  signalScreen("signal-guessing", "Signal: clues revealing", signal.signalGuessing),
+  signalScreen("signal-round-over", "Signal: round over", signal.signalRoundOver),
+  signalScreen("signal-finished", "Signal: final standings", signal.signalFinished),
 ];
 
 export const previewScreenById = (id: string): PreviewScreen | undefined =>

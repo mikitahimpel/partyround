@@ -1,6 +1,7 @@
 <script lang="ts">
   import { LobbyPhase } from "$lib/modules/game/core";
   import { QuizGame } from "$lib/modules/game/quiz";
+  import { SignalGame } from "$lib/modules/game/signal";
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
   import { RoomLoadError, RoomLoadingState } from "$lib/modules/room";
   import { lobbyPlayers, PREVIEW_ROOM_CODE, PREVIEW_VIEWER, seatedPlayers } from "./preview-players";
@@ -11,6 +12,7 @@
   let { body }: Props = $props();
 
   const PREVIEW_MAX_PLAYERS = 8;
+  const SIGNAL_PLAYERS = 4;
 
   function noop() {}
 </script>
@@ -39,6 +41,15 @@
     players={seatedPlayers}
     userId={PREVIEW_VIEWER}
     isAdmin={body.isAdmin}
+    isSending={false}
+    onAction={noop}
+  />
+{:else if body._tag === "Signal"}
+  <SignalGame
+    model={body.model}
+    roomCode={PREVIEW_ROOM_CODE}
+    isHost={body.isHost}
+    playerCount={SIGNAL_PLAYERS}
     isSending={false}
     onAction={noop}
   />
