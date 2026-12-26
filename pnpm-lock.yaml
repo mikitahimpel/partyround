@@ -745,6 +745,9 @@ importers:
       '@partyround/game-signal':
         specifier: workspace:*
         version: link:../../games/signal
+      '@partyround/games':
+        specifier: workspace:*
+        version: link:../../games/registry
       '@partyround/schema':
         specifier: workspace:*
         version: link:../schema

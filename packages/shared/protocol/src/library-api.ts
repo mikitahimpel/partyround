@@ -1,0 +1,119 @@
+import { Schema } from "effect";
+import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
+import { Room } from "@partyround/schema";
+import { ApiErrors } from "./errors";
+import {
+  CreatePackPayload,
+  GameGuide,
+  GameNight,
+  GameNightDraft,
+  GameNightId,
+  GeneratedPack,
+  GeneratePackPayload,
+  LoadPackPayload,
+  Pack,
+  PackDraft,
+  PackFilter,
+  PackId,
+} from "./library";
+import { RoomCodeParams } from "./rooms-api";
+import { Authentication } from "./session";
+import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
+
+const packParams = { id: PackId };
+const nightParams = { id: GameNightId };
+
+const packEndpoints = [
+  HttpApiEndpoint.get("guides", "/library/games", {
+    success: Schema.Array(GameGuide),
+    error: ApiErrors,
+  }),
+  HttpApiEndpoint.get("listPacks", "/packs", {
+    query: PackFilter,
+    success: Schema.Array(Pack),
+    error: ApiErrors,
+  }),
+  HttpApiEndpoint.post("createPack", "/packs", {
+    payload: CreatePackPayload,
+    success: Pack,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.post("generatePack", "/packs/generate", {
+    payload: GeneratePackPayload,
+    success: GeneratedPack,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.get("getPack", "/packs/:id", {
+    params: packParams,
+    success: Pack,
+    error: ApiErrors,
+  }),
+  HttpApiEndpoint.put("updatePack", "/packs/:id", {
+    params: packParams,
+    payload: PackDraft,
+    success: Pack,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.delete("deletePack", "/packs/:id", {
+    params: packParams,
+    success: HttpApiSchema.NoContent,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.post("duplicatePack", "/packs/:id/duplicate", {
+    params: packParams,
+    success: Pack,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+] as const;
+
+const nightEndpoints = [
+  HttpApiEndpoint.get("listNights", "/game-nights", {
+    success: Schema.Array(GameNight),
+    error: ApiErrors,
+  }),
+  HttpApiEndpoint.post("createNight", "/game-nights", {
+    payload: GameNightDraft,
+    success: GameNight,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.get("getNight", "/game-nights/:id", {
+    params: nightParams,
+    success: GameNight,
+    error: ApiErrors,
+  }),
+  HttpApiEndpoint.put("updateNight", "/game-nights/:id", {
+    params: nightParams,
+    payload: GameNightDraft,
+    success: GameNight,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.delete("deleteNight", "/game-nights/:id", {
+    params: nightParams,
+    success: HttpApiSchema.NoContent,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.post("startNight", "/game-nights/:id/start", {
+    params: nightParams,
+    success: Room,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+] as const;
+
+const roomEndpoints = [
+  HttpApiEndpoint.post("loadPack", "/rooms/:code/pack", {
+    params: RoomCodeParams,
+    payload: LoadPackPayload,
+    success: HttpApiSchema.NoContent,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.post("nextGame", "/rooms/:code/next-game", {
+    params: RoomCodeParams,
+    success: Room,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+] as const;
+
+// Every library item belongs to one registered user; another user's item answers 404.
+export const LibraryApi = HttpApiGroup.make("library")
+  .add(...packEndpoints, ...nightEndpoints, ...roomEndpoints)
+  .middleware(Authentication);

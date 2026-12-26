@@ -50,7 +50,10 @@ export default defineConfig({
       {
         test: {
           name: "protocol",
-          include: ["packages/shared/protocol/src/**/*.test.ts"],
+          include: [
+            "packages/shared/protocol/src/**/*.test.ts",
+            "packages/shared/schema/src/**/*.test.ts",
+          ],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
