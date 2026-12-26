@@ -13,12 +13,16 @@
   import { currentPlatform, isModShortcut } from "@partyround/ui/kbd";
   import * as m from "$lib/paraglide/messages";
   import { PaletteAction, paletteSections, type PaletteCommand } from "./commands";
-  import { isCompleteRoomCode, PaletteEvent, PaletteState, transition } from "./palette-machine";
+  import { isCompleteRoomCode, PaletteEvent, PaletteState } from "./palette-machine";
   import PaletteFooterHint from "./palette-footer-hint.svelte";
+  import { getPaletteController } from "./palette-controller.svelte";
+  import { getThemeStore, ThemeEvent, type ThemePreference } from "$lib/modules/theme";
 
   const PALETTE_KEY = "k";
 
-  let paletteState = $state<PaletteState>(PaletteState.Closed());
+  const controller = getPaletteController();
+  const themeStore = getThemeStore();
+  const paletteState = $derived(controller.state());
 
   const isOpen = $derived(!PaletteState.$is("Closed")(paletteState));
   const query = $derived(PaletteState.$is("Browsing")(paletteState) ? paletteState.query : "");
@@ -26,7 +30,7 @@
   const sections = paletteSections();
 
   function dispatch(event: PaletteEvent) {
-    paletteState = transition(paletteState, event);
+    controller.dispatch(event);
   }
 
   function handleWindowKeydown(event: KeyboardEvent) {
@@ -61,10 +65,16 @@
     void goto(href);
   }
 
+  function chooseTheme(preference: ThemePreference) {
+    dispatch(PaletteEvent.Dismissed());
+    themeStore.dispatch(ThemeEvent.Chosen({ preference }));
+  }
+
   function run(command: PaletteCommand) {
     PaletteAction.$match(command.action, {
       Navigate: ({ href }) => navigate(href),
       StartJoining: () => dispatch(PaletteEvent.JoinRequested()),
+      ChooseTheme: ({ preference }) => chooseTheme(preference),
     });
   }
 </script>

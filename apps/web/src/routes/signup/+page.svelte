@@ -1,8 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { House } from "@lucide/svelte";
   import Seo from "$lib/components/seo.svelte";
-  import { BrandLockup, PublicNav, PublicStage } from "$lib/components/layout";
+  import { PublicStage } from "$lib/components/layout";
   import {
     AuthHero,
     AuthHeroSwitch,
@@ -11,7 +10,6 @@
     getAuthIntent,
   } from "$lib/modules/auth";
   import { LiveRoomChip } from "$lib/modules/landing";
-  import { Button } from "@partyround/ui/button";
   import * as m from "$lib/paraglide/messages";
 
   const redirectTo = $derived(page.url.searchParams.get("redirectTo"));
@@ -41,20 +39,10 @@
 />
 
 <PublicStage variant="auth">
-  <PublicNav>
-    <BrandLockup />
-    <Button variant="outline" size="sm" href="/">
-      <House />
-      {m.auth_nav_home()}
-    </Button>
-  </PublicNav>
-
   <AuthHero
     kicker="LIVE NOW"
-    kickerVariant="cyan"
     title={heroTitle}
     subtitle={panelSubtitle}
-    hideSubtitleOnMobile
     sceneSrc="/images/props/host-pass-stage-cutout.png"
   >
     {#snippet panel()}

@@ -3,6 +3,7 @@
   import { Button } from "@partyround/ui/button";
   import { getSessionStore, getApiClient } from "$lib/core";
   import { logout } from "$lib/modules/auth/auth-service";
+  import { PaletteTrigger } from "$lib/modules/command-palette";
   import LanguageSwitcher from "./language-switcher.svelte";
   import * as m from "$lib/paraglide/messages";
 
@@ -21,6 +22,7 @@
       <span class="app-topbar__wordmark">PartyRound</span>
     </a>
     <nav class="app-topbar__nav">
+      <PaletteTrigger class="app-topbar__search" />
       <Button
         variant="ghost"
         size="sm"
@@ -49,28 +51,31 @@
 
 <style>
   :global(.app-topbar__btn) {
-    height: 2rem !important;
-    padding-inline: 0.65rem !important;
-    font-weight: 500 !important;
-    font-size: 0.8125rem !important;
-    letter-spacing: -0.005em;
-    color: rgba(16, 16, 20, 0.66) !important;
-    gap: 0.45rem !important;
-    border-radius: 0.4rem !important;
+    height: var(--space-8) !important;
+    padding-inline: var(--space-2_5) !important;
+    color: var(--color-foreground-muted) !important;
+    font-size: var(--text-callout) !important;
+    gap: var(--space-2) !important;
   }
 
   :global(.app-topbar__btn:hover) {
-    color: #101014 !important;
-    background: rgba(16, 16, 20, 0.045) !important;
+    color: var(--color-foreground) !important;
+    background: var(--color-fill) !important;
   }
 
   :global(.app-topbar__icon) {
     width: 0.875rem;
     height: 0.875rem;
   }
+
+  :global(.app-topbar__search) {
+    margin-right: var(--space-1);
+  }
+
   .app-topbar__label {
     display: none;
   }
+
   @media (min-width: 640px) {
     .app-topbar__label {
       display: inline;
@@ -81,7 +86,7 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    padding: 0.75rem 0 0;
+    padding-top: var(--space-3);
   }
 
   .app-topbar__inner {
@@ -94,22 +99,19 @@
     );
     min-height: 3.25rem;
     margin-inline: auto;
-    padding: 0.4rem 0.55rem 0.4rem 0.7rem;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: var(--radius);
-    box-shadow:
-      0 10px 32px rgba(16, 16, 20, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(22px);
+    padding: var(--space-1_5) var(--space-2) var(--space-1_5) var(--space-3);
+    background: color-mix(in oklch, var(--color-surface-raised) 80%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-edge), var(--shadow-md);
+    backdrop-filter: blur(20px) saturate(160%);
   }
 
   .app-topbar__brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    color: #101014;
-    text-decoration: none;
+    gap: var(--space-2);
+    color: var(--color-foreground);
     white-space: nowrap;
   }
 
@@ -121,32 +123,21 @@
   }
 
   .app-topbar__wordmark {
-    font-size: 0.95rem;
-    font-weight: 620;
-    letter-spacing: -0.022em;
-    color: #101014;
+    font-size: var(--text-title-3);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--text-title-3--letter-spacing);
   }
 
   .app-topbar__nav {
     display: flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--space-0_5);
   }
 
   .app-topbar__divider {
     width: 1px;
-    height: 1.1rem;
-    margin: 0 0.35rem;
-    background: rgba(16, 16, 20, 0.1);
-  }
-
-  @media (max-width: 640px) {
-    .app-topbar {
-      padding-top: 0.7rem;
-    }
-
-    .app-topbar__inner {
-      min-height: 3.35rem;
-    }
+    height: 1.125rem;
+    margin: 0 var(--space-1_5);
+    background: var(--color-border);
   }
 </style>

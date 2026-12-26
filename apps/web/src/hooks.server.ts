@@ -9,6 +9,7 @@ import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
 import { fetchApi } from "$lib/server/api-proxy";
 import { paraglideMiddleware } from "$lib/paraglide/server";
 import { buildAuthPageHref } from "$lib/modules/auth/intent";
+import { handleTheme } from "$lib/modules/theme/theme-hook";
 import {
   baseLocale,
   deLocalizeUrl,
@@ -169,6 +170,7 @@ export const handle: Handle = sequence(
   handleSecurityHeaders,
   handleDevPreviewRoutes,
   handleParaglide,
+  handleTheme,
   handleAuth,
 );
 

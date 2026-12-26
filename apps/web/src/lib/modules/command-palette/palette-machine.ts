@@ -10,6 +10,7 @@ export const PaletteState = Data.taggedEnum<PaletteState>();
 
 export type PaletteEvent = Data.TaggedEnum<{
   Toggled: {};
+  Opened: {};
   Dismissed: {};
   QueryChanged: { readonly query: string };
   JoinRequested: {};
@@ -35,6 +36,10 @@ const browsingEmpty = PaletteState.Browsing({ query: "" });
 
 function toggle(state: PaletteState): PaletteState {
   return PaletteState.$is("Closed")(state) ? browsingEmpty : closed;
+}
+
+function open(state: PaletteState): PaletteState {
+  return PaletteState.$is("Closed")(state) ? browsingEmpty : state;
 }
 
 function changeQuery(state: PaletteState, query: string): PaletteState {
@@ -63,6 +68,7 @@ function goBack(state: PaletteState): PaletteState {
 export function transition(state: PaletteState, event: PaletteEvent): PaletteState {
   return PaletteEvent.$match(event, {
     Toggled: () => toggle(state),
+    Opened: () => open(state),
     Dismissed: () => closed,
     QueryChanged: ({ query }) => changeQuery(state, query),
     JoinRequested: () => startJoining(state),

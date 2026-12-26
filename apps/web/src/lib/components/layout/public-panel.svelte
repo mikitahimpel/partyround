@@ -12,12 +12,9 @@
 
 <style>
   .public-panel {
-    background: rgba(255, 255, 255, 0.74);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow:
-      0 28px 80px rgba(16, 16, 20, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(22px);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-edge), var(--shadow-md);
   }
 </style>

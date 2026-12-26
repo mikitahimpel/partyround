@@ -17,6 +17,14 @@ describe("palette machine", () => {
     expect(run(PaletteEvent.Toggled(), PaletteEvent.Toggled())).toEqual(PaletteState.Closed());
   });
 
+  it("opens from the header button without closing an open palette", () => {
+    const browsing = PaletteState.Browsing({ query: "" });
+    expect(run(PaletteEvent.Opened())).toEqual(browsing);
+    const query = PaletteEvent.QueryChanged({ query: "quiz" });
+    const opened = run(PaletteEvent.Opened(), query, PaletteEvent.Opened());
+    expect(opened).toEqual(PaletteState.Browsing({ query: "quiz" }));
+  });
+
   it("keeps the query while browsing and ignores it when closed", () => {
     const query = PaletteEvent.QueryChanged({ query: "quiz" });
     expect(run(PaletteEvent.Toggled(), query)).toEqual(PaletteState.Browsing({ query: "quiz" }));

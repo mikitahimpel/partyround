@@ -38,7 +38,7 @@
         aria-label="Change language"
         class="app-topbar__btn"
       >
-        <Languages class="app-topbar__icon" strokeWidth={1.75} />
+        <Languages class="lang-switcher__icon" strokeWidth={1.75} />
         <span class="lang-switcher__label">{codes[current]}</span>
       </Button>
     {/snippet}
@@ -60,6 +60,10 @@
 </DropdownMenu>
 
 <style>
+  :global(.lang-switcher__icon) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
   .lang-switcher__label {
     display: none;
   }
@@ -84,12 +88,12 @@
     outline: none;
   }
   .lang-switcher__option:hover {
-    background: var(--accent);
-    color: var(--accent-foreground);
+    background: var(--color-fill-hover);
+    color: var(--color-foreground);
   }
   :global(.lang-switcher__option[data-highlighted]) {
-    background: var(--accent);
-    color: var(--accent-foreground);
+    background: var(--color-fill-hover);
+    color: var(--color-foreground);
   }
   .lang-switcher__option[aria-current="true"] {
     font-weight: var(--font-semibold);
@@ -97,6 +101,6 @@
   .lang-switcher__code {
     font-size: var(--text-xs);
     text-transform: uppercase;
-    color: var(--muted-foreground);
+    color: var(--color-foreground-muted);
   }
 </style>

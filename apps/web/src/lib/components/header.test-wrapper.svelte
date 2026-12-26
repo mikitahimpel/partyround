@@ -1,5 +1,6 @@
 <script lang="ts">
   import { setApiClient, setSessionStore, type ApiClient, type SessionStore } from "$lib/core";
+  import { createPaletteController, setPaletteController } from "$lib/modules/command-palette";
   import Header from "./header.svelte";
 
   const apiClient: ApiClient = {
@@ -19,6 +20,7 @@
 
   setApiClient(apiClient);
   setSessionStore(sessionStore);
+  setPaletteController(createPaletteController());
 </script>
 
 <Header />

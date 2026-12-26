@@ -1,5 +1,7 @@
 export { default as PublicStage } from "./public-stage.svelte";
-export { default as PublicNav } from "./public-nav.svelte";
+export { default as PublicHeader } from "./public-header.svelte";
+export { default as PublicFooter } from "./public-footer.svelte";
+export { default as PublicSection } from "./public-section.svelte";
 export { default as BrandLockup } from "./brand-lockup.svelte";
 export { default as PublicKicker } from "./public-kicker.svelte";
 export { default as DisplayTitle } from "./display-title.svelte";
