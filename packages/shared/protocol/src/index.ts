@@ -1,5 +1,6 @@
 export * from "./ai-api";
 export * from "./api";
+export * from "./connected-apps-api";
 export * from "./diagnostics-api";
 export * from "./display-pairing";
 export * from "./displays-api";

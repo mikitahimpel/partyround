@@ -12,6 +12,7 @@ const signUpEmail = vi.fn(async () => ({
 
 const MockAuthAdapter = Layer.succeed(AuthAdapter, {
   handler: async (_request: Request) => new Response("ok"),
+  guardMcpRequest: () => async () => new Response(null, { status: 401 }),
   api: {
     getSession: async ({ headers }: { headers: Headers }) => {
       const cookie = headers.get("cookie") ?? "";

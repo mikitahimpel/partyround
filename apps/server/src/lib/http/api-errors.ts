@@ -18,6 +18,7 @@ import type {
   PairingRejected,
 } from "../modules/display";
 import type { AiGenerationError, GameNotFoundError } from "../modules/game";
+import type { ConnectedAppNotFoundError } from "../modules/oauth";
 import type {
   GameNightNotFoundError,
   LibraryRejectedError,
@@ -55,7 +56,8 @@ export type DomainError =
   | PackInUseError
   | LibraryRejectedError
   | StoredItemCorruptError
-  | RoomPackRefusedError;
+  | RoomPackRefusedError
+  | ConnectedAppNotFoundError;
 
 const INTERNAL_MESSAGE = "Internal server error";
 
@@ -95,6 +97,8 @@ const translate = Match.type<DomainError>().pipe(
     LibraryRejectedError: (error) => Effect.fail(new Validation({ message: error.message })),
     RoomPackRefusedError: (error) => Effect.fail(new Conflict({ message: error.message })),
     StoredItemCorruptError: internal,
+    ConnectedAppNotFoundError: () =>
+      Effect.fail(new NotFound({ message: "Connected app not found" })),
     DatabaseError: internal,
     AiGenerationError: internal,
     RoomGatewayError: internal,

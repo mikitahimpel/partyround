@@ -10,6 +10,7 @@ import {
   fakeAiQuota,
   fakeAuthConfig,
   fakeAuthService,
+  fakeConnectedApps,
   fakeRoomGateway,
   fakeRoomService,
   fakeUserService,
@@ -26,6 +27,7 @@ type Fakes = {
   readonly quota?: ReturnType<typeof fakeAiQuota>;
   readonly displays?: ReturnType<typeof memoryDisplayService>;
   readonly library?: ReturnType<typeof libraryServices>;
+  readonly connectedApps?: ReturnType<typeof fakeConnectedApps>;
 };
 
 export type ApiCall = {
@@ -50,6 +52,7 @@ const servicesFrom = (fakes: Fakes) => {
     fakes.ai ?? fakeAiGateway(Option.some(fakeAiOperations())),
     fakes.quota ?? fakeAiQuota(),
     fakes.displays ?? memoryDisplayService(),
+    fakes.connectedApps ?? fakeConnectedApps(),
     fakeAuthConfig(),
   );
   return (fakes.library ?? libraryServices()).pipe(Layer.provideMerge(base));

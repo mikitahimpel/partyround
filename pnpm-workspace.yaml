@@ -19,6 +19,8 @@ strictDepBuilds: false
 catalog:
   "@alchemy.run/cloudflare": "2.0.0-beta.88"
   "@alchemy.run/frontend-frameworks": "2.0.0-beta.88"
+  "@better-auth/mcp": "1.7.32"
+  "@better-auth/oauth-provider": "1.7.32"
   "@cloudflare/workers-types": "^5.20261223.1"
   "@effect/ai-anthropic": "4.2.2"
   "@effect/ai-openai-compat": "4.2.2"
