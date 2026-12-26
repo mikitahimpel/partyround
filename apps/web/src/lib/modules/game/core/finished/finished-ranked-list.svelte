@@ -2,28 +2,28 @@
   import { PlayerAvatar } from "@partyround/ui/avatar";
   import * as m from "$lib/paraglide/messages";
 
-  interface RankedEntry {
-    name: string;
-    score: number;
-  }
+  import type { RankedStanding } from "../podium/standings";
 
   type Props = {
-    entries: ReadonlyArray<RankedEntry>;
-    /** Rank of the first entry; the list continues where the podium stops. */
-    firstRank: number;
+    /** The players below the podium; tied players repeat their shared rank. */
+    entries: ReadonlyArray<RankedStanding>;
   };
-  let { entries, firstRank }: Props = $props();
+  let { entries }: Props = $props();
 </script>
 
-<ol class="ranked-list" start={firstRank}>
-  {#each entries as entry, index (entry.name + index)}
-    <li class="ranked-list__row">
-      <span class="ranked-list__rank">{firstRank + index}</span>
+<ol class="ranked-list">
+  {#each entries as entry (entry.id)}
+    <li class={["ranked-list__row", { "is-you": entry.isYou }]}>
+      <span class="ranked-list__rank">{entry.rank}</span>
       <PlayerAvatar name={entry.name} size="sm" />
       <span class="ranked-list__name" title={entry.name}>{entry.name}</span>
       <span class="ranked-list__score">
-        {entry.score}
-        <span class="ranked-list__suffix">{m.game_podium_points_suffix()}</span>
+        {#if entry.scoreText !== undefined}
+          {entry.scoreText}
+        {:else}
+          {entry.score}
+          <span class="ranked-list__suffix">{m.game_podium_points_suffix()}</span>
+        {/if}
       </span>
     </li>
   {/each}
@@ -51,6 +51,10 @@
 
   .ranked-list__row + .ranked-list__row {
     border-top: 1px solid var(--color-border);
+  }
+
+  .ranked-list__row.is-you .ranked-list__name {
+    font-weight: var(--font-weight-semibold);
   }
 
   .ranked-list__rank {

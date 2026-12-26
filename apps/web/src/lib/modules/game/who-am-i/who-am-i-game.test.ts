@@ -28,6 +28,8 @@ const writing: WhoAmIModel = {
   turnRole: undefined,
   isMyTurn: false,
   hasWritten: false,
+  // cara has written alice's card, which stays hidden from alice.
+  writers: ["bob", "cara"],
 };
 
 const guessingRoles = [
@@ -44,6 +46,7 @@ const guessing: WhoAmIModel = {
   turnRole: guessingRoles[2],
   isMyTurn: true,
   hasWritten: true,
+  writers: ["alice", "bob", "cara"],
 };
 
 const renderGame = (props: Partial<Parameters<typeof WhoAmIGame>[1]> = {}) => {
@@ -68,7 +71,7 @@ describe("WhoAmIGame", () => {
     renderGame();
 
     expect(screen.getByRole("heading", { name: "Write a role for bob" })).toBeTruthy();
-    expect(screen.getAllByText("1 of 3 written").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("2 of 3 written").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Round 1").length).toBeGreaterThan(0);
   });
 
@@ -76,7 +79,8 @@ describe("WhoAmIGame", () => {
     const roles = writing.roles.map((entry) =>
       entry.createdBy === "alice" ? { ...entry, name: "Beyoncé" } : entry,
     );
-    renderGame({ model: { ...writing, roles, hasWritten: true } });
+    const writers = ["alice", ...writing.writers];
+    renderGame({ model: { ...writing, roles, hasWritten: true, writers } });
 
     expect(screen.getByText("Your role for bob")).toBeTruthy();
     expect(screen.getByText("Beyoncé")).toBeTruthy();

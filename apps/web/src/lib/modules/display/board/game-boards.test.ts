@@ -45,7 +45,8 @@ describe("whoAmIBoard", () => {
 
 describe("whoAmIBoard while writing", () => {
   it("stays empty until someone can guess", () => {
-    const view: WhoAmIView = { _tag: "Writing", round: 1, roles: [role("ben", "ana", 0)] };
+    const roles = [{ ...role("ben", "ana", 0), written: false }];
+    const view: WhoAmIView = { _tag: "Writing", round: 1, roles };
     expect(whoAmIBoard(view, seats).entries).toEqual([]);
   });
 });

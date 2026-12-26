@@ -8,3 +8,4 @@ export { default as GamePhase } from "./scaffold/game-phase.svelte";
 export { default as GamePhaseHeader } from "./scaffold/game-phase-header.svelte";
 export { default as PresenceRail } from "./presence-rail/presence-rail.svelte";
 export { default as RoomStage } from "./room-stage.svelte";
+export { rankByScore, type RankedStanding, type Standing } from "./podium/standings";

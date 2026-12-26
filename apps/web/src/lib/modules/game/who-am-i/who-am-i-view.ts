@@ -1,5 +1,6 @@
 import type { WhoAmIModel } from "@partyround/game-who-am-i";
 import type { Player, Role } from "@partyround/schema";
+import { rankByScore, type RankedStanding } from "$lib/modules/game/core";
 
 export type WhoAmIStatus = "planning" | "playing" | "round-ended" | "finished";
 
@@ -28,12 +29,8 @@ export const displayRound = (model: WhoAmIModel) => model.round + 1;
 export const assignmentOf = (table: WhoAmITable): Role | undefined =>
   table.model.roles.find((role) => role.createdBy === table.userId);
 
-export const hasWritten = (role: Role) => role.name !== null && role.name.length > 0;
-
-export const writtenCount = (roles: ReadonlyArray<Role>) => roles.filter(hasWritten).length;
-
-export const isWriterDone = (roles: ReadonlyArray<Role>, playerId: string) =>
-  roles.some((role) => role.createdBy === playerId && hasWritten(role));
+export const isWriterDone = (model: WhoAmIModel, playerId: string) =>
+  model.writers.includes(playerId);
 
 export const isGuessedBy = (roles: ReadonlyArray<Role>, playerId: string) =>
   roles.some((role) => role.createdTo === playerId && role.isGuessed);
@@ -43,3 +40,29 @@ export const tileStateOf = (role: Role, finished: boolean): RoleTileState => {
   if (role.name === null) return "hidden";
   return finished ? "not-guessed" : "in-play";
 };
+
+export interface GuessLabels {
+  readonly guessed: string;
+  readonly notGuessed: string;
+}
+
+const GUESSED_SCORE = 1;
+const NOT_GUESSED_SCORE = 0;
+
+/** Who Am I has no points: everyone who guessed shares first place, the rest the next one. */
+export const finalStandings = (
+  table: WhoAmITable,
+  labels: GuessLabels,
+): ReadonlyArray<RankedStanding> =>
+  rankByScore(
+    table.players.map((player) => {
+      const guessed = isGuessedBy(table.model.roles, player.userId);
+      return {
+        id: player.userId,
+        name: player.displayName,
+        score: guessed ? GUESSED_SCORE : NOT_GUESSED_SCORE,
+        scoreText: guessed ? labels.guessed : labels.notGuessed,
+        isYou: player.userId === table.userId,
+      };
+    }),
+  );

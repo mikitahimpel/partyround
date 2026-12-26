@@ -22,9 +22,7 @@
   }
 
   /** canvas-confetti only parses hex, while the tokens are oklch; a 1px canvas converts. */
-  function resolveTokenColors(element: HTMLElement): string[] {
-    const probe = document.createElement("canvas").getContext("2d");
-    if (!probe) return [];
+  function resolveTokenColors(element: HTMLElement, probe: CanvasRenderingContext2D): string[] {
     const styles = getComputedStyle(element);
     return PLAYER_COLOR_TOKENS.map((token) => {
       probe.clearRect(0, 0, 1, 1);
@@ -53,13 +51,16 @@
   onMount(() => {
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion || !canvas) return;
+    // Without 2D canvas support (blocked canvas, jsdom) canvas-confetti throws on reset.
+    const probe = document.createElement("canvas").getContext("2d");
+    if (!probe) return;
 
     fireConfetti = confetti.create(canvas, {
       disableForReducedMotion: true,
       resize: true,
       useWorker: true,
     });
-    const colors = resolveTokenColors(canvas);
+    const colors = resolveTokenColors(canvas, probe);
     const end = Date.now() + BURST_MS;
 
     function frame() {
