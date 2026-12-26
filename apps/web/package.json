@@ -20,6 +20,7 @@
     "@partyround/design-tokens": "workspace:*",
     "@partyround/game-core": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-signal": "workspace:*",
     "@partyround/game-who-am-i": "workspace:*",
     "@partyround/games": "workspace:*",
     "@partyround/protocol": "workspace:*",
@@ -27,7 +28,8 @@
     "@partyround/ui": "workspace:*",
     "@tabler/icons-svelte": "catalog:",
     "canvas-confetti": "catalog:",
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "uqr": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",

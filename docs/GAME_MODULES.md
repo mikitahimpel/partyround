@@ -93,6 +93,14 @@ projected with the game's `projectDisplay` plus `timerEndsAt` (the next pending 
 receive game events, so `projectDisplay` is the only thing that decides what a TV shows. It is
 watched by every player at once: show nothing a player may not see.
 
+On the client, `@partyround/client-session` holds both halves without a UI framework, so the
+web and the TV app share them. `displayPairingAtom` runs the pairing loop (register, poll the
+code, renew an expired one, resume stored credentials from `storedDisplayAtom`) through a pure
+pairing machine. `displaySessions[mode]` opens the display socket and folds `DisplayEvent`s
+through `DisplaySessionMachine` into `Waiting | Showing { view } | Revoked`. The web renders them
+at `/display` (`$lib/modules/display`); the host pairs and revokes screens from the room's TV
+button, or from `/app/pair?code=…`, which the pairing QR code opens.
+
 ## Adding a game
 
 1. Add the id to `GameModeId` in `packages/shared/schema/src/domain/game-state.ts`.
@@ -103,7 +111,8 @@ watched by every player at once: show nothing a player may not see.
 4. Add the package to the typecheck list in the root `vite.config.ts`. Tests under
    `packages/games/*/src` are picked up by the `games` project.
 5. On the web, map its views onto rows in `apps/web/src/lib/modules/game/core/room-rows.ts` and
-   add its screens under `apps/web/src/lib/modules/game/<name>`.
+   add its screens under `apps/web/src/lib/modules/game/<name>`. For the TV, add a session to
+   `displaySessions` and a stage under `apps/web/src/lib/modules/display/stage`.
 
 The server needs no change.
 

@@ -1,0 +1,48 @@
+import { Effect, Option, Queue, Stream } from "effect";
+import { AsyncResult, Atom } from "effect/reactivity";
+import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol";
+import type { DisplayCredentials } from "../display/display-credentials";
+import { runPairingLoop, type PairingCalls } from "../display/pairing-loop";
+import { initialPairing, transitionPairing } from "../display/pairing-machine";
+import type { PairingInput, PairingState } from "../display/pairing-state";
+import { ApiClient } from "./api-client";
+
+// The host app seeds this before the display mounts: the web from localStorage, the TV from
+// its own storage. It persists `displayOf(pairing)` whenever that changes.
+export const storedDisplayAtom = Atom.make<Option.Option<DisplayCredentials>>(Option.none()).pipe(
+  Atom.keepAlive,
+);
+
+const pairingCalls = Effect.gen(function* () {
+  const client = yield* ApiClient;
+  const pairing = (display: DisplayCredentials) =>
+    client.displays
+      .pairing({
+        params: { displayId: display.displayId },
+        headers: { [DISPLAY_TOKEN_HEADER]: display.token },
+      })
+      .pipe(
+        Effect.map(Option.some),
+        Effect.catchTag("NotFound", () => Effect.succeedNone),
+      );
+  return { register: client.displays.register(), pairing } satisfies PairingCalls<unknown>;
+});
+
+const pairingInputs = (stored: Option.Option<DisplayCredentials>) =>
+  Stream.unwrap(
+    Effect.map(pairingCalls, (calls) =>
+      Stream.callback<PairingInput>((queue) =>
+        runPairingLoop({ calls, stored, emit: (input) => Queue.offer(queue, input) }),
+      ),
+    ),
+  );
+
+const pairingResult = ApiClient.runtime.atom((get) =>
+  pairingInputs(get.once(storedDisplayAtom)).pipe(
+    Stream.scan(() => initialPairing, transitionPairing),
+  ),
+);
+
+export const displayPairingAtom = Atom.map(pairingResult, (result): PairingState =>
+  AsyncResult.getOrElse(result, () => initialPairing),
+);
