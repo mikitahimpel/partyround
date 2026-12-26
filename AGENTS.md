@@ -8,7 +8,7 @@
 
 Every version lives in the pnpm `catalog:` in `pnpm-workspace.yaml`; package manifests only say `catalog:`.
 
-- **Frontend:** SvelteKit 3 (Svelte 5 runes), TailwindCSS 4, shadcn/ui (bits-ui), TanStack Query + Form + DB, native WebSocket
+- **Frontend:** SvelteKit 3 (Svelte 5 runes), TailwindCSS 4, shadcn/ui (bits-ui), Effect atoms (`@partyround/client-session`, `@partyround/atom-svelte`)
 - **Backend:** Cloudflare Workers + Durable Objects, Effect 4 (`HttpApi`, services, errors, Schema, AI), better-auth
 - **Database:** Cloudflare D1 + Durable Object SQLite through Drizzle ORM, behind the Effect `Database` service
 - **AI:** `effect/ai` with `@effect/ai-anthropic`, and Gemini through `@effect/ai-openai-compat`
@@ -27,6 +27,8 @@ packages/
   shared/schema/      # Shared domain types & WS message schemas (Effect Schema)
   shared/design-tokens/ # Colour, type, spacing, radius, elevation, motion tokens + tokens.css
   web/ui/             # Svelte design-system components (@partyround/ui)
+  client/session/     # Framework-free session: RoomSocket, connection and room machines, atoms
+  client/atom-svelte/ # Svelte 5 adapter: fromAtom, useAtomAction
 ```
 
 ## Commands
@@ -70,9 +72,10 @@ and v3 package names (`@effect/platform`, `@effect/sql*`, `@effect/ai`) no longe
 ### Key patterns
 
 - **GameEngine** abstraction — a `Context.Service` with `WhoAmIEngineLive` and `QuizEngineLive`, selected by room mode
-- **TanStack DB collections** for real-time game state (seeded via HTTP, updated via WebSocket sync)
-- **TanStack Query** for non-realtime HTTP data (e.g., dashboard)
-- **Svelte context API** for dependency injection (ApiClient, WsClient, SessionStore, game contexts)
+- **Session atoms** (`@partyround/client-session`): `RoomSocket` folds `ServerMessage`s through
+  the connection and room session machines into per-game atoms; HTTP goes through `AtomHttpApi`
+- **Game client projections** (`<Game>Client` in each game package) turn a player view into the
+  model the screens render
 - **Custom WebSocket protocol** — client sends `ActionMessage`, server broadcasts `SyncMessage` (entity-based sync)
 
 ### SvelteKit 3
@@ -98,5 +101,5 @@ and v3 package names (`@effect/platform`, `@effect/sql*`, `@effect/ai`) no longe
 ### Testing
 
 - Server: co-located `*.test.ts`, mock with `Layer.succeed` (no import mocks)
-- Web: `@testing-library/svelte`, wrapper components for context injection; see
+- Web: `@testing-library/svelte`, props or an atom registry wrapper; see
   `apps/web/AGENTS.md`
