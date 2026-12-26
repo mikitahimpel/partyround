@@ -32,11 +32,11 @@ PartyRound consent screen in your browser.
 
 ## Permissions
 
-| Scope           | Lets the app                                                           |
-| --------------- | ---------------------------------------------------------------------- |
-| `library:read`  | read games, packs and game nights                                      |
-| `library:write` | create, change, duplicate and delete packs and game nights; start them |
-| `offline_access`| stay connected (refresh tokens) until you disconnect it                |
+| Scope            | Lets the app                                                           |
+| ---------------- | ---------------------------------------------------------------------- |
+| `library:read`   | read games, packs and game nights                                      |
+| `library:write`  | create, change, duplicate and delete packs and game nights; start them |
+| `offline_access` | stay connected (refresh tokens) until you disconnect it                |
 
 A client granted only `library:read` does not see the write tools.
 
@@ -44,21 +44,21 @@ A client granted only `library:read` does not see the write tools.
 
 Every result carries a `link` to the item in the PartyRound web app.
 
-| Tool                | Does                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------- |
+| Tool                | Does                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------- |
 | `list_games`        | Every game: id, player counts, rules summary and rules, authoring guide, pack JSON Schema |
-| `list_packs`        | Your packs, optionally for one game                                                      |
-| `get_pack`          | One pack with its content                                                                |
-| `create_pack`       | Saves a new pack for a game                                                              |
-| `update_pack`       | Replaces a pack's title, language and content                                            |
-| `delete_pack`       | Deletes a pack no game night uses                                                        |
-| `duplicate_pack`    | Copies a pack                                                                            |
-| `list_game_nights`  | Your game nights                                                                         |
-| `get_game_night`    | One game night with its rounds                                                           |
-| `create_game_night` | Title, date, notes and rounds, each `{ gameId, packId }` or a new pack inline            |
-| `update_game_night` | Replaces a game night                                                                    |
-| `delete_game_night` | Deletes a game night                                                                     |
-| `start_game_night`  | Opens a room for the night: join code and links for the host, players and TV pairing     |
+| `list_packs`        | Your packs, optionally for one game                                                       |
+| `get_pack`          | One pack with its content                                                                 |
+| `create_pack`       | Saves a new pack for a game                                                               |
+| `update_pack`       | Replaces a pack's title, language and content                                             |
+| `delete_pack`       | Deletes a pack no game night uses                                                         |
+| `duplicate_pack`    | Copies a pack                                                                             |
+| `list_game_nights`  | Your game nights                                                                          |
+| `get_game_night`    | One game night with its rounds                                                            |
+| `create_game_night` | Title, date, notes and rounds, each `{ gameId, packId }` or a new pack inline             |
+| `update_game_night` | Replaces a game night                                                                     |
+| `delete_game_night` | Deletes a game night                                                                      |
+| `start_game_night`  | Opens a room for the night: join code and links for the host, players and TV pairing      |
 
 Pack content is validated with the same schema the web editor uses. A rejected pack comes back
 as a tool error that names the field and the limit (for example
