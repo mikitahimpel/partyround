@@ -1,5 +1,5 @@
 import type { Room, RoomSettings } from "@partyround/schema";
-import type { RoomState, SessionUser } from "@partyround/protocol";
+import type { SessionUser } from "@partyround/protocol";
 
 export const owner: SessionUser = {
   id: "owner-1",
@@ -36,15 +36,6 @@ export const lobbyRoom: Room = {
   createdBy: owner.id,
   coverImageUrl: null,
   settings,
-};
-
-export const emptyRoomState: RoomState = {
-  game: null,
-  players: [],
-  roles: [],
-  questions: [],
-  answers: [],
-  teams: [],
 };
 
 export const sampleQuestion = {

@@ -1,8 +1,6 @@
-import { Context, Data, Effect, Layer, Match, Schema } from "effect";
-import { RoomState } from "@partyround/protocol";
-import { UnauthorizedError } from "../auth";
+import { Context, Data, Effect, Layer, Schema } from "effect";
 import { WorkerEnv } from "../../runtime/worker-env";
-import { RoomAccessDeniedError, RoomGatewayError, RoomNotFoundError } from "./room-errors";
+import { RoomGatewayError } from "./room-errors";
 
 const ROOM_ORIGIN = "https://room.internal";
 const ROOM_FULL_CODE = "ROOM_FULL";
@@ -26,8 +24,8 @@ export const toAdmission = (answer: typeof AdmissionAnswer.Type): Admission => {
   return Admission.Closed();
 };
 
-const roomUrl = (code: string, endpoint: "admission" | "state") =>
-  new URL(`/ws/room/${encodeURIComponent(code)}/${endpoint}`, ROOM_ORIGIN);
+const admissionUrl = (code: string) =>
+  new URL(`/ws/room/${encodeURIComponent(code)}/admission`, ROOM_ORIGIN);
 
 const gatewayError = (message: string) => (cause: unknown) =>
   new RoomGatewayError({ message, cause });
@@ -43,23 +41,8 @@ const decodeOrFail = <S extends Schema.Top & { readonly DecodingServices: never 
     Effect.mapError(gatewayError("Unexpected room response")),
   );
 
-const failForStateStatus = (code: string, status: number) =>
-  Match.value(status).pipe(
-    Match.when(401, () => new UnauthorizedError({ message: "Not authenticated" })),
-    Match.when(403, () => new RoomAccessDeniedError({ message: "Not allowed for this room" })),
-    Match.when(404, () => new RoomNotFoundError({ code })),
-    Match.orElse(() => new RoomGatewayError({ message: `Room state failed with ${status}` })),
-  );
-
 type RoomGatewayShape = {
   readonly admission: (code: string) => Effect.Effect<Admission, RoomGatewayError>;
-  readonly state: (
-    code: string,
-    headers: Headers,
-  ) => Effect.Effect<
-    RoomState,
-    RoomGatewayError | UnauthorizedError | RoomAccessDeniedError | RoomNotFoundError
-  >;
 };
 
 export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>()("RoomGateway") {
@@ -75,7 +58,7 @@ export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>(
         });
 
       const admission = Effect.fn("RoomGateway.admission")(function* (code: string) {
-        const response = yield* fetchRoom(code, new Request(roomUrl(code, "admission")));
+        const response = yield* fetchRoom(code, new Request(admissionUrl(code)));
         if (!ADMISSION_ANSWER_STATUSES.has(response.status)) {
           return yield* new RoomGatewayError({
             message: `Room admission failed with ${response.status}`,
@@ -85,14 +68,7 @@ export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>(
         return toAdmission(answer);
       });
 
-      const state = Effect.fn("RoomGateway.state")(function* (code: string, headers: Headers) {
-        const request = new Request(roomUrl(code, "state"), { headers });
-        const response = yield* fetchRoom(code, request);
-        if (!response.ok) return yield* failForStateStatus(code, response.status);
-        return yield* decodeOrFail(RoomState, yield* readJson(response));
-      });
-
-      return RoomGateway.of({ admission, state });
+      return RoomGateway.of({ admission });
     }),
   );
 }

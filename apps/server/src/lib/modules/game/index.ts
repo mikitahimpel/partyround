@@ -9,7 +9,6 @@ export {
   fireDueTimers,
   getAdmission,
   receive,
-  snapshotFor,
   type Arrival,
   type RoomOpening,
 } from "./ws-handler";

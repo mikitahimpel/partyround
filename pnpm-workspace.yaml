@@ -47,7 +47,6 @@ catalog:
   "drizzle-kit": "^0.31.11"
   "drizzle-orm": "^0.45.4"
   "effect": "4.2.2"
-  "hono": "^5.0.5"
   "jsdom": "^31.3.0"
   "svelte": "^5.63.0"
   "svelte-check": "^4.8.2"

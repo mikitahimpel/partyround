@@ -2,7 +2,6 @@ export * from "./ai-api";
 export * from "./api";
 export * from "./diagnostics-api";
 export * from "./errors";
-export * from "./games-api";
 export * from "./payload-fields";
 export * from "./quiz-payloads";
 export * from "./rooms-api";

@@ -16,7 +16,7 @@ import {
 import { gameFor } from "@partyround/games";
 import type { GameModeId, RoomSettings } from "@partyround/schema";
 import { codecsFor } from "./game-codecs";
-import { applyInput, encodeRejection, encodeSnapshot } from "./room-apply";
+import { applyInput, encodeRejection } from "./room-apply";
 import { AdmissionDenied, RoomNotOpened } from "./room-errors";
 import { RoomStore, type StoredRoom } from "./room-store";
 
@@ -126,11 +126,4 @@ export const getAdmission = Effect.fn("getAdmission")(function* (
     roomStatus: request.roomStatus,
     phase: room._tag,
   };
-});
-
-export const snapshotFor = Effect.fn("snapshotFor")(function* (playerId: string, ownerId: string) {
-  const stored = yield* loadRoom();
-  const seated = onlineSeats(stored.record.room.seats).some((seat) => seat.playerId === playerId);
-  if (!seated && playerId !== ownerId) return Option.none<string>();
-  return Option.some(encodeSnapshot(stored, playerId));
 });

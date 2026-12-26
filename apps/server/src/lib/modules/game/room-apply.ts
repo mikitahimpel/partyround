@@ -39,9 +39,6 @@ export const broadcast = Effect.fn("broadcast")(function* (
   }
 });
 
-export const encodeSnapshot = (stored: StoredRoom, playerId: string) =>
-  encodeFor(stored)(snapshotFor(stored, playerId));
-
 export const encodeRejection = (stored: StoredRoom, error: Rejected | ProtocolError) =>
   encodeFor(stored)({ _tag: "Rejected", reason: error.reason, message: error.message });
 

@@ -17,7 +17,6 @@ import {
   RoomConnections,
   RoomStore,
   shouldMarkPlayerDisconnected,
-  snapshotFor,
   type RoomOpening,
 } from "./lib/modules/game";
 import { runWithLayer } from "./lib/run-effect";
@@ -95,7 +94,6 @@ export class RoomDO extends DurableObject {
     if (request.headers.get("Upgrade") === "websocket")
       return this.#acceptSocket(request, url, room);
     if (url.pathname.endsWith("/admission")) return this.#admission(room);
-    if (url.pathname.endsWith("/state")) return this.#state(request, url, room);
     return new Response("Not Found", { status: 404 });
   }
 
@@ -126,18 +124,6 @@ export class RoomDO extends DurableObject {
       return Response.json({ allowed: false, error: Cause.pretty(exit.cause) }, { status: 500 });
     }
     return Response.json(exit.value, { status: exit.value.allowed ? 200 : 409 });
-  }
-
-  async #state(request: Request, url: URL, room: Room): Promise<Response> {
-    const user = await this.#authenticate(request, url);
-    if (user instanceof Response) return user;
-    const exit = await this.#runtime.runPromiseExit(snapshotFor(user.id, room.createdBy));
-    if (Exit.isFailure(exit)) return new Response("Room has not opened", { status: 404 });
-    return Option.match(exit.value, {
-      onNone: () => new Response("Forbidden", { status: 403 }),
-      onSome: (snapshot) =>
-        new Response(snapshot, { headers: { "Content-Type": "application/json" } }),
-    });
   }
 
   async #getRoom(url: URL): Promise<Room | Response> {

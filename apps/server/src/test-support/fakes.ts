@@ -11,7 +11,7 @@ import {
 } from "../lib/modules/room";
 import { UserService } from "../lib/modules/user";
 import { AuthConfig } from "../lib/runtime/config";
-import { emptyRoomState, lobbyRoom, sampleQuestion, sessionUsers } from "./fixtures";
+import { lobbyRoom, sampleQuestion, sessionUsers } from "./fixtures";
 
 export const DIAGNOSTIC_TOKEN = "diagnostic-token";
 const SESSION_COOKIE = /session=([^;]+)/;
@@ -53,7 +53,6 @@ export const fakeUserService = () =>
 export const fakeRoomGateway = (overrides: Partial<RoomGateway["Service"]> = {}) =>
   Layer.succeed(RoomGateway, {
     admission: () => Effect.succeed(Admission.Admitted()),
-    state: () => Effect.succeed(emptyRoomState),
     ...overrides,
   });
 

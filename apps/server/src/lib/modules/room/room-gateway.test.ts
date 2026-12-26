@@ -1,7 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { fakeRoomNamespace } from "../../../test-support/room-namespace";
-import { emptyRoomState } from "../../../test-support/fixtures";
 import { Admission, RoomGateway } from "./room-gateway";
 
 const run = <A, E>(
@@ -44,36 +43,4 @@ describe("RoomGateway.admission", () => {
       expect(error._tag).toBe("RoomGatewayError");
     });
   });
-});
-
-describe("RoomGateway.state", () => {
-  it.effect("forwards credentials and decodes the snapshot", () => {
-    const { room, effect } = run(
-      () => Response.json(emptyRoomState),
-      (gateway) => gateway.state("ABC123", new Headers({ authorization: "Bearer t" })),
-    );
-    return Effect.gen(function* () {
-      expect(yield* effect).toEqual(emptyRoomState);
-      expect(room.roomFetch.mock.calls[0]![0].headers.get("authorization")).toBe("Bearer t");
-    });
-  });
-
-  it.effect("turns the room's refusals into domain errors", () =>
-    Effect.gen(function* () {
-      const tags = yield* Effect.forEach([401, 403, 404, 502], (status) =>
-        Effect.flip(
-          run(
-            () => new Response(null, { status }),
-            (gateway) => gateway.state("ABC123", new Headers()),
-          ).effect,
-        ).pipe(Effect.map((error) => error._tag)),
-      );
-      expect(tags).toEqual([
-        "UnauthorizedError",
-        "RoomAccessDeniedError",
-        "RoomNotFoundError",
-        "RoomGatewayError",
-      ]);
-    }),
-  );
 });
