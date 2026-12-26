@@ -1,4 +1,4 @@
-import { Effect, Option, Schema } from "effect";
+import { Data, Effect, Option, Schema } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 import { Atom } from "effect/reactivity";
 import { httpTransportAtom, sessionConfigAtom, type Credentials } from "@partyround/client-session";
@@ -13,6 +13,17 @@ const AuthResponse = Schema.Struct({
 });
 
 const AuthFailure = Schema.Struct({ message: Schema.String });
+
+// better-auth answers a sign-in that carries an OAuth authorization request with where to go
+// next (the consent page or the client's redirect URI) instead of the session.
+const AuthorizationRedirect = Schema.Struct({ redirect: Schema.Literal(true), url: Schema.String });
+
+/** What a sign-in or sign-up leads to: a session here, or back into an OAuth authorization. */
+export type AuthOutcome = Data.TaggedEnum<{
+  SignedIn: { readonly credentials: Credentials };
+  ContinueAuthorization: { readonly url: string };
+}>;
+export const AuthOutcome = Data.taggedEnum<AuthOutcome>();
 
 const FALLBACK_MESSAGE = "Authentication failed";
 
@@ -47,16 +58,35 @@ const toCredentials = (body: unknown) =>
     Effect.mapError(() => new AuthFailed({ message: FALLBACK_MESSAGE })),
   );
 
+const toOutcome = (body: unknown): Effect.Effect<AuthOutcome, AuthFailed> =>
+  Option.match(Schema.decodeUnknownOption(AuthorizationRedirect)(body), {
+    onSome: ({ url }) => Effect.succeed(AuthOutcome.ContinueAuthorization({ url })),
+    onNone: () =>
+      Effect.map(toCredentials(body), (credentials) => AuthOutcome.SignedIn({ credentials })),
+  });
+
 const authUrl = (get: Atom.FnContext, path: string) => `${get(sessionConfigAtom).apiUrl}${path}`;
 
-export const signInAtom = authRuntime.fn(
-  (input: { readonly email: string; readonly password: string }, get) =>
-    postAuth(authUrl(get, "/auth/sign-in/email"), input).pipe(Effect.flatMap(toCredentials)),
+/** The signed OAuth query of the page that started an authorization, when there is one. */
+type AuthorizationInput = { readonly oauthQuery?: string | undefined };
+
+const withAuthorization = <A extends AuthorizationInput>({ oauthQuery, ...fields }: A) =>
+  oauthQuery === undefined ? fields : { ...fields, oauth_query: oauthQuery };
+
+type SignInInput = AuthorizationInput & { readonly email: string; readonly password: string };
+
+type SignUpInput = SignInInput & { readonly name: string };
+
+export const signInAtom = authRuntime.fn((input: SignInInput, get) =>
+  postAuth(authUrl(get, "/auth/sign-in/email"), withAuthorization(input)).pipe(
+    Effect.flatMap(toOutcome),
+  ),
 );
 
-export const signUpAtom = authRuntime.fn(
-  (input: { readonly name: string; readonly email: string; readonly password: string }, get) =>
-    postAuth(authUrl(get, "/auth/sign-up/email"), input).pipe(Effect.flatMap(toCredentials)),
+export const signUpAtom = authRuntime.fn((input: SignUpInput, get) =>
+  postAuth(authUrl(get, "/auth/sign-up/email"), withAuthorization(input)).pipe(
+    Effect.flatMap(toOutcome),
+  ),
 );
 
 export const signOutAtom = authRuntime.fn((_: void, get) =>
