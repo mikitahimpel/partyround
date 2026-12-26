@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { tvColors, tvSafeArea } from "../theme/index.ts";
+import { tvColors, tvSafeArea } from "@partyround/tv-ui";
 
 type ScreenFrameProps = {
   readonly header?: ReactNode;

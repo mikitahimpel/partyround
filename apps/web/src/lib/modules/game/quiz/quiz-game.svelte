@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { FinishedPhase, GamePhase, PresenceRail, rankByScore } from "$lib/modules/game/core";
+  import { rankByScore } from "@partyround/game-core";
+  import { FinishedPhase, GamePhase, PresenceRail } from "$lib/modules/game/core";
   import type { QuizAction, QuizModel } from "@partyround/game-quiz";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";

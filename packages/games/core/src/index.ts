@@ -3,6 +3,7 @@ export * from "./game-definition";
 export * from "./random";
 export * from "./rejection";
 export * from "./seat";
+export * from "./standings";
 export * from "./timer";
 export * from "./room/admission";
 export * from "./room/room-event";

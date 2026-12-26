@@ -101,6 +101,12 @@ through `DisplaySessionMachine` into `Waiting | Showing { view } | Revoked`. The
 at `/display` (`$lib/modules/display`); the host pairs and revokes screens from the room's TV
 button, or from `/app/pair?code=…`, which the pairing QR code opens.
 
+The Apple TV app (`apps/tv`) reads the same atoms through `@effect/atom-react`. Each game ships
+its TV view as its own package, `packages/games/<name>/tv` (`@partyround/game-<name>-tv`): a
+`TvGame` from `@partyround/tv-ui` with the stage drawn in the middle of the screen, the board for
+the side rail and podium, and demo beats. Its `./model` entry (title, board, demo) has no
+react-native import, so it is tested in Node.
+
 ## Adding a game
 
 1. Add the id to `GameModeId` in `packages/shared/schema/src/domain/game-state.ts`.
@@ -113,6 +119,10 @@ button, or from `/app/pair?code=…`, which the pairing QR code opens.
 5. On the web, map its views onto rows in `apps/web/src/lib/modules/game/core/room-rows.ts` and
    add its screens under `apps/web/src/lib/modules/game/<name>`. For the TV, add a session to
    `displaySessions` and a stage under `apps/web/src/lib/modules/display/stage`.
+6. For the Apple TV, create `packages/games/<name>/tv` (copy it from `who-am-i/tv`), add a
+   `GameStage` case in `apps/tv/src/display/tv-screen.ts`, an entry in `liveScreens`
+   (`apps/tv/src/display/live-display.ts`) and a case in `apps/tv/src/games/tv-games.tsx`. The
+   matches are exhaustive, so a missing case is a type error.
 
 The server needs no change.
 

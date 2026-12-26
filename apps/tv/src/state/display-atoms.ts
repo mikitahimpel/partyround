@@ -1,41 +1,25 @@
-import { AsyncResult, Atom } from "effect/reactivity";
-import { Clock, Effect, Stream } from "effect";
+import { Clock, Stream } from "effect";
+import { Atom } from "effect/reactivity";
 
-import { DisplaySource } from "../display/display-source.ts";
-import { DisplaySourceLayer } from "../display/display-source-layer.ts";
-import { transition } from "../display/display-machine.ts";
-import { DisplayState, initialDisplayState } from "../display/display-state.ts";
+import { appConfig } from "../config/app-config.ts";
+import {
+  type DisplayMode,
+  type DisplayModeEvent,
+  modeOfName,
+  transitionMode,
+} from "../display/display-mode.ts";
 
 const CLOCK_TICK = "250 millis";
 
-export const displayRuntime = Atom.runtime(DisplaySourceLayer);
+const modeState = Atom.make<DisplayMode>(modeOfName(appConfig.startsIn)).pipe(Atom.keepAlive);
 
-const displayEvents = Stream.unwrap(DisplaySource.use((source) => Effect.succeed(source.events)));
-
-const machineAtom = Atom.keepAlive(
-  displayRuntime.atom(
-    Stream.scan(displayEvents, () => initialDisplayState, transition),
-    {
-      initialValue: initialDisplayState,
-    },
-  ),
-);
-
-const disconnected = DisplayState.cases.Disconnected.make({});
-
-/** The screen to show: the machine's state, or Disconnected once the source fails. */
-export const displayStateAtom = Atom.make((get) =>
-  AsyncResult.match(get(machineAtom), {
-    onInitial: () => initialDisplayState,
-    onSuccess: ({ value }) => value,
-    onFailure: () => disconnected,
-  }),
+/** Read for the current mode; write a `DisplayModeEvent` to move between live and demo. */
+export const displayModeAtom = Atom.writable(
+  (get) => get(modeState),
+  (context, event: DisplayModeEvent) =>
+    context.set(modeState, transitionMode(context.get(modeState), event)),
 );
 
 export const nowAtom = Atom.make(
   Stream.tick(CLOCK_TICK).pipe(Stream.mapEffect(() => Clock.currentTimeMillis)),
-);
-
-export const requestPairingCodeAtom = displayRuntime.fn(() =>
-  DisplaySource.use((source) => source.requestPairingCode),
 );

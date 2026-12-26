@@ -1,27 +1,40 @@
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSubscribe, useAtomValue } from "@effect/atom-react";
+import { displayPairingAtom, type PairingState } from "@partyround/client-session";
+import { View, StyleSheet } from "react-native";
 
-import { DisplayState } from "../display/display-state.ts";
-import { displayStateAtom } from "../state/display-atoms.ts";
-import { LobbyScreen } from "./lobby-screen.tsx";
-import { PairingScreen } from "./pairing-screen.tsx";
-import { PodiumScreen } from "./podium-screen.tsx";
-import { RevealScreen } from "./reveal-screen.tsx";
-import { RoundScreen } from "./round-screen.tsx";
-import { ScoreboardScreen } from "./scoreboard-screen.tsx";
-import { AwaitingCodeScreen, DisconnectedScreen, PairingExpiredScreen } from "./status-screens.tsx";
+import { demoScreenAtom } from "../display/demo/demo-display.ts";
+import { DisplayMode } from "../display/display-mode.ts";
+import { keepDisplay } from "../display/display-storage.ts";
+import { liveScreenAtom } from "../display/live-display.ts";
+import { settingsStore } from "../display/settings-store.ts";
+import { displayModeAtom } from "../state/display-atoms.ts";
+import { DemoBar } from "../ui/demo-controls.tsx";
+import { renderScreen } from "./tv-screen-view.tsx";
 
-const renderState = DisplayState.match({
-  AwaitingCode: () => <AwaitingCodeScreen />,
-  Pairing: (pairing) => <PairingScreen {...pairing} />,
-  PairingExpired: () => <PairingExpiredScreen />,
-  Lobby: ({ session }) => <LobbyScreen session={session} />,
-  Playing: (playing) => <RoundScreen {...playing} />,
-  Reveal: (reveal) => <RevealScreen {...reveal} />,
-  Scoreboard: (scoreboard) => <ScoreboardScreen {...scoreboard} />,
-  Podium: ({ session, standings }) => <PodiumScreen session={session} standings={standings} />,
-  Disconnected: () => <DisconnectedScreen />,
-});
+const keepPairing = (pairing: PairingState) => keepDisplay(settingsStore, pairing);
 
-export function DisplayScreen() {
-  return renderState(useAtomValue(displayStateAtom));
+function LiveDisplay() {
+  useAtomSubscribe(displayPairingAtom, keepPairing, { immediate: true });
+  return renderScreen(useAtomValue(liveScreenAtom));
 }
+
+function DemoDisplay() {
+  return (
+    <View style={styles.fill}>
+      {renderScreen(useAtomValue(demoScreenAtom))}
+      <DemoBar />
+    </View>
+  );
+}
+
+/** Live follows the paired room; the demo plays the fixture script and never calls a server. */
+export function DisplayScreen() {
+  return DisplayMode.$match(useAtomValue(displayModeAtom), {
+    Live: () => <LiveDisplay />,
+    Demo: () => <DemoDisplay />,
+  });
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+});

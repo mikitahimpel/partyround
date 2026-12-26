@@ -10,26 +10,31 @@ export class SessionConfig extends Context.Service<SessionConfig, SessionConfigS
   "SessionConfig",
 ) {}
 
-const WEBSOCKET_SCHEMES: Readonly<Record<string, string>> = { "https:": "wss:", "http:": "ws:" };
+type QueryParam = readonly [name: string, value: string | null];
 
-const socketUrl = (config: SessionConfigShape, path: string) => {
-  const url = new URL(`${config.apiUrl.replace(/\/$/, "")}${path}`);
-  url.protocol = WEBSOCKET_SCHEMES[url.protocol] ?? url.protocol;
-  return url;
-};
+// React Native's URL has no `protocol` setter and its `searchParams` never write back into the
+// URL, so socket URLs are built as strings: the TV app dials the same sockets as the web.
+const webSocketBase = (apiUrl: string) =>
+  apiUrl.replace(/\/+$/, "").replace(/^http(s?):/i, "ws$1:");
 
-export const roomSocketUrl = (config: SessionConfigShape, key: RoomKey): string => {
-  const url = socketUrl(config, `/ws/room/${key.roomCode}`);
-  url.searchParams.set("userId", key.playerId);
-  url.searchParams.set("mode", key.mode);
-  if (key.token) url.searchParams.set("token", key.token);
-  return url.toString();
-};
+const queryOf = (params: ReadonlyArray<QueryParam>) =>
+  params
+    .flatMap(([name, value]) => (value === null ? [] : [`${name}=${encodeURIComponent(value)}`]))
+    .join("&");
+
+const socketUrl = (config: SessionConfigShape, path: string, params: ReadonlyArray<QueryParam>) =>
+  `${webSocketBase(config.apiUrl)}${path}?${queryOf(params)}`;
+
+export const roomSocketUrl = (config: SessionConfigShape, key: RoomKey): string =>
+  socketUrl(config, `/ws/room/${key.roomCode}`, [
+    ["userId", key.playerId],
+    ["mode", key.mode],
+    ["token", key.token || null],
+  ]);
 
 // Browsers cannot set headers on a WebSocket handshake, so the token rides in the query string.
-export const displaySocketUrl = (config: SessionConfigShape, key: DisplayKey): string => {
-  const url = socketUrl(config, `/ws/room/${encodeURIComponent(key.roomCode)}/display`);
-  url.searchParams.set("displayId", key.displayId);
-  url.searchParams.set("token", key.token);
-  return url.toString();
-};
+export const displaySocketUrl = (config: SessionConfigShape, key: DisplayKey): string =>
+  socketUrl(config, `/ws/room/${encodeURIComponent(key.roomCode)}/display`, [
+    ["displayId", key.displayId],
+    ["token", key.token],
+  ]);

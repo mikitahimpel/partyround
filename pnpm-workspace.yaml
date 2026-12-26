@@ -4,6 +4,8 @@ packages:
   - "packages/server/*"
   - "packages/web/*"
   - "packages/games/*"
+  - "packages/games/*/tv"
+  - "packages/tv/*"
   - "packages/client/*"
 
 allowBuilds:

@@ -1,0 +1,91 @@
+import { describe, expect, it } from "@effect/vitest";
+import {
+  ConnectionState,
+  DisplayScreen as SessionScreen,
+  PairingState,
+  type DisplaySessionState,
+} from "@partyround/client-session";
+import type { QuizView } from "@partyround/game-quiz";
+import { demoSeats } from "@partyround/tv-ui/demo";
+
+import { screenOfPairing, screenOfSession, stageOfRoom } from "./project-screen.ts";
+import { GameStage, RoomStage, TvScreen } from "./tv-screen.ts";
+
+const display = { displayId: "d-1", token: "s3cret" };
+const room = {
+  name: "Friday",
+  code: "ABCD",
+  joinUrl: "https://p.test/join/ABCD",
+  gameTitle: "Quiz",
+};
+const planning: QuizView = { _tag: "Planning", round: 1, teams: [] };
+const toGame = (view: QuizView) => GameStage.Quiz({ view });
+const screens = {
+  pairUrlOf: (code: string) => `https://p.test/app/pair?code=${code}`,
+  paired: () => TvScreen.LoadingRoom(),
+};
+
+const sessionShowing = (connection: ConnectionState): DisplaySessionState<QuizView> => ({
+  connection,
+  screen: SessionScreen.Showing({
+    view: { room: { _tag: "Playing", seats: demoSeats, game: planning }, timerEndsAt: 9_000 },
+  }),
+});
+
+describe("screen projection", () => {
+  it("maps each pairing moment to a screen", () => {
+    const tags = [
+      PairingState.Registering(),
+      PairingState.Checking({ display }),
+      PairingState.Unpaired({ display, code: "K7Q2", expiresAt: 5 }),
+      PairingState.Paired({ display, roomCode: "ABCD" }),
+      PairingState.Expired(),
+      PairingState.Revoked(),
+    ].map((pairing) => screenOfPairing(pairing, screens)._tag);
+    expect(tags).toEqual([
+      "Starting",
+      "Starting",
+      "Pairing",
+      "LoadingRoom",
+      "CodeExpired",
+      "Revoked",
+    ]);
+  });
+
+  it("puts the phone's pairing link on the pairing screen", () => {
+    const pairing = PairingState.Unpaired({ display, code: "K7Q2", expiresAt: 5 });
+    expect(screenOfPairing(pairing, screens)).toEqual(
+      TvScreen.Pairing({
+        code: "K7Q2",
+        expiresAt: 5,
+        pairUrl: "https://p.test/app/pair?code=K7Q2",
+      }),
+    );
+  });
+
+  it("follows the room through its phases with the game's own view", () => {
+    expect(stageOfRoom({ _tag: "Lobby", seats: demoSeats }, null, toGame)._tag).toBe("Lobby");
+    const playing = stageOfRoom({ _tag: "Playing", seats: demoSeats, game: planning }, 9, toGame);
+    expect(playing).toEqual(
+      RoomStage.Playing({ seats: demoSeats, game: toGame(planning), timerEndsAt: 9 }),
+    );
+  });
+
+  it("keeps the last view while reconnecting and waits before the first snapshot", () => {
+    const reconnecting = ConnectionState.Reconnecting({ attempt: 1 });
+    const screen = screenOfSession(room, sessionShowing(reconnecting), toGame);
+    expect(screen._tag === "InRoom" && screen.stage._tag).toBe("Playing");
+    expect(screen._tag === "InRoom" && screen.connection).toEqual(reconnecting);
+    const waiting = {
+      connection: ConnectionState.Connecting({ attempt: 1 }),
+      screen: SessionScreen.Waiting(),
+    };
+    const first = screenOfSession(room, waiting, toGame);
+    expect(first._tag === "InRoom" && first.stage._tag).toBe("Waiting");
+  });
+
+  it("leaves the room as soon as the host revokes the TV", () => {
+    const revoked = { connection: ConnectionState.Open(), screen: SessionScreen.Revoked() };
+    expect(screenOfSession(room, revoked, toGame)).toEqual(TvScreen.Revoked());
+  });
+});

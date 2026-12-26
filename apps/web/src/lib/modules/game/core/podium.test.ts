@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { render, screen } from "@testing-library/svelte";
 import Podium from "./podium.svelte";
-import { rankByScore, splitPodium, type Standing } from "./podium/standings";
+import { rankByScore, splitPodium } from "@partyround/game-core";
+import type { Standing } from "./podium/standings";
 
 const standing = (name: string, score: number): Standing => ({ id: name, name, score });
 
