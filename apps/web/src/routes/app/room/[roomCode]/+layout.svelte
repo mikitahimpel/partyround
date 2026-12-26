@@ -1,127 +1,44 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
   import { page } from "$app/state";
   import { ArrowLeft } from "@lucide/svelte";
-  import { createWsClient, getSessionStore, getApiClient, type WsClient } from "$lib/core";
-  import {
-    setPlayersContext,
-    setGameStateContext,
-    setRolesContext,
-    setQuestionsContext,
-    setAnswersContext,
-    setTeamsContext,
-    setActionsContext,
-    createPlayersCollection,
-    createGameStateCollection,
-    createRolesCollection,
-    createQuestionsCollection,
-    createAnswersCollection,
-    createTeamsCollection,
-    createRoomRowsSource,
-  } from "$lib/modules/game/core";
-  import { fetchRoomByCode } from "$lib/modules/room";
+  import { Option } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { fromAtom } from "@partyround/atom-svelte";
+  import { connectionFor, credentialsAtom, roomAtom } from "@partyround/client-session";
   import { Alert } from "@partyround/ui/alert";
-  import type { GameModeId, Room } from "@partyround/schema";
+  import type { GameModeId } from "@partyround/schema";
+  import { RoomLoadingState, roomKeyOf, signalOf, type RoomSignal } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
-  import RoomLoadingState from "./room-loading-state.svelte";
 
   let { children } = $props();
 
-  const sessionStore = getSessionStore();
-  const apiClient = getApiClient();
-  const roomCode = page.params.roomCode ?? "";
-  const userId = sessionStore.getUserId() ?? "anonymous";
-  const token = sessionStore.getToken();
-
-  let ready = $state(false);
-  let connected = $state(true);
-  let loadError = $state<string | null>(null);
-  let wsClient = $state<WsClient | null>(null);
-  let room = $state<Room | null>(null);
-  const signalLabel = $derived(
-    loadError ? m.room_layout_signal_offline() : connected ? m.room_layout_signal_live() : m.room_layout_signal_syncing(),
+  const roomCode = $derived(page.params.roomCode ?? "");
+  const roomResult = $derived(fromAtom(roomAtom(roomCode)));
+  const credentials = fromAtom(credentialsAtom);
+  const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
+  const loadFailed = $derived(AsyncResult.isFailure(roomResult.current));
+  const connection = $derived(
+    room ? fromAtom(connectionFor(room.mode)(roomKeyOf(room, credentials.current))) : null,
   );
-  const statusLabel = $derived(
-    loadError ? m.room_layout_signal_offline() : !connected ? m.room_layout_reconnecting() : signalLabel,
+  const signal = $derived<RoomSignal>(
+    loadFailed ? "offline" : connection ? signalOf(connection.current) : "syncing",
   );
+  const statusLabel = $derived(signalLabel(signal));
   const modeLabel = $derived(roomModeLabel(room?.mode));
 
-  let playersCollection = $state<ReturnType<typeof createPlayersCollection> | undefined>();
-  let gameStateCollection = $state<ReturnType<typeof createGameStateCollection> | undefined>();
-  let rolesCollection = $state<ReturnType<typeof createRolesCollection> | undefined>();
-  let questionsCollection = $state<ReturnType<typeof createQuestionsCollection> | undefined>();
-  let answersCollection = $state<ReturnType<typeof createAnswersCollection> | undefined>();
-  let teamsCollection = $state<ReturnType<typeof createTeamsCollection> | undefined>();
-
-  setPlayersContext({
-    get collection() {
-      return playersCollection!;
-    },
-    userId,
-  });
-  setGameStateContext({
-    get collection() {
-      return gameStateCollection!;
-    },
-  });
-  setRolesContext({
-    get collection() {
-      return rolesCollection!;
-    },
-  });
-  setQuestionsContext({
-    get collection() {
-      return questionsCollection!;
-    },
-  });
-  setAnswersContext({
-    get collection() {
-      return answersCollection!;
-    },
-  });
-  setTeamsContext({
-    get collection() {
-      return teamsCollection!;
-    },
-  });
-  setActionsContext({
-    sendRoom: (command) => wsClient?.send({ _tag: "Room", command }),
-    sendGame: (action) => wsClient?.send({ _tag: "Game", action }),
-  });
+  function signalLabel(value: RoomSignal) {
+    if (value === "live") return m.room_layout_signal_live();
+    if (value === "reconnecting") return m.room_layout_reconnecting();
+    if (value === "offline") return m.room_layout_signal_offline();
+    return m.room_layout_signal_syncing();
+  }
 
   function roomModeLabel(mode: GameModeId | undefined) {
     if (mode === "quiz") return m.room_layout_mode_quiz();
     if (mode === "who-am-i") return m.room_layout_mode_whoami();
+    if (mode === "signal") return m.room_layout_mode_signal();
     return m.room_layout_mode_loading();
   }
-
-  onMount(() => {
-    fetchRoomByCode(apiClient, roomCode)
-      .then((r) => {
-        room = r;
-        const ws = createWsClient(roomCode, userId, r.mode, token);
-        wsClient = ws;
-        ws.onConnectionChange((isConnected) => {
-          connected = isConnected;
-        });
-
-        const rows = createRoomRowsSource(ws, r.mode);
-        playersCollection = createPlayersCollection(rows);
-        gameStateCollection = createGameStateCollection(rows);
-        rolesCollection = createRolesCollection(rows);
-        questionsCollection = createQuestionsCollection(rows);
-        answersCollection = createAnswersCollection(rows);
-        teamsCollection = createTeamsCollection(rows);
-
-        ready = true;
-      })
-      .catch((error: unknown) => {
-        connected = false;
-        loadError = error instanceof Error ? error.message : m.room_layout_load_error();
-      });
-  });
-
-  onDestroy(() => wsClient?.close());
 </script>
 
 <div class="room-stage-canvas" aria-hidden="true"></div>
@@ -140,7 +57,7 @@
     </div>
     <span
       class="room-status-band__signal"
-      class:is-warning={!connected || loadError}
+      class:is-warning={signal !== "live"}
       aria-label={statusLabel}
       aria-live="polite"
       title={statusLabel}
@@ -151,9 +68,9 @@
   </div>
 
   <main class="room-stage">
-    {#if loadError}
+    {#if loadFailed}
       <Alert variant="error">{m.room_layout_load_error()}</Alert>
-    {:else if !ready}
+    {:else if !room}
       <RoomLoadingState />
     {:else}
       {@render children()}

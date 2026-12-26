@@ -3,14 +3,18 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
-  import { getActionsContext } from "$lib/modules/game/core";
   import RoleSuggestions from "../role-suggestions/role-suggestions.svelte";
   import * as m from "$lib/paraglide/messages";
 
-  const { sendGame } = getActionsContext();
+  type Props = {
+    submitted: boolean;
+    isSending: boolean;
+    onWrite: (name: string) => void;
+  };
+
+  let { submitted, isSending, onWrite }: Props = $props();
 
   let roleName = $state("");
-  let submitted = $state(false);
 
   // A small in-house bank for inspiration. The server-side suggestion API is not in scope
   // for this view's design; reviewers asked to "restyle to fit the new card system" only.
@@ -30,9 +34,8 @@
   }
 
   function handleSubmit() {
-    if (!roleName.trim()) return;
-    sendGame({ _tag: "WriteRole", name: roleName.trim() });
-    submitted = true;
+    if (isSending || !roleName.trim()) return;
+    onWrite(roleName.trim());
   }
 </script>
 
@@ -71,7 +74,7 @@
           <Button
             type="submit"
             class="create-role-panel__submit"
-            disabled={!roleName.trim()}
+            disabled={isSending || !roleName.trim()}
             size="lg"
           >
             {m.game_whoami_create_submit()}

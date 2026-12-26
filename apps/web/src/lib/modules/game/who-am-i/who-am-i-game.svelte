@@ -1,9 +1,8 @@
 <script lang="ts">
   import { Eye } from "@lucide/svelte";
+  import type { WhoAmIAction, WhoAmIModel } from "@partyround/game-who-am-i";
+  import type { Player } from "@partyround/schema";
   import {
-    getPlayersContext,
-    getRolesContext,
-    getActionsContext,
     RoleCard,
     GamePhase,
     GameCommandRow,
@@ -12,30 +11,27 @@
     FinishedPhase,
   } from "$lib/modules/game/core";
   import { Button } from "@partyround/ui/button";
-  import { useLiveQuery } from "@tanstack/svelte-db";
   import CreateRoleForm from "./create-role-view/create-role-view.svelte";
   import GuessRoleForm from "./guess-role-view/guess-role-view.svelte";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
-    status: string;
+    status: "planning" | "playing" | "round-ended" | "finished";
+    model: WhoAmIModel;
+    players: ReadonlyArray<Player>;
+    userId: string;
     isAdmin: boolean;
+    isSending: boolean;
+    onAction: (action: WhoAmIAction) => void;
   };
 
-  let { status, isAdmin }: Props = $props();
+  let { status, model, players, userId, isAdmin, isSending, onAction }: Props = $props();
 
-  const { collection: rolesCollection } = getRolesContext();
-  const { collection: playersCollection, userId } = getPlayersContext();
-  const { sendGame } = getActionsContext();
-
-  const roles = useLiveQuery((q) => q.from({ r: rolesCollection }));
-  const players = useLiveQuery((q) => q.from({ p: playersCollection }));
-
-  const sortedRoles = $derived(
-    [...roles.data].sort((a, b) => a.position - b.position),
-  );
+  const sortedRoles = $derived(model.roles);
   const guessedCount = $derived(sortedRoles.filter((role) => role.isGuessed).length);
-  const currentMystery = $derived(sortedRoles.find((role) => !role.isGuessed) ?? sortedRoles[0]);
+  const currentMystery = $derived(
+    model.turnRole ?? sortedRoles.find((role) => !role.isGuessed) ?? sortedRoles[0],
+  );
 
   const currentMysteryName = $derived(
     currentMystery
@@ -45,17 +41,13 @@
       : m.game_whoami_mystery_waiting(),
   );
 
-  const roundNumber = $derived(
-    currentMystery
-      ? currentMystery.round + 1
-      : 1,
-  );
+  const roundNumber = $derived(model.round);
 
   // Live presence — submitted-roles during create-role, answered during playing.
   // For who-am-i, a role is "submitted" when *anyone* has named it (role.name is set).
   // For playing, the "active" indicator is true for the player whose mystery is being guessed.
   const railItems = $derived(
-    players.data.map((player) => {
+    players.map((player) => {
       const role = sortedRoles.find((r) => r.createdTo === player.userId);
       let state: boolean = false;
       if (status === "planning") {
@@ -156,7 +148,7 @@
                 <aside class="who-hero__tally" aria-live="polite">
                   <span class="who-hero__tally-eyebrow">{m.game_whoami_planning_stat_cards_label()}</span>
                   <strong class="who-hero__tally-number">
-                    {pad(sortedRoles.filter((r) => r.name).length)}<span>/</span>{pad(sortedRoles.length || players.data.length)}
+                    {pad(sortedRoles.filter((r) => r.name).length)}<span>/</span>{pad(sortedRoles.length || players.length)}
                   </strong>
                 </aside>
               {:else}
@@ -183,13 +175,15 @@
             <div class="stage-rail-strip">
               <PresenceRail mode={railMode} layout="strip" items={railItems} />
             </div>
-            <CreateRoleForm />
+            <CreateRoleForm submitted={model.hasWritten} {isSending} onWrite={(name) => onAction({ _tag: "WriteRole", name })} />
 
           {:else if status === "playing"}
             <div class="stage-rail-strip">
               <PresenceRail mode={railMode} layout="strip" items={railItems} />
             </div>
-            <GuessRoleForm />
+            {#if model.isMyTurn}
+              <GuessRoleForm {isSending} onGuess={(guess) => onAction({ _tag: "Guess", guess })} />
+            {/if}
             <PlayerListGrid class="who-card-table">
               {#each sortedRoles as role}
                 <RoleCard {role} isCurrentUser={role.createdTo === userId} />
@@ -208,7 +202,7 @@
             {#if isAdmin}
               <GameCommandRow>
                 <Button
-                  onclick={() => sendGame({ _tag: "NextRound" })}
+                  onclick={() => onAction({ _tag: "NextRound" })}
                   class="who-next-round-button"
                   size="lg"
                 >

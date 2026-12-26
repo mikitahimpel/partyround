@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { GameActionMessage } from "$lib/modules/game/core";
-  import { createCollection } from "@tanstack/svelte-db";
+  import { projectQuizClient, type QuizAction, type QuizView } from "@partyround/game-quiz";
+  import type { Seat } from "@partyround/game-core";
   import type {
     Player,
     PublicQuizAnswer,
@@ -8,79 +8,60 @@
     QuizTeam,
     QuizTeamMode,
   } from "@partyround/schema";
-  import {
-    setActionsContext,
-    setAnswersContext,
-    setPlayersContext,
-    setTeamsContext,
-  } from "$lib/modules/game/core";
   import QuizGame from "./quiz-game.svelte";
 
-  export let status = "round-ended";
-  export let roomCode = "TEST42";
-  export let isAdmin = false;
-  export let currentUserId = "alice";
-  export let teamMode: QuizTeamMode = "ffa";
-  export let questionIndex = 0;
-  export let questions: ReadonlyArray<PublicQuizQuestion> = [];
-  export let currentQuestion: PublicQuizQuestion | undefined = undefined;
-  export let players: ReadonlyArray<Player> = [];
-  export let answers: ReadonlyArray<PublicQuizAnswer> = [];
-  export let teams: ReadonlyArray<QuizTeam> = [];
-  export let sendGame: (action: GameActionMessage) => void = () => {};
+  type Props = {
+    status: "planning" | "playing" | "round-ended" | "finished";
+    currentUserId?: string;
+    isAdmin?: boolean;
+    teamMode?: QuizTeamMode;
+    questionIndex?: number;
+    questions?: ReadonlyArray<PublicQuizQuestion>;
+    currentQuestion?: PublicQuizQuestion;
+    players?: ReadonlyArray<Player>;
+    answers?: ReadonlyArray<PublicQuizAnswer>;
+    teams?: ReadonlyArray<QuizTeam>;
+    onAction?: (action: QuizAction) => void;
+  };
 
-  function seededCollection<T extends object>(
-    id: string,
-    items: ReadonlyArray<T>,
-    getKey: (item: T) => string,
-  ) {
-    return createCollection<T>({
-      id,
-      getKey,
-      sync: {
-        sync: ({ begin, write, commit, markReady }) => {
-          begin();
-          for (const item of items) {
-            write({ type: "insert", value: item });
-          }
-          commit();
-          markReady();
-          return () => {};
-        },
-      },
-    });
-  }
+  let {
+    status,
+    currentUserId = "alice",
+    isAdmin = false,
+    teamMode = "ffa",
+    questionIndex = 0,
+    questions = [],
+    players = [],
+    answers = [],
+    teams = [],
+    onAction = () => {},
+  }: Props = $props();
 
-  const collectionId = `quiz-game-test-${Math.random().toString(36).slice(2)}`;
-  const playersCollection = seededCollection(
-    `${collectionId}-players`,
-    players,
-    (player) => player.userId,
-  );
-  const answersCollection = seededCollection(
-    `${collectionId}-answers`,
-    answers,
-    (answer) => `${answer.questionId}:${answer.userId}`,
-  );
-  const teamsCollection = seededCollection(
-    `${collectionId}-teams`,
-    teams,
-    (team) => team.id,
-  );
+  const toSeat = (player: Player): Seat => ({
+    playerId: player.userId,
+    name: player.displayName,
+    role: player.isAdmin ? "host" : "guest",
+    presence: "online",
+    readiness: player.status === "ready" ? "ready" : "waiting",
+  });
 
-  setPlayersContext({ collection: playersCollection as any, userId: currentUserId });
-  setAnswersContext({ collection: answersCollection as any });
-  setTeamsContext({ collection: teamsCollection as any });
-  setActionsContext({ sendRoom: () => {}, sendGame });
+  const view = $derived<QuizView>(
+    status === "playing"
+      ? { _tag: "Answering", round: 0, teams, questions, answers, index: questionIndex }
+      : { _tag: "RoundOver", round: 0, teams, questions, answers },
+  );
+  const model = $derived(
+    projectQuizClient(view, { viewer: currentUserId, seats: players.map(toSeat) }),
+  );
 </script>
 
 <QuizGame
   {status}
-  {roomCode}
+  {model}
+  {players}
+  roomCode="TEST42"
   {isAdmin}
   {currentUserId}
   {teamMode}
-  {questionIndex}
-  {questions}
-  currentQuestion={currentQuestion ?? questions[questionIndex]}
+  {onAction}
 />

@@ -1,16 +1,12 @@
 <script lang="ts">
   import {
-    getPlayersContext,
-    getAnswersContext,
-    getTeamsContext,
-    getActionsContext,
     GamePhase,
     GamePhaseHeader,
     GameCommandRow,
     FinishedPhase,
     PresenceRail,
   } from "$lib/modules/game/core";
-  import { useLiveQuery } from "@tanstack/svelte-db";
+  import type { QuizAction, QuizModel } from "@partyround/game-quiz";
   import QuizConfigForm from "./quiz-config-form/quiz-config-form.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
   import Scoreboard from "./scoreboard/scoreboard.svelte";
@@ -18,107 +14,41 @@
   import { Button } from "@partyround/ui/button";
   import { LoadingState } from "@partyround/ui/alert";
   import { PublicKicker } from "$lib/components/layout";
-  import type {
-    Player,
-    PublicQuizQuestion,
-    QuizQuestion,
-    QuizTeamMode,
-  } from "@partyround/schema";
+  import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
-    status: string;
+    status: "planning" | "playing" | "round-ended" | "finished";
+    model: QuizModel;
+    players: ReadonlyArray<Player>;
     roomCode: string;
     isAdmin: boolean;
     currentUserId: string;
     teamMode: QuizTeamMode;
-    questionIndex: number;
-    questions: ReadonlyArray<PublicQuizQuestion>;
-    currentQuestion: PublicQuizQuestion | undefined;
+    onAction: (action: QuizAction) => void;
   };
 
-  let {
-    status,
-    roomCode,
-    isAdmin,
-    currentUserId,
-    teamMode,
-    questionIndex,
-    questions,
-    currentQuestion,
-  }: Props = $props();
+  let { status, model, players, roomCode, isAdmin, currentUserId, teamMode, onAction }: Props =
+    $props();
 
-  const { sendGame } = getActionsContext();
-  const { collection: playersCollection } = getPlayersContext();
-  const { collection: answersCollection } = getAnswersContext();
-  const { collection: teamsCollection } = getTeamsContext();
-  const players = useLiveQuery((q) => q.from({ p: playersCollection }));
-  const answers = useLiveQuery((q) => q.from({ a: answersCollection }));
-  const teams = useLiveQuery((q) => q.from({ t: teamsCollection }));
-
-  const activePlayers = $derived(
-    players.data.filter((player) => player.status !== "disconnected"),
-  );
-  const playerNameMap = $derived(
-    new Map(
-      players.data.map((player) => [player.userId, player.displayName] as const),
-    ),
-  );
-  const displayNameFor = (playerId: string) =>
-    playerNameMap.get(playerId) ??
-    (playerId === currentUserId ? m.game_quiz_player_you() : playerId);
-  const currentQuestionAnswers = $derived(
-    currentQuestion
-      ? answers.data.filter((answer) => answer.questionId === currentQuestion.id)
-      : [],
-  );
-  const currentUserAnswer = $derived(
-    currentQuestionAnswers.find((answer) => answer.userId === currentUserId),
-  );
-  const roundQuestionIds = $derived(new Set(questions.map((question) => question.id)));
-  const roundAnswers = $derived(
-    answers.data.filter((answer) => roundQuestionIds.has(answer.questionId)),
-  );
+  const questions = $derived(model.questions);
+  const currentQuestion = $derived(model.currentQuestion);
+  const questionIndex = $derived(model.questionIndex);
+  const currentUserAnswer = $derived(model.myAnswer);
+  const answeredUserIds = $derived(new Set(model.answeredPlayerIds));
   const scoreEntries = $derived(
-    players.data.map((player) => {
-      const playerAnswers = roundAnswers.filter(
-        (answer) => answer.userId === player.userId,
-      );
-      return {
-        userId: player.userId,
-        name: displayNameFor(player.userId),
-        score: playerAnswers.reduce((sum, answer) => sum + (answer.points ?? 0), 0),
-        correctCount: playerAnswers.filter((answer) => answer.isCorrect).length,
-        totalCount: questions.length,
-      };
-    }),
-  );
-  const playerScores = $derived(
-    new Map(scoreEntries.map((entry) => [entry.userId, entry.score] as const)),
-  );
-  const teamScoreEntries = $derived(
-    teams.data.map((team) => ({
-      teamId: team.id,
-      teamName: team.name,
-      score: team.playerIds.reduce(
-        (sum, playerId) => sum + (playerScores.get(playerId) ?? 0),
-        0,
-      ),
-      members: team.playerIds.map((playerId) => ({
-        name: displayNameFor(playerId),
-        score: playerScores.get(playerId) ?? 0,
-      })),
+    model.scores.map((score) => ({
+      userId: score.playerId,
+      name: score.name,
+      score: score.score,
+      correctCount: score.correctCount,
+      totalCount: score.totalCount,
     })),
   );
+  const teamScoreEntries = $derived(model.teamStandings);
 
-  /** Set of userIds who have submitted an answer for the current question. */
-  const answeredUserIds = $derived(
-    new Set(currentQuestionAnswers.map((answer) => answer.userId)),
-  );
-
-  /** Presence-rail items for the quiz playing phase. */
   const playingRailItems = $derived(
-    activePlayers.map((player) => ({
+    players.map((player) => ({
       id: player.userId,
       displayName: player.displayName,
       isCurrent: player.userId === currentUserId,
@@ -127,7 +57,6 @@
     })),
   );
 
-  /** Standings items for the round-ended phase, sorted by score desc. */
   const standingsRailItems = $derived(
     [...scoreEntries]
       .sort((a, b) => b.score - a.score)
@@ -140,28 +69,21 @@
   );
 
   function buildBalancedTeams(teamPlayers: ReadonlyArray<Player>) {
-    const teamNames = [
-      m.game_quiz_team_default_name_a(),
-      m.game_quiz_team_default_name_b(),
-    ];
-    const groups = teamNames.map((name, index) => ({
+    const teamNames = [m.game_quiz_team_default_name_a(), m.game_quiz_team_default_name_b()];
+    return teamNames.map((name, index) => ({
       id: `team-${index + 1}`,
       name,
-      playerIds: [] as string[],
+      playerIds: teamPlayers
+        .filter((_, position) => position % teamNames.length === index)
+        .map((player) => player.userId),
     }));
-
-    teamPlayers.forEach((player, index) => {
-      groups[index % groups.length].playerIds.push(player.userId);
-    });
-
-    return groups;
   }
 
-  function configureQuiz(questions: ReadonlyArray<QuizQuestion>) {
-    if (teamMode === "teams" && teams.data.length === 0) {
-      sendGame({ _tag: "CreateTeams", teams: buildBalancedTeams(activePlayers) });
+  function configureQuiz(generated: ReadonlyArray<QuizQuestion>) {
+    if (teamMode === "teams" && model.teams.length === 0) {
+      onAction({ _tag: "CreateTeams", teams: buildBalancedTeams(players) });
     }
-    sendGame({ _tag: "Configure", questions });
+    onAction({ _tag: "Configure", questions: generated });
   }
 </script>
 
@@ -197,9 +119,9 @@
         {questionIndex}
         totalQuestions={questions.length}
         submittedAnswer={currentUserAnswer}
-        answeredCount={currentQuestionAnswers.length}
-        totalPlayers={activePlayers.length}
-        onSubmitAnswer={(answer) => sendGame({ _tag: "SubmitAnswer", ...answer })}
+        answeredCount={model.answeredPlayerIds.length}
+        totalPlayers={players.length}
+        onSubmitAnswer={(answer) => onAction({ _tag: "SubmitAnswer", ...answer })}
       >
         {#snippet heroWrapper(hero)}
           <section class="quiz-stage-bleed">
@@ -267,7 +189,7 @@
 
           {#if isAdmin}
             <GameCommandRow class="quiz-ended-actions">
-              <Button onclick={() => sendGame({ _tag: "NextRound" })} size="lg">
+              <Button onclick={() => onAction({ _tag: "NextRound" })} size="lg">
                 {m.game_next_round_button()}
               </Button>
             </GameCommandRow>

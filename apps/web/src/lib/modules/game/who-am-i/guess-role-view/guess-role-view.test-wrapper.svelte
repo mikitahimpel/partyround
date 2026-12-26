@@ -1,11 +1,12 @@
 <script lang="ts">
-  import type { GameActionMessage } from "$lib/modules/game/core";
-  import { setActionsContext } from "$lib/modules/game/core";
+  import type { WhoAmIAction } from "@partyround/game-who-am-i";
   import GuessRoleView from "./guess-role-view.svelte";
 
-  export let sendGame: (action: GameActionMessage) => void = () => {};
+  type Props = {
+    sendGame: (action: WhoAmIAction) => void;
+  };
 
-  setActionsContext({ sendRoom: () => {}, sendGame });
+  let { sendGame }: Props = $props();
 </script>
 
-<GuessRoleView />
+<GuessRoleView isSending={false} onGuess={(guess) => sendGame({ _tag: "Guess", guess })} />

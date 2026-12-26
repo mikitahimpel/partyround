@@ -3,16 +3,20 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
-  import { getActionsContext } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
 
-  const { sendGame } = getActionsContext();
+  type Props = {
+    isSending: boolean;
+    onGuess: (guess: string) => void;
+  };
+
+  let { isSending, onGuess }: Props = $props();
 
   let guess = $state("");
 
   function handleGuess() {
-    if (!guess.trim()) return;
-    sendGame({ _tag: "Guess", guess: guess.trim() });
+    if (isSending || !guess.trim()) return;
+    onGuess(guess.trim());
     guess = "";
   }
 </script>
@@ -40,7 +44,7 @@
       <Button
         type="submit"
         class="guess-role-panel__submit"
-        disabled={!guess.trim()}
+        disabled={isSending || !guess.trim()}
         size="lg"
       >
         {m.game_whoami_guess_submit()}

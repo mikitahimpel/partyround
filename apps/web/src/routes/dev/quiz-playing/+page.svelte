@@ -1,19 +1,14 @@
 <script lang="ts">
   import { ArrowLeft } from "@lucide/svelte";
   import { PublicKicker } from "$lib/components/layout";
-  import { createCollection } from "@tanstack/svelte-db";
+  import { projectQuizClient } from "@partyround/game-quiz";
+  import type { Seat } from "@partyround/game-core";
   import type {
     Player,
     PublicQuizAnswer,
     PublicQuizQuestion,
     QuizTeam,
   } from "@partyround/schema";
-  import {
-    setActionsContext,
-    setAnswersContext,
-    setPlayersContext,
-    setTeamsContext,
-  } from "$lib/modules/game/core";
   import { QuizGame } from "$lib/modules/game/quiz";
 
   const userId = "alice";
@@ -56,8 +51,8 @@
     },
   ];
 
-  const currentQuestion = questions[1];
   const questionIndex = 1;
+  const currentQuestion = questions[questionIndex];
 
   // Three of five players have already submitted — alice has not.
   const answers: ReadonlyArray<PublicQuizAnswer> = [
@@ -80,52 +75,17 @@
 
   const teams: ReadonlyArray<QuizTeam> = [];
 
-  const playersCollection = createCollection<Player>({
-    id: "dev-players",
-    getKey: (p) => p.userId,
-    sync: {
-      sync: ({ begin, write, commit, markReady }) => {
-        begin();
-        for (const p of players) write({ type: "insert", value: p });
-        commit();
-        markReady();
-        return () => {};
-      },
-    },
-  });
-
-  const answersCollection = createCollection<PublicQuizAnswer>({
-    id: "dev-answers",
-    getKey: (a) => `${a.questionId}:${a.userId}`,
-    sync: {
-      sync: ({ begin, write, commit, markReady }) => {
-        begin();
-        for (const a of answers) write({ type: "insert", value: a });
-        commit();
-        markReady();
-        return () => {};
-      },
-    },
-  });
-
-  const teamsCollection = createCollection<QuizTeam>({
-    id: "dev-teams",
-    getKey: (t) => t.id,
-    sync: {
-      sync: ({ begin, write, commit, markReady }) => {
-        begin();
-        for (const t of teams) write({ type: "insert", value: t });
-        commit();
-        markReady();
-        return () => {};
-      },
-    },
-  });
-
-  setPlayersContext({ collection: playersCollection as any, userId });
-  setAnswersContext({ collection: answersCollection as any });
-  setTeamsContext({ collection: teamsCollection as any });
-  setActionsContext({ sendRoom: () => {}, sendGame: () => {} });
+  const seats: ReadonlyArray<Seat> = players.map((player) => ({
+    playerId: player.userId,
+    name: player.displayName,
+    role: player.isAdmin ? "host" : "guest",
+    presence: "online",
+    readiness: "ready",
+  }));
+  const model = projectQuizClient(
+    { _tag: "Answering", round: 0, teams, questions, answers, index: questionIndex },
+    { viewer: userId, seats },
+  );
 </script>
 
 <svelte:head>
@@ -156,9 +116,9 @@
         isAdmin={true}
         currentUserId={userId}
         teamMode="ffa"
-        {questionIndex}
-        {questions}
-        {currentQuestion}
+        {model}
+        {players}
+        onAction={() => {}}
       />
     </main>
   </div>
