@@ -8,7 +8,7 @@ export {
   transition,
   type ThemeAttribute,
 } from "./theme-preference";
-export { attributeForPath, htmlThemeAttribute, isLightOnlyPath, THEME_COOKIE } from "./theme-scope";
+export { htmlThemeAttribute, THEME_COOKIE } from "./theme-attribute";
 export {
   createThemeStore,
   getThemeStore,

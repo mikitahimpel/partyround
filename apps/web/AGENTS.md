@@ -31,7 +31,7 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/command-palette` — `CommandPalette` (⌘K), its state machine and controller,
   `PaletteTrigger` (the header entry) and `JoinRoomTrigger`
 - `$lib/modules/theme` — theme preference machine, `ThemeSwitcher`, and the server hook that
-  renders `data-theme`; `/app` and game previews stay light until their polish
+  renders `data-theme` on every route
 - `$lib/modules/landing` — public page sections (`PageHero`, `FeatureGrid`, `FaqSection`,
   `CtaBand`, …) and JSON-LD builders
 - `$lib/modules/design-catalog` — the `/dev/design` sections

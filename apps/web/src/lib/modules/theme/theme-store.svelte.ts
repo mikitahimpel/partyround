@@ -1,13 +1,18 @@
 import { getContext, setContext } from "svelte";
-import { encodePreference, ThemeEvent, ThemePreference, transition } from "./theme-preference";
-import { attributeForPath, THEME_COOKIE, THEME_COOKIE_MAX_AGE_SECONDS } from "./theme-scope";
+import {
+  attributeFor,
+  encodePreference,
+  ThemeEvent,
+  ThemePreference,
+  transition,
+} from "./theme-preference";
+import { THEME_COOKIE, THEME_COOKIE_MAX_AGE_SECONDS } from "./theme-attribute";
 
 const THEME_CTX = Symbol("theme-store");
 
 export type ThemeStore = {
   readonly preference: () => ThemePreference;
   readonly dispatch: (event: ThemeEvent) => void;
-  readonly apply: (canonicalPathname: string) => void;
 };
 
 function writeCookie(preference: ThemePreference) {
@@ -16,8 +21,8 @@ function writeCookie(preference: ThemePreference) {
   document.cookie = `${THEME_COOKIE}=${value}; Path=/; ${maxAge}; SameSite=Lax`;
 }
 
-function setDocumentAttribute(canonicalPathname: string, preference: ThemePreference) {
-  const attribute = attributeForPath(canonicalPathname, preference);
+function setDocumentAttribute(preference: ThemePreference) {
+  const attribute = attributeFor(preference);
   if (attribute) {
     document.documentElement.dataset.theme = attribute;
     return;
@@ -27,12 +32,6 @@ function setDocumentAttribute(canonicalPathname: string, preference: ThemePrefer
 
 export function createThemeStore(initial: ThemePreference): ThemeStore {
   let preference = $state<ThemePreference>(initial);
-  let lastPathname: string | null = null;
-
-  function apply(canonicalPathname: string) {
-    lastPathname = canonicalPathname;
-    setDocumentAttribute(canonicalPathname, preference);
-  }
 
   function dispatch(event: ThemeEvent) {
     preference = transition(preference, event);
@@ -40,15 +39,12 @@ export function createThemeStore(initial: ThemePreference): ThemeStore {
       return;
     }
     writeCookie(preference);
-    if (lastPathname !== null) {
-      setDocumentAttribute(lastPathname, preference);
-    }
+    setDocumentAttribute(preference);
   }
 
   return {
     preference: () => preference,
     dispatch,
-    apply,
   };
 }
 
