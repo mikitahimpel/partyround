@@ -11,6 +11,10 @@ const BUILD_NUMBER_PATTERN = /^\d+(\.\d+){0,2}$/;
 
 const STORE_IMAGES = "./assets/store/images";
 
+// This file runs in Node at prebuild; src/config/expo-env.d.ts narrows `process.env` to the
+// variables the bundle may read.
+const configEnv: Readonly<Record<string, string | undefined>> = process.env;
+
 const buildNumberOf = (value: string | undefined): string => {
   const buildNumber = value === undefined || value === "" ? LOCAL_BUILD_NUMBER : value;
   if (!BUILD_NUMBER_PATTERN.test(buildNumber)) {
@@ -45,7 +49,7 @@ const config: ExpoConfig = {
   backgroundColor: "#0f0e0d",
   ios: {
     bundleIdentifier: BUNDLE_IDENTIFIER,
-    buildNumber: buildNumberOf(process.env.PARTYROUND_TV_BUILD_NUMBER),
+    buildNumber: buildNumberOf(configEnv.PARTYROUND_TV_BUILD_NUMBER),
     appleTeamId: APPLE_TEAM_ID,
     config: { usesNonExemptEncryption: false },
   },
