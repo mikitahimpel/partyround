@@ -8,3 +8,4 @@ export { Deck, DeckLocale, DeckSummary, DeckWord, summarizeDeck } from "./schema
 export { SignalEvent } from "./schema/event";
 export { Award, Lock, Score, SignalState, Standing } from "./schema/state";
 export { PendingLock, PublicRound, SignalView, Viewer } from "./view/view-schema";
+export { authoringGuide, SignalContent, SignalPackContent, SignalRoundSettings } from "./content";

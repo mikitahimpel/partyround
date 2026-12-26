@@ -2,6 +2,8 @@ import { Schema } from "effect";
 import { PlayerId } from "@partyround/game-core";
 
 const ROLE_NAME_MAX_LENGTH = 80;
+// More names than seats is fine: the deal draws as many as there are cards.
+const MAX_DEALT_ROLES = 200;
 
 export const RoleName = Schema.Trim.check(
   Schema.isMinLength(1),
@@ -34,6 +36,7 @@ export type WhoAmIState = typeof WhoAmIState.Type;
 
 export const WhoAmIAction = Schema.TaggedUnion({
   WriteRole: { name: RoleName },
+  DealRoles: { names: Schema.Array(RoleName).check(Schema.isBetweenLength(1, MAX_DEALT_ROLES)) },
   Guess: { guess: RoleName },
   NextRound: {},
 });
@@ -41,6 +44,7 @@ export type WhoAmIAction = typeof WhoAmIAction.Type;
 
 export const WhoAmIEvent = Schema.TaggedUnion({
   RoleWritten: { author: PlayerId },
+  RolesDealt: { count: Schema.Number },
   GuessingStarted: { turn: Schema.Number },
   GuessMissed: { playerId: PlayerId },
   RoleGuessed: { playerId: PlayerId, name: Schema.String },
