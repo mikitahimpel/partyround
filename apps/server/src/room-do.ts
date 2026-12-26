@@ -36,6 +36,7 @@ const AI_QUOTAS = {
   "suggest-roles": { limit: 10, windowMs: 10 * 60 * 1000 },
   "generate-quiz": { limit: 5, windowMs: 10 * 60 * 1000 },
   "quiz-chat": { limit: 20, windowMs: 10 * 60 * 1000 },
+  "signal-deck": { limit: 5, windowMs: 10 * 60 * 1000 },
 } as const;
 
 type AiQuotaAction = keyof typeof AI_QUOTAS;

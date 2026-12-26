@@ -19,6 +19,7 @@
     "@effect/sql-sqlite-do": "catalog:",
     "@partyround/db": "workspace:*",
     "@partyround/game-core": "workspace:*",
+    "@partyround/game-signal": "workspace:*",
     "@partyround/games": "workspace:*",
     "@partyround/protocol": "workspace:*",
     "@partyround/schema": "workspace:*",

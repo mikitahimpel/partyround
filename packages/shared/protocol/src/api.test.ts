@@ -14,6 +14,7 @@ const STRICT_ENDPOINTS = [
   "ai.suggestRoles",
   "ai.generateQuiz",
   "ai.quizChat",
+  "ai.signalDeck",
 ];
 
 const endpointsWithBodies = () => {

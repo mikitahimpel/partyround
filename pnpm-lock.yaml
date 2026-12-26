@@ -227,6 +227,9 @@ importers:
       '@partyround/game-core':
         specifier: workspace:*
         version: link:../../packages/games/core
+      '@partyround/game-signal':
+        specifier: workspace:*
+        version: link:../../packages/games/signal
       '@partyround/games':
         specifier: workspace:*
         version: link:../../packages/games/registry
@@ -548,6 +551,9 @@ importers:
 
   packages/shared/protocol:
     dependencies:
+      '@partyround/game-signal':
+        specifier: workspace:*
+        version: link:../../games/signal
       '@partyround/schema':
         specifier: workspace:*
         version: link:../schema
