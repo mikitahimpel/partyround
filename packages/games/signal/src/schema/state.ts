@@ -52,6 +52,9 @@ export const Award = Schema.Struct({ playerId: PlayerId, points: Points });
 export type Award = typeof Award.Type;
 
 export const Clues = Schema.Array(DeckWord).check(Schema.isMaxLength(CLUES_PER_ROUND));
+const PlannedClues = Schema.Array(DeckWord).check(
+  Schema.isBetweenLength(CLUES_PER_ROUND, CLUES_PER_ROUND),
+);
 
 export const SignalState = Schema.TaggedUnion({
   Choosing: { deck: Deck, cycles: Cycles },
@@ -59,7 +62,7 @@ export const SignalState = Schema.TaggedUnion({
   Revealing: {
     table: Table,
     round: Round,
-    clues: Clues,
+    clues: PlannedClues,
     shown: ClueStage,
     locks: Schema.Array(Lock),
     nextClueAt: Schema.Number,
