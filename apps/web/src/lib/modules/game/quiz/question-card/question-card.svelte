@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { Badge } from "@partyround/ui/badge";
   import * as m from "$lib/paraglide/messages";
+  import { difficultyLabel, difficultyVariant } from "./quiz-difficulty";
 
   type Props = {
     questionText: string;
@@ -8,6 +10,10 @@
     totalQuestions: number;
     difficulty: string;
     points?: number;
+    /** Live status under the question, such as how many players have answered. */
+    status?: Snippet;
+    /** The bottom of the card, where the primary action lives. */
+    footer?: Snippet;
     children: Snippet;
   };
   let {
@@ -16,211 +22,124 @@
     totalQuestions,
     difficulty,
     points,
+    status,
+    footer,
     children,
   }: Props = $props();
-
-  const progress = $derived(
-    totalQuestions > 0
-      ? Math.min(100, Math.max(0, (questionNumber / totalQuestions) * 100))
-      : 0,
-  );
-
-  function pad(n: number) {
-    return n.toString().padStart(2, "0");
-  }
 </script>
 
-<article
-  class="question-card question-card--{difficulty}"
-  style={`--question-progress: ${progress}%`}
->
-  <header class="question-card__hero">
-    <div class="question-card__hero-meta">
+<article class="question-card">
+  <header class="question-card__head">
+    <div class="question-card__meta">
       <span class="question-card__index">
-        Q<strong>{pad(questionNumber)}</strong>
-        <span class="question-card__index-sep">/</span>
-        <span class="question-card__index-total">{pad(totalQuestions)}</span>
+        {m.game_quiz_question_card_progress({ number: questionNumber, total: totalQuestions })}
       </span>
-      <span class="question-card__chips">
-        <span class="question-card__chip question-card__chip--difficulty">
-          {difficulty}
-        </span>
+      <span class="question-card__badges">
+        <Badge variant={difficultyVariant(difficulty)}>{difficultyLabel(difficulty)}</Badge>
         {#if points}
-          <span class="question-card__chip question-card__chip--points">
-            {m.game_quiz_question_card_points({ points })}
-          </span>
+          <Badge variant="outline">{m.game_quiz_question_card_points({ points })}</Badge>
         {/if}
       </span>
     </div>
 
-    <h1 class="question-card__title">{questionText}</h1>
+    <h2 class="question-card__title">{questionText}</h2>
 
-    <div class="question-card__meter" aria-hidden="true">
-      <span></span>
-    </div>
+    {#if status}
+      {@render status()}
+    {/if}
   </header>
 
   <div class="question-card__body">
     {@render children()}
   </div>
+
+  {#if footer}
+    <footer class="question-card__footer">
+      {@render footer()}
+    </footer>
+  {/if}
 </article>
 
 <style>
   .question-card {
     display: grid;
-    gap: 1rem;
     min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xs);
   }
 
-  .question-card__hero {
-    position: relative;
+  .question-card__head {
     display: grid;
-    gap: 1.15rem;
-    padding: clamp(1.1rem, 2.6vw, 1.6rem);
-    color: #fff;
-    background:
-      radial-gradient(circle at 86% 18%, rgba(84, 224, 212, 0.18), transparent 16rem),
-      linear-gradient(145deg, #18181c 0%, #101014 58%, #07080a 100%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius);
-    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.22);
-    overflow: hidden;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4) var(--space-4);
   }
 
-  .question-card__hero-meta {
+  .question-card__meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem;
-    min-width: 0;
-    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .question-card__index {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.32rem;
-    color: rgba(255, 255, 255, 0.72);
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-callout--line-height);
     font-variant-numeric: tabular-nums;
   }
 
-  .question-card__index strong {
-    color: #fff;
-    font-weight: 680;
-  }
-
-  .question-card__index-sep {
-    margin: 0 0.06em;
-    color: rgba(255, 255, 255, 0.34);
-    font-weight: 500;
-  }
-
-  .question-card__index-total {
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .question-card__chips {
+  .question-card__badges {
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .question-card__chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.55rem;
-    padding-inline: 0.6rem;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 0.7rem;
-    font-weight: 780;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-  }
-
-  .question-card__chip--difficulty {
-    color: rgba(245, 215, 92, 0.95);
-    background: rgba(245, 215, 92, 0.12);
-    border-color: rgba(245, 215, 92, 0.24);
-  }
-
-  .question-card--medium .question-card__chip--difficulty {
-    color: rgba(255, 154, 75, 0.95);
-    background: rgba(255, 154, 75, 0.14);
-    border-color: rgba(255, 154, 75, 0.26);
-  }
-
-  .question-card--hard .question-card__chip--difficulty {
-    color: rgba(255, 107, 76, 0.98);
-    background: rgba(255, 107, 76, 0.16);
-    border-color: rgba(255, 107, 76, 0.28);
-  }
-
-  .question-card__chip--points {
-    font-variant-numeric: tabular-nums;
+    gap: var(--space-1_5);
   }
 
   .question-card__title {
+    max-width: 34ch;
     margin: 0;
-    max-width: 14ch;
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(1.95rem, 5.4vw, 2.45rem);
-    font-weight: 680;
-    line-height: 1;
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-
-  @media (min-width: 1024px) {
-    .question-card__hero {
-      padding: 2.2rem 2.4rem 2rem;
-    }
-
-    .question-card__title {
-      font-size: clamp(2.6rem, 4.8vw, 3.4rem);
-      line-height: 1.02;
-      max-width: 16ch;
-    }
-  }
-
-  .question-card__meter {
-    position: relative;
-    overflow: hidden;
-    height: 0.32rem;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
-  }
-
-  .question-card__meter span {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--question-progress, 0%);
-    background: #54e0d4;
-    border-radius: inherit;
+    color: var(--color-foreground);
+    font-size: var(--text-title-1);
+    font-weight: var(--text-title-1--font-weight);
+    line-height: var(--text-title-1--line-height);
+    letter-spacing: var(--text-title-1--letter-spacing);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   .question-card__body {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-3);
     min-width: 0;
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .question-card__footer {
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--color-border);
   }
 
   @media (min-width: 1024px) {
-    .question-card {
-      gap: 1.2rem;
+    .question-card__head {
+      gap: var(--space-5);
+      padding: var(--space-6) var(--space-6) var(--space-5);
+    }
+
+    .question-card__title {
+      font-size: var(--text-display);
+      font-weight: var(--text-display--font-weight);
+      line-height: var(--text-display--line-height);
+      letter-spacing: var(--text-display--letter-spacing);
     }
 
     .question-card__body {
-      gap: 1.2rem;
+      padding: 0 var(--space-6) var(--space-6);
+    }
+
+    .question-card__footer {
+      padding: var(--space-4) var(--space-6);
     }
   }
 </style>

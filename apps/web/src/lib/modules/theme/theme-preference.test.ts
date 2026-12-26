@@ -7,7 +7,7 @@ import {
   ThemePreference,
   transition,
 } from "./theme-preference";
-import { attributeForPath, htmlThemeAttribute, isLightOnlyPath } from "./theme-scope";
+import { htmlThemeAttribute } from "./theme-attribute";
 
 describe("theme preference", () => {
   it("decodes stored values and falls back to the system theme", () => {
@@ -41,18 +41,9 @@ describe("theme preference", () => {
   });
 });
 
-describe("theme scope", () => {
-  it("keeps app and game previews light", () => {
-    expect(isLightOnlyPath("/app/dashboard")).toBe(true);
-    expect(isLightOnlyPath("/dev/lobby")).toBe(true);
-    expect(isLightOnlyPath("/dev/design")).toBe(false);
-    expect(isLightOnlyPath("/login")).toBe(false);
-  });
-
-  it("applies the preference on public pages only", () => {
-    expect(attributeForPath("/", ThemePreference.Dark())).toBe("dark");
-    expect(attributeForPath("/app/dashboard", ThemePreference.Dark())).toBe("light");
-    expect(htmlThemeAttribute(attributeForPath("/", ThemePreference.System()))).toBe("");
-    expect(htmlThemeAttribute("dark")).toBe('data-theme="dark"');
+describe("theme attribute", () => {
+  it("renders the attribute only for an explicit theme", () => {
+    expect(htmlThemeAttribute(attributeFor(ThemePreference.System()))).toBe("");
+    expect(htmlThemeAttribute(attributeFor(ThemePreference.Dark()))).toBe('data-theme="dark"');
   });
 });

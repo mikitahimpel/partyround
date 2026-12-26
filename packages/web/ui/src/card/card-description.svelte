@@ -21,6 +21,7 @@
 
 <style>
   .card-description {
+    margin: 0;
     color: var(--color-foreground-muted);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);

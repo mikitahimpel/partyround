@@ -4,17 +4,14 @@
 
   type Props = {
     sendGame: (action: WhoAmIAction) => void;
+    suggestions?: ReadonlyArray<string>;
   };
 
-  let { sendGame }: Props = $props();
-
-  // Stands in for the session: a written role comes back in the next snapshot.
-  let submitted = $state(false);
-
-  function write(name: string) {
-    sendGame({ _tag: "WriteRole", name });
-    submitted = true;
-  }
+  let { sendGame, suggestions = ["Ada Lovelace", "Frida Kahlo"] }: Props = $props();
 </script>
 
-<CreateRoleView {submitted} isSending={false} onWrite={write} />
+<CreateRoleView
+  isSending={false}
+  {suggestions}
+  onWrite={(name) => sendGame({ _tag: "WriteRole", name })}
+/>

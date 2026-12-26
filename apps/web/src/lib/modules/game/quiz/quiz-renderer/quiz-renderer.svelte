@@ -36,7 +36,10 @@
 </script>
 
 {#snippet renderElement(key: string)}
-  {@const element = getElement(key)}
+  {@render renderNode(getElement(key))}
+{/snippet}
+
+{#snippet renderNode(element: QuizUIElement | undefined)}
   {#if element}
     {#if element.type === "question-card"}
       <QuestionCard
@@ -46,7 +49,7 @@
         difficulty={element.props.difficulty}
         points={element.props.points}
       >
-        {#each getChildKeys(element) as childKey}
+        {#each getChildKeys(element) as childKey (childKey)}
           {@render renderElement(childKey)}
         {/each}
       </QuestionCard>
@@ -88,31 +91,26 @@
 <style>
   .quiz-renderer__hint {
     margin: 0;
-    padding: 0.7rem 0.95rem;
-    color: rgba(16, 16, 20, 0.62);
-    font-size: 0.92rem;
-    font-style: italic;
-    line-height: 1.5;
-    background: rgba(16, 16, 20, 0.04);
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: 0.7rem;
+    padding: var(--space-3) var(--space-3_5);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    background: var(--color-fill);
+    border-radius: var(--radius-md);
   }
 
   .quiz-renderer__image {
     display: block;
     width: 100%;
-    max-width: 44rem;
     max-height: min(52vh, 28rem);
     height: auto;
-    margin-inline: auto;
     object-fit: contain;
-    object-position: center;
-    border: 1px solid rgba(16, 16, 20, 0.08);
-    border-radius: var(--radius);
-    box-shadow: 0 18px 42px rgba(16, 16, 20, 0.08);
+    background: var(--color-fill);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 639px) {
     .quiz-renderer__image {
       max-height: 20rem;
     }

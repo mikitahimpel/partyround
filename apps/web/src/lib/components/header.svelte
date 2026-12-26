@@ -91,25 +91,27 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    padding-top: var(--space-3);
+    background: color-mix(in oklch, var(--color-background) 82%, transparent);
+    border-bottom: 1px solid var(--color-border);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .app-topbar {
+      background: var(--color-background);
+      backdrop-filter: none;
+    }
   }
 
   .app-topbar__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: min(
-      calc(100% - var(--app-shell-gutter, 1rem) - var(--app-shell-gutter, 1rem)),
-      var(--app-shell-max-width, 64rem)
-    );
-    min-height: 3.25rem;
+    gap: var(--space-4);
+    width: min(100%, calc(var(--app-shell-max-width, 72rem) + 2 * var(--app-shell-gutter, 1rem)));
+    height: var(--space-14);
     margin-inline: auto;
-    padding: var(--space-1_5) var(--space-2) var(--space-1_5) var(--space-3);
-    background: color-mix(in oklch, var(--color-surface-raised) 80%, transparent);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-edge), var(--shadow-md);
-    backdrop-filter: blur(20px) saturate(160%);
+    padding-inline: var(--app-shell-gutter, 1rem);
   }
 
   .app-topbar__brand {

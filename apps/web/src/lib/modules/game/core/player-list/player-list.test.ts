@@ -70,4 +70,16 @@ describe("PlayerList", () => {
     expect(screen.getByText("ready")).toBeTruthy();
     expect(screen.getByText("waiting")).toBeTruthy();
   });
+
+  test("fills the room up to its capacity with open seats", () => {
+    render(PlayerList, {
+      props: {
+        players: [{ userId: "alice", displayName: "Alice", isAdmin: true, status: "ready" }],
+        currentUserId: "alice",
+        seatCapacity: 3,
+      },
+    });
+
+    expect(screen.getAllByText("Open seat")).toHaveLength(2);
+  });
 });

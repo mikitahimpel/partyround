@@ -33,12 +33,7 @@ describe("QuestionCard", () => {
       },
     });
 
-    const index = screen.getByText((_, el) => {
-      if (!el || el.tagName !== "SPAN") return false;
-      const normalized = el.textContent?.replace(/\s+/g, " ").trim();
-      return normalized === "Q03 / 05";
-    });
-    expect(index).toBeTruthy();
+    expect(screen.getByText("Question 3/5")).toBeTruthy();
   });
 
   test("renders difficulty", () => {
@@ -52,7 +47,7 @@ describe("QuestionCard", () => {
       },
     });
 
-    expect(screen.getByText("hard")).toBeTruthy();
+    expect(screen.getByText("Hard")).toBeTruthy();
   });
 
   test("renders points when provided", () => {
