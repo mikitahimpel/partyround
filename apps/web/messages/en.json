@@ -871,5 +871,6 @@
   "room_plan_finish": "Finish the night",
   "room_pack_label": "Load a pack",
   "room_pack_load": "Load",
-  "room_pack_loaded": "Loaded “{title}”"
+  "room_pack_loaded": "Loaded “{title}”",
+  "room_plan_label": "Game night"
 }

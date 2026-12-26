@@ -59,7 +59,7 @@
 </script>
 
 {#if progress || isHost}
-  <section class="host-tools" aria-label={m.room_tools_label()}>
+  <section class="host-tools" aria-label={isHost ? m.room_tools_label() : m.room_plan_label()}>
     {#if progress}
       <div class="host-tools__plan">
         {#if current}<GameProp gameId={current.gameId} size="sm" />{/if}

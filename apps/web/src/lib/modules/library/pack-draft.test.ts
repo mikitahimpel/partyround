@@ -15,15 +15,27 @@ describe("pack draft", () => {
   });
 
   it("reports the title and each broken field with its path", () => {
-    const draft = { ...rolesDraft(), title: "", content: { roles: [{ name: "A" }, { name: "a" }] } };
+    const draft = {
+      ...rolesDraft(),
+      title: "",
+      content: { roles: [{ name: "A" }, { name: "a" }] },
+    };
     const checked = checkDraft(draft);
     const issues = Result.isFailure(checked) ? checked.failure : [];
     expect(issues.map((issue) => describePath(issue.path))).toEqual(["Title", "Role 2 · Name"]);
   });
 
+  it("lists every broken field at once", () => {
+    const draft = { ...rolesDraft(), content: { roles: [{ name: "" }, { name: "" }] } };
+    const checked = checkDraft(draft);
+    expect(Result.isFailure(checked) && checked.failure).toHaveLength(2);
+  });
+
   it("starts every game with an editable empty draft that still needs filling", () => {
     for (const gameId of ["quiz", "who-am-i", "signal"] as const) {
-      expect(Result.isFailure(checkDraft({ ...emptyDraft(gameId, "en"), title: "New" }))).toBe(true);
+      expect(Result.isFailure(checkDraft({ ...emptyDraft(gameId, "en"), title: "New" }))).toBe(
+        true,
+      );
     }
   });
 

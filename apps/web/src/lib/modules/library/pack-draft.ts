@@ -57,6 +57,8 @@ export const draftOf = (pack: Pack): EditorDraft => ({
 });
 
 const formatIssues = SchemaIssue.makeFormatterStandardSchemaV1();
+// An author fixes everything in one pass, so the editor lists every problem, not the first.
+const ALL_ERRORS = { errors: "all" } as const;
 
 const issuesOf = (issue: SchemaIssue.Issue, prefix: ReadonlyArray<string | number>) =>
   formatIssues(issue).issues.map((entry): FieldIssue => ({
@@ -83,7 +85,10 @@ const titleIssues = (title: string): ReadonlyArray<FieldIssue> => {
 export const checkDraft = (
   draft: EditorDraft,
 ): Result.Result<PackDraft, ReadonlyArray<FieldIssue>> => {
-  const content = Schema.decodeUnknownResult(contentFor(draft.gameId).content)(draft.content);
+  const content = Schema.decodeUnknownResult(
+    contentFor(draft.gameId).content,
+    ALL_ERRORS,
+  )(draft.content);
   const problems = [
     ...titleIssues(draft.title),
     ...(Result.isFailure(content) ? issuesOf(content.failure.issue, ["content"]) : []),

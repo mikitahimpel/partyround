@@ -883,5 +883,6 @@
   "room_plan_finish": "Завершить вечер",
   "room_pack_label": "Загрузить набор",
   "room_pack_load": "Загрузить",
-  "room_pack_loaded": "Загружен «{title}»"
+  "room_pack_loaded": "Загружен «{title}»",
+  "room_plan_label": "Игровой вечер"
 }
