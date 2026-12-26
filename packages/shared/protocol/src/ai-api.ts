@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
+import { Deck } from "@partyround/game-signal";
 import { QuizQuestion } from "@partyround/schema";
 import { ApiErrors } from "./errors";
 import { boundedText, Locale, QuizConfigInput } from "./payload-fields";
@@ -51,6 +52,18 @@ export const QuizChatReply = Schema.Struct({
 });
 export type QuizChatReply = typeof QuizChatReply.Type;
 
+export const SignalDeckPayload = Schema.Struct({
+  theme: boundedText(1, THEME_MAX),
+  locale: Schema.optional(Locale),
+});
+export type SignalDeckPayload = typeof SignalDeckPayload.Type;
+
+export const SignalDeckSource = Schema.Literals(["ai", "built-in"]);
+export type SignalDeckSource = typeof SignalDeckSource.Type;
+
+export const SignalDeckResult = Schema.Struct({ deck: Deck, source: SignalDeckSource });
+export type SignalDeckResult = typeof SignalDeckResult.Type;
+
 export const AiApi = HttpApiGroup.make("ai")
   .add(
     HttpApiEndpoint.post("suggestRoles", "/rooms/:code/suggest-roles", {
@@ -69,6 +82,12 @@ export const AiApi = HttpApiGroup.make("ai")
       params: RoomCodeParams,
       payload: QuizChatPayload,
       success: QuizChatReply,
+      error: ApiErrors,
+    }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+    HttpApiEndpoint.post("signalDeck", "/rooms/:code/signal-deck", {
+      params: RoomCodeParams,
+      payload: SignalDeckPayload,
+      success: SignalDeckResult,
       error: ApiErrors,
     }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
   )

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "@effect/vitest";
 import { Effect, Option } from "effect";
+import { AiGenerationError } from "../modules/game";
 import { AiRateLimitError } from "../modules/room";
 import { makeTestApi } from "../../test-support/api-harness";
 import { fakeAiGateway, fakeAiOperations, fakeAiQuota } from "../../test-support/fakes";
@@ -114,6 +115,52 @@ describe("POST /rooms/:code/quiz-chat", () => {
       const messages = Array.from({ length: 21 }, () => ({ role: "user", content: "hi" }));
       const answer = yield* makeTestApi()(post("quiz-chat", { messages }));
       expect(answer.status).toBe(400);
+    }),
+  );
+});
+
+describe("POST /rooms/:code/signal-deck", () => {
+  it.effect("returns an AI deck for the owner and spends quota", () =>
+    Effect.gen(function* () {
+      const consume = vi.fn(() => Effect.void);
+      const send = makeTestApi({ quota: fakeAiQuota({ consume }) });
+      const answer = yield* send(post("signal-deck", { theme: "Space", locale: "ru" }));
+      expect(answer.status).toBe(200);
+      expect(answer.body).toMatchObject({ source: "ai", deck: { id: "ai:test", locale: "ru" } });
+      expect(consume).toHaveBeenCalledWith(owner.id, "signal-deck");
+    }),
+  );
+
+  it.effect("falls back to a built-in deck without spending quota when AI is off", () =>
+    Effect.gen(function* () {
+      const consume = vi.fn(() => Effect.void);
+      const send = makeTestApi({
+        ai: fakeAiGateway(Option.none()),
+        quota: fakeAiQuota({ consume }),
+      });
+      const answer = yield* send(post("signal-deck", { theme: "Space" }));
+      expect(answer.body).toMatchObject({ source: "built-in", deck: { id: "en-home" } });
+      expect(consume).not.toHaveBeenCalled();
+    }),
+  );
+
+  it.effect("falls back to a built-in deck when generation fails", () =>
+    Effect.gen(function* () {
+      const failure = new AiGenerationError({ message: "bad JSON", attempt: 2 });
+      const generateSignalDeck = () => Effect.fail(failure);
+      const send = makeTestApi({
+        ai: fakeAiGateway(Option.some(fakeAiOperations({ generateSignalDeck }))),
+      });
+      const answer = yield* send(post("signal-deck", { theme: "Космос", locale: "ru" }));
+      expect(answer.body).toMatchObject({ source: "built-in", deck: { locale: "ru" } });
+    }),
+  );
+
+  it.effect("refuses someone else's room and an empty theme", () =>
+    Effect.gen(function* () {
+      const send = makeTestApi();
+      expect((yield* send(post("signal-deck", { theme: "Space" }, otherUser.id))).status).toBe(403);
+      expect((yield* send(post("signal-deck", { theme: "" }))).status).toBe(400);
     }),
   );
 });

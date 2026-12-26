@@ -1,6 +1,12 @@
 import { Effect, Option } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { PartyRoundApi, ServiceUnavailable } from "@partyround/protocol";
+import { builtInDeck } from "@partyround/game-signal";
+import {
+  PartyRoundApi,
+  ServiceUnavailable,
+  type SignalDeckPayload,
+  type SignalDeckResult,
+} from "@partyround/protocol";
 import { AiGateway } from "../modules/game";
 import { AiQuota, type AiQuotaAction, RoomService } from "../modules/room";
 import { toApiError } from "./api-errors";
@@ -27,6 +33,26 @@ export const AiHandlersLive = HttpApiBuilder.group(PartyRoundApi, "ai", (handler
       const { user } = yield* requireOwnedRoom(rooms, code);
       yield* quota.consume(user.id, action);
       return { operations, user };
+    });
+
+    const builtIn = (payload: SignalDeckPayload): SignalDeckResult => ({
+      deck: builtInDeck(payload.locale ?? DEFAULT_LOCALE),
+      source: "built-in",
+    });
+
+    // A missing provider or a failed generation still leaves the room with a deck to play.
+    const signalDeck = Effect.fn("signalDeck")(function* (
+      code: string,
+      payload: SignalDeckPayload,
+    ) {
+      const { user } = yield* requireOwnedRoom(rooms, code);
+      if (Option.isNone(gateway.operations)) return builtIn(payload);
+      yield* quota.consume(user.id, "signal-deck");
+      const request = { theme: payload.theme, locale: payload.locale ?? DEFAULT_LOCALE };
+      return yield* gateway.operations.value.generateSignalDeck(request).pipe(
+        Effect.map((deck): SignalDeckResult => ({ deck, source: "ai" })),
+        Effect.catchTag("AiGenerationError", () => Effect.succeed(builtIn(payload))),
+      );
     });
 
     return handlers
@@ -56,6 +82,9 @@ export const AiHandlersLive = HttpApiBuilder.group(PartyRoundApi, "ai", (handler
             locale: payload.locale ?? DEFAULT_LOCALE,
           });
         }).pipe(Effect.catch(toApiError)),
+      )
+      .handle("signalDeck", ({ params, payload }) =>
+        signalDeck(params.code, payload).pipe(Effect.catch(toApiError)),
       );
   }),
 );

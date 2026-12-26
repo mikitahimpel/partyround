@@ -5,7 +5,7 @@ export const room = sqliteTable("room", {
   id: text("id").primaryKey(),
   code: text("code").notNull().unique(),
   name: text("name").notNull(),
-  mode: text("mode", { enum: ["who-am-i", "quiz"] }).notNull(),
+  mode: text("mode", { enum: ["who-am-i", "quiz", "signal"] }).notNull(),
   status: text("status", {
     enum: ["created", "open", "active", "completed", "archived"],
   })

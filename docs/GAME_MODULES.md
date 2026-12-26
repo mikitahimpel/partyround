@@ -10,6 +10,7 @@ packages/games/
   core/       @partyround/game-core   contract, room lifecycle, protocol, timers, test helpers
   who-am-i/   @partyround/game-who-am-i
   quiz/       @partyround/game-quiz
+  signal/     @partyround/game-signal   timed rounds, secret target, built-in and AI decks
   registry/   @partyround/games       mode id → definition
 ```
 

@@ -19,6 +19,7 @@ export default defineConfig({
           "pnpm --dir packages/games/core run typecheck",
           "pnpm --dir packages/games/who-am-i run typecheck",
           "pnpm --dir packages/games/quiz run typecheck",
+          "pnpm --dir packages/games/signal run typecheck",
           "pnpm --dir packages/games/registry run typecheck",
           "pnpm --dir apps/server run typecheck",
           "pnpm --dir apps/tv run typecheck",
