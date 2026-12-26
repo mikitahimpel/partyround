@@ -127,6 +127,9 @@ const mcpProvider = (urls: PublicUrlsShape) =>
     // secret) through dynamic client registration.
     allowDynamicClientRegistration: true,
     allowUnauthenticatedClientRegistration: true,
+    // Desktop clients that omit `application_type` (Claude Code, Cursor) call back on a loopback
+    // URL; registering them as native keeps the https rule for web clients.
+    clientRegistrationDefaultApplicationType: "infer",
   });
 
 const makeAuthAdapter = Effect.gen(function* () {
@@ -138,7 +141,9 @@ const makeAuthAdapter = Effect.gen(function* () {
   const auth = betterAuth({
     database: drizzleAdapter(client, { provider: "sqlite", schema }),
     ...(secret ? { secret } : {}),
-    ...(baseUrl ? { baseURL: baseUrl } : {}),
+    // The public URL rather than the Worker's own `/auth` mount: OAuth clients follow the URLs
+    // better-auth builds from it, and the Worker edge maps `/auth/*` onto its path.
+    baseURL: urls.auth,
     trustedOrigins: getAuthTrustedOrigins({ baseUrl, trustedOrigins: config.trustedOrigins }),
     basePath: "/auth",
     emailAndPassword: { enabled: true },

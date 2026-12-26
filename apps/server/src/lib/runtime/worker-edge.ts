@@ -8,6 +8,7 @@ import { ApiHandlersLive } from "../http/handlers";
 import { AuthAdapter, AuthService } from "../modules/auth";
 import { MCP_PATH, unverifiedSubject } from "../modules/mcp";
 import { AppServicesLive } from "./app-layer";
+import { PublicUrls } from "./public-urls";
 import { WorkerEnv } from "./worker-env";
 
 const MAX_BODY_KIBIBYTES = 128;
@@ -61,11 +62,23 @@ const edgeFor = (env: Env) => {
   return edge;
 };
 
+// better-auth routes on the path of its public URL (`/api/auth` behind the web app's proxy),
+// while the Worker receives its own `/auth/*` mount.
+const toPublicAuthPath = (request: Request, authPath: string) => {
+  const url = new URL(request.url);
+  if (url.pathname.startsWith(AUTH_PREFIX)) {
+    url.pathname = `${authPath}/${url.pathname.slice(AUTH_PREFIX.length)}`;
+  }
+  return new Request(url, request);
+};
+
 const handleAuth = async (edge: WorkerEdge, request: Request) => {
   const response = await edge.runtime.runPromise(
-    AuthService.use((auth) =>
-      Effect.promise(() => auth.handler(new Request(request.url, request))),
-    ),
+    Effect.gen(function* () {
+      const auth = yield* AuthService;
+      const { authPath } = yield* PublicUrls;
+      return yield* Effect.promise(() => auth.handler(toPublicAuthPath(request, authPath)));
+    }),
   );
   return new Response(response.body, response);
 };

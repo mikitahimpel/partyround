@@ -21,7 +21,8 @@ export const authPageWithQuery = (pathname: string, oauthQuery: string) =>
  */
 export const finishAuth = (outcome: AuthOutcome, registry: Registry, next: string) =>
   AuthOutcome.$match(outcome, {
-    ContinueAuthorization: ({ url }) => {
+    ContinueAuthorization: ({ credentials, url }) => {
+      saveCredentials(credentials, registry);
       window.location.assign(url);
       return Promise.resolve();
     },

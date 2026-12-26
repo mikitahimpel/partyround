@@ -1,25 +1,22 @@
 <script lang="ts">
   import { Exit } from "effect";
-  import { AsyncResult } from "effect/reactivity";
   import { Check, CircleAlert } from "@lucide/svelte";
-  import { fromAtom, useAtomAction } from "@partyround/atom-svelte";
+  import { useAtomAction } from "@partyround/atom-svelte";
   import { Button } from "@partyround/ui/button";
-  import { causeMessage, consentAtom, oauthClientAtom } from "$lib/core";
+  import { causeMessage, consentAtom, type OAuthClientInfo } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
   import { scopeDescriptionsOf } from "./scope-descriptions";
 
   type Props = {
-    clientId: string;
+    appName: string;
+    info: OAuthClientInfo | null;
     scopes: ReadonlyArray<string>;
     oauthQuery: string;
   };
 
-  let { clientId, scopes, oauthQuery }: Props = $props();
+  let { appName, info, scopes, oauthQuery }: Props = $props();
 
-  const client = $derived(fromAtom(oauthClientAtom(clientId)));
-  const info = $derived(AsyncResult.getOrElse(client.current, () => null));
-  const appName = $derived(info?.client_name ?? m.oauth_consent_unnamed_app());
   const permissions = $derived(scopeDescriptionsOf(scopes));
   const consent = useAtomAction(consentAtom);
   let submitError = $state<string | null>(null);

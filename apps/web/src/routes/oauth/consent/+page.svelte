@@ -1,5 +1,8 @@
 <script lang="ts">
+  import { AsyncResult } from "effect/reactivity";
   import { page } from "$app/state";
+  import { fromAtom } from "@partyround/atom-svelte";
+  import { oauthClientAtom } from "$lib/core";
   import Seo from "$lib/components/seo.svelte";
   import { PublicStage } from "$lib/components/layout";
   import { AuthHero, ConsentPanel, signedOAuthQuery } from "$lib/modules/auth";
@@ -10,6 +13,9 @@
   const oauthQuery = $derived(signedOAuthQuery(page.url));
   const clientId = $derived(page.url.searchParams.get("client_id") ?? "");
   const scopes = $derived((page.url.searchParams.get("scope") ?? "").split(" ").filter(Boolean));
+  const client = $derived(fromAtom(oauthClientAtom(clientId)));
+  const info = $derived(AsyncResult.getOrElse(client.current, () => null));
+  const appName = $derived(info?.client_name ?? m.oauth_consent_unnamed_app());
 </script>
 
 <Seo
@@ -22,13 +28,13 @@
 <PublicStage variant="auth">
   <AuthHero
     kicker={m.oauth_consent_kicker()}
-    title={m.oauth_consent_hero_title()}
-    subtitle={m.oauth_consent_hero_subtitle()}
+    title={m.oauth_consent_title({ app: appName })}
+    subtitle={m.oauth_consent_subtitle({ app: appName })}
     sceneSrc="/images/props/lobby-invite-stage.png"
   >
     {#snippet panel()}
       {#if oauthQuery && clientId}
-        <ConsentPanel {clientId} {scopes} {oauthQuery} />
+        <ConsentPanel {appName} {info} {scopes} {oauthQuery} />
       {:else}
         <p class="consent-missing" role="alert">{m.oauth_consent_missing_request()}</p>
       {/if}
