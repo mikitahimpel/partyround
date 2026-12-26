@@ -12,18 +12,22 @@
   },
   "dependencies": {
     "@effect/atom-react": "catalog:",
-    "@partyround/design-tokens": "workspace:*",
+    "@partyround/client-session": "workspace:*",
     "@partyround/game-core": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-quiz-tv": "workspace:*",
+    "@partyround/game-signal": "workspace:*",
+    "@partyround/game-signal-tv": "workspace:*",
     "@partyround/game-who-am-i": "workspace:*",
+    "@partyround/game-who-am-i-tv": "workspace:*",
     "@partyround/schema": "workspace:*",
+    "@partyround/tv-ui": "workspace:*",
     "effect": "catalog:",
     "expo": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
     "react-native-reanimated": "catalog:",
-    "react-native-worklets": "catalog:",
-    "uqr": "catalog:"
+    "react-native-worklets": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
