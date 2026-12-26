@@ -4,9 +4,10 @@
 
   type Props = {
     sendGame: (action: WhoAmIAction) => void;
+    isSending?: boolean;
   };
 
-  let { sendGame }: Props = $props();
+  let { sendGame, isSending = false }: Props = $props();
 </script>
 
-<GuessRoleView isSending={false} onGuess={(guess) => sendGame({ _tag: "Guess", guess })} />
+<GuessRoleView {isSending} onGuess={(guess) => sendGame({ _tag: "Guess", guess })} />
