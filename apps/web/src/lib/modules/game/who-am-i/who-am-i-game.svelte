@@ -7,7 +7,7 @@
   import WhoAmIGuessing from "./who-am-i-guessing.svelte";
   import WhoAmIRoundOver from "./who-am-i-round-over.svelte";
   import WhoAmIWriting from "./who-am-i-writing.svelte";
-  import { makeTable, type WhoAmIStatus } from "./who-am-i-view";
+  import { finalStandings, makeTable, type WhoAmIStatus } from "./who-am-i-view";
 
   type Props = {
     status: WhoAmIStatus;
@@ -24,6 +24,12 @@
     $props();
 
   const table = $derived(makeTable(model, players, userId));
+  const standings = $derived(
+    finalStandings(table, {
+      guessed: m.game_whoami_tile_guessed(),
+      notGuessed: m.game_whoami_tile_not_guessed(),
+    }),
+  );
 </script>
 
 {#if status === "planning"}
@@ -43,7 +49,7 @@
     onNextRound={() => onAction({ _tag: "NextRound" })}
   />
 {:else}
-  <FinishedPhase>
+  <FinishedPhase {standings}>
     {#snippet body()}
       <section class="who-cast" aria-labelledby="who-cast-title">
         <header class="who-cast__head">

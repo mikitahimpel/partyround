@@ -2,39 +2,61 @@
   import { Trophy } from "@lucide/svelte";
   import { PlayerAvatar } from "@partyround/ui/avatar";
   import * as m from "$lib/paraglide/messages";
+  import type { Place } from "./standings";
 
   type Props = {
-    name: string;
-    score: number;
-    rank: number;
+    place: Place;
+    /** Order on the podium, for the entrance stagger. */
+    index: number;
     /** Points the winner is ahead by; shown under runner-up scores when known. */
     gap?: number | null;
   };
-  let { name, score, rank, gap = null }: Props = $props();
+  let { place, index, gap = null }: Props = $props();
 
-  const isWinner = $derived(rank === 1);
-  const rankLabel = $derived(
-    isWinner ? m.game_podium_rank_winner() : m.game_podium_rank_place({ rank }),
-  );
+  const isWinner = $derived(place.rank === 1);
+  const isShared = $derived(place.standings.length > 1);
+  const lead = $derived(place.standings[0]);
+  const rankLabel = $derived.by(() => {
+    if (isWinner) return isShared ? m.game_podium_rank_winner_shared() : m.game_podium_rank_winner();
+    const rank = place.rank;
+    return isShared ? m.game_podium_rank_place_shared({ rank }) : m.game_podium_rank_place({ rank });
+  });
+  const avatarSize = $derived(isWinner && !isShared ? "lg" : "md");
 </script>
 
-<article class={["podium-card", { "is-winner": isWinner }]} style:--podium-index={rank - 1}>
+<article
+  class={["podium-card", { "is-winner": isWinner, "is-shared": isShared }]}
+  style:--podium-index={index}
+>
   <span class="podium-card__rank">
     {#if isWinner}
       <Trophy aria-hidden="true" />
     {/if}
     {rankLabel}
   </span>
-  <div class="podium-card__identity">
-    <PlayerAvatar {name} size={isWinner ? "lg" : "md"} />
-    <h3 class="podium-card__name" title={name}>{name}</h3>
-  </div>
-  <p class="podium-card__score">
-    <span class="podium-card__score-value">{score}</span>
-    <span class="podium-card__score-suffix">{m.game_podium_points_suffix()}</span>
-  </p>
-  {#if gap !== null && gap > 0}
-    <p class="podium-card__gap">{m.game_podium_gap_behind_winner({ gap })}</p>
+  <ul class="podium-card__players">
+    {#each place.standings as standing (standing.id)}
+      <li class={["podium-card__identity", { "is-you": standing.isYou }]}>
+        <PlayerAvatar name={standing.name} size={avatarSize} />
+        <h3 class="podium-card__name" title={standing.name}>{standing.name}</h3>
+        {#if standing.isYou}
+          <span class="podium-card__you">{m.game_player_list_you()}</span>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+  {#if lead?.scoreText !== undefined}
+    <p class="podium-card__score">
+      <span class="podium-card__score-text">{lead.scoreText}</span>
+    </p>
+  {:else if lead}
+    <p class="podium-card__score">
+      <span class="podium-card__score-value">{lead.score}</span>
+      <span class="podium-card__score-suffix">{m.game_podium_points_suffix()}</span>
+    </p>
+    {#if gap !== null && gap > 0}
+      <p class="podium-card__gap">{m.game_podium_gap_behind_winner({ gap })}</p>
+    {/if}
   {/if}
 </article>
 
@@ -81,6 +103,20 @@
     color: var(--color-accent-text);
   }
 
+  .podium-card__players {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A shared place lays its players out side by side once there is room. */
+  .is-shared .podium-card__players {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    column-gap: var(--space-4);
+  }
+
   .podium-card__identity {
     display: flex;
     align-items: center;
@@ -101,11 +137,22 @@
     white-space: nowrap;
   }
 
-  .is-winner .podium-card__name {
+  .is-winner:not(.is-shared) .podium-card__name {
     font-size: var(--text-display);
     font-weight: var(--text-display--font-weight);
     line-height: var(--text-display--line-height);
     letter-spacing: var(--text-display--letter-spacing);
+  }
+
+  .podium-card__you {
+    flex: none;
+    padding: 0 var(--space-1_5);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-micro--line-height);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
   }
 
   .podium-card__score {
@@ -134,6 +181,12 @@
     font-size: var(--text-caption);
   }
 
+  .podium-card__score-text {
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+  }
+
   .podium-card__gap {
     margin: calc(-1 * var(--space-2)) 0 0;
     color: var(--color-foreground-muted);
@@ -151,7 +204,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .podium-card {
-      animation: none;
+      animation: podium-card-fade var(--duration-enter) ease both;
+    }
+  }
+
+  @keyframes podium-card-fade {
+    from {
+      opacity: 0;
     }
   }
 </style>

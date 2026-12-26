@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FinishedPhase, GamePhase, PresenceRail } from "$lib/modules/game/core";
+  import { FinishedPhase, GamePhase, PresenceRail, rankByScore } from "$lib/modules/game/core";
   import type { QuizAction, QuizModel } from "@partyround/game-quiz";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
@@ -32,6 +32,16 @@
       correctCount: score.correctCount,
       totalCount: score.totalCount,
     })),
+  );
+  const standings = $derived(
+    rankByScore(
+      model.scores.map((score) => ({
+        id: score.playerId,
+        name: score.name,
+        score: score.score,
+        isYou: score.playerId === currentUserId,
+      })),
+    ),
   );
   const showTeams = $derived(teamMode === "teams" && model.teamStandings.length > 0);
   const draftTeams = $derived(model.teams.length > 0 ? model.teams : buildBalancedTeams(players));
@@ -110,13 +120,13 @@
     </GamePhase>
   {:else if status === "finished"}
     {#if showTeams}
-      <FinishedPhase podiumEntries={scoreEntries}>
+      <FinishedPhase {standings}>
         {#snippet body()}
           <TeamScoreboard teams={model.teamStandings} />
         {/snippet}
       </FinishedPhase>
     {:else}
-      <FinishedPhase podiumEntries={scoreEntries} />
+      <FinishedPhase {standings} />
     {/if}
   {/if}
 {/key}

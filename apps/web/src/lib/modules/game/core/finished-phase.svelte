@@ -5,36 +5,30 @@
   import FinishedRankedList from "./finished/finished-ranked-list.svelte";
   import GamePhase from "./scaffold/game-phase.svelte";
   import Podium from "./podium.svelte";
+  import { splitPodium, type RankedStanding } from "./podium/standings";
   import * as m from "$lib/paraglide/messages";
-
-  interface PodiumEntry {
-    name: string;
-    score: number;
-  }
 
   type Props = {
     kicker?: string;
     title?: string;
     subtitle?: string;
-    /** Every player's final score. The top three take the podium, the rest a ranked list. */
-    podiumEntries?: ReadonlyArray<PodiumEntry>;
+    /** Every player's final rank. Places up to third take the podium, the rest a list. */
+    standings?: ReadonlyArray<RankedStanding>;
     body?: Snippet;
+    /** Game actions shown beside "Back to Dashboard", such as playing again. */
+    actions?: Snippet;
   };
 
   let {
     kicker = m.game_finished_kicker(),
     title = m.game_finished_title(),
     subtitle = m.game_finished_subtitle(),
-    podiumEntries,
+    standings = [],
     body,
+    actions,
   }: Props = $props();
 
-  const PODIUM_SIZE = 3;
-
-  const sortedEntries = $derived(
-    podiumEntries ? [...podiumEntries].sort((a, b) => b.score - a.score) : [],
-  );
-  const restEntries = $derived(sortedEntries.slice(PODIUM_SIZE));
+  const split = $derived(splitPodium(standings));
 </script>
 
 <GamePhase status="finished" class="finished-phase">
@@ -46,12 +40,12 @@
     <p class="finished-phase__subtitle">{subtitle}</p>
   </header>
 
-  {#if sortedEntries.length > 0}
-    <Podium entries={sortedEntries} />
+  {#if split.podium.length > 0}
+    <Podium places={split.podium} />
   {/if}
 
-  {#if restEntries.length > 0}
-    <FinishedRankedList entries={restEntries} firstRank={PODIUM_SIZE + 1} />
+  {#if split.rest.length > 0}
+    <FinishedRankedList entries={split.rest} />
   {/if}
 
   {#if body}
@@ -61,9 +55,10 @@
   {/if}
 
   <footer class="finished-phase__actions">
-    <Button href="/app/dashboard" size="lg">
+    <Button href="/app/dashboard" size="lg" variant={actions ? "outline" : "default"}>
       {m.game_finished_back_to_dashboard()}
     </Button>
+    {@render actions?.()}
   </footer>
 </GamePhase>
 
@@ -110,7 +105,9 @@
 
   .finished-phase__actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: var(--space-3);
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-border);
   }

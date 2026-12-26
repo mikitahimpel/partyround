@@ -349,6 +349,8 @@
   "game_podium_results_aria": "Топ результатов",
   "game_podium_rank_winner": "Победитель",
   "game_podium_rank_place": "{rank}-е место",
+  "game_podium_rank_winner_shared": "Общая победа",
+  "game_podium_rank_place_shared": "{rank}-е место (общее)",
   "game_podium_points_suffix": "очк.",
   "game_podium_gap_behind_winner": "{gap} очк. до победителя",
   "game_finished_kicker": "Финал",
@@ -660,18 +662,6 @@
   "game_signal_clue_number": "Подсказка {number}",
   "game_signal_clue_hidden": "Ещё не открыта",
   "game_signal_points_short": "+{points}",
-  "game_signal_points": [
-    {
-      "declarations": ["input points", "local pointsPlural = points: plural"],
-      "selectors": ["pointsPlural"],
-      "match": {
-        "pointsPlural=one": "{points} очко",
-        "pointsPlural=few": "{points} очка",
-        "pointsPlural=many": "{points} очков",
-        "pointsPlural=*": "{points} очков"
-      }
-    }
-  ],
   "game_signal_revealing_sender_title": "Твои подсказки открываются",
   "game_signal_revealing_guesser_title": "Фиксируй, когда уверен",
   "game_signal_revealing_locked_title": "Ответ после подсказки {number}",
@@ -715,8 +705,6 @@
   "game_signal_finished_winner": "Побеждает {name}",
   "game_signal_finished_tie": "{names} делят победу",
   "game_signal_finished_copy": "Колода: {deck}",
-  "game_signal_podium_label": "Пьедестал",
-  "game_signal_place": "№{rank}",
   "game_signal_play_again_button": "Сыграть ещё",
   "landing_home_modes_signal_title": "Сигнал",
   "landing_home_modes_signal_body": "Один игрок видит тайное слово и передаёт три подсказки из общей сетки. Ответь раньше, чтобы получить больше очков, или дождись следующей подсказки.",

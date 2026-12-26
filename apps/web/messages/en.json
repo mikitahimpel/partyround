@@ -349,6 +349,8 @@
   "game_podium_results_aria": "Top results",
   "game_podium_rank_winner": "Winner",
   "game_podium_rank_place": "Place {rank}",
+  "game_podium_rank_winner_shared": "Shared win",
+  "game_podium_rank_place_shared": "Shared place {rank}",
   "game_podium_points_suffix": "pts",
   "game_podium_gap_behind_winner": "{gap} pts behind winner",
   "game_finished_kicker": "Final",
@@ -652,16 +654,6 @@
   "game_signal_clue_number": "Clue {number}",
   "game_signal_clue_hidden": "Not revealed yet",
   "game_signal_points_short": "+{points}",
-  "game_signal_points": [
-    {
-      "declarations": ["input points", "local pointsPlural = points: plural"],
-      "selectors": ["pointsPlural"],
-      "match": {
-        "pointsPlural=one": "{points} pt",
-        "pointsPlural=*": "{points} pts"
-      }
-    }
-  ],
   "game_signal_revealing_sender_title": "Your clues are going out",
   "game_signal_revealing_guesser_title": "Lock in when you are sure",
   "game_signal_revealing_locked_title": "Locked after clue {number}",
@@ -701,8 +693,6 @@
   "game_signal_finished_winner": "{name} wins",
   "game_signal_finished_tie": "{names} share the win",
   "game_signal_finished_copy": "Deck: {deck}",
-  "game_signal_podium_label": "Podium",
-  "game_signal_place": "#{rank}",
   "game_signal_play_again_button": "Play again",
   "landing_home_modes_signal_title": "Signal",
   "landing_home_modes_signal_body": "One player sees the secret word and sends three clues from a shared grid. Lock in early for more points, or wait for the next clue.",
