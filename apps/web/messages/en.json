@@ -378,8 +378,13 @@
   "game_lobby_players_kicker": "Players",
   "game_lobby_players_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} player in the room",
         "countPlural=*": "{count} players in the room"
@@ -535,8 +540,13 @@
   "game_quiz_scoreboard_title": "Scoreboard",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} player ranked by points",
         "countPlural=*": "{count} players ranked by points"
@@ -695,5 +705,168 @@
   "display_whoami_guessed_count": "{count} of {total} guessed",
   "display_whoami_round_over": "The roles were",
   "display_whoami_turn": "{name}'s turn to guess",
-  "display_whoami_writing_title": "Writing secret roles"
+  "display_whoami_writing_title": "Writing secret roles",
+  "room_create_form_mode_signal_title": "Signal",
+  "room_create_form_mode_signal_description": "Three clues, one secret word",
+  "game_signal_you": "you",
+  "game_signal_phase_setup": "Signal setup",
+  "game_signal_phase_sending": "Sender picks clues",
+  "game_signal_phase_revealing": "Clues revealed",
+  "game_signal_phase_round_over": "Round results",
+  "game_signal_phase_finished": "Final standings",
+  "game_signal_setup_kicker": "Signal",
+  "game_signal_setup_host_title": "Pick a deck and start",
+  "game_signal_setup_guest_title": "The host is setting up",
+  "game_signal_setup_rules": "Each round one player is the Sender. They see the secret word among six and pick three clues from a grid of sixteen. The earlier you lock the right word, the more you score.",
+  "game_signal_setup_decks_title": "Deck",
+  "game_signal_setup_language_label": "Deck language",
+  "game_signal_setup_deck_size": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} words",
+        "countPlural=*": "{count} words"
+      }
+    }
+  ],
+  "game_signal_setup_deck_label": "Deck",
+  "game_signal_setup_cycles_title": "Rounds",
+  "game_signal_setup_cycles_option": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Each sends once",
+        "countPlural=*": "Each sends {count}×"
+      }
+    }
+  ],
+  "game_signal_setup_rounds_total": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} round in total",
+        "countPlural=*": "{count} rounds in total"
+      }
+    }
+  ],
+  "game_signal_setup_need_players": "Signal needs at least {count} players",
+  "game_signal_setup_begin_button": "Start Signal",
+  "game_signal_setup_waiting": "Waiting for the host to start",
+  "game_signal_deck_home": "At home",
+  "game_signal_deck_nature": "Into the wild",
+  "game_signal_deck_city": "City life",
+  "game_signal_deck_language_en": "English",
+  "game_signal_deck_language_ru": "Русский",
+  "game_signal_ai_label": "Or make a deck from a theme",
+  "game_signal_ai_placeholder": "Space travel, 90s cartoons, cooking…",
+  "game_signal_ai_button": "Make deck",
+  "game_signal_ai_generating": "Making deck…",
+  "game_signal_ai_failed": "Could not make a deck. Try another theme.",
+  "game_signal_ai_fallback": "AI is not available right now, so a built-in deck is used.",
+  "game_signal_round_of": "Round {number} of {total}",
+  "game_signal_sender_you": "You are the Sender",
+  "game_signal_sender_named": "{name} is the Sender",
+  "game_signal_sending_sender_title": "Signal “{word}”",
+  "game_signal_sending_sender_copy": "Pick three clues in the order they will be shown. The first one is worth the most, so make it count.",
+  "game_signal_sending_guesser_title": "{name} is choosing clues",
+  "game_signal_sending_guesser_copy": "One of these six words is the target. Study the grid: the clues will come from it.",
+  "game_signal_time_to_send": "Time left to send clues",
+  "game_signal_time_to_next_clue": "Time until the next clue",
+  "game_signal_candidates_label": "Candidate words",
+  "game_signal_candidate_target": "Target",
+  "game_signal_candidate_locked": "Your lock",
+  "game_signal_candidate_missed": "Wrong",
+  "game_signal_grid_label": "Clue words",
+  "game_signal_grid_heading": "Clue grid",
+  "game_signal_grid_pick_heading": "Picked {count} of 3",
+  "game_signal_send_button": "Send clues",
+  "game_signal_clues_label": "Clues",
+  "game_signal_clue_number": "Clue {number}",
+  "game_signal_clue_hidden": "Not revealed yet",
+  "game_signal_points_short": "+{points}",
+  "game_signal_points": [
+    {
+      "declarations": [
+        "input points",
+        "local pointsPlural = points: plural"
+      ],
+      "selectors": [
+        "pointsPlural"
+      ],
+      "match": {
+        "pointsPlural=one": "{points} pt",
+        "pointsPlural=*": "{points} pts"
+      }
+    }
+  ],
+  "game_signal_revealing_sender_title": "Your clues are going out",
+  "game_signal_revealing_guesser_title": "Lock in when you are sure",
+  "game_signal_revealing_locked_title": "Locked after clue {number}",
+  "game_signal_revealing_watcher_title": "Clues are going out",
+  "game_signal_lock_pick_first": "Pick a word",
+  "game_signal_lock_button": "Lock “{word}” · +{points}",
+  "game_signal_lock_cancel": "Cancel",
+  "game_signal_locked_after": "after clue {number}",
+  "game_signal_still_thinking": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} still thinking",
+        "countPlural=*": "{count} still thinking"
+      }
+    }
+  ],
+  "game_signal_scores_title": "Scores",
+  "game_signal_round_over_title": "The word was “{word}”",
+  "game_signal_round_over_found": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} player found it.",
+        "countPlural=*": "{count} players found it."
+      }
+    }
+  ],
+  "game_signal_round_over_nobody": "Nobody found it this time.",
+  "game_signal_round_over_missed": "{name} ran out of time, so no clues went out.",
+  "game_signal_lock_results_label": "Who locked what",
+  "game_signal_waiting_for_host": "Waiting for the host to continue",
+  "game_signal_see_results_button": "See final results",
+  "game_signal_finished_kicker": "Game over",
+  "game_signal_finished_winner": "{name} wins",
+  "game_signal_finished_tie": "{names} share the win",
+  "game_signal_finished_copy": "Deck: {deck}",
+  "game_signal_podium_label": "Podium",
+  "game_signal_place": "#{rank}",
+  "game_signal_play_again_button": "Play again"
 }

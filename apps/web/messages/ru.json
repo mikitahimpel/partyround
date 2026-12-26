@@ -378,8 +378,13 @@
   "game_lobby_players_kicker": "Игроки",
   "game_lobby_players_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} игрок в комнате",
         "countPlural=few": "{count} игрока в комнате",
@@ -537,8 +542,13 @@
   "game_quiz_scoreboard_title": "Таблица очков",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} игрок в рейтинге по очкам",
         "countPlural=few": "{count} игрока в рейтинге по очкам",
@@ -699,5 +709,180 @@
   "display_whoami_guessed_count": "Угадано {count} из {total}",
   "display_whoami_round_over": "Кто есть кто",
   "display_whoami_turn": "Угадывает {name}",
-  "display_whoami_writing_title": "Пишем тайные роли"
+  "display_whoami_writing_title": "Пишем тайные роли",
+  "room_create_form_mode_signal_title": "Сигнал",
+  "room_create_form_mode_signal_description": "Три подсказки, одно тайное слово",
+  "game_signal_you": "ты",
+  "game_signal_phase_setup": "Настройка «Сигнала»",
+  "game_signal_phase_sending": "Сигнальщик выбирает подсказки",
+  "game_signal_phase_revealing": "Подсказки открываются",
+  "game_signal_phase_round_over": "Итоги раунда",
+  "game_signal_phase_finished": "Итоговая таблица",
+  "game_signal_setup_kicker": "Сигнал",
+  "game_signal_setup_host_title": "Выбери колоду и начинай",
+  "game_signal_setup_guest_title": "Ведущий готовит игру",
+  "game_signal_setup_rules": "В каждом раунде один игрок — сигнальщик. Он видит тайное слово среди шести и выбирает три подсказки из шестнадцати. Чем раньше угадаешь, тем больше очков.",
+  "game_signal_setup_decks_title": "Колода",
+  "game_signal_setup_language_label": "Язык колоды",
+  "game_signal_setup_deck_size": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} слово",
+        "countPlural=few": "{count} слова",
+        "countPlural=many": "{count} слов",
+        "countPlural=*": "{count} слов"
+      }
+    }
+  ],
+  "game_signal_setup_deck_label": "Колода",
+  "game_signal_setup_cycles_title": "Раунды",
+  "game_signal_setup_cycles_option": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Каждый по разу",
+        "countPlural=few": "Каждый {count}×",
+        "countPlural=many": "Каждый {count}×",
+        "countPlural=*": "Каждый {count}×"
+      }
+    }
+  ],
+  "game_signal_setup_rounds_total": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Всего {count} раунд",
+        "countPlural=few": "Всего {count} раунда",
+        "countPlural=many": "Всего {count} раундов",
+        "countPlural=*": "Всего {count} раундов"
+      }
+    }
+  ],
+  "game_signal_setup_need_players": "Для «Сигнала» нужно минимум {count} игрока",
+  "game_signal_setup_begin_button": "Начать «Сигнал»",
+  "game_signal_setup_waiting": "Ждём, когда ведущий начнёт",
+  "game_signal_deck_home": "Дома",
+  "game_signal_deck_nature": "Дикая природа",
+  "game_signal_deck_city": "Город",
+  "game_signal_deck_language_en": "English",
+  "game_signal_deck_language_ru": "Русский",
+  "game_signal_ai_label": "Или собери колоду по теме",
+  "game_signal_ai_placeholder": "Космос, мультфильмы 90-х, кухня…",
+  "game_signal_ai_button": "Собрать",
+  "game_signal_ai_generating": "Собираем…",
+  "game_signal_ai_failed": "Не получилось собрать колоду. Попробуй другую тему.",
+  "game_signal_ai_fallback": "ИИ сейчас недоступен, поэтому взята встроенная колода.",
+  "game_signal_round_of": "Раунд {number} из {total}",
+  "game_signal_sender_you": "Ты — сигнальщик",
+  "game_signal_sender_named": "{name} — сигнальщик",
+  "game_signal_sending_sender_title": "Передай «{word}»",
+  "game_signal_sending_sender_copy": "Выбери три подсказки в том порядке, в каком их увидят. Первая стоит дороже всех.",
+  "game_signal_sending_guesser_title": "{name} выбирает подсказки",
+  "game_signal_sending_guesser_copy": "Одно из шести слов — загаданное. Изучи сетку: подсказки будут из неё.",
+  "game_signal_time_to_send": "Время на выбор подсказок",
+  "game_signal_time_to_next_clue": "До следующей подсказки",
+  "game_signal_candidates_label": "Слова-кандидаты",
+  "game_signal_candidate_target": "Загадано",
+  "game_signal_candidate_locked": "Твой ответ",
+  "game_signal_candidate_missed": "Мимо",
+  "game_signal_grid_label": "Слова-подсказки",
+  "game_signal_grid_heading": "Сетка подсказок",
+  "game_signal_grid_pick_heading": "Выбрано {count} из 3",
+  "game_signal_send_button": "Отправить подсказки",
+  "game_signal_clues_label": "Подсказки",
+  "game_signal_clue_number": "Подсказка {number}",
+  "game_signal_clue_hidden": "Ещё не открыта",
+  "game_signal_points_short": "+{points}",
+  "game_signal_points": [
+    {
+      "declarations": [
+        "input points",
+        "local pointsPlural = points: plural"
+      ],
+      "selectors": [
+        "pointsPlural"
+      ],
+      "match": {
+        "pointsPlural=one": "{points} очко",
+        "pointsPlural=few": "{points} очка",
+        "pointsPlural=many": "{points} очков",
+        "pointsPlural=*": "{points} очков"
+      }
+    }
+  ],
+  "game_signal_revealing_sender_title": "Твои подсказки открываются",
+  "game_signal_revealing_guesser_title": "Фиксируй, когда уверен",
+  "game_signal_revealing_locked_title": "Ответ после подсказки {number}",
+  "game_signal_revealing_watcher_title": "Подсказки открываются",
+  "game_signal_lock_pick_first": "Выбери слово",
+  "game_signal_lock_button": "Ответить «{word}» · +{points}",
+  "game_signal_lock_cancel": "Отмена",
+  "game_signal_locked_after": "после подсказки {number}",
+  "game_signal_still_thinking": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} ещё думает",
+        "countPlural=few": "{count} ещё думают",
+        "countPlural=many": "{count} ещё думают",
+        "countPlural=*": "{count} ещё думают"
+      }
+    }
+  ],
+  "game_signal_scores_title": "Очки",
+  "game_signal_round_over_title": "Загадано «{word}»",
+  "game_signal_round_over_found": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Угадал {count} игрок.",
+        "countPlural=few": "Угадали {count} игрока.",
+        "countPlural=many": "Угадали {count} игроков.",
+        "countPlural=*": "Угадали {count} игроков."
+      }
+    }
+  ],
+  "game_signal_round_over_nobody": "В этот раз никто не угадал.",
+  "game_signal_round_over_missed": "{name} не успел, подсказок не было.",
+  "game_signal_lock_results_label": "Кто что выбрал",
+  "game_signal_waiting_for_host": "Ждём ведущего",
+  "game_signal_see_results_button": "К итогам",
+  "game_signal_finished_kicker": "Игра окончена",
+  "game_signal_finished_winner": "Побеждает {name}",
+  "game_signal_finished_tie": "{names} делят победу",
+  "game_signal_finished_copy": "Колода: {deck}",
+  "game_signal_podium_label": "Пьедестал",
+  "game_signal_place": "№{rank}",
+  "game_signal_play_again_button": "Сыграть ещё"
 }

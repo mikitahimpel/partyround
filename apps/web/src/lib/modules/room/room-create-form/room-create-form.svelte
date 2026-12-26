@@ -2,14 +2,15 @@
   import { slide } from "svelte/transition";
   import { Minus, Plus, Users, User } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
-  import type { QuizTeamMode } from "@partyround/schema";
+  import type { GameModeId, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
+  import { clampSeats, seatBoundsFor } from "./seat-bounds";
 
   type Props = {
-    mode: "who-am-i" | "quiz";
+    mode: GameModeId;
     maxPlayers: number;
     teamMode: QuizTeamMode;
-    onModeChange: (next: "who-am-i" | "quiz") => void;
+    onModeChange: (next: GameModeId) => void;
     onMaxPlayersChange: (next: number) => void;
     onTeamModeChange: (next: QuizTeamMode) => void;
   };
@@ -23,9 +24,15 @@
     onTeamModeChange,
   }: Props = $props();
 
+  const bounds = $derived(seatBoundsFor(mode));
+
   function adjustMaxPlayers(delta: number) {
-    const next = Math.min(20, Math.max(2, (Number(maxPlayers) || 2) + delta));
-    onMaxPlayersChange(next);
+    onMaxPlayersChange(clampSeats(mode, (Number(maxPlayers) || bounds.min) + delta));
+  }
+
+  function chooseMode(next: GameModeId) {
+    onModeChange(next);
+    onMaxPlayersChange(clampSeats(next, maxPlayers));
   }
 
   const paddedSeats = $derived(String(maxPlayers).padStart(2, "0"));
@@ -42,7 +49,7 @@
         variant={mode === "who-am-i" ? "default" : "outline"}
         class="mode-picker__button"
         aria-pressed={mode === "who-am-i"}
-        onclick={() => onModeChange("who-am-i")}
+        onclick={() => chooseMode("who-am-i")}
         type="button"
       >
         <span class="mode-picker__copy">
@@ -54,12 +61,24 @@
         variant={mode === "quiz" ? "default" : "outline"}
         class="mode-picker__button"
         aria-pressed={mode === "quiz"}
-        onclick={() => onModeChange("quiz")}
+        onclick={() => chooseMode("quiz")}
         type="button"
       >
         <span class="mode-picker__copy">
           <span class="mode-picker__title">{m.room_create_form_mode_quiz_title()}</span>
           <span class="mode-picker__description">{m.room_create_form_mode_quiz_description()}</span>
+        </span>
+      </Button>
+      <Button
+        variant={mode === "signal" ? "default" : "outline"}
+        class="mode-picker__button"
+        aria-pressed={mode === "signal"}
+        onclick={() => chooseMode("signal")}
+        type="button"
+      >
+        <span class="mode-picker__copy">
+          <span class="mode-picker__title">{m.room_create_form_mode_signal_title()}</span>
+          <span class="mode-picker__description">{m.room_create_form_mode_signal_description()}</span>
         </span>
       </Button>
     </div>
@@ -77,7 +96,7 @@
         size="icon"
         class="seat-stepper__btn"
         onclick={() => adjustMaxPlayers(-1)}
-        disabled={maxPlayers <= 2}
+        disabled={maxPlayers <= bounds.min}
         aria-label={m.room_create_form_max_players_decrease_aria()}
       >
         <Minus />
@@ -87,12 +106,12 @@
         <input
           id="maxPlayers"
           type="number"
-          min={2}
-          max={20}
+          min={bounds.min}
+          max={bounds.max}
           value={maxPlayers}
           onchange={(e) => {
-            const next = Math.min(20, Math.max(2, Number((e.target as HTMLInputElement).value) || 2));
-            onMaxPlayersChange(next);
+            const typed = Number((e.target as HTMLInputElement).value) || bounds.min;
+            onMaxPlayersChange(clampSeats(mode, typed));
           }}
           aria-label={m.room_create_form_max_players_label()}
           class="seat-stepper__input"
@@ -105,7 +124,7 @@
         size="icon"
         class="seat-stepper__btn"
         onclick={() => adjustMaxPlayers(1)}
-        disabled={maxPlayers >= 20}
+        disabled={maxPlayers >= bounds.max}
         aria-label={m.room_create_form_max_players_increase_aria()}
       >
         <Plus />
@@ -199,6 +218,12 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .mode-picker {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   :global([data-slot="button"].mode-picker__button) {

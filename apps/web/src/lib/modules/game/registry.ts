@@ -1,5 +1,5 @@
 import type { Component } from "svelte";
-import type { GameModeId } from "@partyround/schema";
+import { GameModeId } from "@partyround/schema";
 
 type GameModeConfig = {
   readonly component: () => Promise<{ default: Component<any> }>;
@@ -11,21 +11,22 @@ const whoAmI: GameModeConfig = {
   label: "Who Am I",
 };
 
-// Signal has no web UI yet, so it is left out until its screens land.
-const registry: Partial<Record<GameModeId, GameModeConfig>> = {
+const registry: Record<GameModeId, GameModeConfig> = {
   "who-am-i": whoAmI,
   quiz: {
     component: () => import("./quiz/quiz-game.svelte"),
     label: "Quiz",
   },
+  signal: {
+    component: () => import("./signal/signal-game.svelte"),
+    label: "Signal",
+  },
 };
 
 export function getGameMode(mode: GameModeId): GameModeConfig {
-  return registry[mode] ?? whoAmI;
+  return registry[mode];
 }
 
 export function getGameModes(): ReadonlyArray<{ id: GameModeId; label: string }> {
-  return Object.entries(registry).flatMap(([id, config]) =>
-    config === undefined ? [] : [{ id: id as GameModeId, label: config.label }],
-  );
+  return GameModeId.literals.map((id) => ({ id, label: registry[id].label }));
 }
