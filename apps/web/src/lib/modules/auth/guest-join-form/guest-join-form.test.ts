@@ -1,8 +1,8 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
-import GuestJoinFormWrapper from "./guest-join-form.test-wrapper.svelte";
-import type { SessionStore } from "$lib/core";
-import { createRecordingApiClient } from "$lib/core/api-client.test-support";
+import RegistryScope from "$lib/core/registry-scope.test-wrapper.svelte";
+import { makeTestRegistry, type FakeFetch } from "$lib/core/test-registry.test-support";
+import GuestJoinForm from "./guest-join-form.svelte";
 
 const joinedRoom = {
   id: "r1",
@@ -20,42 +20,19 @@ vi.mock("$app/navigation", () => ({
   goto: vi.fn(),
 }));
 
-function createMockSessionStore(): SessionStore {
-  let token: string | null = null;
-  let userId: string | null = null;
-  return {
-    getToken: () => token,
-    setToken: (t: string) => {
-      token = t;
-    },
-    getUserId: () => userId,
-    setUserId: (id: string) => {
-      userId = id;
-    },
-    clear: () => {
-      token = null;
-      userId = null;
-    },
-    getLocale: () => "en",
-    setLocale: async () => {},
-  };
-}
 
-function createMockApiClient() {
-  return createRecordingApiClient(() =>
-    Response.json({ room: joinedRoom, userId: "guest-1", token: "guest-token" }),
-  );
-}
+
+const renderForm = (props: Record<string, unknown> = {}, respond?: FakeFetch) => {
+  const test = makeTestRegistry(respond);
+  render(RegistryScope, {
+    props: { registry: test.registry, component: GuestJoinForm, innerProps: props },
+  });
+  return test;
+};
 
 describe("GuestJoinForm", () => {
   test("renders the form with input and button", () => {
-    render(GuestJoinFormWrapper, {
-      props: {
-        roomCode: "ABC123",
-        sessionStore: createMockSessionStore(),
-        apiClient: createMockApiClient().apiClient,
-      },
-    });
+    renderForm({ roomCode: "ABC123" });
 
     expect(screen.getByLabelText("Stage name")).toBeTruthy();
     expect(screen.getByPlaceholderText("What should friends call you?")).toBeTruthy();
@@ -64,13 +41,7 @@ describe("GuestJoinForm", () => {
   });
 
   test("submit button is disabled when input is empty", () => {
-    render(GuestJoinFormWrapper, {
-      props: {
-        roomCode: "ABC123",
-        sessionStore: createMockSessionStore(),
-        apiClient: createMockApiClient().apiClient,
-      },
-    });
+    renderForm({ roomCode: "ABC123" });
 
     const button = screen.getByText("Enter room");
     expect(button).toHaveProperty("disabled", true);
@@ -81,13 +52,7 @@ describe("GuestJoinForm", () => {
   });
 
   test("submit button is enabled when name is entered", async () => {
-    render(GuestJoinFormWrapper, {
-      props: {
-        roomCode: "ABC123",
-        sessionStore: createMockSessionStore(),
-        apiClient: createMockApiClient().apiClient,
-      },
-    });
+    renderForm({ roomCode: "ABC123" });
 
     const input = screen.getByLabelText("Stage name");
     await fireEvent.input(input, { target: { value: "John" } });
@@ -97,15 +62,9 @@ describe("GuestJoinForm", () => {
   });
 
   test("clicking enter room posts the guest join request", async () => {
-    const { apiClient, requests } = createMockApiClient();
-
-    render(GuestJoinFormWrapper, {
-      props: {
-        roomCode: "ABC123",
-        sessionStore: createMockSessionStore(),
-        apiClient,
-      },
-    });
+    const { requests } = renderForm({ roomCode: "ABC123" }, () =>
+      Response.json({ room: joinedRoom, userId: "guest-1", token: "guest-token" }),
+    );
 
     const input = screen.getByLabelText("Stage name");
     await fireEvent.input(input, { target: { value: " John " } });
@@ -114,7 +73,7 @@ describe("GuestJoinForm", () => {
     await vi.waitFor(() =>
       expect(requests[0]).toMatchObject({
         method: "POST",
-        path: "/api/rooms/ABC123/join",
+        url: "http://localhost/api/rooms/ABC123/join",
         body: { code: "ABC123", displayName: "John" },
       }),
     );

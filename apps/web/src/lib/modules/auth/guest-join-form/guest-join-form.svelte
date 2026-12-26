@@ -3,12 +3,12 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
-  import { joinRoomAsGuest } from "$lib/modules/room";
-  import { getSessionStore, getApiClient } from "$lib/core";
+  import { goto } from "$app/navigation";
+  import { Exit } from "effect";
+  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import { joinRoomAtom } from "@partyround/client-session";
+  import { causeMessage, saveCredentials } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
-
-  const sessionStore = getSessionStore();
-  const apiClient = getApiClient();
 
   type Props = {
     roomCode: string;
@@ -16,25 +16,27 @@
 
   let { roomCode }: Props = $props();
   let displayName = $state("");
-  let joining = $state(false);
   let submitError = $state<string | null>(null);
   const submitHelperId = "guest-join-submit-helper";
+  const registry = getAtomRegistry();
+  const join = useAtomAction(joinRoomAtom);
+  const joining = $derived(join.isRunning);
 
   async function handleSubmit() {
     const trimmedName = displayName.trim();
     if (joining || !trimmedName) return;
 
-    joining = true;
     submitError = null;
-    try {
-      await joinRoomAsGuest(apiClient, sessionStore, roomCode, trimmedName);
-    } catch (error) {
-      submitError = error instanceof Error && error.message
-        ? error.message
-        : m.auth_guest_join_submit_error_default();
-    } finally {
-      joining = false;
+    const exit = await join.trigger({
+      params: { code: roomCode },
+      payload: { code: roomCode, displayName: trimmedName },
+    });
+    if (Exit.isFailure(exit)) {
+      submitError = causeMessage(exit.cause, m.auth_guest_join_submit_error_default());
+      return;
     }
+    saveCredentials({ userId: exit.value.userId, token: exit.value.token }, registry);
+    await goto(`/app/room/${roomCode}`, { invalidateAll: true });
   }
 </script>
 

@@ -5,7 +5,6 @@ export { default as AuthSubmitButton } from "./auth-submit-button/auth-submit-bu
 export { default as LoginForm } from "./login-form/login-form.svelte";
 export { default as SignupForm } from "./signup-form/signup-form.svelte";
 export { default as GuestJoinForm } from "./guest-join-form/guest-join-form.svelte";
-export { login, signup, logout } from "./auth-service";
 export {
   AUTH_REDIRECT_PARAM,
   DEFAULT_AUTH_REDIRECT,

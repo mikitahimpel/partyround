@@ -3,14 +3,14 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import Seo from "$lib/components/seo.svelte";
-  import { getSessionStore } from "$lib/core";
+  import { Option } from "effect";
+  import { currentCredentials } from "$lib/core";
   import Header from "$lib/components/header.svelte";
   import { buildAuthPageHref } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
 
-  const sessionStore = getSessionStore();
   let userId = $state<string | null>(null);
   const isGuestRoomPath = $derived(
     page.url.pathname.startsWith("/app/room/") && page.url.pathname !== "/app/room/create",
@@ -18,7 +18,7 @@
   const canRenderApp = $derived(Boolean(userId) || isGuestRoomPath);
 
   onMount(() => {
-    userId = sessionStore.getUserId();
+    userId = Option.getOrNull(currentCredentials())?.userId ?? null;
     if (userId) return;
 
     if (isGuestRoomPath) {

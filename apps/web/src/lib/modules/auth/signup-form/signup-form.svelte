@@ -1,26 +1,16 @@
 <script lang="ts">
+  import { goto } from "$app/navigation";
+  import { Exit } from "effect";
   import { ArrowRight, CircleAlert } from "@lucide/svelte";
-  import { createForm } from "@tanstack/svelte-form";
-  import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
-  import { getSessionStore, getApiClient } from "$lib/core";
+  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import { causeMessage, saveCredentials, signUpAtom } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
-  import { signup } from "../auth-service";
-  import { buildAuthPageHref } from "../auth-intent";
+  import { buildAuthPageHref, normalizeAuthRedirect } from "../auth-intent";
+  import AuthField from "../auth-field.svelte";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
-  import {
-    AuthFieldSchemas,
-    SignupFormSchema,
-    decodeForm,
-    getValidationMessage,
-    validateField,
-  } from "../auth-validation";
-
-  const sessionStore = getSessionStore();
-  const apiClient = getApiClient();
-  const submitHelperId = "signup-submit-helper";
-  let submitError = $state<string | null>(null);
+  import { AuthFieldSchemas, SignupFormSchema, validateField } from "../auth-validation";
+  import { createFormField } from "../form-field.svelte";
 
   type Props = {
     redirectTo?: string | null;
@@ -34,33 +24,38 @@
     subtitle = m.auth_signup_subtitle(),
   }: Props = $props();
 
+  const submitHelperId = "signup-submit-helper";
+  const registry = getAtomRegistry();
+  const signUp = useAtomAction(signUpAtom);
+  const name = createFormField(AuthFieldSchemas.hostName);
+  const email = createFormField(AuthFieldSchemas.email);
+  const password = createFormField(AuthFieldSchemas.signupPassword);
+  let submitError = $state<string | null>(null);
+
   const loginHref = $derived(buildAuthPageHref("/login", redirectTo));
+  const draft = $derived({ name: name.value, email: email.value, password: password.value });
+  const hasDraft = $derived(!!name.value.trim() && !!email.value.trim() && !!password.value);
+  const isValid = $derived(validateField(SignupFormSchema, draft) === undefined);
+  const canSubmit = $derived(!signUp.isRunning && hasDraft);
 
-  function getSubmitErrorMessage(error: unknown): string {
-    if (error instanceof Error && error.message) return error.message;
-    return m.auth_signup_submit_error_default();
+  async function handleSubmit() {
+    name.reveal();
+    email.reveal();
+    password.reveal();
+    if (!canSubmit || !isValid) return;
+    submitError = null;
+    const exit = await signUp.trigger({
+      name: name.value.trim(),
+      email: email.value.trim(),
+      password: password.value,
+    });
+    if (Exit.isFailure(exit)) {
+      submitError = causeMessage(exit.cause, m.auth_signup_submit_error_default());
+      return;
+    }
+    saveCredentials(exit.value, registry);
+    await goto(normalizeAuthRedirect(redirectTo));
   }
-
-  const form = createForm(() => ({
-    defaultValues: { name: "", email: "", password: "" },
-    onSubmit: async ({ value }) => {
-      submitError = null;
-      try {
-        const signupValue = decodeForm(SignupFormSchema, value);
-        await signup(
-          apiClient,
-          sessionStore,
-          signupValue.name,
-          signupValue.email,
-          signupValue.password,
-          { redirectTo },
-        );
-      } catch (error) {
-        submitError = getSubmitErrorMessage(error);
-        throw error;
-      }
-    },
-  }));
 </script>
 
 <AuthPanel {title} {subtitle}>
@@ -69,116 +64,36 @@
     novalidate
     onsubmit={(e) => {
       e.preventDefault();
-      void form.handleSubmit().catch(() => undefined);
+      void handleSubmit();
     }}
   >
-    <form.Field
-      name="name"
-      validators={{
-        onChange: ({ value }) => validateField(AuthFieldSchemas.hostName, value),
-        onBlur: ({ value }) => validateField(AuthFieldSchemas.hostName, value),
-        onSubmit: ({ value }) => validateField(AuthFieldSchemas.hostName, value),
-      }}
-    >
-      {#snippet children(field)}
-        <div class="auth-panel__field">
-          <Label for={field.name}>{m.auth_signup_name_label()}</Label>
-          <Input
-            id={field.name}
-            type="text"
-            autocomplete="name"
-            placeholder={m.auth_signup_name_placeholder()}
-            value={field.state.value}
-            aria-invalid={field.state.meta.errors.length > 0}
-            aria-describedby={field.state.meta.errors.length > 0
-              ? `${field.name}-error`
-              : undefined}
-            onblur={field.handleBlur}
-            oninput={(e: Event) => {
-              submitError = null;
-              field.handleChange((e.target as HTMLInputElement).value);
-            }}
-          />
-          {#if field.state.meta.errors.length > 0}
-            <p id={`${field.name}-error`} class="auth-panel__error">
-              {getValidationMessage(field.state.meta.errors[0])}
-            </p>
-          {/if}
-        </div>
-      {/snippet}
-    </form.Field>
-
-    <form.Field
-      name="email"
-      validators={{
-        onChange: ({ value }) => validateField(AuthFieldSchemas.email, value),
-        onBlur: ({ value }) => validateField(AuthFieldSchemas.email, value),
-        onSubmit: ({ value }) => validateField(AuthFieldSchemas.email, value),
-      }}
-    >
-      {#snippet children(field)}
-        <div class="auth-panel__field">
-          <Label for={field.name}>{m.auth_signup_email_label()}</Label>
-          <Input
-            id={field.name}
-            type="email"
-            autocomplete="email"
-            placeholder={m.auth_signup_email_placeholder()}
-            value={field.state.value}
-            aria-invalid={field.state.meta.errors.length > 0}
-            aria-describedby={field.state.meta.errors.length > 0
-              ? `${field.name}-error`
-              : undefined}
-            onblur={field.handleBlur}
-            oninput={(e: Event) => {
-              submitError = null;
-              field.handleChange((e.target as HTMLInputElement).value);
-            }}
-          />
-          {#if field.state.meta.errors.length > 0}
-            <p id={`${field.name}-error`} class="auth-panel__error">
-              {getValidationMessage(field.state.meta.errors[0])}
-            </p>
-          {/if}
-        </div>
-      {/snippet}
-    </form.Field>
-
-    <form.Field
-      name="password"
-      validators={{
-        onChange: ({ value }) => validateField(AuthFieldSchemas.signupPassword, value),
-        onBlur: ({ value }) => validateField(AuthFieldSchemas.signupPassword, value),
-        onSubmit: ({ value }) => validateField(AuthFieldSchemas.signupPassword, value),
-      }}
-    >
-      {#snippet children(field)}
-        <div class="auth-panel__field">
-          <Label for={field.name}>{m.auth_signup_password_label()}</Label>
-          <Input
-            id={field.name}
-            type="password"
-            autocomplete="new-password"
-            placeholder="••••••••"
-            value={field.state.value}
-            aria-invalid={field.state.meta.errors.length > 0}
-            aria-describedby={field.state.meta.errors.length > 0
-              ? `${field.name}-error`
-              : undefined}
-            onblur={field.handleBlur}
-            oninput={(e: Event) => {
-              submitError = null;
-              field.handleChange((e.target as HTMLInputElement).value);
-            }}
-          />
-          {#if field.state.meta.errors.length > 0}
-            <p id={`${field.name}-error`} class="auth-panel__error">
-              {getValidationMessage(field.state.meta.errors[0])}
-            </p>
-          {/if}
-        </div>
-      {/snippet}
-    </form.Field>
+    <AuthField
+      id="name"
+      type="text"
+      autocomplete="name"
+      label={m.auth_signup_name_label()}
+      placeholder={m.auth_signup_name_placeholder()}
+      field={name}
+      oninput={() => (submitError = null)}
+    />
+    <AuthField
+      id="email"
+      type="email"
+      autocomplete="email"
+      label={m.auth_signup_email_label()}
+      placeholder={m.auth_signup_email_placeholder()}
+      field={email}
+      oninput={() => (submitError = null)}
+    />
+    <AuthField
+      id="password"
+      type="password"
+      autocomplete="new-password"
+      label={m.auth_signup_password_label()}
+      placeholder="••••••••"
+      field={password}
+      oninput={() => (submitError = null)}
+    />
 
     {#if submitError}
       <p class="auth-panel__error auth-panel__error--banner" role="alert">
@@ -189,27 +104,10 @@
 
     <p id={submitHelperId} class="auth-panel__helper">{m.auth_signup_submit_helper()}</p>
 
-    <form.Subscribe
-      selector={(state) => ({
-        canSubmit: state.canSubmit,
-        isSubmitting: state.isSubmitting,
-        values: state.values,
-      })}
-    >
-      {#snippet children(state)}
-        <AuthSubmitButton
-          disabled={state.isSubmitting ||
-            !state.canSubmit ||
-            !state.values.name.trim() ||
-            !state.values.email.trim() ||
-            !state.values.password}
-          aria-describedby={submitHelperId}
-        >
-          {state.isSubmitting ? m.auth_signup_submit_loading() : m.auth_signup_submit()}
-          <ArrowRight />
-        </AuthSubmitButton>
-      {/snippet}
-    </form.Subscribe>
+    <AuthSubmitButton disabled={!canSubmit} aria-describedby={submitHelperId}>
+      {signUp.isRunning ? m.auth_signup_submit_loading() : m.auth_signup_submit()}
+      <ArrowRight />
+    </AuthSubmitButton>
   </form>
 
   {#snippet meta()}
