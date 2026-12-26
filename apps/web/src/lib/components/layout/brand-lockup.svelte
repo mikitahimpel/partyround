@@ -16,26 +16,19 @@
   .brand-lockup {
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    color: #101014;
-    font-weight: 760;
+    gap: var(--space-2_5);
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--text-title-3--letter-spacing);
     white-space: nowrap;
-    text-decoration: none;
-  }
-
-  .brand-lockup:hover,
-  .brand-lockup:focus,
-  .brand-lockup:focus-visible,
-  .brand-lockup:active,
-  .brand-lockup:visited {
     text-decoration: none;
   }
 
   .brand-mark {
     display: inline-block;
-    width: 2.15rem;
-    height: 2.15rem;
+    width: 1.75rem;
+    height: 1.75rem;
     background: url("/images/brand-mark.svg") no-repeat center / contain;
-    filter: drop-shadow(0 12px 28px rgba(16, 16, 20, 0.16));
   }
 </style>
