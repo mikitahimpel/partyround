@@ -78,6 +78,7 @@ export default defineConfig({
       },
       "apps/web/vitest.config.ts",
       "packages/web/ui/vitest.config.ts",
+      "packages/client/atom-svelte/vitest.config.ts",
     ],
   },
   fmt: {
