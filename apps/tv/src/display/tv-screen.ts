@@ -30,6 +30,8 @@ export interface RoomCard {
   readonly code: string;
   readonly joinUrl: string;
   readonly gameTitle: string;
+  /** How many players the room takes, host included. */
+  readonly seatLimit: number;
 }
 
 /** Everything the TV can show, from asking for a pairing code to the podium. */

@@ -34,6 +34,7 @@ export const roomCardOf = (config: AppConfig, room: Room, gameTitle: string): Ro
   code: room.code,
   joinUrl: joinUrlOf(config, room.code),
   gameTitle,
+  seatLimit: room.maxPlayers,
 });
 
 export const stageOfRoom = <View>(
