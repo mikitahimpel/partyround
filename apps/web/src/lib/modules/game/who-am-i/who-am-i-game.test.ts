@@ -14,11 +14,11 @@ const players: ReadonlyArray<Player> = NAMES.map((name, index) => ({
 }));
 
 const role = (by: string, to: string, name: string | null, position: number, isGuessed = false) =>
-  ({ createdBy: by, createdTo: to, name, position, round: 0, isGuessed }) satisfies Role;
+  ({ createdBy: by, createdTo: to, name, position, round: 1, isGuessed }) satisfies Role;
 
 const writing: WhoAmIModel = {
   phase: "Writing",
-  round: 0,
+  round: 1,
   roles: [
     role("alice", "bob", null, 0),
     role("bob", "cara", "Ada", 1),
@@ -106,7 +106,7 @@ describe("WhoAmIGame", () => {
 
     expect(screen.getByRole("heading", { name: "cara is guessing" })).toBeTruthy();
     expect(screen.getByText("cara is trying to guess")).toBeTruthy();
-    expect(screen.getByText("Round 2")).toBeTruthy();
+    expect(screen.getByText("Round 1")).toBeTruthy();
   });
 
   test("round over lets the host deal the next round", async () => {

@@ -24,8 +24,8 @@ export const makeTable = (
   return { model, players, userId, nameOf: (playerId) => names.get(playerId) ?? playerId };
 };
 
-/** The model's round counts from zero; people count from one. */
-export const displayRound = (model: WhoAmIModel) => model.round + 1;
+// The game numbers rounds from one, as people do, so the round is shown as it is.
+export const displayRound = (model: WhoAmIModel) => model.round;
 
 export const assignmentOf = (table: WhoAmITable): Role | undefined =>
   table.model.roles.find((role) => role.createdBy === table.userId);

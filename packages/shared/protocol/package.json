@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@partyround/game-signal": "workspace:*",
+    "@partyround/games": "workspace:*",
     "@partyround/schema": "workspace:*",
     "effect": "catalog:"
   },

@@ -8,6 +8,7 @@
   import { QuizRoom } from "$lib/modules/game/quiz";
   import { SignalRoom } from "$lib/modules/game/signal";
   import { WhoAmIRoom } from "$lib/modules/game/who-am-i";
+  import { RoomGameSwitch, RoomHostTools } from "$lib/modules/library";
   import { roomKeyOf } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
 
@@ -16,6 +17,9 @@
   const credentials = fromAtom(credentialsAtom);
   const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
   const roomKey = $derived(room ? roomKeyOf(room, credentials.current) : null);
+  const isHost = $derived(
+    room !== null && Option.getOrNull(credentials.current)?.userId === room.createdBy,
+  );
 </script>
 
 <svelte:head>
@@ -24,7 +28,9 @@
 
 <!-- The layout shows loading and errors; this page renders once the room is known. -->
 {#if room && roomKey}
+  <RoomHostTools {room} {isHost} />
   {#key roomKey}
+    <RoomGameSwitch {room} {roomKey} />
     {#if room.mode === "quiz"}
       <QuizRoom {roomKey} maxPlayers={room.maxPlayers} teamMode={room.settings.teamMode ?? "ffa"} />
     {:else if room.mode === "who-am-i"}

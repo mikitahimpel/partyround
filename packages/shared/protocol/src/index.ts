@@ -4,6 +4,8 @@ export * from "./diagnostics-api";
 export * from "./display-pairing";
 export * from "./displays-api";
 export * from "./errors";
+export * from "./library";
+export * from "./library-api";
 export * from "./payload-fields";
 export * from "./quiz-payloads";
 export * from "./rooms-api";

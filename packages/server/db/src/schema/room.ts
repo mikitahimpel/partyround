@@ -17,6 +17,7 @@ export const room = sqliteTable("room", {
     .references(() => user.id),
   coverImageUrl: text("cover_image_url"),
   settings: text("settings", { mode: "json" }),
+  plan: text("plan", { mode: "json" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });

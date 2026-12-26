@@ -68,6 +68,11 @@
   </header>
 
   {#if isHost}
+    <!-- A deck from a pack or the AI is not among the built-in cards, so name it here. -->
+    <p class="setup__current">
+      {m.game_signal_setup_deck_label()}: <strong>{deckTitle(model.deck)}</strong>
+      · {deckLanguage(model.deck.locale)}
+    </p>
     <DeckPicker
       selected={model.deck}
       {locale}
@@ -133,6 +138,17 @@
     font-weight: var(--text-title-1--font-weight);
     letter-spacing: var(--text-title-1--letter-spacing);
     line-height: var(--text-title-1--line-height);
+  }
+
+  .setup__current {
+    margin: 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+  }
+
+  .setup__current strong {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
   }
 
   .setup__header p {

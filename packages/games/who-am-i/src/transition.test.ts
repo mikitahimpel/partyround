@@ -23,6 +23,7 @@ const phases: Record<WhoAmIState["_tag"], () => WhoAmIState> = {
 
 const actions: Record<WhoAmIAction["_tag"], WhoAmIAction> = {
   WriteRole: { _tag: "WriteRole", name: "Napoleon" },
+  DealRoles: { _tag: "DealRoles", names: ["Napoleon", "Cleopatra", "Caesar"] },
   Guess: { _tag: "Guess", guess: "Nobody" },
   NextRound: { _tag: "NextRound" },
 };
@@ -34,9 +35,24 @@ const holderOnTurn = (state: WhoAmIState) => {
 
 // Every phase × action pair, as the host or the player whose turn it is.
 const expectedOutcome: Record<WhoAmIState["_tag"], Record<WhoAmIAction["_tag"], string>> = {
-  Writing: { WriteRole: "Accepted", Guess: "WrongPhase", NextRound: "WrongPhase" },
-  Guessing: { WriteRole: "WrongPhase", Guess: "Accepted", NextRound: "WrongPhase" },
-  RoundOver: { WriteRole: "WrongPhase", Guess: "WrongPhase", NextRound: "Accepted" },
+  Writing: {
+    WriteRole: "Accepted",
+    DealRoles: "Accepted",
+    Guess: "WrongPhase",
+    NextRound: "WrongPhase",
+  },
+  Guessing: {
+    WriteRole: "WrongPhase",
+    DealRoles: "WrongPhase",
+    Guess: "Accepted",
+    NextRound: "WrongPhase",
+  },
+  RoundOver: {
+    WriteRole: "WrongPhase",
+    DealRoles: "WrongPhase",
+    Guess: "WrongPhase",
+    NextRound: "Accepted",
+  },
 };
 
 describe("Who Am I transition", () => {
@@ -103,5 +119,22 @@ describe("Who Am I transition", () => {
       context(),
     );
     expect(Result.isFailure(result)).toBe(true);
+  });
+
+  it("lets only the host deal a pack's roles", () => {
+    const guest = PLAYERS.find((player) => player !== HOST)!;
+    expect(rejectionOf(writing(), guest, actions.DealRoles)).toBe("NotHost");
+  });
+
+  it("keeps hand-written roles and leaves seats blank when the pack runs out", () => {
+    const author = writing().cards[0]!.author;
+    const written = applyOk(writing(), author, { _tag: "WriteRole", name: "Napoleon" });
+    const dealt = applyOk(written, HOST, { _tag: "DealRoles", names: ["napoleon", "Caesar"] });
+    const secrets = dealt.cards.map((card) => card.secret);
+    expect(dealt._tag).toBe("Writing");
+    expect(secrets.filter((secret) => secret._tag === "Blank")).toHaveLength(1);
+    expect(secrets.filter((secret) => secret._tag === "Written").map((s) => s._tag)).toHaveLength(
+      2,
+    );
   });
 });

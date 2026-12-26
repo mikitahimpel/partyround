@@ -3,6 +3,14 @@ import { Database } from "@partyround/db";
 import { AuthAdapterLive, AuthServiceLive } from "../modules/auth";
 import { DisplayRepository, DisplayService, PairingSecrets } from "../modules/display";
 import { QuizRepository } from "../modules/game";
+import {
+  GameNightRepository,
+  GameNightService,
+  PackGenerator,
+  PackRepository,
+  PackService,
+  RoomPlanService,
+} from "../modules/library";
 import { AiQuota, RoomGateway, RoomRepository, RoomService } from "../modules/room";
 import { UserRepository, UserService } from "../modules/user";
 import { AiGatewayLive } from "./ai-layer";
@@ -16,21 +24,29 @@ const RepositoriesLive = Layer.mergeAll(
   UserRepository.layer,
   QuizRepository.layer,
   DisplayRepository.layer,
+  PackRepository.layer,
+  GameNightRepository.layer,
   AuthAdapterLive,
 ).pipe(Layer.provide(DatabaseLive));
+
+const LibraryServicesLive = GameNightService.layer.pipe(Layer.provideMerge(PackService.layer));
 
 export const CoreServicesLive = Layer.mergeAll(
   AuthServiceLive,
   RoomService.layer,
   UserService.layer,
   DisplayService.layer,
+  LibraryServicesLive,
 ).pipe(
   Layer.provideMerge(RepositoriesLive),
   Layer.provideMerge(PairingSecrets.layer),
   Layer.provideMerge(AuthConfig.layer),
 );
 
-export const AppServicesLive = Layer.mergeAll(RoomGateway.layer, AiQuota.layer, AiGatewayLive).pipe(
+const PlanningLive = Layer.mergeAll(RoomPlanService.layer, PackGenerator.layer);
+
+export const AppServicesLive = PlanningLive.pipe(
+  Layer.provideMerge(Layer.mergeAll(RoomGateway.layer, AiQuota.layer, AiGatewayLive)),
   Layer.provideMerge(CoreServicesLive),
   Layer.provideMerge(AiConfig.layer),
 );

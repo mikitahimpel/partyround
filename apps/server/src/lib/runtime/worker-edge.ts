@@ -1,6 +1,6 @@
 import { ByteSize, Effect, Layer, ManagedRuntime } from "effect";
 import { HttpIncomingMessage, HttpRouter, HttpServer } from "effect/http";
-import { HttpApiBuilder } from "effect/http-api";
+import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
 import { PartyRoundApi } from "@partyround/protocol";
 import type { Env } from "../../env";
 import { AuthenticationLive } from "../http/authentication";
@@ -30,6 +30,7 @@ const makeEdge = (env: Env): WorkerEdge => {
   const apiLayer = HttpApiBuilder.layer(PartyRoundApi).pipe(
     Layer.provide(ApiHandlersLive),
     Layer.provide(AuthenticationLive),
+    Layer.provide(HttpApiMiddleware.layerProblemDetails({ includeDetails: true })),
     Layer.provide(services),
     Layer.provide(BodyLimitLive),
     Layer.provide(HttpServer.layerServices),

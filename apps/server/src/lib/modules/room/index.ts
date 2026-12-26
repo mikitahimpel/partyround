@@ -10,4 +10,5 @@ export {
   RoomGatewayError,
   RoomNotAcceptingPlayersError,
   RoomNotFoundError,
+  RoomPackRefusedError,
 } from "./room-errors";

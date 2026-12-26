@@ -1,6 +1,6 @@
 import { Effect, Layer, Option } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { HttpApiBuilder } from "effect/http-api";
+import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
 import { PartyRoundApi } from "@partyround/protocol";
 import { AuthenticationLive } from "../lib/http/authentication";
 import { ApiHandlersLive } from "../lib/http/handlers";
@@ -15,6 +15,7 @@ import {
   fakeUserService,
 } from "./fakes";
 import { memoryDisplayService } from "./display-fakes";
+import { libraryServices } from "./library-fakes";
 
 type Fakes = {
   readonly auth?: ReturnType<typeof fakeAuthService>;
@@ -24,6 +25,7 @@ type Fakes = {
   readonly ai?: ReturnType<typeof fakeAiGateway>;
   readonly quota?: ReturnType<typeof fakeAiQuota>;
   readonly displays?: ReturnType<typeof memoryDisplayService>;
+  readonly library?: ReturnType<typeof libraryServices>;
 };
 
 export type ApiCall = {
@@ -39,8 +41,8 @@ export type ApiAnswer = {
   readonly body: unknown;
 };
 
-const servicesFrom = (fakes: Fakes) =>
-  Layer.mergeAll(
+const servicesFrom = (fakes: Fakes) => {
+  const base = Layer.mergeAll(
     fakes.auth ?? fakeAuthService(),
     fakes.rooms ?? fakeRoomService(),
     fakes.users ?? fakeUserService(),
@@ -50,6 +52,8 @@ const servicesFrom = (fakes: Fakes) =>
     fakes.displays ?? memoryDisplayService(),
     fakeAuthConfig(),
   );
+  return (fakes.library ?? libraryServices()).pipe(Layer.provideMerge(base));
+};
 
 const toRequest = (call: ApiCall) => {
   const headers = new Headers(call.headers);
@@ -71,6 +75,7 @@ export const makeTestApi = (fakes: Fakes = {}) => {
   const layer = HttpApiBuilder.layer(PartyRoundApi).pipe(
     Layer.provide(ApiHandlersLive),
     Layer.provide(AuthenticationLive),
+    Layer.provide(HttpApiMiddleware.layerProblemDetails({ includeDetails: true })),
     Layer.provide(servicesFrom(fakes)),
     Layer.provide(HttpServer.layerServices),
   );

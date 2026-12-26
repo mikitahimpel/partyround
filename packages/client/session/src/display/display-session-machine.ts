@@ -26,6 +26,7 @@ const withEvent = <View>(
   return Match.valueTags(event, {
     Snapshot: ({ view }) => ({ ...state, screen: DisplayScreen.Showing({ view }) }),
     Revoked: () => revoked(state),
+    Switched: ({ mode }) => ({ ...state, screen: DisplayScreen.Switched({ mode }) }),
   });
 };
 
@@ -43,6 +44,11 @@ export const transitionDisplaySession = <View>(
 
 export const isRevokedInput = <View>(input: DisplaySessionInput<View>) =>
   input._tag === "Server" && input.message._tag === "Revoked";
+
+// Both end the link: a revoked display must not redial, a switched one redials as another game.
+export const endsDisplayLink = <View>(input: DisplaySessionInput<View>) =>
+  input._tag === "Server" &&
+  (input.message._tag === "Revoked" || input.message._tag === "Switched");
 
 export const initialDisplaySession = <View>(): DisplaySessionState<View> => ({
   connection: initialConnection,

@@ -1,4 +1,5 @@
 export * from "./client";
+export * from "./content";
 export * from "./game-definition";
 export * from "./random";
 export * from "./rejection";
@@ -12,6 +13,7 @@ export * from "./room/room-machine";
 export * from "./room/room-state";
 export * from "./room/room-step";
 export * from "./room/room-view";
+export * from "./room/setup-transition";
 export { START_COUNTDOWN_MS, COUNTDOWN_TIMER_ID } from "./room/start-transitions";
 export * from "./protocol/client-message";
 export * from "./protocol/decode";

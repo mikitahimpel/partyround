@@ -81,4 +81,10 @@ describe("room session machine", () => {
       ConnectionState.Closed({ reason: CloseReason.GaveUp({ attempts: 8 }) }),
     );
   });
+
+  it("stops following the room once it switches game", () => {
+    const switched = server({ _tag: "Switched", mode: "signal" });
+    const state = run([snapshot(lobby), switched, snapshot(playing), joined]);
+    expect(state.room).toEqual(RoomSessionState.Switched({ mode: "signal" }));
+  });
 });

@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { Cause, Effect, Exit, Layer, ManagedRuntime, Option } from "effect";
+import { Cause, Effect, Exit, Layer, ManagedRuntime, Option, Schema } from "effect";
 import { DISPLAY_REVOKED_CLOSE_CODE } from "@partyround/game-core";
 import { SqliteClient } from "@effect/sql-sqlite-do";
 import type { Room } from "@partyround/schema";
@@ -11,6 +11,9 @@ import { consumeQuota, RoomService, type AiQuotaState } from "./lib/modules/room
 import {
   connect,
   connectDisplay,
+  loadPack,
+  RoomSetupRequest,
+  switchGame,
   disconnect,
   DISPLAY_REVOKED_MESSAGE,
   fireDueTimers,
@@ -31,6 +34,11 @@ import { runWithLayer } from "./lib/run-effect";
 
 const DISPLAY_SOCKET_SUFFIX = "/display";
 const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
+const ROOM_SETUP_PATH = /^\/internal\/room-setup\/(load-pack|switch)$/;
+const CONFLICT = 409;
+const BAD_REQUEST = 400;
+const SERVER_ERROR = 500;
+const NO_CONTENT = 204;
 const HEARTBEAT_PING = "ping";
 const HEARTBEAT_PONG = "pong";
 
@@ -101,6 +109,9 @@ export class RoomDO extends DurableObject {
 
     const revocation = DISPLAY_REVOCATION_PATH.exec(url.pathname);
     if (revocation) return this.#revokeDisplay(request, decodeURIComponent(revocation[1]!));
+
+    const setup = ROOM_SETUP_PATH.exec(url.pathname);
+    if (setup) return this.#setUpRoom(request, setup[1] === "switch");
 
     if (url.pathname.startsWith("/internal/ai-quota/")) {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -173,6 +184,23 @@ export class RoomDO extends DurableObject {
       socket.close(DISPLAY_REVOKED_CLOSE_CODE, "Display revoked");
     }
     return new Response(null, { status: 204 });
+  }
+
+  async #setUpRoom(request: Request, switching: boolean): Promise<Response> {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const body = await request.json().catch(() => null);
+    const decoded = Schema.decodeUnknownExit(RoomSetupRequest)(body);
+    if (Exit.isFailure(decoded)) {
+      return Response.json({ message: Cause.pretty(decoded.cause) }, { status: BAD_REQUEST });
+    }
+    const run = switching ? switchGame(decoded.value) : loadPack(decoded.value);
+    const exit = await this.#runtime.runPromiseExit(run);
+    if (Exit.isSuccess(exit)) return new Response(null, { status: NO_CONTENT });
+    const refused = Cause.findErrorOption(exit.cause);
+    if (Option.isSome(refused) && refused.value._tag === "PackRefused") {
+      return Response.json({ message: refused.value.message }, { status: CONFLICT });
+    }
+    return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
   }
 
   async #admission(room: Room): Promise<Response> {

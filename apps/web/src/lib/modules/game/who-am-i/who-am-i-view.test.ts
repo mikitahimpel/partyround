@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { WhoAmIModel } from "@partyround/game-who-am-i";
+import { Result } from "effect";
+import { projectWhoAmIClient, WhoAmI, type WhoAmIModel } from "@partyround/game-who-am-i";
 import type { Player, Role } from "@partyround/schema";
-import { finalStandings, makeTable } from "./who-am-i-view";
+import { displayRound, finalStandings, makeTable } from "./who-am-i-view";
 
 const player = (userId: string): Player => ({
   userId,
@@ -15,7 +16,7 @@ const role = (createdBy: string, createdTo: string, isGuessed: boolean): Role =>
   createdTo,
   name: "Frida",
   position: 0,
-  round: 0,
+  round: 1,
   isGuessed,
 });
 
@@ -23,7 +24,7 @@ const roles = [role("ana", "ben", true), role("ben", "cleo", true), role("cleo",
 
 const model: WhoAmIModel = {
   phase: "RoundOver",
-  round: 0,
+  round: 1,
   roles,
   guessedCount: 2,
   turnRole: undefined,
@@ -48,5 +49,40 @@ describe("finalStandings", () => {
       ["cleo", 1, "Guessed", false],
       ["ana", 3, "Not guessed", true],
     ]);
+  });
+});
+
+describe("displayRound", () => {
+  const PLAYERS = ["ana", "ben"];
+  const context = { now: 0, seed: 1, players: PLAYERS };
+  const host = { _tag: "Player", playerId: "ana", role: "host" } as const;
+  const viewOf = (state: ReturnType<typeof WhoAmI.initial>) =>
+    projectWhoAmIClient(WhoAmI.projectPlayer(state, "ana"), { viewer: "ana", seats: [] });
+
+  it("calls the game's first round round 1, and the one after it round 2", () => {
+    const first = WhoAmI.initial({}, context);
+    expect(displayRound(viewOf(first))).toBe(1);
+    const dealt = WhoAmI.transition(
+      first,
+      { actor: host, action: { _tag: "DealRoles", names: ["Ada", "Frida"] } },
+      context,
+    );
+    let state = Result.getOrThrow(dealt).state;
+    while (state._tag === "Guessing") {
+      const { turn } = state;
+      const card = state.cards.find((candidate) => candidate.position === turn)!;
+      const name = card.secret._tag === "Written" ? card.secret.name : "";
+      const actor = { _tag: "Player", playerId: card.holder, role: "guest" } as const;
+      const guessed = WhoAmI.transition(
+        state,
+        { actor, action: { _tag: "Guess", guess: name } },
+        context,
+      );
+      state = Result.getOrThrow(guessed).state;
+    }
+    expect(state._tag).toBe("RoundOver");
+    expect(displayRound(viewOf(state))).toBe(1);
+    const next = WhoAmI.transition(state, { actor: host, action: { _tag: "NextRound" } }, context);
+    expect(displayRound(viewOf(Result.getOrThrow(next).state))).toBe(2);
   });
 });

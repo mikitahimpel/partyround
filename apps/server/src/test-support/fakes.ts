@@ -55,6 +55,8 @@ export const fakeRoomGateway = (overrides: Partial<RoomGateway["Service"]> = {})
   Layer.succeed(RoomGateway, {
     admission: () => Effect.succeed(Admission.Admitted()),
     revokeDisplay: () => Effect.void,
+    loadPack: () => Effect.void,
+    switchGame: () => Effect.void,
     ...overrides,
   });
 

@@ -30,3 +30,8 @@ export class RoomGatewayError extends Schema.TaggedError<RoomGatewayError>()("Ro
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {}
+
+export class RoomPackRefusedError extends Schema.TaggedError<RoomPackRefusedError>()(
+  "RoomPackRefusedError",
+  { message: Schema.String },
+) {}

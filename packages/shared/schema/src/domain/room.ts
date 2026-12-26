@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { RoomPlan } from "./game-night";
 import { GameModeId } from "./game-state";
 import { QuizConfig, QuizTeamMode } from "./quiz";
 
@@ -24,5 +25,6 @@ export const Room = Schema.Struct({
   createdBy: Schema.String,
   coverImageUrl: Schema.NullOr(Schema.String),
   settings: RoomSettings,
+  plan: Schema.optional(RoomPlan),
 });
 export type Room = typeof Room.Type;

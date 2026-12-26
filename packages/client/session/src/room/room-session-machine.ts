@@ -32,16 +32,20 @@ const withRejection = <View, Event>(
 ): RoomSessionState<View, Event> =>
   state._tag === "Live" ? { ...state, rejection: Option.some(rejection) } : state;
 
+// A switched room is done with this game: frames still in flight for it are dropped.
 export const transitionRoomSession = <View, Event>(
   state: RoomSessionState<View, Event>,
   message: ServerMessage<View, Event>,
-): RoomSessionState<View, Event> =>
-  Match.valueTags(message, {
+): RoomSessionState<View, Event> => {
+  if (state._tag === "Switched") return state;
+  return Match.valueTags(message, {
     Snapshot: ({ room }) => withSnapshot(state, room),
     Event: ({ event }) => withEvent(state, event),
     Rejected: ({ reason, message: text }) =>
       withRejection(state, new ActionRejected({ reason, message: text })),
+    Switched: ({ mode }) => RoomSessionState.Switched({ mode }),
   });
+};
 
 export const transitionSession = <View, Event>(
   state: SessionState<View, Event>,
