@@ -1,19 +1,24 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { ArrowRight, Gamepad2, Sparkles, Trophy, Users } from "@lucide/svelte";
+  import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Seo from "$lib/components/seo.svelte";
+  import { PublicStage } from "$lib/components/layout";
+  import { JoinRoomTrigger } from "$lib/modules/command-palette";
   import {
-    BrandLockup,
-    DisplayCopy,
-    DisplayTitle,
-    PublicKicker,
-    PublicNav,
-    PublicStage,
-  } from "$lib/components/layout";
-  import { SceneCard, LiveRoomChip, HowItPlaysSection, CtaBand } from "$lib/modules/landing";
+    CtaBand,
+    gameListSchema,
+    HowItPlaysSection,
+    LiveRoomChip,
+    MadeForSection,
+    ModesSection,
+    PageHero,
+    ProofStrip,
+    SceneCard,
+    softwareApplicationSchema,
+    webSiteSchema,
+  } from "$lib/modules/landing";
   import { Button } from "@partyround/ui/button";
   import * as m from "$lib/paraglide/messages";
-  import { getLocale } from "$lib/paraglide/runtime";
 
   const title = $derived(m.landing_home_seo_title());
   const description = $derived(m.landing_home_seo_description());
@@ -32,129 +37,81 @@
   ]);
 
   const homeSchema = $derived([
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: "PartyRound",
+    webSiteSchema(page.url.origin, description),
+    softwareApplicationSchema(page.url.origin, {
       description,
-      url: page.url.origin,
-      inLanguage: getLocale(),
-      publisher: {
-        "@type": "Organization",
-        name: "PartyRound",
-        url: page.url.origin,
-      },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      name: "PartyRound",
-      description,
-      applicationCategory: "GameApplication",
-      applicationSubCategory: m.landing_home_schema_app_subcategory(),
+      subcategory: m.landing_home_schema_app_subcategory(),
       operatingSystem: m.landing_home_schema_operating_system(),
-      url: page.url.origin,
-      image: new URL("/images/props/game-props-collage.png", page.url.origin).toString(),
       browserRequirements: m.landing_home_schema_browser_requirements(),
-      isAccessibleForFree: true,
-      inLanguage: getLocale(),
-      featureList: [
+      image: "/images/props/game-props-collage.png",
+      features: [
         m.landing_home_schema_feature_1(),
         m.landing_home_schema_feature_2(),
         m.landing_home_schema_feature_3(),
         m.landing_home_schema_feature_4(),
       ],
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      name: m.landing_home_schema_itemlist_name(),
-      inLanguage: getLocale(),
-      itemListElement: gamePages.map((game, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: game.name,
-        description: game.description,
-        url: new URL(game.path, page.url.origin).toString(),
-      })),
-    },
+    }),
+    gameListSchema(page.url.origin, m.landing_home_schema_itemlist_name(), gamePages),
   ]);
 
   const proofPoints = $derived([
+    { value: m.landing_home_proof_1_value(), label: m.landing_home_proof_1_label() },
+    { value: m.landing_home_proof_2_value(), label: m.landing_home_proof_2_label() },
+    { value: m.landing_home_proof_3_value(), label: m.landing_home_proof_3_label() },
+  ]);
+
+  const steps = $derived([
     {
-      value: m.landing_home_proof_1_value(),
-      label: m.landing_home_proof_1_label(),
+      num: "01",
+      title: m.landing_home_how_step_1_title(),
+      copy: m.landing_home_how_step_1_copy(),
+      image: "/images/props/landing-how-open-room.png",
+      webpImage: "/images/props/landing-how-open-room.webp",
     },
     {
-      value: m.landing_home_proof_2_value(),
-      label: m.landing_home_proof_2_label(),
+      num: "02",
+      title: m.landing_home_how_step_2_title(),
+      copy: m.landing_home_how_step_2_copy(),
+      image: "/images/props/landing-how-gather-seats.png",
+      webpImage: "/images/props/landing-how-gather-seats.webp",
     },
     {
-      value: m.landing_home_proof_3_value(),
-      label: m.landing_home_proof_3_label(),
+      num: "03",
+      title: m.landing_home_how_step_3_title(),
+      copy: m.landing_home_how_step_3_copy(),
+      image: "/images/props/landing-how-run-round.png",
+      webpImage: "/images/props/landing-how-run-round.webp",
     },
   ]);
 </script>
 
 <Seo {title} {description} path="/" jsonLd={homeSchema} />
 
-<PublicStage variant="landing" class="landing-stage">
-  <PublicNav>
-    <BrandLockup />
-    <div class="landing-nav__group">
-      <Button variant="outline" size="sm" href="/login" rel="nofollow">{m.landing_home_nav_sign_in()}</Button>
-    </div>
-  </PublicNav>
-
-  <div class="landing-first-screen">
-    <section class="landing-hero">
-      <div class="landing-hero__content">
-        <PublicKicker>{m.landing_home_hero_kicker()}</PublicKicker>
-        <div class="landing-hero__title-stack">
-          <DisplayTitle>{m.landing_home_hero_title()}</DisplayTitle>
-          <DisplayCopy>
-            {m.landing_home_hero_subtitle()}
-          </DisplayCopy>
-        </div>
-
-        <div class="landing-actions">
-          <div class="landing-actions__row">
-            <Button
-              href="/signup"
-              size="lg"
-              rel="nofollow"
-              class="landing-primary-button landing-actions__btn"
-            >
-              <Sparkles />
-              <span>{m.landing_home_cta_create_lobby()}</span>
-              <ArrowRight />
-            </Button>
-            <Button
-              href="/online-party-games"
-              size="lg"
-              variant="outline"
-              class="landing-secondary-button landing-actions__btn"
-            >
-              <Gamepad2 />
-              {m.landing_home_explore_link()}
-            </Button>
-          </div>
-        </div>
-      </div>
-
+<PublicStage variant="landing">
+  <PageHero
+    kicker={m.landing_home_hero_kicker()}
+    title={m.landing_home_hero_title()}
+    copy={m.landing_home_hero_subtitle()}
+  >
+    {#snippet actions()}
+      <Button href="/signup" size="lg" rel="nofollow">
+        {m.landing_home_cta_create_lobby()}
+        <ArrowRight />
+      </Button>
+      <Button href="/online-party-games" size="lg" variant="outline">
+        {m.landing_home_explore_link()}
+      </Button>
+    {/snippet}
+    {#snippet footnote()}
+      {m.landing_join_code_prompt()}
+      <JoinRoomTrigger>{m.landing_join_code_cta()}</JoinRoomTrigger>
+    {/snippet}
+    {#snippet scene()}
       <SceneCard
         src="/images/props/game-room-hero.png"
         webpSrc="/images/props/game-room-hero.webp"
-        width="1024"
-        height="1024"
         loading="eager"
         fetchpriority="high"
-        class="landing-hero-scene"
       >
         <LiveRoomChip
           status="open"
@@ -165,180 +122,20 @@
           joinedLabel={m.landing_room_preview_players({ count: 4 })}
         />
       </SceneCard>
-    </section>
+    {/snippet}
+  </PageHero>
 
-    <section class="landing-proof" aria-label={m.landing_home_proof_label()}>
-      {#each proofPoints as point}
-        <article>
-          <strong>{point.value}</strong>
-          <span>{point.label}</span>
-        </article>
-      {/each}
-    </section>
-  </div>
+  <ProofStrip label={m.landing_home_proof_label()} points={proofPoints} />
 
   <HowItPlaysSection
     kicker={m.landing_home_how_kicker()}
     title={m.landing_home_how_title()}
-    steps={[
-      {
-        num: "01",
-        title: m.landing_home_how_step_1_title(),
-        copy: m.landing_home_how_step_1_copy(),
-        image: "/images/props/landing-how-open-room.png",
-        webpImage: "/images/props/landing-how-open-room.webp",
-      },
-      {
-        num: "02",
-        title: m.landing_home_how_step_2_title(),
-        copy: m.landing_home_how_step_2_copy(),
-        image: "/images/props/landing-how-gather-seats.png",
-        webpImage: "/images/props/landing-how-gather-seats.webp",
-      },
-      {
-        num: "03",
-        title: m.landing_home_how_step_3_title(),
-        copy: m.landing_home_how_step_3_copy(),
-        image: "/images/props/landing-how-run-round.png",
-        webpImage: "/images/props/landing-how-run-round.webp",
-      },
-    ]}
+    {steps}
   />
 
-  <section class="landing-made-for">
-    <div class="landing-made-for__copy">
-      <PublicKicker>{m.landing_home_made_for_kicker()}</PublicKicker>
-      <h2>{m.landing_home_made_for_title()}</h2>
-      <p>{m.landing_home_made_for_body()}</p>
-      <div class="landing-made-for__actions">
-        <Button href="/signup" size="lg" rel="nofollow" class="landing-made-for__btn">
-          {m.landing_home_made_for_create()}
-          <ArrowRight />
-        </Button>
-        <Button
-          href="/online-party-games"
-          size="lg"
-          variant="outline"
-          class="landing-secondary-button landing-made-for__btn"
-        >
-          {m.landing_home_made_for_browse()}
-        </Button>
-      </div>
-    </div>
+  <MadeForSection />
 
-    <div class="landing-made-for__showcase">
-      <article class="landing-made-for__feature">
-        <img src="/images/props/lobby-invite-stage.png" alt="" aria-hidden="true" />
-        <div class="landing-made-for__shade"></div>
-        <div class="landing-made-for__feature-content">
-          <div class="landing-made-for__feature-top">
-            <span class="landing-made-for__live">
-              <i></i>
-              {m.landing_home_made_for_live()}
-            </span>
-            <div>
-              <p>{m.landing_home_made_for_remote_label()}</p>
-              <h3>{m.landing_home_made_for_remote_title()}</h3>
-              <span>{m.landing_home_made_for_remote_copy()}</span>
-            </div>
-          </div>
-
-          <dl class="landing-made-for__stats">
-            <div>
-              <dt>{m.landing_home_made_for_room_code()}</dt>
-              <dd>DEMO42</dd>
-            </div>
-            <div>
-              <dt>{m.landing_home_made_for_joined()}</dt>
-              <dd>4</dd>
-            </div>
-          </dl>
-        </div>
-      </article>
-
-      <div class="landing-made-for__tiles">
-        <article>
-          <Users />
-          <p>{m.landing_home_made_for_remote_label()}</p>
-          <h3>{m.landing_home_made_for_tile_remote()}</h3>
-        </article>
-        <article>
-          <Gamepad2 />
-          <p>{m.landing_home_made_for_parties_label()}</p>
-          <h3>{m.landing_home_made_for_tile_parties()}</h3>
-        </article>
-        <article>
-          <Trophy />
-          <p>{m.landing_home_made_for_teams_label()}</p>
-          <h3>{m.landing_home_made_for_tile_teams()}</h3>
-        </article>
-        <article>
-          <Sparkles />
-          <p>{m.landing_home_made_for_classes_label()}</p>
-          <h3>{m.landing_home_made_for_tile_classes()}</h3>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="landing-modes">
-    <div class="landing-how__head">
-      <PublicKicker variant="yellow">{m.landing_home_modes_kicker()}</PublicKicker>
-    </div>
-    <div class="landing-modes__grid">
-      <a href="/who-am-i-game-online" class="landing-mode">
-        <div class="landing-mode__img">
-          <picture>
-            <source srcset="/images/props/who-am-i-stage-cutout.webp" type="image/webp" />
-            <img
-              src="/images/props/who-am-i-stage-cutout.png"
-              alt=""
-              aria-hidden="true"
-              loading="eager"
-              decoding="async"
-              width="1024"
-              height="1024"
-            />
-          </picture>
-        </div>
-        <div class="landing-mode__row">
-          <h3>{m.landing_home_modes_whoami_title()}</h3>
-          <span class="landing-mode__pill">{m.landing_home_modes_pill_live()}</span>
-        </div>
-        <p class="landing-mode__body">
-          {m.landing_home_modes_whoami_body()}
-        </p>
-        <div class="landing-mode__meta">
-          <span>{m.landing_home_modes_whoami_players()}</span><span>·</span><span>{m.landing_home_modes_whoami_duration()}</span>
-        </div>
-      </a>
-      <a href="/quiz-game-with-friends" class="landing-mode">
-        <div class="landing-mode__img">
-          <picture>
-            <img
-              src="/images/props/quiz-podium-stage-cutout.png"
-              alt=""
-              aria-hidden="true"
-              loading="eager"
-              decoding="async"
-              width="1024"
-              height="1024"
-            />
-          </picture>
-        </div>
-        <div class="landing-mode__row">
-          <h3>{m.landing_home_modes_quiz_title()}</h3>
-          <span class="landing-mode__pill">{m.landing_home_modes_pill_live()}</span>
-        </div>
-        <p class="landing-mode__body">
-          {m.landing_home_modes_quiz_body()}
-        </p>
-        <div class="landing-mode__meta">
-          <span>{m.landing_home_modes_quiz_players()}</span><span>·</span><span>{m.landing_home_modes_quiz_duration()}</span>
-        </div>
-      </a>
-    </div>
-  </section>
+  <ModesSection />
 
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
@@ -349,658 +146,13 @@
     artHeight="1024"
   >
     {#snippet actions()}
-      <Button
-        href="/signup"
-        size="lg"
-        variant="secondary"
-        rel="nofollow"
-        class="landing-cta__btn-primary"
-      >
+      <Button href="/signup" size="lg" rel="nofollow">
         {m.landing_home_cta_band_open_room()}
       </Button>
-      <Button
-        href="/login"
-        size="lg"
-        variant="ghost"
-        rel="nofollow"
-        class="landing-cta__btn-ghost"
-      >
+      <Button href="/login" size="lg" variant="ghost" rel="nofollow">
         {m.landing_home_cta_band_sign_in()}
         <ArrowRight />
       </Button>
     {/snippet}
   </CtaBand>
 </PublicStage>
-
-<style>
-  :global(.landing-stage) {
-    padding-bottom: var(--space-16);
-  }
-
-  .landing-first-screen {
-    width: 100%;
-  }
-
-  .landing-hero {
-    position: relative;
-    z-index: 10;
-    display: grid;
-    width: min(100%, 78rem);
-    align-items: center;
-    margin-inline: auto;
-    gap: clamp(2.5rem, 5vw, 5rem);
-    padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1.5rem, 5vw, 3rem) 2rem;
-    min-height: calc(100dvh - 5.5rem);
-    align-content: center;
-    padding-block: clamp(0.75rem, 2vh, 2rem) clamp(1rem, 3vh, 2.5rem);
-  }
-
-  @media (min-width: 1024px) {
-    .landing-first-screen {
-      display: flex;
-      min-height: calc(100dvh - 5rem);
-      flex-direction: column;
-    }
-
-    .landing-hero {
-      flex: 1;
-      grid-template-columns: 1fr 1.05fr;
-      min-height: 0;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .landing-hero {
-      gap: 0.9rem;
-      padding-top: 0.75rem;
-    }
-  }
-
-  .landing-nav__group {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .landing-hero__content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: clamp(1rem, 2.5vh, 1.75rem);
-  }
-
-  .landing-hero__title-stack > :global(* + *) {
-    margin-top: clamp(0.75rem, 1.6vh, 1.25rem);
-  }
-
-  :global(.public-stage.landing-stage .display-title) {
-    font-size: clamp(2.25rem, min(5vw, 7.75dvh), 5.25rem);
-    line-height: 0.96;
-  }
-
-  :global(.public-stage.landing-stage .display-copy) {
-    font-size: clamp(0.92rem, 1.7dvh, 1.08rem);
-    line-height: 1.5;
-  }
-
-  .landing-actions__row {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  @media (min-width: 640px) {
-    .landing-actions__row {
-      width: auto;
-      flex-direction: row;
-    }
-  }
-
-  :global(.landing-actions__btn) {
-    width: 100%;
-  }
-
-  @media (min-width: 640px) {
-    :global(.landing-actions__btn) {
-      width: auto;
-    }
-  }
-
-  :global(.landing-hero-scene) {
-    justify-self: center;
-    width: 100%;
-    max-width: min(100%, 20rem);
-  }
-
-  @media (min-width: 768px) {
-    :global(.landing-hero-scene) {
-      justify-self: end;
-      max-width: none;
-    }
-  }
-
-  @media (min-width: 1024px) and (max-height: 760px) {
-    .landing-hero {
-      padding-block: 0.5rem 0.75rem;
-    }
-
-    :global(.landing-hero-scene) {
-      max-width: min(100%, 32rem);
-    }
-  }
-
-  .landing-actions {
-    display: grid;
-    gap: 1rem;
-    width: 100%;
-  }
-
-  .landing-proof {
-    position: relative;
-    z-index: 10;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-    width: 100%;
-    max-width: 78rem;
-    margin: -0.5rem auto 0;
-    padding: 0 clamp(1.5rem, 5vw, 3rem) 2.5rem;
-  }
-
-  @media (min-width: 720px) {
-    .landing-proof {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .landing-proof article {
-    display: grid;
-    gap: 0.25rem;
-    min-height: 5.35rem;
-    padding: 1rem 1.1rem;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow: 0 14px 34px rgba(16, 16, 20, 0.055);
-    backdrop-filter: blur(18px);
-  }
-
-  .landing-proof strong {
-    color: #101014;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(1.08rem, 2vw, 1.35rem);
-    font-weight: 650;
-    line-height: 1.05;
-  }
-
-  .landing-proof span {
-    color: #626268;
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
-  }
-
-  :global(.landing-primary-button) {
-    min-width: min(100%, 15rem);
-  }
-
-  :global(.landing-secondary-button) {
-    border-color: rgba(16, 16, 20, 0.12);
-    background: rgba(255, 255, 255, 0.54);
-    box-shadow:
-      0 14px 30px rgba(16, 16, 20, 0.07),
-      inset 0 1px 0 rgba(255, 255, 255, 0.64);
-    backdrop-filter: blur(18px);
-  }
-
-  :global(.landing-button-code) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.35rem;
-    margin-left: 0.15rem;
-    padding-left: 0.65rem;
-    color: rgba(255, 255, 255, 0.68);
-    font-size: 0.72rem;
-    font-weight: 780;
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .landing-made-for {
-    position: relative;
-    z-index: 10;
-    display: grid;
-    gap: clamp(2rem, 4vw, 3.5rem);
-    width: 100%;
-    max-width: 78rem;
-    margin-inline: auto;
-    padding: 0 clamp(1.5rem, 5vw, 3rem) 5rem;
-  }
-
-  @media (min-width: 1024px) {
-    .landing-made-for {
-      grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.08fr);
-      align-items: start;
-    }
-
-    .landing-made-for__copy {
-      padding-top: clamp(1.25rem, 3vw, 2.5rem);
-    }
-  }
-
-  .landing-made-for__copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-  }
-
-  .landing-made-for__copy h2 {
-    margin: 0;
-    max-width: 13ch;
-    color: #08080a;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2rem, 3.8vw, 3.15rem);
-    font-weight: 680;
-    line-height: 1.02;
-    text-wrap: balance;
-  }
-
-  .landing-made-for__copy p {
-    margin: 0;
-    max-width: 31rem;
-    color: #525258;
-    font-size: 1rem;
-    line-height: 1.62;
-  }
-
-  .landing-made-for__actions {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  @media (min-width: 640px) {
-    .landing-made-for__actions {
-      width: auto;
-      flex-direction: row;
-    }
-  }
-
-  :global(.landing-made-for__btn) {
-    width: 100%;
-  }
-
-  @media (min-width: 640px) {
-    :global(.landing-made-for__btn) {
-      width: auto;
-    }
-  }
-
-  .landing-made-for__showcase {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .landing-made-for__feature {
-    position: relative;
-    min-height: 22rem;
-    overflow: hidden;
-    color: #fff;
-    background: #101014;
-    border: 1px solid rgba(16, 16, 20, 0.12);
-    border-radius: var(--radius);
-    box-shadow: 0 24px 70px rgba(16, 16, 20, 0.18);
-  }
-
-  .landing-made-for__feature img {
-    position: absolute;
-    right: -4rem;
-    bottom: -7.75rem;
-    width: min(31rem, 84vw);
-    max-width: none;
-    opacity: 0.76;
-  }
-
-  .landing-made-for__shade {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgba(16, 16, 20, 0.96) 0%, rgba(16, 16, 20, 0.76) 48%, rgba(16, 16, 20, 0.2) 100%),
-      linear-gradient(180deg, rgba(16, 16, 20, 0.18), rgba(16, 16, 20, 0.44));
-  }
-
-  .landing-made-for__feature-content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 22rem;
-    gap: 1.5rem;
-    padding: clamp(1.25rem, 4vw, 1.75rem);
-  }
-
-  .landing-made-for__feature-top {
-    display: grid;
-    gap: var(--space-3);
-    max-width: 25rem;
-  }
-
-  .landing-made-for__live {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: fit-content;
-    min-height: 2rem;
-    padding: 0.34rem 0.58rem;
-    color: rgba(255, 255, 255, 0.76);
-    font-size: 0.68rem;
-    font-weight: 780;
-    line-height: 1;
-    text-transform: uppercase;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 0.5rem;
-    box-shadow: 0 14px 32px rgba(16, 16, 20, 0.16);
-  }
-
-  .landing-made-for__live i {
-    width: 0.5rem;
-    height: 0.5rem;
-    background: #ff6a3d;
-    border-radius: 999px;
-    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.16);
-  }
-
-  .landing-made-for__feature p {
-    margin: 0 0 0.72rem;
-    color: rgba(255, 255, 255, 0.58);
-    font-size: 0.72rem;
-    font-weight: 760;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
-  .landing-made-for__feature h3 {
-    margin: 0;
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(2rem, 3.8vw, 2.8rem);
-    font-weight: 650;
-    line-height: 0.98;
-    text-wrap: balance;
-  }
-
-  .landing-made-for__feature span:not(.landing-made-for__live) {
-    display: block;
-    margin-top: 1rem;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 0.92rem;
-    line-height: 1.5;
-  }
-
-  .landing-made-for__stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 25rem;
-    gap: 1rem;
-    margin: 0;
-    color: rgba(255, 255, 255, 0.74);
-    font-size: 0.9rem;
-  }
-
-  .landing-made-for__stats div {
-    display: grid;
-    gap: 0.32rem;
-    padding-top: 0.82rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  .landing-made-for__stats div + div {
-    margin-top: 0;
-  }
-
-  .landing-made-for__stats dt {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.72);
-  }
-
-  .landing-made-for__stats dd {
-    margin: 0;
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 1.25rem;
-    font-weight: 650;
-  }
-
-  .landing-made-for__tiles {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  @media (min-width: 640px) {
-    .landing-made-for__tiles {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  .landing-made-for__tiles article {
-    display: grid;
-    grid-template-rows: auto auto;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.78rem;
-    row-gap: 0.3rem;
-    min-height: 5.35rem;
-    padding: 0.95rem 1rem;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: 1rem;
-    box-shadow: 0 12px 28px rgba(16, 16, 20, 0.05);
-    backdrop-filter: blur(18px);
-  }
-
-  .landing-made-for__tiles article :global(svg) {
-    grid-row: 1 / span 2;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: 0.08rem;
-    color: #101014;
-  }
-
-  .landing-made-for__tiles p {
-    margin: 0;
-    color: #73737a;
-    font-size: 0.72rem;
-    font-weight: 760;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
-  .landing-made-for__tiles h3 {
-    margin: 0;
-    color: #101014;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
-    font-weight: 650;
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-
-  @media (max-width: 640px) {
-    .landing-made-for__feature {
-      min-height: 23rem;
-    }
-
-    .landing-made-for__feature img {
-      right: -9rem;
-      bottom: -6.75rem;
-      width: 29rem;
-    }
-
-    .landing-made-for__shade {
-      background:
-        linear-gradient(90deg, rgba(16, 16, 20, 0.94), rgba(16, 16, 20, 0.54)),
-        linear-gradient(180deg, rgba(16, 16, 20, 0.22), rgba(16, 16, 20, 0.58));
-    }
-
-    .landing-made-for__feature-content {
-      min-height: 23rem;
-    }
-  }
-
-  .landing-modes {
-    position: relative;
-    z-index: 10;
-    display: grid;
-    gap: 1.75rem;
-    width: 100%;
-    max-width: 78rem;
-    margin-inline: auto;
-    padding: 0 clamp(1.5rem, 5vw, 3rem) 5rem;
-  }
-
-  .landing-modes__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-  }
-
-  @media (min-width: 640px) {
-    .landing-modes__grid {
-      grid-template-columns: 1.05fr 1fr;
-    }
-  }
-
-  .landing-mode {
-    display: flex;
-    flex-direction: column;
-    gap: 0.92rem;
-    min-height: 20rem;
-    padding: 1.5rem;
-    background: #fff;
-    border: 1px solid rgba(16, 16, 20, 0.1);
-    border-radius: var(--radius);
-    box-shadow: 0 18px 44px rgba(16, 16, 20, 0.06);
-    transition: all 200ms;
-  }
-
-  .landing-mode:hover {
-    transform: translateY(-2px);
-    border-color: rgba(16, 16, 20, 0.18);
-    box-shadow: 0 22px 50px rgba(16, 16, 20, 0.1);
-  }
-
-  .landing-mode__img {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    height: auto;
-    min-height: clamp(13.5rem, 56vw, 15rem);
-    max-height: 18.5rem;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse at 25% 35%, rgba(150, 95, 70, 0.45), transparent 55%),
-      radial-gradient(ellipse at 80% 70%, rgba(70, 80, 110, 0.3), transparent 60%),
-      linear-gradient(140deg, #1d1c20 0%, #0d0c10 70%);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 0.5rem;
-  }
-
-  .landing-mode__img::after {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    content: "";
-    background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(8, 6, 8, 0.55) 100%);
-  }
-
-  .landing-mode__img picture {
-    position: absolute;
-    inset: clamp(0.75rem, 1.6vw, 1rem);
-    display: block;
-  }
-
-  .landing-mode__img img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: block;
-    width: auto;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
-    transform: translate(-50%, -50%);
-  }
-
-  .landing-mode__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .landing-mode__row h3 {
-    margin: 0;
-    color: #101014;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    font-weight: 600;
-    line-height: 1.1;
-  }
-
-  .landing-mode__body {
-    margin: 0;
-    color: #525258;
-    font-size: 0.92rem;
-    line-height: 1.55;
-  }
-
-  .landing-mode__meta {
-    display: flex;
-    align-items: center;
-    gap: 0.62rem;
-    color: #7a7a82;
-    font-size: 0.82rem;
-  }
-
-  .landing-mode__meta span {
-    font-weight: 500;
-  }
-
-  .landing-mode__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    padding: 0.18rem 0.6rem;
-    color: #047857;
-    font-size: 0.7rem;
-    font-weight: 720;
-    letter-spacing: 0.04em;
-    background: rgba(16, 185, 129, 0.13);
-    border-radius: 999px;
-  }
-
-  @media (max-width: 640px) {
-    .landing-actions :global(.flex) {
-      gap: 0.75rem;
-    }
-
-    .landing-mode__img {
-      min-height: 0;
-    }
-  }
-
-  @media (max-width: 380px) {
-    :global(.landing-primary-button svg),
-    :global(.landing-secondary-button svg) {
-      display: none;
-    }
-
-    :global(.landing-button-code) {
-      margin-left: 0;
-      padding-left: 0.5rem;
-    }
-  }
-</style>

@@ -5,40 +5,36 @@
     round?: string;
     code: string;
     playerCount: number;
-    playerColors?: string[];
     joinedLabel?: string;
   };
 
-  const defaultColors = ["#23b7d2", "#ff6a3d", "#f5d75c", "#f6f4ef"];
+  const PLAYER_COLORS = [
+    "var(--color-player-1)",
+    "var(--color-player-2)",
+    "var(--color-player-3)",
+    "var(--color-player-4)",
+    "var(--color-player-5)",
+    "var(--color-player-6)",
+  ];
 
-  let {
-    status,
-    statusLabel,
-    round,
-    code,
-    playerCount,
-    playerColors = defaultColors,
-    joinedLabel,
-  }: Props = $props();
+  let { status, statusLabel, round, code, playerCount, joinedLabel }: Props = $props();
 
   const resolvedStatusLabel = $derived(statusLabel ?? (status === "live" ? "LIVE" : "OPEN"));
-  const dotColors = $derived(
-    Array.from({ length: Math.min(playerCount, playerColors.length) }, (_, i) => playerColors[i]),
-  );
+  const dotColors = $derived(PLAYER_COLORS.slice(0, Math.min(playerCount, PLAYER_COLORS.length)));
   const trailingLabel = $derived(joinedLabel ?? `+${playerCount} joined`);
 </script>
 
-<div class="chip">
+<div class="chip" data-theme="dark">
   <div class="chip__meta">
     <span class="chip__status chip__status--{status}"><i></i> {resolvedStatusLabel}</span>
     {#if round}
-      <span class="chip__round">{round}</span>
+      <span>{round}</span>
     {/if}
   </div>
   <strong class="chip__code">{code}</strong>
   <div class="chip__players">
-    {#each dotColors as color, i (i)}
-      <span class="chip__dot" style="background: {color}"></span>
+    {#each dotColors as color, index (index)}
+      <span class="chip__dot" style:background={color}></span>
     {/each}
     <em class="chip__joined">{trailingLabel}</em>
   </div>
@@ -47,88 +43,89 @@
 <style>
   .chip {
     position: absolute;
-    right: 1.25rem;
-    bottom: 1.25rem;
+    right: var(--space-4);
+    bottom: var(--space-4);
     display: grid;
-    z-index: 4;
-    min-width: 12.25rem;
-    gap: 0.62rem;
-    padding: 0.95rem;
-    color: #fff;
-    background:
-      radial-gradient(circle at 10% 10%, rgba(35, 183, 210, 0.14), transparent 9rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)),
-      rgba(10, 10, 12, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: var(--radius);
-    box-shadow:
-      0 20px 48px rgba(0, 0, 0, 0.34),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(22px);
+    min-width: 12rem;
+    gap: var(--space-2);
+    padding: var(--space-3_5);
+    color: var(--color-foreground);
+    background: color-mix(in oklch, var(--color-surface-overlay) 82%, transparent);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-edge), var(--shadow-lg);
+    backdrop-filter: blur(20px) saturate(160%);
   }
 
   .chip__meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--space-4);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
-  .chip__meta span {
+  .chip__status {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    color: rgba(255, 255, 255, 0.62);
-    font-size: 0.62rem;
-    font-weight: 780;
-    text-transform: uppercase;
-    letter-spacing: 0;
+    gap: var(--space-1_5);
   }
 
   .chip__status i {
-    width: 0.42rem;
-    height: 0.42rem;
-    border-radius: 999px;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-full);
   }
 
   .chip__status--live i {
-    background: #ff6a3d;
-    box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.16);
+    background: var(--color-accent);
   }
 
   .chip__status--open i {
-    background: #23b7d2;
-    box-shadow: 0 0 0 4px rgba(35, 183, 210, 0.18);
+    background: var(--color-success);
   }
 
   .chip__code {
-    color: #fff;
-    font-family: "ClashDisplay-Variable", sans-serif;
-    font-size: 2.2rem;
-    font-weight: 680;
-    line-height: 0.88;
-    letter-spacing: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    letter-spacing: 0.02em;
   }
 
   .chip__players {
     display: flex;
     align-items: center;
-    gap: 0.32rem;
+    gap: var(--space-1);
   }
 
   .chip__dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 0;
-    border-radius: 999px;
-    box-shadow: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
   }
 
   .chip__joined {
-    margin-left: 0.5rem;
-    color: rgba(255, 255, 255, 0.54);
-    font-size: 0.72rem;
+    margin-left: var(--space-2);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
     font-style: normal;
-    font-weight: 780;
+  }
+
+  @media (max-width: 479px) {
+    .chip {
+      right: var(--space-3);
+      bottom: var(--space-3);
+      min-width: 0;
+      padding: var(--space-2_5) var(--space-3);
+    }
+
+    .chip__code {
+      font-size: var(--text-2xl);
+    }
   }
 </style>
