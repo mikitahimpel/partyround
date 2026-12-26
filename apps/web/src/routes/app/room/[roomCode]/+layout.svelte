@@ -2,12 +2,12 @@
   import { page } from "$app/state";
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
-  import { fromAtom } from "@partyround/atom-svelte";
+  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
   import { connectionFor, credentialsAtom, roomAtom } from "@partyround/client-session";
-  import { Alert } from "@partyround/ui/alert";
   import type { GameModeId } from "@partyround/schema";
   import {
     RoomFrame,
+    RoomLoadError,
     RoomLoadingState,
     roomKeyOf,
     signalOf,
@@ -17,6 +17,8 @@
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
+
+  const registry = getAtomRegistry();
 
   const roomCode = $derived(page.params.roomCode ?? "");
   const roomResult = $derived(fromAtom(roomAtom(roomCode)));
@@ -68,7 +70,7 @@
     {/if}
   {/snippet}
   {#if loadFailed}
-    <Alert variant="error">{m.room_layout_load_error()}</Alert>
+    <RoomLoadError backHref="/app/dashboard" onRetry={() => registry.refresh(roomAtom(roomCode))} />
   {:else if !room}
     <RoomLoadingState />
   {:else}

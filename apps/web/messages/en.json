@@ -897,5 +897,7 @@
   "game_quiz_difficulty_medium": "Medium",
   "game_quiz_difficulty_hard": "Hard",
   "game_quiz_difficulty_mixed": "Mixed",
-  "game_quiz_ended_waiting_host": "The host starts the next round."
+  "game_quiz_ended_waiting_host": "The host starts the next round.",
+  "room_load_error_title": "This room didn't load",
+  "room_load_error_retry": "Try again"
 }

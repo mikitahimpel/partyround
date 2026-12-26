@@ -913,5 +913,7 @@
   "game_quiz_difficulty_medium": "Средний",
   "game_quiz_difficulty_hard": "Сложный",
   "game_quiz_difficulty_mixed": "Смешанный",
-  "game_quiz_ended_waiting_host": "Следующий раунд запустит ведущий."
+  "game_quiz_ended_waiting_host": "Следующий раунд запустит ведущий.",
+  "room_load_error_title": "Комната не загрузилась",
+  "room_load_error_retry": "Повторить"
 }

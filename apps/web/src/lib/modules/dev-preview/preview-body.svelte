@@ -1,10 +1,8 @@
 <script lang="ts">
-  import { Alert } from "@partyround/ui/alert";
   import { LobbyPhase } from "$lib/modules/game/core";
   import { QuizGame } from "$lib/modules/game/quiz";
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
-  import { RoomLoadingState } from "$lib/modules/room";
-  import * as m from "$lib/paraglide/messages";
+  import { RoomLoadError, RoomLoadingState } from "$lib/modules/room";
   import { lobbyPlayers, PREVIEW_ROOM_CODE, PREVIEW_VIEWER, seatedPlayers } from "./preview-players";
   import type { PreviewBody } from "./preview-screens";
 
@@ -20,7 +18,7 @@
 {#if body._tag === "Loading"}
   <RoomLoadingState />
 {:else if body._tag === "LoadError"}
-  <Alert variant="error">{m.room_layout_load_error()}</Alert>
+  <RoomLoadError backHref="/dev/room" onRetry={noop} />
 {:else if body._tag === "Lobby"}
   <LobbyPhase
     players={lobbyPlayers}
