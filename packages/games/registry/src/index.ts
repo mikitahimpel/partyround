@@ -7,4 +7,4 @@ export {
   setupActions,
   type Contents,
 } from "./content";
-export { guides, guideFor } from "./guides";
+export { rulebooks, rulebookFor } from "./rulebooks";

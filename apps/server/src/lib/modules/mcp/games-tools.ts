@@ -1,6 +1,6 @@
 import { Effect, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
-import { guides } from "@partyround/games";
+import { rulebooks } from "@partyround/games";
 import { GameModeId } from "@partyround/schema";
 import { gameRulesUri, McpLinks } from "./mcp-links";
 
@@ -36,13 +36,13 @@ export const GamesToolkitLive = GamesToolkit.toLayer(
     const links = yield* McpLinks;
 
     const gameInfo = (id: GameModeId): GameInfo => {
-      const guide = guides[id];
+      const rulebook = rulebooks[id];
       return {
         id,
-        title: guide.title,
-        summary: guide.summary,
-        players: guide.players,
-        rules: guide.rules,
+        title: rulebook.title,
+        summary: rulebook.summary,
+        players: rulebook.players,
+        rules: rulebook.rules,
         rulesResource: gameRulesUri(id),
         link: links.game(id),
       };

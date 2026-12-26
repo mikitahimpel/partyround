@@ -2,7 +2,7 @@
  * How a game is played, in words: the room's player limits and the rules as markdown. Shown to
  * people choosing a game and to AI assistants (MCP) preparing content for one.
  */
-export interface GameGuide {
+export interface GameRulebook {
   readonly title: string;
   /** One or two sentences: what the players do and how they win. */
   readonly summary: string;

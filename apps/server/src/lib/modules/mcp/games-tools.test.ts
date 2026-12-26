@@ -56,7 +56,7 @@ describe("game rules resources", () => {
 });
 
 describe("prepare_game_night prompt", () => {
-  it.effect("guides Claude through the tools for the given audience", () =>
+  it.effect("rulebooks Claude through the tools for the given audience", () =>
     Effect.gen(function* () {
       const client = yield* mcpClientFor(ALICE);
       const prompt = yield* client.getPrompt({

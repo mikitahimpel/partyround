@@ -1,4 +1,4 @@
-import { type GameGuide, ROOM_MAX_PLAYERS } from "@partyround/game-core";
+import { type GameRulebook, ROOM_MAX_PLAYERS } from "@partyround/game-core";
 import { MIN_PLAYERS } from "./transition";
 
 const RULES = `# Quiz
@@ -31,7 +31,7 @@ shows the question and, after it, the correct answer.
 - Add a one-line explanation when the answer is surprising: it is shown after the question.
 `;
 
-export const QuizGuide: GameGuide = {
+export const QuizRulebook: GameRulebook = {
   title: "Quiz",
   summary:
     "Trivia rounds answered on every player's phone. Correct answers score points for the " +

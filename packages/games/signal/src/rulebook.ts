@@ -1,4 +1,4 @@
-import type { GameGuide } from "@partyround/game-core";
+import type { GameRulebook } from "@partyround/game-core";
 import {
   CANDIDATES_PER_ROUND,
   CLUES_PER_ROUND,
@@ -36,7 +36,7 @@ word is distinct, ignoring case.
 - Keep words short (one or two words) and in the deck's language.
 `;
 
-export const SignalGuide: GameGuide = {
+export const SignalRulebook: GameRulebook = {
   title: "Signal",
   summary:
     "The Sender picks three clues for a secret word hidden among six; guessers who lock the " +

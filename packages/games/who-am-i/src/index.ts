@@ -1,6 +1,6 @@
 export { WhoAmIClient, projectWhoAmIClient, type WhoAmIModel } from "./client";
 export { WhoAmI } from "./definition";
-export { WhoAmIGuide } from "./guide";
+export { WhoAmIRulebook } from "./rulebook";
 export { WhoAmIAction, WhoAmIConfig, WhoAmIEvent, WhoAmIState, Card, CardSecret } from "./schema";
 export { WhoAmIView, WritingRole } from "./view";
 export {

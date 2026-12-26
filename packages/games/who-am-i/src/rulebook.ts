@@ -1,4 +1,4 @@
-import { type GameGuide, ROOM_MAX_PLAYERS } from "@partyround/game-core";
+import { type GameRulebook, ROOM_MAX_PLAYERS } from "@partyround/game-core";
 import { MIN_PLAYERS } from "./transition";
 
 const RULES = `# Who Am I
@@ -25,7 +25,7 @@ can see, and tries to work out who they are.
   harder ones.
 `;
 
-export const WhoAmIGuide: GameGuide = {
+export const WhoAmIRulebook: GameRulebook = {
   title: "Who Am I",
   summary:
     "Each player gets a secret role everyone else can see, asks yes/no questions on their " +
