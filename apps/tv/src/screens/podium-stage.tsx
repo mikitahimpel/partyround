@@ -39,7 +39,8 @@ const namesOf = (rows: ReadonlyArray<BoardRow>) => rows.map((row) => row.name).j
 
 function pointsLabel(place: PodiumPlace) {
   const points = place.rows[0]?.points ?? 0;
-  return place.rows.length > 1 ? `${points} points each` : `${points} points`;
+  const unit = points === 1 ? "point" : "points";
+  return place.rows.length > 1 ? `${points} ${unit} each` : `${points} ${unit}`;
 }
 
 function Discs({ rows }: { readonly rows: ReadonlyArray<BoardRow> }) {
