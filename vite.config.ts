@@ -21,6 +21,7 @@ export default defineConfig({
           "pnpm --dir packages/games/quiz run typecheck",
           "pnpm --dir packages/games/registry run typecheck",
           "pnpm --dir apps/server run typecheck",
+          "pnpm --dir apps/tv run typecheck",
         ].join(" && "),
       },
       test: { command: "vp test" },
@@ -54,6 +55,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: "tv",
+          include: ["apps/tv/src/**/*.test.ts"],
+          server: { deps: { inline: EFFECT_VITEST_INLINE } },
+        },
+      },
+      {
+        test: {
           name: "design-tokens",
           include: ["packages/shared/design-tokens/src/**/*.test.ts"],
         },
@@ -68,6 +76,9 @@ export default defineConfig({
       "**/node_modules/**",
       "**/.svelte-kit/**",
       "**/.wrangler/**",
+      "apps/tv/ios/**",
+      "apps/tv/dist/**",
+      "apps/tv/.expo/**",
       "pnpm-lock.yaml",
       "packages/shared/design-tokens/css/tokens.css",
       // vite-plus 1 started formatting Svelte markup, and its rewrap adds visible whitespace.
@@ -77,7 +88,15 @@ export default defineConfig({
     singleQuote: false,
   },
   lint: {
-    ignorePatterns: ["dist/**", "**/node_modules/**", "**/.svelte-kit/**", "**/.wrangler/**"],
+    ignorePatterns: [
+      "dist/**",
+      "**/node_modules/**",
+      "**/.svelte-kit/**",
+      "**/.wrangler/**",
+      "apps/tv/ios/**",
+      "apps/tv/dist/**",
+      "apps/tv/.expo/**",
+    ],
     rules: {
       "no-console": ["warn", { allow: ["error", "warn"] }],
     },
