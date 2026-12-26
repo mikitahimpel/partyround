@@ -1,29 +1,28 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
-import { createApiClient } from "./api-client";
+import { createRecordingApiClient } from "./api-client.test-support";
+
+const room = {
+  id: "r1",
+  code: "ABC123",
+  name: "Lobby",
+  mode: "quiz",
+  status: "created",
+  maxPlayers: 8,
+  createdBy: "u1",
+  coverImageUrl: null,
+  settings: { maxPlayers: 8 },
+};
 
 describe("createApiClient", () => {
   const storage = new Map<string, string>();
 
-  const mockResponse = (data: unknown, init?: ResponseInit) =>
-    new Response(JSON.stringify(data), {
-      headers: { "Content-Type": "application/json" },
-      ...init,
-    });
-
   beforeEach(() => {
-    vi.restoreAllMocks();
     storage.clear();
     vi.stubGlobal("localStorage", {
       getItem: (key: string) => storage.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        storage.set(key, value);
-      },
-      removeItem: (key: string) => {
-        storage.delete(key);
-      },
-      clear: () => {
-        storage.clear();
-      },
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+      clear: () => storage.clear(),
     });
   });
 
@@ -31,102 +30,75 @@ describe("createApiClient", () => {
     vi.unstubAllGlobals();
   });
 
-  test("get sends GET request and returns JSON", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({ id: 1 }));
-    const client = createApiClient("http://localhost:3000");
+  test("calls typed endpoints under the base URL and decodes the answer", async () => {
+    const { apiClient, requests } = createRecordingApiClient(() => Response.json(room));
 
-    const result = await client.get<{ id: number }>("/users");
+    const result = await apiClient.call((api) => api.rooms.get({ params: { code: "ABC123" } }));
 
-    expect(fetchSpy).toHaveBeenCalledOnce();
-    const [url] = fetchSpy.mock.calls[0];
-    expect(url).toBe("http://localhost:3000/users");
-    expect(result).toEqual({ id: 1 });
+    expect(requests[0]).toMatchObject({ method: "GET", path: "/api/rooms/ABC123" });
+    expect(result).toEqual(room);
   });
 
-  test("post sends POST request with body", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({ ok: true }));
-    const client = createApiClient("http://localhost:3000");
+  test("encodes payloads as JSON", async () => {
+    const { apiClient, requests } = createRecordingApiClient(() => Response.json(room));
+    const payload = { name: "Lobby", mode: "quiz" as const, settings: { maxPlayers: 8 } };
 
-    const result = await client.post<{ ok: boolean }>("/rooms", { name: "Test" });
+    await apiClient.call((api) => api.rooms.create({ payload }));
 
-    expect(fetchSpy).toHaveBeenCalledOnce();
-    const [url, init] = fetchSpy.mock.calls[0];
-    expect(url).toBe("http://localhost:3000/rooms");
-    expect(init?.method).toBe("POST");
-    expect(init?.body).toBe(JSON.stringify({ name: "Test" }));
+    expect(requests[0]).toMatchObject({ method: "POST", path: "/api/rooms", body: payload });
+  });
+
+  test("sends cookies with every request", async () => {
+    const { apiClient, fetch } = createRecordingApiClient(() => Response.json([]));
+
+    await apiClient.call((api) => api.rooms.list());
+
+    expect(fetch.mock.calls[0]?.[1]?.credentials).toBe("include");
+  });
+
+  test("sends the stored bearer token when present", async () => {
+    localStorage.setItem("authToken", "token-123");
+    const { apiClient, requests } = createRecordingApiClient(() => Response.json([]));
+
+    await apiClient.call((api) => api.rooms.list());
+
+    expect(requests[0]?.headers.get("authorization")).toBe("Bearer token-123");
+  });
+
+  test("rejects with the API error message", async () => {
+    const { apiClient } = createRecordingApiClient(() =>
+      Response.json({ _tag: "Conflict", message: "Room is full" }, { status: 409 }),
+    );
+
+    const joining = apiClient.call((api) =>
+      api.rooms.join({ params: { code: "ABC123" }, payload: {} }),
+    );
+
+    await expect(joining).rejects.toThrow("Room is full");
+  });
+
+  test("rejects with a neutral message when the answer is not an API error", async () => {
+    const { apiClient } = createRecordingApiClient(() => new Response("oops", { status: 502 }));
+
+    await expect(apiClient.call((api) => api.rooms.list())).rejects.toThrow("Request failed");
+  });
+
+  test("posts to better-auth as-is and returns its JSON", async () => {
+    const { apiClient, requests } = createRecordingApiClient(() => Response.json({ ok: true }));
+
+    const result = await apiClient.postAuth("/auth/sign-out", {});
+
+    expect(requests[0]).toMatchObject({ method: "POST", path: "/api/auth/sign-out", body: {} });
     expect(result).toEqual({ ok: true });
   });
 
-  test("sends credentials include for cookies", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
-    const client = createApiClient("http://localhost:3000");
-
-    await client.get("/test");
-
-    const [, init] = fetchSpy.mock.calls[0];
-    expect(init?.credentials).toBe("include");
-  });
-
-  test("always sets Content-Type to application/json", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
-    const client = createApiClient("http://localhost:3000");
-
-    await client.get("/test");
-
-    const [, init] = fetchSpy.mock.calls[0];
-    const headers = init?.headers as Headers;
-    expect(headers.get("Content-Type")).toBe("application/json");
-  });
-
-  test("sends stored bearer token when present", async () => {
-    localStorage.setItem("authToken", "token-123");
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
-    const client = createApiClient("http://localhost:3000");
-
-    await client.get("/rooms");
-
-    const [, init] = fetchSpy.mock.calls[0];
-    const headers = init?.headers as Headers;
-    expect(headers.get("Authorization")).toBe("Bearer token-123");
-  });
-
-  test("does not overwrite an explicit Authorization header", async () => {
-    localStorage.setItem("authToken", "stored-token");
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse({}));
-    const client = createApiClient("http://localhost:3000");
-
-    await client.fetch("/rooms", { headers: { Authorization: "Bearer explicit-token" } });
-
-    const [, init] = fetchSpy.mock.calls[0];
-    const headers = init?.headers as Headers;
-    expect(headers.get("Authorization")).toBe("Bearer explicit-token");
-  });
-
-  test("throws API error messages for failed JSON responses", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      mockResponse({ error: "Nope" }, { status: 401 }),
+  test("rejects with better-auth's message", async () => {
+    const { apiClient } = createRecordingApiClient(() =>
+      Response.json({ message: "Invalid email or password" }, { status: 401 }),
     );
-    const client = createApiClient("http://localhost:3000");
 
-    await expect(client.get("/private")).rejects.toThrow("Nope");
-  });
+    const login = apiClient.postAuth("/auth/sign-in/email", { email: "a@b.c", password: "x" });
 
-  test("throws API message values for failed JSON responses", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      mockResponse(
-        { message: "Invalid email or password", code: "INVALID_EMAIL_OR_PASSWORD" },
-        { status: 401 },
-      ),
-    );
-    const client = createApiClient("http://localhost:3000");
-
-    await expect(client.get("/private")).rejects.toThrow("Invalid email or password");
-  });
-
-  test("throws status fallback for failed non-JSON responses", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("not json", { status: 500 }));
-    const client = createApiClient("http://localhost:3000");
-
-    await expect(client.post("/rooms", {})).rejects.toThrow("Request failed with status 500");
+    await expect(login).rejects.toThrow("Invalid email or password");
   });
 });

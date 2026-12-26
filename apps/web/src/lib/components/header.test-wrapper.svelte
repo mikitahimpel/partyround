@@ -2,11 +2,10 @@
   import { setApiClient, setSessionStore, type ApiClient, type SessionStore } from "$lib/core";
   import Header from "./header.svelte";
 
-  const apiClient = {
-    fetch: async () => new Response(),
-    get: async () => undefined,
-    post: async () => undefined,
-  } as ApiClient;
+  const apiClient: ApiClient = {
+    call: () => Promise.reject(new Error("not used")),
+    postAuth: async () => undefined,
+  };
 
   const sessionStore: SessionStore = {
     getToken: () => null,

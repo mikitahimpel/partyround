@@ -9,7 +9,7 @@
 Every version lives in the pnpm `catalog:` in `pnpm-workspace.yaml`; package manifests only say `catalog:`.
 
 - **Frontend:** SvelteKit 3 (Svelte 5 runes), TailwindCSS 4, shadcn/ui (bits-ui), TanStack Query + Form + DB, native WebSocket
-- **Backend:** Cloudflare Workers + Durable Objects, Hono 5, Effect 4 (services, errors, Schema, AI), better-auth
+- **Backend:** Cloudflare Workers + Durable Objects, Effect 4 (`HttpApi`, services, errors, Schema, AI), better-auth
 - **Database:** Cloudflare D1 + Durable Object SQLite through Drizzle ORM, behind the Effect `Database` service
 - **AI:** `effect/ai` with `@effect/ai-anthropic`, and Gemini through `@effect/ai-openai-compat`
 - **Tooling:** TypeScript 7, vite-plus 1 (`vp`: dev, build, lint, format, check, test with its pinned Vitest)
@@ -19,10 +19,11 @@ Every version lives in the pnpm `catalog:` in `pnpm-workspace.yaml`; package man
 
 ```
 apps/
-  server/             # Hono API modules and room Durable Object
+  server/             # HttpApi handlers, services and room Durable Object
   web/                # SvelteKit frontend
 packages/
   server/db/          # Drizzle schemas, migrations, the Database service
+  shared/protocol/    # The HTTP contract (Effect HttpApi): groups, payloads, status errors
   shared/schema/      # Shared domain types & WS message schemas (Effect Schema)
   shared/design-tokens/ # Colour, type, spacing, radius, elevation, motion tokens + tokens.css
   web/ui/             # Svelte design-system components (@partyround/ui)
@@ -47,7 +48,6 @@ module/
   index.ts              # Re-exports everything
   <name>-service.ts     # Business logic (Context.Service with a static layer)
   <name>-repository.ts  # Data access (Context.Service with a static layer)
-  <name>-routes.ts      # Hono routes
   <name>-errors.ts      # Schema.TaggedError classes
 ```
 

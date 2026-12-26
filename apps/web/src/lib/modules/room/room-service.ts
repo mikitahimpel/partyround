@@ -1,21 +1,18 @@
 import { goto } from "$app/navigation";
 import type { ApiClient, SessionStore } from "$lib/core";
-import type { Room, GameModeId, RoomSettings } from "@partyround/schema";
+import type { CreateRoomPayload } from "@partyround/protocol";
+import type { Room } from "@partyround/schema";
 
-export type CreateRoomParams = {
-  readonly name: string;
-  readonly mode: GameModeId;
-  readonly settings: RoomSettings;
-};
+export type CreateRoomParams = CreateRoomPayload;
 
 export async function createRoom(apiClient: ApiClient, params: CreateRoomParams): Promise<Room> {
-  const room = await apiClient.post<Room>("/rooms", params);
+  const room = await apiClient.call((api) => api.rooms.create({ payload: params }));
   await goto(`/app/room/${room.code}`);
   return room;
 }
 
 export async function fetchRoomByCode(apiClient: ApiClient, code: string): Promise<Room> {
-  return apiClient.get<Room>(`/rooms/${code}`);
+  return apiClient.call((api) => api.rooms.get({ params: { code } }));
 }
 
 export async function joinRoomAsGuest(
@@ -24,11 +21,10 @@ export async function joinRoomAsGuest(
   code: string,
   displayName: string,
 ): Promise<void> {
-  const data = await apiClient.post<{ userId?: string; token?: string }>(`/rooms/${code}/join`, {
-    code,
-    displayName,
-  });
-  sessionStore.setUserId(data.userId ?? "guest");
-  if (data.token) sessionStore.setToken(data.token);
+  const joined = await apiClient.call((api) =>
+    api.rooms.join({ params: { code }, payload: { code, displayName } }),
+  );
+  sessionStore.setUserId(joined.userId);
+  sessionStore.setToken(joined.token);
   await goto(`/app/room/${code}`, { invalidateAll: true });
 }

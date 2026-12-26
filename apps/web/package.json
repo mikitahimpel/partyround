@@ -16,6 +16,7 @@
     "@json-render/core": "catalog:",
     "@json-render/svelte": "catalog:",
     "@partyround/design-tokens": "workspace:*",
+    "@partyround/protocol": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/ui": "workspace:*",
     "@tabler/icons-svelte": "catalog:",

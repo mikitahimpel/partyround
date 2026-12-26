@@ -9,9 +9,8 @@ vi.mock("$app/navigation", () => ({
 
 function createMockApiClient(): ApiClient {
   return {
-    fetch: vi.fn(),
-    get: vi.fn(),
-    post: vi.fn().mockResolvedValue({ code: "XYZ", name: "Test" }),
+    call: vi.fn().mockResolvedValue({ code: "XYZ", name: "Test" }),
+    postAuth: vi.fn(),
   };
 }
 

@@ -5,9 +5,8 @@ import type { ApiClient } from "$lib/core/api-client";
 
 function createMockApiClient(): ApiClient {
   return {
-    fetch: vi.fn(),
-    get: vi.fn(),
-    post: vi.fn().mockResolvedValue({ questions: [] }),
+    call: vi.fn().mockResolvedValue({ questions: [] }),
+    postAuth: vi.fn(),
   };
 }
 

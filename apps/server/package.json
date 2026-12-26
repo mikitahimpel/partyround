@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/app.ts",
+    ".": "./src/worker.ts",
     "./room-do": "./src/room-do.ts",
     "./env": "./src/env.ts"
   },
@@ -17,14 +17,15 @@
     "@effect/ai-anthropic": "catalog:",
     "@effect/ai-openai-compat": "catalog:",
     "@partyround/db": "workspace:*",
+    "@partyround/protocol": "workspace:*",
     "@partyround/schema": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
-    "effect": "catalog:",
-    "hono": "catalog:"
+    "effect": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
+    "@effect/vitest": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
