@@ -9,7 +9,6 @@
     assignmentOf,
     displayRound,
     isWriterDone,
-    writtenCount,
     type WhoAmITable,
   } from "./who-am-i-view";
 
@@ -37,7 +36,7 @@
   const roles = $derived(table.model.roles);
   const assignment = $derived(assignmentOf(table));
   const target = $derived(assignment ? table.nameOf(assignment.createdTo) : "");
-  const done = $derived(writtenCount(roles));
+  const done = $derived(table.model.writers.length);
   const total = $derived(roles.length || table.players.length);
   const progress = $derived(m.game_whoami_progress_written({ done, total }));
   const round = $derived(m.game_whoami_playing_round_label({ round: displayRound(table.model) }));
@@ -48,7 +47,7 @@
       displayName: player.displayName,
       isCurrent: player.userId === table.userId,
       isAdmin: player.isAdmin,
-      state: isWriterDone(roles, player.userId),
+      state: isWriterDone(table.model, player.userId),
     })),
   );
 

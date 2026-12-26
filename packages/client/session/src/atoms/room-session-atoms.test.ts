@@ -19,7 +19,15 @@ const writing: RoomState<WhoAmIView> = {
     _tag: "Writing",
     round: 1,
     roles: [
-      { createdBy: "ana", createdTo: "ben", name: null, position: 0, round: 1, isGuessed: false },
+      {
+        createdBy: "ana",
+        createdTo: "ben",
+        name: null,
+        position: 0,
+        round: 1,
+        isGuessed: false,
+        written: false,
+      },
     ],
   },
 };

@@ -28,12 +28,8 @@ export const displayRound = (model: WhoAmIModel) => model.round + 1;
 export const assignmentOf = (table: WhoAmITable): Role | undefined =>
   table.model.roles.find((role) => role.createdBy === table.userId);
 
-export const hasWritten = (role: Role) => role.name !== null && role.name.length > 0;
-
-export const writtenCount = (roles: ReadonlyArray<Role>) => roles.filter(hasWritten).length;
-
-export const isWriterDone = (roles: ReadonlyArray<Role>, playerId: string) =>
-  roles.some((role) => role.createdBy === playerId && hasWritten(role));
+export const isWriterDone = (model: WhoAmIModel, playerId: string) =>
+  model.writers.includes(playerId);
 
 export const isGuessedBy = (roles: ReadonlyArray<Role>, playerId: string) =>
   roles.some((role) => role.createdTo === playerId && role.isGuessed);

@@ -11,6 +11,8 @@ export interface WhoAmIModel {
   readonly turnRole: Role | undefined;
   readonly isMyTurn: boolean;
   readonly hasWritten: boolean;
+  /** Authors whose card is written, including cards whose name is hidden from the viewer. */
+  readonly writers: ReadonlyArray<string>;
 }
 
 const byPosition = (left: Role, right: Role) => left.position - right.position;
@@ -18,12 +20,15 @@ const byPosition = (left: Role, right: Role) => left.position - right.position;
 const turnOf = (view: WhoAmIView, roles: ReadonlyArray<Role>) =>
   view._tag === "Guessing" ? roles.find((role) => role.position === view.turn) : undefined;
 
-const writtenBy = (roles: ReadonlyArray<Role>, viewer: string) =>
-  roles.some((role) => role.createdBy === viewer && role.name !== null);
+const writersOf = (view: WhoAmIView): ReadonlyArray<string> =>
+  view._tag === "Writing"
+    ? view.roles.filter((role) => role.written).map((role) => role.createdBy)
+    : view.roles.map((role) => role.createdBy);
 
 export const projectWhoAmIClient = (view: WhoAmIView, context: ClientContext): WhoAmIModel => {
   const roles = [...view.roles].sort(byPosition);
   const turnRole = turnOf(view, roles);
+  const writers = writersOf(view);
   return {
     phase: view._tag,
     round: view.round,
@@ -31,7 +36,8 @@ export const projectWhoAmIClient = (view: WhoAmIView, context: ClientContext): W
     guessedCount: roles.filter((role) => role.isGuessed).length,
     turnRole,
     isMyTurn: turnRole?.createdTo === context.viewer,
-    hasWritten: writtenBy(roles, context.viewer),
+    hasWritten: writers.includes(context.viewer),
+    writers,
   };
 };
 
