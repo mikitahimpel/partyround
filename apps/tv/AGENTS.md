@@ -13,13 +13,31 @@ Expo (SDK 59) with `react-native-tvos` 0.89, aliased as `react-native`, and
   speaks the protocol itself.
 - `src/display/demo`: the fixture source. `demoScript` plays pairing, a whole game of each mode,
   a dropped connection and a revoke on a loop; it needs no server.
-- `src/display/display-mode.ts`: `Live | Demo`, switched through `displayModeAtom`.
+- `src/display/display-mode.ts`: `Live | Demo`, switched through `displayModeAtom`. Nothing on
+  screen offers the demo: hold Play/Pause on the pairing screen to start it, hold it again to
+  leave, or start in it with `EXPO_PUBLIC_PARTYROUND_DISPLAY=demo`.
 - `src/display/display-storage.ts`: display credentials in `Settings` (NSUserDefaults), seeded
   into `storedDisplayAtom` at start and kept whenever the pairing loop holds new ones.
-- `src/games/tv-games.tsx`: renders each `GameStage` with the game's own TV package
-  (`@partyround/game-<id>-tv`) and picks its board.
-- `src/screens`, `src/ui`: pairing, status, room (header, stage, side rail with join code and
-  board), lobby, countdown and podium. Theme and primitives come from `@partyround/tv-ui`.
+- `src/games`: `game-models.ts` picks each game's title, header eyebrow and board from its TV
+  model (pure); `tv-games.tsx` renders each `GameStage` with the game's own TV package
+  (`@partyround/game-<id>-tv`).
+- `src/room`: the room screen (header row from `room-header-model.ts`, one stage at a time,
+  keyed by `stage-key.ts` so each new moment plays the stage transition), lobby, countdown and
+  final standings. `src/screens`: pairing and the status screens (`status-looks.ts`).
+
+## Design
+
+The TV follows the approved 1920×1080 mockups (issue #140) and the website's 3D props:
+
+- Palette, type sizes and the springs live in `@partyround/tv-ui` (`stageColors`, `stageType`,
+  `stage/motion.ts`); every animation respects Reduce Motion.
+- Every stage stands on a prop (`<Prop name box>`). Props ship once, in
+  `packages/tv/ui/assets/props`, built by `packages/tv/ui/scripts/build-props.sh` from
+  `apps/web/static/images/props`. Text printed on a prop sits on a face measured in
+  `props/prop-faces.ts`; re-measure it when an image changes.
+- Answers, standings, roles and words are `FacePill`s: cream (or dark) faces with a thick
+  bottom edge in the answer or player colour. Player tokens carry the name under the token in
+  the player's colour.
 
 ## Config
 

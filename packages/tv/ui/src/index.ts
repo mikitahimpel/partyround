@@ -1,8 +1,22 @@
 export * from "./model.ts";
 export * from "./theme/index.ts";
-export { FocusButton } from "./focus-button.tsx";
-export { PlayerChip } from "./player-chip.tsx";
+export { Arrive } from "./stage/arrive.tsx";
+export { Eyebrow } from "./stage/eyebrow.tsx";
+export { FacePill, inkOn, type PillFace } from "./stage/face-pill.tsx";
+export {
+  celebrateEnter,
+  itemEnter,
+  reorder,
+  stageEnter,
+  stageExit,
+  useSpringTo,
+} from "./stage/motion.ts";
+export { PropMoment, type PropMomentProps } from "./stage/prop-moment.tsx";
+export { PlayerTokens, type TokenEntry } from "./stage/player-tokens.tsx";
+export { OpenSeatChip, SeatChip } from "./stage/seat-chip.tsx";
+export { StageCard } from "./stage/stage-card.tsx";
+export { StandingPill } from "./stage/standing-pill.tsx";
+export { StageText } from "./stage/stage-text.tsx";
+export { TimerPuck } from "./stage/timer-puck.tsx";
+export { Prop } from "./props/prop.tsx";
 export { QrCode } from "./qr-code.tsx";
-export { SeatDisc } from "./seat-disc.tsx";
-export { StageHeading } from "./stage-heading.tsx";
-export { TvText, type TextTone } from "./tv-text.tsx";

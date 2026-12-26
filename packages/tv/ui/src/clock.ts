@@ -10,3 +10,6 @@ export const clockLabel = (seconds: number): string => {
   const rest = String(seconds % SECONDS_PER_MINUTE).padStart(2, "0");
   return `${minutes}:${rest}`;
 };
+
+/** A start countdown never shows "0": the moment it runs out, it says go. */
+export const countdownLabel = (seconds: number): string => (seconds > 0 ? String(seconds) : "Go!");

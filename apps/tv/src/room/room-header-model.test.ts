@@ -1,0 +1,37 @@
+import { describe, expect, it } from "@effect/vitest";
+import { ConnectionState } from "@partyround/client-session";
+
+import { GameStage, RoomStage } from "../display/tv-screen.ts";
+import { HeaderSide, roomHeaderOf } from "./room-header-model.ts";
+
+const room = {
+  name: "Friday night",
+  code: "ABCD",
+  joinUrl: "https://p.test/join/ABCD",
+  gameTitle: "Quiz",
+  seatLimit: 8,
+};
+const open = ConnectionState.Open();
+const game = GameStage.Quiz({ view: { _tag: "Planning", round: 1, teams: [] } });
+const playing = RoomStage.Playing({ seats: [], game, timerEndsAt: null });
+const eyebrowOf = () => "Round 1";
+
+describe("roomHeaderOf", () => {
+  it("brands the lobby and names the game and room on the right", () => {
+    const header = roomHeaderOf(room, open, RoomStage.Lobby({ seats: [] }), eyebrowOf);
+    expect(header.left).toEqual(HeaderSide.Brand());
+    expect(header.right).toEqual(HeaderSide.Label({ label: "Quiz · Friday night", dot: "game" }));
+  });
+
+  it("labels a game stage with the game's eyebrow and keeps the join code", () => {
+    const header = roomHeaderOf(room, open, playing, eyebrowOf);
+    expect(header.left).toEqual(HeaderSide.Label({ label: "Quiz · Round 1", dot: "game" }));
+    expect(header.right).toEqual(HeaderSide.Join({ code: "ABCD" }));
+  });
+
+  it("shows a dropped connection in place of the join code", () => {
+    const reconnecting = ConnectionState.Reconnecting({ attempt: 2 });
+    const header = roomHeaderOf(room, reconnecting, playing, eyebrowOf);
+    expect(header.right).toEqual(HeaderSide.Label({ label: "Reconnecting…", dot: "warning" }));
+  });
+});

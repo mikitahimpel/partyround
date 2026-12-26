@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { clockLabel, secondsUntil } from "./clock.ts";
+import { clockLabel, countdownLabel, secondsUntil } from "./clock.ts";
 
 describe("clock", () => {
   it("rounds what is left up to whole seconds and stops at zero", () => {
@@ -11,5 +11,10 @@ describe("clock", () => {
   it("formats minutes and padded seconds", () => {
     expect(clockLabel(5)).toBe("0:05");
     expect(clockLabel(125)).toBe("2:05");
+  });
+
+  it("counts down to go, never to zero", () => {
+    expect(countdownLabel(3)).toBe("3");
+    expect(countdownLabel(0)).toBe("Go!");
   });
 });

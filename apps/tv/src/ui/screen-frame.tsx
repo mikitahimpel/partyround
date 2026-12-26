@@ -1,13 +1,17 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { tvColors, tvSafeArea } from "@partyround/tv-ui";
+import { stageColors, tvSafeArea } from "@partyround/tv-ui";
+
+// Room between the header row and the stage under it, from the mockups.
+const HEADER_GAP = 36;
 
 type ScreenFrameProps = {
   readonly header?: ReactNode;
   readonly children: ReactNode;
 };
 
+/** The 1920×1080 canvas: the warm ground, inset by the tvOS safe area. */
 export function ScreenFrame({ header, children }: ScreenFrameProps) {
   return (
     <View style={styles.screen}>
@@ -20,7 +24,8 @@ export function ScreenFrame({ header, children }: ScreenFrameProps) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: tvColors.background,
+    gap: HEADER_GAP,
+    backgroundColor: stageColors.ground,
     paddingTop: tvSafeArea.top,
     paddingBottom: tvSafeArea.bottom,
     paddingHorizontal: tvSafeArea.horizontal,

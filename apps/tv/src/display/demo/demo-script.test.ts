@@ -1,13 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect, Fiber, Stream } from "effect";
+import { Duration, Effect, Fiber, Stream } from "effect";
 import { TestClock } from "effect/testing";
 
-import { DEMO_BEAT, playDemo } from "./demo-display.ts";
+import { playDemo } from "./demo-display.ts";
 import { demoScript } from "./demo-script.ts";
 
 const NOW = 1_000_000;
 
-const screens = demoScript.map((beat) => beat(NOW));
+const screens = demoScript.map((beat) => beat.show(NOW));
 
 const stageTags = screens.flatMap((screen) =>
   screen._tag === "InRoom" ? [`${screen.stage._tag}`] : [],
@@ -46,12 +46,23 @@ describe("demo script", () => {
         Stream.runCollect,
         Effect.forkChild,
       );
-      for (let beat = 0; beat < twoLoops; beat++) {
-        yield* TestClock.adjust(DEMO_BEAT);
+      for (const beat of [...demoScript, ...demoScript]) {
+        yield* TestClock.adjust(beat.hold);
       }
       const played = yield* Fiber.join(fiber);
       expect(played).toHaveLength(twoLoops);
       expect(played[demoScript.length]?._tag).toBe(played[0]?._tag);
     }),
   );
+});
+
+describe("demo countdown", () => {
+  it("ends the countdown beat as the count runs out, so it never shows zero", () => {
+    for (const beat of demoScript) {
+      const screen = beat.show(NOW);
+      if (screen._tag === "InRoom" && screen.stage._tag === "Starting") {
+        expect(Duration.toMillis(beat.hold)).toBe(screen.stage.startsAt - NOW);
+      }
+    }
+  });
 });
