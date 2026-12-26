@@ -22,8 +22,15 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/auth` — auth forms and services
 - `$lib/modules/dashboard` — dashboard services
 - `$lib/core` — ApiClient, WsClient, SessionStore, AuthContext
-- `$lib/components/layout` — page chrome primitives (`PublicStage`, `PublicNav`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`, `PublicPanel`)
-- `$lib/modules/command-palette` — `CommandPalette` (⌘K) and its state machine
+- `$lib/components/layout` — page chrome primitives (`PublicStage` with its `PublicHeader` and
+  `PublicFooter`, `PublicSection`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`,
+  `PublicPanel`)
+- `$lib/modules/command-palette` — `CommandPalette` (⌘K), its state machine and controller,
+  `PaletteTrigger` (the header entry) and `JoinRoomTrigger`
+- `$lib/modules/theme` — theme preference machine, `ThemeSwitcher`, and the server hook that
+  renders `data-theme`; `/app` and game previews stay light until their polish
+- `$lib/modules/landing` — public page sections (`PageHero`, `FeatureGrid`, `FaqSection`,
+  `CtaBand`, …) and JSON-LD builders
 - `$lib/modules/design-catalog` — the `/dev/design` sections
 - `@partyround/ui/<component>` — design-system components (`button`, `input`, `label`, `card`,
   `dialog`, `menu`, `toast`, `command`, `avatar`, `badge`, `segmented-control`, `kbd`,
@@ -51,7 +58,7 @@ script, never in `app.css`.
 - `@font-face`, `@keyframes`, `prefers-reduced-motion`
 - The `.font-clash` utility
 
-When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicNav`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `GamePhase`/`GamePhaseHeader`/`GameCommandRow`/`GameFormCard`/`LobbyStatus`/`PlayerListGrid` (game scaffolding), `ScoreboardCard` (quiz scoreboards), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).
+When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicHeader`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `GamePhase`/`GamePhaseHeader`/`GameCommandRow`/`GameFormCard`/`LobbyStatus`/`PlayerListGrid` (game scaffolding), `ScoreboardCard` (quiz scoreboards), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).
 
 ### Styling child components
 
