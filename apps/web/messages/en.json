@@ -252,21 +252,9 @@
   "room_app_seo_title": "Rooms | PartyRound",
   "room_app_seo_description": "Manage private PartyRound rooms.",
   "dashboard_head_title": "Dashboard · PartyRound",
-  "dashboard_hero_title": "Pick a room. Or start a fresh one.",
-  "dashboard_hero_sub": "Your saved lobbies, ready to reopen. Spin up a new round in two taps.",
-  "dashboard_hero_kicker": "Ready to play",
-  "dashboard_hero_primary_cta": "Open new lobby",
-  "dashboard_hero_secondary_cta": "Jump to saved rooms",
-  "dashboard_hero_scene_status_open": "OPEN",
-  "dashboard_hero_scene_status_live": "LIVE",
-  "dashboard_hero_scene_round_empty": "FIRST ROUND",
-  "dashboard_hero_scene_joined": "{count} saved",
   "dashboard_quick_heading": "Quick create",
   "dashboard_rooms_heading": "Your saved rooms",
-  "dashboard_rooms_see_all": "See all →",
   "dashboard_rooms_error": "Failed to load rooms",
-  "dashboard_quick_kicker": "Quick create",
-  "dashboard_quick_title": "Shape the next room.",
   "dashboard_quick_name_label": "Room name",
   "dashboard_quick_name_placeholder": "Wednesday wind-down",
   "dashboard_quick_mode_label": "Mode",
@@ -279,13 +267,10 @@
   "dashboard_stats_rooms_hosted_sub": "{count} active",
   "dashboard_stats_players_seated_label": "Players seated",
   "dashboard_stats_players_seated_sub": "Across {count} rooms",
-  "dashboard_stats_modes_label": "Game modes used",
-  "dashboard_stats_modes_sub": "of 2 available",
   "dashboard_empty_title": "No rooms yet",
   "dashboard_empty_subtitle": "Open the first lobby and invite friends in.",
   "dashboard_empty_cta": "Create your first room",
   "room_lobby_head_title": "Room {code} · PartyRound",
-  "room_lobby_loading_state": "Loading game state...",
   "room_layout_status_aria": "Room status",
   "room_layout_signal_offline": "Offline",
   "room_layout_signal_live": "Live",
@@ -296,39 +281,22 @@
   "room_mode_unavailable": "This game is not playable on the web yet.",
   "room_action_failed": "That did not go through. Try again.",
   "room_layout_mode_loading": "Loading",
-  "room_layout_mode_label": "Mode",
-  "room_layout_seats_label": "Seats",
-  "room_layout_seats_value": "{count} max",
-  "room_layout_seats_unknown": "—",
-  "room_layout_code_label": "Code",
   "room_layout_reconnecting": "Reconnecting...",
   "room_layout_load_error": "Could not load this room. Check the room code or try again in a moment.",
-  "room_layout_connecting": "Connecting...",
   "room_layout_code_card_kicker": "Room code",
   "room_layout_code_card_help": "Share with the chat, the call, or the couch.",
   "room_loading_stage_title": "Getting the room ready",
   "room_loading_stage_copy": "Syncing players, seats, and game state.",
   "room_loading_still_connecting": "Still connecting",
   "room_loading_slow_copy": "This usually resolves in a moment. Check your connection if it keeps waiting.",
-  "room_layout_next_kicker": "Where to next",
   "room_layout_back_to_dashboard": "Back to dashboard",
-  "room_create_kicker": "New lobby",
   "room_create_head_title": "Create Room · PartyRound",
   "room_create_head_description": "Configure a new PartyRound room, game mode, and player seats.",
-  "room_create_title": "Shape the next room.",
-  "room_create_lead": "Pick a mode, set the seats, and open a lobby that feels ready.",
-  "room_create_panel_title": "Room setup",
-  "room_create_panel_subtitle": "Name the room, choose a mode, and set the table.",
-  "room_create_meta_aria": "Room setup summary",
   "room_create_back_to_dashboard": "Back to dashboard",
   "room_create_meta_kicker": "New room",
-  "room_create_meta_status": "Ready to launch",
-  "room_create_hero_kicker": "Host pass · New round",
-  "room_create_hero_title": "Spin up a room.",
   "room_create_hero_help": "Pick a mode and seat count. We'll mint the code on launch.",
   "room_create_hero_name_placeholder": "Friday night quiz",
   "room_create_section_mode_title": "Mode",
-  "room_create_section_mode_caption": "Pick one",
   "room_create_section_seats_title": "Seats",
   "room_create_section_seats_caption": "{min} to {max} players",
   "room_create_section_teams_title": "Teams",
@@ -336,8 +304,6 @@
   "room_create_actions_cancel": "Cancel",
   "room_create_actions_launch": "Launch room",
   "room_create_form_name_label": "Room name",
-  "room_create_form_name_placeholder": "Friday Game Night",
-  "room_create_form_mode_label": "Game Mode",
   "room_create_form_mode_whoami_title": "Who Am I",
   "room_create_form_mode_whoami_description": "Guess hidden roles",
   "room_create_form_mode_quiz_title": "Quiz",
@@ -346,59 +312,28 @@
   "room_create_form_max_players_stepper_aria": "Adjust max players",
   "room_create_form_max_players_decrease_aria": "Decrease max players",
   "room_create_form_max_players_increase_aria": "Increase max players",
-  "room_create_form_team_mode_label": "Team Mode",
   "room_create_form_team_mode_ffa": "Free For All",
   "room_create_form_team_mode_teams": "Teams",
   "room_create_form_submit_error": "Failed to create room. Please try again.",
   "room_create_form_submit_loading": "Creating...",
-  "room_create_form_submit": "Create Room",
-  "room_card_mode_whoami": "Who Am I",
-  "room_card_mode_quiz": "Quiz",
   "room_card_status_ready": "Ready",
   "room_card_status_live": "Live",
   "room_card_status_completed": "Completed",
   "room_card_status_archived": "Archived",
   "room_card_status_open": "Open",
-  "room_card_code": "Code: {code}",
-  "room_card_seats": "max {count} players",
-  "room_row_reopen": "Reopen",
   "room_row_open": "Open",
   "room_row_rejoin": "Rejoin",
-  "room_row_closed": "Closed",
   "room_row_seats": "{count} seats",
   "room_invite_share_title": "Join my game!",
   "room_invite_link_copied_toast": "Invite link copied!",
-  "room_invite_card_hint": "Paste the link anywhere.",
   "room_invite_copied": "Copied",
-  "room_invite_share": "Invite",
   "room_invite_players_title": "Invite players",
   "room_invite_copy_link": "Copy Link",
   "room_invite_copy_code": "Copy room code",
   "room_invite_code_copied_toast": "Room code copied!",
   "game_lobby_players_kicker": "Players",
-  "game_lobby_players_count": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} player in the room",
-        "countPlural=*": "{count} players in the room"
-      }
-    }
-  ],
-  "game_lobby_share_copy": "Share the link, then start once everyone is ready.",
   "game_lobby_status_aria": "Lobby status",
-  "game_lobby_status_ready_label": "Ready",
-  "game_lobby_status_ready_value": "{ready} of {total}",
-  "game_lobby_status_you_label": "You",
-  "game_lobby_status_you_ready": "Ready",
   "game_lobby_status_you_not_ready": "Not ready",
-  "game_lobby_status_start_label": "Start",
   "game_lobby_start_need_more": "Need one more",
   "game_lobby_start_ready": "Ready to start",
   "game_lobby_start_waiting": "Waiting on ready",
@@ -414,7 +349,6 @@
   "game_podium_results_aria": "Top results",
   "game_podium_rank_winner": "Winner",
   "game_podium_rank_place": "Place {rank}",
-  "game_podium_round_winner_badge": "Round winner",
   "game_podium_points_suffix": "pts",
   "game_podium_gap_behind_winner": "{gap} pts behind winner",
   "game_finished_kicker": "Final",
@@ -423,7 +357,6 @@
   "game_finished_back_to_dashboard": "Back to Dashboard",
   "game_player_list_aria": "Players",
   "game_player_list_you": "You",
-  "game_player_list_fallback_name": "Player {index}",
   "game_player_list_host_pill": "Host",
   "game_player_list_host_aria": "Room admin",
   "game_player_list_status_waiting": "waiting",
@@ -447,18 +380,7 @@
   "game_presence_status_hidden": "Hidden",
   "game_presence_status_score": "Score",
   "game_presence_status_aria": "{status}: {context}",
-  "game_role_card_mystery_default": "Mystery role",
-  "game_role_card_revealed": "Revealed",
-  "game_role_card_locked": "Locked",
-  "game_role_card_seat_yours": "Your seat",
-  "game_role_card_seat_other": "Player seat",
-  "game_role_card_identity": "Identity",
-  "game_role_card_secret_identity": "Secret identity",
-  "game_role_card_hidden_name": "???",
-  "game_role_card_round": "Round {round}",
-  "game_role_card_card_number": "Card {number}",
   "game_next_round_button": "Next Round",
-  "game_points_suffix": "{points} pts",
   "game_whoami_playing_round_label": "Round {round}",
   "game_whoami_ended_reveal_copy": "The table is ready for another mystery.",
   "game_whoami_finished_cast_title": "Everyone's roles",
@@ -468,15 +390,11 @@
   "game_whoami_guess_input_placeholder": "Who am I?",
   "game_whoami_guess_submit": "Guess",
   "game_whoami_suggestions_loading": "Loading suggestions...",
-  "game_quiz_planning_kicker": "Setup",
   "game_quiz_planning_title": "Quiz Setup",
   "game_quiz_planning_copy": "Choose a theme and let the room fill with questions.",
   "game_quiz_planning_waiting": "Waiting for the host to configure the quiz...",
   "game_quiz_planning_attendee_title": "The host is building the quiz.",
   "game_quiz_planning_attendee_copy": "Generating questions can take a few seconds. Stay on this screen — the game will start automatically once the host kicks off the round.",
-  "game_quiz_playing_kicker": "Quiz",
-  "game_quiz_playing_question_heading": "Question {number}",
-  "game_quiz_playing_subtitle": "Choose with care. The room sees the score when the round flips.",
   "game_quiz_playing_submit_answer": "Submit Answer",
   "game_quiz_playing_progress_submitted": "Answer submitted",
   "game_quiz_playing_progress_waiting": "Waiting for your answer",
@@ -497,25 +415,15 @@
   "game_quiz_scoreboard_title": "Scoreboard",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} player ranked by points",
         "countPlural=*": "{count} players ranked by points"
       }
     }
   ],
-  "game_quiz_scoreboard_column_rank": "#",
-  "game_quiz_scoreboard_column_player": "Player",
-  "game_quiz_scoreboard_column_correct": "Correct",
-  "game_quiz_scoreboard_column_points": "Points",
   "game_quiz_scoreboard_correct_long": "{correct}/{total} correct",
-  "game_quiz_scoreboard_points": "{score} pts",
   "game_quiz_team_scoreboard_title": "Team Scoreboard",
   "game_quiz_team_scoreboard_subtitle": "Team totals and member points.",
   "game_quiz_team_list_title": "Teams",
@@ -679,13 +587,8 @@
   "game_signal_setup_language_label": "Deck language",
   "game_signal_setup_deck_size": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} words",
         "countPlural=*": "{count} words"
@@ -696,13 +599,8 @@
   "game_signal_setup_cycles_title": "Rounds",
   "game_signal_setup_cycles_option": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Each sends once",
         "countPlural=*": "Each sends {count}×"
@@ -711,13 +609,8 @@
   ],
   "game_signal_setup_rounds_total": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} round in total",
         "countPlural=*": "{count} rounds in total"
@@ -761,13 +654,8 @@
   "game_signal_points_short": "+{points}",
   "game_signal_points": [
     {
-      "declarations": [
-        "input points",
-        "local pointsPlural = points: plural"
-      ],
-      "selectors": [
-        "pointsPlural"
-      ],
+      "declarations": ["input points", "local pointsPlural = points: plural"],
+      "selectors": ["pointsPlural"],
       "match": {
         "pointsPlural=one": "{points} pt",
         "pointsPlural=*": "{points} pts"
@@ -784,13 +672,8 @@
   "game_signal_locked_after": "after clue {number}",
   "game_signal_still_thinking": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} still thinking",
         "countPlural=*": "{count} still thinking"
@@ -801,13 +684,8 @@
   "game_signal_round_over_title": "The word was “{word}”",
   "game_signal_round_over_found": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} player found it.",
         "countPlural=*": "{count} players found it."

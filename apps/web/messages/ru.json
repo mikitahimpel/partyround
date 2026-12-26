@@ -252,21 +252,9 @@
   "room_app_seo_title": "Комнаты | PartyRound",
   "room_app_seo_description": "Управляй приватными комнатами PartyRound.",
   "dashboard_head_title": "Панель · PartyRound",
-  "dashboard_hero_title": "Выбери комнату. Или открой новую.",
-  "dashboard_hero_sub": "Сохранённые лобби под рукой. Новый раунд — в два касания.",
-  "dashboard_hero_kicker": "Готов к игре",
-  "dashboard_hero_primary_cta": "Открыть лобби",
-  "dashboard_hero_secondary_cta": "К сохранённым комнатам",
-  "dashboard_hero_scene_status_open": "OPEN",
-  "dashboard_hero_scene_status_live": "LIVE",
-  "dashboard_hero_scene_round_empty": "ПЕРВЫЙ РАУНД",
-  "dashboard_hero_scene_joined": "Сохранено: {count}",
   "dashboard_quick_heading": "Быстрое создание",
   "dashboard_rooms_heading": "Сохранённые комнаты",
-  "dashboard_rooms_see_all": "Все комнаты →",
   "dashboard_rooms_error": "Не удалось загрузить комнаты",
-  "dashboard_quick_kicker": "Быстрое создание",
-  "dashboard_quick_title": "Собери следующую комнату.",
   "dashboard_quick_name_label": "Название комнаты",
   "dashboard_quick_name_placeholder": "Среда без забот",
   "dashboard_quick_mode_label": "Режим",
@@ -279,13 +267,10 @@
   "dashboard_stats_rooms_hosted_sub": "Активных: {count}",
   "dashboard_stats_players_seated_label": "Игроков за столом",
   "dashboard_stats_players_seated_sub": "В {count} комнатах",
-  "dashboard_stats_modes_label": "Использовано режимов",
-  "dashboard_stats_modes_sub": "из 2 доступных",
   "dashboard_empty_title": "Комнат пока нет",
   "dashboard_empty_subtitle": "Открой первое лобби и позови друзей.",
   "dashboard_empty_cta": "Создать первую комнату",
   "room_lobby_head_title": "Комната {code} · PartyRound",
-  "room_lobby_loading_state": "Загружаем состояние игры...",
   "room_layout_status_aria": "Статус комнаты",
   "room_layout_signal_offline": "Не в сети",
   "room_layout_signal_live": "В эфире",
@@ -296,39 +281,22 @@
   "room_mode_unavailable": "В эту игру пока нельзя играть в браузере.",
   "room_action_failed": "Не получилось. Попробуй ещё раз.",
   "room_layout_mode_loading": "Загрузка",
-  "room_layout_mode_label": "Режим",
-  "room_layout_seats_label": "Места",
-  "room_layout_seats_value": "макс. {count}",
-  "room_layout_seats_unknown": "—",
-  "room_layout_code_label": "Код",
   "room_layout_reconnecting": "Переподключаемся...",
   "room_layout_load_error": "Не удалось загрузить комнату. Проверь код или попробуй ещё раз.",
-  "room_layout_connecting": "Подключаемся...",
   "room_layout_code_card_kicker": "Код комнаты",
   "room_layout_code_card_help": "Кинь его в чат, в звонок или покажи соседу по дивану.",
   "room_loading_stage_title": "Готовим комнату",
   "room_loading_stage_copy": "Синхронизируем игроков, места и состояние игры.",
   "room_loading_still_connecting": "Всё ещё подключаемся",
   "room_loading_slow_copy": "Обычно это занимает пару секунд. Проверь соединение, если ожидание затянулось.",
-  "room_layout_next_kicker": "Куда дальше",
   "room_layout_back_to_dashboard": "Назад на панель",
-  "room_create_kicker": "Новое лобби",
   "room_create_head_title": "Создать комнату · PartyRound",
   "room_create_head_description": "Настрой новую комнату PartyRound, режим игры и количество мест.",
-  "room_create_title": "Собери следующую комнату.",
-  "room_create_lead": "Выбери режим, расставь места — и открой лобби, которое выглядит готовым.",
-  "room_create_panel_title": "Настройка комнаты",
-  "room_create_panel_subtitle": "Назови комнату, выбери режим и накрой стол.",
-  "room_create_meta_aria": "Сводка настройки комнаты",
   "room_create_back_to_dashboard": "Назад на панель",
   "room_create_meta_kicker": "Новая комната",
-  "room_create_meta_status": "Готова к запуску",
-  "room_create_hero_kicker": "Хост-пасс · Новый раунд",
-  "room_create_hero_title": "Открой комнату.",
   "room_create_hero_help": "Выбери режим и число мест. Код выпустим при запуске.",
   "room_create_hero_name_placeholder": "Пятничная викторина",
   "room_create_section_mode_title": "Режим",
-  "room_create_section_mode_caption": "Выбери один",
   "room_create_section_seats_title": "Места",
   "room_create_section_seats_caption": "От {min} до {max} игроков",
   "room_create_section_teams_title": "Команды",
@@ -336,8 +304,6 @@
   "room_create_actions_cancel": "Отмена",
   "room_create_actions_launch": "Запустить комнату",
   "room_create_form_name_label": "Название комнаты",
-  "room_create_form_name_placeholder": "Пятничный игровой вечер",
-  "room_create_form_mode_label": "Режим игры",
   "room_create_form_mode_whoami_title": "Кто я",
   "room_create_form_mode_whoami_description": "Угадывай тайные роли",
   "room_create_form_mode_quiz_title": "Викторина",
@@ -346,61 +312,28 @@
   "room_create_form_max_players_stepper_aria": "Изменить число игроков",
   "room_create_form_max_players_decrease_aria": "Уменьшить число игроков",
   "room_create_form_max_players_increase_aria": "Увеличить число игроков",
-  "room_create_form_team_mode_label": "Командный режим",
   "room_create_form_team_mode_ffa": "Каждый за себя",
   "room_create_form_team_mode_teams": "Команды",
   "room_create_form_submit_error": "Не удалось создать комнату. Попробуй ещё раз.",
   "room_create_form_submit_loading": "Создаём...",
-  "room_create_form_submit": "Создать комнату",
-  "room_card_mode_whoami": "Кто я",
-  "room_card_mode_quiz": "Викторина",
   "room_card_status_ready": "Готова",
   "room_card_status_live": "В эфире",
   "room_card_status_completed": "Завершена",
   "room_card_status_archived": "В архиве",
   "room_card_status_open": "Открыта",
-  "room_card_code": "Код: {code}",
-  "room_card_seats": "макс. {count} игроков",
-  "room_row_reopen": "Открыть снова",
   "room_row_open": "Открыть",
   "room_row_rejoin": "Вернуться",
-  "room_row_closed": "Закрыта",
   "room_row_seats": "мест: {count}",
   "room_invite_share_title": "Зайди в мою игру!",
   "room_invite_link_copied_toast": "Ссылка-приглашение скопирована!",
-  "room_invite_card_hint": "Вставь ссылку, куда удобно.",
   "room_invite_copied": "Скопировано",
-  "room_invite_share": "Пригласить",
   "room_invite_players_title": "Пригласить игроков",
   "room_invite_copy_link": "Скопировать ссылку",
   "room_invite_copy_code": "Скопировать код",
   "room_invite_code_copied_toast": "Код комнаты скопирован!",
   "game_lobby_players_kicker": "Игроки",
-  "game_lobby_players_count": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} игрок в комнате",
-        "countPlural=few": "{count} игрока в комнате",
-        "countPlural=many": "{count} игроков в комнате",
-        "countPlural=*": "{count} игроков в комнате"
-      }
-    }
-  ],
-  "game_lobby_share_copy": "Поделись ссылкой и стартуй, когда все будут готовы.",
   "game_lobby_status_aria": "Статус лобби",
-  "game_lobby_status_ready_label": "Готовы",
-  "game_lobby_status_ready_value": "{ready} из {total}",
-  "game_lobby_status_you_label": "Ты",
-  "game_lobby_status_you_ready": "Готов",
   "game_lobby_status_you_not_ready": "Не готов",
-  "game_lobby_status_start_label": "Старт",
   "game_lobby_start_need_more": "Нужен ещё один",
   "game_lobby_start_ready": "Можно стартовать",
   "game_lobby_start_waiting": "Ждём готовности",
@@ -416,7 +349,6 @@
   "game_podium_results_aria": "Топ результатов",
   "game_podium_rank_winner": "Победитель",
   "game_podium_rank_place": "{rank}-е место",
-  "game_podium_round_winner_badge": "Победитель раунда",
   "game_podium_points_suffix": "очк.",
   "game_podium_gap_behind_winner": "{gap} очк. до победителя",
   "game_finished_kicker": "Финал",
@@ -425,7 +357,6 @@
   "game_finished_back_to_dashboard": "Назад на панель",
   "game_player_list_aria": "Игроки",
   "game_player_list_you": "Ты",
-  "game_player_list_fallback_name": "Игрок {index}",
   "game_player_list_host_pill": "Ведущий",
   "game_player_list_host_aria": "Админ комнаты",
   "game_player_list_status_waiting": "ждёт",
@@ -449,18 +380,7 @@
   "game_presence_status_hidden": "Скрыто",
   "game_presence_status_score": "Счёт",
   "game_presence_status_aria": "{status}: {context}",
-  "game_role_card_mystery_default": "Тайная роль",
-  "game_role_card_revealed": "Раскрыта",
-  "game_role_card_locked": "Закрыта",
-  "game_role_card_seat_yours": "Твоё место",
-  "game_role_card_seat_other": "Место игрока",
-  "game_role_card_identity": "Личность",
-  "game_role_card_secret_identity": "Тайная личность",
-  "game_role_card_hidden_name": "???",
-  "game_role_card_round": "Раунд {round}",
-  "game_role_card_card_number": "Карта {number}",
   "game_next_round_button": "Следующий раунд",
-  "game_points_suffix": "{points} очк.",
   "game_whoami_playing_round_label": "Раунд {round}",
   "game_whoami_ended_reveal_copy": "Стол готов к новой тайне.",
   "game_whoami_finished_cast_title": "Роли каждого",
@@ -470,15 +390,11 @@
   "game_whoami_guess_input_placeholder": "Кто я?",
   "game_whoami_guess_submit": "Угадать",
   "game_whoami_suggestions_loading": "Загружаем подсказки...",
-  "game_quiz_planning_kicker": "Настройка",
   "game_quiz_planning_title": "Настройка викторины",
   "game_quiz_planning_copy": "Выбери тему — и комната наполнится вопросами.",
   "game_quiz_planning_waiting": "Ждём, пока ведущий настроит викторину...",
   "game_quiz_planning_attendee_title": "Ведущий собирает викторину.",
   "game_quiz_planning_attendee_copy": "Генерация вопросов может занять пару секунд. Оставайся на этом экране — раунд начнётся автоматически, когда ведущий стартует.",
-  "game_quiz_playing_kicker": "Викторина",
-  "game_quiz_playing_question_heading": "Вопрос {number}",
-  "game_quiz_playing_subtitle": "Выбирай вдумчиво. Счёт комната увидит, когда раунд перевернётся.",
   "game_quiz_playing_submit_answer": "Отправить ответ",
   "game_quiz_playing_progress_submitted": "Ответ отправлен",
   "game_quiz_playing_progress_waiting": "Ждём твой ответ",
@@ -499,13 +415,8 @@
   "game_quiz_scoreboard_title": "Таблица очков",
   "game_quiz_scoreboard_subtitle": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} игрок в рейтинге по очкам",
         "countPlural=few": "{count} игрока в рейтинге по очкам",
@@ -514,12 +425,7 @@
       }
     }
   ],
-  "game_quiz_scoreboard_column_rank": "#",
-  "game_quiz_scoreboard_column_player": "Игрок",
-  "game_quiz_scoreboard_column_correct": "Верно",
-  "game_quiz_scoreboard_column_points": "Очки",
   "game_quiz_scoreboard_correct_long": "{correct}/{total} верно",
-  "game_quiz_scoreboard_points": "{score} очк.",
   "game_quiz_team_scoreboard_title": "Таблица команд",
   "game_quiz_team_scoreboard_subtitle": "Командные итоги и очки участников.",
   "game_quiz_team_list_title": "Команды",
@@ -683,13 +589,8 @@
   "game_signal_setup_language_label": "Язык колоды",
   "game_signal_setup_deck_size": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} слово",
         "countPlural=few": "{count} слова",
@@ -702,13 +603,8 @@
   "game_signal_setup_cycles_title": "Раунды",
   "game_signal_setup_cycles_option": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Каждый по разу",
         "countPlural=few": "Каждый {count}×",
@@ -719,13 +615,8 @@
   ],
   "game_signal_setup_rounds_total": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Всего {count} раунд",
         "countPlural=few": "Всего {count} раунда",
@@ -771,13 +662,8 @@
   "game_signal_points_short": "+{points}",
   "game_signal_points": [
     {
-      "declarations": [
-        "input points",
-        "local pointsPlural = points: plural"
-      ],
-      "selectors": [
-        "pointsPlural"
-      ],
+      "declarations": ["input points", "local pointsPlural = points: plural"],
+      "selectors": ["pointsPlural"],
       "match": {
         "pointsPlural=one": "{points} очко",
         "pointsPlural=few": "{points} очка",
@@ -796,13 +682,8 @@
   "game_signal_locked_after": "после подсказки {number}",
   "game_signal_still_thinking": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} ещё думает",
         "countPlural=few": "{count} ещё думают",
@@ -815,13 +696,8 @@
   "game_signal_round_over_title": "Загадано «{word}»",
   "game_signal_round_over_found": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Угадал {count} игрок.",
         "countPlural=few": "Угадали {count} игрока.",
