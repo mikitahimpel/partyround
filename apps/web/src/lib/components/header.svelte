@@ -1,17 +1,22 @@
 <script lang="ts">
   import { LayoutDashboard, LogOut } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
-  import { getSessionStore, getApiClient } from "$lib/core";
-  import { logout } from "$lib/modules/auth/auth-service";
+  import { goto } from "$app/navigation";
+  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import { clearCredentials, signOutAtom } from "$lib/core";
   import { PaletteTrigger } from "$lib/modules/command-palette";
   import LanguageSwitcher from "./language-switcher.svelte";
   import * as m from "$lib/paraglide/messages";
 
-  const sessionStore = getSessionStore();
-  const apiClient = getApiClient();
+  const registry = getAtomRegistry();
+  const signOut = useAtomAction(signOutAtom);
 
-  function handleLogout() {
-    logout(apiClient, sessionStore);
+  // The local session ends even when the server could not be reached.
+  async function handleLogout() {
+    if (signOut.isRunning) return;
+    await signOut.trigger();
+    clearCredentials(registry);
+    await goto("/");
   }
 </script>
 

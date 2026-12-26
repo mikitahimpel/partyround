@@ -7,21 +7,22 @@ Never import from module internals. Always import through the module's `index.ts
 ```ts
 // WRONG — importing from module internals
 import RoleCard from "$lib/modules/game/core/role-card.svelte";
-import { getActionsContext } from "$lib/modules/game/core/actions-context";
+import { playersOf } from "$lib/modules/game/core/room-players";
 
 // CORRECT — import through submodule index
-import { RoleCard, getActionsContext } from "$lib/modules/game/core";
+import { RoleCard, playersOf } from "$lib/modules/game/core";
 ```
 
 Submodule paths are allowed — each submodule has its own `index.ts`:
 
-- `$lib/modules/game/core` — contexts, collections, shared components
-- `$lib/modules/game/quiz` — quiz components and game flow
-- `$lib/modules/game/who-am-i` — who-am-i components and game flow
-- `$lib/modules/room` — room components and services
-- `$lib/modules/auth` — auth forms and services
-- `$lib/modules/dashboard` — dashboard services
-- `$lib/core` — ApiClient, WsClient, SessionStore, AuthContext
+- `$lib/modules/game/core` — room helpers (`playersOf`, `RoomLobby`, `RoomStage`) and shared
+  components
+- `$lib/modules/game/quiz` — quiz components and `QuizRoom` (binds the quiz session atoms)
+- `$lib/modules/game/who-am-i` — who-am-i components and `WhoAmIRoom`
+- `$lib/modules/room` — room components, `roomKeyOf` and `signalOf`
+- `$lib/modules/auth` — auth forms and form-field drafts
+- `$lib/modules/dashboard` — dashboard components
+- `$lib/core` — credentials storage, auth action atoms, error messages
 - `$lib/components/layout` — page chrome primitives (`PublicStage` with its `PublicHeader` and
   `PublicFooter`, `PublicSection`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`,
   `PublicPanel`)
@@ -38,7 +39,10 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 
 ## Component Architecture
 
-- Modules export building blocks (components, services, contexts)
+- State lives in `@partyround/client-session` atoms (HTTP through `AtomHttpApi`, rooms through
+  per-game session atoms); components read them with `fromAtom` and run actions with
+  `useAtomAction` from `@partyround/atom-svelte`. Local `$state` holds form drafts only.
+- Modules export building blocks (components and helpers)
 - Pages compose building blocks — no business logic in pages
 - Each game mode has its own game component (`WhoAmIGame`, `QuizGame`) that handles its phases internally
 
@@ -72,5 +76,7 @@ For descendant selectors that need to reach into a child component's rendered DO
 ## Testing
 
 - Use `@testing-library/svelte`.
-- Create wrapper components to inject contexts (ApiClient, WsClient, SessionStore, game contexts) rather than mocking imports.
-- No import mocks — inject dependencies through Svelte context.
+- Game components take a projected model and callbacks as props; test them with plain props.
+- For components that use atoms, render through `$lib/core/registry-scope.test-wrapper.svelte`
+  with a registry from `makeTestRegistry`, which swaps the HTTP transport for a fake fetch.
+- No import mocks of our own modules.

@@ -1,8 +1,7 @@
 <script lang="ts">
   import "../app.css";
-  import { QueryClientProvider, QueryClient } from "@tanstack/svelte-query";
   import { page } from "$app/state";
-  import { setApiClient, createApiClient, setSessionStore, createSessionStore } from "$lib/core";
+  import { startClientSession } from "$lib/core";
   import { Toaster } from "@partyround/ui/toast";
   import {
     CommandPalette,
@@ -14,14 +13,11 @@
 
   let { children, data } = $props();
 
-  const sessionStore = createSessionStore();
-  const queryClient = new QueryClient();
   // The cookie is read once on the server; the store owns the preference afterwards.
   // svelte-ignore state_referenced_locally
   const themeStore = createThemeStore(decodePreference(data.themePreference));
 
-  setSessionStore(sessionStore);
-  setApiClient(createApiClient("/api"));
+  startClientSession();
   setPaletteController(createPaletteController());
   setThemeStore(themeStore);
 
@@ -30,8 +26,6 @@
   });
 </script>
 
-<QueryClientProvider client={queryClient}>
-  {@render children()}
-</QueryClientProvider>
+{@render children()}
 <Toaster position="top-right" />
 <CommandPalette />

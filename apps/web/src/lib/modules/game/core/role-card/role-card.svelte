@@ -7,8 +7,11 @@
   type Props = {
     role: Role;
     isCurrentUser: boolean;
+    seatName?: string;
   };
-  let { role, isCurrentUser }: Props = $props();
+  let { role, isCurrentUser, seatName }: Props = $props();
+
+  const holderName = $derived(seatName ?? role.createdTo);
 
   const roleName = $derived(role.name ?? m.game_role_card_mystery_default());
   const revealState = $derived(role.isGuessed ? m.game_role_card_revealed() : m.game_role_card_locked());
@@ -73,9 +76,9 @@
     <Card.Content class="role-card__content">
       <div class="role-card__topline">
         <span class="role-card__seat">
-          <AvatarCircle name={role.createdTo} size="sm" />
+          <AvatarCircle name={holderName} size="sm" />
           <span>
-            <strong>{role.createdTo}</strong>
+            <strong>{holderName}</strong>
             <em>{seatLabel}</em>
           </span>
         </span>
@@ -96,7 +99,7 @@
       </div>
 
       <div class="role-card__footer">
-        <span>{m.game_role_card_round({ round: role.round + 1 })}</span>
+        <span>{m.game_role_card_round({ round: role.round })}</span>
         <span>{m.game_role_card_card_number({ number: role.position + 1 })}</span>
       </div>
     </Card.Content>

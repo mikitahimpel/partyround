@@ -1,26 +1,23 @@
 <script lang="ts">
-  import { createQuery } from "@tanstack/svelte-query";
   import { ArrowRight } from "@lucide/svelte";
   import { goto } from "$app/navigation";
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
-  import { getApiClient } from "$lib/core";
-  import { EmptyRooms, fetchMyRooms } from "$lib/modules/dashboard";
+  import { AsyncResult } from "effect/reactivity";
+  import { fromAtom } from "@partyround/atom-svelte";
+  import { roomsAtom } from "@partyround/client-session";
+  import { EmptyRooms } from "$lib/modules/dashboard";
   import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
   import { SceneCard, LiveRoomChip } from "$lib/modules/landing";
   import { PublicKicker, PublicPanel } from "$lib/components/layout";
   import { Alert } from "@partyround/ui/alert";
   import * as m from "$lib/paraglide/messages";
 
-  const apiClient = getApiClient();
-
-  const roomsQuery = createQuery(() => ({
-    queryKey: ["rooms"] as const,
-    queryFn: () => fetchMyRooms(apiClient),
-  }));
-
-  const rooms = $derived(roomsQuery.data ?? []);
+  const roomsResult = fromAtom(roomsAtom);
+  const isLoading = $derived(AsyncResult.isInitial(roomsResult.current));
+  const isError = $derived(AsyncResult.isFailure(roomsResult.current));
+  const rooms = $derived(AsyncResult.getOrElse(roomsResult.current, () => []));
   const roomsHosted = $derived(rooms.length);
   const seatCount = $derived(rooms.reduce((total, room) => total + room.maxPlayers, 0));
   const distinctModes = $derived(new Set(rooms.map((room) => room.mode)).size);
@@ -117,7 +114,7 @@
     </div>
   </section>
 
-  {#if roomsQuery.isLoading}
+  {#if isLoading}
     <section class="dashboard-rooms">
       <header class="dashboard-rooms__head">
         <h2 class="dashboard-rooms__title">{m.dashboard_rooms_heading()}</h2>
@@ -128,7 +125,7 @@
         {/each}
       </div>
     </section>
-  {:else if roomsQuery.isError}
+  {:else if isError}
     <Alert variant="error">{m.dashboard_rooms_error()}</Alert>
   {:else if rooms.length > 0}
     <section class="dashboard-rooms">

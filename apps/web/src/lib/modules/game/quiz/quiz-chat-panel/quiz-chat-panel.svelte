@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { createMutation } from "@tanstack/svelte-query";
+  import { Exit } from "effect";
+  import { useAtomAction } from "@partyround/atom-svelte";
+  import { quizChatAtom } from "@partyround/client-session";
   import { tick } from "svelte";
   import { Button } from "@partyround/ui/button";
-  import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
@@ -18,7 +19,6 @@
 
   let { roomCode, config, currentQuestions, onQuestions }: Props = $props();
 
-  const apiClient = getApiClient();
 
   let transcript = $state<ChatTurn[]>([]);
   let draft = $state("");
@@ -26,37 +26,25 @@
 
   const examples = [m.game_quiz_chat_example_one(), m.game_quiz_chat_example_two()];
 
-  const mutation = createMutation(() => ({
-    mutationFn: async (turns: ChatTurn[]) => {
-      return apiClient.call((api) =>
-        api.ai.quizChat({
-          params: { code: roomCode },
-          payload: {
-            messages: turns,
-            config,
-            currentQuestions: currentQuestions ?? undefined,
-          },
-        }),
-      );
-    },
-    onSuccess: (data) => {
-      const replyText = data.questions && data.questions.length > 0
-        ? `${data.reply} ${m.game_quiz_chat_questions_updated()}`.trim()
-        : data.reply;
-      transcript = [...transcript, { role: "assistant", content: replyText }];
-      if (data.questions && data.questions.length > 0) {
-        onQuestions?.(data.questions);
-      }
+  const chat = useAtomAction(quizChatAtom);
+
+  async function ask(turns: ChatTurn[]) {
+    const exit = await chat.trigger({
+      params: { code: roomCode },
+      payload: { messages: turns, config, currentQuestions: currentQuestions ?? undefined },
+    });
+    if (Exit.isFailure(exit)) {
+      transcript = [...transcript, { role: "assistant", content: m.game_quiz_chat_error() }];
       scrollToEnd();
-    },
-    onError: () => {
-      transcript = [
-        ...transcript,
-        { role: "assistant", content: m.game_quiz_chat_error() },
-      ];
-      scrollToEnd();
-    },
-  }));
+      return;
+    }
+    const { reply, questions } = exit.value;
+    const updated = questions !== undefined && questions.length > 0;
+    const replyText = updated ? `${reply} ${m.game_quiz_chat_questions_updated()}`.trim() : reply;
+    transcript = [...transcript, { role: "assistant", content: replyText }];
+    if (updated) onQuestions?.(questions);
+    scrollToEnd();
+  }
 
   async function scrollToEnd() {
     await tick();
@@ -67,12 +55,12 @@
 
   function send(content: string) {
     const trimmed = content.trim();
-    if (!trimmed || mutation.isPending) return;
+    if (!trimmed || chat.isRunning) return;
     const next: ChatTurn[] = [...transcript, { role: "user", content: trimmed }];
     transcript = next;
     draft = "";
     scrollToEnd();
-    mutation.mutate(next);
+    void ask(next);
   }
 
   function handleSubmit(event: SubmitEvent) {
@@ -108,7 +96,7 @@
               type="button"
               class="chat__example"
               onclick={() => pickExample(example)}
-              disabled={mutation.isPending}
+              disabled={chat.isRunning}
             >
               {example}
             </button>
@@ -124,7 +112,7 @@
             </div>
           </li>
         {/each}
-        {#if mutation.isPending}
+        {#if chat.isRunning}
           <li class="chat__turn chat__turn--assistant">
             <div class="chat__bubble chat__bubble--assistant chat__bubble--typing" aria-live="polite">
               <span class="chat__dot"></span>
@@ -145,15 +133,15 @@
       onkeydown={handleKeydown}
       placeholder={m.game_quiz_chat_input_placeholder()}
       rows="2"
-      disabled={mutation.isPending}
+      disabled={chat.isRunning}
       aria-label={m.game_quiz_chat_input_placeholder()}
     ></textarea>
     <Button
       type="submit"
-      disabled={mutation.isPending || draft.trim().length === 0}
+      disabled={chat.isRunning || draft.trim().length === 0}
       class="chat__send"
     >
-      {mutation.isPending ? m.game_quiz_chat_send_loading() : m.game_quiz_chat_send()}
+      {chat.isRunning ? m.game_quiz_chat_send_loading() : m.game_quiz_chat_send()}
     </Button>
   </form>
 </section>

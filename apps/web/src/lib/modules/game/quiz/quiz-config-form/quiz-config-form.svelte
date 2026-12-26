@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { createMutation } from "@tanstack/svelte-query";
+  import { Exit } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { useAtomAction } from "@partyround/atom-svelte";
+  import { generateQuizAtom } from "@partyround/client-session";
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
   import * as Card from "@partyround/ui/card";
   import { GameFormCard } from "$lib/modules/game/core";
-  import { getApiClient } from "$lib/core";
   import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import QuizPreview from "../quiz-preview/quiz-preview.svelte";
   import QuizChatPanel from "../quiz-chat-panel/quiz-chat-panel.svelte";
@@ -19,7 +21,6 @@
 
   let { roomCode, teamMode = "ffa", onGenerated }: Props = $props();
 
-  const apiClient = getApiClient();
 
   const categories = [
     "geography",
@@ -61,20 +62,19 @@
     };
   }
 
-  const mutation = createMutation(() => ({
-    mutationFn: async (config: QuizConfig) => {
-      return apiClient.call((api) =>
-        api.ai.generateQuiz({ params: { code: roomCode }, payload: { config } }),
-      );
-    },
-    onSuccess: (data) => {
-      previewQuestions = data.questions;
-    },
-  }));
+  const generate = useAtomAction(generateQuizAtom);
+
+  async function generatePreview() {
+    const exit = await generate.trigger({
+      params: { code: roomCode },
+      payload: { config: buildConfig() },
+    });
+    if (Exit.isSuccess(exit)) previewQuestions = exit.value.questions;
+  }
 
   function handleSubmit() {
     if (!primaryTheme.trim()) return;
-    mutation.mutate(buildConfig());
+    void generatePreview();
   }
 
   function handleAccept() {
@@ -83,7 +83,7 @@
   }
 
   function handleRegenerate() {
-    mutation.mutate(buildConfig());
+    void generatePreview();
   }
 
   function handleChatQuestions(questions: ReadonlyArray<QuizQuestion>) {
@@ -95,7 +95,7 @@
   <div class="quiz-iterate">
     <QuizPreview
       questions={previewQuestions}
-      isRegenerating={mutation.isPending}
+      isRegenerating={generate.isRunning}
       onAccept={handleAccept}
       onRegenerate={handleRegenerate}
     />
@@ -191,16 +191,16 @@
             />
           </div>
 
-          {#if mutation.isError}
+          {#if AsyncResult.isFailure(generate.result)}
             <p class="quiz-config-form__error">{m.game_quiz_config_error()}</p>
           {/if}
 
           <Button
             type="submit"
-            disabled={mutation.isPending || !primaryTheme.trim()}
+            disabled={generate.isRunning || !primaryTheme.trim()}
             class="quiz-config-form__submit"
           >
-            {mutation.isPending
+            {generate.isRunning
               ? m.game_quiz_config_submit_loading()
               : m.game_quiz_config_submit()}
           </Button>

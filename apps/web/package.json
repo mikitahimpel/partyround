@@ -15,6 +15,8 @@
     "@inlang/paraglide-js": "catalog:",
     "@json-render/core": "catalog:",
     "@json-render/svelte": "catalog:",
+    "@partyround/atom-svelte": "workspace:*",
+    "@partyround/client-session": "workspace:*",
     "@partyround/design-tokens": "workspace:*",
     "@partyround/game-core": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
@@ -24,9 +26,6 @@
     "@partyround/schema": "workspace:*",
     "@partyround/ui": "workspace:*",
     "@tabler/icons-svelte": "catalog:",
-    "@tanstack/svelte-db": "catalog:",
-    "@tanstack/svelte-form": "catalog:",
-    "@tanstack/svelte-query": "catalog:",
     "canvas-confetti": "catalog:",
     "effect": "catalog:"
   },

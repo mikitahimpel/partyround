@@ -31,6 +31,8 @@ import { runWithLayer } from "./lib/run-effect";
 
 const DISPLAY_SOCKET_SUFFIX = "/display";
 const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
+const HEARTBEAT_PING = "ping";
+const HEARTBEAT_PONG = "pong";
 
 const AI_QUOTAS = {
   "suggest-roles": { limit: 10, windowMs: 10 * 60 * 1000 },
@@ -63,6 +65,8 @@ export class RoomDO extends DurableObject {
     super(ctx, env);
     this.#env = env;
     this.#runtime = ManagedRuntime.make(this.#layer());
+    // Answered by the runtime without waking the object: client heartbeats stay free.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HEARTBEAT_PING, HEARTBEAT_PONG));
   }
 
   #layer() {

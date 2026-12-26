@@ -1,13 +1,8 @@
 <script lang="ts">
   import { ArrowLeft } from "@lucide/svelte";
   import { PublicKicker } from "$lib/components/layout";
-  import { createCollection } from "@tanstack/svelte-db";
+  import type { WhoAmIModel } from "@partyround/game-who-am-i";
   import type { Player, Role } from "@partyround/schema";
-  import {
-    setActionsContext,
-    setPlayersContext,
-    setRolesContext,
-  } from "$lib/modules/game/core";
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
 
   const userId = "alice";
@@ -31,37 +26,15 @@
     { createdBy: "fox", createdTo: "alice", name: null, position: 5, round: 0, isGuessed: false },
   ];
 
-  const playersCollection = createCollection<Player>({
-    id: "dev-players",
-    getKey: (p) => p.userId,
-    sync: {
-      sync: ({ begin, write, commit, markReady }) => {
-        begin();
-        for (const p of players) write({ type: "insert", value: p });
-        commit();
-        markReady();
-        return () => {};
-      },
-    },
-  });
-
-  const rolesCollection = createCollection<Role>({
-    id: "dev-roles",
-    getKey: (r) => `${r.createdBy}-${r.createdTo}-${r.round}`,
-    sync: {
-      sync: ({ begin, write, commit, markReady }) => {
-        begin();
-        for (const r of roles) write({ type: "insert", value: r });
-        commit();
-        markReady();
-        return () => {};
-      },
-    },
-  });
-
-  setPlayersContext({ collection: playersCollection as any, userId });
-  setRolesContext({ collection: rolesCollection as any });
-  setActionsContext({ sendRoom: () => {}, sendGame: () => {} });
+  const model: WhoAmIModel = {
+    phase: "Writing",
+    round: 0,
+    roles,
+    guessedCount: roles.filter((role) => role.isGuessed).length,
+    turnRole: undefined,
+    isMyTurn: false,
+    hasWritten: false,
+  };
 </script>
 
 <svelte:head>
@@ -86,7 +59,15 @@
     </div>
 
     <main class="room-stage">
-      <WhoAmIGame status="planning" isAdmin={true} />
+      <WhoAmIGame
+        status="planning"
+        {model}
+        {players}
+        {userId}
+        isAdmin={true}
+        isSending={false}
+        onAction={() => {}}
+      />
     </main>
   </div>
 </div>

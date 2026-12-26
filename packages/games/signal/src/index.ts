@@ -1,3 +1,4 @@
+export { SignalClient, type SignalModel } from "./client";
 export { Signal } from "./definition";
 export { BUILT_IN_DECKS, builtInDeck } from "./decks";
 export * from "./rules";

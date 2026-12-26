@@ -1,13 +1,20 @@
 <script lang="ts">
-  import type { GameActionMessage } from "$lib/modules/game/core";
-  import { setActionsContext, setPlayersContext } from "$lib/modules/game/core";
+  import type { WhoAmIAction } from "@partyround/game-who-am-i";
   import CreateRoleView from "./create-role-view.svelte";
 
-  export let sendGame: (action: GameActionMessage) => void = () => {};
-  export let userId = "test-user";
+  type Props = {
+    sendGame: (action: WhoAmIAction) => void;
+  };
 
-  setActionsContext({ sendRoom: () => {}, sendGame });
-  setPlayersContext({ userId, collection: { list: [] } as any });
+  let { sendGame }: Props = $props();
+
+  // Stands in for the session: a written role comes back in the next snapshot.
+  let submitted = $state(false);
+
+  function write(name: string) {
+    sendGame({ _tag: "WriteRole", name });
+    submitted = true;
+  }
 </script>
 
-<CreateRoleView />
+<CreateRoleView {submitted} isSending={false} onWrite={write} />

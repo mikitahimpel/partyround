@@ -1,72 +1,44 @@
 import { describe, test, expect, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
-import LoginFormWrapper from "./login-form.test-wrapper.svelte";
-import type { SessionStore } from "$lib/core/session-store";
-import type { ApiClient } from "$lib/core/api-client";
+import RegistryScope from "$lib/core/registry-scope.test-wrapper.svelte";
+import { makeTestRegistry, type FakeFetch } from "$lib/core/test-registry.test-support";
+import LoginForm from "./login-form.svelte";
 
 vi.mock("$app/navigation", () => ({
   goto: vi.fn(),
 }));
 
-function createMockSessionStore(): SessionStore {
-  let token: string | null = null;
-  let userId: string | null = null;
-  return {
-    getToken: () => token,
-    setToken: (t: string) => {
-      token = t;
-    },
-    getUserId: () => userId,
-    setUserId: (id: string) => {
-      userId = id;
-    },
-    clear: () => {
-      token = null;
-      userId = null;
-    },
-    getLocale: () => "en",
-    setLocale: async () => {},
-  };
-}
-
-function createMockApiClient(): ApiClient {
-  return {
-    call: vi.fn(),
-    postAuth: vi.fn().mockResolvedValue({ token: "tok-123", user: { id: "u1" } }),
-  };
-}
+const renderForm = (props: Record<string, unknown> = {}, respond?: FakeFetch) => {
+  const test = makeTestRegistry(respond);
+  render(RegistryScope, {
+    props: { registry: test.registry, component: LoginForm, innerProps: props },
+  });
+  return test;
+};
 
 describe("LoginForm", () => {
   test("renders login card with title", () => {
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
-    });
+    renderForm();
 
     const titles = screen.getAllByText("Log in");
     expect(titles.length).toBeGreaterThanOrEqual(1);
   });
 
   test("renders email and password fields", () => {
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
-    });
+    renderForm();
 
     expect(screen.getByLabelText("Host email")).toBeTruthy();
     expect(screen.getByLabelText("Password")).toBeTruthy();
   });
 
   test("renders sign up link", () => {
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
-    });
+    renderForm();
 
     expect(screen.getByText("Sign up")).toBeTruthy();
   });
 
   test("renders description text", () => {
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
-    });
+    renderForm();
 
     expect(
       screen.getByText(
@@ -76,9 +48,7 @@ describe("LoginForm", () => {
   });
 
   test("renders submit helper requirements", () => {
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
-    });
+    renderForm();
 
     const helper = screen.getByText("Enter a valid host email and password to continue.");
     const submitButton = screen.getByRole("button", { name: "Enter lobby" });
@@ -87,9 +57,7 @@ describe("LoginForm", () => {
   });
 
   test("submit button is disabled until required fields have values", async () => {
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient: createMockApiClient() },
-    });
+    renderForm();
 
     const submitButton = screen.getByRole("button", { name: "Enter lobby" });
     expect(submitButton).toHaveProperty("disabled", true);
@@ -103,13 +71,7 @@ describe("LoginForm", () => {
   });
 
   test("preserves return intent on the sign up link", () => {
-    render(LoginFormWrapper, {
-      props: {
-        sessionStore: createMockSessionStore(),
-        apiClient: createMockApiClient(),
-        redirectTo: "/app/room/create?mode=quiz",
-      },
-    });
+    renderForm({ redirectTo: "/app/room/create?mode=quiz" });
 
     expect(screen.getByRole("link", { name: "Sign up" }).getAttribute("href")).toBe(
       "/signup?redirectTo=%2Fapp%2Froom%2Fcreate%3Fmode%3Dquiz",
@@ -117,24 +79,18 @@ describe("LoginForm", () => {
   });
 
   test("shows required field errors without calling the API", async () => {
-    const apiClient = createMockApiClient();
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient },
-    });
+    const { requests } = renderForm();
 
     const submitButton = screen.getByRole("button", { name: "Enter lobby" });
     await fireEvent.submit(submitButton.closest("form")!);
 
     expect(await screen.findByText("Email is required")).toBeTruthy();
     expect(screen.getByText("Password is required")).toBeTruthy();
-    expect(apiClient.postAuth).not.toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
   });
 
   test("validates email format before submitting", async () => {
-    const apiClient = createMockApiClient();
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient },
-    });
+    const { requests } = renderForm();
 
     await fireEvent.input(screen.getByLabelText("Host email"), {
       target: { value: "not-an-email" },
@@ -143,15 +99,11 @@ describe("LoginForm", () => {
     await fireEvent.submit(screen.getByRole("button", { name: "Enter lobby" }).closest("form")!);
 
     expect(await screen.findByText("Enter a valid email address")).toBeTruthy();
-    expect(apiClient.postAuth).not.toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
   });
 
   test("shows authentication errors returned by the API", async () => {
-    const apiClient = createMockApiClient();
-    vi.mocked(apiClient.postAuth).mockRejectedValueOnce(new Error("Invalid email or password"));
-    render(LoginFormWrapper, {
-      props: { sessionStore: createMockSessionStore(), apiClient },
-    });
+    renderForm({}, () => Response.json({ message: "Invalid email or password" }, { status: 401 }));
 
     await fireEvent.input(screen.getByLabelText("Host email"), {
       target: { value: "host@example.com" },
