@@ -1,6 +1,7 @@
 export * from "./client";
 export * from "./content";
 export * from "./game-definition";
+export * from "./game-guide";
 export * from "./random";
 export * from "./rejection";
 export * from "./seat";

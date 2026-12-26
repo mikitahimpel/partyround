@@ -1,5 +1,6 @@
 export * from "./client/index";
 export { Signal } from "./definition";
+export { SignalGuide } from "./guide";
 export { BUILT_IN_DECKS, builtInDeck } from "./decks";
 export * from "./rules";
 export { SignalAction } from "./schema/action";

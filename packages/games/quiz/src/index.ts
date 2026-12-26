@@ -6,6 +6,7 @@ export {
   type TeamStanding,
 } from "./client";
 export { Quiz } from "./definition";
+export { QuizGuide } from "./guide";
 export { QuizAction, QuizEvent, QuizGameConfig, QuizState, TeamScore } from "./schema";
 export { teamScores } from "./scoring";
 export { QuizView, toPublicQuestion } from "./view";
