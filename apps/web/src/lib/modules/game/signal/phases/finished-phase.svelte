@@ -37,7 +37,7 @@
   }
 </script>
 
-<PhaseLayout label={m.game_signal_phase_finished()} actions={finishActions}>
+<PhaseLayout label={m.game_signal_phase_finished()} actions={finishActions} centered>
   <header class="finished__header">
     <span class="finished__kicker">{m.game_signal_finished_kicker()}</span>
     <h2 class="finished__title">{title}</h2>

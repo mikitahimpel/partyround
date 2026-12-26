@@ -1,17 +1,22 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { floatOnPhone } from "./float-on-phone";
 
   type Props = {
     label: string;
     children: Snippet;
     side?: Snippet;
     actions?: Snippet;
+    centered?: boolean;
   };
 
-  let { label, children, side, actions }: Props = $props();
+  let { label, children, side, actions, centered = false }: Props = $props();
 </script>
 
-<section class={["signal-phase", side && "has-side"]} aria-label={label}>
+<section
+  class={["signal-phase", side && "has-side", actions && "has-actions", centered && "is-centered"]}
+  aria-label={label}
+>
   <div class="signal-phase__main">
     {@render children()}
   </div>
@@ -21,7 +26,7 @@
     </aside>
   {/if}
   {#if actions}
-    <div class="signal-phase__actions">
+    <div class="signal-phase__actions" {@attach floatOnPhone}>
       {@render actions()}
     </div>
   {/if}
@@ -50,17 +55,21 @@
     border-radius: var(--radius-xl);
   }
 
+  /* Room for the floating action bar, so the last row of the board can scroll above it. */
+  .signal-phase.has-actions {
+    padding-bottom: var(--space-24);
+  }
+
   /* The main action stays under the thumb on a phone: a translucent bar the board scrolls under. */
   .signal-phase__actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-3);
-    margin-inline: calc(var(--space-4) * -1);
     padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
     background: color-mix(in oklch, var(--color-background) 82%, transparent);
     backdrop-filter: blur(16px) saturate(160%);
@@ -72,9 +81,12 @@
   }
 
   @media (min-width: 640px) {
+    .signal-phase.has-actions {
+      padding-bottom: var(--space-4);
+    }
+
     .signal-phase__actions {
       position: static;
-      margin-inline: 0;
       padding: 0;
       background: none;
       backdrop-filter: none;
@@ -83,6 +95,10 @@
 
     .signal-phase__actions :global(.btn) {
       flex: 0 0 auto;
+    }
+
+    .signal-phase.is-centered .signal-phase__actions {
+      justify-content: center;
     }
   }
 

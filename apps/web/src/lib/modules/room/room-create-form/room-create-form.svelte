@@ -87,7 +87,10 @@
   <section class="create-form__section">
     <header class="create-section-head">
       <h2 class="create-section-head__title">{m.room_create_section_seats_title()}</h2>
-      <span class="create-section-head__pill">{m.room_create_section_seats_caption()}</span>
+      <span class="create-section-head__pill">{m.room_create_section_seats_caption({
+          min: String(bounds.min).padStart(2, "0"),
+          max: String(bounds.max).padStart(2, "0"),
+        })}</span>
     </header>
     <div class="seat-stepper" aria-label={m.room_create_form_max_players_stepper_aria()}>
       <Button

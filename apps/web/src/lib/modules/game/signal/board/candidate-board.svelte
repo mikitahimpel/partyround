@@ -98,6 +98,13 @@
     cursor: pointer;
   }
 
+  /* A word nobody can pick yet reads as a card on the table, not as a button. */
+  .candidate.is-open:disabled {
+    background: var(--color-surface-sunken);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
   .candidate:enabled:active {
     transform: scale(0.97);
   }
