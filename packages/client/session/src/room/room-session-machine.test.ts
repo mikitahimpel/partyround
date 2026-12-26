@@ -51,15 +51,15 @@ describe("room session machine", () => {
     expect(run([joined, rejected]).room).toEqual(RoomSessionState.Joining());
   });
 
-  it("keeps the latest event and rejection until dismissed", () => {
+  it("keeps the latest event and rejection until the next snapshot", () => {
     const state = run([snapshot(lobby), joined, rejected]);
     expect(state.room._tag === "Live" && Option.isSome(state.room.lastEvent)).toBe(true);
     const rejection = state.room._tag === "Live" ? state.room.rejection : Option.none();
     expect(Option.getOrUndefined(rejection)).toEqual(
       new ActionRejected({ reason: "NotHost", message: "Only the host" }),
     );
-    const dismissed = run([SessionInput.Dismiss()], state);
-    expect(dismissed.room._tag === "Live" && Option.isNone(dismissed.room.rejection)).toBe(true);
+    const next = run([snapshot(playing)], state);
+    expect(next.room._tag === "Live" && Option.isNone(next.room.rejection)).toBe(true);
   });
 
   it("keeps the room while the connection reconnects", () => {

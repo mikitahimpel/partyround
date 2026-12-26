@@ -1,0 +1,82 @@
+import { Effect, Stream } from "effect";
+import { AsyncResult, Atom } from "effect/reactivity";
+import {
+  projectRoomForClient,
+  type AnyGameDefinition,
+  type ClientMessage,
+  type GameAction,
+  type GameClient,
+  type GameEvent,
+  type GamePlayerView,
+  type RoomCommand,
+  type RoomState,
+} from "@partyround/game-core";
+import type { ConnectionState } from "../connection/connection-state";
+import type { RoomKey } from "../room/room-key";
+import { initialSession, transitionSession } from "../room/room-session-machine";
+import type { RoomSessionState, SessionState } from "../room/room-session-state";
+import { RoomSocket } from "../socket/room-socket";
+import { sessionRuntime } from "./session-runtime";
+
+export type RoomModel<Model> =
+  | { readonly _tag: "Joining" }
+  | { readonly _tag: "InRoom"; readonly room: RoomState<Model> };
+
+const modelOf = <G extends AnyGameDefinition, Model>(
+  client: GameClient<G, Model>,
+  room: RoomSessionState<GamePlayerView<G>, GameEvent<G>>,
+  viewer: string,
+): RoomModel<Model> =>
+  room._tag === "Joining"
+    ? { _tag: "Joining" }
+    : { _tag: "InRoom", room: projectRoomForClient(client, room.room, viewer) };
+
+export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
+  client: GameClient<G, Model>,
+) => {
+  type State = SessionState<GamePlayerView<G>, GameEvent<G>>;
+  const initial = initialSession<GamePlayerView<G>, GameEvent<G>>;
+
+  const link = Atom.family((key: RoomKey) =>
+    sessionRuntime.atom(RoomSocket.use((socket) => socket.connect(client.game, key))),
+  );
+
+  const sessionResult = Atom.family((key: RoomKey) =>
+    sessionRuntime.atom((get) =>
+      Stream.unwrap(
+        get
+          .result(link(key))
+          .pipe(Effect.map((opened) => opened.inputs.pipe(Stream.scan(initial, transitionSession)))),
+      ),
+    ),
+  );
+
+  const session = Atom.family((key: RoomKey) =>
+    Atom.map(sessionResult(key), (result): State => AsyncResult.getOrElse(result, initial)),
+  );
+
+  const connection = Atom.family((key: RoomKey) =>
+    Atom.map(session(key), (state): ConnectionState => state.connection),
+  );
+
+  const model = Atom.family((key: RoomKey) =>
+    Atom.map(session(key), (state) => modelOf(client, state.room, key.playerId)),
+  );
+
+  const send = (key: RoomKey, message: ClientMessage<GameAction<G>>, get: Atom.FnContext) =>
+    get.result(link(key)).pipe(Effect.flatMap((opened) => opened.request(message)));
+
+  const sendGame = Atom.family((key: RoomKey) =>
+    sessionRuntime.fn((action: GameAction<G>, get) => send(key, { _tag: "Game", action }, get)),
+  );
+
+  const sendRoom = Atom.family((key: RoomKey) =>
+    sessionRuntime.fn((command: RoomCommand, get) => send(key, { _tag: "Room", command }, get)),
+  );
+
+  return { session, connection, model, sendGame, sendRoom };
+};
+
+export type RoomSessionAtoms<G extends AnyGameDefinition, Model> = ReturnType<
+  typeof makeRoomSessionAtoms<G, Model>
+>;

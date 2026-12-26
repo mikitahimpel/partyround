@@ -12,11 +12,12 @@ const live = <View, Event>(room: RoomState<View>): Live<View, Event> =>
     Event
   >;
 
+// A rejection answers the sender's last action; the next snapshot supersedes it.
 const withSnapshot = <View, Event>(
   state: RoomSessionState<View, Event>,
   room: RoomState<View>,
 ): RoomSessionState<View, Event> =>
-  state._tag === "Live" ? { ...state, room } : live<View, Event>(room);
+  state._tag === "Live" ? { ...state, room, rejection: Option.none() } : live<View, Event>(room);
 
 // Before the first snapshot there is no room to attach an event or a rejection to.
 const withEvent = <View, Event>(
@@ -30,11 +31,6 @@ const withRejection = <View, Event>(
   rejection: ActionRejected,
 ): RoomSessionState<View, Event> =>
   state._tag === "Live" ? { ...state, rejection: Option.some(rejection) } : state;
-
-const dismissed = <View, Event>(
-  state: RoomSessionState<View, Event>,
-): RoomSessionState<View, Event> =>
-  state._tag === "Live" ? { ...state, rejection: Option.none() } : state;
 
 export const transitionRoomSession = <View, Event>(
   state: RoomSessionState<View, Event>,
@@ -57,7 +53,6 @@ export const transitionSession = <View, Event>(
       connection: transitionConnection(state.connection, event),
     }),
     Server: ({ message }) => ({ ...state, room: transitionRoomSession(state.room, message) }),
-    Dismiss: () => ({ ...state, room: dismissed(state.room) }),
   });
 
 export const initialSession = <View, Event>(): SessionState<View, Event> => ({

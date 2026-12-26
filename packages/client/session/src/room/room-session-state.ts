@@ -21,7 +21,6 @@ export const RoomSessionState = Data.taggedEnum<RoomSessionStateDefinition>();
 export type SessionInput<View, Event> = Data.TaggedEnum<{
   Connection: { readonly event: ConnectionEvent };
   Server: { readonly message: ServerMessage<View, Event> };
-  Dismiss: {};
 }>;
 
 interface SessionInputDefinition extends Data.TaggedEnum.WithGenerics<2> {
