@@ -17,9 +17,9 @@ const fetchTransport = Layer.merge(
 );
 
 // The transport is an atom so a host or a test can swap the fetch it runs on.
-export const httpTransportAtom = Atom.make<Layer.Layer<HttpClient.HttpClient>>(
-  fetchTransport,
-).pipe(Atom.keepAlive);
+export const httpTransportAtom = Atom.make<Layer.Layer<HttpClient.HttpClient>>(fetchTransport).pipe(
+  Atom.keepAlive,
+);
 
 // The fetch client reads `FetchHttpClient.Fetch` per request from the calling fiber, which the
 // AtomHttpApi layer does not expose; the transport's own services ride along with each request.

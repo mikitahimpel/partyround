@@ -1,11 +1,7 @@
 import { Effect, Option, Schema } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 import { Atom } from "effect/reactivity";
-import {
-  httpTransportAtom,
-  sessionConfigAtom,
-  type Credentials,
-} from "@partyround/client-session";
+import { httpTransportAtom, sessionConfigAtom, type Credentials } from "@partyround/client-session";
 
 export class AuthFailed extends Schema.TaggedError<AuthFailed>()("AuthFailed", {
   message: Schema.String,
@@ -28,14 +24,19 @@ const failureMessage = (body: unknown) =>
     onSome: (failure) => failure.message,
   });
 
-const postAuth = Effect.fn("postAuth")(function* (url: string, body: unknown) {
-  const client = yield* HttpClient.HttpClient;
-  const request = HttpClientRequest.post(url).pipe(HttpClientRequest.bodyJsonUnsafe(body));
-  const response = yield* client.execute(request);
-  const json = yield* response.json.pipe(Effect.orElseSucceed(() => null));
-  if (response.status >= 400) return yield* new AuthFailed({ message: failureMessage(json) });
-  return json;
-}, Effect.catchTag("HttpClientError", (error) => Effect.fail(new AuthFailed(error))));
+const postAuth = Effect.fn("postAuth")(
+  function* (url: string, body: unknown) {
+    const client = yield* HttpClient.HttpClient;
+    const request = HttpClientRequest.post(url).pipe(HttpClientRequest.bodyJsonUnsafe(body));
+    const response = yield* client.execute(request);
+    const json = yield* response.json.pipe(Effect.orElseSucceed(() => null));
+    if (response.status >= 400) return yield* new AuthFailed({ message: failureMessage(json) });
+    return json;
+  },
+  Effect.catchTag("HttpClientError", (error) =>
+    Effect.fail(new AuthFailed({ message: error.message })),
+  ),
+);
 
 const toCredentials = (body: unknown) =>
   Schema.decodeUnknownEffect(AuthResponse)(body).pipe(

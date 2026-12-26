@@ -23,9 +23,7 @@ describe("useAtomAction", () => {
   it("reads in-flight state from the action atom and resolves with its exit", async () => {
     const registry = AtomRegistry.make();
     const gate = Effect.runSync(Deferred.make<void>());
-    const action = Atom.fn((value: number) =>
-      Deferred.await(gate).pipe(Effect.as(value * 2)),
-    );
+    const action = Atom.fn((value: number) => Deferred.await(gate).pipe(Effect.as(value * 2)));
     const outcomes: Array<string> = [];
     render(ActionComponent, { action, registry, onSettled: (tag) => outcomes.push(tag) });
     await fireEvent.click(screen.getByRole("button"));

@@ -10,9 +10,8 @@ export class ActionTimedOut extends Schema.TaggedError<ActionTimedOut>()("Action
   message: Schema.String,
 }) {}
 
-export class RoomUnreachable extends Schema.TaggedError<RoomUnreachable>()(
-  "RoomUnreachable",
-  { message: Schema.String },
-) {}
+export class RoomUnreachable extends Schema.TaggedError<RoomUnreachable>()("RoomUnreachable", {
+  message: Schema.String,
+}) {}
 
 export type ActionError = ActionRejected | ActionTimedOut;

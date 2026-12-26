@@ -74,7 +74,9 @@ describe("room session machine", () => {
   });
 
   it("records why the session closed", () => {
-    const closed = connection(ConnectionEvent.Close({ reason: CloseReason.GaveUp({ attempts: 8 }) }));
+    const closed = connection(
+      ConnectionEvent.Close({ reason: CloseReason.GaveUp({ attempts: 8 }) }),
+    );
     expect(run([closed]).connection).toEqual(
       ConnectionState.Closed({ reason: CloseReason.GaveUp({ attempts: 8 }) }),
     );

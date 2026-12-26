@@ -10,11 +10,7 @@ import type { SessionState } from "../room/room-session-state";
 import { ActionRejected } from "../room/session-errors";
 import { makeFakeSockets } from "./fake-websocket.test-support";
 import { HEARTBEAT_INTERVAL_MS, HEARTBEAT_TIMEOUT_MS, PING, PONG } from "./heartbeat";
-import {
-  MAX_RECONNECT_ATTEMPTS,
-  RECONNECT_BASE_MS,
-  RECONNECT_MAX_DELAY_MS,
-} from "./reconnect";
+import { MAX_RECONNECT_ATTEMPTS, RECONNECT_BASE_MS, RECONNECT_MAX_DELAY_MS } from "./reconnect";
 import { ACTION_REPLY_TIMEOUT_MS, RoomSocket } from "./room-socket";
 import { SessionConfig } from "./session-config";
 
@@ -123,7 +119,9 @@ describe("RoomSocket", () => {
         yield* settle;
       }
       expect(yield* connectionOf(state)).toEqual(
-        ConnectionState.Closed({ reason: CloseReason.GaveUp({ attempts: MAX_RECONNECT_ATTEMPTS }) }),
+        ConnectionState.Closed({
+          reason: CloseReason.GaveUp({ attempts: MAX_RECONNECT_ATTEMPTS }),
+        }),
       );
     }).pipe(Effect.scoped, Effect.provide(layer));
   });

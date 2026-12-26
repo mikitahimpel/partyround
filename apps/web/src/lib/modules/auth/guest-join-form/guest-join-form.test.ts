@@ -20,8 +20,6 @@ vi.mock("$app/navigation", () => ({
   goto: vi.fn(),
 }));
 
-
-
 const renderForm = (props: Record<string, unknown> = {}, respond?: FakeFetch) => {
   const test = makeTestRegistry(respond);
   render(RegistryScope, {

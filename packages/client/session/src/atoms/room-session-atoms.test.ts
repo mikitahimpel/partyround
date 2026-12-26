@@ -14,9 +14,7 @@ import { sessionRuntime } from "./session-runtime";
 const key = new RoomKey({ roomCode: "ABC", mode: "who-am-i", playerId: "ana", token: null });
 const writing: RoomState<WhoAmIView> = {
   _tag: "Playing",
-  seats: [
-    { playerId: "ana", name: "Ana", role: "host", presence: "online", readiness: "ready" },
-  ],
+  seats: [{ playerId: "ana", name: "Ana", role: "host", presence: "online", readiness: "ready" }],
   game: {
     _tag: "Writing",
     round: 1,

@@ -46,7 +46,9 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
       Stream.unwrap(
         get
           .result(link(key))
-          .pipe(Effect.map((opened) => opened.inputs.pipe(Stream.scan(initial, transitionSession)))),
+          .pipe(
+            Effect.map((opened) => opened.inputs.pipe(Stream.scan(initial, transitionSession))),
+          ),
       ),
     ),
   );

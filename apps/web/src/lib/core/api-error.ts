@@ -23,5 +23,4 @@ export const causeMessage = (cause: Cause.Cause<unknown>, fallback: string): str
 export const resultError = <A, E>(
   result: AsyncResult.AsyncResult<A, E>,
   fallback: string,
-): string | null =>
-  AsyncResult.isFailure(result) ? causeMessage(result.cause, fallback) : null;
+): string | null => (AsyncResult.isFailure(result) ? causeMessage(result.cause, fallback) : null);

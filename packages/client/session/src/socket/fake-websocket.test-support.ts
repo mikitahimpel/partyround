@@ -50,7 +50,9 @@ export class FakeWebSocket implements Socket.WebSocketLike {
   }
 
   #emit(type: EventType, event: Socket.WebSocketEvent) {
-    for (const listener of [...(this.#listeners.get(type) ?? [])]) listener({ type, ...event });
+    // A copy, because a listener may remove itself while the event is delivered.
+    const listeners = Array.from(this.#listeners.get(type) ?? []);
+    for (const listener of listeners) listener({ type, ...event });
   }
 }
 

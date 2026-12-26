@@ -27,9 +27,8 @@ export interface RoomLink<G extends AnyGameDefinition> {
 
 type Reply<View, Event> = Extract<ServerMessage<View, Event>, { _tag: "Snapshot" | "Rejected" }>;
 
-const isReply = <View, Event>(
-  message: ServerMessage<View, Event>,
-): message is Reply<View, Event> => message._tag === "Snapshot" || message._tag === "Rejected";
+const isReply = <View, Event>(message: ServerMessage<View, Event>): message is Reply<View, Event> =>
+  message._tag === "Snapshot" || message._tag === "Rejected";
 
 const settle = <View, Event>(reply: Reply<View, Event>): Effect.Effect<void, ActionRejected> =>
   reply._tag === "Rejected"
