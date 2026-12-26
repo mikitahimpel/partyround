@@ -1,6 +1,8 @@
 import {
   type BoardRow,
   celebrateSpring,
+  type PodiumPlace,
+  podiumPlaces,
   SeatDisc,
   tvColors,
   tvRadius,
@@ -10,53 +12,80 @@ import {
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 
-const PODIUM_PLACES = 3;
 // Second place stands left of the winner and third right, as on a real podium.
 const PODIUM_ORDER = [1, 0, 2] as const;
-const STEP_HEIGHTS = [300, 220, 160] as const;
+const STEP_HEIGHTS: Record<number, number> = { 1: 300, 2: 220, 3: 160 };
 const STEP_WIDTH = 320;
+// A shared place widens for each extra player, up to the width of two steps.
+const TIED_EXTRA_WIDTH = 110;
+const STEP_MAX_WIDTH = 640;
 const DISC_SIZE = 110;
-// Each step rises after the one before it, slowest place first, so the winner lands last.
+const TIED_DISC_SIZE = 72;
+// Each step rises after the one before it, lowest place first, so the winner lands last.
 const RISE_STAGGER_MS = 220;
 
-function riseFor(place: number) {
-  const delay = (PODIUM_PLACES - 1 - place) * RISE_STAGGER_MS;
+function riseFor(rank: number) {
+  const delay = (PODIUM_ORDER.length - rank) * RISE_STAGGER_MS;
   return FadeInUp.springify()
     .dampingRatio(celebrateSpring.dampingRatio)
     .duration(celebrateSpring.duration)
-    .delay(delay);
+    .delay(Math.max(delay, 0));
 }
 
-function PodiumStep({ row, place }: { readonly row: BoardRow; readonly place: number }) {
-  const height = STEP_HEIGHTS[place] ?? STEP_HEIGHTS[PODIUM_PLACES - 1];
+const widthOf = (place: PodiumPlace) =>
+  Math.min(STEP_WIDTH + (place.rows.length - 1) * TIED_EXTRA_WIDTH, STEP_MAX_WIDTH);
+
+const namesOf = (rows: ReadonlyArray<BoardRow>) => rows.map((row) => row.name).join(" · ");
+
+function pointsLabel(place: PodiumPlace) {
+  const points = place.rows[0]?.points ?? 0;
+  return place.rows.length > 1 ? `${points} points each` : `${points} points`;
+}
+
+function Discs({ rows }: { readonly rows: ReadonlyArray<BoardRow> }) {
+  const size = rows.length > 1 ? TIED_DISC_SIZE : DISC_SIZE;
   return (
-    <Animated.View entering={riseFor(place)} style={styles.column}>
-      <SeatDisc color={row.color} size={DISC_SIZE} />
-      <TvText role="title-1" numberOfLines={1}>
-        {row.name}
+    <View style={styles.discs}>
+      {rows.map((row) => (
+        <SeatDisc key={row.id} color={row.color} size={size} />
+      ))}
+    </View>
+  );
+}
+
+function PodiumStep({ place }: { readonly place: PodiumPlace }) {
+  const isWinner = place.rank === 1;
+  return (
+    <Animated.View
+      entering={riseFor(place.rank)}
+      style={[styles.column, { width: widthOf(place) }]}
+    >
+      <Discs rows={place.rows} />
+      <TvText role="title-1" numberOfLines={2} style={styles.names}>
+        {namesOf(place.rows)}
       </TvText>
       <TvText role="title-3" tone="muted">
-        {row.points ?? 0} points
+        {pointsLabel(place)}
       </TvText>
-      <View style={[styles.step, { height }, place === 0 && styles.winnerStep]}>
-        <TvText role="display" tone={place === 0 ? "inverse" : "default"}>
-          {place + 1}
+      <View style={[styles.step, { height: STEP_HEIGHTS[place.rank] }, isWinner && styles.winner]}>
+        <TvText role="display" tone={isWinner ? "inverse" : "default"}>
+          {place.rank}
         </TvText>
       </View>
     </Animated.View>
   );
 }
 
-/** The final standings: the top three on a podium, ranked by the game's own board. */
+/** The final standings: the top three places on a podium, tied players sharing a step. */
 export function PodiumStage({ rows }: { readonly rows: ReadonlyArray<BoardRow> }) {
-  const top = rows.slice(0, PODIUM_PLACES);
+  const places = podiumPlaces(rows);
   return (
     <View style={styles.stage}>
       <TvText role="display">Final standings</TvText>
       <View style={styles.podium}>
-        {PODIUM_ORDER.map((place) => {
-          const row = top[place];
-          return row === undefined ? null : <PodiumStep key={row.id} row={row} place={place} />;
+        {PODIUM_ORDER.map((index) => {
+          const place = places[index];
+          return place === undefined ? null : <PodiumStep key={place.rank} place={place} />;
         })}
       </View>
     </View>
@@ -72,7 +101,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: tvSpace(6),
   },
-  column: { width: STEP_WIDTH, alignItems: "center", gap: tvSpace(2) },
+  column: { alignItems: "center", gap: tvSpace(2) },
+  discs: { flexDirection: "row", gap: tvSpace(2) },
+  names: { textAlign: "center" },
   step: {
     alignSelf: "stretch",
     alignItems: "center",
@@ -82,5 +113,5 @@ const styles = StyleSheet.create({
     borderTopRightRadius: tvRadius("2xl"),
     backgroundColor: tvColors["surface-raised"],
   },
-  winnerStep: { backgroundColor: tvColors.primary },
+  winner: { backgroundColor: tvColors.primary },
 });
