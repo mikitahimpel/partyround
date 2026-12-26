@@ -12,6 +12,7 @@ describe("RoomCreateForm", () => {
 
     expect(screen.getByText("Who Am I")).toBeTruthy();
     expect(screen.getByText("Quiz")).toBeTruthy();
+    expect(screen.getByText("Signal")).toBeTruthy();
   });
 
   test("renders mode and seats section heads", () => {

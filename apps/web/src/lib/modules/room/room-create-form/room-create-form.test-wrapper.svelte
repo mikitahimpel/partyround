@@ -1,8 +1,8 @@
 <script lang="ts">
   import RoomCreateForm from "./room-create-form.svelte";
-  import type { QuizTeamMode } from "@partyround/schema";
+  import type { GameModeId, QuizTeamMode } from "@partyround/schema";
 
-  let mode = $state<"who-am-i" | "quiz">("who-am-i");
+  let mode = $state<GameModeId>("who-am-i");
   let maxPlayers = $state(8);
   let teamMode = $state<QuizTeamMode>("ffa");
 </script>

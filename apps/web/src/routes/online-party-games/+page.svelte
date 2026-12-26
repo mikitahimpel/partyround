@@ -77,6 +77,8 @@
       <a href="/who-am-i-game-online">{m.landing_partygames_feature2_link_whoami()}</a
       >{m.landing_partygames_feature2_copy_middle()}
       <a href="/quiz-game-with-friends">{m.landing_partygames_feature2_link_quiz()}</a
+      >{m.landing_partygames_feature2_copy_signal()}
+      <a href="/signal-word-game">{m.landing_partygames_feature2_link_signal()}</a
       >{m.landing_partygames_feature2_copy_after()}
     </FeatureCard>
     <FeatureCard icon={Users} title={m.landing_partygames_feature3_title()}>

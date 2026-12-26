@@ -6,6 +6,7 @@ const routes = [
   { path: "/online-party-games", priority: "0.9", changefreq: "weekly" },
   { path: "/who-am-i-game-online", priority: "0.8", changefreq: "weekly" },
   { path: "/quiz-game-with-friends", priority: "0.8", changefreq: "weekly" },
+  { path: "/signal-word-game", priority: "0.8", changefreq: "weekly" },
 ] as const;
 
 const escapeXml = (value: string) =>

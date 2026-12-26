@@ -11,6 +11,7 @@
     { href: "/online-party-games", label: m.public_footer_all_games() },
     { href: "/who-am-i-game-online", label: m.public_footer_who_am_i() },
     { href: "/quiz-game-with-friends", label: m.public_footer_quiz() },
+    { href: "/signal-word-game", label: m.public_footer_signal() },
   ]);
 
   const accountLinks = $derived([

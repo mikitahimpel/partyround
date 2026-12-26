@@ -11,26 +11,31 @@
   import { Input } from "@partyround/ui/input";
   import { Alert } from "@partyround/ui/alert";
   import { RoomCreateForm } from "$lib/modules/room";
-  import type { QuizTeamMode } from "@partyround/schema";
+  import { GameModeId, type QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
+  const DEFAULT_SEATS = 8;
   const initialName = $derived(page.url.searchParams.get("name") ?? "");
-  const initialMode = $derived(
-    page.url.searchParams.get("mode") === "quiz"
-      ? ("quiz" as const)
-      : ("who-am-i" as const),
-  );
+  const DEFAULT_MODE: GameModeId = "who-am-i";
+  const initialMode = $derived(modeFromQuery(page.url.searchParams.get("mode")));
+
+  function modeFromQuery(value: string | null): GameModeId {
+    return GameModeId.literals.find((mode) => mode === value) ?? DEFAULT_MODE;
+  }
 
   let name = $state(untrack(() => initialName));
-  let mode = $state<"who-am-i" | "quiz">(untrack(() => initialMode));
-  let maxPlayers = $state(8);
+  let mode = $state<GameModeId>(untrack(() => initialMode));
+  let maxPlayers = $state(DEFAULT_SEATS);
   let teamMode = $state<QuizTeamMode>("ffa");
 
   const createRoom = useAtomAction(createRoomAtom);
 
-  const modeLabel = $derived(
-    mode === "quiz" ? m.room_layout_mode_quiz() : m.room_layout_mode_whoami(),
-  );
+  const MODE_LABELS: Readonly<Record<GameModeId, () => string>> = {
+    "who-am-i": m.room_layout_mode_whoami,
+    quiz: m.room_layout_mode_quiz,
+    signal: m.room_layout_mode_signal,
+  };
+  const modeLabel = $derived(MODE_LABELS[mode]());
   const seatsLabel = $derived(String(maxPlayers).padStart(2, "0"));
 
   async function handleSubmit(event: SubmitEvent) {
