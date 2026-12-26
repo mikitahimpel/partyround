@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
+import { HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema } from "effect/http-api";
 import { Room } from "@partyround/schema";
 import { ApiErrors } from "./errors";
 import {
@@ -113,7 +113,9 @@ const roomEndpoints = [
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
 ] as const;
 
-// Every library item belongs to one registered user; another user's item answers 404.
+// Every library item belongs to one registered user; another user's item answers 404. Content is
+// written by people and AI alike, so a payload the game refuses answers 400 with each field's path.
 export const LibraryApi = HttpApiGroup.make("library")
   .add(...packEndpoints, ...nightEndpoints, ...roomEndpoints)
-  .middleware(Authentication);
+  .middleware(Authentication)
+  .middleware(HttpApiMiddleware.ProblemDetails);

@@ -1,6 +1,6 @@
 import { Effect, Layer, Option } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { HttpApiBuilder } from "effect/http-api";
+import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
 import { PartyRoundApi } from "@partyround/protocol";
 import { AuthenticationLive } from "../lib/http/authentication";
 import { ApiHandlersLive } from "../lib/http/handlers";
@@ -75,6 +75,7 @@ export const makeTestApi = (fakes: Fakes = {}) => {
   const layer = HttpApiBuilder.layer(PartyRoundApi).pipe(
     Layer.provide(ApiHandlersLive),
     Layer.provide(AuthenticationLive),
+    Layer.provide(HttpApiMiddleware.layerProblemDetails({ includeDetails: true })),
     Layer.provide(servicesFrom(fakes)),
     Layer.provide(HttpServer.layerServices),
   );
