@@ -190,7 +190,7 @@
   "landing_home_how_step_3_copy": "Phones become controllers while turns and scores stay synced.",
   "landing_home_made_for_kicker": "Made for",
   "landing_home_made_for_title": "Built for groups that want to play now, not set up software.",
-  "landing_home_made_for_body": "Use PartyRound for remote hangouts, house parties, classroom warmups, team icebreakers, or family game night. It stays deliberately light: open a room, gather people, play.",
+  "landing_home_made_for_body": "Use PartyRound for remote hangouts, house parties, classroom warmups, team icebreakers, or family game night. It stays deliberately light: open a room, gather people, play. In the same room, put the game on a TV, laptop or projector for everyone to watch.",
   "landing_home_made_for_create": "Create free account",
   "landing_home_made_for_browse": "Browse games",
   "landing_home_made_for_remote_label": "Remote friends",
@@ -202,7 +202,7 @@
   "landing_home_made_for_teams_label": "Team sessions",
   "landing_home_made_for_classes_label": "Classes",
   "landing_home_made_for_tile_remote": "Play over a call",
-  "landing_home_made_for_tile_parties": "Phones become controllers",
+  "landing_home_made_for_tile_parties": "Phones play, the TV shows the room",
   "landing_home_made_for_tile_teams": "Warm up the room",
   "landing_home_made_for_tile_classes": "Make review playful",
   "landing_home_modes_kicker": "What is open",
@@ -903,5 +903,10 @@
   "display_pairing_demo": "No room yet? Watch the demo",
   "display_demo_exit": "Leave the demo",
   "display_fullscreen_enter": "Fullscreen",
-  "display_fullscreen_exit": "Exit fullscreen"
+  "display_fullscreen_exit": "Exit fullscreen",
+  "landing_home_schema_feature_5": "Big-screen mode for a TV, laptop, projector or Apple TV",
+  "dashboard_prepare_screen_title": "Big screen",
+  "dashboard_prepare_screen_body": "Show a room on a TV, laptop or projector, or watch the demo.",
+  "display_host_open_here": "Open dashboard on this screen",
+  "display_host_open_here_aria": "Open this room's big-screen dashboard in a new tab"
 }

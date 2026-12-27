@@ -18,6 +18,7 @@
   } from "@partyround/display-screen";
   import * as m from "$lib/paraglide/messages";
   import DisplayChrome from "./browser/display-chrome.svelte";
+  import SelfPair from "./browser/self-pair.svelte";
   import DisplayCanvas from "./kit/display-canvas.svelte";
   import { browserStore } from "./display-storage";
   import DisplayView from "./screens/display-view.svelte";
@@ -27,11 +28,14 @@
     mode: DisplayMode;
     /** Holds this beat of the demo still instead of playing the loop. */
     beat: number | null;
+    /** The host's room to pair with on its own, when the host opened this tab from it. */
+    pairRoom: string | null;
+    onSelfPaired: () => void;
     /** Where the pairing screen's demo link and the demo's way out lead. */
     demoUrl: string;
     liveUrl: string;
   };
-  let { origin, mode, beat, demoUrl, liveUrl }: Props = $props();
+  let { origin, mode, beat, pairRoom, onSelfPaired, demoUrl, liveUrl }: Props = $props();
 
   const registry = getAtomRegistry();
   const looks = statusLooksFor(browserSurface);
@@ -68,6 +72,10 @@
     mode._tag === "Demo" ? { href: liveUrl, label: m.display_demo_exit() } : undefined,
   );
 </script>
+
+{#if mode._tag === "Live" && pairRoom !== null}
+  <SelfPair roomCode={pairRoom} onPaired={onSelfPaired} />
+{/if}
 
 <DisplayChrome {exit}>
   <DisplayCanvas>

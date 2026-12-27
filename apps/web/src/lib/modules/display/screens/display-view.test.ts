@@ -1,11 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { describe, expect, test } from "vitest";
-import {
-  browserSurface,
-  demoScript,
-  statusLooksFor,
-  TvScreen,
-} from "@partyround/display-screen";
+import { browserSurface, demoScript, statusLooksFor, TvScreen } from "@partyround/display-screen";
 import DisplayView from "./display-view.svelte";
 
 const NOW = 1_000_000;
@@ -17,12 +12,16 @@ const renderScreen = (current: TvScreen, demoUrl: string | null = null) =>
   render(DisplayView, { screen: current, now: NOW, looks, demoUrl });
 
 describe("DisplayView", () => {
-  test("draws every beat of the demo", () => {
-    for (const beat of demoScript) {
-      const { unmount } = renderScreen(beat.show(NOW));
-      unmount();
-    }
-  }, DEMO_TIMEOUT_MS);
+  test(
+    "draws every beat of the demo",
+    () => {
+      for (const beat of demoScript) {
+        const { unmount } = renderScreen(beat.show(NOW));
+        unmount();
+      }
+    },
+    DEMO_TIMEOUT_MS,
+  );
 
   test("asks for the pairing code and offers the demo", () => {
     const pairing = TvScreen.Pairing({

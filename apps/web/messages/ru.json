@@ -190,7 +190,7 @@
   "landing_home_how_step_3_copy": "Телефоны становятся контроллерами, а ходы и счёт остаются синхронными.",
   "landing_home_made_for_kicker": "Для кого",
   "landing_home_made_for_title": "Для компаний, которые хотят играть сразу, а не настраивать софт.",
-  "landing_home_made_for_body": "Используй PartyRound для удалённых встреч, домашних вечеринок, разминок в классе, командных ледоколов или семейного игрового вечера. Всё намеренно легко: открой комнату, собери людей, играй.",
+  "landing_home_made_for_body": "Используй PartyRound для удалённых встреч, домашних вечеринок, разминок в классе, командных ледоколов или семейного игрового вечера. Всё намеренно легко: открой комнату, собери людей, играй. Если все в одной комнате, выведи игру на телевизор, ноутбук или проектор.",
   "landing_home_made_for_create": "Создать бесплатный аккаунт",
   "landing_home_made_for_browse": "Смотреть игры",
   "landing_home_made_for_remote_label": "Друзья онлайн",
@@ -202,7 +202,7 @@
   "landing_home_made_for_teams_label": "Командные встречи",
   "landing_home_made_for_classes_label": "Занятия",
   "landing_home_made_for_tile_remote": "Играй во время звонка",
-  "landing_home_made_for_tile_parties": "Телефоны становятся контроллерами",
+  "landing_home_made_for_tile_parties": "Телефоны играют, телевизор показывает комнату",
   "landing_home_made_for_tile_teams": "Разогрей комнату",
   "landing_home_made_for_tile_classes": "Сделай повторение игровым",
   "landing_home_modes_kicker": "Что сейчас открыто",
@@ -915,5 +915,10 @@
   "display_pairing_demo": "Ещё нет комнаты? Посмотрите демо",
   "display_demo_exit": "Выйти из демо",
   "display_fullscreen_enter": "Во весь экран",
-  "display_fullscreen_exit": "Выйти из полноэкранного режима"
+  "display_fullscreen_exit": "Выйти из полноэкранного режима",
+  "landing_home_schema_feature_5": "Режим большого экрана для телевизора, ноутбука, проектора и Apple TV",
+  "dashboard_prepare_screen_title": "Большой экран",
+  "dashboard_prepare_screen_body": "Покажите комнату на телевизоре, ноутбуке или проекторе — или посмотрите демо.",
+  "display_host_open_here": "Открыть экран комнаты здесь",
+  "display_host_open_here_aria": "Открыть экран этой комнаты в новой вкладке"
 }

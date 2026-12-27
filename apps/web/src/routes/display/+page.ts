@@ -3,6 +3,8 @@ import type { PageLoad } from "./$types";
 
 // `?demo=1` plays the built-in demo loop instead of pairing with a room.
 const DEMO_PARAM = "demo";
+// `?pair=ROOM` pairs this tab with the host's room on its own (the host opened it from there).
+const PAIR_PARAM = "pair";
 // `&beat=7` holds one beat of the demo still, for screenshots and design reviews.
 const BEAT_PARAM = "beat";
 
@@ -20,6 +22,7 @@ export const load: PageLoad = ({ url }) => {
   return {
     mode: demo ? DisplayMode.Demo() : DisplayMode.Live(),
     beat: demo ? beatOf(url) : null,
+    pairRoom: demo ? null : url.searchParams.get(PAIR_PARAM),
     demoUrl: `${url.pathname}?${DEMO_PARAM}=1`,
     liveUrl: url.pathname,
   };

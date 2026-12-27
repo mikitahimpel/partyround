@@ -15,6 +15,12 @@
       title: m.nights_title,
       body: m.dashboard_prepare_nights_body,
     },
+    {
+      href: "/display",
+      image: "/images/props/invite-code-tile.png",
+      title: m.dashboard_prepare_screen_title,
+      body: m.dashboard_prepare_screen_body,
+    },
   ] as const;
 </script>
 
