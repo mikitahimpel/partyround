@@ -43,7 +43,7 @@ const NewPackFields = { title: LibraryTitle, language: Locale };
 const newPackRoundFor = <Id extends GameModeId>(gameId: Id) =>
   Schema.Struct({
     gameId: Schema.Literal(gameId),
-    newPack: Schema.Struct({ ...NewPackFields, content: contents[gameId].content }),
+    newPack: Schema.Struct({ ...NewPackFields, content: contents[gameId].input }),
     settings: settingsOf(gameId),
   });
 

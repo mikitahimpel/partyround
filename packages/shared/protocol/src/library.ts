@@ -48,6 +48,22 @@ const createFor = <Id extends GameModeId>(gameId: Id) =>
 const packFor = <Id extends GameModeId>(gameId: Id) =>
   Schema.Struct({ ...storedFields, ...draftFields, ...contentOf(gameId) });
 
+const inputFor = <Id extends GameModeId>(gameId: Id) =>
+  Schema.Struct({
+    ...draftFields,
+    gameId: Schema.Literal(gameId),
+    content: contents[gameId].input,
+  });
+
+// A draft as tools write it: any picture may still be a `{ generate }` request, which the server
+// draws and stores before the pack is checked as a `PackDraft`.
+export const PackDraftInput = Schema.Union([
+  inputFor("who-am-i"),
+  inputFor("quiz"),
+  inputFor("signal"),
+]);
+export type PackDraftInput = typeof PackDraftInput.Type;
+
 // What an author writes, and the JSON file a pack exports to and imports from: the game's own
 // `PackContent` under `content`, picked by `gameId`.
 export const PackDraft = Schema.Union([draftFor("who-am-i"), draftFor("quiz"), draftFor("signal")]);

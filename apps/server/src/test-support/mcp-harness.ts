@@ -17,6 +17,7 @@ import {
 import { PublicUrls, publicUrlsFrom } from "../lib/runtime/public-urls";
 import { fakeAiGateway, fakeAiQuota, fakeRoomGateway, fakeRoomService } from "./fakes";
 import { lobbyRoom } from "./fixtures";
+import { imageServices } from "./image-fakes";
 import { libraryServices } from "./library-fakes";
 
 export const TEST_AUTH_URL = "https://partyround.test/api/auth";
@@ -44,8 +45,10 @@ export const STARTED_ROOM_CODE = "NEW123";
 export const mcpLibrary = (
   packs: ReadonlyArray<Pack> = [],
   nights: ReadonlyArray<GameNight> = [],
+  images = imageServices(),
 ) =>
   libraryServices(packs, nights).pipe(
+    Layer.provideMerge(images),
     Layer.provide(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: STARTED_ROOM_CODE }])),
     Layer.provide(fakeRoomGateway()),
     // The pack generator is built with the library, though no MCP tool asks it.

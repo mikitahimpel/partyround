@@ -4,6 +4,7 @@ import type { Room } from "@partyround/schema";
 import type { RoomSetupRequest } from "../game";
 import { fakeRoomGateway, fakeRoomService } from "../../../test-support/fakes";
 import { lobbyRoom, owner } from "../../../test-support/fixtures";
+import { imageServices } from "../../../test-support/image-fakes";
 import {
   memoryGameNightRepository,
   memoryPackRepository,
@@ -27,6 +28,7 @@ const setup = Effect.gen(function* () {
     Layer.provideMerge(PackService.layer),
     Layer.provide(memoryPackRepository([rolesPack, quizPack, deckPack])),
     Layer.provide(memoryGameNightRepository([fridayNight])),
+    Layer.provide(imageServices()),
     Layer.provide(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: CREATED_CODE }])),
     Layer.provide(fakeRoomGateway({ loadPack: record("load"), switchGame: record("switch") })),
   );

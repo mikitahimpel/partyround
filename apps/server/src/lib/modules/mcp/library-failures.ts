@@ -1,4 +1,5 @@
 import { Effect, Match, Schema } from "effect";
+import { ImageFetchError, ImageRejectedError } from "../image";
 import {
   GameNightNotFoundError,
   LibraryRejectedError,
@@ -18,6 +19,8 @@ const ExplainedError = Schema.Union([
   PackInUseError,
   LibraryRejectedError,
   McpRateLimited,
+  ImageRejectedError,
+  ImageFetchError,
 ]);
 type ExplainedError = typeof ExplainedError.Type;
 
@@ -35,6 +38,9 @@ const explain = (error: ExplainedError): LibraryToolFailure =>
         message: `A game night plays pack "${id}"; take it out of the night first`,
       }),
     LibraryRejectedError: ({ message }) => new McpRequestRejected({ message }),
+    ImageRejectedError: ({ message }) => new McpRequestRejected({ message }),
+    ImageFetchError: ({ message }) =>
+      new McpRequestRejected({ message: `Could not fetch the picture: ${message}` }),
     McpRateLimited: ({ retryAfterSeconds }) =>
       new McpRequestRejected({
         message: `Too many changes; try again in ${retryAfterSeconds} seconds`,

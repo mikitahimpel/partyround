@@ -29,7 +29,7 @@ export { QuizGeneratorService, hashQuestion } from "./ai/quiz-generator";
 export { QuizChatService, QuizChatMessage, QuizChatReplySpec } from "./ai/quiz-chat";
 export { RoleSuggesterService } from "./ai/role-suggester";
 export { SignalDeckGeneratorService, type SignalDeckRequest } from "./ai/signal-deck-generator";
-export { CoverImageService, makeCoverImageLayer } from "./ai/cover-image";
+export { CoverImageService } from "./ai/cover-image";
 export * from "./game-errors";
 export {
   AiGateway,

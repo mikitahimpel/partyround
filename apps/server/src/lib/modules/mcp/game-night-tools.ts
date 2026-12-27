@@ -1,13 +1,13 @@
 import { DateTime, Effect, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
 import {
-  type CreatePackPayload,
   type GameNight,
   type GameNightDraft,
   GameNightId,
   type NightRound,
+  type PackDraftInput,
 } from "@partyround/protocol";
-import { GameNightService, PackService, RoomPlanService } from "../library";
+import { GameNightService, PackPictures, PackService, RoomPlanService } from "../library";
 import { asToolOutcome } from "./library-failures";
 import {
   Deleted,
@@ -23,7 +23,7 @@ import { LibraryToolFailure } from "./mcp-errors";
 import { McpLinks, type McpLinksShape } from "./mcp-links";
 import { McpPrincipal } from "./mcp-principal";
 import { McpQuota } from "./mcp-quota";
-import { packSummary } from "./pack-tools";
+import { fromMcp, packSummary } from "./pack-tools";
 
 const NightRef = { id: GameNightId.annotate({ description: "The game night's id" }) };
 
@@ -158,6 +158,7 @@ export const GameNightWriteToolkitLive = GameNightWriteToolkit.toLayer(
   Effect.gen(function* () {
     const nights = yield* GameNightService;
     const packs = yield* PackService;
+    const pictures = yield* PackPictures;
     const plans = yield* RoomPlanService;
     const links = yield* McpLinks;
     const quota = yield* McpQuota;
@@ -165,11 +166,12 @@ export const GameNightWriteToolkitLive = GameNightWriteToolkit.toLayer(
     const writing = <A, E, R>(change: (owner: string) => Effect.Effect<A, E, R>) =>
       quota.consume("writes").pipe(Effect.andThen(ownerId), Effect.flatMap(change), asToolOutcome);
 
-    // The parameters already checked the new pack against its game, so the payload is whole;
-    // the cast only joins `gameId` back to the content it picked.
+    // The parameters already checked the new pack against its game, so the input is whole; the
+    // cast only joins `gameId` back to the content it picked. Pictures to draw are drawn first.
     const saveNewPack = (owner: string, round: Extract<RoundInput, { newPack: unknown }>) => {
-      const payload = { ...round.newPack, gameId: round.gameId, source: "mcp" };
-      return packs.create(owner, payload as CreatePackPayload).pipe(
+      const input = { ...round.newPack, gameId: round.gameId } as PackDraftInput;
+      return pictures.resolve(owner, input).pipe(
+        Effect.flatMap((draft) => packs.create(owner, fromMcp(draft))),
         Effect.map((pack): ResolvedRound => ({
           round: { gameId: round.gameId, packId: pack.id, ...withSettings(round) } as NightRound,
           saved: packSummary(links, pack),

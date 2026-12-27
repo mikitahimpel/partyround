@@ -1,6 +1,7 @@
 import { Context, Layer } from "effect";
 import type { GameModeId } from "@partyround/schema";
-import { PublicUrls } from "../../runtime/public-urls";
+import { imagePath } from "@partyround/protocol";
+import { PublicUrls, type PublicUrlsShape } from "../../runtime/public-urls";
 
 // The public page that explains each game in the web app.
 const GAME_PAGES: { readonly [Id in GameModeId]: string } = {
@@ -28,9 +29,11 @@ export interface McpLinksShape {
   readonly hostRoom: (code: string) => string;
   readonly joinRoom: (code: string) => string;
   readonly display: () => string;
+  /** The picture's bytes, served by the API. */
+  readonly image: (imageId: string) => string;
 }
 
-const linksFor = (web: string): McpLinksShape => ({
+const linksFor = ({ web, api }: PublicUrlsShape): McpLinksShape => ({
   game: (gameId) => `${web}${GAME_PAGES[gameId]}`,
   dashboard: () => `${web}${DASHBOARD_PATH}`,
   library: () => `${web}${LIBRARY_PATH}`,
@@ -40,13 +43,11 @@ const linksFor = (web: string): McpLinksShape => ({
   hostRoom: (code) => `${web}${HOST_ROOM_PATH}/${code}`,
   joinRoom: (code) => `${web}${JOIN_PATH}/${code}`,
   display: () => `${web}${DISPLAY_PATH}`,
+  image: (imageId) => `${api}${imagePath(imageId)}`,
 });
 
 export class McpLinks extends Context.Service<McpLinks, McpLinksShape>()("McpLinks") {
-  static readonly layer = Layer.effect(
-    McpLinks,
-    PublicUrls.useSync(({ web }) => linksFor(web)),
-  );
+  static readonly layer = Layer.effect(McpLinks, PublicUrls.useSync(linksFor));
 }
 
 export const gameRulesUri = (gameId: GameModeId) => `partyround://games/${gameId}/rules`;

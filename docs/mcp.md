@@ -60,6 +60,7 @@ Every result carries a `link` to the item in the PartyRound web app.
 | `update_game_night` | Replaces a game night                                                                     |
 | `delete_game_night` | Deletes a game night                                                                      |
 | `start_game_night`  | Opens a room with the first game loaded: join code and links for host, players and TV     |
+| `upload_image`      | Stores a picture (`base64` bytes or a public https `url`) and returns its `imageId`       |
 
 Pack content is validated with the same schema the web editor uses. A rejected pack comes back
 as a tool error that names the field and the limit (for example a ninth option under
@@ -67,6 +68,31 @@ as a tool error that names the field and the limit (for example a ninth option u
 Library refusals come back the same way: an unknown or another user's pack or night ("No pack
 … in this account"), a pack a night still plays, a round whose pack is for another game.
 Packs Claude saves are marked with the source `mcp` and show a "Claude" badge in the Library.
+
+### Pictures
+
+Quiz questions and their options, Who Am I roles and Signal candidate words can carry a picture
+under `image` (each game's `authoringGuide` says where). A picture is either:
+
+- `{ "imageId": "…", "alt": "…" }`: a picture already in the account, from `upload_image` or the
+  web editor. Another user's id is refused.
+- `{ "generate": "<prompt>", "alt": "…" }`: `create_pack`, `update_pack` and `newPack` rounds draw
+  it with the configured image model while saving, store it like an upload and save the pack with
+  its `imageId`. The prompt becomes the alt text unless `alt` is given.
+
+`upload_image` takes exactly one of:
+
+- `base64`: the file's bytes, at most 5 MB.
+- `url`: a public `https` address the server downloads. Only port 443 and host names are
+  accepted (no IP addresses, `localhost`, `.local` or `.internal` names). Every redirect is
+  checked again, at most 3 are followed, the download stops at 5 MB and after 10 seconds.
+
+Either way the server reads the bytes, not the label: a file must really be PNG, JPEG, WebP or
+GIF, whole (a cut or padded file is refused), and at most 8192 pixels on a side. A game never
+holds an outside URL; players' phones and the TV load pictures from `/api/images/{imageId}`.
+
+Example: "Prepare a quiz about European flags with a picture for every option" makes Claude
+save a quiz whose options carry `{ "generate": "The flag of Portugal, flat, no text" }`.
 
 ### Resources and prompts
 
@@ -88,7 +114,8 @@ links.
 ## Limits
 
 Per user, every 10 minutes: 600 MCP requests and 120 writes. Over the limit, requests get
-HTTP 429 with `Retry-After`.
+HTTP 429 with `Retry-After`. Drawn pictures share the web app's image quota: 60 every 10 minutes,
+enough for a fully illustrated 50-question quiz.
 
 ## How it works
 

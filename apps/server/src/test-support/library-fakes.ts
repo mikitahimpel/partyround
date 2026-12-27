@@ -4,6 +4,7 @@ import {
   GameNightRepository,
   GameNightService,
   PackGenerator,
+  PackPictures,
   PackRepository,
   PackService,
   RoomPlanService,
@@ -80,5 +81,7 @@ export const libraryServices = (
     Layer.provide(memoryPackRepository(packs, plannedIn(nightStore))),
     Layer.provide(memoryGameNightRepository([], nightStore)),
   );
-  return Layer.mergeAll(RoomPlanService.layer, PackGenerator.layer).pipe(Layer.provideMerge(core));
+  return Layer.mergeAll(RoomPlanService.layer, PackGenerator.layer, PackPictures.layer).pipe(
+    Layer.provideMerge(core),
+  );
 };

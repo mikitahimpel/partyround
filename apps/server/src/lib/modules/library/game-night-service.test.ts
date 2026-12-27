@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
+import { imageServices } from "../../../test-support/image-fakes";
 import {
   memoryGameNightRepository,
   memoryPackRepository,
@@ -14,6 +15,7 @@ const service = () =>
     Layer.provide(PackService.layer),
     Layer.provide(memoryPackRepository([rolesPack, quizPack, deckPack])),
     Layer.provide(memoryGameNightRepository()),
+    Layer.provide(imageServices()),
   );
 
 const { id: _id, ownerId: _owner, createdAt: _c, updatedAt: _u, ...draft } = fridayNight;

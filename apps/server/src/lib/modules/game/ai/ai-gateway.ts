@@ -51,8 +51,8 @@ export class AiGateway extends Context.Service<
       const quizRepository = yield* QuizRepository;
       const signalDecks = yield* SignalDeckGeneratorService;
 
-      const coverFor = (prompt: string | undefined) =>
-        prompt === undefined ? Effect.undefined : coverImages.generate(prompt);
+      const coverFor = (ownerId: string, prompt: string | undefined) =>
+        prompt === undefined ? Effect.undefined : coverImages.generate(ownerId, prompt);
 
       const draftQuiz = Effect.fn("AiGateway.draftQuiz")(function* (request: QuizDraftRequest) {
         const excludeHashes = yield* quizRepository.getSeenQuestionHashes(request.userId);
@@ -65,7 +65,7 @@ export class AiGateway extends Context.Service<
           const hashes = spec.questions.map((question) => hashQuestion(question.question));
           yield* quizRepository.recordSeenQuestions(request.userId, hashes);
         }
-        const coverImageUrl = yield* coverFor(spec.coverImagePrompt);
+        const coverImageUrl = yield* coverFor(request.userId, spec.coverImagePrompt);
         return {
           questions: spec.questions,
           coverImagePrompt: spec.coverImagePrompt,
