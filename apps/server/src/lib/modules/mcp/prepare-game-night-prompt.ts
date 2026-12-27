@@ -30,7 +30,8 @@ Work through the PartyRound tools:
 1. Call list_games. Read each chosen game's rules and authoring guide, and its pack content \
 JSON Schema, before writing anything for it.
 2. Check list_packs for packs you can reuse; otherwise write new content and save it with \
-create_pack, one pack per game per night. Keep within every limit the schema states. If a call \
+create_pack (or inline as newPack rounds of create_game_night), one pack per game per night. \
+Keep within every limit the schema states. If a call \
 returns a validation error, fix the named field and call it again.
 3. Assemble each night with create_game_night: a title, the date if one was given, short host \
 notes, and its rounds in playing order.

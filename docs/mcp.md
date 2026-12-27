@@ -38,7 +38,8 @@ PartyRound consent screen in your browser.
 | `library:write`  | create, change, duplicate and delete packs and game nights; start them |
 | `offline_access` | stay connected (refresh tokens) until you disconnect it                |
 
-A client granted only `library:read` does not see the write tools.
+A client granted only `library:read` sees `list_games`, `list_packs`, `get_pack`,
+`list_game_nights` and `get_game_night`, and none of the write tools.
 
 ## Tools
 
@@ -55,14 +56,17 @@ Every result carries a `link` to the item in the PartyRound web app.
 | `duplicate_pack`    | Copies a pack                                                                             |
 | `list_game_nights`  | Your game nights                                                                          |
 | `get_game_night`    | One game night with its rounds                                                            |
-| `create_game_night` | Title, date, notes and rounds, each `{ gameId, packId }` or a new pack inline             |
+| `create_game_night` | Title, ISO date, notes and rounds, each `{ gameId, packId }` or `{ gameId, newPack }`     |
 | `update_game_night` | Replaces a game night                                                                     |
 | `delete_game_night` | Deletes a game night                                                                      |
-| `start_game_night`  | Opens a room for the night: join code and links for the host, players and TV pairing      |
+| `start_game_night`  | Opens a room with the first game loaded: join code and links for host, players and TV     |
 
 Pack content is validated with the same schema the web editor uses. A rejected pack comes back
-as a tool error that names the field and the limit (for example
-`content.questions[3].options: Expected at most 8 items`), so Claude can fix it and try again.
+as a tool error that names the field and the limit (for example a ninth option under
+`pack.content.questions[0].options`: at most 8 items), so Claude can fix it and try again.
+Library refusals come back the same way: an unknown or another user's pack or night ("No pack
+… in this account"), a pack a night still plays, a round whose pack is for another game.
+Packs Claude saves are marked with the source `mcp` and show a "Claude" badge in the Library.
 
 ### Resources and prompts
 
@@ -75,8 +79,9 @@ as a tool error that names the field and the limit (for example
 > Prepare three game nights for my 25-person design team, in English, playful but work-safe.
 > Use Quiz, Who Am I and Signal each night.
 
-Claude calls `list_games`, writes and saves one pack per game per night with `create_pack`,
-assembles three nights with `create_game_night`, and answers with links to each night. When
+Claude calls `list_games`, writes and saves one pack per game per night with `create_pack` (or
+inline in `create_game_night`), assembles three nights with `create_game_night`, and answers
+with links to each night. When
 you're ready to play, ask "start the first night": `start_game_night` returns the join code and
 links.
 
@@ -93,7 +98,9 @@ HTTP 429 with `Retry-After`.
 - `apps/server/src/mcp-do.ts` hosts the Effect `McpServer` (`effect/ai`): the sessionful MCP
   revisions keep sessions in memory, so each user's requests reach one instance.
 - `apps/server/src/lib/modules/mcp` defines the tools (`Tool`/`Toolkit` with Effect Schemas),
-  resources, the prompt, the request gate (token, grant, quota) and the scopes.
+  resources, the prompt, the request gate (token, grant, quota) and the scopes. The library
+  tools call the same `PackService`, `GameNightService` and `RoomPlanService` as the web app,
+  and their parameters reuse the protocol's `PackDraft` and each game's `PackContent`.
 - OAuth is `@better-auth/mcp` (built on `@better-auth/oauth-provider`) with the `jwt` plugin:
   dynamic client registration, PKCE, JWT access tokens bound to the `/api/mcp` resource. The
   consent screen is `apps/web/src/routes/oauth/consent`.
