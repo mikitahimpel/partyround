@@ -13,7 +13,7 @@ import {
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { splitStandings } from "./standings-split.ts";
+import { splitStandings } from "@partyround/display-screen";
 
 const COLUMN_WIDTH = 380;
 const PODIUM_BOX = { width: 620, height: 620 };

@@ -14,7 +14,7 @@ import {
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-import { awardLine, guesserTokens, lockedLabel } from "./stage-model.ts";
+import { awardLine, guesserTokens, lockedLabel } from "@partyround/game-signal-display";
 import { Candidates, Clues } from "./words.tsx";
 
 type Sending = typeof SignalView.cases.Sending.Type;

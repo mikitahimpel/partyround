@@ -1,0 +1,48 @@
+<script lang="ts">
+  import type { ConnectionState } from "@partyround/client-session";
+  import {
+    gameEyebrowOf,
+    roomHeaderOf,
+    stageKeyOf,
+    type RoomCard,
+    type RoomStage,
+    type StatusLooks,
+  } from "@partyround/display-screen";
+  import { stageIn, stageOut } from "../kit/motion";
+  import ScreenFrame from "../kit/screen-frame.svelte";
+  import RoomHeader from "./room-header.svelte";
+  import StageView from "./stage-view.svelte";
+
+  type Props = {
+    room: RoomCard;
+    connection: ConnectionState;
+    stage: RoomStage;
+    now: number;
+    looks: StatusLooks;
+  };
+  let { room, connection, stage, now, looks }: Props = $props();
+
+  const roomHeader = $derived(roomHeaderOf(room, connection, stage, gameEyebrowOf));
+</script>
+
+<ScreenFrame>
+  {#snippet header()}
+    <RoomHeader header={roomHeader} />
+  {/snippet}
+  <!-- A new key plays the stage transition; the same key updates the stage in place. Stages
+    overlap while one leaves and the next arrives, so the change reads as one move. -->
+  {#key stageKeyOf(stage)}
+    <div class="stage" in:stageIn out:stageOut>
+      <StageView {room} {connection} {stage} {now} {looks} />
+    </div>
+  {/key}
+</ScreenFrame>
+
+<style>
+  .stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+</style>

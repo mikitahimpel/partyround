@@ -2,8 +2,8 @@ import { PODIUM_LAST_RANK } from "@partyround/game-core";
 import { StyleSheet } from "react-native";
 import Animated from "react-native-reanimated";
 
-import type { RankedRow } from "../podium.ts";
-import { stageColors } from "../theme/stage.ts";
+import type { RankedRow } from "@partyround/display-model";
+import { stageColors } from "@partyround/display-model";
 import { FacePill, inkOn, type PillFace } from "./face-pill.tsx";
 import { reorder } from "./motion.ts";
 import { StageText } from "./stage-text.tsx";

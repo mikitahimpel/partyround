@@ -13,6 +13,8 @@
     signalOf,
     type RoomSignal,
   } from "$lib/modules/room";
+  import { MonitorPlay } from "@lucide/svelte";
+  import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display";
   import * as m from "$lib/paraglide/messages";
 
@@ -66,6 +68,15 @@
 >
   {#snippet actions()}
     {#if room && isOwner}
+      <Button
+        href="/display?pair={encodeURIComponent(room.code)}"
+        target="_blank"
+        variant="secondary"
+        size="sm"
+        aria-label={m.display_host_open_here_aria()}
+      >
+        <MonitorPlay />{m.display_host_open_here()}
+      </Button>
       <PairDisplayDialog roomCode={room.code} />
     {/if}
   {/snippet}

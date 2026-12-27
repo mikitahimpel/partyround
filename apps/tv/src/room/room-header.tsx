@@ -1,7 +1,7 @@
 import { Eyebrow, stageColors, StageText } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-import { type DotTone, HeaderSide, type RoomHeaderModel } from "./room-header-model.ts";
+import { type DotTone, HeaderSide, type RoomHeaderModel } from "@partyround/display-screen";
 
 const BRAND_DOT_SIZE = 18;
 

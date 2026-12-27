@@ -4,18 +4,18 @@
 /// <reference path="./assets.d.ts" />
 import type { ImageSourcePropType } from "react-native";
 
-import gameRoomHero from "../../assets/props/game-room-hero.webp";
-import hostPassStage from "../../assets/props/host-pass-stage-cutout.webp";
-import inviteCodeTile from "../../assets/props/invite-code-tile.webp";
-import runRound from "../../assets/props/landing-how-run-round.webp";
-import lobbyInviteStage from "../../assets/props/lobby-invite-stage.webp";
-import mysteryRoleToken from "../../assets/props/mystery-role-token.webp";
-import playerNameToken from "../../assets/props/player-name-token.webp";
-import questionCardStack from "../../assets/props/question-card-stack.webp";
-import quizPodiumStage from "../../assets/props/quiz-podium-stage-cutout.webp";
-import timerPuck from "../../assets/props/timer-puck.webp";
-import whoAmIStage from "../../assets/props/who-am-i-stage-cutout.webp";
-import type { PropName } from "./prop-faces.ts";
+import gameRoomHero from "@partyround/display-model/assets/props/game-room-hero.webp";
+import hostPassStage from "@partyround/display-model/assets/props/host-pass-stage-cutout.webp";
+import inviteCodeTile from "@partyround/display-model/assets/props/invite-code-tile.webp";
+import runRound from "@partyround/display-model/assets/props/landing-how-run-round.webp";
+import lobbyInviteStage from "@partyround/display-model/assets/props/lobby-invite-stage.webp";
+import mysteryRoleToken from "@partyround/display-model/assets/props/mystery-role-token.webp";
+import playerNameToken from "@partyround/display-model/assets/props/player-name-token.webp";
+import questionCardStack from "@partyround/display-model/assets/props/question-card-stack.webp";
+import quizPodiumStage from "@partyround/display-model/assets/props/quiz-podium-stage-cutout.webp";
+import timerPuck from "@partyround/display-model/assets/props/timer-puck.webp";
+import whoAmIStage from "@partyround/display-model/assets/props/who-am-i-stage-cutout.webp";
+import type { PropName } from "@partyround/display-model";
 
 /** Every prop image, bundled once here so screens never import an asset path themselves. */
 export const propImages: Readonly<Record<PropName, ImageSourcePropType>> = {

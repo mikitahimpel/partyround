@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 
-import { stageColors } from "../theme/stage.ts";
+import { stageColors } from "@partyround/display-model";
 
 const CARD_RADIUS = 40;
 const CARD_BORDER = 2;

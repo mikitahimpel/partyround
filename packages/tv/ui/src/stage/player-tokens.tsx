@@ -1,11 +1,11 @@
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
-import { fitProp } from "../props/prop-faces.ts";
+import { fitProp } from "@partyround/display-model";
 import { Prop } from "../props/prop.tsx";
 import { itemEnter, useSpringTo } from "./motion.ts";
 import { StageText } from "./stage-text.tsx";
-import { TOKEN_GAP, tokenWidthFor } from "./token-layout.ts";
+import { TOKEN_GAP, tokenWidthFor } from "@partyround/display-model";
 
 export interface TokenEntry {
   readonly id: string;

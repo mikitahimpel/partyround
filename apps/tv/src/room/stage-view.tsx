@@ -1,10 +1,15 @@
 import type { ConnectionState } from "@partyround/client-session";
 
-import { type RoomCard, RoomStage } from "../display/tv-screen.ts";
-import { boardOf } from "../games/game-models.ts";
+import {
+  FinishedScene,
+  finishedSceneOf,
+  type RoomCard,
+  RoomStage,
+  waitingLookOf,
+} from "@partyround/display-screen";
 import { GameStageView } from "../games/tv-games.tsx";
-import { joiningLook, offlineLook } from "../screens/status-looks.ts";
 import { StatusStage } from "../screens/status-screens.tsx";
+import { tvLooks } from "../state/display-atoms.ts";
 import { CountdownStage } from "./countdown-stage.tsx";
 import { LobbyStage } from "./lobby-stage.tsx";
 import { PodiumStage } from "./podium-stage.tsx";
@@ -18,23 +23,23 @@ type StageViewProps = {
 
 type Finished = Extract<RoomStage, { readonly _tag: "Finished" }>;
 
-// A game with points ends on a podium; one without (Who Am I) ends on its own last view.
 function FinishedStage({ stage, now }: { readonly stage: Finished; readonly now: number }) {
-  const board = boardOf(stage.game, stage.seats);
-  if (board._tag === "Scores") {
-    return <PodiumStage rows={board.rows} />;
-  }
-  return <GameStageView stage={stage.game} seats={stage.seats} now={now} timerEndsAt={null} />;
+  return FinishedScene.$match(finishedSceneOf(stage), {
+    Podium: ({ rows }) => <PodiumStage rows={rows} />,
+    LastView: ({ game }) => (
+      <GameStageView stage={game} seats={stage.seats} now={now} timerEndsAt={null} />
+    ),
+  });
 }
 
 function WaitingStage({ connection }: { readonly connection: ConnectionState }) {
-  const look = connection._tag === "Closed" ? offlineLook : joiningLook;
-  return <StatusStage look={look} />;
+  return <StatusStage look={waitingLookOf(tvLooks, connection)} />;
 }
 
 export function StageView({ room, connection, stage, now }: StageViewProps) {
   return RoomStage.$match(stage, {
     Waiting: () => <WaitingStage connection={connection} />,
+    SwitchingGame: () => <StatusStage look={tvLooks.switchingGame} />,
     Lobby: ({ seats }) => <LobbyStage room={room} seats={seats} />,
     Starting: ({ startsAt }) => (
       <CountdownStage gameTitle={room.gameTitle} startsAt={startsAt} now={now} />

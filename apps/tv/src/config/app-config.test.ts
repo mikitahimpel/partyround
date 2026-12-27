@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { joinUrlOf, pairUrlOf, readAppConfig } from "./app-config.ts";
+import { readAppConfig } from "./app-config.ts";
 
 describe("app config", () => {
   it("defaults to the local web app and its proxied API", () => {
@@ -23,10 +23,8 @@ describe("app config", () => {
     expect(() => readAppConfig({ display: "kiosk" })).toThrow();
   });
 
-  it("builds the links phones open from the web origin", () => {
+  it("starts in the demo when asked to", () => {
     const config = readAppConfig({ webUrl: "https://partyround.app", display: "demo" });
-    expect(pairUrlOf(config, "K7 Q2")).toBe("https://partyround.app/app/pair?code=K7%20Q2");
-    expect(joinUrlOf(config, "ABCD")).toBe("https://partyround.app/join/ABCD");
     expect(config.startsIn).toBe("demo");
   });
 });

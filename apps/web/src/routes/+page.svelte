@@ -54,6 +54,7 @@
         m.landing_home_schema_feature_2(),
         m.landing_home_schema_feature_3(),
         m.landing_home_schema_feature_4(),
+        m.landing_home_schema_feature_5(),
       ],
     }),
     gameListSchema(page.url.origin, m.landing_home_schema_itemlist_name(), gamePages),

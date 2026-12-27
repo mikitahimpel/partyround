@@ -1,8 +1,8 @@
+import { optionKey } from "@partyround/game-quiz-display";
 import type { PublicQuizQuestion } from "@partyround/schema";
 import { answerColor, Arrive, FacePill, stageColors, StageText } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-const OPTION_KEYS = ["A", "B", "C", "D", "E", "F"] as const;
 const KEY_SIZE = 72;
 const EDGE_WIDTH = 14;
 const CARD_RADIUS = 36;
@@ -10,9 +10,6 @@ const CARD_RADIUS = 36;
 const FOUR_ACROSS = 4;
 const LABEL_SHRINK = 0.55;
 const LABEL_STAGGER_MS = 60;
-
-export const optionKey = (position: number): string =>
-  OPTION_KEYS[position] ?? String(position + 1);
 
 function Option({ label, position }: { readonly label: string; readonly position: number }) {
   const edge = answerColor(position);

@@ -4,15 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./model": "./src/model.ts",
-    "./demo": "./src/demo/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@partyround/design-tokens": "workspace:*",
+    "@partyround/display-model": "workspace:*",
     "@partyround/game-core": "workspace:*",
     "effect": "catalog:",
     "uqr": "catalog:"

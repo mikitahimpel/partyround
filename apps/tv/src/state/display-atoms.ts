@@ -1,25 +1,16 @@
-import { Clock, Stream } from "effect";
-import { Atom } from "effect/reactivity";
+import {
+  appleTvSurface,
+  linksOf,
+  makeDisplayModeAtom,
+  makeLiveScreenAtom,
+  modeOfName,
+  statusLooksFor,
+} from "@partyround/display-screen";
 
 import { appConfig } from "../config/app-config.ts";
-import {
-  type DisplayMode,
-  type DisplayModeEvent,
-  modeOfName,
-  transitionMode,
-} from "../display/display-mode.ts";
 
-const CLOCK_TICK = "250 millis";
+export const displayModeAtom = makeDisplayModeAtom(modeOfName(appConfig.startsIn));
 
-const modeState = Atom.make<DisplayMode>(modeOfName(appConfig.startsIn)).pipe(Atom.keepAlive);
+export const liveScreenAtom = makeLiveScreenAtom(linksOf(appConfig.webUrl));
 
-/** Read for the current mode; write a `DisplayModeEvent` to move between live and demo. */
-export const displayModeAtom = Atom.writable(
-  (get) => get(modeState),
-  (context, event: DisplayModeEvent) =>
-    context.set(modeState, transitionMode(context.get(modeState), event)),
-);
-
-export const nowAtom = Atom.make(
-  Stream.tick(CLOCK_TICK).pipe(Stream.mapEffect(() => Clock.currentTimeMillis)),
-);
+export const tvLooks = statusLooksFor(appleTvSurface);
