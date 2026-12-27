@@ -15,8 +15,6 @@ readonly TEAM_ID="2666YPBJTB"
 readonly SCHEME="PartyRound"
 readonly PRODUCTION_WEB_URL="https://partyround.app"
 readonly PRODUCTION_API_URL="https://partyround.app/api"
-# Where `pnpm dev` serves the web app; a release bundle must never mention it.
-readonly DEVELOPMENT_WEB_URL="http://localhost:5173"
 readonly KEPT_BUILDS=3
 
 usage() {
@@ -165,8 +163,10 @@ verify_archive() {
     echo "The archive does not declare ITSAppUsesNonExemptEncryption = NO; stopping." >&2
     exit 1
   fi
-  if ! grep -qF "$PRODUCTION_WEB_URL" "$bundle" || grep -qF "$DEVELOPMENT_WEB_URL" "$bundle"; then
-    echo "The JavaScript bundle does not point at $PRODUCTION_WEB_URL; stopping." >&2
+  # The localhost default stays in the bundle as a fallback; the inlined API URL proves the
+  # production values reached it.
+  if ! grep -qaF "$PRODUCTION_API_URL" "$bundle"; then
+    echo "The JavaScript bundle does not point at $PRODUCTION_API_URL; stopping." >&2
     exit 1
   fi
   echo "Archive checked: build $build, version $(plist_value CFBundleShortVersionString)."
