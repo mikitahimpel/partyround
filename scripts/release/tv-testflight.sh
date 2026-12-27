@@ -128,23 +128,15 @@ generate_native_project() {
   (cd "$work/apps/tv" && pnpm exec expo prebuild --platform ios --clean)
 }
 
+# The archive is always built unsigned: automatic signing at archive time asks for a tvOS
+# development profile, which needs a registered Apple TV in the team. Distribution signing
+# happens at export, through the App Store Connect key, and needs no device.
 archive_app() {
-  local signing_flags=(CODE_SIGNING_ALLOWED=NO)
-  if ((!unsigned)); then
-    signing_flags=(
-      -allowProvisioningUpdates
-      -authenticationKeyPath "$key_path"
-      -authenticationKeyID "$ASC_KEY_ID"
-      -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-      CODE_SIGN_STYLE=Automatic
-      DEVELOPMENT_TEAM="$TEAM_ID"
-    )
-  fi
   (
     cd "$work/apps/tv/ios"
     xcodebuild -workspace "$SCHEME.xcworkspace" -scheme "$SCHEME" -configuration Release \
       -destination generic/platform=tvOS -archivePath "$archive" \
-      archive "${signing_flags[@]}"
+      archive CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="$TEAM_ID"
   )
 }
 
