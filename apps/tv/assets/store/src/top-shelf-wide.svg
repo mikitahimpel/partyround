@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2320" height="720" viewBox="0 0 2320 720">
+  <!-- The standard Top Shelf composition, centred on the wider canvas. -->
+  <rect width="2320" height="720" fill="#0f0d0b"/>
+  <image href="top-shelf.svg" x="200" y="0" width="1920" height="720"/>
+</svg>
