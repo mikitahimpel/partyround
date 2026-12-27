@@ -154,7 +154,11 @@ const callMcp = (accessToken?: string) =>
     return { response, admitted };
   });
 
-describe("OAuth for MCP clients", () => {
+// Each test runs the real better-auth on a fresh SQLite database with every migration; under a
+// full parallel run that takes longer than Vitest's default 5 seconds.
+const OAUTH_TEST_TIMEOUT_MS = 20_000;
+
+describe("OAuth for MCP clients", { timeout: OAUTH_TEST_TIMEOUT_MS }, () => {
   it.effect("connects a client: register, authorize, consent, token, MCP request", () =>
     Effect.gen(function* () {
       const flow = yield* makeFlow;
