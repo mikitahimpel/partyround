@@ -28,7 +28,9 @@ export const ImagesApi = HttpApiGroup.make("images").add(
     payload: UploadBody,
     success: StoredImage,
     error: ApiErrors,
-  }).middleware(Authentication),
+  })
+    .middleware(Authentication)
+    .annotate(strictPayload, STRICT_PARSE_OPTIONS),
   HttpApiEndpoint.post("generate", "/images/generate", {
     payload: GenerateImagePayload,
     success: StoredImage,
@@ -45,5 +47,7 @@ export const ImagesApi = HttpApiGroup.make("images").add(
     params: ImageParams,
     success: HttpApiSchema.NoContent,
     error: ApiErrors,
-  }).middleware(Authentication),
+  })
+    .middleware(Authentication)
+    .annotate(strictPayload, STRICT_PARSE_OPTIONS),
 );
