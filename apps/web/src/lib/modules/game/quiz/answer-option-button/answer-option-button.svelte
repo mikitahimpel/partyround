@@ -176,6 +176,19 @@
     overflow-wrap: anywhere;
   }
 
+  /* A picture card is half a phone wide: a smaller label that wraps between words only. */
+  .has-picture {
+    gap: var(--space-2);
+    padding: var(--space-2_5, var(--space-2));
+  }
+
+  .has-picture .answer-option__label {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
   .answer-option__mark {
     display: grid;
     place-items: center;
