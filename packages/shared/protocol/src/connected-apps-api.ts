@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import { ApiErrors } from "./errors";
 import { Authentication } from "./session";
+import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
 
 export const LIBRARY_READ_SCOPE = "library:read";
 export const LIBRARY_WRITE_SCOPE = "library:write";
@@ -40,6 +41,6 @@ export const ConnectedAppsApi = HttpApiGroup.make("connectedApps")
       params: ConnectedAppParams,
       success: HttpApiSchema.NoContent,
       error: ApiErrors,
-    }),
+    }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
   )
   .middleware(Authentication);
