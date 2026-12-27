@@ -1,5 +1,6 @@
 export * from "./client";
 export * from "./content";
+export * from "./content-images";
 export * from "./game-definition";
 export * from "./game-rulebook";
 export * from "./random";
@@ -22,3 +23,4 @@ export * from "./protocol/protocol-error";
 export * from "./protocol/server-message";
 export * from "./display/display-event";
 export * from "./display/display-view";
+export { ImageInput, ImageRef, ImageRequest, type ImageId } from "@partyround/schema";

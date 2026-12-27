@@ -1,6 +1,6 @@
 import { seededRandom, shuffle, type PlayerId } from "@partyround/game-core";
 import { normalizeName } from "./cards";
-import type { Card } from "./schema";
+import type { Card, DealtRole } from "./schema";
 
 // Each player writes for the next one in a shuffled circle, so nobody writes their own card.
 export const dealCards = (players: ReadonlyArray<PlayerId>, seed: number): ReadonlyArray<Card> => {
@@ -18,21 +18,26 @@ export const dealCards = (players: ReadonlyArray<PlayerId>, seed: number): Reado
   }));
 };
 
-const distinctNames = (names: ReadonlyArray<string>) => {
+const distinctRoles = (roles: ReadonlyArray<DealtRole>) => {
   const seen = new Set<string>();
-  return names.filter((name) => {
-    const key = normalizeName(name);
+  return roles.filter((role) => {
+    const key = normalizeName(role.name);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
 };
 
-// Blank cards take shuffled names in turn; with fewer names than cards the rest stay blank and
+const writtenSecret = (role: DealtRole): Card["secret"] =>
+  role.image === undefined
+    ? { _tag: "Written", name: role.name }
+    : { _tag: "Written", name: role.name, image: role.image };
+
+// Blank cards take shuffled roles in turn; with fewer roles than cards the rest stay blank and
 // their authors write them by hand.
-export const dealRoleNames = (
+export const dealRoles = (
   cards: ReadonlyArray<Card>,
-  names: ReadonlyArray<string>,
+  roles: ReadonlyArray<DealtRole>,
   seed: number,
 ): ReadonlyArray<Card> => {
   const taken = new Set(
@@ -40,13 +45,13 @@ export const dealRoleNames = (
       card.secret._tag === "Blank" ? [] : [normalizeName(card.secret.name)],
     ),
   );
-  const free = distinctNames(names).filter((name) => !taken.has(normalizeName(name)));
+  const free = distinctRoles(roles).filter((role) => !taken.has(normalizeName(role.name)));
   const drawn = shuffle(free, seededRandom(seed));
   let next = 0;
   return cards.map((card) => {
     if (card.secret._tag !== "Blank" || next >= drawn.length) return card;
-    const name = drawn[next] as string;
+    const role = drawn[next] as DealtRole;
     next += 1;
-    return { ...card, secret: { _tag: "Written", name } };
+    return { ...card, secret: writtenSecret(role) };
   });
 };

@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { ImageInput, ImageRef } from "@partyround/game-core";
 import { CANDIDATES_PER_ROUND, GRID_SIZE } from "../rules";
 
 const WORD_MAX_LENGTH = 24;
@@ -25,19 +26,46 @@ const hasDistinctWords = (deck: {
   return new Set(words).size === words.length;
 };
 
-export const Deck = Schema.Struct({
-  id: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(DECK_ID_MAX_LENGTH)),
-  title: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(DECK_TITLE_MAX_LENGTH)),
-  locale: DeckLocale,
-  candidates: Schema.Array(DeckWord).check(
-    Schema.isBetweenLength(CANDIDATES_PER_ROUND, MAX_CANDIDATES_PER_DECK),
-  ),
-  clues: Schema.Array(DeckWord).check(Schema.isBetweenLength(GRID_SIZE, MAX_CLUES_PER_DECK)),
-}).check(
-  Schema.makeFilter(hasDistinctWords, {
-    message: "Every word in a deck must be distinct, ignoring case",
-  }),
-);
+type DeckWords = {
+  readonly candidates: ReadonlyArray<string>;
+  readonly pictures?: ReadonlyArray<{ readonly word: string }> | undefined;
+};
+
+const picturedCandidates = (deck: DeckWords) => {
+  const candidates = new Set(deck.candidates.map(foldWord));
+  const pictured = (deck.pictures ?? []).map((picture) => foldWord(picture.word));
+  return (
+    pictured.every((word) => candidates.has(word)) && new Set(pictured).size === pictured.length
+  );
+};
+
+// Stored decks hold `ImageRef`s; authored ones may still ask for a `{ generate }` picture.
+const makeDeck = <Picture extends Schema.Codec<{ readonly word: string }, unknown>>(
+  picture: Picture,
+) =>
+  Schema.Struct({
+    id: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(DECK_ID_MAX_LENGTH)),
+    title: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(DECK_TITLE_MAX_LENGTH)),
+    locale: DeckLocale,
+    candidates: Schema.Array(DeckWord).check(
+      Schema.isBetweenLength(CANDIDATES_PER_ROUND, MAX_CANDIDATES_PER_DECK),
+    ),
+    clues: Schema.Array(DeckWord).check(Schema.isBetweenLength(GRID_SIZE, MAX_CLUES_PER_DECK)),
+    // Optional pictures for candidate words, shown on the TV when the round reveals the word.
+    pictures: Schema.optional(
+      Schema.Array(picture).check(Schema.isMaxLength(MAX_CANDIDATES_PER_DECK)),
+    ),
+  }).check(
+    Schema.makeFilter(hasDistinctWords, {
+      message: "Every word in a deck must be distinct, ignoring case",
+    }),
+    Schema.makeFilter(picturedCandidates, {
+      message: "Each picture names a different candidate word of the deck",
+    }),
+  );
+
+export const Deck = makeDeck(Schema.Struct({ word: DeckWord, image: ImageRef }));
+export const DeckInput = makeDeck(Schema.Struct({ word: DeckWord, image: ImageInput }));
 export type Deck = typeof Deck.Type;
 
 export const DeckSummary = Schema.Struct({
@@ -52,3 +80,7 @@ export const summarizeDeck = (deck: Deck): DeckSummary => ({
   title: deck.title,
   locale: deck.locale,
 });
+
+/** The picture for a candidate word, if the deck has one. */
+export const pictureFor = (deck: Deck, word: string): ImageRef | undefined =>
+  deck.pictures?.find((picture) => foldWord(picture.word) === foldWord(word))?.image;

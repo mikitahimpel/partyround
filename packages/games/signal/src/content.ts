@@ -3,9 +3,10 @@ import { defineContent } from "@partyround/game-core";
 import { CANDIDATES_PER_ROUND, CLUES_PER_ROUND, GRID_SIZE, MAX_CYCLES, MIN_CYCLES } from "./rules";
 import type { SignalAction } from "./schema/action";
 import { Cycles } from "./schema/config";
-import { Deck } from "./schema/deck";
+import { Deck, DeckInput } from "./schema/deck";
 
 export const SignalPackContent = Schema.Struct({ deck: Deck });
+export const SignalPackInput = Schema.Struct({ deck: DeckInput });
 export type SignalPackContent = typeof SignalPackContent.Type;
 
 export const SignalRoundSettings = Schema.Struct({ cycles: Schema.optional(Cycles) });
@@ -31,12 +32,16 @@ A Signal pack is one deck:
 - candidates: ${CANDIDATES_PER_ROUND}–80 concrete nouns the clues point to (30+ plays best).
 - clues: ${GRID_SIZE}–160 evocative words (adjectives, places, feelings) that can hint at many
   candidates at once (40+ plays best).
+- pictures (optional): [{ word, image }] for candidate words; the TV shows the target's picture
+  when the round reveals it. image is { imageId, alt } from upload_image or
+  { generate: "<prompt>", alt }. Each word must be one of the candidates.
 Every word is 1–24 characters, and no word may appear twice in the deck, ignoring case.
 Round settings: cycles (${MIN_CYCLES}–${MAX_CYCLES}) is how many times each player sends.`;
 
 export const SignalContent = defineContent({
   id: "signal",
   content: SignalPackContent,
+  input: SignalPackInput,
   settings: SignalRoundSettings,
   authoringGuide,
   toConfigure,

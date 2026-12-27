@@ -1,6 +1,6 @@
 import { Array as Arr, Order, Schema } from "effect";
 import { defineContent } from "@partyround/game-core";
-import { QuizControlType, QuizDifficulty } from "@partyround/schema";
+import { ImageInput, ImageRef, QuizControlType, QuizDifficulty } from "@partyround/schema";
 import type { QuizAction } from "./schema";
 
 // The quiz runs one `Configure` of at most this many questions, so a pack holds no more.
@@ -23,30 +23,17 @@ const text = (maximum: number) =>
 const between = (minimum: number, maximum: number) =>
   Schema.Int.check(Schema.isBetween({ minimum, maximum }));
 
-export const PackOption = Schema.Struct({ id: text(ID_MAX_LENGTH), label: text(LABEL_MAX_LENGTH) });
-
-export const PackQuestionFields = Schema.Struct({
-  id: text(ID_MAX_LENGTH),
-  question: text(QUESTION_MAX_LENGTH),
-  controlType: QuizControlType,
-  options: Schema.Array(PackOption).check(Schema.isMaxLength(MAX_OPTIONS)),
-  correctAnswers: Schema.Array(text(LABEL_MAX_LENGTH)).check(
-    Schema.isMinLength(1),
-    Schema.isMaxLength(MAX_TEXT_ANSWERS),
-  ),
-  difficulty: QuizDifficulty,
-  round: Schema.optional(between(1, MAX_ROUND)),
-  explanation: Schema.optional(text(EXPLANATION_MAX_LENGTH)),
-  timeLimit: Schema.optional(between(MIN_TIME_LIMIT_SECONDS, MAX_TIME_LIMIT_SECONDS)),
-  points: Schema.optional(between(0, MAX_POINTS)),
-});
-type PackQuestionFields = typeof PackQuestionFields.Type;
+type QuestionShape = {
+  readonly controlType: typeof QuizControlType.Type;
+  readonly options: ReadonlyArray<{ readonly id: string; readonly image?: unknown }>;
+  readonly correctAnswers: ReadonlyArray<string>;
+};
 
 type FilterIssue = Schema.FilterIssue;
 
 const hasDuplicates = (values: ReadonlyArray<string>) => new Set(values).size !== values.length;
 
-const choiceIssues = (question: PackQuestionFields): ReadonlyArray<FilterIssue> => {
+const choiceIssues = (question: QuestionShape): ReadonlyArray<FilterIssue> => {
   const optionIds = question.options.map((option) => option.id);
   const issues: Array<FilterIssue> = [];
   if (question.options.length < MIN_CHOICE_OPTIONS) {
@@ -64,28 +51,67 @@ const choiceIssues = (question: PackQuestionFields): ReadonlyArray<FilterIssue> 
   return issues;
 };
 
-const textIssues = (question: PackQuestionFields): ReadonlyArray<FilterIssue> =>
+const textIssues = (question: QuestionShape): ReadonlyArray<FilterIssue> =>
   question.options.length === 0
     ? []
     : [{ path: ["options"], issue: "A text question has no options" }];
 
-const questionIssues = (question: PackQuestionFields) =>
+const questionIssues = (question: QuestionShape) =>
   question.controlType === "text-input" ? textIssues(question) : choiceIssues(question);
 
-export const PackQuestion = PackQuestionFields.check(Schema.makeFilter(questionIssues));
-export type PackQuestion = typeof PackQuestion.Type;
-
-const distinctQuestionIds = (questions: ReadonlyArray<PackQuestion>) =>
+const distinctQuestionIds = (questions: ReadonlyArray<{ readonly id: string }>) =>
   !hasDuplicates(questions.map((question) => question.id)) || "Question ids must differ";
 
-export const QuizPackContent = Schema.Struct({
-  questions: Schema.Array(PackQuestion).check(
-    Schema.isMinLength(1),
-    Schema.isMaxLength(MAX_PACK_QUESTIONS),
-    Schema.makeFilter(distinctQuestionIds),
-  ),
-});
+// One shape for stored packs (pictures are `ImageRef`s) and for authored ones (a picture may
+// still be a `{ generate }` request the server resolves before saving).
+const makePackSchemas = <Image extends Schema.Top>(image: Image) => {
+  const option = Schema.Struct({
+    id: text(ID_MAX_LENGTH),
+    label: text(LABEL_MAX_LENGTH),
+    image: Schema.optional(image),
+  });
+  const fields = Schema.Struct({
+    id: text(ID_MAX_LENGTH),
+    question: text(QUESTION_MAX_LENGTH),
+    image: Schema.optional(image),
+    controlType: QuizControlType,
+    options: Schema.Array(option).check(Schema.isMaxLength(MAX_OPTIONS)),
+    correctAnswers: Schema.Array(text(LABEL_MAX_LENGTH)).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(MAX_TEXT_ANSWERS),
+    ),
+    difficulty: QuizDifficulty,
+    round: Schema.optional(between(1, MAX_ROUND)),
+    explanation: Schema.optional(text(EXPLANATION_MAX_LENGTH)),
+    timeLimit: Schema.optional(between(MIN_TIME_LIMIT_SECONDS, MAX_TIME_LIMIT_SECONDS)),
+    points: Schema.optional(between(0, MAX_POINTS)),
+  });
+  const question = fields.check(Schema.makeFilter(questionIssues));
+  const content = Schema.Struct({
+    questions: Schema.Array(question).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(MAX_PACK_QUESTIONS),
+      Schema.makeFilter(distinctQuestionIds),
+    ),
+  });
+  return { option, fields, question, content };
+};
+
+const stored = makePackSchemas(ImageRef);
+
+export const PackOption = stored.option;
+export type PackOption = typeof PackOption.Type;
+
+// The question without its cross-field checks, for property tests that derive valid questions.
+export const PackQuestionFields = stored.fields;
+
+export const PackQuestion = stored.question;
+export type PackQuestion = typeof PackQuestion.Type;
+
+export const QuizPackContent = stored.content;
 export type QuizPackContent = typeof QuizPackContent.Type;
+
+export const QuizPackInput = makePackSchemas(ImageInput).content;
 
 export const QuizRoundSettings = Schema.Struct({});
 export type QuizRoundSettings = typeof QuizRoundSettings.Type;
@@ -114,11 +140,16 @@ Each question has:
 - difficulty: easy, medium, hard or mixed. Mix them, easiest first.
 - round (optional, 1–${MAX_ROUND}): groups questions into rounds; rounds play in order.
 - explanation (optional): one line shown after the answer.
+- image (optional, on a question or on any option of a choice question): a picture shown with
+  it on the phones and the TV, as { imageId, alt } from upload_image or { generate: "<prompt>",
+  alt } to have one drawn. Picture options suit "which flag / which painting" questions; keep
+  the label as the answer text. Pictures are optional: every question still reads without one.
 Write everything in the pack's language. Avoid trick questions and answers that age fast.`;
 
 export const QuizContent = defineContent({
   id: "quiz",
   content: QuizPackContent,
+  input: QuizPackInput,
   settings: QuizRoundSettings,
   authoringGuide,
   toConfigure,
