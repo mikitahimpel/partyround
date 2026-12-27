@@ -11,10 +11,12 @@ import {
   PackService,
   RoomPlanService,
 } from "../modules/library";
+import { ConnectedAppsService, OAuthGrantRepository } from "../modules/oauth";
 import { AiQuota, RoomGateway, RoomRepository, RoomService } from "../modules/room";
 import { UserRepository, UserService } from "../modules/user";
 import { AiGatewayLive } from "./ai-layer";
 import { AiConfig, AuthConfig } from "./config";
+import { PublicUrls } from "./public-urls";
 import { WorkerEnv } from "./worker-env";
 
 const DatabaseLive = Layer.unwrap(WorkerEnv.useSync((env) => Database.fromD1(env.DB)));
@@ -26,6 +28,7 @@ const RepositoriesLive = Layer.mergeAll(
   DisplayRepository.layer,
   PackRepository.layer,
   GameNightRepository.layer,
+  OAuthGrantRepository.layer,
   AuthAdapterLive,
 ).pipe(Layer.provide(DatabaseLive));
 
@@ -37,9 +40,11 @@ export const CoreServicesLive = Layer.mergeAll(
   UserService.layer,
   DisplayService.layer,
   LibraryServicesLive,
+  ConnectedAppsService.layer,
 ).pipe(
   Layer.provideMerge(RepositoriesLive),
   Layer.provideMerge(PairingSecrets.layer),
+  Layer.provideMerge(PublicUrls.layer),
   Layer.provideMerge(AuthConfig.layer),
 );
 

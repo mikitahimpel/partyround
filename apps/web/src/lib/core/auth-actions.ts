@@ -1,4 +1,4 @@
-import { Effect, Option, Schema } from "effect";
+import { Data, Effect, Option, Schema } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 import { Atom } from "effect/reactivity";
 import { httpTransportAtom, sessionConfigAtom, type Credentials } from "@partyround/client-session";
@@ -13,6 +13,17 @@ const AuthResponse = Schema.Struct({
 });
 
 const AuthFailure = Schema.Struct({ message: Schema.String });
+
+// better-auth answers a sign-in that carries an OAuth authorization request with where to go
+// next (the consent page or the client's redirect URI) instead of the session.
+const AuthorizationRedirect = Schema.Struct({ redirect: Schema.Literal(true), url: Schema.String });
+
+/** What a sign-in or sign-up leads to: a session here, or back into an OAuth authorization. */
+export type AuthOutcome = Data.TaggedEnum<{
+  SignedIn: { readonly credentials: Credentials };
+  ContinueAuthorization: { readonly credentials: Credentials; readonly url: string };
+}>;
+export const AuthOutcome = Data.taggedEnum<AuthOutcome>();
 
 const FALLBACK_MESSAGE = "Authentication failed";
 
@@ -47,16 +58,58 @@ const toCredentials = (body: unknown) =>
     Effect.mapError(() => new AuthFailed({ message: FALLBACK_MESSAGE })),
   );
 
+const SessionResponse = Schema.Struct({
+  user: Schema.Struct({ id: Schema.String }),
+  session: Schema.Struct({ token: Schema.String }),
+});
+
 const authUrl = (get: Atom.FnContext, path: string) => `${get(sessionConfigAtom).apiUrl}${path}`;
 
-export const signInAtom = authRuntime.fn(
-  (input: { readonly email: string; readonly password: string }, get) =>
-    postAuth(authUrl(get, "/auth/sign-in/email"), input).pipe(Effect.flatMap(toCredentials)),
+// The redirect answer carries no user, so the new session is read before leaving the page.
+const sessionCredentials = Effect.fn("sessionCredentials")(
+  function* (get: Atom.FnContext) {
+    const client = yield* HttpClient.HttpClient;
+    const response = yield* client.get(authUrl(get, "/auth/get-session"));
+    const json = yield* response.json;
+    const session = yield* Schema.decodeUnknownEffect(SessionResponse)(json);
+    return { userId: session.user.id, token: session.session.token } satisfies Credentials;
+  },
+  Effect.mapError(() => new AuthFailed({ message: FALLBACK_MESSAGE })),
 );
 
-export const signUpAtom = authRuntime.fn(
-  (input: { readonly name: string; readonly email: string; readonly password: string }, get) =>
-    postAuth(authUrl(get, "/auth/sign-up/email"), input).pipe(Effect.flatMap(toCredentials)),
+const toOutcome = (
+  body: unknown,
+  get: Atom.FnContext,
+): Effect.Effect<AuthOutcome, AuthFailed, HttpClient.HttpClient> =>
+  Option.match(Schema.decodeUnknownOption(AuthorizationRedirect)(body), {
+    onSome: ({ url }) =>
+      Effect.map(sessionCredentials(get), (credentials) =>
+        AuthOutcome.ContinueAuthorization({ credentials, url }),
+      ),
+    onNone: () =>
+      Effect.map(toCredentials(body), (credentials) => AuthOutcome.SignedIn({ credentials })),
+  });
+
+/** The signed OAuth query of the page that started an authorization, when there is one. */
+type AuthorizationInput = { readonly oauthQuery?: string | undefined };
+
+const withAuthorization = <A extends AuthorizationInput>({ oauthQuery, ...fields }: A) =>
+  oauthQuery === undefined ? fields : { ...fields, oauth_query: oauthQuery };
+
+type SignInInput = AuthorizationInput & { readonly email: string; readonly password: string };
+
+type SignUpInput = SignInInput & { readonly name: string };
+
+export const signInAtom = authRuntime.fn((input: SignInInput, get) =>
+  postAuth(authUrl(get, "/auth/sign-in/email"), withAuthorization(input)).pipe(
+    Effect.flatMap((body) => toOutcome(body, get)),
+  ),
+);
+
+export const signUpAtom = authRuntime.fn((input: SignUpInput, get) =>
+  postAuth(authUrl(get, "/auth/sign-up/email"), withAuthorization(input)).pipe(
+    Effect.flatMap((body) => toOutcome(body, get)),
+  ),
 );
 
 export const signOutAtom = authRuntime.fn((_: void, get) =>

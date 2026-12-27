@@ -11,6 +11,7 @@ export * from "./socket/room-socket";
 export * from "./socket/session-config";
 export * from "./atoms/api-atoms";
 export * from "./atoms/api-client";
+export * from "./atoms/connected-apps-atoms";
 export * from "./atoms/room-session-atoms";
 export * from "./atoms/room-sessions";
 export * from "./atoms/session-config";

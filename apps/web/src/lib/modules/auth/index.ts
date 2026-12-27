@@ -14,3 +14,5 @@ export {
   parseAuthRedirect,
   type AuthIntent,
 } from "./auth-intent";
+export { authPageWithQuery, finishAuth, signedOAuthQuery } from "./oauth-authorization";
+export { default as ConsentPanel } from "./consent-panel/consent-panel.svelte";

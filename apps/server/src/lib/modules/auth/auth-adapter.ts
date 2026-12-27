@@ -1,10 +1,18 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { bearer } from "better-auth/plugins";
+import { bearer, jwt } from "better-auth/plugins";
+import { mcp, requireMcpAuth } from "@better-auth/mcp";
 import { Database } from "@partyround/db";
-import * as schema from "@partyround/db/schema/user";
+import * as oauthSchema from "@partyround/db/schema/oauth";
+import * as userSchema from "@partyround/db/schema/user";
+import { LIBRARY_READ_SCOPE, MCP_SCOPES } from "@partyround/protocol";
 import { AuthConfig, authSecret } from "../../runtime/config";
+import { PublicUrls, type PublicUrlsShape } from "../../runtime/public-urls";
+
+type AccessTokenClaims = Parameters<Parameters<typeof requireMcpAuth>[1]>[1];
+
+export type McpRequestHandler = (request: Request, claims: AccessTokenClaims) => Promise<Response>;
 
 export type BetterAuthInstance = {
   readonly handler: (request: Request) => Promise<Response>;
@@ -16,6 +24,12 @@ export type BetterAuthInstance = {
       body: { name: string; email: string; password: string };
     }) => Promise<{ user: { id: string }; token: string } | null>;
   };
+  /**
+   * Verifies an MCP request's OAuth access token (signature, issuer, audience, expiry and the
+   * read scope) and calls `handler` with its claims, or answers with the RFC 9728 challenge
+   * that starts an MCP client's authorization flow.
+   */
+  readonly guardMcpRequest: (handler: McpRequestHandler) => (request: Request) => Promise<Response>;
 };
 
 export class AuthAdapter extends Context.Service<AuthAdapter, BetterAuthInstance>()(
@@ -95,22 +109,54 @@ const recordAuthApiError = (error: unknown) => {
   Effect.runFork(Effect.logError("Better Auth API error").pipe(Effect.annotateLogs(summary)));
 };
 
+const schema = { ...userSchema, ...oauthSchema };
+
+// MCP clients ask for the scopes they see in the challenge; offline access gives them a refresh
+// token, so a connector keeps working after the hour an access token lives.
+const CHALLENGE_SCOPES = MCP_SCOPES;
+const REQUIRED_SCOPES = [LIBRARY_READ_SCOPE];
+
+const mcpProvider = (urls: PublicUrlsShape) =>
+  mcp({
+    resource: urls.mcpResource,
+    loginPage: urls.loginPage,
+    consentPage: urls.consentPage,
+    scopes: [...MCP_SCOPES],
+    clientRegistrationDefaultScopes: [...MCP_SCOPES],
+    // Claude, Claude Desktop and Claude Code register themselves as public clients (PKCE, no
+    // secret) through dynamic client registration.
+    allowDynamicClientRegistration: true,
+    allowUnauthenticatedClientRegistration: true,
+    // Desktop clients that omit `application_type` (Claude Code, Cursor) call back on a loopback
+    // URL; registering them as native keeps the https rule for web clients.
+    clientRegistrationDefaultApplicationType: "infer",
+  });
+
 const makeAuthAdapter = Effect.gen(function* () {
   const { client } = yield* Database;
   const config = yield* AuthConfig;
+  const urls = yield* PublicUrls;
   const secret = authSecret(config);
   const baseUrl = Option.getOrUndefined(config.baseUrl);
   const auth = betterAuth({
     database: drizzleAdapter(client, { provider: "sqlite", schema }),
     ...(secret ? { secret } : {}),
-    ...(baseUrl ? { baseURL: baseUrl } : {}),
+    // The public URL rather than the Worker's own `/auth` mount: OAuth clients follow the URLs
+    // better-auth builds from it, and the Worker edge maps `/auth/*` onto its path.
+    baseURL: urls.auth,
     trustedOrigins: getAuthTrustedOrigins({ baseUrl, trustedOrigins: config.trustedOrigins }),
     basePath: "/auth",
     emailAndPassword: { enabled: true },
     onAPIError: { onError: recordAuthApiError },
-    plugins: [bearer()],
+    plugins: [bearer(), jwt(), mcpProvider(urls)],
   });
-  return auth as unknown as BetterAuthInstance;
+  const guardMcpRequest = (handler: McpRequestHandler) =>
+    requireMcpAuth(auth, handler, {
+      resource: urls.mcpResource,
+      requiredScopes: REQUIRED_SCOPES,
+      challengeScopes: CHALLENGE_SCOPES,
+    });
+  return { ...(auth as unknown as Omit<BetterAuthInstance, "guardMcpRequest">), guardMcpRequest };
 });
 
 export const AuthAdapterLive = Layer.effect(AuthAdapter, makeAuthAdapter);

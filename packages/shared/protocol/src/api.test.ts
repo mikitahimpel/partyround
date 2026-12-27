@@ -26,6 +26,7 @@ const STRICT_ENDPOINTS = [
   "library.startNight",
   "library.loadPack",
   "library.nextGame",
+  "connectedApps.revoke",
 ];
 
 const endpointsWithBodies = () => {

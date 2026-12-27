@@ -7,6 +7,7 @@ export default defineConfig({
     "./src/schema/question-history.ts",
     "./src/schema/display-pairing.ts",
     "./src/schema/library.ts",
+    "./src/schema/oauth.ts",
   ],
   out: "./src/migrations/d1",
   dialect: "sqlite",

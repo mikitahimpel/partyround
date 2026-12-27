@@ -10,6 +10,7 @@ import {
   RoomNotFoundError,
   RoomService,
 } from "../lib/modules/room";
+import { ConnectedAppsService } from "../lib/modules/oauth";
 import { UserService } from "../lib/modules/user";
 import { AuthConfig } from "../lib/runtime/config";
 import { lobbyRoom, sampleQuestion, sessionUsers } from "./fixtures";
@@ -80,4 +81,12 @@ export const fakeAuthConfig = () =>
     baseUrl: Option.none(),
     trustedOrigins: [],
     diagnosticToken: Option.some(Redacted.make(DIAGNOSTIC_TOKEN)),
+  });
+
+export const fakeConnectedApps = (overrides: Partial<ConnectedAppsService["Service"]> = {}) =>
+  Layer.succeed(ConnectedAppsService, {
+    list: () => Effect.succeed([]),
+    revoke: () => Effect.succeed(undefined),
+    isConnected: () => Effect.succeed(true),
+    ...overrides,
   });
