@@ -150,15 +150,6 @@
                 onchange={() => (question.correctAnswers = toggleCorrect(question, option.id))}
               />
               <Input bind:value={option.label} placeholder={m.library_quiz_option_placeholder()} />
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={m.library_remove()}
-                disabled={question.options.length <= 2}
-                onclick={() => (content.questions[index] = removeOption(question, option.id))}
-              >
-                <X aria-hidden="true" />
-              </Button>
               <div class="option__picture">
                 <ImageSlot
                   slot="{question.id}/{option.id}"
@@ -168,6 +159,15 @@
                   onChange={(image) => setImage(option, image)}
                 />
               </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={m.library_remove()}
+                disabled={question.options.length <= 2}
+                onclick={() => (content.questions[index] = removeOption(question, option.id))}
+              >
+                <X aria-hidden="true" />
+              </Button>
             </li>
           {/each}
         </ul>
@@ -280,13 +280,20 @@
 
   .option {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: var(--space-2);
     align-items: center;
   }
 
   .option__picture {
+    display: contents;
+  }
+
+  .option__picture :global(.slot:has(.slot__picture)),
+  .option__picture :global(.slot:has(.slot__status)),
+  .option__picture :global(.slot:has(.slot__error)) {
     grid-column: 2 / -1;
+    order: 1;
   }
 
   .option input[type="radio"],

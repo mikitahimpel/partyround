@@ -157,6 +157,29 @@
         </Button>
       </div>
     </div>
+  {:else if size === "compact"}
+    <div class="slot__empty">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={m.library_image_add()}
+        title={m.library_image_add()}
+        disabled={busy}
+        onclick={() => input?.click()}
+      >
+        <ImagePlus aria-hidden="true" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={m.library_image_generate()}
+        title={prompt.trim() === "" ? m.library_image_needs_text() : m.library_image_generate()}
+        disabled={busy || prompt.trim() === ""}
+        onclick={drawPicture}
+      >
+        <Sparkles aria-hidden="true" />
+      </Button>
+    </div>
   {:else}
     <div class="slot__empty">
       <Button variant="secondary" size="sm" disabled={busy} onclick={() => input?.click()}>
@@ -173,9 +196,7 @@
         <Sparkles aria-hidden="true" />
         {m.library_image_generate()}
       </Button>
-      {#if size === "large"}
-        <span class="slot__hint">{dragging ? m.library_image_drop_here() : m.library_image_drop_hint()}</span>
-      {/if}
+      <span class="slot__hint">{dragging ? m.library_image_drop_here() : m.library_image_drop_hint()}</span>
     </div>
   {/if}
 
