@@ -1,4 +1,4 @@
-import { CLUES_PER_ROUND, LOCK_POINTS } from "@partyround/game-signal";
+import { cluePointsFor, clueSlots } from "@partyround/game-signal-display";
 import {
   answerColor,
   Arrive,
@@ -56,11 +56,6 @@ export function Candidates({ words, targetIndex }: CandidatesProps) {
   );
 }
 
-const slots = Array.from({ length: CLUES_PER_ROUND }, (_, index) => index);
-
-const pointsFor = (slot: number): number =>
-  LOCK_POINTS[(slot + 1) as keyof typeof LOCK_POINTS] ?? 0;
-
 function ClueCard({ slot, clue }: { readonly slot: number; readonly clue: string | undefined }) {
   const dealt = clue !== undefined;
   const tilt = CLUE_TILT_DEGREES[slot] ?? 0;
@@ -78,7 +73,7 @@ function ClueCard({ slot, clue }: { readonly slot: number; readonly clue: string
         </StageText>
         <View style={[styles.badge, dealt ? styles.badgeDealt : styles.badgePending]}>
           <StageText role="body" color={dealt ? stageColors.text : stageColors.textMuted}>
-            +{pointsFor(slot)}
+            +{cluePointsFor(slot)}
           </StageText>
         </View>
       </View>
@@ -98,7 +93,7 @@ function ClueCard({ slot, clue }: { readonly slot: number; readonly clue: string
 export function Clues({ clues }: { readonly clues: ReadonlyArray<string> }) {
   return (
     <View style={styles.clues}>
-      {slots.map((slot) => (
+      {clueSlots.map((slot) => (
         <ClueCard key={slot} slot={slot} clue={clues[slot]} />
       ))}
     </View>

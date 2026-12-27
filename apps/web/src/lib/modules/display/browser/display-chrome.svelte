@@ -1,0 +1,139 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { Effect, Fiber } from "effect";
+  import { stageColors } from "@partyround/display-model";
+  import * as m from "$lib/paraglide/messages";
+  import {
+    ChromeEvent,
+    initialChrome,
+    transitionChrome,
+    type ChromeState,
+  } from "./chrome-machine";
+  import { keepScreenAwake, toggleFullscreen } from "./screen-services";
+
+  // How often a still pointer is checked; well under the idle time, so the cursor leaves on cue.
+  const IDLE_CHECK_MS = 500;
+  const FULLSCREEN_KEY = "f";
+
+  type Props = {
+    /** A link shown beside Fullscreen, such as the way out of the demo. */
+    exit?: { href: string; label: string };
+    children: Snippet;
+  };
+  let { exit, children }: Props = $props();
+
+  let root: HTMLDivElement | undefined = $state();
+  let chrome: ChromeState = $state(initialChrome(Date.now()));
+  let fullscreen = $state(false);
+
+  const send = (event: ChromeEvent) => {
+    chrome = transitionChrome(chrome, event);
+  };
+
+  const onPointerMove = () => send(ChromeEvent.PointerMoved({ at: Date.now() }));
+
+  const toggle = () => {
+    if (root !== undefined) {
+      Effect.runFork(Effect.ignore(toggleFullscreen(root)));
+    }
+  };
+
+  // Typing in a field elsewhere on the page never reaches here: the display has no fields.
+  const onKeyDown = (event: KeyboardEvent) => {
+    const plainKey = !event.metaKey && !event.ctrlKey && !event.altKey;
+    if (plainKey && event.key.toLowerCase() === FULLSCREEN_KEY) {
+      toggle();
+    }
+  };
+
+  const onFullscreenChange = () => {
+    fullscreen = document.fullscreenElement !== null;
+  };
+
+  $effect(() => {
+    const timer = setInterval(() => send(ChromeEvent.Tick({ at: Date.now() })), IDLE_CHECK_MS);
+    return () => clearInterval(timer);
+  });
+
+  $effect(() => {
+    const awake = Effect.runFork(keepScreenAwake);
+    return () => {
+      Effect.runFork(Fiber.interrupt(awake));
+    };
+  });
+</script>
+
+<svelte:window onkeydown={onKeyDown} />
+<svelte:document onfullscreenchange={onFullscreenChange} />
+
+<div
+  bind:this={root}
+  class={["chrome", { idle: chrome._tag === "Hidden" }]}
+  onpointermove={onPointerMove}
+  role="presentation"
+>
+  {@render children()}
+  <div class="controls" style="--control-bg: {stageColors.card}; --control-ink: {stageColors.text};
+    --control-border: {stageColors.cardBorder}">
+    {#if exit !== undefined}
+      <a class="control" href={exit.href}>{exit.label}</a>
+    {/if}
+    <button class="control" type="button" onclick={toggle}>
+      {fullscreen ? m.display_fullscreen_exit() : m.display_fullscreen_enter()}
+      <kbd>F</kbd>
+    </button>
+  </div>
+</div>
+
+<style>
+  .chrome {
+    position: fixed;
+    inset: 0;
+  }
+
+  .idle {
+    cursor: none;
+  }
+
+  .controls {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    gap: 12px;
+    transition: opacity 200ms ease;
+  }
+
+  .idle .controls {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .control {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    color: var(--control-ink);
+    font: 600 15px/1.2 -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui,
+      sans-serif;
+    text-decoration: none;
+    background: var(--control-bg);
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .control:focus-visible {
+    outline: 2px solid var(--control-ink);
+    outline-offset: 2px;
+  }
+
+  kbd {
+    padding: 1px 7px;
+    font: inherit;
+    font-size: 13px;
+    border: 1px solid var(--control-border);
+    border-radius: 6px;
+  }
+</style>

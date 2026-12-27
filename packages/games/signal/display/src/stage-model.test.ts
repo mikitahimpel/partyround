@@ -2,7 +2,16 @@ import { describe, expect, it } from "@effect/vitest";
 import { demoSeats } from "@partyround/display-model";
 
 import { signalDemo } from "./demo.ts";
-import { awardLine, guesserTokens, lockedLabel, signalEyebrow } from "./stage-model.ts";
+import { CLUES_PER_ROUND } from "@partyround/game-signal";
+
+import {
+  awardLine,
+  cluePointsFor,
+  clueSlots,
+  guesserTokens,
+  lockedLabel,
+  signalEyebrow,
+} from "./stage-model.ts";
 
 const [choosing, sending, firstClue, secondClue, over] = signalDemo.map((beat) => beat(0));
 
@@ -27,5 +36,13 @@ describe("signal stage model", () => {
       throw new Error("demo order changed");
     }
     expect(awardLine(over, demoSeats)).toBe("Ana +3 · Ben +2 · Chloé +1");
+  });
+});
+
+describe("clue cards", () => {
+  it("deals one card per clue, each worth less than the last", () => {
+    const points = clueSlots.map(cluePointsFor);
+    expect(points).toHaveLength(CLUES_PER_ROUND);
+    expect([...points].sort((a, b) => b - a)).toEqual(points);
   });
 });

@@ -1,4 +1,4 @@
-import { CLUES_PER_ROUND, SignalView } from "@partyround/game-signal";
+import { CLUES_PER_ROUND, LOCK_POINTS, SignalView } from "@partyround/game-signal";
 import { seatName, seatRow, type Seats } from "@partyround/display-model";
 
 type Round = Extract<SignalView, { readonly _tag: "Sending" }>["round"];
@@ -50,3 +50,13 @@ export const guesserTokens = (view: Guessing, seats: Seats): ReadonlyArray<Guess
 
 export const lockedLabel = (tokens: ReadonlyArray<GuesserToken>): string =>
   `${tokens.filter((token) => token.lit).length} of ${tokens.length} locked in`;
+
+/** One card per clue the sender may give, in the order they are dealt. */
+export const clueSlots: ReadonlyArray<number> = Array.from(
+  { length: CLUES_PER_ROUND },
+  (_, index) => index,
+);
+
+/** What locking in after this clue is worth: each clue dealt makes the guess cheaper. */
+export const cluePointsFor = (slot: number): number =>
+  LOCK_POINTS[(slot + 1) as keyof typeof LOCK_POINTS] ?? 0;

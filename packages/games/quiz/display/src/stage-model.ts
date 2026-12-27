@@ -38,3 +38,9 @@ const rightCount = (view: QuizView, questionId: string) =>
 /** "3 of 5 right" for a question once the round is over. */
 export const rightLabel = (view: QuizView, questionId: string, players: number): string =>
   `${rightCount(view, questionId)} of ${players} right`;
+
+const OPTION_KEYS = ["A", "B", "C", "D", "E", "F"] as const;
+
+/** The letter an answer is read out by: "A" for the first. */
+export const optionKey = (position: number): string =>
+  OPTION_KEYS[position] ?? String(position + 1);

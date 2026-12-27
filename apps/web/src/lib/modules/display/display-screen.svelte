@@ -1,44 +1,81 @@
 <script lang="ts">
-  import { fromAtom } from "@partyround/atom-svelte";
-  import { displayPairingAtom, type PairingState } from "@partyround/client-session";
+  import { Option } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
+  import { displayPairingAtom } from "@partyround/client-session";
+  import {
+    browserSurface,
+    demoScreenAtom,
+    demoStillAtom,
+    followSwitch,
+    gameSwitchAtom,
+    keepDisplay,
+    linksOf,
+    makeLiveScreenAtom,
+    nowAtom,
+    statusLooksFor,
+    type DisplayMode,
+  } from "@partyround/display-screen";
   import * as m from "$lib/paraglide/messages";
-  import DisplayNotice from "./display-notice.svelte";
-  import { keepDisplay } from "./display-storage";
-  import PairedRoom from "./paired-room.svelte";
-  import PairingScreen from "./pairing-screen.svelte";
+  import DisplayChrome from "./browser/display-chrome.svelte";
+  import DisplayCanvas from "./kit/display-canvas.svelte";
+  import { browserStore } from "./display-storage";
+  import DisplayView from "./screens/display-view.svelte";
 
-  let { origin }: { origin: string } = $props();
+  type Props = {
+    origin: string;
+    mode: DisplayMode;
+    /** Holds this beat of the demo still instead of playing the loop. */
+    beat: number | null;
+    /** Where the pairing screen's demo link and the demo's way out lead. */
+    demoUrl: string;
+    liveUrl: string;
+  };
+  let { origin, mode, beat, demoUrl, liveUrl }: Props = $props();
 
-  const pairing = fromAtom(displayPairingAtom);
+  const registry = getAtomRegistry();
+  const looks = statusLooksFor(browserSurface);
+  const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));
+  const demoAtom = $derived(beat === null ? demoScreenAtom : demoStillAtom(beat));
+  const screenAtom = $derived(mode._tag === "Demo" ? demoAtom : liveScreenAtom);
 
+  const screen = $derived(fromAtom(screenAtom, registry));
+  const clock = fromAtom(nowAtom, registry);
+  const now = $derived(Option.getOrElse(AsyncResult.value(clock.current), () => Date.now()));
+
+  // The live display keeps its pairing across reloads and follows the host's Next game.
   $effect(() => {
-    keepDisplay(pairing.current);
+    if (mode._tag === "Demo") {
+      return;
+    }
+    const stopKeeping = registry.subscribe(
+      displayPairingAtom,
+      (pairing) => keepDisplay(browserStore, pairing),
+      { immediate: true },
+    );
+    const stopFollowing = registry.subscribe(
+      gameSwitchAtom,
+      (change) => followSwitch(change, (atom) => registry.refresh(atom)),
+      { immediate: true },
+    );
+    return () => {
+      stopKeeping();
+      stopFollowing();
+    };
   });
 
-  const pairUrlOf = (code: string) => `${origin}/app/pair?code=${encodeURIComponent(code)}`;
-
-  function noticeOf(state: PairingState) {
-    switch (state._tag) {
-      case "Checking":
-        return { title: m.display_notice_checking(), busy: true };
-      case "Expired":
-        return { title: m.display_notice_expired(), busy: true };
-      case "Revoked":
-        return { title: m.display_notice_revoked_title(), body: m.display_notice_revoked_body() };
-      default:
-        return { title: m.display_notice_registering(), busy: true };
-    }
-  }
+  const exit = $derived(
+    mode._tag === "Demo" ? { href: liveUrl, label: m.display_demo_exit() } : undefined,
+  );
 </script>
 
-{#if pairing.current._tag === "Unpaired"}
-  <PairingScreen
-    code={pairing.current.code}
-    expiresAt={pairing.current.expiresAt}
-    pairUrl={pairUrlOf(pairing.current.code)}
-  />
-{:else if pairing.current._tag === "Paired"}
-  <PairedRoom roomCode={pairing.current.roomCode} display={pairing.current.display} {origin} />
-{:else}
-  <DisplayNotice {...noticeOf(pairing.current)} />
-{/if}
+<DisplayChrome {exit}>
+  <DisplayCanvas>
+    <DisplayView
+      screen={screen.current}
+      {now}
+      {looks}
+      demoUrl={mode._tag === "Demo" ? null : demoUrl}
+    />
+  </DisplayCanvas>
+</DisplayChrome>
