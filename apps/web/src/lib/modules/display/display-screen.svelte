@@ -6,7 +6,7 @@
   import {
     browserSurface,
     demoScreenAtom,
-    demoStillAtom,
+    demoStillAt,
     followSwitch,
     gameSwitchAtom,
     keepDisplay,
@@ -40,12 +40,15 @@
   const registry = getAtomRegistry();
   const looks = statusLooksFor(browserSurface);
   const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));
-  const demoAtom = $derived(beat === null ? demoScreenAtom : demoStillAtom(beat));
-  const screenAtom = $derived(mode._tag === "Demo" ? demoAtom : liveScreenAtom);
-
-  const screen = $derived(fromAtom(screenAtom, registry));
+  const screenAtom = $derived(mode._tag === "Demo" ? demoScreenAtom : liveScreenAtom);
+  const playing = $derived(fromAtom(screenAtom, registry));
   const clock = fromAtom(nowAtom, registry);
-  const now = $derived(Option.getOrElse(AsyncResult.value(clock.current), () => Date.now()));
+  const ticking = $derived(Option.getOrElse(AsyncResult.value(clock.current), () => Date.now()));
+
+  // A still stops the clock where its beat began, so its timers read the same in every shot.
+  const stillAt = Date.now();
+  const screen = $derived(beat === null ? playing.current : demoStillAt(beat, stillAt));
+  const now = $derived(beat === null ? ticking : stillAt);
 
   // The live display keeps its pairing across reloads and follows the host's Next game.
   $effect(() => {
@@ -80,7 +83,7 @@
 <DisplayChrome {exit}>
   <DisplayCanvas>
     <DisplayView
-      screen={screen.current}
+      {screen}
       {now}
       {looks}
       demoUrl={mode._tag === "Demo" ? null : demoUrl}

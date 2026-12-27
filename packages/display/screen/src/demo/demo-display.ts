@@ -15,15 +15,9 @@ export const playDemo = (script: ReadonlyArray<DemoBeat>): Stream.Stream<TvScree
 
 const demoResult = Atom.make(playDemo(demoScript));
 
-/** One beat of the demo held still, for screenshots and design reviews. */
-export const demoStillAtom = Atom.family((beat: number) =>
-  Atom.map(Atom.make(Clock.currentTimeMillis), (result) =>
-    AsyncResult.getOrElse(
-      AsyncResult.map(result, demoScript[beat]?.show ?? TvScreen.Starting),
-      () => TvScreen.Starting(),
-    ),
-  ),
-);
+/** One beat of the demo as it looks at `at`, for stills in screenshots and design reviews. */
+export const demoStillAt = (beat: number, at: number): TvScreen =>
+  demoScript[beat]?.show(at) ?? TvScreen.Starting();
 
 /** The fixture source: plays `demoScript` on a loop, with no server at all. */
 export const demoScreenAtom = Atom.map(demoResult, (result) =>
