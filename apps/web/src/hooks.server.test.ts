@@ -46,6 +46,11 @@ vi.mock("$lib/server/api-proxy", () => ({
   fetchApi: vi.fn(),
 }));
 
+// Each test re-imports hooks.server after vi.resetModules, so it pays for a cold module graph
+// (SvelteKit, paraglide, auth helpers). On a busy machine or a CI runner that alone can pass
+// vitest's 5 s default.
+const COLD_IMPORT_TIMEOUT_MS = 30_000;
+
 const loadHooks = async (localDev: boolean): Promise<HookModule> => {
   vi.resetModules();
   vi.stubEnv("DEV", localDev);
@@ -79,7 +84,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("server hooks", () => {
+describe("server hooks", { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
   it("adds versioned browser security headers to production responses", async () => {
     const hooks = await loadHooks(false);
     const response = await hooks.handle({
