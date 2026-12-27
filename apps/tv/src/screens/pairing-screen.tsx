@@ -2,6 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   clockLabel,
   Eyebrow,
+  fitCodeSize,
+  heroFaceWidth,
   QrCode,
   secondsUntil,
   stageColors,
@@ -36,7 +38,7 @@ type PairingScreenProps = {
 
 function PairingCode({ code }: { readonly code: string }) {
   return (
-    <StageText role="hero" mono color={stageColors.ink} numberOfLines={1} style={styles.code}>
+    <StageText role="hero" mono color={stageColors.ink} numberOfLines={1} style={codeStyle(code)}>
       {code}
     </StageText>
   );
@@ -67,14 +69,24 @@ export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) 
   );
 }
 
+// A longer pairing code shrinks to stay on the tile's face.
+const codeStyle = (code: string) => {
+  const size = fitCodeSize({
+    code,
+    width: heroFaceWidth("invite-code-tile"),
+    size: CODE_FONT_SIZE,
+    tracking: CODE_TRACKING,
+  });
+  return {
+    fontSize: size,
+    lineHeight: size,
+    fontWeight: "700",
+    letterSpacing: CODE_TRACKING,
+  } as const;
+};
+
 const styles = StyleSheet.create({
   layout: { flex: 1, flexDirection: "row", gap: 48 },
   copy: { flex: 1, justifyContent: "center", gap: 28 },
   scan: { flexDirection: "row", alignItems: "center", gap: 40, marginTop: 12 },
-  code: {
-    fontSize: CODE_FONT_SIZE,
-    lineHeight: CODE_FONT_SIZE,
-    fontWeight: "700",
-    letterSpacing: CODE_TRACKING,
-  },
 });

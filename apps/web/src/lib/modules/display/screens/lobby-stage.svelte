@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { playerColor, stageColors, type Seats } from "@partyround/display-model";
+  import {
+    fitCodeSize,
+    LOBBY_CODE_WIDTH,
+    playerColor,
+    stageColors,
+    type Seats,
+  } from "@partyround/display-model";
   import { hostOf, SeatSlot, seatSlotsOf, type RoomCard } from "@partyround/display-screen";
   import Eyebrow from "../kit/eyebrow.svelte";
   import HeroCard from "../kit/hero-card.svelte";
@@ -16,6 +22,15 @@
   let { room, seats }: { room: RoomCard; seats: Seats } = $props();
 
   const slots = $derived(seatSlotsOf(seats, room.seatLimit));
+  // A six-letter room code shrinks to stay on one line beside the QR code.
+  const codeSize = $derived(
+    fitCodeSize({
+      code: room.code,
+      width: LOBBY_CODE_WIDTH,
+      size: CODE_FONT_SIZE,
+      tracking: CODE_TRACKING,
+    }),
+  );
   const slotKey = (slot: SeatSlot, index: number) =>
     slot._tag === "Taken" ? slot.seat.playerId : `slot-${index}`;
 </script>
@@ -51,7 +66,7 @@
             role="hero"
             mono
             lines={1}
-            style="font-size: {CODE_FONT_SIZE}px; line-height: {CODE_FONT_SIZE}px;
+            style="font-size: {codeSize}px; line-height: {codeSize}px;
               font-weight: 700; letter-spacing: {CODE_TRACKING}px"
           >
             {room.code}

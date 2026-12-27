@@ -909,7 +909,7 @@
   "dashboard_connected_apps_empty": "Добавьте PartyRound в Claude как свой коннектор по этому адресу:",
   "display_surface_label": "Этот экран",
   "display_pairing_eyebrow": "Готов к подключению",
-  "display_pairing_headline": "Покажите комнату на этом экране.",
+  "display_pairing_headline": "Покажите комнату\nна этом экране.",
   "display_pairing_lead": "Откройте комнату на телефоне на {host}, выберите «ТВ» и введите код. Или отсканируйте:",
   "display_pairing_expires_in": "Код истекает через {time}",
   "display_pairing_demo": "Ещё нет комнаты? Посмотрите демо",

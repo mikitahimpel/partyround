@@ -1,5 +1,7 @@
 import {
   Eyebrow,
+  fitCodeSize,
+  LOBBY_CODE_WIDTH,
   OpenSeatChip,
   playerColor,
   QrCode,
@@ -44,7 +46,7 @@ function Invitation({ room }: { readonly room: RoomCard }) {
           <StageText role="body" color={stageColors.textMuted}>
             {hostOf(room.joinUrl)} · code
           </StageText>
-          <StageText role="hero" mono numberOfLines={1} style={styles.code}>
+          <StageText role="hero" mono numberOfLines={1} style={codeStyle(room.code)}>
             {room.code}
           </StageText>
         </View>
@@ -97,18 +99,28 @@ export function LobbyStage({ room, seats }: { readonly room: RoomCard; readonly 
   );
 }
 
+// A six-letter room code shrinks to stay on one line beside the QR code.
+const codeStyle = (code: string) => {
+  const size = fitCodeSize({
+    code,
+    width: LOBBY_CODE_WIDTH,
+    size: CODE_FONT_SIZE,
+    tracking: CODE_TRACKING,
+  });
+  return {
+    fontSize: size,
+    lineHeight: size,
+    fontWeight: "700",
+    letterSpacing: CODE_TRACKING,
+  } as const;
+};
+
 const styles = StyleSheet.create({
   stage: { flex: 1, gap: 36 },
   top: { flex: 1, flexDirection: "row", gap: 48 },
   copy: { flex: 1, justifyContent: "center", gap: 28 },
   join: { flexDirection: "row", alignItems: "center", gap: 40, marginTop: 12 },
   codeColumn: { gap: 6 },
-  code: {
-    fontSize: CODE_FONT_SIZE,
-    lineHeight: CODE_FONT_SIZE,
-    fontWeight: "700",
-    letterSpacing: CODE_TRACKING,
-  },
   badge: {
     gap: 6,
     paddingHorizontal: 28,

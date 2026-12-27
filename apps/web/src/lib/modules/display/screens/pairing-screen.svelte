@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { clockLabel, secondsUntil, stageColors } from "@partyround/display-model";
+  import {
+    clockLabel,
+    fitCodeSize,
+    heroFaceWidth,
+    secondsUntil,
+    stageColors,
+  } from "@partyround/display-model";
   import { HeaderSide, hostOf } from "@partyround/display-screen";
   import * as m from "$lib/paraglide/messages";
   import Eyebrow from "../kit/eyebrow.svelte";
@@ -19,6 +25,16 @@
   type Props = { code: string; pairUrl: string; expiresAt: number; now: number; demoUrl: string | null };
   let { code, pairUrl, expiresAt, now, demoUrl }: Props = $props();
 
+  // A longer pairing code shrinks to stay on the tile's face.
+  const codeSize = $derived(
+    fitCodeSize({
+      code,
+      width: heroFaceWidth("invite-code-tile"),
+      size: CODE_FONT_SIZE,
+      tracking: CODE_TRACKING,
+    }),
+  );
+
   const pairingHeader = {
     left: HeaderSide.Brand(),
     right: HeaderSide.Label({ label: m.display_surface_label(), dot: "game" }),
@@ -31,7 +47,7 @@
     mono
     color={stageColors.ink}
     lines={1}
-    style="font-size: {CODE_FONT_SIZE}px; line-height: {CODE_FONT_SIZE}px; font-weight: 700;
+    style="font-size: {codeSize}px; line-height: {codeSize}px; font-weight: 700;
       letter-spacing: {CODE_TRACKING}px"
   >
     <span aria-label={m.display_pairing_code_aria({ code })}>{code}</span>
@@ -45,7 +61,10 @@
   <div class="layout" in:stageIn>
     <div class="copy">
       <Eyebrow label={m.display_pairing_eyebrow()} dot={stageColors.live} />
-      <StageText role="headline">{m.display_pairing_headline()}</StageText>
+      <!-- One line of markup: pre-line keeps the message's own break and nothing else. -->
+      <StageText role="headline" style="white-space: pre-line"
+        >{m.display_pairing_headline()}</StageText
+      >
       <StageText role="lead" color={stageColors.textMuted}>
         {m.display_pairing_lead({ host: hostOf(pairUrl) })}
       </StageText>
