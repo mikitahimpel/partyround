@@ -40,6 +40,7 @@ export interface StatusLooks {
   readonly roomMissing: StatusLook;
   readonly joining: StatusLook;
   readonly offline: StatusLook;
+  readonly switchingGame: StatusLook;
 }
 
 export const statusLooksFor = ({ noun, offlineAdvice }: DisplaySurface): StatusLooks => ({
@@ -96,6 +97,13 @@ export const statusLooksFor = ({ noun, offlineAdvice }: DisplaySurface): StatusL
     detail: offlineAdvice,
     tone: "danger",
     faded: true,
+  },
+  switchingGame: {
+    prop: "landing-how-run-round",
+    eyebrow: "Game night",
+    title: "Next game coming up",
+    detail: "The host moved the table on. It appears here in a moment…",
+    busy: true,
   },
 });
 

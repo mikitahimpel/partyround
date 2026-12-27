@@ -36,7 +36,8 @@ The TV follows the approved 1920×1080 mockups (issue #140) and the website's 3D
 - Palette and type sizes live in `@partyround/display-model` (`stageColors`, `stageType`), the
   springs in `@partyround/tv-ui` (`stage/motion.ts`); every animation respects Reduce Motion.
 - Every stage stands on a prop (`<Prop name box>`). Props ship once, in
-  `packages/tv/ui/assets/props`, built by `packages/tv/ui/scripts/build-props.sh` from
+  `packages/display/model/assets/props`, built by
+  `packages/display/model/scripts/build-props.sh` from
   `apps/web/static/images/props`. Text printed on a prop sits on a face measured in
   `packages/display/model/src/prop-faces.ts`; re-measure it when an image changes.
 - Answers, standings, roles and words are `FacePill`s: cream (or dark) faces with a thick

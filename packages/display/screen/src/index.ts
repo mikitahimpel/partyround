@@ -3,6 +3,7 @@ export * from "./demo/demo-display.ts";
 export * from "./demo/demo-script.ts";
 export * from "./display-mode.ts";
 export * from "./display-storage.ts";
+export * from "./game-switch.ts";
 export * from "./games.ts";
 export * from "./links.ts";
 export * from "./live-display.ts";

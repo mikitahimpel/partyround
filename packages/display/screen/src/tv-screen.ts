@@ -18,6 +18,8 @@ export const GameStage = Data.taggedEnum<GameStage>();
 /** Where the room is, as the TV last heard it. */
 export type RoomStage = Data.TaggedEnum<{
   Waiting: {};
+  /** The host moved the room on to its next game; the display reloads it. */
+  SwitchingGame: {};
   Lobby: { readonly seats: Seats };
   Starting: { readonly seats: Seats; readonly startsAt: number };
   Playing: { readonly seats: Seats; readonly game: GameStage; readonly timerEndsAt: number | null };

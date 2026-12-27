@@ -39,6 +39,7 @@ function WaitingStage({ connection }: { readonly connection: ConnectionState }) 
 export function StageView({ room, connection, stage, now }: StageViewProps) {
   return RoomStage.$match(stage, {
     Waiting: () => <WaitingStage connection={connection} />,
+    SwitchingGame: () => <StatusStage look={tvLooks.switchingGame} />,
     Lobby: ({ seats }) => <LobbyStage room={room} seats={seats} />,
     Starting: ({ startsAt }) => (
       <CountdownStage gameTitle={room.gameTitle} startsAt={startsAt} now={now} />

@@ -8,6 +8,7 @@ const gameKey = (game: GameStage) => `${game._tag}:${game.view._tag}`;
  */
 export const stageKeyOf = RoomStage.$match({
   Waiting: () => "waiting",
+  SwitchingGame: () => "switching",
   Lobby: () => "lobby",
   Starting: () => "starting",
   Playing: ({ game }) => `playing:${gameKey(game)}`,

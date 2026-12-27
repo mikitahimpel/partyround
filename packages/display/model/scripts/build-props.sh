@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Builds the TV's prop images from the website's originals: each is trimmed to its visible
-# pixels (so layout boxes hug the prop) and saved as lossy WebP with alpha. The face
-# rectangles in src/props/prop-faces.ts are measured on these trimmed images; re-measure them
+# Builds the big screens' prop images from the website's originals: each is trimmed to its
+# visible pixels (so layout boxes hug the prop) and saved as lossy WebP with alpha. The face
+# rectangles in src/prop-faces.ts are measured on these trimmed images; re-measure them
 # whenever a source image changes.
 #
-# Needs ffmpeg with libwebp. Run from the repo root: packages/tv/ui/scripts/build-props.sh
+# Needs ffmpeg with libwebp. Run from the repo root: packages/display/model/scripts/build-props.sh
 set -euo pipefail
 
 SOURCE_DIR="apps/web/static/images/props"
-OUTPUT_DIR="packages/tv/ui/assets/props"
+OUTPUT_DIR="packages/display/model/assets/props"
 # Alpha below this (of 255) counts as empty when trimming: soft shadows fade out around it.
 ALPHA_FLOOR=12
 # High enough that gold rims and gradients show no banding on a 4K panel.

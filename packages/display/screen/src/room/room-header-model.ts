@@ -36,6 +36,7 @@ const gameLabel = (room: RoomCard, detail: string) =>
 const leftOf = (room: RoomCard, stage: RoomStage, eyebrowOf: EyebrowOf): HeaderSide =>
   RoomStage.$match(stage, {
     Waiting: () => HeaderSide.Brand(),
+    SwitchingGame: () => HeaderSide.Brand(),
     Lobby: () => HeaderSide.Brand(),
     Starting: () => gameLabel(room, "Get ready"),
     Playing: ({ game }) => gameLabel(room, eyebrowOf(game)),
@@ -46,6 +47,7 @@ const leftOf = (room: RoomCard, stage: RoomStage, eyebrowOf: EyebrowOf): HeaderS
 const rightOf = (room: RoomCard, stage: RoomStage): HeaderSide =>
   RoomStage.$match(stage, {
     Waiting: () => gameLabel(room, room.name),
+    SwitchingGame: () => HeaderSide.Note({ text: room.name }),
     Lobby: () => gameLabel(room, room.name),
     Starting: () => HeaderSide.Join({ code: room.code }),
     Playing: () => HeaderSide.Join({ code: room.code }),

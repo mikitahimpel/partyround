@@ -1,12 +1,15 @@
-import { useAtomSet, useAtomSubscribe, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomSet, useAtomSubscribe, useAtomValue } from "@effect/atom-react";
 import { displayPairingAtom, type PairingState } from "@partyround/client-session";
-import { useCallback } from "react";
+import { useCallback, useContext } from "react";
 import { useTVEventHandler, type TVRemoteEvent } from "react-native";
 
 import {
   demoScreenAtom,
   DisplayMode,
   DisplayModeEvent,
+  followSwitch,
+  gameSwitchAtom,
+  type GameSwitch,
   keepDisplay,
   type TvScreen,
 } from "@partyround/display-screen";
@@ -37,8 +40,19 @@ const startDemo = DisplayModeEvent.StartDemo();
 // Only the pairing screen lets the demo start, so a hold during a live game does nothing.
 const demoEntryOf = (screen: TvScreen) => (screen._tag === "Pairing" ? startDemo : null);
 
+// Next game in a game night: reload the room (and redial for the same game) to show it.
+function useFollowGameSwitch() {
+  const registry = useContext(RegistryContext);
+  const follow = useCallback(
+    (change: GameSwitch) => followSwitch(change, (atom) => registry.refresh(atom)),
+    [registry],
+  );
+  useAtomSubscribe(gameSwitchAtom, follow, { immediate: true });
+}
+
 function LiveDisplay() {
   useAtomSubscribe(displayPairingAtom, keepPairing, { immediate: true });
+  useFollowGameSwitch();
   const screen = useAtomValue(liveScreenAtom);
   useDemoSwitch(demoEntryOf(screen));
   return renderScreen(screen);

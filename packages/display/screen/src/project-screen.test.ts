@@ -89,4 +89,13 @@ describe("screen projection", () => {
     const revoked = { connection: ConnectionState.Open(), screen: SessionScreen.Revoked() };
     expect(screenOfSession(room, revoked, toGame)).toEqual(TvScreen.Revoked());
   });
+
+  it("shows the next game coming up once the host moves the room on", () => {
+    const switched = {
+      connection: ConnectionState.Open(),
+      screen: SessionScreen.Switched({ mode: "signal" }),
+    };
+    const screen = screenOfSession(room, switched, toGame);
+    expect(screen._tag === "InRoom" && screen.stage._tag).toBe("SwitchingGame");
+  });
 });

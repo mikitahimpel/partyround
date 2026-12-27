@@ -53,6 +53,9 @@ const stageOfSession = <View>(screen: SessionScreen<View>, toGame: ToGameStage<V
   if (screen._tag === "Showing") {
     return stageOfRoom(screen.view.room, screen.view.timerEndsAt, toGame);
   }
+  if (screen._tag === "Switched") {
+    return RoomStage.SwitchingGame();
+  }
   return RoomStage.Waiting();
 };
 
