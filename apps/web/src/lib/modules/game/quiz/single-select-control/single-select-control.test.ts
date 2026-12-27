@@ -40,4 +40,18 @@ describe("SingleSelectControl", () => {
       expect(button).toHaveProperty("disabled", true);
     }
   });
+
+  test("lays picture answers out as a grid of cards that keep their labels", () => {
+    const pictured = options.map((option, index) => ({
+      ...option,
+      image: { imageId: `0b5d6c1e-1d2a-4c3b-8f4e-00000000000${index}` },
+    }));
+    render(SingleSelectControl, {
+      props: { options: pictured, selected: null, onSelect: vi.fn() },
+    });
+    expect(screen.getByRole("radiogroup").classList).toContain("quiz-options--pictures");
+    expect(screen.getAllByRole("img")).toHaveLength(3);
+    expect(screen.getByRole("img", { name: "Option A" })).toBeTruthy();
+    expect(screen.getByText("Option A")).toBeTruthy();
+  });
 });

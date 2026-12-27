@@ -64,7 +64,7 @@ describe("displayRound", () => {
     expect(displayRound(viewOf(first))).toBe(1);
     const dealt = WhoAmI.transition(
       first,
-      { actor: host, action: { _tag: "DealRoles", names: ["Ada", "Frida"] } },
+      { actor: host, action: { _tag: "DealRoles", roles: [{ name: "Ada" }, { name: "Frida" }] } },
       context,
     );
     let state = Result.getOrThrow(dealt).state;

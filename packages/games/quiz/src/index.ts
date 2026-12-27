@@ -4,6 +4,8 @@ export {
   type PlayerScore,
   type QuizModel,
   type TeamStanding,
+  picturesOf,
+  upcomingPictures,
 } from "./client";
 export { Quiz } from "./definition";
 export { QuizRulebook } from "./rulebook";

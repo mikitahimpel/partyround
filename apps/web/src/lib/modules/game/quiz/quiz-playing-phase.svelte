@@ -112,6 +112,7 @@
     {totalQuestions}
     difficulty={currentQuestion.difficulty}
     points={currentQuestion.points}
+    image={currentQuestion.image}
     footer={isTyped && !isSubmitted ? undefined : submitFooter}
   >
     {#snippet status()}
