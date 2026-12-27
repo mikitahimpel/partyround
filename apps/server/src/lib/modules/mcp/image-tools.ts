@@ -44,7 +44,9 @@ export const UploadImage = Tool.make("upload_image", {
     "Stores a picture in the user's account for use in packs: give exactly one of base64 " +
     "(the file's bytes) or url (a public https address the server fetches). The bytes must be " +
     "PNG, JPEG, WebP or GIF, at most 5 MB. Returns an imageId to put in a pack item as " +
-    "{ imageId, alt }. To have a picture drawn instead, put { generate: prompt } in the pack.",
+    "{ imageId, alt }. Prefer url for anything over a few KB: base64 has to be copied into " +
+    "the call character by character. To have a picture drawn instead, put " +
+    "{ generate: prompt } in the pack.",
   parameters: UploadImageParams,
   success: UploadedImage,
   failure: LibraryToolFailure,

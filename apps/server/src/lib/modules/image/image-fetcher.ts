@@ -10,6 +10,8 @@ const MAX_REDIRECTS = 3;
 const HTTPS_PORT = "443";
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 // Names that only resolve inside a network, never on the public internet.
+// Picture hosts such as Wikimedia refuse requests that do not say who is asking.
+const USER_AGENT = "PartyRound-ImageFetcher/1.0";
 const PRIVATE_SUFFIXES = [".localhost", ".local", ".internal", ".lan", ".home.arpa", ".corp"];
 
 export interface FetchedImage {
@@ -83,7 +85,7 @@ const makeFetcher = Effect.gen(function* () {
   const download = (url: URL, hops: number): Effect.Effect<FetchedImage, ImageFetchError> =>
     Effect.gen(function* () {
       const response = yield* client
-        .execute(HttpClientRequest.get(url))
+        .execute(HttpClientRequest.get(url, { headers: { "user-agent": USER_AGENT } }))
         .pipe(Effect.mapError(() => refused(`Could not reach ${url.hostname}`)));
       if (REDIRECT_STATUSES.has(response.status)) {
         if (hops >= MAX_REDIRECTS) return yield* refused("Too many redirects");

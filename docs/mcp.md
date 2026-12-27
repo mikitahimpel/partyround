@@ -82,7 +82,8 @@ under `image` (each game's `authoringGuide` says where). A picture is either:
 
 `upload_image` takes exactly one of:
 
-- `base64`: the file's bytes, at most 5 MB.
+- `base64`: the file's bytes, at most 5 MB. Claude copies base64 into the call by hand, so this
+  works for small files (a few KB); larger pictures go by `url`.
 - `url`: a public `https` address the server downloads. Only port 443 and host names are
   accepted (no IP addresses, `localhost`, `.local` or `.internal` names). Every redirect is
   checked again, at most 3 are followed, the download stops at 5 MB and after 10 seconds.
