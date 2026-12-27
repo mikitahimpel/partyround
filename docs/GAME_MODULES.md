@@ -1,5 +1,8 @@
 # Game modules
 
+> The target layout, where games move to `games/` and draw through screen primitives, is in
+> [architecture.md](architecture.md).
+
 Every PartyRound game is a package under `packages/games/<name>`. It exports one `GameDefinition`:
 pure functions and Effect schemas, with no I/O, no clock and no randomness of its own. The room
 Durable Object (`apps/server/src/room-do.ts`) is a host. It stores the state, delivers messages,
