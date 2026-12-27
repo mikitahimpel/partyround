@@ -1,8 +1,20 @@
 import { Layer } from "effect";
 import { McpProtocol, McpServer } from "effect/ai";
 import { GameRulesResources } from "./game-rules-resources";
+import {
+  GameNightReadToolkit,
+  GameNightReadToolkitLive,
+  GameNightWriteToolkit,
+  GameNightWriteToolkitLive,
+} from "./game-night-tools";
 import { GamesToolkit, GamesToolkitLive } from "./games-tools";
-import { CanReadLibrary } from "./mcp-scopes";
+import { CanReadLibrary, CanWriteLibrary } from "./mcp-scopes";
+import {
+  PackReadToolkit,
+  PackReadToolkitLive,
+  PackWriteToolkit,
+  PackWriteToolkitLive,
+} from "./pack-tools";
 import { PrepareGameNightPrompt } from "./prepare-game-night-prompt";
 
 export const MCP_PATH = "/mcp";
@@ -30,9 +42,21 @@ const GamesTools = McpServer.toolkit(GamesToolkit).pipe(
   Layer.provide(GamesToolkitLive),
 );
 
+const ReadTools = Layer.mergeAll(
+  McpServer.toolkit(PackReadToolkit).pipe(Layer.provide(PackReadToolkitLive)),
+  McpServer.toolkit(GameNightReadToolkit).pipe(Layer.provide(GameNightReadToolkitLive)),
+).pipe(Layer.provide(CanReadLibrary.layer));
+
+const WriteTools = Layer.mergeAll(
+  McpServer.toolkit(PackWriteToolkit).pipe(Layer.provide(PackWriteToolkitLive)),
+  McpServer.toolkit(GameNightWriteToolkit).pipe(Layer.provide(GameNightWriteToolkitLive)),
+).pipe(Layer.provide(CanWriteLibrary.layer));
+
 /** Everything the PartyRound MCP server offers: tools, rules resources and the prompt. */
 export const McpRegistrations = Layer.mergeAll(
   GamesTools,
+  ReadTools,
+  WriteTools,
   GameRulesResources,
   PrepareGameNightPrompt,
 );
