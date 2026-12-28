@@ -66,24 +66,13 @@ const loadWorkerSecretEnv = Effect.gen(function* () {
 
 // The D1 resource applies these on every deploy and dev run, before the Worker that binds it.
 // A stack may only fail with a ConfigError, so a broken lock or unreadable file is a defect.
+// Production's data lives in `partyround-db-eu` (eastern Europe, near the players) since
+// 2026-12-28; the old Dallas database was deleted with the owner's approval.
 const DATABASE = "partyround-db-eu";
-// Production's data was copied from `partyround-db` (Dallas) to `partyround-db-eu` (eastern
-// Europe, near the players) on 2026-12-28, after a Time Travel bookmark and an export. The old
-// database stays declared, protected and unbound until it is deliberately removed: dropping the
-// declaration would let Alchemy delete it, and giving the same name a new location hint would
-// make Alchemy delete it before creating the new one.
-const LEGACY_DATABASE = "partyround-db";
 
 const declareDatabase = Effect.gen(function* () {
   const migrations = yield* stageMigrations().pipe(Effect.orDie);
   const isProduction = (yield* Alchemy.Stage) === PRODUCTION_STAGE;
-  if (isProduction) {
-    // The owner approved deleting it (2026-12-28): this deploy records `destroy`, and the next one,
-    // which drops this declaration, deletes the database.
-    yield* Cloudflare.D1.Database(LEGACY_DATABASE, { name: LEGACY_DATABASE, migrations }).pipe(
-      Alchemy.RemovalPolicy.destroy(),
-    );
-  }
   return Cloudflare.D1.Database(DATABASE, {
     name: DATABASE,
     primaryLocationHint: "eeur",
