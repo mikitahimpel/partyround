@@ -39,21 +39,49 @@
 </section>
 
 <style>
+  /* The hero is the first screen: it fills the viewport under the sticky header (3.5rem and a
+     1px border) and the scene shrinks to the space the copy leaves. On a screen too short for
+     the copy alone, the hero grows with it instead of clipping. */
   .page-hero {
+    --page-hero-height: calc(100svh - var(--public-header-height) - 1px);
     display: grid;
-    align-items: center;
-    gap: var(--space-10);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-8);
+    box-sizing: border-box;
     width: min(100%, var(--public-content-width));
+    min-height: var(--page-hero-height);
     margin-inline: auto;
-    padding: var(--space-12) var(--public-gutter) var(--space-16);
+    padding: var(--space-8) var(--public-gutter);
   }
 
   @media (min-width: 1024px) {
     .page-hero {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      align-items: center;
       gap: var(--space-16);
       padding-block: var(--space-12);
     }
+  }
+
+  /* A size container, so the card can take the largest box of its own proportions that fits. */
+  .page-hero__scene {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    min-height: 0;
+    container-type: size;
+  }
+
+  /* Smaller than this the picture stops reading as a room; a short phone shows the copy alone. */
+  @container (max-height: 10rem) {
+    .page-hero__scene :global(.scene-card) {
+      display: none;
+    }
+  }
+
+  .page-hero__scene :global(.scene-card) {
+    width: min(100cqw, 100cqh * var(--scene-card-ratio));
   }
 
   .page-hero__copy {
@@ -90,7 +118,8 @@
 
   @media (max-width: 479px) {
     .page-hero {
-      padding-top: var(--space-8);
+      gap: var(--space-6);
+      padding-block: var(--space-6);
     }
 
     .page-hero__actions {
