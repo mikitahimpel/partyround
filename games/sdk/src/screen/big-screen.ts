@@ -15,8 +15,13 @@ export interface Scene {
 /** One demo moment, built from the time it goes on screen so its timers count down live. */
 export type DemoBeat<View> = (startedAt: number) => View;
 
+/** Every game's public view is a tagged union; the tag names the moment it is in. */
+export interface TaggedView {
+  readonly _tag: string;
+}
+
 /** Everything a game tells the big screens about its public view. */
-export interface BigScreen<View> {
+export interface BigScreen<View extends TaggedView> {
   /** The game's name, in the header. */
   readonly title: string;
   /** What the stage is about, after the title: "Question 3 of 10". */
@@ -29,7 +34,7 @@ export interface BigScreen<View> {
   readonly demo: ReadonlyArray<DemoBeat<View>>;
 }
 
-export const defineBigScreen = <View>(bigScreen: BigScreen<View>): BigScreen<View> => bigScreen;
+export const defineBigScreen = <View extends TaggedView>(bigScreen: BigScreen<View>) => bigScreen;
 
 const UNKNOWN_PLAYER = "A player";
 
