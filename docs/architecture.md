@@ -59,7 +59,7 @@ games/                          pure game packages: no I/O, no UI framework
 platforms/                      everything that touches a platform
   cloudflare/worker             Worker and Durable Objects; D1, R2, better-auth, MCP transport,
                                 AI providers; HTTP handlers; the one place server Layers compose
-  cloudflare/deploy/            Alchemy stack, deploy checks, smoke test
+  cloudflare/deploy             Alchemy stack (it applies the D1 migrations), deploy checks, smoke
   web/app                       SvelteKit app; browser Layers
   web/ui                        Svelte design-system components                 @partyround/ui
   web/atom-svelte               Svelte 5 adapter for atoms

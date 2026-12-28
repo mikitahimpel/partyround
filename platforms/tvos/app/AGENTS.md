@@ -6,15 +6,15 @@ Expo (SDK 59) with `react-native-tvos` 0.89, aliased as `react-native`, and
 ## Layout
 
 What a display shows is decided outside this app, in framework-free packages the web display
-(`apps/web/src/routes/display`) renders too:
+(`platforms/web/app/src/routes/display`) renders too:
 
-- `@partyround/client-display` (`packages/display/screen`): `TvScreen` with `RoomStage` and
+- `@partyround/client-display` (`client/display/screen`): `TvScreen` with `RoomStage` and
   `GameStage`, the projections from `@partyround/client-session` atoms (`makeLiveScreenAtom`),
   the demo script, `DisplayMode`, credential storage over a `KeyValueStore`, the room header,
   lobby seats, finished scene and status looks.
-- `@partyround/display-model` (`packages/display/model`): boards, podium, clock, seats, palette,
+- `@partyround/display-model` (`client/display/model`): boards, podium, clock, seats, palette,
   type scale, safe area and the props' measured faces.
-- `@partyround/game-<id>-display` (`packages/games/<id>/display`): each game's title, eyebrow,
+- `@partyround/display-<id>` (`client/display/games/<id>`): each game's title, eyebrow,
   board, stage models and demo beats.
 
 This app only draws them:
@@ -25,7 +25,7 @@ This app only draws them:
   `EXPO_PUBLIC_PARTYROUND_DISPLAY=demo`.
 - `src/display/settings-store.ts`: display credentials in `Settings` (NSUserDefaults).
 - `src/games/tv-games.tsx` renders each `GameStage` with the game's own TV package
-  (`@partyround/game-<id>-tv`).
+  (`@partyround/tvos-<id>`).
 - `src/room`: the room screen, lobby, countdown and final standings. `src/screens`: pairing and
   the status screens.
 
@@ -36,15 +36,15 @@ The TV follows the approved 1920×1080 mockups (issue #140) and the website's 3D
 - Palette and type sizes live in `@partyround/display-model` (`stageColors`, `stageType`), the
   springs in `@partyround/tvos-ui` (`stage/motion.ts`); every animation respects Reduce Motion.
 - Every stage stands on a prop (`<Prop name box>`). Props ship once, in
-  `packages/display/model/assets/props`, built by
-  `packages/display/model/scripts/build-props.sh` from
-  `apps/web/static/images/props`. Text printed on a prop sits on a face measured in
-  `packages/display/model/src/prop-faces.ts`; re-measure it when an image changes.
+  `client/display/model/assets/props`, built by
+  `client/display/model/scripts/build-props.sh` from
+  `platforms/web/app/static/images/props`. Text printed on a prop sits on a face measured in
+  `client/display/model/src/prop-faces.ts`; re-measure it when an image changes.
 - Pack pictures go through `StagePicture` (`@partyround/tvos-ui`), which reads the
   `PicturesProvider` set in `src/app.tsx` from `picturesFor` (`@partyround/client-display`):
   the API for a pack's pictures, the bundle for the demo's. The demo's sample pictures live in
-  `packages/display/model/assets/pictures` (SVG sources in `src`, WebP built by
-  `packages/display/model/scripts/build-pictures.sh`). A picture that fails draws nothing and
+  `client/display/model/assets/pictures` (SVG sources in `src`, WebP built by
+  `client/display/model/scripts/build-pictures.sh`). A picture that fails draws nothing and
   the stage keeps its text.
 - Answers, standings, roles and words are `FacePill`s: cream (or dark) faces with a thick
   bottom edge in the answer or player colour. Player tokens carry the name under the token in
@@ -59,7 +59,7 @@ Read at bundle time from `EXPO_PUBLIC_*` variables (`src/config/app-config.ts`):
 - `EXPO_PUBLIC_PARTYROUND_API_URL`: the API. Defaults to the web origin plus `/api`.
 - `EXPO_PUBLIC_PARTYROUND_DISPLAY=demo`: start in the demo instead of pairing.
 
-Release bundles (Xcode's Release configuration) also read `apps/tv/.env.production`: production
+Release bundles (Xcode's Release configuration) also read `platforms/tvos/app/.env.production`: production
 (`https://partyround.app`, API at `/api`) and always live, never the demo. Debug builds keep
 localhost. `app.config.ts` holds the release identity: bundle id `app.partyround.tv`, team
 `2666YPBJTB`, version `1.0.0`, `ITSAppUsesNonExemptEncryption = NO`, and the build number from
@@ -78,12 +78,12 @@ back layer and the Top Shelf images are rendered opaque, as App Store validation
 
 ## Commands
 
-- `pnpm --dir apps/tv run native:prebuild`: generate `ios/` for tvOS (gitignored) and install pods.
-- `pnpm --dir apps/tv run ios`: build and run on a tvOS simulator (needs a tvOS runtime).
-- `pnpm --dir apps/tv run build`: Metro bundle (part of the gate's `pnpm -r build`).
+- `pnpm --filter tvos run native:prebuild`: generate `ios/` for tvOS (gitignored) and install pods.
+- `pnpm --filter tvos run ios`: build and run on a tvOS simulator (needs a tvOS runtime).
+- `pnpm --filter tvos run build`: Metro bundle (part of the gate's `pnpm -r build`).
 - `pnpm --filter tvos release`: TestFlight release, below.
-- Tests are the `tv` project in the root `vite.config.ts` (this app, `packages/tv/*` and
-  `packages/games/*/tv`); the moved models run in the `display` project. They cover logic,
+- Tests are the `tv` project in the root `vite.config.ts` (this app, `platforms/tvos/ui` and
+  `platforms/tvos/games/*`); the big-screen models run in the `display` project. They cover logic,
   not rendering.
 
 ## TestFlight
