@@ -34,7 +34,7 @@
 <script lang="ts">
   import { ChevronRight } from "@lucide/svelte";
   import { Badge } from "@partyround/ui/badge";
-  import RoomThumb from "../room-thumb/room-thumb.svelte";
+  import { Mark } from "$lib/components/mark";
 
   type Props = {
     room: Room;
@@ -51,7 +51,7 @@
   class={["room-row", closed && "is-closed"]}
   href={closed ? undefined : `/app/room/${room.code}`}
 >
-  <RoomThumb code={room.code} mode={room.mode} muted={closed} />
+  <Mark name={room.mode} muted={closed} />
   <span class="room-row__text">
     <span class="room-row__name">{room.name}</span>
     <span class="room-row__meta">

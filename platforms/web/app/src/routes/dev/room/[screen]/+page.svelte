@@ -5,6 +5,8 @@
 
   const screen = $derived(previewScreenById(page.params.screen ?? ""));
 
+  const MARKS = { "Who Am I": "who-am-i", Quiz: "quiz", Signal: "signal" } as const;
+
   const SIGNAL_LABELS = {
     live: "Live",
     syncing: "Syncing",
@@ -21,6 +23,7 @@
   {#if screen}
     <RoomFrame
       name="Friday night"
+      mark={MARKS[screen.mode]}
       meta={[screen.mode, "Up to 8 players"]}
       signal={screen.signal}
       signalLabel={SIGNAL_LABELS[screen.signal]}

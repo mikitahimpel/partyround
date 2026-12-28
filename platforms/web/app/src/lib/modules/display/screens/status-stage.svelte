@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { stageColors } from "@partyround/display-model";
+  import { stageColors, type MarkName } from "@partyround/display-model";
   import type { StatusLook, StatusTone } from "@partyround/client-display";
   import { stageIn } from "../kit/motion";
   import PropMoment from "../kit/prop-moment.svelte";
 
-  const toneDots: Readonly<Record<StatusTone, string>> = {
-    game: stageColors.coral,
-    warning: stageColors.warning,
-    danger: stageColors.danger,
+  // A calm moment carries the logo; trouble keeps its warning colour.
+  const toneLeads: Readonly<Record<StatusTone, { dot?: string; mark?: MarkName }>> = {
+    game: { mark: "partyround" },
+    warning: { dot: stageColors.warning },
+    danger: { dot: stageColors.danger },
   };
 
   let { look }: { look: StatusLook } = $props();
@@ -19,7 +20,7 @@
     prop={look.prop}
     title={look.title}
     detail={look.detail}
-    eyebrow={{ label: look.eyebrow, dot: toneDots[look.tone ?? "game"] }}
+    eyebrow={{ label: look.eyebrow, ...toneLeads[look.tone ?? "game"] }}
     busy={look.busy}
     faded={look.faded}
   />

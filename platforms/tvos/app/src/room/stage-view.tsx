@@ -42,7 +42,7 @@ export function StageView({ room, connection, stage, now }: StageViewProps) {
     SwitchingGame: () => <StatusStage look={tvLooks.switchingGame} />,
     Lobby: ({ seats }) => <LobbyStage room={room} seats={seats} />,
     Starting: ({ startsAt }) => (
-      <CountdownStage gameTitle={room.gameTitle} startsAt={startsAt} now={now} />
+      <CountdownStage gameTitle={room.gameTitle} mode={room.mode} startsAt={startsAt} now={now} />
     ),
     Playing: ({ game, seats, timerEndsAt }) => (
       <GameStageView stage={game} seats={seats} now={now} timerEndsAt={timerEndsAt} />

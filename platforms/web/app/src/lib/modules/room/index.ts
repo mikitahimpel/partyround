@@ -1,5 +1,4 @@
 export { default as RoomCreateForm } from "./room-create-form/room-create-form.svelte";
-export { default as RoomThumb } from "./room-thumb/room-thumb.svelte";
 export { default as RoomRow } from "./room-row/room-row.svelte";
 export { default as RoomRowSkeleton } from "./room-row/room-row-skeleton.svelte";
 export { useInvite, type UseInvite } from "./use-invite.svelte";

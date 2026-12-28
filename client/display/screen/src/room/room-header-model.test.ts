@@ -10,6 +10,7 @@ const room = {
   code: "ABCD",
   joinUrl: "https://p.test/join/ABCD",
   gameTitle: "Quiz",
+  mode: "quiz" as const,
   seatLimit: 8,
 };
 const open = ConnectionState.Open();
@@ -21,12 +22,12 @@ describe("roomHeaderOf", () => {
   it("brands the lobby and names the game and room on the right", () => {
     const header = roomHeaderOf(room, open, RoomStage.Lobby({ seats: [] }), eyebrowOf);
     expect(header.left).toEqual(HeaderSide.Brand());
-    expect(header.right).toEqual(HeaderSide.Label({ label: "Quiz · Friday night", dot: "game" }));
+    expect(header.right).toEqual(HeaderSide.Game({ label: "Quiz · Friday night", mode: "quiz" }));
   });
 
   it("labels a game stage with the game's eyebrow and keeps the join code", () => {
     const header = roomHeaderOf(room, open, playing, eyebrowOf);
-    expect(header.left).toEqual(HeaderSide.Label({ label: "Quiz · Round 1", dot: "game" }));
+    expect(header.left).toEqual(HeaderSide.Game({ label: "Quiz · Round 1", mode: "quiz" }));
     expect(header.right).toEqual(HeaderSide.Join({ code: "ABCD" }));
   });
 

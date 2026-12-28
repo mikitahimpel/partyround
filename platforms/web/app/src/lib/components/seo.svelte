@@ -18,7 +18,7 @@
     title,
     description,
     path,
-    image = "/images/props/game-props-collage.png",
+    image = "/images/og-image.png",
     type = "website",
     noindex = false,
     jsonLd,

@@ -55,6 +55,7 @@
 
 <PublicStage variant="landing">
   <PageHero
+    mark="signal"
     kicker={m.landing_signal_kicker()}
     title={m.landing_signal_hero_title()}
     copy={m.landing_signal_hero_copy()}

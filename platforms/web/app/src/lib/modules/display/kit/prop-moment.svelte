@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { stageColors, type PropName, type Size } from "@partyround/display-model";
+  import { stageColors, type MarkName, type PropName, type Size } from "@partyround/display-model";
   import BusyDots from "./busy-dots.svelte";
   import Eyebrow from "./eyebrow.svelte";
   import Prop from "./prop.svelte";
@@ -13,7 +13,7 @@
     prop: PropName;
     title: string;
     detail?: string;
-    eyebrow?: { label: string; dot: string };
+    eyebrow?: { label: string; dot?: string; mark?: MarkName };
     busy?: boolean;
     faded?: boolean;
     propBox?: Size;
@@ -36,7 +36,7 @@
   <Prop name={prop} box={propBox} dimmed={faded} {face} />
   <div class="copy">
     {#if eyebrow !== undefined}
-      <Eyebrow label={eyebrow.label} dot={eyebrow.dot} />
+      <Eyebrow {...eyebrow} />
     {/if}
     <StageText role="headline" style="text-align: center">{title}</StageText>
     {#if detail !== undefined}

@@ -18,6 +18,7 @@ const room = {
   code: "ABCD",
   joinUrl: "https://p.test/join/ABCD",
   gameTitle: "Quiz",
+  mode: "quiz" as const,
   seatLimit: 8,
 };
 const planning: QuizView = { _tag: "Planning", round: 1, teams: [] };

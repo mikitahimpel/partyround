@@ -30,7 +30,10 @@
 {:else if stage._tag === "Lobby"}
   <LobbyStage {room} seats={stage.seats} />
 {:else if stage._tag === "Starting"}
-  <CountdownStage gameTitle={room.gameTitle} startsAt={stage.startsAt} {now} />
+  <CountdownStage
+    gameTitle={room.gameTitle}
+    mode={room.mode}
+    startsAt={stage.startsAt} {now} />
 {:else if stage._tag === "Playing"}
   <GameStageView
     stage={stage.game}
