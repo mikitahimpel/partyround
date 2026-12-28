@@ -13,6 +13,7 @@
     "@partyround/protocol-auth": "workspace:*",
     "@partyround/protocol-http": "workspace:*",
     "@partyround/protocol-room": "workspace:*",
+    "@partyround/schema": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

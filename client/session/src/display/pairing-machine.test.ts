@@ -23,6 +23,15 @@ describe("display pairing machine", () => {
     expect(run([registered, paired])).toEqual(PairingState.Paired({ display, roomCode: "ROOM" }));
   });
 
+  it("keeps the credentials of a display linked to a host, with the host's rooms", () => {
+    const owner = { name: "Mikita" };
+    const rooms = [{ code: "QUIZ1", name: "Quiz night", mode: "quiz" }] as const;
+    const linked = PairingInput.Polled({ display, pairing: { _tag: "Linked", owner, rooms } });
+    const state = run([registered, linked]);
+    expect(state).toEqual(PairingState.Linked({ display, owner, rooms }));
+    expect(displayOf(state)).toEqual(Option.some(display));
+  });
+
   it("resumes stored credentials until the server answers for them", () => {
     const resumed = run([PairingInput.Resume({ display })]);
     expect(resumed).toEqual(PairingState.Checking({ display }));

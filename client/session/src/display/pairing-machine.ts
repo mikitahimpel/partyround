@@ -6,7 +6,8 @@ import { PairingInput, PairingState } from "./pairing-state";
 const fromServer = (display: DisplayCredentials, pairing: DisplayPairing): PairingState =>
   Match.valueTags(pairing, {
     Unpaired: ({ code, expiresAt }) => PairingState.Unpaired({ display, code, expiresAt }),
-    Paired: ({ roomCode }) => PairingState.Paired({ display, roomCode }),
+    Paired: ({ roomCode, owner }) => PairingState.Paired({ display, roomCode, owner }),
+    Linked: ({ owner, rooms }) => PairingState.Linked({ display, owner, rooms }),
     Expired: () => PairingState.Expired(),
     Revoked: () => PairingState.Revoked(),
   });
@@ -17,6 +18,7 @@ export const displayOf = (state: PairingState): Option.Option<DisplayCredentials
     Checking: ({ display }) => Option.some(display),
     Unpaired: ({ display }) => Option.some(display),
     Paired: ({ display }) => Option.some(display),
+    Linked: ({ display }) => Option.some(display),
     Expired: () => Option.none(),
     Revoked: () => Option.none(),
   });

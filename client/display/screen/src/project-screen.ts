@@ -25,6 +25,7 @@ export const screenOfPairing = (pairing: PairingState, screens: PairingScreens):
     Unpaired: ({ code, expiresAt }) =>
       TvScreen.Pairing({ code, expiresAt, pairUrl: screens.pairUrlOf(code) }),
     Paired: ({ display, roomCode }) => screens.paired(display, roomCode),
+    Linked: ({ owner, rooms }) => TvScreen.Linked({ owner, rooms }),
     Expired: () => TvScreen.CodeExpired(),
     Revoked: () => TvScreen.Revoked(),
   });

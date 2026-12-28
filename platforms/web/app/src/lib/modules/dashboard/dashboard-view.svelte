@@ -1,5 +1,6 @@
 <script lang="ts">
   import ConnectedAppsCard from "./connected-apps-card.svelte";
+  import LinkedTvsCard from "./linked-tvs-card.svelte";
   import DashboardHeader from "./dashboard-header.svelte";
   import DashboardRooms from "./dashboard-rooms.svelte";
   import DashboardStats from "./dashboard-stats.svelte";
@@ -27,6 +28,7 @@
     {#if stats}
       <div class="dashboard__stats"><DashboardStats {stats} /></div>
     {/if}
+    <LinkedTvsCard />
     <ConnectedAppsCard />
   </aside>
 </div>

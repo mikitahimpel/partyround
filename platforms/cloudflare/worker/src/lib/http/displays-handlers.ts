@@ -1,11 +1,22 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { PartyRoundApi } from "@partyround/protocol";
+import { CurrentUser } from "@partyround/protocol-auth";
 import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol-display";
+import { Forbidden } from "@partyround/protocol-http";
 import { DisplayService } from "@partyround/server-display";
 import { RoomGateway, RoomService } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
 import { requireOwnedRoom } from "./room-access";
+
+// A guest's account ends with the browser it lives in; a TV linked to it would outlive it.
+const accountHolder = Effect.gen(function* () {
+  const user = yield* CurrentUser;
+  if (user.isGuest) {
+    return yield* new Forbidden({ message: "Sign in with an account to link a TV" });
+  }
+  return user;
+});
 
 export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "displays", (handlers) =>
   Effect.gen(function* () {
@@ -37,6 +48,41 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
           yield* requireOwnedRoom(rooms, params.code);
           yield* displays.revoke(params.code, params.displayId);
           yield* gateway.revokeDisplay(params.code, params.displayId);
+        }).pipe(Effect.catch(toApiError)),
+      )
+      .handle("startLink", ({ params, headers }) =>
+        displays
+          .startLink(params.displayId, headers[DISPLAY_TOKEN_HEADER])
+          .pipe(Effect.catch(toApiError)),
+      )
+      .handle("signOut", ({ params, headers }) =>
+        displays
+          .signOut(params.displayId, headers[DISPLAY_TOKEN_HEADER])
+          .pipe(Effect.catch(toApiError)),
+      )
+      .handle("chooseRoom", ({ params, headers, payload }) =>
+        displays
+          .chooseRoom(params.displayId, headers[DISPLAY_TOKEN_HEADER], payload.roomCode)
+          .pipe(Effect.catch(toApiError)),
+      )
+      .handle("confirmLink", ({ payload }) =>
+        Effect.gen(function* () {
+          const user = yield* accountHolder;
+          return yield* displays.confirmLink(user.id, payload.code);
+        }).pipe(Effect.catch(toApiError)),
+      )
+      .handle("linked", () =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          return yield* displays.linked(user.id);
+        }).pipe(Effect.catch(toApiError)),
+      )
+      .handle("unlink", ({ params }) =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          const room = yield* displays.unlink(user.id, params.displayId);
+          // The TV may be showing a room right now; close its socket there too.
+          if (Option.isSome(room)) yield* gateway.revokeDisplay(room.value, params.displayId);
         }).pipe(Effect.catch(toApiError)),
       );
   }),
