@@ -2,6 +2,7 @@
   import { RotateCw } from "@lucide/svelte";
   import { Alert } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
+  import { DelayedLoading } from "$lib/components/delayed-loading";
   import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
   import EmptyRooms from "./empty-rooms.svelte";
@@ -39,13 +40,17 @@
         </Button>
       </span>
     </Alert>
-  {:else}
-    <div class="dashboard-rooms__panel">
-      {#if view._tag === "Loading"}
+  {:else if view._tag === "Loading"}
+    <DelayedLoading>
+      <div class="dashboard-rooms__panel">
         {#each { length: SKELETON_ROWS }, index (index)}
           <RoomRowSkeleton />
         {/each}
-      {:else if view._tag === "Empty"}
+      </div>
+    </DelayedLoading>
+  {:else}
+    <div class="dashboard-rooms__panel">
+      {#if view._tag === "Empty"}
         <EmptyRooms />
       {:else}
         {#each view.rooms as room (room.id)}

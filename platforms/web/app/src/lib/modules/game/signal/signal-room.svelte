@@ -9,6 +9,7 @@
   import { causeMessage } from "$lib/core";
   import { isHostOf, RoomLobby, RoomStage } from "$lib/modules/game/core";
   import { RoomLoadingState } from "$lib/modules/room";
+  import { DelayedLoading } from "$lib/components/delayed-loading";
   import * as m from "$lib/paraglide/messages";
   import { haptic } from "./timing/haptic";
   import SignalGame from "./signal-game.svelte";
@@ -39,7 +40,9 @@
 </script>
 
 {#if room === null}
-  <RoomLoadingState />
+  <DelayedLoading>
+    <RoomLoadingState />
+  </DelayedLoading>
 {:else}
   <RoomStage phase={room._tag === "Playing" ? room.game._tag : room._tag}>
     {#if room._tag === "Lobby" || room._tag === "Starting"}
