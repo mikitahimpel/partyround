@@ -5,12 +5,12 @@
   "scripts": {
     "alchemy": "alchemy",
     "auth:cloudflare": "alchemy profile edit --add Cloudflare",
-    "dev": "alchemy dev alchemy.run.ts",
-    "dev:vite": "cd apps/web && pnpm exec vp dev",
+    "dev": "alchemy dev platforms/cloudflare/deploy/alchemy.run.ts",
+    "dev:vite": "cd platforms/web/app && pnpm exec vp dev",
     "vpr": "vp run",
-    "deploy": "alchemy deploy alchemy.run.ts",
-    "destroy": "alchemy destroy alchemy.run.ts",
-    "db:generate": "cd packages/server/db && npx drizzle-kit generate"
+    "deploy": "alchemy deploy platforms/cloudflare/deploy/alchemy.run.ts",
+    "destroy": "alchemy destroy platforms/cloudflare/deploy/alchemy.run.ts",
+    "db:generate": "pnpm --filter @partyround/server-db exec drizzle-kit generate --config drizzle-d1.config.ts"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",

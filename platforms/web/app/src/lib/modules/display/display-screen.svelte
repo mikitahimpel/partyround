@@ -1,0 +1,96 @@
+<script lang="ts">
+  import { Option } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
+  import { displayPairingAtom, sessionConfigAtom } from "@partyround/client-session";
+  import {
+    browserSurface,
+    demoScreenAtom,
+    demoStillAt,
+    followSwitch,
+    gameSwitchAtom,
+    keepDisplay,
+    linksOf,
+    makeLiveScreenAtom,
+    nowAtom,
+    picturesFor,
+    statusLooksFor,
+    type DisplayMode,
+  } from "@partyround/client-display";
+  import * as m from "$lib/paraglide/messages";
+  import DisplayChrome from "./browser/display-chrome.svelte";
+  import SelfPair from "./browser/self-pair.svelte";
+  import DisplayCanvas from "./kit/display-canvas.svelte";
+  import { setPictures } from "./kit/pictures";
+  import { browserStore } from "./display-storage";
+  import DisplayView from "./screens/display-view.svelte";
+
+  type Props = {
+    origin: string;
+    mode: DisplayMode;
+    /** Holds this beat of the demo still instead of playing the loop. */
+    beat: number | null;
+    /** The host's room to pair with on its own, when the host opened this tab from it. */
+    pairRoom: string | null;
+    onSelfPaired: () => void;
+    /** Where the pairing screen's demo link and the demo's way out lead. */
+    demoUrl: string;
+    liveUrl: string;
+  };
+  let { origin, mode, beat, pairRoom, onSelfPaired, demoUrl, liveUrl }: Props = $props();
+
+  const registry = getAtomRegistry();
+  const looks = statusLooksFor(browserSurface);
+  // The API's address is fixed for the page's life, so the stages read pictures from it once.
+  setPictures(picturesFor(registry.get(sessionConfigAtom)));
+  const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));
+  const screenAtom = $derived(mode._tag === "Demo" ? demoScreenAtom : liveScreenAtom);
+  const playing = $derived(fromAtom(screenAtom, registry));
+  const clock = fromAtom(nowAtom, registry);
+  const ticking = $derived(Option.getOrElse(AsyncResult.value(clock.current), () => Date.now()));
+
+  // A still stops the clock where its beat began, so its timers read the same in every shot.
+  const stillAt = Date.now();
+  const screen = $derived(beat === null ? playing.current : demoStillAt(beat, stillAt));
+  const now = $derived(beat === null ? ticking : stillAt);
+
+  // The live display keeps its pairing across reloads and follows the host's Next game.
+  $effect(() => {
+    if (mode._tag === "Demo") {
+      return;
+    }
+    const stopKeeping = registry.subscribe(
+      displayPairingAtom,
+      (pairing) => keepDisplay(browserStore, pairing),
+      { immediate: true },
+    );
+    const stopFollowing = registry.subscribe(
+      gameSwitchAtom,
+      (change) => followSwitch(change, (atom) => registry.refresh(atom)),
+      { immediate: true },
+    );
+    return () => {
+      stopKeeping();
+      stopFollowing();
+    };
+  });
+
+  const exit = $derived(
+    mode._tag === "Demo" ? { href: liveUrl, label: m.display_demo_exit() } : undefined,
+  );
+</script>
+
+{#if mode._tag === "Live" && pairRoom !== null}
+  <SelfPair roomCode={pairRoom} onPaired={onSelfPaired} />
+{/if}
+
+<DisplayChrome {exit}>
+  <DisplayCanvas>
+    <DisplayView
+      {screen}
+      {now}
+      {looks}
+      demoUrl={mode._tag === "Demo" ? null : demoUrl}
+    />
+  </DisplayCanvas>
+</DisplayChrome>

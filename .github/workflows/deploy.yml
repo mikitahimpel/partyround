@@ -48,29 +48,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validate production configuration
-        run: node scripts/deploy/validate-production-env.mjs
-        env:
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-          BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL }}
-
       - name: Bootstrap Cloudflare state store
         run: pnpm alchemy state bootstrap --backend cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      # The existing production DB predates Wrangler's migration ledger. The script
-      # adopts that legacy state only after every expected table/index DDL matches.
-      # A brand-new stage must provision its D1 database once before this migrate-first flow.
-      - name: Apply tracked D1 migrations
-        run: node scripts/deploy/apply-d1-migrations.mjs
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
+      # The stack refuses a production deploy whose auth secret or URL is missing or weak, then
+      # applies the locked D1 migrations before the Worker that binds the database
+      # (platforms/cloudflare/deploy/README.md).
       - name: Deploy Cloudflare stack
-        run: pnpm alchemy deploy alchemy.run.ts --stage production --adopt --yes
+        run: pnpm alchemy deploy platforms/cloudflare/deploy/alchemy.run.ts --stage production --adopt --yes
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -82,7 +70,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - name: Smoke test production origin
-        run: node scripts/deploy/smoke-production.mjs
+        run: pnpm --filter @partyround/cloudflare-deploy smoke
         env:
           BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL }}
           PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL }}

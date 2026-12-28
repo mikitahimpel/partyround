@@ -1,0 +1,29 @@
+{
+  "name": "@partyround/tvos-quiz",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/display-quiz": "workspace:*",
+    "@partyround/game-quiz": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "@partyround/tvos-ui": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-native": "catalog:"
+  }
+}

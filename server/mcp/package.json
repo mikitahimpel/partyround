@@ -1,0 +1,28 @@
+{
+  "name": "@partyround/server-mcp",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/games": "workspace:*",
+    "@partyround/protocol-auth": "workspace:*",
+    "@partyround/protocol-http": "workspace:*",
+    "@partyround/protocol-images": "workspace:*",
+    "@partyround/protocol-library": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "@partyround/server-images-contract": "workspace:*",
+    "@partyround/server-library-contract": "workspace:*",
+    "@partyround/server-room-contract": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "typescript": "catalog:"
+  }
+}

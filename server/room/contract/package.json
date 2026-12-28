@@ -1,0 +1,24 @@
+{
+  "name": "@partyround/server-room-contract",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/games": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "@partyround/server-db": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@partyround/protocol-auth": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

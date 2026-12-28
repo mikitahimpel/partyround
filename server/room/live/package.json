@@ -1,0 +1,28 @@
+{
+  "name": "@partyround/server-room",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/game-sdk": "workspace:*",
+    "@partyround/games": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "@partyround/server-db": "workspace:*",
+    "@partyround/server-room-contract": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@effect/sql-sqlite-do": "catalog:",
+    "@partyround/game-signal": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

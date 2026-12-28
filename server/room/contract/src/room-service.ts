@@ -1,0 +1,31 @@
+import { Context, type Effect } from "effect";
+import type { DatabaseError } from "@partyround/server-db";
+import type { GameModeId, Room, RoomPlan, RoomSettings } from "@partyround/schema";
+import type { RoomNotFoundError } from "./room-errors";
+
+export type RoomCreate = {
+  readonly name: string;
+  readonly mode: GameModeId;
+  readonly settings: RoomSettings;
+  readonly createdBy: string;
+};
+
+export type RoomChanges = {
+  readonly name?: string;
+  readonly status?: Room["status"];
+  readonly settings?: RoomSettings;
+  readonly mode?: GameModeId;
+  readonly plan?: RoomPlan;
+};
+
+export type RoomServiceShape = {
+  readonly create: (room: RoomCreate) => Effect.Effect<Room, DatabaseError>;
+  readonly getByCode: (code: string) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>;
+  readonly listByUser: (userId: string) => Effect.Effect<ReadonlyArray<Room>, DatabaseError>;
+  readonly update: (
+    code: string,
+    changes: RoomChanges,
+  ) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>;
+};
+
+export class RoomService extends Context.Service<RoomService, RoomServiceShape>()("RoomService") {}
