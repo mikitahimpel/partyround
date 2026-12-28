@@ -8,7 +8,7 @@ import {
 import { bigScreens } from "@partyround/games";
 import type { Scene, StageScreen } from "@partyround/game-sdk/screen";
 import { standingsBoard, type Board, type Seats } from "@partyround/display-model";
-import type { GameModeId, ImageRef } from "@partyround/schema";
+import type { GameModeId, ImageRef, Localized, UiLocale } from "@partyround/schema";
 
 import { screenOfSession } from "./project-screen.ts";
 import { gameStageOf, type GameStage, type RoomCard, type TvScreen } from "./tv-screen.ts";
@@ -16,7 +16,7 @@ import { gameStageOf, type GameStage, type RoomCard, type TvScreen } from "./tv-
 /** What a display does with one registered game: open its socket and show its views. */
 export interface DisplayedGame {
   readonly mode: GameModeId;
-  readonly title: string;
+  readonly title: Localized;
   readonly session: (key: DisplayKey) => Atom.Atom<DisplaySessionState<unknown>>;
   readonly liveScreen: (get: Atom.AtomContext, card: RoomCard, key: DisplayKey) => TvScreen;
   /** The game's demo moments, each built from the time it goes on screen. */
@@ -41,10 +41,11 @@ const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): Dis
 /** Every registered game as a display shows it, in the registry's order. */
 export const displayedGames = Record.map(bigScreens, displayedGame);
 
-export const gameTitleOf = (stage: GameStage): string => stage.show((bigScreen) => bigScreen.title);
+export const gameTitleOf = (stage: GameStage, locale: UiLocale): string =>
+  stage.show((bigScreen) => bigScreen.title[locale]);
 
-export const gameEyebrowOf = (stage: GameStage): string =>
-  stage.show((bigScreen, view) => bigScreen.eyebrow(view));
+export const gameEyebrowOf = (stage: GameStage, locale: UiLocale): string =>
+  stage.show((bigScreen, view) => bigScreen.eyebrow(view, locale));
 
 export const boardOf = (stage: GameStage, seats: Seats): Board =>
   standingsBoard(

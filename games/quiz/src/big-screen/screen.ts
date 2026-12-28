@@ -1,4 +1,4 @@
-import type { ImageRef, PublicQuizQuestion } from "@partyround/schema";
+import type { ImageRef, Localized, PublicQuizQuestion, UiLocale } from "@partyround/schema";
 import {
   Block,
   Footer,
@@ -25,12 +25,49 @@ const PRELOAD_AHEAD = 1;
 // The summary lists the first questions; the standings beside it carry the rest of the round.
 const SUMMARY_ROWS = 4;
 
+interface QuizCopy {
+  readonly round: (round: number) => string;
+  readonly question: (current: number, total: number) => string;
+  readonly roundComplete: (round: number) => string;
+  readonly lockedIn: (lit: number, total: number) => string;
+  readonly right: (right: number, players: number) => string;
+  readonly typeAnswer: string;
+  readonly planningTitle: string;
+  readonly planningDetail: string;
+}
+
+const copy: Localized<QuizCopy> = {
+  en: {
+    round: (round) => `Round ${round}`,
+    question: (current, total) => `Question ${current} of ${total}`,
+    roundComplete: (round) => `Round ${round} complete`,
+    lockedIn: (lit, total) => `${lit} of ${total} locked in`,
+    right: (right, players) => `${right} of ${players} right`,
+    typeAnswer: "Type your answer on your phone",
+    planningTitle: "The host is choosing questions",
+    planningDetail: "Phones at the ready: the first question lands here.",
+  },
+  ru: {
+    round: (round) => `Раунд ${round}`,
+    question: (current, total) => `Вопрос ${current} из ${total}`,
+    roundComplete: (round) => `Раунд ${round} завершён`,
+    lockedIn: (lit, total) => `Ответили ${lit} из ${total}`,
+    right: (right, players) => `Верно ${right} из ${players}`,
+    typeAnswer: "Введи ответ на телефоне",
+    planningTitle: "Ведущий выбирает вопросы",
+    planningDetail: "Телефоны наготове: первый вопрос появится здесь.",
+  },
+};
+
+/** The game's name in the header. */
+export const quizTitle: Localized = { en: "Quiz", ru: "Викторина" };
+
 /** What the stage is about, after "Quiz ·" in the header. */
-export const quizEyebrow = (view: QuizView): string =>
+export const quizEyebrow = (view: QuizView, locale: UiLocale): string =>
   QuizView.match(view, {
-    Planning: ({ round }) => `Round ${round}`,
-    Answering: ({ index, questions }) => `Question ${index + 1} of ${questions.length}`,
-    RoundOver: ({ round }) => `Round ${round} complete`,
+    Planning: ({ round }) => copy[locale].round(round),
+    Answering: ({ index, questions }) => copy[locale].question(index + 1, questions.length),
+    RoundOver: ({ round }) => copy[locale].roundComplete(round),
   });
 
 /** The letter an answer is read out by: "A" for the first. */
@@ -57,15 +94,19 @@ export const answerTokens = (view: QuizView, seats: Seats): ReadonlyArray<Player
   return seats.map((seat) => ({ playerId: seat.playerId, lit: answered.includes(seat.playerId) }));
 };
 
-export const lockedInLabel = (tokens: ReadonlyArray<PlayerToken>): string =>
-  `${tokens.filter((token) => token.lit).length} of ${tokens.length} locked in`;
+export const lockedInLabel = (tokens: ReadonlyArray<PlayerToken>, locale: UiLocale): string =>
+  copy[locale].lockedIn(tokens.filter((token) => token.lit).length, tokens.length);
 
 const rightCount = (view: RoundOver, questionId: string) =>
   view.answers.filter((answer) => answer.questionId === questionId && answer.isCorrect).length;
 
 /** "3 of 5 right" for a question once the round is over. */
-export const rightLabel = (view: RoundOver, questionId: string, players: number): string =>
-  `${rightCount(view, questionId)} of ${players} right`;
+export const rightLabel = (
+  view: RoundOver,
+  questionId: string,
+  players: number,
+  locale: UiLocale,
+): string => copy[locale].right(rightCount(view, questionId), players);
 
 const heading = (view: Answering, question: PublicQuizQuestion | undefined, scene: Scene) => {
   const compact = question !== undefined && hasPictureOptions(question);
@@ -101,9 +142,9 @@ const choicesOf = (question: PublicQuizQuestion): ReadonlyArray<Choice> =>
   }));
 
 /** The answers as keyed cards, or one card asking for a typed answer. */
-const answersOf = (question: PublicQuizQuestion): Block =>
+const answersOf = (question: PublicQuizQuestion, locale: UiLocale): Block =>
   question.options.length === 0
-    ? Block.Placard({ text: "Type your answer on your phone" })
+    ? Block.Placard({ text: copy[locale].typeAnswer })
     : Block.Choices({ look: "cards", items: choicesOf(question) });
 
 const answeringScreen = (view: Answering, scene: Scene): StageScreen => {
@@ -111,16 +152,16 @@ const answeringScreen = (view: Answering, scene: Scene): StageScreen => {
   const tokens = answerTokens(view, scene.seats);
   return StageScreen.Play({
     heading: heading(view, question, scene),
-    body: question === undefined ? [] : [answersOf(question)],
-    footer: Footer.Tokens({ tokens, note: lockedInLabel(tokens) }),
+    body: question === undefined ? [] : [answersOf(question, scene.locale)],
+    footer: Footer.Tokens({ tokens, note: lockedInLabel(tokens, scene.locale) }),
   });
 };
 
-const resultRows = (view: RoundOver, seats: Seats): ReadonlyArray<ResultRow> =>
+const resultRows = (view: RoundOver, scene: Scene): ReadonlyArray<ResultRow> =>
   view.questions.slice(0, SUMMARY_ROWS).map((question, index) => ({
     number: index + 1,
     text: question.question,
-    note: rightLabel(view, question.id, seats.length),
+    note: rightLabel(view, question.id, scene.seats.length, scene.locale),
   }));
 
 /** A question, its answers and who has locked in; the round's results once it is over. */
@@ -129,15 +170,15 @@ export const quizScreen = (view: QuizView, scene: Scene): StageScreen =>
     Planning: () =>
       StageScreen.Moment({
         prop: "question-card-stack",
-        title: "The host is choosing questions",
-        detail: "Phones at the ready: the first question lands here.",
+        title: copy[scene.locale].planningTitle,
+        detail: copy[scene.locale].planningDetail,
       }),
     Answering: (answering) => answeringScreen(answering, scene),
     RoundOver: (over) =>
       StageScreen.Results({
         prop: "question-card-stack",
-        title: `Round ${over.round} complete`,
-        rows: resultRows(over, scene.seats),
+        title: copy[scene.locale].roundComplete(over.round),
+        rows: resultRows(over, scene),
         standings: quizStandings(over, scene.seats),
       }),
   });

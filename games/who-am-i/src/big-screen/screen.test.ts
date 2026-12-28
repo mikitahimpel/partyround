@@ -4,7 +4,7 @@ import { whoAmIDemo } from "./demo";
 import { whoAmIEyebrow, whoAmIScreen, writerTokens, writtenLabel } from "./screen";
 
 const [writing, , firstTurn, laterTurn, over] = whoAmIDemo.map((beat) => beat(0));
-const scene = { seats: demoSeats, timerEndsAt: null };
+const scene = { seats: demoSeats, timerEndsAt: null, locale: "en" } as const;
 
 const cardsOf = (screen: StageScreen) => {
   if (screen._tag !== "Play" || screen.body[0]?._tag !== "People") {
@@ -17,14 +17,14 @@ describe("who am i big screen", () => {
   it("lights the tokens of players whose role is written", () => {
     const tokens = writerTokens(writing!, demoSeats);
     expect(tokens.filter((token) => token.lit)).toHaveLength(2);
-    expect(writtenLabel(tokens)).toBe("2 of 5 written");
+    expect(writtenLabel(tokens, "en")).toBe("2 of 5 written");
   });
 
   it("labels each moment for the header", () => {
-    expect(whoAmIEyebrow(writing!)).toBe("Round 1 · writing");
-    expect(whoAmIEyebrow(firstTurn!)).toBe("Round 1 · 0 of 5 guessed");
-    expect(whoAmIEyebrow(laterTurn!)).toBe("Round 1 · 2 of 5 guessed");
-    expect(whoAmIEyebrow(over!)).toBe("Round 1 · revealed");
+    expect(whoAmIEyebrow(writing!, "en")).toBe("Round 1 · writing");
+    expect(whoAmIEyebrow(firstTurn!, "en")).toBe("Round 1 · 0 of 5 guessed");
+    expect(whoAmIEyebrow(laterTurn!, "en")).toBe("Round 1 · 2 of 5 guessed");
+    expect(whoAmIEyebrow(over!, "en")).toBe("Round 1 · revealed");
   });
 
   it("shows who writes for whom while roles are written, never the role", () => {
@@ -37,6 +37,13 @@ describe("who am i big screen", () => {
       ["writes for Dev", false],
       ["writes for Emi", false],
     ]);
+  });
+
+  it("speaks Russian when the screen does", () => {
+    expect(whoAmIEyebrow(laterTurn!, "ru")).toBe("Раунд 1 · угадано 2 из 5");
+    const screen = whoAmIScreen(laterTurn!, { ...scene, locale: "ru" });
+    if (screen._tag !== "Play") throw new Error("expected Play");
+    expect(screen.heading.title).toBe("Угадывает Chloé");
   });
 
   it("names the guesser and rings their card", () => {

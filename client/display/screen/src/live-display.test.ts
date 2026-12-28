@@ -66,7 +66,7 @@ describe("live display", () => {
       [roomAtom("ABCD") as never, AsyncResult.success(room)],
       [displayedGames.signal.session(key) as never, session],
     ]);
-    expect(screen._tag === "InRoom" && screen.room.gameTitle).toBe("Signal");
+    expect(screen._tag === "InRoom" && screen.room.gameTitle.en).toBe("Signal");
     expect(screen._tag === "InRoom" && screen.stage._tag).toBe("Playing");
   });
 

@@ -42,17 +42,22 @@ describe("final standings", () => {
   });
 
   it("names everyone tied for first in the headline", () => {
-    expect(winnerHeadline(ranked([row("Ana", 20), row("Chloé", 20), row("Ben", 2)]))).toBe(
-      "Ana & Chloé win",
-    );
-    expect(winnerHeadline(ranked([row("Ana", 3), row("Ben", 3), row("Chloé", 3)]))).toBe(
-      "Ana, Ben & Chloé win",
-    );
-    expect(winnerHeadline(ranked([row("Ana", 3), row("Ben", 1)]))).toBe("Ana wins");
+    const pair = ranked([row("Ana", 20), row("Chloé", 20), row("Ben", 2)]);
+    const trio = ranked([row("Ana", 3), row("Ben", 3), row("Chloé", 3)]);
+    const solo = ranked([row("Ana", 3), row("Ben", 1)]);
+    expect(winnerHeadline(pair, "en")).toBe("Ana & Chloé win");
+    expect(winnerHeadline(trio, "en")).toBe("Ana, Ben & Chloé win");
+    expect(winnerHeadline(solo, "en")).toBe("Ana wins");
+    expect(winnerHeadline(pair, "ru")).toBe("Ana и Chloé побеждают");
+    expect(winnerHeadline(solo, "ru")).toBe("Ana побеждает");
   });
 
   it("says what the winners scored", () => {
-    expect(winnerDetail(ranked([row("Ana", 20), row("Chloé", 20)]))).toBe("Tied at 20 points");
-    expect(winnerDetail(ranked([row("Ana", 1), row("Ben", 0)]))).toBe("With 1 point");
+    const tied = ranked([row("Ana", 20), row("Chloé", 20)]);
+    const one = ranked([row("Ana", 1), row("Ben", 0)]);
+    expect(winnerDetail(tied, "en")).toBe("Tied at 20 points");
+    expect(winnerDetail(one, "en")).toBe("With 1 point");
+    expect(winnerDetail(tied, "ru")).toBe("Поровну: 20 очков");
+    expect(winnerDetail(ranked([row("Ana", 3)]), "ru")).toBe("Набрано 3 очка");
   });
 });

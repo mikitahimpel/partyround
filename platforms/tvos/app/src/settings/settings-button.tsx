@@ -1,0 +1,53 @@
+import { useAtomSet } from "@effect/atom-react";
+import { stageColors, useSpringTo } from "@partyround/tvos-ui";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+
+import { useTvCopy } from "../i18n/use-tv-copy.ts";
+import { settingsOpenAtom } from "./settings-atoms.ts";
+
+const FOCUSED_SCALE = 1.08;
+const RESTING_SCALE = 1;
+const BUTTON_HEIGHT = 64;
+const LABEL_FONT_SIZE = 26;
+
+/**
+ * The way into settings, at the end of every screen's top row. It is the only control on a
+ * display screen, so tvOS keeps focus on it and a click on the remote opens settings.
+ */
+export function SettingsButton() {
+  const copy = useTvCopy();
+  const open = useAtomSet(settingsOpenAtom);
+  const [focused, setFocused] = useState(false);
+  const scale = useSpringTo(focused ? FOCUSED_SCALE : RESTING_SCALE);
+  const lift = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Pressable
+      onPress={() => open(true)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      accessibilityRole="button"
+      accessibilityLabel={copy.settings.button}
+    >
+      <Animated.View style={[styles.capsule, focused && styles.focused, lift]}>
+        <Text style={[styles.label, focused && styles.labelFocused]}>{copy.settings.button}</Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  capsule: {
+    height: BUTTON_HEIGHT,
+    borderRadius: BUTTON_HEIGHT / 2,
+    paddingHorizontal: 30,
+    justifyContent: "center",
+    backgroundColor: stageColors.pillDark,
+    borderWidth: 2,
+    borderColor: stageColors.cardBorder,
+  },
+  focused: { backgroundColor: stageColors.text, borderColor: stageColors.text },
+  label: { fontSize: LABEL_FONT_SIZE, fontWeight: "600", color: stageColors.textMuted },
+  labelFocused: { color: stageColors.ink },
+});

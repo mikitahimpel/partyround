@@ -13,6 +13,7 @@ import {
   roomHeaderOf,
   stageKeyOf,
 } from "@partyround/client-display";
+import { useTvLocale } from "../i18n/use-tv-copy.ts";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
 import { RoomHeader } from "./room-header.tsx";
 import { StageView } from "./stage-view.tsx";
@@ -25,7 +26,7 @@ type RoomScreenProps = {
 
 export function RoomScreen({ room, connection, stage }: RoomScreenProps) {
   const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
-  const header = roomHeaderOf(room, connection, stage, gameEyebrowOf);
+  const header = roomHeaderOf(room, connection, stage, gameEyebrowOf, useTvLocale());
   return (
     <ScreenFrame header={<RoomHeader header={header} />}>
       <Animated.View

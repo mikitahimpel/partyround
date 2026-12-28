@@ -24,6 +24,12 @@ const writeIfChanged = (store: KeyValueStore, credentials: DisplayCredentials) =
   store.write(STORAGE_KEY, encoded);
 };
 
+// An empty value decodes to nothing, so the next start asks for a new pairing code.
+const NO_DISPLAY = "";
+
+export const forgetStoredDisplay = (store: KeyValueStore): void =>
+  store.write(STORAGE_KEY, NO_DISPLAY);
+
 export const keepDisplay = (store: KeyValueStore, pairing: PairingState) => {
   Option.map(displayOf(pairing), (credentials) => writeIfChanged(store, credentials));
 };

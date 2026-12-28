@@ -13,6 +13,8 @@ import {
 import { StyleSheet, View } from "react-native";
 
 import { type RoomCard, hostOf, SeatSlot, seatSlotsOf } from "@partyround/client-display";
+import type { TvCopy } from "../i18n/tv-copy.ts";
+import { useTvCopy } from "../i18n/use-tv-copy.ts";
 import { HeroCard } from "../ui/hero-card.tsx";
 
 const QR_SIZE = 220;
@@ -21,10 +23,11 @@ const CODE_TRACKING = 6;
 const BADGE_COUNT_SIZE = 56;
 
 function SeatsTaken({ taken, limit }: { readonly taken: number; readonly limit: number }) {
+  const copy = useTvCopy();
   return (
     <View style={styles.badge}>
       <StageText role="eyebrow" color={stageColors.textMuted}>
-        SEATS TAKEN
+        {copy.lobby.seatsTaken}
       </StageText>
       <StageText role="title" style={styles.badgeCount}>
         {taken}{" "}
@@ -37,14 +40,15 @@ function SeatsTaken({ taken, limit }: { readonly taken: number; readonly limit: 
 }
 
 function Invitation({ room }: { readonly room: RoomCard }) {
+  const copy = useTvCopy();
   return (
     <View style={styles.copy}>
-      <Eyebrow label="Lobby live" dot={stageColors.live} />
-      <StageText role="headline">{"Grab your phone\nand join the room."}</StageText>
+      <Eyebrow label={copy.lobby.eyebrow} dot={stageColors.live} />
+      <StageText role="headline">{copy.lobby.headline}</StageText>
       <View style={styles.join}>
         <View style={styles.codeColumn}>
           <StageText role="body" color={stageColors.textMuted}>
-            {hostOf(room.joinUrl)} · code
+            {copy.lobby.codeAt(hostOf(room.joinUrl))}
           </StageText>
           <StageText role="hero" mono numberOfLines={1} style={codeStyle(room.code)}>
             {room.code}
@@ -56,7 +60,7 @@ function Invitation({ room }: { readonly room: RoomCard }) {
   );
 }
 
-const renderSlot = (seats: Seats) =>
+const renderSlot = (seats: Seats, copy: TvCopy) =>
   SeatSlot.$match({
     Taken: ({ seat }) => (
       <SeatChip
@@ -65,12 +69,13 @@ const renderSlot = (seats: Seats) =>
         away={seat.presence === "offline"}
       />
     ),
-    Open: () => <OpenSeatChip label="Open seat" />,
-    More: ({ count }) => <OpenSeatChip label={`+${count} more`} />,
+    Open: () => <OpenSeatChip label={copy.lobby.openSeat} />,
+    More: ({ count }) => <OpenSeatChip label={copy.lobby.more(count)} />,
   });
 
 function SeatRow({ room, seats }: { readonly room: RoomCard; readonly seats: Seats }) {
-  const render = renderSlot(seats);
+  const copy = useTvCopy();
+  const render = renderSlot(seats, copy);
   return (
     <View style={styles.seats}>
       {seatSlotsOf(seats, room.seatLimit).map((slot, index) => (
@@ -79,7 +84,7 @@ function SeatRow({ room, seats }: { readonly room: RoomCard; readonly seats: Sea
         </View>
       ))}
       <StageText role="body" color={stageColors.textMuted} style={styles.note}>
-        The host starts when everyone is in
+        {copy.lobby.hostStarts}
       </StageText>
     </View>
   );

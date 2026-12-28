@@ -2,7 +2,7 @@ import { Data } from "effect";
 import type { ConnectionState } from "@partyround/client-session";
 import type { Seat } from "@partyround/game-sdk";
 import type { BigScreen, TaggedView } from "@partyround/game-sdk/screen";
-import type { GameModeId } from "@partyround/schema";
+import type { GameModeId, Localized } from "@partyround/schema";
 
 type Seats = ReadonlyArray<Seat>;
 
@@ -40,7 +40,8 @@ export interface RoomCard {
   readonly name: string;
   readonly code: string;
   readonly joinUrl: string;
-  readonly gameTitle: string;
+  /** The game's name in every language; the screen picks one as it draws. */
+  readonly gameTitle: Localized;
   /** The game the room plays, for its colours and token. */
   readonly mode: GameModeId;
   /** How many players the room takes, host included. */

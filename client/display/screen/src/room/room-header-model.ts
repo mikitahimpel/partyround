@@ -1,6 +1,6 @@
 import { Data } from "effect";
 import { ConnectionState } from "@partyround/client-session";
-import type { GameModeId } from "@partyround/schema";
+import type { GameModeId, Localized, UiLocale } from "@partyround/schema";
 
 import { type GameStage, type RoomCard, RoomStage } from "../tv-screen.ts";
 
@@ -23,36 +23,48 @@ export interface RoomHeaderModel {
   readonly right: HeaderSide;
 }
 
-type EyebrowOf = (game: GameStage) => string;
+type EyebrowOf = (game: GameStage, locale: UiLocale) => string;
 
-const troubleOf = (connection: ConnectionState): HeaderSide | null =>
+const copy = {
+  reconnecting: { en: "Reconnecting…", ru: "Переподключаемся…" },
+  offline: { en: "Offline", ru: "Нет связи" },
+  getReady: { en: "Get ready", ru: "Приготовьтесь" },
+  finalStandings: { en: "Final standings", ru: "Итоги" },
+} satisfies Record<string, Localized>;
+
+const troubleOf = (connection: ConnectionState, locale: UiLocale): HeaderSide | null =>
   ConnectionState.$match(connection, {
     Idle: () => null,
     Connecting: () => null,
     Open: () => null,
-    Reconnecting: () => HeaderSide.Label({ label: "Reconnecting…", dot: "warning" }),
-    Closed: () => HeaderSide.Label({ label: "Offline", dot: "danger" }),
+    Reconnecting: () => HeaderSide.Label({ label: copy.reconnecting[locale], dot: "warning" }),
+    Closed: () => HeaderSide.Label({ label: copy.offline[locale], dot: "danger" }),
   });
 
-const gameLabel = (room: RoomCard, detail: string) =>
-  HeaderSide.Game({ label: `${room.gameTitle} · ${detail}`, mode: room.mode });
+const gameLabel = (room: RoomCard, detail: string, locale: UiLocale) =>
+  HeaderSide.Game({ label: `${room.gameTitle[locale]} · ${detail}`, mode: room.mode });
 
-const leftOf = (room: RoomCard, stage: RoomStage, eyebrowOf: EyebrowOf): HeaderSide =>
+const leftOf = (
+  room: RoomCard,
+  stage: RoomStage,
+  eyebrowOf: EyebrowOf,
+  locale: UiLocale,
+): HeaderSide =>
   RoomStage.$match(stage, {
     Waiting: () => HeaderSide.Brand(),
     SwitchingGame: () => HeaderSide.Brand(),
     Lobby: () => HeaderSide.Brand(),
-    Starting: () => gameLabel(room, "Get ready"),
-    Playing: ({ game }) => gameLabel(room, eyebrowOf(game)),
-    Finished: () => gameLabel(room, "Final standings"),
+    Starting: () => gameLabel(room, copy.getReady[locale], locale),
+    Playing: ({ game }) => gameLabel(room, eyebrowOf(game, locale), locale),
+    Finished: () => gameLabel(room, copy.finalStandings[locale], locale),
   });
 
 // The join code stays in reach on every game screen, so late arrivals can still get in.
-const rightOf = (room: RoomCard, stage: RoomStage): HeaderSide =>
+const rightOf = (room: RoomCard, stage: RoomStage, locale: UiLocale): HeaderSide =>
   RoomStage.$match(stage, {
-    Waiting: () => gameLabel(room, room.name),
+    Waiting: () => gameLabel(room, room.name, locale),
     SwitchingGame: () => HeaderSide.Note({ text: room.name }),
-    Lobby: () => gameLabel(room, room.name),
+    Lobby: () => gameLabel(room, room.name, locale),
     Starting: () => HeaderSide.Join({ code: room.code }),
     Playing: () => HeaderSide.Join({ code: room.code }),
     Finished: () => HeaderSide.Note({ text: room.name }),
@@ -64,7 +76,8 @@ export const roomHeaderOf = (
   connection: ConnectionState,
   stage: RoomStage,
   eyebrowOf: EyebrowOf,
+  locale: UiLocale,
 ): RoomHeaderModel => ({
-  left: leftOf(room, stage, eyebrowOf),
-  right: troubleOf(connection) ?? rightOf(room, stage),
+  left: leftOf(room, stage, eyebrowOf, locale),
+  right: troubleOf(connection, locale) ?? rightOf(room, stage, locale),
 });

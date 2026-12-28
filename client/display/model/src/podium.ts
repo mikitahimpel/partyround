@@ -1,4 +1,5 @@
 import { type Place, type Ranked, rankByScore, splitPodium } from "@partyround/game-sdk";
+import { type Localized, pluralOf, type UiLocale } from "@partyround/schema";
 
 import type { BoardRow } from "./board.ts";
 
@@ -23,31 +24,50 @@ const FIRST_PLACE = 1;
 export const winnersOf = (ranked: ReadonlyArray<RankedRow>): ReadonlyArray<RankedRow> =>
   ranked.filter((row) => row.rank === FIRST_PLACE);
 
+const AND: Localized = { en: "&", ru: "и" };
+
 /** "Ana", "Ana & Chloé", "Ana, Ben & Chloé". */
-export const joinNames = (names: ReadonlyArray<string>): string => {
+export const joinNames = (names: ReadonlyArray<string>, locale: UiLocale): string => {
   const last = names.at(-1);
   if (last === undefined) {
     return "";
   }
   const rest = names.slice(0, -1);
-  return rest.length === 0 ? last : `${rest.join(", ")} & ${last}`;
+  return rest.length === 0 ? last : `${rest.join(", ")} ${AND[locale]} ${last}`;
+};
+
+const FINAL_STANDINGS: Localized = { en: "Final standings", ru: "Итоги" };
+
+const winVerb = (locale: UiLocale, winners: number): string => {
+  if (locale === "ru") {
+    return winners === 1 ? "побеждает" : "побеждают";
+  }
+  return winners === 1 ? "wins" : "win";
 };
 
 /** The final headline names everyone tied for first. */
-export const winnerHeadline = (ranked: ReadonlyArray<RankedRow>): string => {
+export const winnerHeadline = (ranked: ReadonlyArray<RankedRow>, locale: UiLocale): string => {
   const names = winnersOf(ranked).map((row) => row.name);
   if (names.length === 0) {
-    return "Final standings";
+    return FINAL_STANDINGS[locale];
   }
-  const verb = names.length === 1 ? "wins" : "win";
-  return `${joinNames(names)} ${verb}`;
+  return `${joinNames(names, locale)} ${winVerb(locale, names.length)}`;
 };
 
-export const pointsLabel = (points: number): string =>
-  points === 1 ? "1 point" : `${points} points`;
+const POINT_FORMS = {
+  en: { one: "point", other: "points" },
+  ru: { one: "очко", few: "очка", many: "очков", other: "очка" },
+} as const;
 
-export const winnerDetail = (ranked: ReadonlyArray<RankedRow>): string => {
+export const pointsLabel = (points: number, locale: UiLocale): string =>
+  `${points} ${pluralOf(locale, points, POINT_FORMS[locale])}`;
+
+const TIED_AT: Localized = { en: "Tied at", ru: "Поровну:" };
+const WITH: Localized = { en: "With", ru: "Набрано" };
+
+export const winnerDetail = (ranked: ReadonlyArray<RankedRow>, locale: UiLocale): string => {
   const winners = winnersOf(ranked);
-  const points = pointsLabel(winners[0]?.score ?? 0);
-  return winners.length > 1 ? `Tied at ${points}` : `With ${points}`;
+  const points = pointsLabel(winners[0]?.score ?? 0, locale);
+  const lead = winners.length > 1 ? TIED_AT[locale] : WITH[locale];
+  return `${lead} ${points}`;
 };
