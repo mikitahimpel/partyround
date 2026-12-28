@@ -17,6 +17,8 @@
   const accountLinks = $derived([
     { href: "/login", label: m.public_footer_sign_in() },
     { href: "/signup", label: m.public_footer_create_account() },
+    { href: "/privacy", label: m.public_footer_privacy() },
+    { href: "/terms", label: m.public_footer_terms() },
   ]);
 </script>
 

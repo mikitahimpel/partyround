@@ -5,4 +5,8 @@ export const variables = defineEnvVars({
     description: "Origin of the API Worker when the web app proxies to it over HTTP",
     schema: (value: string | undefined) => value,
   },
+  GOOGLE_SIGN_IN: {
+    description: '"on" when the API Worker has a Google OAuth client, so the login pages offer it',
+    schema: (value: string | undefined) => value,
+  },
 });

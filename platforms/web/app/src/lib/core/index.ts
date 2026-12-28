@@ -1,5 +1,13 @@
 export { errorMessage, causeMessage, resultError } from "./api-error";
-export { AuthFailed, AuthOutcome, signInAtom, signOutAtom, signUpAtom } from "./auth-actions";
+export {
+  AuthFailed,
+  AuthOutcome,
+  googleSignInAtom,
+  sessionCredentialsAtom,
+  signInAtom,
+  signOutAtom,
+  signUpAtom,
+} from "./auth-actions";
 export {
   clearCredentials,
   currentCredentials,

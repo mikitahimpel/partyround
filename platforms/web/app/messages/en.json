@@ -928,5 +928,11 @@
   "library_image_error_draw": "The picture could not be drawn. Try again in a moment",
   "library_image_dismiss": "Dismiss",
   "library_image_unavailable": "Picture unavailable",
-  "library_image_needs_text": "Write the text first; the picture is drawn from it"
+  "library_image_needs_text": "Write the text first; the picture is drawn from it",
+  "auth_google_continue": "Continue with Google",
+  "auth_google_loading": "Signing you in…",
+  "auth_google_error": "Google sign-in didn't finish. Try again, or use your email.",
+  "auth_google_divider": "or",
+  "public_footer_privacy": "Privacy",
+  "public_footer_terms": "Terms"
 }

@@ -8,7 +8,7 @@ import { Database } from "@partyround/server-db";
 import * as oauthSchema from "@partyround/server-db/schema/oauth";
 import * as userSchema from "@partyround/server-db/schema/user";
 import { LIBRARY_READ_SCOPE, MCP_SCOPES } from "@partyround/protocol-auth";
-import { AuthConfig, authSecret } from "../../runtime/config";
+import { AuthConfig, authSecret, socialProviders } from "../../runtime/config";
 import { PublicUrls, type PublicUrlsShape } from "../../runtime/public-urls";
 
 type AccessTokenClaims = Parameters<Parameters<typeof requireMcpAuth>[1]>[1];
@@ -154,6 +154,10 @@ const makeAuthAdapter = Effect.gen(function* () {
     trustedOrigins: getAuthTrustedOrigins({ baseUrl, trustedOrigins: config.trustedOrigins }),
     basePath: "/auth",
     emailAndPassword: { enabled: true },
+    socialProviders: socialProviders(config),
+    // Google verifies the address it returns, so signing in with Google reaches the account
+    // that address already has rather than failing on the taken email.
+    account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
     onAPIError: { onError: recordAuthApiError },
     plugins: [bearer(), jwt(), mcpProvider(urls)],
   });
