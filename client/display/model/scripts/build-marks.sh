@@ -6,7 +6,7 @@
 #   platforms/web/app/static/images/marks/        the website's copies
 #   platforms/web/app/static/images/brand-mark.svg  the favicon, the header and the store art
 #   platforms/web/app/static/images/apple-touch-icon.png  the iOS home screen icon
-#   assets/marks/icon/                            the logo's parts for the Apple TV icon
+#   assets/marks/icon/partyround-square.svg      the logo without corners, for that icon
 # Run it again after changing a game colour or a mark, then commit the results.
 #
 # Needs Node 24, rsvg-convert and ffmpeg with libwebp. Run from the repo root:

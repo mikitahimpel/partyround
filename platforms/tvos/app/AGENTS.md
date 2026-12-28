@@ -75,10 +75,9 @@ localhost. `app.config.ts` holds the release identity: bundle id `app.partyround
 
 `../release/store/src/*.svg` are the sources of the layered app icon (back, middle, front at
 400×240, 800×480 and 1280×768; the 1280×768 stack is the App Store icon) and the Top Shelf
-images (1920×720 and 2320×720, @1x and @2x). The icon stacks the logo's parts (tile, the coral
-and cyan domes, the yellow dome) from `client/display/model/assets/marks/icon`; the Top Shelf
-places the logo and the website's props from `platforms/web/app/static/images/props` on the TV's
-ground. Rebuild the marks first when the logo changes.
+images (1920×720 and 2320×720, @1x and @2x). The icon is the 3D room and props from
+`platforms/web/app/static/images/props` on the TV's ground; the Top Shelf adds the logo
+(`platforms/web/app/static/images/brand-mark.svg`), so rebuild the marks first when it changes.
 `platforms/tvos/release/store/build-store-assets.sh` (macOS, rsvg-convert and ffmpeg; run from the
 repo root) renders them into `../release/store/images`, which is committed; `app.config.ts` hands
 them to config-tv's `appleTVImages`, which writes them into the asset catalog on prebuild. The

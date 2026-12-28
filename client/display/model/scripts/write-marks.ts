@@ -1,8 +1,8 @@
-// Writes every mark's SVG, and the logo's icon parts, into the folder given as the first
-// argument. build-marks.sh runs it.
+// Writes every mark's SVG, and the logo for the iOS home screen icon, into the folder given as
+// the first argument. build-marks.sh runs it.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { brandLayerSvg, brandMarkSvg, markNames, markSvg } from "../src/marks/marks.ts";
+import { brandMarkSvg, markNames, markSvg } from "../src/marks/marks.ts";
 
 const outputDir = process.argv[2];
 if (outputDir === undefined) {
@@ -15,10 +15,6 @@ for (const name of markNames) {
   write(name, markSvg(name));
 }
 
-// Icons the platform masks (iOS home screen, Apple TV) take the logo without its corners, and
-// the Apple TV's layered icon takes it apart into the tile and the domes.
+// The iOS home screen rounds the icon itself, so it takes the logo without its corners.
 mkdirSync(join(outputDir, "icon"), { recursive: true });
 write(join("icon", "partyround-square"), brandMarkSvg({ square: true }));
-write(join("icon", "partyround-tile"), brandLayerSvg("tile"));
-write(join("icon", "partyround-back-domes"), brandLayerSvg("back-domes"));
-write(join("icon", "partyround-front-dome"), brandLayerSvg("front-dome"));

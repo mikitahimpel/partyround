@@ -3,7 +3,7 @@ import { enamel, gameColors, type GameColorKey, type GameColors, toHex } from "@
 /**
  * The game tokens, drawn from the colour tokens, and the PartyRound logo, drawn as SVG. They
  * are the source of `assets/marks` (scripts/build-marks.sh): SVG for the web, WebP for the TV,
- * and the logo and its parts for the store art and the app icons. Everything sits in a 128×128
+ * and the logo for the store art and the iOS home screen icon. Everything sits in a 128×128
  * box and takes its light from the top left, like the 3D props: highlights up and left, shade
  * down and right, and a soft contact shadow under the object.
  */
@@ -179,7 +179,7 @@ function tile(cornerRadius: number): string {
   return `<rect width="128" height="128" rx="${cornerRadius}" fill="url(#tile)"/>`;
 }
 
-// The light catching the tile's top edge; left out where a platform stretches the tile.
+// The light catching the tile's top edge.
 function bevel(cornerRadius: number): string {
   return `
   <rect x="1" y="1" width="126" height="126" rx="${Math.max(cornerRadius - 1, 0)}" fill="none"
@@ -188,21 +188,6 @@ function bevel(cornerRadius: number): string {
 
 const brandDefs = () =>
   tileDefs() + DOMES.map(domeDefs).join("") + softShadowFilter("contact", 2.6);
-
-/** The parts of the logo, so the Apple TV icon can stack them as parallax layers. */
-export type BrandLayer = "tile" | "back-domes" | "front-dome";
-
-const DOMES_BEHIND = DOMES.slice(0, 2);
-const DOME_IN_FRONT = DOMES.slice(2);
-
-/** One layer of the logo; the tile layer is square so a platform mask can round it. */
-export function brandLayerSvg(layer: BrandLayer): string {
-  const body =
-    layer === "tile"
-      ? tile(0)
-      : (layer === "back-domes" ? DOMES_BEHIND : DOME_IN_FRONT).map(dome).join("");
-  return svg(brandDefs(), body);
-}
 
 /** The PartyRound logo; `square` drops the tile's corners for icons the platform masks. */
 export function brandMarkSvg({ square = false }: { readonly square?: boolean } = {}): string {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gameColors, toHex } from "@partyround/tokens";
-import { brandLayerSvg, brandMarkSvg, gameMarkSvg, markNames, markSvg } from "./marks.ts";
+import { brandMarkSvg, gameMarkSvg, markNames, markSvg } from "./marks.ts";
 
 describe("marks", () => {
   it.each(markNames)("draws %s as one square SVG", (name) => {
@@ -31,11 +31,5 @@ describe("marks", () => {
     for (const color of ["#ff6a3d", "#23b7d2", "#f5d75c"]) {
       expect(svg).toContain(color);
     }
-  });
-
-  it("splits the logo into the Apple TV icon's layers", () => {
-    expect(brandLayerSvg("tile")).not.toContain("<circle");
-    expect(brandLayerSvg("back-domes").match(/<circle/g)).toHaveLength(2);
-    expect(brandLayerSvg("front-dome").match(/<circle/g)).toHaveLength(1);
   });
 });

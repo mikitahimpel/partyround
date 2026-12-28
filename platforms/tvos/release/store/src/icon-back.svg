@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="768" viewBox="0 0 1280 768">
-  <!-- Opaque back layer: the logo's dark tile, stretched to the icon; tvOS rounds the corners. -->
-  <image href="partyround-tile.svg" x="0" y="0" width="1280" height="768"
-    preserveAspectRatio="none"/>
+  <!-- Opaque back layer: the TV's warm dark ground and the floor the props stand on. -->
+  <rect width="1280" height="768" fill="#0f0d0b"/>
+  <ellipse cx="640" cy="620" rx="540" ry="128" fill="#171411"/>
 </svg>

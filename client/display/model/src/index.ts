@@ -10,9 +10,7 @@ export {
   type DemoPictureName,
 } from "@partyround/game-sdk/screen";
 export {
-  brandLayerSvg,
   brandMarkSvg,
-  type BrandLayer,
   gameMarkSvg,
   type MarkName,
   markNames,
