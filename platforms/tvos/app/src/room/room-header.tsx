@@ -11,7 +11,8 @@ const dotColors: Readonly<Record<DotTone, string>> = {
   danger: stageColors.danger,
 };
 
-function Brand() {
+/** The PartyRound mark and name that open a screen's top row. */
+export function Brand() {
   return (
     <View style={styles.brand}>
       <Mark name="partyround" size={stageMarkSize.brand} />
