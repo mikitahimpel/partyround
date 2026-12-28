@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Archives the Apple TV app from a clean checkout of HEAD and uploads it to TestFlight.
 #
-#   pp run --env-file platforms/tvos/app/release/.env.testflight.pass -- \
-#     scripts/release/tv-testflight.sh [--build <n>]
-#   scripts/release/tv-testflight.sh --unsigned [--build <n>]
+#   pnpm --filter tvos release [--build <n>]
+#   pnpm --filter tvos release:unsigned [--build <n>]
+#
+# release runs this script through pp run, with the key references in
+# platforms/tvos/release/.env.testflight.pass.
 #
 # --build sets CFBundleVersion (default: UTC YYMMDDHHMM). --unsigned archives without signing
 # or uploading and needs no key: it checks that the project, bundle and asset catalog build.
@@ -54,7 +56,7 @@ require_key_environment() {
   local name
   for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_CONTENT; do
     if [[ -z "${!name:-}" ]]; then
-      echo "$name is not set; run through pp run with platforms/tvos/app/release/.env.testflight.pass." >&2
+      echo "$name is not set; run this through pnpm --filter tvos release." >&2
       exit 1
     fi
   done

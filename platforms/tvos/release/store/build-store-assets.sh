@@ -4,10 +4,10 @@
 # writes them into the asset catalog on `expo prebuild`.
 #
 # Needs rsvg-convert and ffmpeg. macOS only: the wordmark is set in the system font (SF), as
-# on the TV itself. Run from the repo root: platforms/tvos/app/assets/store/build-store-assets.sh
+# on the TV itself. Run from the repo root: platforms/tvos/release/store/build-store-assets.sh
 set -euo pipefail
 
-STORE_DIR="platforms/tvos/app/assets/store"
+STORE_DIR="platforms/tvos/release/store"
 SOURCE_DIR="$STORE_DIR/src"
 OUTPUT_DIR="$STORE_DIR/images"
 PROP_DIR="platforms/web/app/static/images/props"

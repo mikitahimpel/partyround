@@ -67,12 +67,13 @@ localhost. `app.config.ts` holds the release identity: bundle id `app.partyround
 
 ## Store art
 
-`assets/store/src/*.svg` are the sources of the layered app icon (back, middle, front at
+`../release/store/src/*.svg` are the sources of the layered app icon (back, middle, front at
 400×240, 800×480 and 1280×768; the 1280×768 stack is the App Store icon) and the Top Shelf
 images (1920×720 and 2320×720, @1x and @2x). They place the website's props from
-`apps/web/static/images/props` on the TV's ground. `assets/store/build-store-assets.sh` (macOS,
-rsvg-convert and ffmpeg; run from the repo root) renders them into `assets/store/images`, which
-is committed; config-tv's `appleTVImages` writes them into the asset catalog on prebuild. The
+`platforms/web/app/static/images/props` on the TV's ground.
+`platforms/tvos/release/store/build-store-assets.sh` (macOS, rsvg-convert and ffmpeg; run from the
+repo root) renders them into `../release/store/images`, which is committed; `app.config.ts` hands
+them to config-tv's `appleTVImages`, which writes them into the asset catalog on prebuild. The
 back layer and the Top Shelf images are rendered opaque, as App Store validation requires.
 
 ## Commands
@@ -80,29 +81,35 @@ back layer and the Top Shelf images are rendered opaque, as App Store validation
 - `pnpm --dir apps/tv run native:prebuild`: generate `ios/` for tvOS (gitignored) and install pods.
 - `pnpm --dir apps/tv run ios`: build and run on a tvOS simulator (needs a tvOS runtime).
 - `pnpm --dir apps/tv run build`: Metro bundle (part of the gate's `pnpm -r build`).
-- `scripts/release/tv-testflight.sh`: TestFlight release, below.
+- `pnpm --filter tvos release`: TestFlight release, below.
 - Tests are the `tv` project in the root `vite.config.ts` (this app, `packages/tv/*` and
   `packages/games/*/tv`); the moved models run in the `display` project. They cover logic,
   not rendering.
 
 ## TestFlight
 
+Everything for a release lives in `platforms/tvos/release`: `tv-testflight.sh`, the key
+references in `.env.testflight.pass`, and the store art.
+
 ```sh
-pp run --env-file apps/tv/release/.env.testflight.pass -- scripts/release/tv-testflight.sh
+pnpm --filter tvos release
 ```
 
+`release` runs `pp run --env-file ../release/.env.testflight.pass -- ../release/tv-testflight.sh`.
 The script archives commit `HEAD` from a fresh detached worktree (`pnpm install
---frozen-lockfile`, `expo prebuild --clean`), signs automatically through the App Store Connect
-API key (`-allowProvisioningUpdates` with `-authenticationKey*`), checks the archive (build
-number, encryption flag, production URL in the bundle), then exports with `method
+--frozen-lockfile`, `expo prebuild --clean` in `platforms/tvos/app`), signs automatically through
+the App Store Connect API key (`-allowProvisioningUpdates` with `-authenticationKey*`), checks the
+archive (build number, encryption flag, production URL in the bundle), then exports with `method
 app-store-connect` and `destination upload`.
 
-- `--build <n>` sets `CFBundleVersion`; the default is the UTC time as `YYMMDDHHMM`, so a later
-  build always has a larger number. The marketing version comes from `app.config.ts`.
+- `--build <n>` (`pnpm --filter tvos release --build <n>`) sets `CFBundleVersion`; the default is
+  the UTC time as `YYMMDDHHMM`, so a later build always has a larger number. The marketing
+  version comes from `app.config.ts`.
 - The key comes only from the environment: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_CONTENT`
-  (the `.p8`, base64). `apps/tv/release/.env.testflight.pass` holds their `pass://` references
-  (the team-wide key in `Memoxia/TestFlight`). The key file lives in the build folder only
-  while the script runs.
-- `--unsigned` archives with `CODE_SIGNING_ALLOWED=NO` and uploads nothing; it needs no key.
+  (the `.p8`, base64). `platforms/tvos/release/.env.testflight.pass` holds their `pass://`
+  references (the team-wide key in `Memoxia/TestFlight`). The key file lives in the build folder
+  only while the script runs.
+- `pnpm --filter tvos release:unsigned` archives with `CODE_SIGNING_ALLOWED=NO` and uploads
+  nothing; it needs no key.
 - Logs and the archive go to `~/.local/state/partyround/testflight/<build>-<sha>/`; the last
   three builds are kept. One archive runs at a time.

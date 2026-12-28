@@ -8,7 +8,9 @@
     "native:prebuild": "EXPO_TV=1 expo prebuild --platform ios --clean",
     "ios": "EXPO_TV=1 expo run:ios",
     "build": "expo export --platform ios --output-dir dist",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "release": "pp run --env-file ../release/.env.testflight.pass -- ../release/tv-testflight.sh",
+    "release:unsigned": "../release/tv-testflight.sh --unsigned"
   },
   "dependencies": {
     "@effect/atom-react": "catalog:",

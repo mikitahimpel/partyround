@@ -9,7 +9,8 @@ const LOCAL_BUILD_NUMBER = "1";
 // CFBundleVersion: up to three period-separated integers. The release script passes one.
 const BUILD_NUMBER_PATTERN = /^\d+(\.\d+){0,2}$/;
 
-const STORE_IMAGES = "./assets/store/images";
+// Relative to this folder, where expo prebuild runs and config-tv copies the files from.
+const STORE_IMAGES = "../release/store/images";
 
 // This file runs in Node at prebuild; src/config/expo-env.d.ts narrows `process.env` to the
 // variables the bundle may read.
@@ -29,7 +30,7 @@ const iconLayersAt = (size: string) => ({
   back: `${STORE_IMAGES}/icon-back-${size}.png`,
 });
 
-// Built by assets/store/build-store-assets.sh; config-tv writes them into the asset catalog.
+// Built by ../release/store/build-store-assets.sh; config-tv writes them into the asset catalog.
 const appleTVImages = {
   iconSmallLayers: iconLayersAt("400x240"),
   iconSmall2xLayers: iconLayersAt("800x480"),

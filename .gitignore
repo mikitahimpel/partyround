@@ -19,4 +19,4 @@ platforms/cloudflare/deploy/.d1-migrations/
 platforms/web/app/project.inlang/cache/paraglide-js/
 # Committed on purpose: production URLs of the TV's release bundle, and pass:// references only
 !platforms/tvos/app/.env.production
-!platforms/tvos/app/release/.env.testflight.pass
+!platforms/tvos/release/.env.testflight.pass
