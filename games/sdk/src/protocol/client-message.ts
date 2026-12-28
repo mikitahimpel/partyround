@@ -2,6 +2,7 @@ import { Schema } from "effect";
 
 export const RoomCommand = Schema.TaggedUnion({
   Ready: {},
+  Unready: {},
   Start: {},
   End: {},
 });
