@@ -12,6 +12,7 @@
   import Prop from "../kit/prop.svelte";
   import StageText from "../kit/stage-text.svelte";
   import StandingPill from "../kit/standing-pill.svelte";
+  import { getLocale } from "$lib/paraglide/runtime";
 
   const COLUMN_WIDTH = 380;
   const PODIUM_BOX = { width: 620, height: 620 };
@@ -39,9 +40,9 @@
 <div class="stage">
   <div class="heading">
     <StageText role="hero" lines={1} style="text-align: center">
-      {winnerHeadline(ranked)}
+      {winnerHeadline(ranked, getLocale())}
     </StageText>
-    <StageText role="lead" color={stageColors.textMuted}>{winnerDetail(ranked)}</StageText>
+    <StageText role="lead" color={stageColors.textMuted}>{winnerDetail(ranked, getLocale())}</StageText>
   </div>
   <div class="podium">
     {@render column(split.winners, WINNERS_DELAY_MS)}

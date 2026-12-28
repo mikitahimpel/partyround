@@ -56,6 +56,7 @@ catalog:
   "drizzle-orm": "^0.45.4"
   "effect": "4.2.2"
   "expo": "~59.0.7"
+  "expo-constants": "~59.0.1"
   "jsdom": "^31.3.0"
   "react": "19.3.0"
   "react-native": "npm:react-native-tvos@0.89.0-0"

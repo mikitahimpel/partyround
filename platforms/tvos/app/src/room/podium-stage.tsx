@@ -14,6 +14,7 @@ import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { splitStandings } from "@partyround/client-display";
+import { useTvLocale } from "../i18n/use-tv-copy.ts";
 
 const COLUMN_WIDTH = 380;
 const PODIUM_BOX = { width: 620, height: 620 };
@@ -35,16 +36,17 @@ function Column({ rows, delayMs }: { readonly rows: ReadonlyArray<RankedRow>; de
 
 /** The final standings: winners left of the podium prop, the rest of the table right of it. */
 export function PodiumStage({ rows }: { readonly rows: ReadonlyArray<BoardRow> }) {
+  const locale = useTvLocale();
   const ranked = rankedRows(rows);
   const { winners, others } = splitStandings(ranked);
   return (
     <View style={styles.stage}>
       <View style={styles.heading}>
         <StageText role="hero" numberOfLines={1} shrinkTo={0.6} style={styles.centered}>
-          {winnerHeadline(ranked)}
+          {winnerHeadline(ranked, locale)}
         </StageText>
         <StageText role="lead" color={stageColors.textMuted}>
-          {winnerDetail(ranked)}
+          {winnerDetail(ranked, locale)}
         </StageText>
       </View>
       <View style={styles.podium}>

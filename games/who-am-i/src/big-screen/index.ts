@@ -5,7 +5,7 @@ import { whoAmIEyebrow, whoAmIScreen } from "./screen";
 import { whoAmIStandings } from "./standings";
 
 export const whoAmIBigScreen = defineBigScreen<WhoAmIView>({
-  title: "Who Am I",
+  title: { en: "Who Am I", ru: "Кто я" },
   eyebrow: whoAmIEyebrow,
   screen: whoAmIScreen,
   standings: whoAmIStandings,

@@ -15,6 +15,7 @@ import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { HeaderSide, hostOf, nowAtom } from "@partyround/client-display";
+import { useTvCopy } from "../i18n/use-tv-copy.ts";
 import { RoomHeader } from "../room/room-header.tsx";
 import { HeroCard } from "../ui/hero-card.tsx";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
@@ -25,10 +26,10 @@ const CODE_FONT_SIZE = 150;
 // Wide tracking keeps similar glyphs (8/B, 0/O) apart when read from the sofa.
 const CODE_TRACKING = 8;
 
-const header = {
+const headerOf = (device: string) => ({
   left: HeaderSide.Brand(),
-  right: HeaderSide.Label({ label: "Apple TV", dot: "game" }),
-};
+  right: HeaderSide.Label({ label: device, dot: "game" }),
+});
 
 type PairingScreenProps = {
   readonly code: string;
@@ -46,20 +47,20 @@ function PairingCode({ code }: { readonly code: string }) {
 
 export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) {
   const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
+  const copy = useTvCopy().pairing;
   return (
-    <ScreenFrame header={<RoomHeader header={header} />}>
+    <ScreenFrame header={<RoomHeader header={headerOf(copy.device)} />}>
       <Animated.View entering={stageEnter} style={styles.layout}>
         <View style={styles.copy}>
-          <Eyebrow label="Ready to pair" dot={stageColors.live} />
-          <StageText role="headline">{"Put your room\non this TV."}</StageText>
+          <Eyebrow label={copy.eyebrow} dot={stageColors.live} />
+          <StageText role="headline">{copy.headline}</StageText>
           <StageText role="lead" color={stageColors.textMuted}>
-            On your phone, open your room on {hostOf(pairUrl)}, choose TV and enter the code. Or
-            scan this:
+            {copy.instructions(hostOf(pairUrl))}
           </StageText>
           <View style={styles.scan}>
             <QrCode value={pairUrl} size={QR_SIZE} />
             <StageText role="body" color={stageColors.textMuted}>
-              Code expires in {clockLabel(secondsUntil(expiresAt, now))}
+              {copy.expiresIn(clockLabel(secondsUntil(expiresAt, now)))}
             </StageText>
           </View>
         </View>

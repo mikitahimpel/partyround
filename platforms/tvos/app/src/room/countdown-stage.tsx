@@ -10,6 +10,8 @@ import {
 } from "@partyround/tvos-ui";
 import { StyleSheet, View } from "react-native";
 
+import { useTvCopy, useTvLocale } from "../i18n/use-tv-copy.ts";
+
 const PUCK_BOX = { width: 620, height: 540 };
 const COUNT_FONT_SIZE = 240;
 // The count overlaps the puck's base, as the round timer's seconds do.
@@ -23,18 +25,20 @@ type CountdownStageProps = {
 };
 
 export function CountdownStage({ gameTitle, mode, startsAt, now }: CountdownStageProps) {
+  const copy = useTvCopy();
+  const locale = useTvLocale();
   return (
     <View style={styles.stage}>
       <View style={styles.title}>
         <Mark name={mode} size={stageMarkSize.countdown} />
         <StageText role="title" color={stageColors.textMuted}>
-          {gameTitle} starts in
+          {copy.startsIn(gameTitle)}
         </StageText>
       </View>
       <View style={styles.puck}>
         <Prop name="timer-puck" box={PUCK_BOX} />
         <StageText role="hero" style={styles.count}>
-          {countdownLabel(secondsUntil(startsAt, now))}
+          {countdownLabel(secondsUntil(startsAt, now), locale)}
         </StageText>
       </View>
     </View>

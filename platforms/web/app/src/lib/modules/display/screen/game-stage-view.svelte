@@ -6,12 +6,13 @@
   import PropMoment from "../kit/prop-moment.svelte";
   import PlayScreen from "./play-screen.svelte";
   import ResultsScreen from "./results-screen.svelte";
+  import { getLocale } from "$lib/paraglide/runtime";
   import ShowcaseScreen from "./showcase-screen.svelte";
 
   type Props = { stage: GameStage; seats: Seats; now: number; timerEndsAt: number | null };
   let { stage, seats, now, timerEndsAt }: Props = $props();
 
-  const screen = $derived(stageScreenOf(stage, { seats, timerEndsAt }));
+  const screen = $derived(stageScreenOf(stage, { seats, timerEndsAt, locale: getLocale() }));
   const urlOf = usePictureUrls();
 
   $effect(() => {

@@ -13,7 +13,8 @@ import {
 
 const [planning, firstAnswer, fourAnswers, secondQuestion, over] = quizDemo.map((beat) => beat(0));
 const TIMER_ENDS_AT = 30_000;
-const scene = { seats: demoSeats, timerEndsAt: TIMER_ENDS_AT };
+const scene = { seats: demoSeats, timerEndsAt: TIMER_ENDS_AT, locale: "en" } as const;
+const ruScene = { ...scene, locale: "ru" } as const;
 
 const playOf = (screen: StageScreen) => {
   if (screen._tag !== "Play") throw new Error(`expected Play, got ${screen._tag}`);
@@ -24,14 +25,17 @@ describe("quiz big screen", () => {
   it("lights a token for each player who answered", () => {
     const tokens = answerTokens(fourAnswers!, demoSeats);
     expect(tokens.map((token) => token.lit)).toEqual([true, true, true, true, false]);
-    expect(lockedInLabel(tokens)).toBe("4 of 5 locked in");
-    expect(lockedInLabel(answerTokens(firstAnswer!, demoSeats))).toBe("1 of 5 locked in");
+    expect(lockedInLabel(tokens, "en")).toBe("4 of 5 locked in");
+    expect(lockedInLabel(answerTokens(firstAnswer!, demoSeats), "en")).toBe("1 of 5 locked in");
+    expect(lockedInLabel(tokens, "ru")).toBe("Ответили 4 из 5");
   });
 
   it("labels each moment for the header", () => {
-    expect(quizEyebrow(planning!)).toBe("Round 1");
-    expect(quizEyebrow(firstAnswer!)).toBe("Question 1 of 2");
-    expect(quizEyebrow(over!)).toBe("Round 1 complete");
+    expect(quizEyebrow(planning!, "en")).toBe("Round 1");
+    expect(quizEyebrow(firstAnswer!, "en")).toBe("Question 1 of 2");
+    expect(quizEyebrow(over!, "en")).toBe("Round 1 complete");
+    expect(quizEyebrow(firstAnswer!, "ru")).toBe("Вопрос 1 из 2");
+    expect(quizEyebrow(over!, "ru")).toBe("Раунд 1 завершён");
   });
 
   it("waits on a moment while the host picks questions", () => {
@@ -78,6 +82,14 @@ describe("quiz big screen", () => {
       text: "Which city hosted the first modern Olympic Games?",
       note: "3 of 5 right",
     });
+  });
+
+  it("speaks Russian when the screen does", () => {
+    expect(quizScreen(planning!, ruScene)).toMatchObject({ title: "Ведущий выбирает вопросы" });
+    const screen = quizScreen(over!, ruScene);
+    if (screen._tag !== "Results") throw new Error("expected results");
+    expect(screen.title).toBe("Раунд 1 завершён");
+    expect(screen.rows[0]?.note).toBe("Верно 3 из 5");
   });
 
   it("readies the open question's pictures and the next one's", () => {

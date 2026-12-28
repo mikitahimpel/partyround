@@ -2,7 +2,12 @@ import { describe, expect, it } from "@effect/vitest";
 import { Option } from "effect";
 import { PairingState } from "@partyround/client-session";
 
-import { keepDisplay, readStoredDisplay, type KeyValueStore } from "./display-storage.ts";
+import {
+  forgetStoredDisplay,
+  keepDisplay,
+  readStoredDisplay,
+  type KeyValueStore,
+} from "./display-storage.ts";
 
 const memoryStore = () => {
   const values = new Map<string, string>();
@@ -33,6 +38,13 @@ describe("display storage", () => {
     keepDisplay(store, PairingState.Registering());
     expect(writes).toEqual([]);
     store.write("partyround.display", "{not json");
+    expect(readStoredDisplay(store)).toEqual(Option.none());
+  });
+
+  it("forgets the display so the next start pairs afresh", () => {
+    const { store } = memoryStore();
+    keepDisplay(store, PairingState.Paired({ display, roomCode: "ABCD" }));
+    forgetStoredDisplay(store);
     expect(readStoredDisplay(store)).toEqual(Option.none());
   });
 });

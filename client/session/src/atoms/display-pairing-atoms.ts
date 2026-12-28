@@ -46,3 +46,12 @@ const pairingResult = ApiClient.runtime.atom((get) =>
 export const displayPairingAtom = Atom.map(pairingResult, (result): PairingState =>
   AsyncResult.getOrElse(result, () => initialPairing),
 );
+
+/**
+ * Forgets the room this display shows and asks for a fresh pairing code as a new display. The
+ * host app clears its own copy of the credentials too, so a restart does not bring them back.
+ */
+export const forgetDisplayAtom = Atom.fnSync((_: void, get) => {
+  get.set(storedDisplayAtom, Option.none());
+  get.refresh(pairingResult);
+});

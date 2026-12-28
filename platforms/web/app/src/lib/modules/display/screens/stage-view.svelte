@@ -12,6 +12,7 @@
   import LobbyStage from "./lobby-stage.svelte";
   import PodiumStage from "./podium-stage.svelte";
   import StatusStage from "./status-stage.svelte";
+  import { getLocale } from "$lib/paraglide/runtime";
 
   type Props = {
     room: RoomCard;
@@ -31,7 +32,7 @@
   <LobbyStage {room} seats={stage.seats} />
 {:else if stage._tag === "Starting"}
   <CountdownStage
-    gameTitle={room.gameTitle}
+    gameTitle={room.gameTitle[getLocale()]}
     mode={room.mode}
     startsAt={stage.startsAt} {now} />
 {:else if stage._tag === "Playing"}

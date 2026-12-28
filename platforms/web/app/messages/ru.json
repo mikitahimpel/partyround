@@ -504,6 +504,7 @@
   "display_connection_live": "В эфире",
   "display_connection_offline": "Нет связи",
   "display_connection_reconnecting": "Переподключение",
+  "display_countdown_starts_in": "{game}: старт через",
   "display_final_standings": "Итоги",
   "display_head_title": "PartyRound — экран",
   "display_host_body": "Откройте {url} на телевизоре или в другом браузере и введите код с экрана.",

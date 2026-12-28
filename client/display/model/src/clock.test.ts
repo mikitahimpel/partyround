@@ -14,7 +14,8 @@ describe("clock", () => {
   });
 
   it("counts down to go, never to zero", () => {
-    expect(countdownLabel(3)).toBe("3");
-    expect(countdownLabel(0)).toBe("Go!");
+    expect(countdownLabel(3, "en")).toBe("3");
+    expect(countdownLabel(0, "en")).toBe("Go!");
+    expect(countdownLabel(0, "ru")).toBe("Старт!");
   });
 });

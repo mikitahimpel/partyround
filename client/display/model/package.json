@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@partyround/game-sdk": "workspace:*",
+    "@partyround/schema": "workspace:*",
     "@partyround/tokens": "workspace:*",
     "effect": "catalog:"
   },

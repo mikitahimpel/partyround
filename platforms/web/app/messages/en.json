@@ -502,6 +502,7 @@
   "display_connection_live": "Live",
   "display_connection_offline": "Offline",
   "display_connection_reconnecting": "Reconnecting",
+  "display_countdown_starts_in": "{game} starts in",
   "display_final_standings": "Final standings",
   "display_head_title": "PartyRound display",
   "display_host_body": "Open {url} on the TV or another browser, then type the code it shows.",

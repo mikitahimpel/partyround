@@ -12,7 +12,8 @@ import {
 } from "./screen";
 
 const [choosing, sending, firstClue, secondClue, over] = signalDemo.map((beat) => beat(0));
-const scene = { seats: demoSeats, timerEndsAt: null };
+const scene = { seats: demoSeats, timerEndsAt: null, locale: "en" } as const;
+const russianScene = { ...scene, locale: "ru" } as const;
 
 const playOf = (screen: StageScreen) => {
   if (screen._tag !== "Play") throw new Error(`expected Play, got ${screen._tag}`);
@@ -26,19 +27,26 @@ describe("signal big screen", () => {
     }
     const tokens = guesserTokens(secondClue, demoSeats);
     expect(tokens.map((token) => token.playerId)).toEqual(["p-ben", "p-chloe", "p-dev", "p-emi"]);
-    expect(lockedLabel(tokens)).toBe("1 of 4 locked in");
-    expect(lockedLabel(guesserTokens(sending, demoSeats))).toBe("0 of 4 locked in");
+    expect(lockedLabel(tokens, "en")).toBe("1 of 4 locked in");
+    expect(lockedLabel(tokens, "ru")).toBe("Зафиксировали: 1 из 4");
+    expect(lockedLabel(guesserTokens(sending, demoSeats), "en")).toBe("0 of 4 locked in");
   });
 
   it("labels each moment for the header", () => {
-    expect(signalEyebrow(choosing!)).toBe("Choosing a deck");
-    expect(signalEyebrow(firstClue!)).toBe("Round 1 of 5 · clue 1 of 3");
+    expect(signalEyebrow(choosing!, "en")).toBe("Choosing a deck");
+    expect(signalEyebrow(firstClue!, "en")).toBe("Round 1 of 5 · clue 1 of 3");
+    expect(signalEyebrow(firstClue!, "ru")).toBe("Раунд 1 из 5 · подсказка 1 из 3");
   });
 
   it("names the sender while clues are picked", () => {
     const { heading, footer } = playOf(signalScreen(sending!, scene));
     expect(heading.title).toBe("Ana is picking clues");
     expect(footer).toMatchObject({ _tag: "Tokens", note: "Waiting for Ana's first clue" });
+  });
+
+  it("speaks Russian when the screen does", () => {
+    const { heading } = playOf(signalScreen(sending!, russianScene));
+    expect(heading.title).toBe("Ana выбирает подсказки");
   });
 
   it("deals clues face up as they come and keeps the rest face down", () => {
