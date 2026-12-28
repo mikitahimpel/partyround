@@ -52,8 +52,8 @@ jobs:
 
       - name: Check deployment safeguards
         run: |
-          node --test scripts/deploy/production-deploy.test.mjs
-          node scripts/deploy/validate-d1-migrations.mjs
+          node --test platforms/cloudflare/deploy/src/production-deploy.test.mjs
+          node platforms/cloudflare/deploy/src/validate-d1-migrations.mjs
 
       - name: Check formatting and lint
         run: pnpm vpr check

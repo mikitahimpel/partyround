@@ -4,9 +4,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
-export const repositoryRoot = resolve(scriptDirectory, "../..");
+export const repositoryRoot = resolve(scriptDirectory, "../../../..");
 export const migrationsDirectory = resolve(repositoryRoot, "server/db/src/migrations/d1");
-export const migrationLockPath = resolve(scriptDirectory, "d1-migrations.lock.json");
+export const migrationLockPath = resolve(scriptDirectory, "../d1-migrations.lock.json");
 
 export const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 

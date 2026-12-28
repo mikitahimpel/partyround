@@ -3,9 +3,9 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
-import type { McpDO } from "./platforms/cloudflare/worker/src/mcp-do";
-import type { RoomDO } from "./platforms/cloudflare/worker/src/room-do";
-import { validateProductionAuthConfig } from "./scripts/deploy/production-config.ts";
+import type { McpDO } from "../worker/src/mcp-do";
+import type { RoomDO } from "../worker/src/room-do";
+import { validateProductionAuthConfig } from "./src/production-config.ts";
 
 const DB = Cloudflare.D1.Database("partyround-db", {
   name: "partyround-db",
