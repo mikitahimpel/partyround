@@ -310,6 +310,9 @@ importers:
       '@partyround/protocol-images':
         specifier: workspace:*
         version: link:../../contracts/protocol/images
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/library
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../contracts/schema

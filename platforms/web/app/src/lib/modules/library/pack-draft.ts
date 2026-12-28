@@ -1,8 +1,12 @@
-import { Result, Schema, SchemaIssue } from "effect";
+import { Result, Schema } from "effect";
 import { contentFor } from "@partyround/games";
 import { type Locale } from "@partyround/protocol-http";
 import { PackDraft, type Pack } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
+import * as m from "$lib/paraglide/messages";
+import { humanIssues, type FieldIssue } from "./pack-issues";
+
+export type { FieldIssue } from "./pack-issues";
 
 const TITLE_MAX_LENGTH = 80;
 const DEFAULT_DECK_ID = "my-deck";
@@ -13,11 +17,6 @@ export interface EditorDraft {
   title: string;
   language: Locale;
   content: Record<string, unknown>;
-}
-
-export interface FieldIssue {
-  readonly path: ReadonlyArray<string | number>;
-  readonly message: string;
 }
 
 const blankQuestion = (index: number) => ({
@@ -57,26 +56,15 @@ export const draftOf = (pack: Pack): EditorDraft => ({
   content: JSON.parse(JSON.stringify(pack.content)),
 });
 
-const formatIssues = SchemaIssue.makeFormatterStandardSchemaV1();
 // An author fixes everything in one pass, so the editor lists every problem, not the first.
 const ALL_ERRORS = { errors: "all" } as const;
 
-const issuesOf = (issue: SchemaIssue.Issue, prefix: ReadonlyArray<string | number>) =>
-  formatIssues(issue).issues.map((entry): FieldIssue => ({
-    path: [
-      ...prefix,
-      ...((entry.path ?? []).map((key) => (typeof key === "object" ? key.key : key)) as Array<
-        string | number
-      >),
-    ],
-    message: entry.message,
-  }));
-
 const titleIssues = (title: string): ReadonlyArray<FieldIssue> => {
   const trimmed = title.trim();
-  if (trimmed.length === 0) return [{ path: ["title"], message: "Give the pack a title" }];
+  if (trimmed.length === 0) return [{ path: ["title"], message: m.library_issue_title_missing() }];
   if (trimmed.length > TITLE_MAX_LENGTH) {
-    return [{ path: ["title"], message: `Keep the title under ${TITLE_MAX_LENGTH} characters` }];
+    const message = m.library_issue_too_long({ maximum: TITLE_MAX_LENGTH, count: trimmed.length });
+    return [{ path: ["title"], message }];
   }
   return [];
 };
@@ -92,50 +80,27 @@ export const checkDraft = (
   )(draft.content);
   const problems = [
     ...titleIssues(draft.title),
-    ...(Result.isFailure(content) ? issuesOf(content.failure.issue, ["content"]) : []),
+    ...(Result.isFailure(content)
+      ? humanIssues(content.failure.issue, draft.content, ["content"])
+      : []),
   ];
   if (problems.length > 0) return Result.fail(problems);
-  return Schema.decodeUnknownResult(PackDraft)({ ...draft, title: draft.title.trim() }).pipe(
-    Result.mapError((error) => issuesOf(error.issue, [])),
+  const candidate = { ...draft, title: draft.title.trim() };
+  return Schema.decodeUnknownResult(PackDraft)(candidate).pipe(
+    Result.mapError((error) => humanIssues(error.issue, candidate)),
   );
 };
-
-const SEGMENT_LABELS: Record<string, string> = {
-  title: "Title",
-  content: "",
-  questions: "Question",
-  roles: "Role",
-  options: "Option",
-  correctAnswers: "Correct answer",
-  candidates: "Candidate",
-  clues: "Clue",
-  deck: "Deck",
-  question: "Question text",
-  name: "Name",
-  label: "Label",
-};
-
-// ["content", "questions", 2, "options"] reads "Question 3 · Option".
-export const describePath = (path: ReadonlyArray<string | number>) =>
-  path
-    .reduce<Array<string>>((parts, segment) => {
-      if (typeof segment === "number") {
-        const last = parts.pop() ?? "Item";
-        return [...parts, `${last} ${segment + 1}`];
-      }
-      const label = SEGMENT_LABELS[segment] ?? segment;
-      return label === "" ? parts : [...parts, label];
-    }, [])
-    .join(" · ");
 
 export const exportFile = (draft: PackDraft) => JSON.stringify(draft, null, 2);
 
 export const importFile = (text: string): Result.Result<EditorDraft, ReadonlyArray<FieldIssue>> => {
   const parsed = Result.try(() => JSON.parse(text) as unknown);
-  if (Result.isFailure(parsed)) return Result.fail([{ path: [], message: "The file is not JSON" }]);
+  if (Result.isFailure(parsed)) {
+    return Result.fail([{ path: [], message: m.library_issue_not_json() }]);
+  }
   return Schema.decodeUnknownResult(PackDraft)(parsed.success).pipe(
     Result.map((draft) => ({ ...draft, content: JSON.parse(JSON.stringify(draft.content)) })),
-    Result.mapError((error) => issuesOf(error.issue, [])),
+    Result.mapError((error) => humanIssues(error.issue, parsed.success)),
   );
 };
 

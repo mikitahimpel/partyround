@@ -972,5 +972,151 @@
   "auth_google_divider": "или",
   "public_footer_privacy": "Конфиденциальность",
   "public_footer_terms": "Условия",
-  "auth_google_existing_account": "На эту почту уже есть аккаунт PartyRound с паролем. Войдите по паролю ниже."
+  "auth_google_existing_account": "На эту почту уже есть аккаунт PartyRound с паролем. Войдите по паролю ниже.",
+  "library_issue_add_more": "Добавьте ещё {count} {noun} (нужно не меньше {minimum})",
+  "library_issue_remove_some": "Уберите {count} {noun} (можно не больше {maximum})",
+  "library_issue_fill_in": "Заполните это поле",
+  "library_issue_too_long": "Сократите до {maximum} символов (сейчас {count})",
+  "library_issue_choose": "Выберите один из предложенных вариантов",
+  "library_issue_invalid": "Проверьте это значение",
+  "library_issue_title_missing": "Дайте набору название",
+  "library_issue_not_json": "Файл не в формате JSON",
+  "library_field_title": "Название",
+  "library_field_deck_title": "Название колоды",
+  "library_field_question": "Вопрос",
+  "library_field_question_text": "Текст вопроса",
+  "library_field_role": "Роль",
+  "library_field_option": "Вариант",
+  "library_field_correct_answer": "Верный ответ",
+  "library_field_candidate": "Загаданное слово",
+  "library_field_clue": "Подсказка",
+  "library_field_name": "Имя",
+  "library_field_label": "Подпись",
+  "library_field_hint": "Подсказка",
+  "library_field_theme": "Тема",
+  "library_field_explanation": "Пояснение",
+  "library_field_picture": "Картинка",
+  "library_interview_kicker": "Вместе с ИИ",
+  "library_interview_opening": "Несколько вопросов, а потом план, который можно менять в разговоре.",
+  "library_interview_input_label": "Ваш ответ",
+  "library_interview_input_placeholder": "Напишите ответ или попросите изменить…",
+  "library_interview_send": "Отправить",
+  "library_interview_thinking": "Думаю…",
+  "library_interview_failed": "ИИ не смог ответить. Попробуйте ещё раз.",
+  "library_interview_rate_limited": "Слишком много запросов к ИИ. Попробуйте через {minutes} мин.",
+  "library_interview_unavailable": "ИИ сейчас недоступен. Набор можно написать вручную.",
+  "library_interview_write_by_hand": "Написать вручную",
+  "library_interview_retry": "Повторить",
+  "library_interview_restart": "Начать заново",
+  "library_interview_restart_confirm": "Начать заново? Разговор и план будут удалены.",
+  "library_interview_suggestions": "Варианты ответа",
+  "library_plan_heading": "План",
+  "library_plan_waiting": "Набор появится здесь, когда ИИ узнает достаточно.",
+  "library_plan_save": "Сохранить набор",
+  "library_plan_edit": "Править вручную",
+  "library_plan_back": "Вернуться к чату",
+  "library_plan_updated": "Обновлено",
+  "library_plan_correct": "Верно",
+  "library_plan_typed": "Игроки вводят ответ: {answers}",
+  "library_plan_roles_hint": "Каждый игрок получает одну роль. Её видят все, кроме него.",
+  "library_plan_candidates_hint": "В каждом раунде шесть из них на экране; ведущему тайно достаётся одно.",
+  "library_plan_clues_hint": "Ведущий указывает на загаданное слово тремя из них.",
+  "library_plan_quiz_hint": "Вопросы идут в этом порядке на телефонах и на телевизоре.",
+  "library_quiz_difficulty_mixed": "Смешанная",
+  "library_noun_candidate": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "слово",
+        "countPlural=few": "слова",
+        "countPlural=many": "слов",
+        "countPlural=*": "слов"
+      }
+    }
+  ],
+  "library_noun_clue": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "подсказку",
+        "countPlural=few": "подсказки",
+        "countPlural=many": "подсказок",
+        "countPlural=*": "подсказок"
+      }
+    }
+  ],
+  "library_noun_role": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "роль",
+        "countPlural=few": "роли",
+        "countPlural=many": "ролей",
+        "countPlural=*": "ролей"
+      }
+    }
+  ],
+  "library_noun_question": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "вопрос",
+        "countPlural=few": "вопроса",
+        "countPlural=many": "вопросов",
+        "countPlural=*": "вопросов"
+      }
+    }
+  ],
+  "library_noun_option": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "вариант",
+        "countPlural=few": "варианта",
+        "countPlural=many": "вариантов",
+        "countPlural=*": "вариантов"
+      }
+    }
+  ],
+  "library_noun_answer": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "верный ответ",
+        "countPlural=few": "верных ответа",
+        "countPlural=many": "верных ответов",
+        "countPlural=*": "верных ответов"
+      }
+    }
+  ],
+  "library_noun_picture": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "картинку",
+        "countPlural=few": "картинки",
+        "countPlural=many": "картинок",
+        "countPlural=*": "картинок"
+      }
+    }
+  ],
+  "library_noun_item": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "элемент",
+        "countPlural=few": "элемента",
+        "countPlural=many": "элементов",
+        "countPlural=*": "элементов"
+      }
+    }
+  ]
 }

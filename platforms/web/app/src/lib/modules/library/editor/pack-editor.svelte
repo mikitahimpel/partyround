@@ -23,7 +23,7 @@
     generating: boolean;
     isNew: boolean;
     onSave: () => void;
-    onGenerate: (topic: string, size: number | undefined) => void;
+    onGenerate?: (topic: string, size: number | undefined) => void;
     onImport: (text: string) => void;
     onExport: () => void;
     onDuplicate?: () => void;
@@ -90,7 +90,9 @@
     </div>
   </section>
 
-  <GeneratePanel gameId={draft.gameId} busy={generating} {onGenerate} />
+  {#if onGenerate}
+    <GeneratePanel gameId={draft.gameId} busy={generating} {onGenerate} />
+  {/if}
 
   {#key version}
     <section class="editor__content">
