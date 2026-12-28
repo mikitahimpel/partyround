@@ -1,9 +1,9 @@
 import { ConnectionState, CloseReason } from "@partyround/client-session";
 import { Duration } from "effect";
-import { quizDisplay } from "@partyround/display-quiz";
-import { signalDisplay } from "@partyround/display-signal";
-import { whoAmIDisplay } from "@partyround/display-who-am-i";
-import { demoSeats, type DisplayDemoBeat, type DisplayGameModel } from "@partyround/display-model";
+import { quizBigScreen } from "@partyround/game-quiz";
+import { signalBigScreen } from "@partyround/game-signal";
+import { whoAmIBigScreen } from "@partyround/game-who-am-i";
+import { demoSeats, type BigScreen, type DemoBeat as GameBeat } from "@partyround/game-sdk/screen";
 
 import { GameStage, type RoomCard, RoomStage, TvScreen } from "../tv-screen.ts";
 
@@ -12,11 +12,11 @@ export const DEMO_BEAT = Duration.seconds(6);
 
 /** One step of the demo: the screen it shows (built from when it goes on screen) and its hold. */
 export interface DemoBeat {
-  readonly show: DisplayDemoBeat<TvScreen>;
+  readonly show: GameBeat<TvScreen>;
   readonly hold: Duration.Duration;
 }
 
-const beat = (show: DisplayDemoBeat<TvScreen>, hold: Duration.Duration = DEMO_BEAT): DemoBeat => ({
+const beat = (show: GameBeat<TvScreen>, hold: Duration.Duration = DEMO_BEAT): DemoBeat => ({
   show,
   hold,
 });
@@ -74,7 +74,7 @@ const lobbyBeats = (card: RoomCard): ReadonlyArray<DemoBeat> => [
 
 const playingBeat = <View>(
   card: RoomCard,
-  view: DisplayDemoBeat<View>,
+  view: GameBeat<View>,
   toGame: (view: View) => GameStage,
 ): DemoBeat =>
   beat((startedAt) =>
@@ -91,7 +91,7 @@ const playingBeat = <View>(
 // The last beat of a game also shows a dropped connection, then the podium.
 const finishBeats = <View>(
   card: RoomCard,
-  last: DisplayDemoBeat<View>,
+  last: GameBeat<View>,
   toGame: (view: View) => GameStage,
 ): ReadonlyArray<DemoBeat> => [
   beat((startedAt) =>
@@ -107,7 +107,7 @@ const finishBeats = <View>(
 ];
 
 const gameBeats = <View>(
-  game: DisplayGameModel<View>,
+  game: BigScreen<View>,
   toGame: (view: View) => GameStage,
 ): ReadonlyArray<DemoBeat> => {
   const card = room(game.title);
@@ -123,7 +123,7 @@ const gameBeats = <View>(
 const revokedBeats: ReadonlyArray<DemoBeat> = [
   beat(() =>
     inRoom(
-      room(quizDisplay.title),
+      room(quizBigScreen.title),
       RoomStage.Waiting(),
       ConnectionState.Closed({ reason: gaveUp }),
     ),
@@ -135,8 +135,8 @@ const revokedBeats: ReadonlyArray<DemoBeat> = [
 /** Pairing, then a whole game of each mode, then the ways a TV loses its room. */
 export const demoScript: ReadonlyArray<DemoBeat> = [
   ...pairingBeats,
-  ...gameBeats(quizDisplay, (view) => GameStage.Quiz({ view })),
-  ...gameBeats(whoAmIDisplay, (view) => GameStage.WhoAmI({ view })),
-  ...gameBeats(signalDisplay, (view) => GameStage.Signal({ view })),
+  ...gameBeats(quizBigScreen, (view) => GameStage.Quiz({ view })),
+  ...gameBeats(whoAmIBigScreen, (view) => GameStage.WhoAmI({ view })),
+  ...gameBeats(signalBigScreen, (view) => GameStage.Signal({ view })),
   ...revokedBeats,
 ];

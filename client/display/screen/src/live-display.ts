@@ -7,9 +7,9 @@ import {
   type DisplayKey,
   type DisplaySessionState,
 } from "@partyround/client-session";
-import { quizDisplay } from "@partyround/display-quiz";
-import { signalDisplay } from "@partyround/display-signal";
-import { whoAmIDisplay } from "@partyround/display-who-am-i";
+import { quizBigScreen } from "@partyround/game-quiz";
+import { signalBigScreen } from "@partyround/game-signal";
+import { whoAmIBigScreen } from "@partyround/game-who-am-i";
 import type { GameModeId, Room } from "@partyround/schema";
 
 import type { DisplayLinks } from "./links.ts";
@@ -36,19 +36,19 @@ const liveGame =
 // The room's mode picks which game's display socket to open and which view draws it.
 const liveScreensOf = (links: DisplayLinks): Readonly<Record<GameModeId, LiveScreen>> => ({
   "who-am-i": liveGame(
-    whoAmIDisplay.title,
+    whoAmIBigScreen.title,
     displaySessions["who-am-i"].session,
     (view) => GameStage.WhoAmI({ view }),
     links,
   ),
   quiz: liveGame(
-    quizDisplay.title,
+    quizBigScreen.title,
     displaySessions.quiz.session,
     (view) => GameStage.Quiz({ view }),
     links,
   ),
   signal: liveGame(
-    signalDisplay.title,
+    signalBigScreen.title,
     displaySessions.signal.session,
     (view) => GameStage.Signal({ view }),
     links,
