@@ -255,6 +255,17 @@ describe("rule 4: games", () => {
     expect(rulesOf(violations)).toEqual([4, 4]);
   });
 
+  it("keeps games pure: no platform modules outside tests", () => {
+    const violations = violationsOf([
+      {
+        ...quiz,
+        dependencies: [SDK, SCHEMA],
+        files: { "src/index.ts": importing("node:fs"), "src/index.test.ts": importing("node:fs") },
+      },
+    ]);
+    expect(violations).toMatchObject([{ rule: 4, line: 1 }]);
+  });
+
   it("keeps the SDK on the schema alone", () => {
     const sdk = {
       dir: "games/sdk",

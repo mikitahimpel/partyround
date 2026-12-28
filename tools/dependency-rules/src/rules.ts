@@ -170,10 +170,22 @@ const checkSideDependencies = (graph: DependencyGraph): ReadonlyArray<Violation>
     return [violationAt(edge, 2, message)];
   });
 
+type PlatformFree = { readonly label: string; readonly rule: RuleNumber };
+
+// Contracts are declarations and games are pure, so neither touches a platform either; the
+// rule number follows the package's own rule.
+const platformFreeOf = (packageClass: PackageClass | undefined): PlatformFree | undefined => {
+  const side = sideOf(packageClass);
+  if (side !== undefined) return { label: side, rule: 2 };
+  if (packageClass?._tag === "Game") return { label: "game", rule: 4 };
+  if (packageClass?._tag === "Contract") return { label: "contract", rule: 1 };
+  return undefined;
+};
+
 const checkPlatformModules = (graph: DependencyGraph): ReadonlyArray<Violation> =>
   graph.packages.flatMap((pkg) => {
-    const side = sideOf(pkg.packageClass);
-    if (side === undefined) {
+    const platformFree = platformFreeOf(pkg.packageClass);
+    if (platformFree === undefined) {
       return [];
     }
     return pkg.files
@@ -183,8 +195,8 @@ const checkPlatformModules = (graph: DependencyGraph): ReadonlyArray<Violation> 
           .filter((site) => isPlatformModule(site.specifier))
           .map((site) => {
             const quoted = `"${site.specifier}"`;
-            const message = `${side} package ${pkg.name} imports platform module ${quoted}`;
-            return violationAt({ path: file.path, line: site.line }, 2, message);
+            const message = `${platformFree.label} package ${pkg.name} imports platform module ${quoted}`;
+            return violationAt({ path: file.path, line: site.line }, platformFree.rule, message);
           }),
       );
   });
