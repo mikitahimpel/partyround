@@ -45,7 +45,8 @@ server/                         backend logic, no platform
 
 client/                         frontend logic, no UI framework
   session                       room connection and state on atoms, AtomHttpApi
-  display/model                 boards, podium, clock, seats, palette, prop faces and assets
+  display/model                 boards, podium, clock, seats, palette, prop faces, game marks
+                                and assets
   display/screen                the big screen: TvScreen, live projection, demo, credentials
 
 games/                          pure game packages: no I/O, no UI framework

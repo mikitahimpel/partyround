@@ -1,7 +1,10 @@
 <script lang="ts">
   import { Badge } from "@partyround/ui/badge";
+  import type { MarkName } from "@partyround/display-model";
+  import { Mark } from "$lib/components/mark";
 
   type Props = {
+    mark: MarkName;
     href: string;
     title: string;
     body: string;
@@ -12,7 +15,7 @@
     webpImage?: string;
   };
 
-  let { href, title, body, players, duration, pill, image, webpImage }: Props = $props();
+  let { mark, href, title, body, players, duration, pill, image, webpImage }: Props = $props();
 </script>
 
 <a {href} class="mode-card">
@@ -25,7 +28,10 @@
     </picture>
   </div>
   <div class="mode-card__row">
-    <h3>{title}</h3>
+    <span class="mode-card__name">
+      <Mark name={mark} size="var(--space-10)" />
+      <h3>{title}</h3>
+    </span>
     <Badge variant="success">{pill}</Badge>
   </div>
   <p>{body}</p>
@@ -92,6 +98,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .mode-card__name {
+    display: flex;
+    align-items: center;
     gap: var(--space-3);
   }
 

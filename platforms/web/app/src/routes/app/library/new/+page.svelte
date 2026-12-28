@@ -10,6 +10,7 @@
     PackEditorScreen,
     PageHeader,
   } from "$lib/modules/library";
+  import { Mark } from "$lib/components/mark";
   import * as m from "$lib/paraglide/messages";
 
   const gameId = $derived(
@@ -39,7 +40,7 @@
       {#each GameModeId.literals as id (id)}
         <a class="game" href="?game={id}">
           <GameProp gameId={id} size="lg" />
-          <span>{gameLabel(id)}</span>
+          <span class="game__name"><Mark name={id} size="var(--space-8)" />{gameLabel(id)}</span>
         </a>
       {/each}
     </div>
@@ -69,6 +70,12 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
     transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .game__name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   @media (hover: hover) and (pointer: fine) {

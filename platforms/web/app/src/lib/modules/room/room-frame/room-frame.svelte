@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { MarkName } from "@partyround/display-model";
   import type { RoomSignal } from "../room-session";
   import RoomStatusBand from "./room-status-band.svelte";
 
@@ -12,6 +13,7 @@
     backLabel: string;
     statusLabel: string;
     actions?: Snippet;
+    mark?: MarkName;
     children: Snippet;
   };
 

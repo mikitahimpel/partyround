@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { MarkName } from "@partyround/display-model";
   import { DisplayCopy, DisplayTitle, PublicKicker } from "$lib/components/layout";
+  import { Mark } from "$lib/components/mark";
 
   type Props = {
     kicker: string;
@@ -9,13 +11,18 @@
     actions: Snippet;
     scene: Snippet;
     footnote?: Snippet;
+    /** A game page leads with the game's token. */
+    mark?: MarkName;
   };
 
-  let { kicker, title, copy, actions, scene, footnote }: Props = $props();
+  let { kicker, title, copy, actions, scene, footnote, mark }: Props = $props();
 </script>
 
 <section class="page-hero">
   <div class="page-hero__copy">
+    {#if mark}
+      <Mark name={mark} size="var(--space-16)" />
+    {/if}
     <PublicKicker>{kicker}</PublicKicker>
     <DisplayTitle>{title}</DisplayTitle>
     <DisplayCopy>{copy}</DisplayCopy>

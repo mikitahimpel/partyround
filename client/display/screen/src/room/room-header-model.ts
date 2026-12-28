@@ -1,14 +1,18 @@
 import { Data } from "effect";
 import { ConnectionState } from "@partyround/client-session";
+import type { GameModeId } from "@partyround/schema";
 
 import { type GameStage, type RoomCard, RoomStage } from "../tv-screen.ts";
 
+/** Coral for the screen itself, green a live room, amber and red a connection in trouble. */
 export type DotTone = "game" | "live" | "warning" | "danger";
 
 /** One end of the room's header row. */
 export type HeaderSide = Data.TaggedEnum<{
   Brand: {};
   Label: { readonly label: string; readonly dot: DotTone };
+  /** A label led by the game's own token. */
+  Game: { readonly label: string; readonly mode: GameModeId };
   Join: { readonly code: string };
   Note: { readonly text: string };
 }>;
@@ -31,7 +35,7 @@ const troubleOf = (connection: ConnectionState): HeaderSide | null =>
   });
 
 const gameLabel = (room: RoomCard, detail: string) =>
-  HeaderSide.Label({ label: `${room.gameTitle} · ${detail}`, dot: "game" });
+  HeaderSide.Game({ label: `${room.gameTitle} · ${detail}`, mode: room.mode });
 
 const leftOf = (room: RoomCard, stage: RoomStage, eyebrowOf: EyebrowOf): HeaderSide =>
   RoomStage.$match(stage, {

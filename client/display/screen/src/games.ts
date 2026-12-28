@@ -8,13 +8,14 @@ import {
 import { bigScreens } from "@partyround/games";
 import type { Scene, StageScreen } from "@partyround/game-sdk/screen";
 import { standingsBoard, type Board, type Seats } from "@partyround/display-model";
-import type { ImageRef } from "@partyround/schema";
+import type { GameModeId, ImageRef } from "@partyround/schema";
 
 import { screenOfSession } from "./project-screen.ts";
 import { gameStageOf, type GameStage, type RoomCard, type TvScreen } from "./tv-screen.ts";
 
 /** What a display does with one registered game: open its socket and show its views. */
 export interface DisplayedGame {
+  readonly mode: GameModeId;
   readonly title: string;
   readonly session: (key: DisplayKey) => Atom.Atom<DisplaySessionState<unknown>>;
   readonly liveScreen: (get: Atom.AtomContext, card: RoomCard, key: DisplayKey) => TvScreen;
@@ -29,6 +30,7 @@ const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): Dis
     const stageOf = (view: Parameters<typeof bigScreen.screen>[0]) =>
       gameStageOf(mode, bigScreen, view);
     return {
+      mode,
       title: bigScreen.title,
       session: atoms.session,
       liveScreen: (get, card, key) => screenOfSession(card, get(atoms.session(key)), stageOf),

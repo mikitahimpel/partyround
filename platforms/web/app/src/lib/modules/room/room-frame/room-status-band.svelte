@@ -2,6 +2,8 @@
   import type { Snippet } from "svelte";
   import { ArrowLeft } from "@lucide/svelte";
   import { Badge, type BadgeVariant } from "@partyround/ui/badge";
+  import type { MarkName } from "@partyround/display-model";
+  import { Mark } from "$lib/components/mark";
   import type { RoomSignal } from "../room-session";
 
   type Props = {
@@ -13,10 +15,21 @@
     backLabel: string;
     statusLabel: string;
     actions?: Snippet;
+    /** The room's game, once the room has loaded. */
+    mark?: MarkName;
   };
 
-  let { name, meta, signal, signalLabel, backHref, backLabel, statusLabel, actions }: Props =
-    $props();
+  let {
+    name,
+    meta,
+    signal,
+    signalLabel,
+    backHref,
+    backLabel,
+    statusLabel,
+    actions,
+    mark,
+  }: Props = $props();
 
   const SIGNAL_BADGE = {
     live: "success",
@@ -30,6 +43,9 @@
   <a class="room-band__back" href={backHref} aria-label={backLabel}>
     <ArrowLeft strokeWidth={1.75} />
   </a>
+  {#if mark}
+    <Mark name={mark} size="var(--space-8)" />
+  {/if}
   <div class="room-band__text">
     <h1 class="room-band__name" title={name}>{name}</h1>
     <p class="room-band__meta">

@@ -35,6 +35,12 @@ The TV follows the approved 1920×1080 mockups (issue #140) and the website's 3D
 
 - Palette and type sizes live in `@partyround/display-model` (`stageColors`, `stageType`), the
   springs in `@partyround/tvos-ui` (`stage/motion.ts`); every animation respects Reduce Motion.
+- Each game has a colour pair (`gameColors` in `@partyround/tokens`) and an enamel token, and
+  PartyRound a logo of one marble per game. `<Mark name size>` draws them from
+  `client/display/model/assets/marks`, built by
+  `client/display/model/scripts/build-marks.sh` from `src/marks/marks.ts`; rerun it after
+  changing a game colour. The header leads a game's label with its token and the brand with
+  the logo.
 - Every stage stands on a prop (`<Prop name box>`). Props ship once, in
   `client/display/model/assets/props`, built by
   `client/display/model/scripts/build-props.sh` from

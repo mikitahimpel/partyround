@@ -1,6 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16.4" ry="16.4" fill="#101014" />
-  <circle cx="32" cy="32" r="9.7" fill="#ff6a3d" />
-  <circle cx="49.3" cy="32" r="9.7" fill="#23b7d2" />
-  <circle cx="40.6" cy="47.5" r="9.7" fill="#f5d75c" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="who-am-i" cx="0.34" cy="0.3" r="0.78"><stop offset="0" stop-color="#4fbfb9"/><stop offset="0.42" stop-color="#00a099"/><stop offset="0.85" stop-color="#00807a"/><stop offset="1" stop-color="#005350"/></radialGradient>
+    <radialGradient id="signal" cx="0.34" cy="0.3" r="0.78"><stop offset="0" stop-color="#5a97e7"/><stop offset="0.42" stop-color="#2973d0"/><stop offset="0.85" stop-color="#0755aa"/><stop offset="1" stop-color="#00306e"/></radialGradient>
+    <radialGradient id="quiz" cx="0.34" cy="0.3" r="0.78"><stop offset="0" stop-color="#ff8b66"/><stop offset="0.42" stop-color="#ef5c2f"/><stop offset="0.85" stop-color="#c73f0e"/><stop offset="1" stop-color="#892400"/></radialGradient>
+    <filter id="contact" x="-30%" y="-80%" width="160%" height="260%">
+      <feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+  <ellipse cx="46" cy="70" rx="19" ry="4.5" fill="#000" opacity="0.5"
+    filter="url(#contact)"/>
+  <circle cx="43" cy="46" r="24" fill="url(#who-am-i)"/>
+  <ellipse cx="35" cy="36" rx="8.5" ry="5.5" fill="#fff" opacity="0.55"
+    transform="rotate(-30 35 36)"/>
+  <ellipse cx="88" cy="70" rx="19" ry="4.5" fill="#000" opacity="0.5"
+    filter="url(#contact)"/>
+  <circle cx="85" cy="46" r="24" fill="url(#signal)"/>
+  <ellipse cx="77" cy="36" rx="8.5" ry="5.5" fill="#fff" opacity="0.55"
+    transform="rotate(-30 77 36)"/>
+  <ellipse cx="67" cy="106" rx="19" ry="4.5" fill="#000" opacity="0.5"
+    filter="url(#contact)"/>
+  <circle cx="64" cy="82" r="24" fill="url(#quiz)"/>
+  <ellipse cx="56" cy="72" rx="8.5" ry="5.5" fill="#fff" opacity="0.55"
+    transform="rotate(-30 56 72)"/>
 </svg>

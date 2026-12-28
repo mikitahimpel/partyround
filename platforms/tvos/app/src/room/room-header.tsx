@@ -1,9 +1,7 @@
-import { Eyebrow, stageColors, StageText } from "@partyround/tvos-ui";
+import { Eyebrow, Mark, stageColors, stageMarkSize, StageText } from "@partyround/tvos-ui";
 import { StyleSheet, View } from "react-native";
 
 import { type DotTone, HeaderSide, type RoomHeaderModel } from "@partyround/client-display";
-
-const BRAND_DOT_SIZE = 18;
 
 const dotColors: Readonly<Record<DotTone, string>> = {
   game: stageColors.coral,
@@ -15,7 +13,7 @@ const dotColors: Readonly<Record<DotTone, string>> = {
 function Brand() {
   return (
     <View style={styles.brand}>
-      <View style={styles.brandDot} />
+      <Mark name="partyround" size={stageMarkSize.brand} />
       <StageText role="brand">PartyRound</StageText>
     </View>
   );
@@ -35,6 +33,7 @@ function JoinNote({ code }: { readonly code: string }) {
 const renderSide = HeaderSide.$match({
   Brand: () => <Brand />,
   Label: ({ label, dot }) => <Eyebrow label={label} dot={dotColors[dot]} />,
+  Game: ({ label, mode }) => <Eyebrow label={label} mark={mode} />,
   Join: ({ code }) => <JoinNote code={code} />,
   Note: ({ text }) => (
     <StageText role="caption" color={stageColors.textMuted}>
@@ -54,12 +53,6 @@ export function RoomHeader({ header }: { readonly header: RoomHeaderModel }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  brand: { flexDirection: "row", alignItems: "center", gap: 16 },
-  brandDot: {
-    width: BRAND_DOT_SIZE,
-    height: BRAND_DOT_SIZE,
-    borderRadius: BRAND_DOT_SIZE / 2,
-    backgroundColor: stageColors.coral,
-  },
+  brand: { flexDirection: "row", alignItems: "center", gap: 12 },
   code: { fontWeight: "700" },
 });

@@ -41,6 +41,8 @@ export interface RoomCard {
   readonly code: string;
   readonly joinUrl: string;
   readonly gameTitle: string;
+  /** The game the room plays, for its colours and token. */
+  readonly mode: GameModeId;
   /** How many players the room takes, host included. */
   readonly seatLimit: number;
 }

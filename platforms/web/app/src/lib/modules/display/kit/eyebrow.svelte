@@ -1,18 +1,25 @@
 <script lang="ts">
-  import { stageColors } from "@partyround/display-model";
+  import { stageColors, stageMarkSize, type MarkName } from "@partyround/display-model";
+  import { Mark } from "$lib/components/mark";
   import StageText from "./stage-text.svelte";
 
   type Props = {
     label: string;
-    /** Coral marks the game, green a live room, amber and red a connection in trouble. */
+    /** Coral for the screen itself, green a live room, amber and red a connection in trouble. */
     dot?: string;
+    /** A game's token or the logo, in place of the dot. */
+    mark?: MarkName;
   };
-  let { label, dot = stageColors.coral }: Props = $props();
+  let { label, dot = stageColors.coral, mark }: Props = $props();
 </script>
 
-<!-- A small-caps label led by a coloured dot, as on the website's section labels. -->
+<!-- A small-caps label led by a coloured dot or a mark, as on the website's section labels. -->
 <div class="eyebrow">
-  <span class="dot" style="background: {dot}"></span>
+  {#if mark === undefined}
+    <span class="dot" style="background: {dot}"></span>
+  {:else}
+    <Mark name={mark} size="{stageMarkSize.eyebrow}px" />
+  {/if}
   <StageText role="eyebrow" color={stageColors.textMuted} lines={1}>
     {label.toUpperCase()}
   </StageText>

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import type { PropName } from "@partyround/display-model";
+import type { MarkName, PropName } from "@partyround/display-model";
 import { Prop } from "../props/prop.tsx";
 import { stageColors } from "@partyround/display-model";
 import { Eyebrow } from "./eyebrow.tsx";
@@ -15,7 +15,11 @@ export interface PropMomentProps {
   readonly prop: PropName;
   readonly title: string;
   readonly detail?: string;
-  readonly eyebrow?: { readonly label: string; readonly dot: string };
+  readonly eyebrow?: {
+    readonly label: string;
+    readonly dot?: string;
+    readonly mark?: MarkName;
+  };
   readonly busy?: boolean;
   /** A prop that stands for something lost or not here yet is drawn faded. */
   readonly faded?: boolean;
@@ -32,9 +36,7 @@ export function PropMoment(props: PropMomentProps) {
         {props.face}
       </Prop>
       <View style={styles.copy}>
-        {props.eyebrow !== undefined && (
-          <Eyebrow label={props.eyebrow.label} dot={props.eyebrow.dot} />
-        )}
+        {props.eyebrow !== undefined && <Eyebrow {...props.eyebrow} />}
         <StageText role="headline" style={styles.centered}>
           {props.title}
         </StageText>

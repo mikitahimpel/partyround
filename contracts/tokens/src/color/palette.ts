@@ -3,7 +3,7 @@ import { oklch, withAlpha } from "./oklch.ts";
 // A faint warm hue keeps greys from reading blue-cold next to the coral accent.
 const NEUTRAL_HUE = 75;
 const NEUTRAL_CHROMA = 0.004;
-const CORAL_HUE = 37;
+export const CORAL_HUE = 37;
 
 function neutral(lightness: number) {
   return oklch(lightness, NEUTRAL_CHROMA, NEUTRAL_HUE);

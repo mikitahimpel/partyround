@@ -31,11 +31,12 @@ const GAVE_UP_ATTEMPTS = 5;
 const DEMO_WEB_URL = "https://partyround.day";
 const DEMO_SEAT_LIMIT = 8;
 
-const room = (title: string): RoomCard => ({
+const room = ({ title, mode }: DisplayedGame): RoomCard => ({
   name: "Friday night",
   code: "ABCD",
   joinUrl: `${DEMO_WEB_URL}/join/ABCD`,
   gameTitle: title,
+  mode,
   seatLimit: DEMO_SEAT_LIMIT,
 });
 
@@ -100,7 +101,7 @@ const finishBeats = (card: RoomCard, last: GameMoment): ReadonlyArray<DemoBeat> 
 ];
 
 const gameBeats = (game: DisplayedGame): ReadonlyArray<DemoBeat> => {
-  const card = room(game.title);
+  const card = room(game);
   const last = game.demo[game.demo.length - 1];
   const finish = last === undefined ? [] : finishBeats(card, last);
   return [...lobbyBeats(card), ...game.demo.map((stage) => playingBeat(card, stage)), ...finish];
@@ -109,7 +110,7 @@ const gameBeats = (game: DisplayedGame): ReadonlyArray<DemoBeat> => {
 const revokedBeats: ReadonlyArray<DemoBeat> = [
   beat(() =>
     inRoom(
-      room(displayedGames.quiz.title),
+      room(displayedGames.quiz),
       RoomStage.Waiting(),
       ConnectionState.Closed({ reason: gaveUp }),
     ),

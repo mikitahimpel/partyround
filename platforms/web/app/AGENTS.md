@@ -26,6 +26,9 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/auth` — auth forms and form-field drafts
 - `$lib/modules/dashboard` — dashboard components
 - `$lib/core` — credentials storage, auth action atoms, error messages
+- `$lib/components/mark` — `Mark`, a game's enamel token or the PartyRound logo (SVGs in
+  `static/images/marks`, built by `client/display/model/scripts/build-marks.sh`); game colours
+  are the `--color-game-<id>*` tokens
 - `$lib/components/layout` — page chrome primitives (`PublicStage` with its `PublicHeader` and
   `PublicFooter`, `PublicSection`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`,
   `PublicPanel`)

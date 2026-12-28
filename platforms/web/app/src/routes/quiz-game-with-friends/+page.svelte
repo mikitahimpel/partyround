@@ -56,6 +56,7 @@
 
 <PublicStage variant="landing">
   <PageHero
+    mark="quiz"
     kicker={m.landing_quiz_kicker()}
     title={m.landing_quiz_hero_title()}
     copy={m.landing_quiz_hero_copy()}

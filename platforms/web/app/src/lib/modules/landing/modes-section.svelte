@@ -9,6 +9,7 @@
   <SectionHeading kicker={m.landing_home_modes_kicker()} />
   <div class="modes-section__grid">
     <ModeCard
+      mark="who-am-i"
       href="/who-am-i-game-online"
       title={m.landing_home_modes_whoami_title()}
       body={m.landing_home_modes_whoami_body()}
@@ -19,6 +20,7 @@
       webpImage="/images/props/who-am-i-stage-cutout.webp"
     />
     <ModeCard
+      mark="quiz"
       href="/quiz-game-with-friends"
       title={m.landing_home_modes_quiz_title()}
       body={m.landing_home_modes_quiz_body()}
@@ -28,6 +30,7 @@
       image="/images/props/quiz-podium-stage-cutout.png"
     />
     <ModeCard
+      mark="signal"
       href="/signal-word-game"
       title={m.landing_home_modes_signal_title()}
       body={m.landing_home_modes_signal_body()}

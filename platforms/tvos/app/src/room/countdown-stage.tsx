@@ -1,4 +1,13 @@
-import { countdownLabel, Prop, secondsUntil, stageColors, StageText } from "@partyround/tvos-ui";
+import {
+  countdownLabel,
+  Mark,
+  type MarkName,
+  Prop,
+  secondsUntil,
+  stageColors,
+  stageMarkSize,
+  StageText,
+} from "@partyround/tvos-ui";
 import { StyleSheet, View } from "react-native";
 
 const PUCK_BOX = { width: 620, height: 540 };
@@ -8,16 +17,20 @@ const COUNT_OVERLAP = -96;
 
 type CountdownStageProps = {
   readonly gameTitle: string;
+  readonly mode: MarkName;
   readonly startsAt: number;
   readonly now: number;
 };
 
-export function CountdownStage({ gameTitle, startsAt, now }: CountdownStageProps) {
+export function CountdownStage({ gameTitle, mode, startsAt, now }: CountdownStageProps) {
   return (
     <View style={styles.stage}>
-      <StageText role="title" color={stageColors.textMuted}>
-        {gameTitle} starts in
-      </StageText>
+      <View style={styles.title}>
+        <Mark name={mode} size={stageMarkSize.countdown} />
+        <StageText role="title" color={stageColors.textMuted}>
+          {gameTitle} starts in
+        </StageText>
+      </View>
       <View style={styles.puck}>
         <Prop name="timer-puck" box={PUCK_BOX} />
         <StageText role="hero" style={styles.count}>
@@ -30,6 +43,7 @@ export function CountdownStage({ gameTitle, startsAt, now }: CountdownStageProps
 
 const styles = StyleSheet.create({
   stage: { flex: 1, alignItems: "center", justifyContent: "center", gap: 24 },
+  title: { flexDirection: "row", alignItems: "center", gap: 20 },
   puck: { alignItems: "center" },
   count: {
     fontSize: COUNT_FONT_SIZE,
