@@ -97,6 +97,10 @@ export default Alchemy.Stack(
       assets: {
         runWorkerFirst: true,
       },
+      // A Worker in `env` becomes a service binding; the web Worker proxies /api through it.
+      env: {
+        API_WORKER: api,
+      },
       dev: {
         command:
           "pnpm --filter @partyround/web exec vp dev --host localhost --port 5173 --strictPort",
@@ -107,15 +111,6 @@ export default Alchemy.Stack(
       },
     });
     const web = yield* Web;
-    yield* web.bind`${api}`({
-      bindings: [
-        {
-          type: "service",
-          name: "API_WORKER",
-          service: api.workerName,
-        },
-      ],
-    });
 
     return {
       url: web.url,
