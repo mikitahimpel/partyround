@@ -1,9 +1,7 @@
 # Architecture
 
-This is the layout of the repository (#153). Screen primitives in `games/sdk` are the second step
-of #153; until they land, each game's big-screen model lives in `client/display/games/<id>` and
-its Apple TV view in `platforms/tvos/games/<id>`. [GAME_MODULES.md](GAME_MODULES.md) describes the
-game contract.
+This is the layout of the repository (#153). [GAME_MODULES.md](GAME_MODULES.md) describes the game
+contract.
 
 The layout borrows the Linux kernel's ideas and keeps TS, JS and Effect names:
 
@@ -49,23 +47,22 @@ client/                         frontend logic, no UI framework
   session                       room connection and state on atoms, AtomHttpApi
   display/model                 boards, podium, clock, seats, palette, prop faces and assets
   display/screen                the big screen: TvScreen, live projection, demo, credentials
-  display/games/<id>            each game's big-screen model (until screen primitives)
 
 games/                          pure game packages: no I/O, no UI framework
-  sdk                           GameDefinition, room lifecycle, protocol builders, pack content
-  quiz  who-am-i  signal        rules, packs, rulebook, player views
+  sdk                           GameDefinition, room lifecycle, protocol builders, pack content,
+                                screen primitives, demo seats
+  quiz  who-am-i  signal        rules, packs, rulebook, player views, big screen
   registry                      the one table of games                          @partyround/games
 
 platforms/                      everything that touches a platform
   cloudflare/worker             Worker and Durable Objects; D1, R2, better-auth, MCP transport,
                                 AI providers; HTTP handlers; the one place server Layers compose
   cloudflare/deploy             Alchemy stack (it applies the D1 migrations), deploy checks, smoke
-  web/app                       SvelteKit app; browser Layers
+  web/app                       SvelteKit app, the screen renderer, browser Layers
   web/ui                        Svelte design-system components                 @partyround/ui
   web/atom-svelte               Svelte 5 adapter for atoms
   tvos/app                      Expo app for Apple TV                           @partyround/tvos
-  tvos/ui                       React Native stage kit
-  tvos/games/<id>               each game's Apple TV view (until screen primitives)
+  tvos/ui                       React Native stage kit and the screen renderer
   tvos/release/                 TestFlight script, store art
 
 tools/dependency-rules          the lint for the rules below
@@ -133,13 +130,67 @@ sit in `contracts/tokens` where every side may read them, not in a platform.
 what is its own, next to the code that needs it, and the platform provides it as a Layer. A
 missing Layer shows up in the `R` type of `Effect<A, E, R>` and fails the build.
 
-**Games draw through primitives** (the second step of #153). A game returns screen models built from the primitives in
-`games/sdk`: question card, option grid, portrait, timer, scoreboard, podium, word list and
-reveal. It returns one for the big screen and one per phone role. `platforms/web` and
-`platforms/tvos` render every primitive. A new game is one folder in `games/` and shows up on
-phones, the web big screen and the Apple TV with no UI work. A game that needs a view the
-catalog cannot express adds `platforms/<p>/games/<id>`. That is the exception, and a sign that
-the catalog needs a new primitive.
+**Games draw through primitives.** A game describes its big screen as data built from the
+catalog in `games/sdk` (below), and `platforms/web` and `platforms/tvos` each render every
+primitive once. A new game is one folder in `games/` and shows up on the web big screen and the
+Apple TV with no UI work. A game that needs a view the catalog cannot express adds a primitive,
+not a per-platform view.
+
+## Screen primitives
+
+`@partyround/game-sdk/screen` declares the catalog; each game exports a `BigScreen` from
+`games/<id>/src/big-screen`, and the two renderers draw any `StageScreen`:
+
+```ts
+interface BigScreen<View> {
+  readonly title: string; //                       "Quiz", in the header
+  readonly eyebrow: (view: View) => string; //     "Question 3 of 10", after the title
+  readonly screen: (view: View, scene: Scene) => StageScreen;
+  readonly standings: (view: View, seats: Seats) => ReadonlyArray<Standing>; // the podium
+  readonly picturesAhead: (view: View) => ReadonlyArray<ImageRef>; //            preload
+  readonly demo: ReadonlyArray<(startedAt: number) => View>; //                  demo beats
+}
+```
+
+`Scene` is what the room adds to the view: the seats and the room's timer. A screen names
+players by id; the renderer gives each the name and colour of their seat, so games never touch
+the palette. Answer colours are a position (`tone`), resolved by the renderer the same way.
+
+### Screens
+
+A `StageScreen` is one of four layouts. Everything on it sits inside the frame the platform
+draws around it (header, safe area).
+
+| Screen     | Holds                                                                | Quiz               | Who Am I         | Signal                     | Drawing (imagined) |
+| ---------- | -------------------------------------------------------------------- | ------------------ | ---------------- | -------------------------- | ------------------ |
+| `Moment`   | a prop, a title and a line, centred                                  | choosing questions |                  | choosing a deck, game over | choosing a word    |
+| `Play`     | a `Heading`, body blocks top to bottom, a footer                     | a question         | guessing, reveal | sending, clues, answer     | drawing            |
+| `Showcase` | a prop on a card beside a title, a line and `People`; a footer       |                    | writing roles    |                            |                    |
+| `Results`  | a prop and title over numbered `ResultRow`s, `Standing` pills beside | round over         |                  |                            | round over         |
+
+### Parts
+
+| Part        | What it shows                                                                                                                                                    | Used by                            |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `Heading`   | an optional prop (with a counter on its face), a title at `hero`, `headline` or `title` size, an optional line, and on the right a timer puck or a picture       | every `Play`                       |
+| `Choices`   | answers in a grid: `cards` (tall, keyed A–D, a picture card when any answer has one) or `pills` (short, three a row); each answer is `open`, `chosen` or `faded` | quiz answers, signal words         |
+| `Placard`   | one wide card with a line, in place of `Choices`                                                                                                                 | quiz typed answer                  |
+| `Deal`      | a row of dealt cards, each a caption, a badge and a value, or face down until dealt                                                                              | signal clues; drawing hints        |
+| `People`    | players' cards in a grid: `cards` (portrait, name, a secret that is shown or `?`, ringed when it is their turn) or `pills` (name and a note, lit when done)      | who am I roles and pairs           |
+| `Sketch`    | a drawing as strokes in the drawer's colour, filling the body                                                                                                    | drawing (designed, not built)      |
+| `Tokens`    | every player's token, lit once they have acted, with a note                                                                                                      | quiz, who am I, signal             |
+| `Awards`    | a pill per player who scored, with the points, or a line when nobody did                                                                                         | signal                             |
+| `ResultRow` | a number, a line and a note in a dark row                                                                                                                        | quiz results                       |
+| `Standing`  | a player or a team with points and a mark (`turn`, `done`); ranked by the renderer                                                                               | every game's podium and side board |
+
+The imagined drawing game is the check that the catalog is general: it needs only `Sketch` more.
+A drawer's phone sends strokes; the big screen is `Play { Heading (who draws, the timer), Deal
+(the hint letters, dealt as they are revealed), Sketch, Tokens (who has guessed) }`, then
+`Results` with the words drawn. `Sketch` is declared here and built when that game is.
+
+Phones are not on the catalog: they exist only on the web, where each game keeps its own
+interactive screens in `platforms/web/app/src/lib/modules/game/<id>`, so a shared description
+would remove no duplication. They move when a second phone platform does.
 
 ## Adding things
 
@@ -148,8 +199,8 @@ the catalog needs a new primitive.
 - **A backend feature:** a package in `server/<feature>`, its wire contract in
   `contracts/protocol/<feature>` (added to `PartyRoundApi` in `contracts/protocol/api`), and its
   Layer wired in `platforms/cloudflare/worker/src/lib/runtime/app-layer.ts`.
-- **A screen primitive** (once they land): the type in `games/sdk` and a renderer in each of
-  `platforms/web` and `platforms/tvos`.
+- **A screen primitive:** the type in `games/sdk/src/screen` and a renderer in each of
+  `platforms/web/app/src/lib/modules/display/screen` and `platforms/tvos/ui/src/screen`.
 - **A package:** `package.json` with `exports` and its workspace dependencies, a `tsconfig.json`
   with a `typecheck` script, and its tests under a project in the root `vite.config.ts` if no
   glob there covers it yet.
