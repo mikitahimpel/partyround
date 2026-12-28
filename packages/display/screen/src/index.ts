@@ -7,6 +7,7 @@ export * from "./game-switch.ts";
 export * from "./games.ts";
 export * from "./links.ts";
 export * from "./live-display.ts";
+export * from "./pictures.ts";
 export * from "./project-screen.ts";
 export * from "./room/finished-scene.ts";
 export * from "./room/lobby-seats.ts";

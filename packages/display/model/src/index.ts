@@ -3,6 +3,7 @@ export * from "./clock.ts";
 export * from "./code-fit.ts";
 export * from "./demo-seats.ts";
 export * from "./game-model.ts";
+export * from "./pictures.ts";
 export * from "./podium.ts";
 export * from "./prop-faces.ts";
 export * from "./qr-runs.ts";
