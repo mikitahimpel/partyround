@@ -40,7 +40,7 @@ describe("smokeTarget", () => {
     Effect.gen(function* () {
       const target = yield* targetWith({
         PRODUCTION_WEB_URL: "https://partyround.example.dev",
-        BETTER_AUTH_URL: "https://partyround.app/api/auth",
+        BETTER_AUTH_URL: "https://partyround.gimpelllll.workers.dev/api/auth",
         GITHUB_SHA: "abc123",
       });
       expect(target.href).toBe("https://partyround.example.dev/?deploy-smoke=abc123");
@@ -51,15 +51,17 @@ describe("smokeTarget", () => {
     Effect.gen(function* () {
       const target = yield* targetWith({
         PRODUCTION_WEB_URL: "",
-        BETTER_AUTH_URL: "https://partyround.app/api/auth",
+        BETTER_AUTH_URL: "https://partyround.gimpelllll.workers.dev/api/auth",
       });
-      expect(target.origin).toBe("https://partyround.app");
+      expect(target.origin).toBe("https://partyround.gimpelllll.workers.dev");
     }),
   );
 
   it.effect("refuses a non-HTTPS target", () =>
     Effect.gen(function* () {
-      const error = yield* Effect.flip(targetWith({ PRODUCTION_WEB_URL: "http://partyround.app" }));
+      const error = yield* Effect.flip(
+        targetWith({ PRODUCTION_WEB_URL: "http://partyround.gimpelllll.workers.dev" }),
+      );
       expect(error.message).toMatch(/must use https/);
     }),
   );
