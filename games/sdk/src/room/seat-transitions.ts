@@ -69,3 +69,14 @@ export const markReady = <Game, Action, Event>(
   const seats = replaceSeat(state.seats, { ...seat, readiness: "ready" });
   return roomStep(withSeats(state, seats), [{ _tag: "PlayerReady", playerId }]);
 };
+
+export const markWaiting = <Game, Action, Event>(
+  state: RoomState<Game>,
+  playerId: string,
+): RoomTransition<Game, Action, Event> => {
+  if (state._tag !== "Lobby") return reject("WrongPhase", "Players get ready in the lobby");
+  const seat = findSeat(state.seats, playerId);
+  if (!seat) return reject("NotSeated", "Player has no seat in this room");
+  const seats = replaceSeat(state.seats, { ...seat, readiness: "waiting" });
+  return roomStep(withSeats(state, seats), [{ _tag: "PlayerUnready", playerId }]);
+};

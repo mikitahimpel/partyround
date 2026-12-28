@@ -1,7 +1,6 @@
 <script lang="ts">
-  import type { Seat } from "@partyround/game-sdk";
+  import { RoomCommand, type Seat } from "@partyround/game-sdk";
   import type { AtomAction } from "@partyround/atom-svelte";
-  import type { RoomCommand } from "@partyround/game-sdk";
   import LobbyPhase from "./lobby-phase.svelte";
   import { everyoneReady, isHostOf, isReadyIn, playersOf } from "./room-players";
 
@@ -16,6 +15,10 @@
 
   let { seats, isStarting, userId, roomCode, maxPlayers, roomAction }: Props = $props();
 
+  const isReady = $derived(isReadyIn(seats, userId));
+
+  const { Ready, Unready, Start } = RoomCommand.cases;
+
   function send(command: RoomCommand) {
     if (roomAction.isRunning) return;
     void roomAction.trigger(command);
@@ -26,11 +29,11 @@
   players={playersOf(seats)}
   currentUserId={userId}
   isAdmin={isHostOf(seats, userId)}
-  isReady={isReadyIn(seats, userId)}
+  {isReady}
   allReady={everyoneReady(seats)}
   {roomCode}
   {maxPlayers}
   {isStarting}
-  onReady={() => send({ _tag: "Ready" })}
-  onStart={() => send({ _tag: "Start" })}
+  onReady={() => send(isReady ? Unready.make({}) : Ready.make({}))}
+  onStart={() => send(Start.make({}))}
 />
