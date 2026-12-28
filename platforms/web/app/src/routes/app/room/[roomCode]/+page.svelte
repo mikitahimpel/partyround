@@ -3,7 +3,7 @@
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
   import { fromAtom } from "@partyround/atom-svelte";
-  import { credentialsAtom, roomAtom } from "@partyround/client-session";
+  import { credentialsAtom, roomViewAtom } from "@partyround/client-session";
   import { Alert } from "@partyround/ui/alert";
   import { QuizRoom } from "$lib/modules/game/quiz";
   import { SignalRoom } from "$lib/modules/game/signal";
@@ -13,7 +13,7 @@
   import * as m from "$lib/paraglide/messages";
 
   const roomCode = $derived(page.params.roomCode ?? "");
-  const roomResult = $derived(fromAtom(roomAtom(roomCode)));
+  const roomResult = $derived(fromAtom(roomViewAtom(roomCode)));
   const credentials = fromAtom(credentialsAtom);
   const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
   const roomKey = $derived(room ? roomKeyOf(room, credentials.current) : null);

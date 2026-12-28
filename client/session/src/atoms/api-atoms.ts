@@ -1,4 +1,6 @@
-import { Atom } from "effect/reactivity";
+import { Option } from "effect";
+import { AsyncResult, Atom } from "effect/reactivity";
+import type { Room } from "@partyround/schema";
 import { ApiClient } from "./api-client";
 
 export const ROOMS_KEY = "rooms";
@@ -10,6 +12,25 @@ export const roomAtom = Atom.family((code: string) =>
 );
 
 export const createRoomAtom = ApiClient.mutation("rooms", "create");
+
+/** The room a create just answered with, kept so its page can open without asking again. */
+export const createdRoomAtom = Atom.family((_code: string) =>
+  Atom.make(Option.none<Room>()).pipe(Atom.keepAlive),
+);
+
+/**
+ * The room for its page: the server's answer once it has one, and until then the room the
+ * create returned, so the page and its socket start as soon as the create succeeds.
+ */
+export const roomViewAtom = Atom.family((code: string) =>
+  Atom.make((get) => {
+    const fetched = get(roomAtom(code));
+    if (AsyncResult.isSuccess(fetched) || AsyncResult.isFailure(fetched)) return fetched;
+    const created = get(createdRoomAtom(code));
+    if (Option.isNone(created)) return fetched;
+    return AsyncResult.success(created.value);
+  }),
+);
 export const joinRoomAtom = ApiClient.mutation("rooms", "join");
 export const generateQuizAtom = ApiClient.mutation("ai", "generateQuiz");
 export const quizChatAtom = ApiClient.mutation("ai", "quizChat");

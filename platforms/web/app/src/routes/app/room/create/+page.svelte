@@ -2,10 +2,10 @@
   import { untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Exit } from "effect";
+  import { Exit, Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
-  import { useAtomAction } from "@partyround/atom-svelte";
-  import { createRoomAtom, ROOMS_KEY } from "@partyround/client-session";
+  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import { createdRoomAtom, createRoomAtom, ROOMS_KEY } from "@partyround/client-session";
   import { ArrowLeft, ArrowRight, LoaderCircle } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
@@ -30,6 +30,7 @@
   let maxPlayers = $state(DEFAULT_SEATS);
   let teamMode = $state<QuizTeamMode>("ffa");
 
+  const registry = getAtomRegistry();
   const createRoom = useAtomAction(createRoomAtom);
   // The room exists once the request answers, but its page still has to load; the button keeps
   // saying so until the navigation ends, rather than offering a second launch.
@@ -51,6 +52,7 @@
       reactivityKeys: [ROOMS_KEY],
     });
     if (Exit.isFailure(exit)) return;
+    registry.set(createdRoomAtom(exit.value.code), Option.some(exit.value));
     opening = true;
     try {
       await goto(`/app/room/${exit.value.code}`);
