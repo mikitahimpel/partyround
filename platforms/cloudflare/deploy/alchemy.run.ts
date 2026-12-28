@@ -78,8 +78,10 @@ const declareDatabase = Effect.gen(function* () {
   const migrations = yield* stageMigrations().pipe(Effect.orDie);
   const isProduction = (yield* Alchemy.Stage) === PRODUCTION_STAGE;
   if (isProduction) {
+    // The owner approved deleting it (2026-12-28): this deploy records `destroy`, and the next one,
+    // which drops this declaration, deletes the database.
     yield* Cloudflare.D1.Database(LEGACY_DATABASE, { name: LEGACY_DATABASE, migrations }).pipe(
-      Alchemy.RemovalPolicy.protect(),
+      Alchemy.RemovalPolicy.destroy(),
     );
   }
   return Cloudflare.D1.Database(DATABASE, {
