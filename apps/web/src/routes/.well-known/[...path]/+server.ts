@@ -13,9 +13,9 @@ const OAUTH_DISCOVERY = new RegExp(`^(?:${OAUTH_DOCUMENTS.join("|")})(?:/|$)`);
 const NOT_FOUND = 404;
 const UNAVAILABLE = 503;
 
-const handler: RequestHandler = async ({ request, platform, params }) => {
+const handler: RequestHandler = async ({ request, params }) => {
   if (!OAUTH_DISCOVERY.test(params.path)) return new Response(null, { status: NOT_FOUND });
-  const response = await fetchApi(platform, `/.well-known/${params.path}`, request);
+  const response = await fetchApi(`/.well-known/${params.path}`, request);
   return response ?? new Response(null, { status: UNAVAILABLE });
 };
 

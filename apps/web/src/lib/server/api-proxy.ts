@@ -1,9 +1,19 @@
+import { env } from "cloudflare:workers";
 import { PARTYROUND_API_ORIGIN } from "$app/env/private";
 
-type CloudflarePlatform = {
-  env?: {
-    API_WORKER?: Fetcher;
-  };
+type WebWorkerEnv = {
+  readonly API_WORKER?: Fetcher;
+};
+
+// The Cloudflare adapter no longer passes bindings as `event.platform`; they come from the
+// Worker's `env`. Outside a Worker request (prerendering) reading it throws, and there is no
+// binding to use anyway.
+const readApiWorker = (): Fetcher | undefined => {
+  try {
+    return (env as WebWorkerEnv).API_WORKER;
+  } catch {
+    return undefined;
+  }
 };
 
 const getApiOrigin = () => PARTYROUND_API_ORIGIN?.replace(/\/+$/, "");
@@ -24,12 +34,8 @@ const withDecodedBody = (response: Response) => {
   });
 };
 
-export const fetchApi = (
-  platform: App.Platform | undefined,
-  path: string,
-  request: Request,
-): Promise<Response> | undefined => {
-  const apiWorker = (platform as CloudflarePlatform | undefined)?.env?.API_WORKER;
+export const fetchApi = (path: string, request: Request): Promise<Response> | undefined => {
+  const apiWorker = readApiWorker();
   const url = new URL(request.url);
   url.pathname = path;
 
