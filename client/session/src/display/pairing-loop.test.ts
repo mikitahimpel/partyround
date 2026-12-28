@@ -4,6 +4,7 @@ import { TestClock } from "effect/testing";
 import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol-display";
 import type { DisplayCredentials } from "./display-credentials";
 import {
+  FOLLOW_POLL_MS,
   PAIRED_POLL_MS,
   POLL_RETRY_MAX_MS,
   REVOKED_NOTICE_MS,
@@ -62,6 +63,25 @@ const advance = (millis: number) => TestClock.adjust(millis).pipe(Effect.andThen
 const unpaired = (code: string): DisplayPairing => ({ _tag: "Unpaired", code, expiresAt: 600_000 });
 
 describe("runPairingLoop", () => {
+  it.effect("follows a linked host's rooms at a quicker pace than a plain pairing", () =>
+    Effect.gen(function* () {
+      const owner = { name: "Mikita" };
+      const linked: DisplayPairing = { _tag: "Linked", owner, rooms: [] };
+      const following: DisplayPairing = { _tag: "Paired", roomCode: "ROOM", owner };
+      const loop = yield* startLoop([unpaired("CODE21"), linked, following]);
+      yield* advance(UNPAIRED_POLL_MS);
+      expect((yield* Ref.get(loop.state))._tag).toBe("Linked");
+      yield* advance(UNPAIRED_POLL_MS);
+      expect(yield* Ref.get(loop.state)).toEqual(
+        expect.objectContaining({ _tag: "Paired", roomCode: "ROOM", owner }),
+      );
+      const pollsWhenFollowing = (yield* Ref.get(loop.polls)).length;
+      yield* advance(FOLLOW_POLL_MS);
+      expect((yield* Ref.get(loop.polls)).length).toBe(pollsWhenFollowing + 1);
+      yield* Fiber.interrupt(loop.fiber);
+    }),
+  );
+
   it.effect("registers, polls the code, and slows down once paired", () =>
     Effect.gen(function* () {
       const paired: DisplayPairing = { _tag: "Paired", roomCode: "ROOM" };

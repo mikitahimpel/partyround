@@ -8,6 +8,9 @@ export const UNPAIRED_POLL_MS = 2_000;
 // Paired, the socket carries the room; this slower poll still notices a revoke made while the
 // socket was down.
 export const PAIRED_POLL_MS = 15_000;
+// Linked to a host, the TV moves to the room they open on their phone: soon enough to feel
+// like it followed them.
+export const FOLLOW_POLL_MS = 5_000;
 // Long enough to read "this screen was disconnected" before a fresh code replaces it.
 export const REVOKED_NOTICE_MS = 5_000;
 export const POLL_RETRY_BASE_MS = 1_000;
@@ -55,7 +58,10 @@ const makePairingLoop = <E>({ calls, emit }: PairingLoopOptions<E>) => {
   const next = (display: DisplayCredentials, pairing: DisplayPairing): Effect.Effect<never> =>
     Match.valueTags(pairing, {
       Unpaired: () => pollAgain(display, UNPAIRED_POLL_MS),
-      Paired: () => pollAgain(display, PAIRED_POLL_MS),
+      Paired: ({ owner }) =>
+        pollAgain(display, owner === undefined ? PAIRED_POLL_MS : FOLLOW_POLL_MS),
+      // Someone may be choosing a room on the TV or opening one on a phone right now.
+      Linked: () => pollAgain(display, UNPAIRED_POLL_MS),
       Expired: () => renew(),
       Revoked: () => Effect.sleep(REVOKED_NOTICE_MS).pipe(Effect.andThen(renew())),
     });

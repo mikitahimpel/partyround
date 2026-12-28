@@ -1,17 +1,17 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import type { DisplayPairing } from "@partyround/protocol-display";
+import type { StoredPairing } from "./display-repository";
 import { PairingInput, transitionPairing } from "./pairing-machine";
 
 const EXPIRES_AT = 10_000;
-const unpaired: DisplayPairing = { _tag: "Unpaired", code: "K7M2QX", expiresAt: EXPIRES_AT };
-const paired: DisplayPairing = { _tag: "Paired", roomCode: "ROOM1" };
-const expired: DisplayPairing = { _tag: "Expired" };
-const revoked: DisplayPairing = { _tag: "Revoked" };
+const unpaired: StoredPairing = { _tag: "Unpaired", code: "K7M2QX", expiresAt: EXPIRES_AT };
+const paired: StoredPairing = { _tag: "Paired", roomCode: "ROOM1" };
+const expired: StoredPairing = { _tag: "Expired" };
+const revoked: StoredPairing = { _tag: "Revoked" };
 
 const claim = (now: number) => PairingInput.Claim({ roomCode: "ROOM1", now });
 
-const rejectionOf = (state: DisplayPairing, input: PairingInput) => {
+const rejectionOf = (state: StoredPairing, input: PairingInput) => {
   const result = transitionPairing(state, input);
   return Result.isFailure(result) ? result.failure.reason : "Accepted";
 };

@@ -4,6 +4,8 @@ import {
   DisplayId,
   DisplayPairing,
   DisplayRegistration,
+  LinkCode,
+  LinkedDisplay,
   PairedDisplay,
   PairingCodeInput,
 } from "./display-pairing";
@@ -16,7 +18,14 @@ export const DISPLAY_TOKEN_HEADER = "x-display-token";
 export const PairDisplayPayload = Schema.Struct({ pairingCode: PairingCodeInput });
 export type PairDisplayPayload = typeof PairDisplayPayload.Type;
 
+export const ConfirmLinkPayload = Schema.Struct({ code: PairingCodeInput });
+export type ConfirmLinkPayload = typeof ConfirmLinkPayload.Type;
+
+export const ChooseRoomPayload = Schema.Struct({ roomCode: RoomCodeParams.code });
+export type ChooseRoomPayload = typeof ChooseRoomPayload.Type;
+
 const displayParams = { displayId: DisplayId };
+const displayToken = { [DISPLAY_TOKEN_HEADER]: Schema.String };
 
 export const DisplaysApi = HttpApiGroup.make("displays").add(
   HttpApiEndpoint.post("register", "/displays", {
@@ -25,7 +34,7 @@ export const DisplaysApi = HttpApiGroup.make("displays").add(
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
   HttpApiEndpoint.get("pairing", "/displays/:displayId", {
     params: displayParams,
-    headers: { [DISPLAY_TOKEN_HEADER]: Schema.String },
+    headers: displayToken,
     success: DisplayPairing,
     error: ApiErrors,
   }),
@@ -44,6 +53,46 @@ export const DisplaysApi = HttpApiGroup.make("displays").add(
   }).middleware(Authentication),
   HttpApiEndpoint.delete("revoke", "/rooms/:code/displays/:displayId", {
     params: { ...RoomCodeParams, ...displayParams },
+    success: HttpApiSchema.NoContent,
+    error: ApiErrors,
+  })
+    .middleware(Authentication)
+    .annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  // Linking a TV to an account, like a device sign-in: the TV asks for a code with its own
+  // token, a signed-in host confirms it on the web, and the TV's token then speaks for the TV
+  // on that host's behalf, for the host's rooms only.
+  HttpApiEndpoint.post("startLink", "/displays/:displayId/link", {
+    params: displayParams,
+    headers: displayToken,
+    success: LinkCode,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.delete("signOut", "/displays/:displayId/link", {
+    params: displayParams,
+    headers: displayToken,
+    success: HttpApiSchema.NoContent,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.put("chooseRoom", "/displays/:displayId/room", {
+    params: displayParams,
+    headers: displayToken,
+    payload: ChooseRoomPayload,
+    success: DisplayPairing,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.post("confirmLink", "/display-links", {
+    payload: ConfirmLinkPayload,
+    success: LinkedDisplay,
+    error: ApiErrors,
+  })
+    .middleware(Authentication)
+    .annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.get("linked", "/display-links", {
+    success: Schema.Array(LinkedDisplay),
+    error: ApiErrors,
+  }).middleware(Authentication),
+  HttpApiEndpoint.delete("unlink", "/display-links/:displayId", {
+    params: displayParams,
     success: HttpApiSchema.NoContent,
     error: ApiErrors,
   })

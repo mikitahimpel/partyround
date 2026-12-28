@@ -2,6 +2,7 @@ import { Data } from "effect";
 import type { ConnectionState } from "@partyround/client-session";
 import type { Seat } from "@partyround/game-sdk";
 import type { BigScreen, TaggedView } from "@partyround/game-sdk/screen";
+import type { LinkedOwner, OwnedRoom } from "@partyround/protocol-display";
 import type { GameModeId, Localized } from "@partyround/schema";
 
 type Seats = ReadonlyArray<Seat>;
@@ -52,6 +53,8 @@ export interface RoomCard {
 export type TvScreen = Data.TaggedEnum<{
   Starting: {};
   Pairing: { readonly code: string; readonly pairUrl: string; readonly expiresAt: number };
+  /** Linked to a host's account with none of their rooms open: the TV offers them. */
+  Linked: { readonly owner: LinkedOwner; readonly rooms: ReadonlyArray<OwnedRoom> };
   CodeExpired: {};
   Revoked: {};
   LoadingRoom: {};

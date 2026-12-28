@@ -6,10 +6,14 @@ import {
   useAtomValue,
 } from "@effect/atom-react";
 import {
+  type DisplayCredentials,
+  displayOf,
   displayPairingAtom,
   forgetDisplayAtom,
   type PairingState,
+  signOutDisplayAtom,
 } from "@partyround/client-session";
+import { Option } from "effect";
 import { useCallback, useContext } from "react";
 import { useTVEventHandler, type TVRemoteEvent } from "react-native";
 
@@ -26,7 +30,7 @@ import {
 } from "@partyround/client-display";
 import { settingsStore } from "../display/settings-store.ts";
 import { settingsOpenAtom } from "../settings/settings-atoms.ts";
-import { SettingsSheet } from "../settings/settings-sheet.tsx";
+import { SettingsSheet, type TvAccount } from "../settings/settings-sheet.tsx";
 import { displayModeAtom, liveScreenAtom } from "../state/display-atoms.ts";
 import { TvScreenView } from "./tv-screen-view.tsx";
 
@@ -66,22 +70,50 @@ function useFollowGameSwitch() {
 const pairedRoomOf = (pairing: PairingState): string | null =>
   pairing._tag === "Paired" ? pairing.roomCode : null;
 
+const ownerOf = (pairing: PairingState) => {
+  if (pairing._tag === "Paired") return pairing.owner ?? null;
+  if (pairing._tag === "Linked") return pairing.owner;
+  return null;
+};
+
+const accountOf = (pairing: PairingState): TvAccount => ({
+  display: Option.getOrNull(displayOf(pairing)),
+  owner: ownerOf(pairing),
+});
+
+// The demo has no display of its own, so it offers no sign-in.
+const NO_ACCOUNT: TvAccount = { display: null, owner: null };
+
 type SettingsHostProps = {
   readonly pairedRoom: string | null;
+  readonly account: TvAccount;
   readonly onPairAgain: () => void;
+  readonly onSignOut: () => void;
 };
 
 // The panel is drawn beside the screen, not instead of it: the room and its socket stay live.
-function SettingsHost({ pairedRoom, onPairAgain }: SettingsHostProps) {
+function SettingsHost({ pairedRoom, account, onPairAgain, onSignOut }: SettingsHostProps) {
   const [open, setOpen] = useAtom(settingsOpenAtom);
   return (
     <SettingsSheet
       visible={open}
       pairedRoom={pairedRoom}
+      account={account}
       onClose={() => setOpen(false)}
       onPairAgain={onPairAgain}
+      onSignOut={onSignOut}
     />
   );
+}
+
+// Signing out ends the link on the server first, then starts again as a new display.
+function useSignOut(display: DisplayCredentials | null) {
+  const signOut = useAtomSet(signOutDisplayAtom);
+  return useCallback(() => {
+    if (display === null) return;
+    forgetStoredDisplay(settingsStore);
+    signOut(display);
+  }, [display, signOut]);
 }
 
 function usePairAgain() {
@@ -96,20 +128,27 @@ function LiveDisplay() {
   useAtomSubscribe(displayPairingAtom, keepPairing, { immediate: true });
   useFollowGameSwitch();
   const screen = useAtomValue(liveScreenAtom);
-  const pairedRoom = pairedRoomOf(useAtomValue(displayPairingAtom));
+  const pairing = useAtomValue(displayPairingAtom);
+  const account = accountOf(pairing);
   const pairAgain = usePairAgain();
+  const signOut = useSignOut(account.display);
   useDemoSwitch(demoEntryOf(screen));
   return (
     <>
       <TvScreenView screen={screen} />
-      <SettingsHost pairedRoom={pairedRoom} onPairAgain={pairAgain} />
+      <SettingsHost
+        pairedRoom={pairedRoomOf(pairing)}
+        account={account}
+        onPairAgain={pairAgain}
+        onSignOut={signOut}
+      />
     </>
   );
 }
 
 const exitDemo = DisplayModeEvent.ExitDemo();
 
-// The demo is never paired, so it offers nothing to pair again.
+// The demo is never paired, so it offers nothing to pair again or sign out of.
 const noPairing = () => undefined;
 
 function DemoDisplay() {
@@ -117,7 +156,12 @@ function DemoDisplay() {
   return (
     <>
       <TvScreenView screen={useAtomValue(demoScreenAtom)} />
-      <SettingsHost pairedRoom={null} onPairAgain={noPairing} />
+      <SettingsHost
+        pairedRoom={null}
+        account={NO_ACCOUNT}
+        onPairAgain={noPairing}
+        onSignOut={noPairing}
+      />
     </>
   );
 }

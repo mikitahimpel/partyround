@@ -16,10 +16,13 @@ import {
 import Animated, { ReduceMotion, SlideInRight, SlideOutRight } from "react-native-reanimated";
 
 import { hostOf } from "@partyround/client-display";
+import type { DisplayCredentials } from "@partyround/client-session";
+import type { LinkedOwner } from "@partyround/protocol-display";
 import { languageNames, type TvCopy } from "../i18n/tv-copy.ts";
 import { useTvCopy } from "../i18n/use-tv-copy.ts";
 import { systemLanguages, tvSettingsAtom } from "./settings-atoms.ts";
 import { SettingsRow, SettingsSection } from "./settings-list.tsx";
+import { SignInPage } from "./sign-in-page.tsx";
 import { type LanguageChoice, systemLocaleOf } from "./tv-settings.ts";
 
 const WEBSITE_URL = "https://partyround.day";
@@ -27,6 +30,8 @@ const WEBSITE_URL = "https://partyround.day";
 const PANEL_WIDTH = 860;
 const WEBSITE_QR_SIZE = 200;
 const SLIDE_MS = 260;
+// Long enough to read who signed in before the list comes back.
+const SIGNED_IN_NOTICE_MS = 2_500;
 
 const panelEnter = SlideInRight.duration(SLIDE_MS).reduceMotion(ReduceMotion.System);
 const panelExit = SlideOutRight.duration(SLIDE_MS).reduceMotion(ReduceMotion.System);
@@ -49,7 +54,7 @@ function useMenuKey(onMenu: () => void) {
   }, [onMenu]);
 }
 
-type Page = "settings" | "language";
+type Page = "settings" | "language" | "signIn";
 
 const versionLabel = (): string => {
   const version = Constants.expoConfig?.version ?? "";
@@ -82,13 +87,53 @@ function LanguagePage() {
   );
 }
 
+/** This TV's link to an account: who it is, and whether a sign-in is possible at all. */
+export interface TvAccount {
+  /** The TV's own credentials, once it has registered; the demo has none. */
+  readonly display: DisplayCredentials | null;
+  readonly owner: LinkedOwner | null;
+}
+
+type AccountSectionProps = {
+  readonly account: TvAccount;
+  readonly onSignIn: () => void;
+  readonly onSignOut: () => void;
+};
+
+function AccountSection({ account, onSignIn, onSignOut }: AccountSectionProps) {
+  const copy = useTvCopy().settings;
+  if (account.display === null) return null;
+  if (account.owner === null) {
+    return (
+      <SettingsSection title={copy.account} footer={copy.signInFooter}>
+        <SettingsRow label={copy.signIn} opensPage onPress={onSignIn} />
+      </SettingsSection>
+    );
+  }
+  const confirmSignOut = () =>
+    Alert.alert(copy.signOutConfirmTitle, copy.signOutConfirmMessage, [
+      { text: copy.cancel, style: "cancel" },
+      { text: copy.signOut, style: "destructive", onPress: onSignOut },
+    ]);
+  return (
+    <SettingsSection title={copy.account} footer={copy.signedInFooter}>
+      <SettingsRow label={copy.signedInAs(account.owner.name)} />
+      <SettingsRow label={copy.signOut} destructive onPress={confirmSignOut} />
+    </SettingsSection>
+  );
+}
+
 type MainPageProps = {
   readonly pairedRoom: string | null;
+  readonly account: TvAccount;
   readonly onLanguage: () => void;
+  readonly onSignIn: () => void;
+  readonly onSignOut: () => void;
   readonly onPairAgain: () => void;
 };
 
-function MainPage({ pairedRoom, onLanguage, onPairAgain }: MainPageProps) {
+function MainPage(props: MainPageProps) {
+  const { pairedRoom, account, onLanguage, onPairAgain } = props;
   const tvCopy = useTvCopy();
   const copy = tvCopy.settings;
   const settings = useAtomValue(tvSettingsAtom);
@@ -108,7 +153,9 @@ function MainPage({ pairedRoom, onLanguage, onPairAgain }: MainPageProps) {
           onPress={onLanguage}
         />
       </SettingsSection>
-      {pairedRoom === null ? null : (
+      <AccountSection account={account} onSignIn={props.onSignIn} onSignOut={props.onSignOut} />
+      {/* A linked TV follows its host's rooms; pairing it by hand would fight that. */}
+      {pairedRoom === null || account.owner !== null ? null : (
         <SettingsSection title={copy.pairing} footer={copy.pairAgainFooter(pairedRoom)}>
           <SettingsRow label={copy.pairAgain} destructive onPress={confirmPairAgain} />
         </SettingsSection>
@@ -129,15 +176,38 @@ type SettingsSheetProps = {
   readonly visible: boolean;
   /** The code of the room this TV shows; null while it is not paired. */
   readonly pairedRoom: string | null;
+  readonly account: TvAccount;
   readonly onClose: () => void;
   readonly onPairAgain: () => void;
+  readonly onSignOut: () => void;
 };
 
 type OpenSheetProps = Omit<SettingsSheetProps, "visible">;
 
-function OpenSheet({ pairedRoom, onClose, onPairAgain }: OpenSheetProps) {
-  const copy = useTvCopy().settings;
+const titleOf = (page: Page, copy: TvCopy) => {
+  if (page === "language") return copy.settings.language;
+  if (page === "signIn") return copy.signIn.title;
+  return copy.settings.title;
+};
+
+// Once a host confirms the code, the page says who signed in, then returns to the list.
+function useReturnAfterSignIn(
+  page: Page,
+  owner: LinkedOwner | null,
+  setPage: (page: Page) => void,
+) {
+  const signedIn = page === "signIn" && owner !== null;
+  useEffect(() => {
+    if (!signedIn) return;
+    const timer = setTimeout(() => setPage("settings"), SIGNED_IN_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [signedIn, setPage]);
+}
+
+function OpenSheet({ pairedRoom, account, onClose, onPairAgain, onSignOut }: OpenSheetProps) {
+  const tvCopy = useTvCopy();
   const [page, setPage] = useState<Page>("settings");
+  useReturnAfterSignIn(page, account.owner, setPage);
   const back = useCallback(
     () => (page === "settings" ? onClose() : setPage("settings")),
     [page, onClose],
@@ -147,21 +217,30 @@ function OpenSheet({ pairedRoom, onClose, onPairAgain }: OpenSheetProps) {
     onClose();
     onPairAgain();
   };
+  const signOut = () => {
+    onClose();
+    onSignOut();
+  };
   return (
     <View style={styles.backdrop} pointerEvents="box-none">
       <Animated.View entering={panelEnter} exiting={panelExit} style={styles.panel}>
         <TVFocusGuideView autoFocus trapFocusUp trapFocusDown trapFocusLeft trapFocusRight>
-          <Text style={styles.title}>{page === "settings" ? copy.title : copy.language}</Text>
+          <Text style={styles.title}>{titleOf(page, tvCopy)}</Text>
           <ScrollView contentContainerStyle={styles.list}>
             {page === "settings" ? (
               <MainPage
                 pairedRoom={pairedRoom}
+                account={account}
                 onLanguage={() => setPage("language")}
+                onSignIn={() => setPage("signIn")}
+                onSignOut={signOut}
                 onPairAgain={pairAgain}
               />
-            ) : (
-              <LanguagePage />
-            )}
+            ) : null}
+            {page === "language" ? <LanguagePage /> : null}
+            {page === "signIn" && account.display !== null ? (
+              <SignInPage display={account.display} owner={account.owner} />
+            ) : null}
           </ScrollView>
         </TVFocusGuideView>
       </Animated.View>

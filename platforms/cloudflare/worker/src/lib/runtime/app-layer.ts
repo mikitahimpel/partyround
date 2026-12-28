@@ -6,7 +6,13 @@ import {
   UserRepository,
   UserService,
 } from "@partyround/server-auth";
-import { DisplayRepository, DisplayService, PairingSecrets } from "@partyround/server-display";
+import {
+  DisplayRepository,
+  DisplayService,
+  OpenRoomRepository,
+  PairingSecrets,
+} from "@partyround/server-display";
+import { LinkedHostsLive } from "../platform/linked-hosts";
 import {
   imageGeneratorPlaceholder,
   ImageRepository,
@@ -40,6 +46,7 @@ const RepositoriesLive = Layer.mergeAll(
   UserRepository.layer,
   QuizRepository.layer,
   DisplayRepository.layer,
+  OpenRoomRepository.layer,
   PackRepository.layer,
   GameNightRepository.layer,
   OAuthGrantRepository.layer,
@@ -64,11 +71,17 @@ const ImagesLive = ImageStoreLive.pipe(
 
 const LibraryServicesLive = GameNightServiceLive.pipe(Layer.provideMerge(PackServiceLive));
 
+// A linked TV asks for its host's name and rooms, which the room and user services know.
+const DisplayServiceLive = DisplayService.layer.pipe(
+  Layer.provide(LinkedHostsLive),
+  Layer.provide(Layer.mergeAll(RoomServiceLive, UserService.layer)),
+);
+
 export const CoreServicesLive = Layer.mergeAll(
   AuthServiceLive,
   RoomServiceLive,
   UserService.layer,
-  DisplayService.layer,
+  DisplayServiceLive,
   LibraryServicesLive,
   ConnectedAppsService.layer,
 ).pipe(

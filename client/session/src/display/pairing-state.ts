@@ -1,5 +1,10 @@
 import { Data } from "effect";
-import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol-display";
+import type {
+  DisplayPairing,
+  DisplayRegistration,
+  LinkedOwner,
+  OwnedRoom,
+} from "@partyround/protocol-display";
 import type { DisplayCredentials } from "./display-credentials";
 
 export type PairingState = Data.TaggedEnum<{
@@ -10,7 +15,18 @@ export type PairingState = Data.TaggedEnum<{
     readonly code: string;
     readonly expiresAt: number;
   };
-  Paired: { readonly display: DisplayCredentials; readonly roomCode: string };
+  /** `owner` when the display is linked to a host's account and follows their rooms. */
+  Paired: {
+    readonly display: DisplayCredentials;
+    readonly roomCode: string;
+    readonly owner?: LinkedOwner;
+  };
+  /** Linked to a host's account, with none of their rooms open: it offers them. */
+  Linked: {
+    readonly display: DisplayCredentials;
+    readonly owner: LinkedOwner;
+    readonly rooms: ReadonlyArray<OwnedRoom>;
+  };
   Expired: {};
   Revoked: {};
 }>;
