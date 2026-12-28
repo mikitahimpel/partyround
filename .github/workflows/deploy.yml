@@ -33,17 +33,9 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 11.27.0
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "26"
-          cache: pnpm
+      # Node and pnpm from flake.nix, the versions CI and the owner run.
+      - name: Set up Node and pnpm
+        uses: ./.github/actions/nix-toolchain
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
