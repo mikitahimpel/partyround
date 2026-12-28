@@ -40,7 +40,7 @@ describe("roomHeaderOf", () => {
   it("names the game in the screen's language", () => {
     const header = roomHeaderOf(room, open, RoomStage.Lobby({ seats: [] }), eyebrowOf, "ru");
     expect(header.right).toEqual(
-      HeaderSide.Label({ label: "Викторина · Friday night", dot: "game" }),
+      HeaderSide.Game({ label: "Викторина · Friday night", mode: "quiz" }),
     );
   });
 });
