@@ -20,3 +20,4 @@ export {
   QuizPackContent,
   QuizRoundSettings,
 } from "./content";
+export { quizBigScreen } from "./big-screen";
