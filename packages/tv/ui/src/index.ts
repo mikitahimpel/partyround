@@ -21,4 +21,5 @@ export { StandingPill } from "./stage/standing-pill.tsx";
 export { StageText } from "./stage/stage-text.tsx";
 export { TimerPuck } from "./stage/timer-puck.tsx";
 export { Prop } from "./props/prop.tsx";
+export { PicturesProvider, StagePicture, usePreloadPictures } from "./pictures/stage-picture.tsx";
 export { QrCode } from "./qr-code.tsx";

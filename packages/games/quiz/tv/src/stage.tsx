@@ -7,9 +7,11 @@ import {
   rankedRows,
   stageColors,
   StageText,
+  StagePicture,
   StandingPill,
   TimerPuck,
   type TvStageProps,
+  usePreloadPictures,
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
@@ -18,7 +20,10 @@ import {
   watcherModel,
   answerTokens,
   lockedInLabel,
+  hasPictureOptions,
+  questionTextRole,
   rightLabel,
+  upcomingStagePictures,
 } from "@partyround/game-quiz-display";
 import { Options } from "./options.tsx";
 
@@ -26,6 +31,11 @@ type Answering = typeof QuizView.cases.Answering.Type;
 type RoundOver = typeof QuizView.cases.RoundOver.Type;
 
 const CARD_STACK_BOX = { width: 380, height: 380 };
+// Picture answers need the height: the question row gives up a third of its own.
+const COMPACT_STACK_BOX = { width: 260, height: 260 };
+const QUESTION_PICTURE = { width: 400, height: 300 };
+const COMPACT_QUESTION_PICTURE = { width: 320, height: 240 };
+const PICTURE_RADIUS = 32;
 const PUCK_SIZE = 260;
 // Room for the tokens beside the "locked in" note at the bottom of the frame.
 const TOKEN_ROW_WIDTH = 1300;
@@ -53,15 +63,32 @@ function QuestionNumber({ index, total }: { readonly index: number; readonly tot
 function AnsweringStage({ view, seats, now, timerEndsAt }: TvStageProps<Answering>) {
   const question = watcherModel(view, seats).currentQuestion;
   const tokens = answerTokens(view, seats);
+  const compact = question !== undefined && hasPictureOptions(question);
+  usePreloadPictures(upcomingStagePictures(view));
   return (
     <View style={styles.stage}>
       <View style={styles.questionRow}>
-        <Prop name="question-card-stack" box={CARD_STACK_BOX} style={styles.cardStack}>
+        <Prop
+          name="question-card-stack"
+          box={compact ? COMPACT_STACK_BOX : CARD_STACK_BOX}
+          style={styles.cardStack}
+        >
           <QuestionNumber index={view.index} total={view.questions.length} />
         </Prop>
-        <StageText role="headline" numberOfLines={3} shrinkTo={0.7} style={styles.question}>
+        <StageText
+          role={questionTextRole(question)}
+          numberOfLines={3}
+          shrinkTo={0.7}
+          style={styles.question}
+        >
           {question?.question ?? ""}
         </StageText>
+        {question?.image !== undefined && (
+          <StagePicture
+            image={question.image}
+            style={[styles.questionPicture, compact ? COMPACT_QUESTION_PICTURE : QUESTION_PICTURE]}
+          />
+        )}
         {timerEndsAt !== null && <TimerPuck endsAt={timerEndsAt} now={now} size={PUCK_SIZE} />}
       </View>
       {question !== undefined && <Options question={question} />}
@@ -145,6 +172,7 @@ const styles = StyleSheet.create({
   numberMain: { fontSize: NUMBER_SIZE, lineHeight: NUMBER_SIZE, fontWeight: "900" },
   numberTotal: { fontSize: TOTAL_SIZE, lineHeight: TOTAL_SIZE },
   question: { flex: 1 },
+  questionPicture: { borderRadius: PICTURE_RADIUS },
   footer: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   roundOver: { flex: 1, flexDirection: "row", alignItems: "center", gap: 64 },
   summary: { flex: 1, gap: 40 },
