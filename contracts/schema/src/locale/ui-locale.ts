@@ -17,16 +17,36 @@ export type Localized<A = string> = Readonly<Record<UiLocale, A>>;
 
 export const isUiLocale = Schema.is(UiLocale);
 
-/** A word's forms by `Intl.PluralRules` category; English uses `one` and `other`. */
-export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
+type PluralCategory = "one" | "few" | "many" | "other";
+
+/** A word's forms by CLDR plural category; English uses `one` and `other`. */
+export type PluralForms = Partial<Record<PluralCategory, string>> & {
   readonly other: string;
 };
 
-const pluralRules: Localized<Intl.PluralRules> = {
-  en: new Intl.PluralRules("en"),
-  ru: new Intl.PluralRules("ru"),
+const DECIMAL = 10;
+const HUNDRED = 100;
+
+// The CLDR rules for whole numbers, written out: Hermes on tvOS has no Intl.PluralRules.
+const russianCategory = (count: number): PluralCategory => {
+  const lastDigit = count % DECIMAL;
+  const lastTwo = count % HUNDRED;
+  if (lastDigit === 1 && lastTwo !== 11) {
+    return "one";
+  }
+  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) {
+    return "few";
+  }
+  return "many";
 };
 
-/** The form of a word that goes with `count`: "1 point", "2 очка", "5 очков". */
+const englishCategory = (count: number): PluralCategory => (count === 1 ? "one" : "other");
+
+const categoryOf: Localized<(count: number) => PluralCategory> = {
+  en: englishCategory,
+  ru: russianCategory,
+};
+
+/** The form of a word that goes with a whole `count`: "1 point", "2 очка", "5 очков". */
 export const pluralOf = (locale: UiLocale, count: number, forms: PluralForms): string =>
-  forms[pluralRules[locale].select(count)] ?? forms.other;
+  forms[categoryOf[locale](Math.abs(Math.trunc(count)))] ?? forms.other;
