@@ -6,6 +6,7 @@ export const makeRoomInputSchema = <S extends Schema.Top>(action: S) =>
     Join: { playerId: PlayerId, name: Schema.String, role: SeatRole },
     Leave: { playerId: PlayerId },
     Ready: { playerId: PlayerId },
+    Unready: { playerId: PlayerId },
     Start: { playerId: PlayerId },
     End: { playerId: PlayerId },
     Countdown: {},
@@ -21,6 +22,7 @@ export type RoomInput<Action> =
     }
   | { readonly _tag: "Leave"; readonly playerId: string }
   | { readonly _tag: "Ready"; readonly playerId: string }
+  | { readonly _tag: "Unready"; readonly playerId: string }
   | { readonly _tag: "Start"; readonly playerId: string }
   | { readonly _tag: "End"; readonly playerId: string }
   | { readonly _tag: "Countdown" }

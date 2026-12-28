@@ -75,6 +75,12 @@ describe("room machine", () => {
     );
   });
 
+  it("lets a ready player step back to waiting, which blocks the start again", () => {
+    const unready = applyAll([...readyLobby, { _tag: "Unready", playerId: "guest" }]);
+    expect(unready.seats.find((seat) => seat.playerId === "guest")?.readiness).toBe("waiting");
+    expect(rejection(unready, { _tag: "Start", playerId: "host" })).toBe("PlayersNotReady");
+  });
+
   it("ignores a disconnected player's readiness when starting", () => {
     const withGhost = applyAll([
       ...hostAndGuest,
