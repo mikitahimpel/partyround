@@ -13,7 +13,9 @@
     options: ReadonlyArray<SegmentedOption>;
     value?: string;
     label: string;
-    size?: "sm" | "default";
+    size?: "sm" | "md";
+    /** `fill` stretches the track to its container and splits it evenly. */
+    width?: "fit" | "fill";
     class?: string;
     onValueChange?: (value: string) => void;
   };
@@ -22,7 +24,8 @@
     options,
     value = $bindable(options[0]?.value ?? ""),
     label,
-    size = "default",
+    size = "md",
+    width = "fit",
     class: className,
     onValueChange,
   }: Props = $props();
@@ -40,10 +43,13 @@
   {onValueChange}
   orientation="horizontal"
   aria-label={label}
-  class="segmented size-{size} {className ?? ''}"
+  data-slot="segmented-control"
+  data-size={size}
+  data-width={width}
+  class="segmented {className ?? ''}"
   style="--segment-count: {options.length}; --segment-index: {selectedIndex}"
 >
-  <span class="segmented__indicator" aria-hidden="true"></span>
+  <span class="segmented__thumb" aria-hidden="true"></span>
   {#each options as option (option.value)}
     <RadioGroup.Item value={option.value} disabled={option.disabled} class="segmented__item">
       {option.label}
@@ -52,56 +58,70 @@
 </RadioGroup.Root>
 
 <style>
+  /* The track and its thumb share one inset on all four sides, and the thumb's radius is the
+     track's minus that inset, so the selected segment sits evenly inside the track. */
   :global(.segmented) {
-    --segment-height: var(--space-8);
+    --segment-height: var(--control-height-md);
     position: relative;
     display: inline-grid;
     grid-template-columns: repeat(var(--segment-count), minmax(0, 1fr));
+    box-sizing: border-box;
     height: var(--segment-height);
-    padding: 2px;
-    border-radius: var(--radius-md);
+    padding: var(--control-inset);
+    border-radius: var(--control-radius);
     background: var(--color-fill);
     isolation: isolate;
   }
-  :global(.segmented.size-sm) {
-    --segment-height: var(--space-7);
+  :global(.segmented[data-size="sm"]) {
+    --segment-height: var(--control-height-sm);
   }
-  :global(.segmented__indicator) {
+  :global(.segmented[data-width="fill"]) {
+    display: grid;
+    width: 100%;
+  }
+  :global(.segmented__thumb) {
     position: absolute;
     z-index: -1;
-    top: 2px;
-    bottom: 2px;
-    left: 2px;
-    width: calc((100% - 4px) / var(--segment-count));
-    border-radius: calc(var(--radius-md) - 2px);
-    background: var(--color-surface-overlay);
-    box-shadow: var(--shadow-edge), var(--shadow-sm);
+    inset: var(--control-inset) auto var(--control-inset) var(--control-inset);
+    width: calc((100% - 2 * var(--control-inset)) / var(--segment-count));
+    border-radius: var(--control-inner-radius);
+    background: var(--color-control-thumb);
+    box-shadow: var(--shadow-xs);
     transform: translateX(calc(100% * var(--segment-index)));
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.segmented__indicator) {
+    :global(.segmented__thumb) {
       transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
     }
   }
   :global(.segmented__item) {
+    min-width: 0;
     padding: 0 var(--space-3);
     border: 0;
-    border-radius: calc(var(--radius-md) - 2px);
+    border-radius: var(--control-inner-radius);
     background: transparent;
     color: var(--color-foreground-muted);
     font: inherit;
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
+    line-height: var(--text-callout--line-height);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
     transition: color var(--duration-fast) ease;
   }
   :global(.segmented__item[data-state="checked"]) {
     color: var(--color-foreground);
   }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.segmented__item:not([data-state="checked"]):not([data-disabled]):hover) {
+      color: var(--color-foreground);
+    }
+  }
   :global(.segmented__item:focus-visible) {
     outline: 2px solid var(--color-ring);
-    outline-offset: -1px;
+    outline-offset: -2px;
   }
   :global(.segmented__item[data-disabled]) {
     cursor: not-allowed;

@@ -11,6 +11,7 @@ export type ColorRole =
   | "fill"
   | "fill-hover"
   | "fill-active"
+  | "control-thumb"
   | "foreground"
   | "foreground-muted"
   | "foreground-subtle"
@@ -45,10 +46,13 @@ const dark: ThemeColors = {
   "surface-raised": neutral[850],
   "surface-overlay": neutral[800],
   "surface-sunken": neutral[975],
-  stage: neutral[900],
+  // A well sunk into the card: equal to `surface`, the props' set would vanish into the card.
+  stage: neutral[975],
   fill: translucent.white(0.06),
   "fill-hover": translucent.white(0.09),
   "fill-active": translucent.white(0.13),
+  // The selected segment sits on a `fill` track, so it must be lighter than fill plus surface.
+  "control-thumb": translucent.white(0.14),
   foreground: neutral[50],
   "foreground-muted": neutral[400],
   "foreground-subtle": neutral[500],
@@ -84,6 +88,7 @@ const light: ThemeColors = {
   fill: translucent.black(0.04),
   "fill-hover": translucent.black(0.07),
   "fill-active": translucent.black(0.1),
+  "control-thumb": palette.white,
   foreground: neutral[925],
   "foreground-muted": neutral[600],
   "foreground-subtle": neutral[500],

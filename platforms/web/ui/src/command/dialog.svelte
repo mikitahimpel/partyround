@@ -57,7 +57,7 @@
     width: min(calc(100vw - var(--space-6)), 40rem);
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     background: var(--color-surface-overlay);
     color: var(--color-foreground);
     box-shadow: var(--shadow-dialog);

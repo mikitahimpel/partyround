@@ -48,14 +48,14 @@
 
 <style>
   .input {
-    --input-height: var(--space-9);
+    --input-height: var(--control-height-md);
     display: flex;
     width: 100%;
     min-width: 0;
     height: var(--input-height);
     padding: 0 var(--space-3);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     background: var(--color-fill);
     color: var(--color-foreground);
     font-size: var(--text-body);
@@ -106,7 +106,6 @@
   /* 16px text stops iOS Safari from zooming into a focused field. */
   @media (pointer: coarse) {
     .input {
-      --input-height: var(--space-11);
       font-size: var(--text-body-lg);
     }
   }

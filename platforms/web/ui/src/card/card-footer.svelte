@@ -23,10 +23,9 @@
   .card-footer {
     display: flex;
     align-items: center;
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
+    padding-inline: var(--card-padding);
   }
   :global(.border-t) .card-footer {
-    padding-top: var(--space-5);
+    padding-top: var(--card-padding);
   }
 </style>
