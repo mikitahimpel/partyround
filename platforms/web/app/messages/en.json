@@ -938,5 +938,6 @@
   "auth_google_error": "Google sign-in didn't finish. Try again, or use your email.",
   "auth_google_divider": "or",
   "public_footer_privacy": "Privacy",
-  "public_footer_terms": "Terms"
+  "public_footer_terms": "Terms",
+  "auth_google_existing_account": "This email already has a PartyRound account with a password. Sign in with your password below."
 }
