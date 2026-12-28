@@ -1,5 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
+import { ImageStore } from "../image";
+import { pngSample } from "../../../test-support/image-samples";
+import { imageServices } from "../../../test-support/image-fakes";
 import { memoryPackRepository } from "../../../test-support/library-fakes";
 import { quizPack, rolesPack } from "../../../test-support/library-fixtures";
 import { otherUser, owner } from "../../../test-support/fixtures";
@@ -7,6 +10,7 @@ import { PackService } from "./pack-service";
 
 const service = (planned: ReadonlySet<string> = new Set()) =>
   PackService.layer.pipe(
+    Layer.provideMerge(imageServices()),
     Layer.provide(memoryPackRepository([rolesPack, quizPack], (id) => planned.has(id))),
   );
 
@@ -70,5 +74,23 @@ describe("PackService", () => {
       yield* packs.remove(owner.id, quizPack.id);
       expect(yield* packs.list(owner.id, "quiz")).toEqual([]);
     }).pipe(Effect.provide(service(new Set([rolesPack.id])))),
+  );
+
+  it.effect("keeps pictures a pack names to ones its owner stored", () =>
+    Effect.gen(function* () {
+      const packs = yield* PackService;
+      const images = yield* ImageStore;
+      const mine = yield* images.put(owner.id, { bytes: pngSample("mine"), source: "upload" });
+      const theirs = yield* images.put(otherUser.id, { bytes: pngSample("x"), source: "upload" });
+      const withPortrait = (imageId: string) => ({
+        ...draft,
+        content: { roles: [{ name: "Joker", image: { imageId } }, { name: "Bane" }] },
+      });
+      const saved = yield* packs.create(owner.id, withPortrait(mine.id));
+      expect(saved.content).toMatchObject({ roles: [{ image: { imageId: mine.id } }, {}] });
+      const borrowed = yield* Effect.flip(packs.create(owner.id, withPortrait(theirs.id)));
+      expect(borrowed).toMatchObject({ _tag: "LibraryRejectedError" });
+      expect(borrowed.message).toContain(theirs.id);
+    }).pipe(Effect.provide(service())),
   );
 });

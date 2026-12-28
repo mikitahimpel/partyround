@@ -6,6 +6,7 @@ import {
   playerColor,
   seatName,
   stageColors,
+  StagePicture,
   StageText,
   type Seats,
 } from "@partyround/tv-ui";
@@ -16,6 +17,8 @@ const TURN_RING = 4;
 const CARD_RADIUS = 32;
 const HIDDEN_NAME = "?";
 const ROLE_SHRINK = 0.6;
+const PORTRAIT = { width: 148, height: 111 };
+const PORTRAIT_RADIUS = 20;
 
 type RoleCardProps = {
   readonly role: Role;
@@ -34,7 +37,10 @@ function Holder({ name, color, ink }: { name: string; color: string; ink: string
   );
 }
 
-/** A player's secret role: cream once it is known, dark with a "?" while it is hidden. */
+/**
+ * A player's secret role: cream once it is known, dark with a "?" while it is hidden. The
+ * server sends a portrait only with a name the room may see, so it never gives a role away.
+ */
 export function RoleCard({ role, seats, isTurn }: RoleCardProps) {
   const face: PillFace = role.name === null ? "dark" : "cream";
   const ink = inkOn(face);
@@ -42,10 +48,15 @@ export function RoleCard({ role, seats, isTurn }: RoleCardProps) {
   return (
     <View style={[styles.ring, isTurn && styles.turn]}>
       <FacePill edge={color} face={face} radius={CARD_RADIUS} style={styles.card}>
-        <Holder name={seatName(seats, role.createdTo)} color={color} ink={ink} />
-        <StageText role="label" color={ink} numberOfLines={1} shrinkTo={ROLE_SHRINK}>
-          {role.name ?? HIDDEN_NAME}
-        </StageText>
+        {role.image !== undefined && (
+          <StagePicture image={role.image} style={[styles.portrait, PORTRAIT]} />
+        )}
+        <View style={styles.copy}>
+          <Holder name={seatName(seats, role.createdTo)} color={color} ink={ink} />
+          <StageText role="label" color={ink} numberOfLines={1} shrinkTo={ROLE_SHRINK}>
+            {role.name ?? HIDDEN_NAME}
+          </StageText>
+        </View>
       </FacePill>
     </View>
   );
@@ -83,7 +94,15 @@ const styles = StyleSheet.create({
     padding: TURN_RING,
   },
   turn: { borderColor: stageColors.coral },
-  card: { gap: 8, paddingHorizontal: 28, paddingVertical: 22 },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 20,
+    paddingHorizontal: 28,
+    paddingVertical: 22,
+  },
+  copy: { flex: 1, gap: 8 },
+  portrait: { marginLeft: -12, borderRadius: PORTRAIT_RADIUS },
   holder: { flexDirection: "row", alignItems: "center", gap: 12 },
   holderName: { flexShrink: 1 },
   dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },

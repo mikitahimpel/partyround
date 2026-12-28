@@ -19,4 +19,15 @@ describe("who am i stage model", () => {
     expect(whoAmIEyebrow(laterTurn!)).toBe("Round 1 · 2 of 5 guessed");
     expect(whoAmIEyebrow(over!)).toBe("Round 1 · revealed");
   });
+
+  it("shows a portrait only with a name the TV may see", () => {
+    const portraits = (view: typeof writing) =>
+      view!.roles.map((role) => ("image" in role ? role.image !== undefined : false));
+    expect(portraits(firstTurn)).toEqual([false, false, false, false, false]);
+    expect(portraits(laterTurn)).toEqual([true, true, false, false, false]);
+    expect(portraits(over)).toEqual([true, true, true, false, false]);
+    for (const role of laterTurn!.roles) {
+      if ("image" in role) expect(role.name).not.toBeNull();
+    }
+  });
 });

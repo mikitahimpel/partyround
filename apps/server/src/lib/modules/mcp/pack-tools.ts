@@ -1,9 +1,15 @@
 import { Effect, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
 import { contentFor } from "@partyround/games";
-import { type CreatePackPayload, type Pack, PackDraft, PackId } from "@partyround/protocol";
+import {
+  type CreatePackPayload,
+  type Pack,
+  type PackDraft,
+  PackDraftInput,
+  PackId,
+} from "@partyround/protocol";
 import { GameModeId } from "@partyround/schema";
-import { PackService } from "../library";
+import { PackPictures, PackService } from "../library";
 import { asToolOutcome } from "./library-failures";
 import { Deleted, PackResult, PackSummary } from "./library-tool-schemas";
 import { LibraryToolFailure } from "./mcp-errors";
@@ -13,10 +19,11 @@ import { McpQuota } from "./mcp-quota";
 
 const PackRef = { id: PackId.annotate({ description: "The pack's id" }) };
 
-const PackDraftParam = PackDraft.annotate({
+const PackDraftParam = PackDraftInput.annotate({
   description:
     "The pack: gameId, title, language and the game's content (see list_games for each " +
-    "game's authoringGuide and contentSchema)",
+    "game's authoringGuide and contentSchema). Any item's image is { imageId } from " +
+    "upload_image or { generate: prompt } to have the server draw it while saving.",
 });
 
 export const ListPacks = Tool.make("list_packs", {
@@ -125,6 +132,7 @@ export const PackReadToolkitLive = PackReadToolkit.toLayer(
 export const PackWriteToolkitLive = PackWriteToolkit.toLayer(
   Effect.gen(function* () {
     const packs = yield* PackService;
+    const pictures = yield* PackPictures;
     const links = yield* McpLinks;
     const quota = yield* McpQuota;
 
@@ -136,9 +144,17 @@ export const PackWriteToolkitLive = PackWriteToolkit.toLayer(
 
     return PackWriteToolkit.of({
       create_pack: ({ pack }) =>
-        writing((owner) => packs.create(owner, fromMcp(pack))).pipe(Effect.map(result)),
+        writing((owner) =>
+          pictures
+            .resolve(owner, pack)
+            .pipe(Effect.flatMap((draft) => packs.create(owner, fromMcp(draft)))),
+        ).pipe(Effect.map(result)),
       update_pack: ({ id, pack }) =>
-        writing((owner) => packs.update(owner, id, pack)).pipe(Effect.map(result)),
+        writing((owner) =>
+          pictures
+            .resolve(owner, pack)
+            .pipe(Effect.flatMap((draft) => packs.update(owner, id, draft))),
+        ).pipe(Effect.map(result)),
       delete_pack: ({ id }) =>
         writing((owner) => packs.remove(owner, id)).pipe(
           Effect.as({ deleted: id, link: links.library() }),

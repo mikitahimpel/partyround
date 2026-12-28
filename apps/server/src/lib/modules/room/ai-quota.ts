@@ -7,7 +7,12 @@ const RATE_LIMITED_STATUS = 429;
 const DEFAULT_RETRY_AFTER_SECONDS = 60;
 const MIN_RETRY_AFTER_SECONDS = 1;
 
-export type AiQuotaAction = "suggest-roles" | "generate-quiz" | "quiz-chat" | "signal-deck";
+export type AiQuotaAction =
+  | "suggest-roles"
+  | "generate-quiz"
+  | "quiz-chat"
+  | "signal-deck"
+  | "generate-image";
 
 const RateLimitAnswer = Schema.Struct({ retryAfterSeconds: Schema.optional(Schema.Number) });
 

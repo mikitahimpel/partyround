@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Seat } from "@partyround/game-core";
 import type { PublicQuizQuestion } from "@partyround/schema";
-import { projectQuizClient } from "./client";
+import { picturesOf, projectQuizClient, upcomingPictures } from "./client";
 
 const seat = (playerId: string): Seat => ({
   playerId,
@@ -63,5 +63,37 @@ describe("quiz client projection", () => {
       { playerId: "ben", name: "BEN", score: 0, correctCount: 0, totalCount: 1 },
     ]);
     expect(model.teamStandings[0]?.score).toBe(10);
+  });
+});
+
+describe("quiz pictures to load", () => {
+  const ref = (n: number) => ({ imageId: `0b5d6c1e-1d2a-4c3b-8f4e-00000000000${n}` });
+  const pictured = (id: string, position: number, picture: number): PublicQuizQuestion => ({
+    ...question(id, position),
+    image: ref(picture),
+    options: [
+      { id: "a", label: "A", image: ref(picture + 1) },
+      { id: "b", label: "B" },
+    ],
+  });
+
+  it("lists a question's picture then its options' pictures", () => {
+    expect(picturesOf(pictured("q1", 0, 1))).toEqual([ref(1), ref(2)]);
+    expect(picturesOf(question("q2", 1))).toEqual([]);
+    expect(picturesOf(undefined)).toEqual([]);
+  });
+
+  it("covers the current and the next question, not the ones after", () => {
+    const questions = [pictured("q1", 0, 1), pictured("q2", 1, 3), pictured("q3", 2, 5)];
+    const view = {
+      _tag: "Answering",
+      round: 1,
+      teams: [],
+      questions,
+      answers: [],
+      index: 0,
+    } as const;
+    const model = projectQuizClient(view, context);
+    expect(upcomingPictures(model)).toEqual([ref(1), ref(2), ref(3), ref(4)]);
   });
 });

@@ -40,6 +40,12 @@ The TV follows the approved 1920×1080 mockups (issue #140) and the website's 3D
   `packages/display/model/scripts/build-props.sh` from
   `apps/web/static/images/props`. Text printed on a prop sits on a face measured in
   `packages/display/model/src/prop-faces.ts`; re-measure it when an image changes.
+- Pack pictures go through `StagePicture` (`@partyround/tv-ui`), which reads the
+  `PicturesProvider` set in `src/app.tsx` from `picturesFor` (`@partyround/display-screen`):
+  the API for a pack's pictures, the bundle for the demo's. The demo's sample pictures live in
+  `packages/display/model/assets/pictures` (SVG sources in `src`, WebP built by
+  `packages/display/model/scripts/build-pictures.sh`). A picture that fails draws nothing and
+  the stage keeps its text.
 - Answers, standings, roles and words are `FacePill`s: cream (or dark) faces with a thick
   bottom edge in the answer or player colour. Player tokens carry the name under the token in
   the player's colour.

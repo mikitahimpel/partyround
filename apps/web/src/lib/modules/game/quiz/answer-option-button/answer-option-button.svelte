@@ -1,5 +1,7 @@
 <script lang="ts">
   import Check from "@lucide/svelte/icons/check";
+  import type { ImageRef } from "@partyround/schema";
+  import PackImage from "../../core/pack-image/pack-image.svelte";
 
   type Reveal = "correct" | "incorrect" | null;
 
@@ -15,6 +17,8 @@
     ariaPressed?: boolean | "true" | "false";
     /** When set, locks the tile into a reveal state (post-submit / round-ended). */
     reveal?: Reveal;
+    /** A picture answer: shown above the label, which still names the option. */
+    image?: ImageRef;
   };
   let {
     selected,
@@ -26,6 +30,7 @@
     ariaChecked,
     ariaPressed,
     reveal = null,
+    image,
   }: Props = $props();
 </script>
 
@@ -38,6 +43,7 @@
       "is-checkbox": role === "checkbox",
       "is-reveal-correct": reveal === "correct",
       "is-reveal-incorrect": reveal === "incorrect",
+      "has-picture": image !== undefined,
     },
   ]}
   {onclick}
@@ -46,6 +52,11 @@
   aria-checked={ariaChecked}
   aria-pressed={ariaPressed}
 >
+  {#if image}
+    <span class="answer-option__picture">
+      <PackImage {image} fallbackAlt={label} />
+    </span>
+  {/if}
   <span class="answer-option__key" aria-hidden="true">{keyLabel}</span>
   <span class="answer-option__label">{label}</span>
   <span class="answer-option__mark" aria-hidden="true">
@@ -54,6 +65,17 @@
 </button>
 
 <style>
+  .answer-option__picture {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    aspect-ratio: 4 / 3;
+  }
+
+  .answer-option__picture:empty {
+    display: none;
+  }
+
   .answer-option {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -152,6 +174,19 @@
     line-height: var(--text-body-lg--line-height);
     letter-spacing: var(--text-body-lg--letter-spacing);
     overflow-wrap: anywhere;
+  }
+
+  /* A picture card is half a phone wide: a smaller label that wraps between words only. */
+  .has-picture {
+    gap: var(--space-2);
+    padding: var(--space-2_5, var(--space-2));
+  }
+
+  .has-picture .answer-option__label {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   .answer-option__mark {

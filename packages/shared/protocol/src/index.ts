@@ -5,6 +5,8 @@ export * from "./diagnostics-api";
 export * from "./display-pairing";
 export * from "./displays-api";
 export * from "./errors";
+export * from "./images";
+export * from "./images-api";
 export * from "./library";
 export * from "./library-api";
 export * from "./payload-fields";

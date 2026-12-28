@@ -47,6 +47,8 @@ const AI_QUOTAS = {
   "generate-quiz": { limit: 5, windowMs: 10 * 60 * 1000 },
   "quiz-chat": { limit: 20, windowMs: 10 * 60 * 1000 },
   "signal-deck": { limit: 5, windowMs: 10 * 60 * 1000 },
+  // Enough to illustrate a full 50-question quiz in one go, not enough to run a picture farm.
+  "generate-image": { limit: 60, windowMs: 10 * 60 * 1000 },
 } as const;
 
 type AiQuotaAction = keyof typeof AI_QUOTAS;

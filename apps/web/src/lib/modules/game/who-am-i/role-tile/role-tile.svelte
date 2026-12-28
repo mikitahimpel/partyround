@@ -1,7 +1,9 @@
 <script lang="ts">
   import { Check } from "@lucide/svelte";
   import { PlayerAvatar, playerColor } from "@partyround/ui/avatar";
+  import type { ImageRef } from "@partyround/schema";
   import { Badge } from "@partyround/ui/badge";
+  import PackImage from "../../core/pack-image/pack-image.svelte";
   import * as m from "$lib/paraglide/messages";
   import type { RoleTileState } from "../who-am-i-view";
 
@@ -11,9 +13,11 @@
     state: RoleTileState;
     isYou: boolean;
     isTurn: boolean;
+    /** The role's portrait; the game sends it only to players who may see the name. */
+    image?: ImageRef;
   };
 
-  let { holder, roleName, state, isYou, isTurn }: Props = $props();
+  let { holder, roleName, state, isYou, isTurn, image }: Props = $props();
 
   const STATE_LABEL = {
     hidden: m.game_whoami_tile_hidden,
@@ -45,6 +49,11 @@
       <span></span>
     </div>
   {:else}
+    {#if image}
+      <div class="role-tile__portrait">
+        <PackImage {image} fallbackAlt={roleName} />
+      </div>
+    {/if}
     <p class="role-tile__name">{roleName}</p>
   {/if}
 
@@ -55,6 +64,16 @@
 </article>
 
 <style>
+  .role-tile__portrait {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    aspect-ratio: 4 / 3;
+  }
+
+  .role-tile__portrait:empty {
+    display: none;
+  }
+
   .role-tile {
     display: flex;
     flex-direction: column;

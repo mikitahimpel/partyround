@@ -1,10 +1,12 @@
 <script lang="ts">
   import AnswerOptionButton from "../answer-option-button/answer-option-button.svelte";
+  import type { ImageRef } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
   interface Option {
     id: string;
     label: string;
+    image?: ImageRef;
   }
 
   type Props = {
@@ -26,6 +28,8 @@
     correctIds = null,
   }: Props = $props();
 
+  // Picture answers read best as a grid of cards, two across even on a phone.
+  const pictured = $derived(options.some((option) => option.image !== undefined));
   const correctSet = $derived(correctIds ? new Set(correctIds) : null);
 
   function revealFor(optionId: string) {
@@ -36,7 +40,7 @@
 </script>
 
 <div
-  class="quiz-options"
+  class={["quiz-options", pictured && "quiz-options--pictures"]}
   role="radiogroup"
   aria-label={m.game_quiz_single_select_aria()}
 >
@@ -49,6 +53,7 @@
       ariaChecked={selected === option.id}
       keyLabel={String.fromCharCode(65 + index)}
       label={option.label}
+      image={option.image}
       reveal={revealFor(option.id)}
     />
   {/each}
@@ -58,6 +63,10 @@
   .quiz-options {
     display: grid;
     gap: var(--space-2);
+  }
+
+  .quiz-options--pictures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   @media (min-width: 1024px) {

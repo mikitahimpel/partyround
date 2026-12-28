@@ -1,9 +1,12 @@
+import type { ImageRef } from "@partyround/schema";
+
 // The quiz editor edits questions in their JSON shape; these helpers keep a question coherent
 // when its type or options change.
 
 export interface EditableOption {
   id: string;
   label: string;
+  image?: ImageRef;
 }
 
 export interface EditableQuestion {
@@ -15,6 +18,7 @@ export interface EditableQuestion {
   difficulty: "easy" | "medium" | "hard" | "mixed";
   round?: number;
   explanation?: string;
+  image?: ImageRef;
 }
 
 export const MAX_OPTIONS = 8;

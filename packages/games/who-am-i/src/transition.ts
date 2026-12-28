@@ -19,8 +19,8 @@ import {
   replaceCard,
   unguessedCards,
 } from "./cards";
-import { dealCards, dealRoleNames } from "./deal";
-import type { WhoAmIAction, WhoAmIEvent, WhoAmIState } from "./schema";
+import { dealCards, dealRoles as dealPackRoles } from "./deal";
+import type { DealtRole, WhoAmIAction, WhoAmIEvent, WhoAmIState } from "./schema";
 
 type WhoAmITransition = Transition<WhoAmIState, WhoAmIEvent, WhoAmIAction>;
 
@@ -57,12 +57,12 @@ const toGuessing = (
 const dealRoles = (
   state: WhoAmIState,
   actor: Actor,
-  names: ReadonlyArray<string>,
+  roles: ReadonlyArray<DealtRole>,
   context: GameContext,
 ): WhoAmITransition => {
   if (state._tag !== "Writing") return reject("WrongPhase", "Roles are dealt before guessing");
   if (!isHost(actor)) return reject("NotHost", "Only the host deals roles");
-  const cards = dealRoleNames(state.cards, names, context.seed);
+  const cards = dealPackRoles(state.cards, roles, context.seed);
   const dealt = cards.filter((card, index) => card !== state.cards[index]).length;
   return toGuessing(state, cards, [{ _tag: "RolesDealt", count: dealt }]);
 };
@@ -76,7 +76,8 @@ const guess = (state: WhoAmIState, playerId: string, attempt: string): WhoAmITra
   if (normalizeName(name) !== normalizeName(attempt)) {
     return step(state, [{ _tag: "GuessMissed", playerId }]);
   }
-  const cards = replaceCard(state.cards, { ...card, secret: { _tag: "Guessed", name } });
+  const secret = { ...card.secret, _tag: "Guessed" as const };
+  const cards = replaceCard(state.cards, { ...card, secret });
   const guessed: WhoAmIEvent = { _tag: "RoleGuessed", playerId, name };
   if (unguessedCards(cards).length === 0) {
     return step({ _tag: "RoundOver", round: state.round, cards }, [
@@ -104,7 +105,7 @@ export const transition = (
   if (playerId === undefined) return reject("Invalid", "Who Am I has no timed actions");
   return Match.valueTags(intent.action, {
     WriteRole: ({ name }) => writeRole(state, playerId, name),
-    DealRoles: ({ names }) => dealRoles(state, intent.actor, names, context),
+    DealRoles: ({ roles }) => dealRoles(state, intent.actor, roles, context),
     Guess: ({ guess: attempt }) => guess(state, playerId, attempt),
     NextRound: () =>
       isHost(intent.actor)

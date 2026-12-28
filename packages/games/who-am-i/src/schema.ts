@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { PlayerId } from "@partyround/game-core";
+import { ImageRef, PlayerId } from "@partyround/game-core";
 
 const ROLE_NAME_MAX_LENGTH = 80;
 // More names than seats is fine: the deal draws as many as there are cards.
@@ -10,10 +10,11 @@ export const RoleName = Schema.Trim.check(
   Schema.isMaxLength(ROLE_NAME_MAX_LENGTH),
 );
 
+// A card dealt from a pack may carry the role's portrait; a hand-written card never does.
 export const CardSecret = Schema.TaggedUnion({
   Blank: {},
-  Written: { name: Schema.String },
-  Guessed: { name: Schema.String },
+  Written: { name: Schema.String, image: Schema.optional(ImageRef) },
+  Guessed: { name: Schema.String, image: Schema.optional(ImageRef) },
 });
 export type CardSecret = typeof CardSecret.Type;
 
@@ -34,9 +35,14 @@ export const WhoAmIState = Schema.TaggedUnion({
 });
 export type WhoAmIState = typeof WhoAmIState.Type;
 
+export const DealtRole = Schema.Struct({ name: RoleName, image: Schema.optional(ImageRef) });
+export type DealtRole = typeof DealtRole.Type;
+
 export const WhoAmIAction = Schema.TaggedUnion({
   WriteRole: { name: RoleName },
-  DealRoles: { names: Schema.Array(RoleName).check(Schema.isBetweenLength(1, MAX_DEALT_ROLES)) },
+  DealRoles: {
+    roles: Schema.Array(DealtRole).check(Schema.isBetweenLength(1, MAX_DEALT_ROLES)),
+  },
   Guess: { guess: RoleName },
   NextRound: {},
 });

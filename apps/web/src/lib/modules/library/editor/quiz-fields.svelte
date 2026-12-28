@@ -3,6 +3,7 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
+  import type { ImageRef } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import { newQuestion } from "../pack-draft";
   import {
@@ -14,6 +15,7 @@
     toggleCorrect,
     type EditableQuestion,
   } from "./quiz-question";
+  import ImageSlot from "./image-slot.svelte";
   import WordListInput from "./word-list-input.svelte";
 
   const MAX_QUESTIONS = 50;
@@ -52,6 +54,12 @@
     question.options.push({ id: nextOptionId(question.options), label: "" });
   }
 
+  // A picture removed from the form leaves no empty `image` key for the schema to refuse.
+  function setImage(target: { image?: ImageRef }, image: ImageRef | undefined) {
+    if (image === undefined) delete target.image;
+    else target.image = image;
+  }
+
   function setRound(question: EditableQuestion, value: string) {
     const round = Number.parseInt(value, 10);
     if (Number.isNaN(round)) delete question.round;
@@ -82,6 +90,13 @@
         aria-label={m.library_quiz_question_label({ number: index + 1 })}
         bind:value={question.question}
       ></textarea>
+
+      <ImageSlot
+        slot={question.id}
+        image={question.image}
+        prompt={question.question}
+        onChange={(image) => setImage(question, image)}
+      />
 
       <div class="question__row">
         <SegmentedControl
@@ -135,6 +150,15 @@
                 onchange={() => (question.correctAnswers = toggleCorrect(question, option.id))}
               />
               <Input bind:value={option.label} placeholder={m.library_quiz_option_placeholder()} />
+              <div class="option__picture">
+                <ImageSlot
+                  slot="{question.id}/{option.id}"
+                  image={option.image}
+                  prompt={option.label}
+                  size="compact"
+                  onChange={(image) => setImage(option, image)}
+                />
+              </div>
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -256,9 +280,20 @@
 
   .option {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: var(--space-2);
     align-items: center;
+  }
+
+  .option__picture {
+    display: contents;
+  }
+
+  .option__picture :global(.slot:has(.slot__picture)),
+  .option__picture :global(.slot:has(.slot__status)),
+  .option__picture :global(.slot:has(.slot__error)) {
+    grid-column: 2 / -1;
+    order: 1;
   }
 
   .option input[type="radio"],

@@ -1,5 +1,6 @@
 import { Config, Context, Effect, Layer, Option, Redacted } from "effect";
 import type { AiModelConfig } from "../modules/game";
+import { DEFAULT_IMAGE_MODEL, type ImageModelConfig } from "../modules/image";
 
 const splitOrigins = (value: string): ReadonlyArray<string> =>
   value
@@ -50,5 +51,23 @@ export class AiConfig extends Context.Service<
   static readonly layer = Layer.effect(
     AiConfig,
     Effect.map(aiModel, (keys) => ({ model: selectAiModel(keys) })),
+  );
+}
+
+const imageModel = Config.all({
+  apiKey: Config.option(Config.Redacted("GOOGLE_AI_API_KEY")),
+  model: Config.String("IMAGE_MODEL").pipe(Config.withDefault(DEFAULT_IMAGE_MODEL)),
+});
+
+// Pictures come from Google's image model; without its key, local dev draws placeholders.
+export class ImageConfig extends Context.Service<
+  ImageConfig,
+  { readonly model: Option.Option<ImageModelConfig> }
+>()("ImageConfig") {
+  static readonly layer = Layer.effect(
+    ImageConfig,
+    Effect.map(imageModel, ({ apiKey, model }) => ({
+      model: Option.map(apiKey, (key) => ({ apiKey: key, model })),
+    })),
   );
 }

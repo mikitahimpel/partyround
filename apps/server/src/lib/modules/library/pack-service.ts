@@ -1,6 +1,8 @@
 import { Clock, Context, Effect, Layer, Schema } from "effect";
 import { Pack, type CreatePackPayload, type PackDraft } from "@partyround/protocol";
+import { imageIdsIn } from "@partyround/game-core";
 import type { GameModeId } from "@partyround/schema";
+import { ImageStore } from "../image";
 import { LibraryRejectedError, PackInUseError, PackNotFoundError } from "./library-errors";
 import { PackRepository } from "./pack-repository";
 
@@ -19,6 +21,16 @@ const assemble = (fields: unknown) =>
 export class PackService extends Context.Service<PackService>()("PackService", {
   make: Effect.gen(function* () {
     const repository = yield* PackRepository;
+    const images = yield* ImageStore;
+
+    // A pack names only pictures its owner stored, so nobody plays with another user's ids.
+    const checkPictures = (ownerId: string, content: unknown) =>
+      images.requireOwned(ownerId, imageIdsIn(content)).pipe(
+        Effect.catchTag("ImageNotFoundError", ({ id }) => {
+          const message = `No picture "${id}" in this account; upload it first`;
+          return Effect.fail(new LibraryRejectedError({ message }));
+        }),
+      );
 
     const get = Effect.fn("PackService.get")(function* (ownerId: string, id: string) {
       const pack = yield* repository.findOwned(id, ownerId);
@@ -41,6 +53,7 @@ export class PackService extends Context.Service<PackService>()("PackService", {
       const { source = "manual", ...draft } = payload;
       const fields = { ...draft, id: crypto.randomUUID(), ownerId, source };
       const pack = yield* assemble({ ...fields, createdAt: now, updatedAt: now });
+      yield* checkPictures(ownerId, pack.content);
       return yield* repository.insert(pack);
     });
 
@@ -58,6 +71,7 @@ export class PackService extends Context.Service<PackService>()("PackService", {
       const now = yield* Clock.currentTimeMillis;
       const { id: _id, ownerId: _owner, source, createdAt } = current;
       const next = yield* assemble({ ...draft, id, ownerId, source, createdAt, updatedAt: now });
+      yield* checkPictures(ownerId, next.content);
       const stored = yield* repository.replace(next);
       if (stored === undefined) return yield* new PackNotFoundError({ id });
       return stored;

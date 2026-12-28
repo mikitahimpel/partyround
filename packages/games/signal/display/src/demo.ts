@@ -1,6 +1,6 @@
 import type { SignalView } from "@partyround/game-signal";
 import { CLUE_WINDOW_MS, SEND_WINDOW_MS } from "@partyround/game-signal";
-import { type DisplayDemoBeat, demoPlayerIds } from "@partyround/display-model";
+import { type DisplayDemoBeat, demoPictureIds, demoPlayerIds } from "@partyround/display-model";
 
 const DECK = { id: "demo", title: "Around the house", locale: "en" } as const;
 const CANDIDATES = ["Kettle", "Pillow", "Ladder", "Mirror", "Candle", "Blanket"];
@@ -47,6 +47,7 @@ const over: SignalView = {
     points: awards.find((award) => award.playerId === score.playerId)?.points ?? 0,
   })),
   targetIndex: TARGET_INDEX,
+  targetImage: { imageId: demoPictureIds.kettle, alt: "A kettle letting off steam" },
   clues: CLUES,
   locks: [
     { playerId: ben!, candidateIndex: TARGET_INDEX, afterClue: 2, correct: true },

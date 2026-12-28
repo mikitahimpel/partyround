@@ -22,6 +22,9 @@ Module paths:
 - `$lib/modules/game` — the room host (WS handler, room store, connections), AI services, `AiGateway`
 - `$lib/modules/library` — content packs, game nights, AI pack generation and room plans
   (`RoomPlanService`: start a night, next game, load a pack into a room)
+- `$lib/modules/image` — pictures for packs: `ImageStore` (bytes sniffed and size-checked, R2
+  `IMAGES` plus the D1 `images` table), `ImageGenerator` (Gemini, a placeholder PNG without a
+  key) and the SSRF-safe `ImageFetcher` for MCP's `upload_image`
 - `$lib/modules/display` — display pairing (`DisplayService`, the pure pairing machine) for TVs
 - `$lib/core` — auth helpers and shared errors for the room Durable Object
 - `$lib/http` — `HttpApiBuilder` group handlers, the `Authentication` middleware, `toApiError`

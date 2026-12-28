@@ -23,7 +23,10 @@ const phases: Record<WhoAmIState["_tag"], () => WhoAmIState> = {
 
 const actions: Record<WhoAmIAction["_tag"], WhoAmIAction> = {
   WriteRole: { _tag: "WriteRole", name: "Napoleon" },
-  DealRoles: { _tag: "DealRoles", names: ["Napoleon", "Cleopatra", "Caesar"] },
+  DealRoles: {
+    _tag: "DealRoles",
+    roles: [{ name: "Napoleon" }, { name: "Cleopatra" }, { name: "Caesar" }],
+  },
   Guess: { _tag: "Guess", guess: "Nobody" },
   NextRound: { _tag: "NextRound" },
 };
@@ -129,7 +132,10 @@ describe("Who Am I transition", () => {
   it("keeps hand-written roles and leaves seats blank when the pack runs out", () => {
     const author = writing().cards[0]!.author;
     const written = applyOk(writing(), author, { _tag: "WriteRole", name: "Napoleon" });
-    const dealt = applyOk(written, HOST, { _tag: "DealRoles", names: ["napoleon", "Caesar"] });
+    const dealt = applyOk(written, HOST, {
+      _tag: "DealRoles",
+      roles: [{ name: "napoleon" }, { name: "Caesar" }],
+    });
     const secrets = dealt.cards.map((card) => card.secret);
     expect(dealt._tag).toBe("Writing");
     expect(secrets.filter((secret) => secret._tag === "Blank")).toHaveLength(1);

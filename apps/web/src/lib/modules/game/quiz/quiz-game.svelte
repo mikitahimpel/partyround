@@ -1,7 +1,9 @@
 <script lang="ts">
   import { rankByScore } from "@partyround/game-core";
-  import { FinishedPhase, GamePhase, PresenceRail } from "$lib/modules/game/core";
-  import type { QuizAction, QuizModel } from "@partyround/game-quiz";
+  import { getAtomRegistry } from "@partyround/atom-svelte";
+  import { imageSrcAtom } from "@partyround/client-session";
+  import { FinishedPhase, GamePhase, PresenceRail, preloadImages } from "$lib/modules/game/core";
+  import { upcomingPictures, type QuizAction, type QuizModel } from "@partyround/game-quiz";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import PlanningPhase from "./planning-phase/planning-phase.svelte";
@@ -23,6 +25,14 @@
 
   let { status, model, players, roomCode, isAdmin, currentUserId, teamMode, onAction }: Props =
     $props();
+
+  const registry = getAtomRegistry();
+
+  // The next question's pictures load while this one is answered, so nothing pops in.
+  $effect(() => {
+    const sources = upcomingPictures(model).map((image) => registry.get(imageSrcAtom(image.imageId)));
+    preloadImages(sources);
+  });
 
   const answeredUserIds = $derived(new Set(model.answeredPlayerIds));
   const scoreEntries = $derived(

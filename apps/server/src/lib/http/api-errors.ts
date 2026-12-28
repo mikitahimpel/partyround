@@ -7,6 +7,7 @@ import {
   isApiError,
   NotFound,
   RateLimited,
+  ServiceUnavailable,
   Unauthorized,
   Validation,
 } from "@partyround/protocol";
@@ -18,6 +19,13 @@ import type {
   PairingRejected,
 } from "../modules/display";
 import type { AiGenerationError, GameNotFoundError } from "../modules/game";
+import type {
+  ImageFetchError,
+  ImageGenerationError,
+  ImageNotFoundError,
+  ImageRejectedError,
+  ImageStorageError,
+} from "../modules/image";
 import type { ConnectedAppNotFoundError } from "../modules/oauth";
 import type {
   GameNightNotFoundError,
@@ -57,7 +65,12 @@ export type DomainError =
   | LibraryRejectedError
   | StoredItemCorruptError
   | RoomPackRefusedError
-  | ConnectedAppNotFoundError;
+  | ConnectedAppNotFoundError
+  | ImageRejectedError
+  | ImageNotFoundError
+  | ImageFetchError
+  | ImageGenerationError
+  | ImageStorageError;
 
 const INTERNAL_MESSAGE = "Internal server error";
 
@@ -99,6 +112,12 @@ const translate = Match.type<DomainError>().pipe(
     StoredItemCorruptError: internal,
     ConnectedAppNotFoundError: () =>
       Effect.fail(new NotFound({ message: "Connected app not found" })),
+    ImageRejectedError: (error) => Effect.fail(new Validation({ message: error.message })),
+    ImageNotFoundError: () => Effect.fail(new NotFound({ message: "Image not found" })),
+    ImageFetchError: (error) => Effect.fail(new Validation({ message: error.message })),
+    ImageGenerationError: () =>
+      Effect.fail(new ServiceUnavailable({ message: "The picture could not be drawn; try again" })),
+    ImageStorageError: internal,
     DatabaseError: internal,
     AiGenerationError: internal,
     RoomGatewayError: internal,

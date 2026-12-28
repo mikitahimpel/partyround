@@ -4,9 +4,11 @@
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
   import * as m from "$lib/paraglide/messages";
+  import type { ImageRef } from "@partyround/schema";
+  import ImageSlot from "./image-slot.svelte";
   import { parseWords } from "./quiz-question";
 
-  type Role = { name: string; hint?: string };
+  type Role = { name: string; hint?: string; image?: ImageRef };
   type Props = { content: { theme?: string; roles: Array<Role> } };
 
   let { content = $bindable() }: Props = $props();
@@ -22,6 +24,11 @@
   function setHint(role: Role, value: string) {
     if (value.trim().length === 0) delete role.hint;
     else role.hint = value;
+  }
+
+  function setImage(role: Role, image: ImageRef | undefined) {
+    if (image === undefined) delete role.image;
+    else role.image = image;
   }
 
   function setTheme(value: string) {
@@ -60,6 +67,15 @@
         >
           <X aria-hidden="true" />
         </Button>
+        <div class="role__picture">
+          <ImageSlot
+            slot="role/{index}"
+            image={role.image}
+            prompt={role.name}
+            size="compact"
+            onChange={(image) => setImage(role, image)}
+          />
+        </div>
       </li>
     {/each}
   </ol>
@@ -108,6 +124,10 @@
     grid-template-columns: var(--space-6) minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: var(--space-2);
     align-items: center;
+  }
+
+  .role__picture {
+    grid-column: 2 / -1;
   }
 
   @media (max-width: 639px) {

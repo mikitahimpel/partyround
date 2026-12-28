@@ -2,17 +2,14 @@ import { Layer, Option } from "effect";
 import {
   AiGateway,
   type AiModelConfig,
+  CoverImageService,
   makeAiModelLayer,
-  makeCoverImageLayer,
   QuizChatService,
   QuizGeneratorService,
   RoleSuggesterService,
   SignalDeckGeneratorService,
 } from "../modules/game";
 import { AiConfig } from "./config";
-import { WorkerEnv } from "./worker-env";
-
-const coverImagesLive = Layer.unwrap(WorkerEnv.useSync((env) => makeCoverImageLayer(env.IMAGES)));
 
 const configuredGateway = (model: AiModelConfig) =>
   AiGateway.layer.pipe(
@@ -24,7 +21,7 @@ const configuredGateway = (model: AiModelConfig) =>
         SignalDeckGeneratorService.layer,
       ).pipe(Layer.provide(makeAiModelLayer(model))),
     ),
-    Layer.provide(coverImagesLive),
+    Layer.provide(CoverImageService.layer),
   );
 
 export const AiGatewayLive = Layer.unwrap(

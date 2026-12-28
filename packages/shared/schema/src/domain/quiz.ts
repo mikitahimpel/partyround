@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { ImageRef } from "./image";
 
 export const QuizDifficulty = Schema.Literals(["easy", "medium", "hard", "mixed"]);
 export type QuizDifficulty = typeof QuizDifficulty.Type;
@@ -32,12 +33,14 @@ export type QuizControlType = typeof QuizControlType.Type;
 export const QuizOption = Schema.Struct({
   id: Schema.String,
   label: Schema.String,
+  image: Schema.optional(ImageRef),
 });
 export type QuizOption = typeof QuizOption.Type;
 
 export const QuizQuestion = Schema.Struct({
   id: Schema.String,
   question: Schema.String,
+  image: Schema.optional(ImageRef),
   controlType: QuizControlType,
   options: Schema.Array(QuizOption),
   correctAnswers: Schema.Array(Schema.String),
@@ -53,6 +56,7 @@ export type QuizQuestion = typeof QuizQuestion.Type;
 export const PublicQuizQuestion = Schema.Struct({
   id: Schema.String,
   question: Schema.String,
+  image: Schema.optional(ImageRef),
   controlType: QuizControlType,
   options: Schema.Array(QuizOption),
   difficulty: QuizDifficulty,

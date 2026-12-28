@@ -16,3 +16,4 @@ export * from "./pack-tools";
 export { McpGate, type McpRequestServer } from "./mcp-gate";
 export { MCP_QUOTAS, McpQuota, type McpQuotaBucket } from "./mcp-quota";
 export { unverifiedSubject } from "./mcp-routing";
+export * from "./image-tools";

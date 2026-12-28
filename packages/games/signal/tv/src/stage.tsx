@@ -7,12 +7,14 @@ import {
   PropMoment,
   seatName,
   stageColors,
+  StagePicture,
   StageText,
   TimerPuck,
   type Seats,
   type TvStageProps,
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
+import type { ImageRef } from "@partyround/game-core";
 
 import { awardLine, guesserTokens, lockedLabel } from "@partyround/game-signal-display";
 import { Candidates, Clues } from "./words.tsx";
@@ -25,15 +27,19 @@ type StageOf<View> = { readonly view: View; readonly seats: Seats; readonly now:
 const PUCK_SIZE = 200;
 const TOKEN_ROW_WIDTH = 1300;
 const AWARD_HEIGHT = 84;
+// The signal's picture stands where the timer stood while clues were coming in.
+const TARGET_PICTURE = { width: 320, height: 240 };
+const PICTURE_RADIUS = 28;
 
 type HeadingProps = {
   readonly title: string;
   readonly detail: string;
   readonly endsAt?: number;
+  readonly picture?: ImageRef | undefined;
   readonly now: number;
 };
 
-function Heading({ title, detail, endsAt, now }: HeadingProps) {
+function Heading({ title, detail, endsAt, picture, now }: HeadingProps) {
   return (
     <View style={styles.heading}>
       <View style={styles.headingCopy}>
@@ -45,6 +51,9 @@ function Heading({ title, detail, endsAt, now }: HeadingProps) {
         </StageText>
       </View>
       {endsAt !== undefined && <TimerPuck endsAt={endsAt} now={now} size={PUCK_SIZE} />}
+      {picture !== undefined && (
+        <StagePicture image={picture} style={[styles.picture, TARGET_PICTURE]} />
+      )}
     </View>
   );
 }
@@ -138,6 +147,7 @@ function RoundOverStage(props: StageOf<RoundOver>) {
       <Heading
         title={`The signal was “${target}”`}
         detail="Points for every quick guess."
+        picture={view.targetImage}
         now={now}
       />
       <Clues clues={view.clues} />
@@ -173,6 +183,7 @@ const styles = StyleSheet.create({
   stage: { flex: 1, gap: 24 },
   heading: { flexDirection: "row", alignItems: "center", gap: 40 },
   headingCopy: { flex: 1, gap: 12 },
+  picture: { borderRadius: PICTURE_RADIUS },
   footer: {
     marginTop: "auto",
     flexDirection: "row",
