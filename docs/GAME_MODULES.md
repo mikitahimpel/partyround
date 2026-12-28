@@ -100,8 +100,9 @@ watched by every player at once: show nothing a player may not see.
 On the client, `@partyround/client-session` holds both halves without a UI framework, so the
 web and the TV app share them. `displayPairingAtom` runs the pairing loop (register, poll the
 code, renew an expired one, resume stored credentials from `storedDisplayAtom`) through a pure
-pairing machine. `displaySessions[mode]` opens the display socket and folds `DisplayEvent`s
-through `DisplaySessionMachine` into `Waiting | Showing { view } | Revoked`. The web renders them
+pairing machine. `makeDisplaySessionAtoms(game)` opens a game's display socket and folds
+`DisplayEvent`s through `DisplaySessionMachine` into `Waiting | Showing { view } | Revoked`; `client/display/screen` builds one per
+registered game from `bigScreens`. The web renders them
 at `/display` (`$lib/modules/display`); the host pairs and revokes screens from the room's TV
 button, or from `/app/pair?code=…`, which the pairing QR code opens.
 
@@ -119,18 +120,16 @@ renderer each, so no game has a view of its own on either. See
 2. Create `games/<name>` (copy `package.json` and `tsconfig.json` from `who-am-i`) with
    `schema.ts`, `transition.ts`, `view.ts`, `definition.ts` and `index.ts`. It may import only
    `@partyround/game-sdk` and `@partyround/schema`.
-3. Register it in `games/registry/src/index.ts`. The registry is checked against `GameModeId`,
+3. Register it in `games/registry/src/games.ts`. The registry is checked against `GameModeId`,
    so a missing or mismatched entry is a type error. Tests under `games/*/src` are picked up by
    the `games` project, and its `typecheck` script by `pnpm vpr typecheck`.
 4. On the web, add the game to `platforms/web/app/src/lib/modules/game/registry.ts` with its
    screens under `platforms/web/app/src/lib/modules/game/<name>`.
 5. For the big screen, export a `BigScreen` from `games/<name>/src/big-screen` (copy
-   `who-am-i`'s), add a session to `displaySessions` (`client/session`), and a case for the game
-   in `GameStage` (`client/display/screen/src/tv-screen.ts`), in each match of
-   `client/display/screen/src/games.ts` and in `liveScreens`
-   (`client/display/screen/src/live-display.ts`). The matches are exhaustive, so a missing case
-   is a type error. Neither platform needs a change; a moment the catalog cannot express needs a
-   new primitive, drawn by both renderers.
+   `who-am-i`'s) and add one line to `bigScreens` in `games/registry/src/big-screens.ts`. The
+   display opens the game's session and draws its views from that table; neither the client
+   nor a platform needs a change. A moment the catalog cannot express needs a new primitive,
+   drawn by both renderers.
 
 The server needs no change.
 

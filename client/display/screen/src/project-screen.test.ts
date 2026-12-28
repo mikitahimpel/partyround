@@ -9,7 +9,8 @@ import type { QuizView } from "@partyround/game-quiz";
 import { demoSeats } from "@partyround/display-model";
 
 import { screenOfPairing, screenOfSession, stageOfRoom } from "./project-screen.ts";
-import { GameStage, RoomStage, TvScreen } from "./tv-screen.ts";
+import { quizBigScreen } from "@partyround/game-quiz";
+import { gameStageOf, RoomStage, TvScreen } from "./tv-screen.ts";
 
 const display = { displayId: "d-1", token: "s3cret" };
 const room = {
@@ -20,7 +21,7 @@ const room = {
   seatLimit: 8,
 };
 const planning: QuizView = { _tag: "Planning", round: 1, teams: [] };
-const toGame = (view: QuizView) => GameStage.Quiz({ view });
+const toGame = (view: QuizView) => gameStageOf("quiz", quizBigScreen, view);
 const screens = {
   pairUrlOf: (code: string) => `https://p.test/app/pair?code=${code}`,
   paired: () => TvScreen.LoadingRoom(),
@@ -67,9 +68,10 @@ describe("screen projection", () => {
   it("follows the room through its phases with the game's own view", () => {
     expect(stageOfRoom({ _tag: "Lobby", seats: demoSeats }, null, toGame)._tag).toBe("Lobby");
     const playing = stageOfRoom({ _tag: "Playing", seats: demoSeats, game: planning }, 9, toGame);
-    expect(playing).toEqual(
-      RoomStage.Playing({ seats: demoSeats, game: toGame(planning), timerEndsAt: 9 }),
-    );
+    if (playing._tag !== "Playing") throw new Error(`expected Playing, got ${playing._tag}`);
+    expect(playing).toMatchObject({ seats: demoSeats, timerEndsAt: 9 });
+    expect(playing.game).toMatchObject({ mode: "quiz", moment: "Planning" });
+    expect(playing.game.show((_, view) => view)).toBe(planning);
   });
 
   it("keeps the last view while reconnecting and waits before the first snapshot", () => {

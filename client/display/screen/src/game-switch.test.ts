@@ -4,7 +4,6 @@ import {
   ConnectionState,
   displayKeyOf,
   displayPairingAtom,
-  displaySessions,
   DisplayScreen as SessionScreen,
   PairingState,
   roomAtom,
@@ -12,6 +11,7 @@ import {
 import type { Room } from "@partyround/schema";
 
 import { gameSwitchAtom } from "./game-switch.ts";
+import { displayedGames } from "./games.ts";
 
 const display = { displayId: "d-1", token: "s3cret" };
 const paired = PairingState.Paired({ display, roomCode: "ABCD" });
@@ -41,7 +41,7 @@ describe("game switch", () => {
   it("reloads the room when the night moves on to another game", () => {
     const change = switchWith([
       ...pairedRoom(AsyncResult.success(room)),
-      [displaySessions.quiz.session(key) as never, switchedTo("signal")],
+      [displayedGames.quiz.session(key) as never, switchedTo("signal")],
     ]);
     expect(change._tag === "Follow" && change.reload).toEqual([roomAtom("ABCD")]);
   });
@@ -49,7 +49,7 @@ describe("game switch", () => {
   it("also redials the display socket for another round of the same game", () => {
     const change = switchWith([
       ...pairedRoom(AsyncResult.success(room)),
-      [displaySessions.quiz.session(key) as never, switchedTo("quiz")],
+      [displayedGames.quiz.session(key) as never, switchedTo("quiz")],
     ]);
     expect(change._tag === "Follow" && change.reload).toHaveLength(2);
   });
@@ -57,7 +57,7 @@ describe("game switch", () => {
   it("waits while the room is already reloading", () => {
     const change = switchWith([
       ...pairedRoom(AsyncResult.success(room, { waiting: true })),
-      [displaySessions.quiz.session(key) as never, switchedTo("signal")],
+      [displayedGames.quiz.session(key) as never, switchedTo("signal")],
     ]);
     expect(change._tag).toBe("Steady");
   });

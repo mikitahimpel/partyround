@@ -12,15 +12,16 @@
   "dependencies": {
     "@partyround/client-session": "workspace:*",
     "@partyround/display-model": "workspace:*",
-    "@partyround/game-quiz": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
-    "@partyround/game-signal": "workspace:*",
-    "@partyround/game-who-am-i": "workspace:*",
+    "@partyround/games": "workspace:*",
     "@partyround/schema": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
+    "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-signal": "workspace:*",
+    "@partyround/game-who-am-i": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

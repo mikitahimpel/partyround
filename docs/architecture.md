@@ -142,7 +142,7 @@ not a per-platform view.
 `games/<id>/src/big-screen`, and the two renderers draw any `StageScreen`:
 
 ```ts
-interface BigScreen<View> {
+interface BigScreen<View extends { readonly _tag: string }> {
   readonly title: string; //                       "Quiz", in the header
   readonly eyebrow: (view: View) => string; //     "Question 3 of 10", after the title
   readonly screen: (view: View, scene: Scene) => StageScreen;
@@ -188,14 +188,23 @@ A drawer's phone sends strokes; the big screen is `Play { Heading (who draws, th
 (the hint letters, dealt as they are revealed), Sketch, Tokens (who has guessed) }`, then
 `Results` with the words drawn. `Sketch` is declared here and built when that game is.
 
-Phones are not on the catalog: they exist only on the web, where each game keeps its own
-interactive screens in `platforms/web/app/src/lib/modules/game/<id>`, so a shared description
-would remove no duplication. They move when a second phone platform does.
+`games/registry` pairs each game with its big screen in `bigScreens`, a table keyed by game id
+and typed so a big screen must fit its game's display view. The client dispatches through it:
+`client/display/screen` opens each game's display session and draws each view from that table
+(a `GameStage` is a view packed with its own big screen), so it holds no case per game. A
+registry test fails when a registered game has no big screen, or a demo beat its display view
+rejects.
+
+Phone screens stay per game, by decision: they exist only on the web, where each game keeps its
+own interactive screens in `platforms/web/app/src/lib/modules/game/<id>`, so a shared
+description would remove no duplication. They move onto primitives when a second phone platform
+does.
 
 ## Adding things
 
-- **A game:** a package in `games/<id>` implementing `games/sdk`, plus one line in
-  `games/registry`.
+- **A game:** a package in `games/<id>` implementing `games/sdk` and exporting its `BigScreen`,
+  plus its lines in `games/registry` (`games` and `bigScreens`) and its id in `GameModeId`. Its
+  phone screens go in `platforms/web/app/src/lib/modules/game/<id>`.
 - **A backend feature:** a package in `server/<feature>`, its wire contract in
   `contracts/protocol/<feature>` (added to `PartyRoundApi` in `contracts/protocol/api`), and its
   Layer wired in `platforms/cloudflare/worker/src/lib/runtime/app-layer.ts`.

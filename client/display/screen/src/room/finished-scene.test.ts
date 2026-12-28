@@ -1,7 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import { demoSeats, demoPlayerIds } from "@partyround/display-model";
 
-import { GameStage, RoomStage } from "../tv-screen.ts";
+import { signalBigScreen } from "@partyround/game-signal";
+import { whoAmIBigScreen } from "@partyround/game-who-am-i";
+import { gameStageOf, type GameStage, RoomStage } from "../tv-screen.ts";
 import { finishedSceneOf } from "./finished-scene.ts";
 
 const finished = (game: GameStage) =>
@@ -10,12 +12,20 @@ const finished = (game: GameStage) =>
 describe("finishedSceneOf", () => {
   it("ends a game with points on the podium", () => {
     const scores = demoPlayerIds.map((playerId, points) => ({ playerId, points }));
-    const game = GameStage.Signal({ view: { _tag: "GameOver", standings: scores } as never });
+    const game = gameStageOf("signal", signalBigScreen, {
+      _tag: "GameOver",
+      deck: { id: "d", title: "Deck", locale: "en" },
+      standings: scores,
+    } as never);
     expect(finishedSceneOf(finished(game))._tag).toBe("Podium");
   });
 
   it("ends Who Am I on its last view", () => {
-    const game = GameStage.WhoAmI({ view: { _tag: "RoundOver", round: 1, roles: [] } });
+    const game = gameStageOf("who-am-i", whoAmIBigScreen, {
+      _tag: "RoundOver",
+      round: 1,
+      roles: [],
+    });
     expect(finishedSceneOf(finished(game))._tag).toBe("LastView");
   });
 });
