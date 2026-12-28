@@ -47,6 +47,15 @@ Where the values come from:
 - `ASC_*`: the team-wide App Store Connect API key (Admin role), Users and Access → Integrations
   → Team Keys.
 
+## Setup
+
+`scripts/proton-setup.sh` (the owner, in a terminal tab after `pp admin login`; `--dry-run`
+prints the plan) creates both vaults and the three items, skipping what exists. It generates the
+auth secret and the diagnostic token, copies the Cloudflare token and account from
+`Agents/Cloudflare` and the App Store Connect key from `Memoxia/TestFlight`, asks at a hidden
+prompt for the Google OAuth secret and the AI keys, gives the agent viewer access to
+`PartyRound`, and ends with `scripts/ci-token.sh`.
+
 ## CI
 
 The `production` environment has one secret, `PROTON_PASS_PERSONAL_ACCESS_TOKEN`: a read-only
