@@ -1,31 +1,46 @@
-import { Atom } from "effect/reactivity";
 import type { GameModeId } from "@partyround/schema";
 import { ApiClient } from "./api-client";
 import { ROOMS_KEY } from "./api-atoms";
+import { forViewer, keptFamily, keptQuery } from "./query-cache";
 
 export const PACKS_KEY = "packs";
 export const NIGHTS_KEY = "game-nights";
 
-export const gameGuidesAtom = ApiClient.query("library", "guides", {});
+export const gameGuidesAtom = forViewer(ApiClient.query("library", "guides", keptQuery));
 
 // `undefined` lists every game's packs.
-export const packsAtom = Atom.family((gameId: GameModeId | undefined) =>
-  ApiClient.query("library", "listPacks", {
-    query: gameId === undefined ? {} : { gameId },
-    reactivityKeys: [PACKS_KEY],
-  }),
+export const packsAtom = keptFamily((gameId: GameModeId | undefined) =>
+  forViewer(
+    ApiClient.query("library", "listPacks", {
+      query: gameId === undefined ? {} : { gameId },
+      reactivityKeys: [PACKS_KEY],
+      ...keptQuery,
+    }),
+  ),
 );
 
-export const packAtom = Atom.family((id: string) =>
-  ApiClient.query("library", "getPack", { params: { id }, reactivityKeys: [PACKS_KEY] }),
+export const packAtom = keptFamily((id: string) =>
+  forViewer(
+    ApiClient.query("library", "getPack", {
+      params: { id },
+      reactivityKeys: [PACKS_KEY],
+      ...keptQuery,
+    }),
+  ),
 );
 
-export const nightsAtom = ApiClient.query("library", "listNights", {
-  reactivityKeys: [NIGHTS_KEY],
-});
+export const nightsAtom = forViewer(
+  ApiClient.query("library", "listNights", { reactivityKeys: [NIGHTS_KEY], ...keptQuery }),
+);
 
-export const nightAtom = Atom.family((id: string) =>
-  ApiClient.query("library", "getNight", { params: { id }, reactivityKeys: [NIGHTS_KEY] }),
+export const nightAtom = keptFamily((id: string) =>
+  forViewer(
+    ApiClient.query("library", "getNight", {
+      params: { id },
+      reactivityKeys: [NIGHTS_KEY],
+      ...keptQuery,
+    }),
+  ),
 );
 
 export const createPackAtom = ApiClient.mutation("library", "createPack");

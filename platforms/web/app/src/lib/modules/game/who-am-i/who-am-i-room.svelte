@@ -9,6 +9,7 @@
   import { isHostOf, playersOf, RoomLobby, RoomStage } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import { RoomLoadingState } from "$lib/modules/room";
+  import { DelayedLoading } from "$lib/components/delayed-loading";
   import WhoAmIGame from "./who-am-i-game.svelte";
 
   type Props = {
@@ -49,7 +50,9 @@
 </script>
 
 {#if room === null}
-  <RoomLoadingState />
+  <DelayedLoading>
+    <RoomLoadingState />
+  </DelayedLoading>
 {:else}
   <RoomStage phase={room._tag === "Playing" ? room.game.phase : room._tag}>
     {#if room._tag === "Lobby" || room._tag === "Starting"}

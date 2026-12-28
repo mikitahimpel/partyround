@@ -6,6 +6,7 @@
   import { nightAtom } from "@partyround/client-session";
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
+  import { DelayedLoading } from "$lib/components/delayed-loading";
   import { LibraryShell, NightScreen, PageHeader } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 
@@ -39,6 +40,8 @@
       </Button>
     </Alert>
   {:else}
-    <LoadingState>{m.library_loading()}</LoadingState>
+    <DelayedLoading>
+      <LoadingState>{m.library_loading()}</LoadingState>
+    </DelayedLoading>
   {/if}
 </LibraryShell>

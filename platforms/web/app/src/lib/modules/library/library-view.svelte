@@ -5,6 +5,7 @@
   import { Button } from "@partyround/ui/button";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
   import type { Pack } from "@partyround/protocol-library";
+  import { DelayedLoading } from "$lib/components/delayed-loading";
   import { GameModeId } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "./game-prop.svelte";
@@ -65,8 +66,10 @@
       {m.library_load_failed()}
       <Button variant="link" onclick={onRetry}>{m.dashboard_rooms_retry()}</Button>
     </Alert>
-  {:else if AsyncResult.isInitial(packs) || (packs.waiting && list.length === 0)}
-    <LoadingState>{m.library_loading()}</LoadingState>
+  {:else if AsyncResult.isInitial(packs)}
+    <DelayedLoading>
+      <LoadingState>{m.library_loading()}</LoadingState>
+    </DelayedLoading>
   {:else if list.length === 0}
     <section class="library__empty">
       <h2>{m.library_empty_title()}</h2>

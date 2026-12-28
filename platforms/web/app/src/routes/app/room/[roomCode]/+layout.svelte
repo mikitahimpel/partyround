@@ -24,6 +24,7 @@
   import { MonitorPlay } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display";
+  import { DelayedLoading } from "$lib/components/delayed-loading";
   import { currentCredentials, isGuest, renewGuestSession } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
 
@@ -116,7 +117,9 @@
   {#if loadFailed}
     <RoomLoadError {backHref} onRetry={() => registry.refresh(roomAtom(roomCode))} />
   {:else if !room || !sessionSettled}
-    <RoomLoadingState />
+    <DelayedLoading>
+      <RoomLoadingState />
+    </DelayedLoading>
   {:else}
     {@render children()}
   {/if}

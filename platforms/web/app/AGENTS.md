@@ -29,6 +29,9 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/components/mark` — `Mark`, a game's enamel token or the PartyRound logo (SVGs in
   `static/images/marks`, built by `client/display/model/scripts/build-marks.sh`); game colours
   are the `--color-game-<id>*` tokens
+- `$lib/components/delayed-loading` — `DelayedLoading`, which holds a loading state back for
+  `LOADING_REVEAL_DELAY_MS` so a fast load never flashes it; wrap every skeleton or
+  `LoadingState` a page shows while its query is still `Initial`
 - `$lib/components/layout` — page chrome primitives (`PublicStage` with its `PublicHeader` and
   `PublicFooter`, `PublicSection`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`,
   `PublicPanel`)
