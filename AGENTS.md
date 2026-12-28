@@ -32,8 +32,15 @@ tools/       dependency-rules
 
 ## Commands
 
-Run under Node 24.
+Node 26 and pnpm 11 come from `flake.nix` (nixpkgs builds pinned by `flake.lock`); don't use
+fnm or a global Node. Enter the shell with `nix develop` or `direnv allow`, or run a command in
+it with `nix develop -c <command>`.
 
+- `nix run .#gate`: the gate below, from a frozen install, on the flake's toolchain.
+- `nix run .#tv-testflight [-- --build <n>]`: archive the Apple TV app and upload it to TestFlight,
+  with the App Store Connect key resolved by `pp run` from
+  `platforms/tvos/release/.env.testflight.pass`. Production web deploys run only in GitHub Actions
+  (`.github/workflows/deploy.yml`), so the flake has no deploy app.
 - `pnpm dev`: Alchemy dev (API Worker on :1337, web on :5173). Needs a Cloudflare profile
   (`pnpm auth:cloudflare`).
 - `pnpm dev:vite`: the web app alone.
