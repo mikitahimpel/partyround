@@ -2,34 +2,41 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   clockLabel,
   Eyebrow,
+  faceFrame,
   fitCodeSize,
-  heroFaceWidth,
+  fitProp,
+  Prop,
+  propShapes,
   QrCode,
   secondsUntil,
+  type Size,
   stageColors,
   stageEnter,
   StageText,
 } from "@partyround/tvos-ui";
 import { AsyncResult } from "effect/reactivity";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { HeaderSide, hostOf, nowAtom } from "@partyround/client-display";
+import { hostOf, nowAtom } from "@partyround/client-display";
 import { useTvCopy } from "../i18n/use-tv-copy.ts";
-import { RoomHeader } from "../room/room-header.tsx";
-import { HeroCard } from "../ui/hero-card.tsx";
+import { Brand } from "../room/room-header.tsx";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
 
-const QR_SIZE = 220;
-// The code fills about half the tile's screen height, like a label on a real tile.
-const CODE_FONT_SIZE = 150;
+const CODE_PROP = "invite-code-tile";
+// Half of the 1760 pt between the safe-area sides, less half the gap between the columns.
+const CODE_PROP_BOX: Size = { width: 850, height: 620 };
+const COLUMN_GAP = 60;
+// Big enough for a phone to read from the sofa, about 3 m from a 55-65" screen.
+const QR_SIZE = 260;
+// The design's size for the code; six of the widest glyphs still fit the face at about 140 pt.
+const CODE_FONT_SIZE = 170;
 // Wide tracking keeps similar glyphs (8/B, 0/O) apart when read from the sofa.
 const CODE_TRACKING = 8;
-
-const headerOf = (device: string) => ({
-  left: HeaderSide.Brand(),
-  right: HeaderSide.Label({ label: device, dot: "game" }),
-});
+// The address is the one thing to type on the phone, so it reads as large as a title.
+const ADDRESS_FONT_SIZE = 56;
+const STEP_NUMBER_WIDTH = 56;
 
 type PairingScreenProps = {
   readonly code: string;
@@ -37,44 +44,16 @@ type PairingScreenProps = {
   readonly expiresAt: number;
 };
 
-function PairingCode({ code }: { readonly code: string }) {
-  return (
-    <StageText role="hero" mono color={stageColors.ink} numberOfLines={1} style={codeStyle(code)}>
-      {code}
-    </StageText>
-  );
-}
-
-export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) {
-  const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
-  const copy = useTvCopy().pairing;
-  return (
-    <ScreenFrame header={<RoomHeader header={headerOf(copy.device)} />}>
-      <Animated.View entering={stageEnter} style={styles.layout}>
-        <View style={styles.copy}>
-          <Eyebrow label={copy.eyebrow} dot={stageColors.live} />
-          <StageText role="headline">{copy.headline}</StageText>
-          <StageText role="lead" color={stageColors.textMuted}>
-            {copy.instructions(hostOf(pairUrl))}
-          </StageText>
-          <View style={styles.scan}>
-            <QrCode value={pairUrl} size={QR_SIZE} />
-            <StageText role="body" color={stageColors.textMuted}>
-              {copy.expiresIn(clockLabel(secondsUntil(expiresAt, now)))}
-            </StageText>
-          </View>
-        </View>
-        <HeroCard prop="invite-code-tile" face={<PairingCode code={code} />} />
-      </Animated.View>
-    </ScreenFrame>
-  );
-}
+const codeFaceWidth = (): number => {
+  const face = propShapes[CODE_PROP].face;
+  return face === null ? 0 : faceFrame(face, fitProp(CODE_PROP, CODE_PROP_BOX)).width;
+};
 
 // A longer pairing code shrinks to stay on the tile's face.
 const codeStyle = (code: string) => {
   const size = fitCodeSize({
     code,
-    width: heroFaceWidth("invite-code-tile"),
+    width: codeFaceWidth() - CODE_TRACKING,
     size: CODE_FONT_SIZE,
     tracking: CODE_TRACKING,
   });
@@ -83,11 +62,104 @@ const codeStyle = (code: string) => {
     lineHeight: size,
     fontWeight: "700",
     letterSpacing: CODE_TRACKING,
+    // Tracking also follows the last glyph; the same space before the first keeps it centred.
+    paddingLeft: CODE_TRACKING,
   } as const;
 };
 
+function Step({ number, children }: { readonly number: number; readonly children: ReactNode }) {
+  return (
+    <View style={styles.step}>
+      <StageText role="label" color={stageColors.coral} style={styles.stepNumber}>
+        {number}
+      </StageText>
+      <View style={styles.stepText}>{children}</View>
+    </View>
+  );
+}
+
+function Steps({ pairUrl }: { readonly pairUrl: string }) {
+  const copy = useTvCopy().pairing;
+  return (
+    <View style={styles.steps}>
+      <Step number={1}>
+        <StageText role="lead">{copy.openOnPhone}</StageText>
+        <StageText role="hero" numberOfLines={1} style={styles.address}>
+          {hostOf(pairUrl)}
+        </StageText>
+      </Step>
+      <Step number={2}>
+        <StageText role="lead">{copy.chooseTv}</StageText>
+      </Step>
+      <Step number={3}>
+        <StageText role="lead">{copy.enterCode}</StageText>
+      </Step>
+    </View>
+  );
+}
+
+function CodeTile({ code, expiresIn }: { readonly code: string; readonly expiresIn: string }) {
+  return (
+    <View style={styles.codeColumn}>
+      <Prop name={CODE_PROP} box={CODE_PROP_BOX}>
+        <StageText
+          role="hero"
+          mono
+          color={stageColors.ink}
+          numberOfLines={1}
+          style={codeStyle(code)}
+        >
+          {code}
+        </StageText>
+      </Prop>
+      <StageText role="body" color={stageColors.textMuted}>
+        {expiresIn}
+      </StageText>
+    </View>
+  );
+}
+
+/**
+ * What to do, in order, on the left; the code to type on the right. The address and the code are
+ * the two largest things on screen, as they are the two things a phone needs.
+ */
+export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) {
+  const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
+  const copy = useTvCopy().pairing;
+  const expiresIn = copy.expiresIn(clockLabel(secondsUntil(expiresAt, now)));
+  return (
+    <ScreenFrame header={<Brand />}>
+      <Animated.View entering={stageEnter} style={styles.layout}>
+        <View style={styles.copy}>
+          <Eyebrow label={copy.eyebrow} dot={stageColors.live} />
+          <StageText role="title">{copy.headline}</StageText>
+          <Steps pairUrl={pairUrl} />
+          <View style={styles.scan}>
+            <QrCode value={pairUrl} size={QR_SIZE} />
+            <StageText role="body" color={stageColors.textMuted} style={styles.scanNote}>
+              {copy.scan}
+            </StageText>
+          </View>
+        </View>
+        <CodeTile code={code} expiresIn={expiresIn} />
+      </Animated.View>
+    </ScreenFrame>
+  );
+}
+
 const styles = StyleSheet.create({
-  layout: { flex: 1, flexDirection: "row", gap: 48 },
-  copy: { flex: 1, justifyContent: "center", gap: 28 },
-  scan: { flexDirection: "row", alignItems: "center", gap: 40, marginTop: 12 },
+  layout: { flex: 1, flexDirection: "row", alignItems: "center", gap: COLUMN_GAP },
+  copy: { flex: 1, gap: 32 },
+  steps: { gap: 22, marginTop: 8 },
+  step: { flexDirection: "row", alignItems: "flex-start" },
+  stepNumber: { width: STEP_NUMBER_WIDTH },
+  stepText: { flex: 1, gap: 4 },
+  address: {
+    fontSize: ADDRESS_FONT_SIZE,
+    lineHeight: ADDRESS_FONT_SIZE * 1.1,
+    fontWeight: "800",
+  },
+  scan: { flexDirection: "row", alignItems: "center", gap: 32, marginTop: 8 },
+  scanNote: { flex: 1 },
+  codeColumn: { width: CODE_PROP_BOX.width, alignItems: "center", gap: 16 },
 });
