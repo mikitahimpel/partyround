@@ -14,7 +14,7 @@ Thumbs.db
 !.env.example
 !.env.test
 # Paraglide compiler cache, regenerated on every build
-apps/web/project.inlang/cache/paraglide-js/
+platforms/web/app/project.inlang/cache/paraglide-js/
 # Committed on purpose: production URLs of the TV's release bundle, and pass:// references only
-!apps/tv/.env.production
-!apps/tv/release/.env.testflight.pass
+!platforms/tvos/app/.env.production
+!platforms/tvos/app/release/.env.testflight.pass

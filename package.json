@@ -6,11 +6,11 @@
     "alchemy": "alchemy",
     "auth:cloudflare": "alchemy profile edit --add Cloudflare",
     "dev": "alchemy dev alchemy.run.ts",
-    "dev:vite": "cd apps/web && pnpm exec vp dev",
+    "dev:vite": "cd platforms/web/app && pnpm exec vp dev",
     "vpr": "vp run",
     "deploy": "alchemy deploy alchemy.run.ts",
     "destroy": "alchemy destroy alchemy.run.ts",
-    "db:generate": "cd packages/server/db && npx drizzle-kit generate"
+    "db:generate": "cd server/db && npx drizzle-kit generate"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",

@@ -1,0 +1,323 @@
+import { DurableObject } from "cloudflare:workers";
+import { Cause, Effect, Exit, Layer, ManagedRuntime, Option, Schema } from "effect";
+import { DISPLAY_REVOKED_CLOSE_CODE } from "@partyround/game-sdk";
+import { SqliteClient } from "@effect/sql-sqlite-do";
+import type { Room } from "@partyround/schema";
+import type { Env } from "./env";
+import { requireAuth } from "./lib/core";
+import { buildWorkerLayer } from "./lib/layers";
+import { DisplayService } from "./lib/modules/display";
+import { consumeQuota, RoomService, type AiQuotaState } from "./lib/modules/room";
+import {
+  connect,
+  connectDisplay,
+  loadPack,
+  RoomSetupRequest,
+  switchGame,
+  disconnect,
+  DISPLAY_REVOKED_MESSAGE,
+  fireDueTimers,
+  getAdmission,
+  IDLE_TIMEOUT_MS,
+  isDisplay,
+  readAttachment,
+  receive,
+  RoomAlarm,
+  RoomConnections,
+  RoomStore,
+  shouldMarkPlayerDisconnected,
+  viewerOf,
+  type RoomOpening,
+  type SocketAttachment,
+} from "./lib/modules/game";
+import { runWithLayer } from "./lib/run-effect";
+
+const DISPLAY_SOCKET_SUFFIX = "/display";
+const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
+const ROOM_SETUP_PATH = /^\/internal\/room-setup\/(load-pack|switch)$/;
+const CONFLICT = 409;
+const BAD_REQUEST = 400;
+const SERVER_ERROR = 500;
+const NO_CONTENT = 204;
+const HEARTBEAT_PING = "ping";
+const HEARTBEAT_PONG = "pong";
+
+const AI_QUOTAS = {
+  "suggest-roles": { limit: 10, windowMs: 10 * 60 * 1000 },
+  "generate-quiz": { limit: 5, windowMs: 10 * 60 * 1000 },
+  "quiz-chat": { limit: 20, windowMs: 10 * 60 * 1000 },
+  "signal-deck": { limit: 5, windowMs: 10 * 60 * 1000 },
+  // Enough to illustrate a full 50-question quiz in one go, not enough to run a picture farm.
+  "generate-image": { limit: 60, windowMs: 10 * 60 * 1000 },
+} as const;
+
+type AiQuotaAction = keyof typeof AI_QUOTAS;
+
+const attachmentOf = (socket: WebSocket) => readAttachment(socket.deserializeAttachment());
+
+const attach = (socket: WebSocket, attachment: SocketAttachment) => {
+  socket.serializeAttachment(attachment);
+};
+
+const openingFor = (room: Room): RoomOpening => ({ mode: room.mode, settings: room.settings });
+
+const admissionRequestFor = (room: Room) => ({
+  ownerId: room.createdBy,
+  roomStatus: room.status,
+  maxPlayers: room.maxPlayers,
+});
+
+export class RoomDO extends DurableObject {
+  readonly #env: Env;
+  readonly #runtime: ManagedRuntime.ManagedRuntime<RoomStore | RoomConnections | RoomAlarm, never>;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.#env = env;
+    this.#runtime = ManagedRuntime.make(this.#layer());
+    // Answered by the runtime without waking the object: client heartbeats stay free.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HEARTBEAT_PING, HEARTBEAT_PONG));
+  }
+
+  #layer() {
+    const sql = SqliteClient.layer({ db: this.ctx.storage.sql });
+    const connections = Layer.succeed(RoomConnections, {
+      list: () => this.#sockets().flatMap((socket) => this.#connectionOf(socket)),
+    });
+    const alarm = Layer.succeed(RoomAlarm, {
+      scheduleAt: (at: number) => void this.ctx.storage.setAlarm(at),
+    });
+    return Layer.mergeAll(RoomStore.layer.pipe(Layer.provide(sql)), connections, alarm);
+  }
+
+  #sockets() {
+    return this.ctx.getWebSockets() as unknown as WebSocket[];
+  }
+
+  #connectionOf(socket: WebSocket) {
+    const attachment = attachmentOf(socket);
+    if (Option.isNone(attachment) || socket.readyState !== WebSocket.OPEN) return [];
+    return [
+      {
+        viewer: viewerOf(attachment.value),
+        connectionId: attachment.value.connectionId,
+        send: (message: string) => socket.send(message),
+      },
+    ];
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+
+    const revocation = DISPLAY_REVOCATION_PATH.exec(url.pathname);
+    if (revocation) return this.#revokeDisplay(request, decodeURIComponent(revocation[1]!));
+
+    const setup = ROOM_SETUP_PATH.exec(url.pathname);
+    if (setup) return this.#setUpRoom(request, setup[1] === "switch");
+
+    if (url.pathname.startsWith("/internal/ai-quota/")) {
+      if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+      this.ctx.storage.setAlarm(Date.now() + IDLE_TIMEOUT_MS);
+      return this.#consumeAiQuota(url);
+    }
+
+    const room = await this.#getRoom(url);
+    if (room instanceof Response) return room;
+
+    const upgrade = request.headers.get("Upgrade") === "websocket";
+    if (upgrade && url.pathname.endsWith(DISPLAY_SOCKET_SUFFIX))
+      return this.#acceptDisplay(url, room);
+    if (upgrade) return this.#acceptSocket(request, url, room);
+    if (url.pathname.endsWith("/admission")) return this.#admission(room);
+    return new Response("Not Found", { status: 404 });
+  }
+
+  async #acceptSocket(request: Request, url: URL, room: Room): Promise<Response> {
+    const user = await this.#authenticate(request, url);
+    if (user instanceof Response) return user;
+
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    attach(server, { _tag: "Player", userId: user.id, connectionId: crypto.randomUUID() });
+    this.ctx.acceptWebSocket(server);
+
+    const arrival = { playerId: user.id, name: user.name, ...admissionRequestFor(room) };
+    const exit = await this.#runtime.runPromiseExit(connect(openingFor(room), arrival));
+    if (Exit.isFailure(exit)) {
+      server.close(1008, "Not admitted");
+      return new Response(Cause.pretty(exit.cause), { status: 403 });
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // Browsers cannot set headers on a WebSocket handshake, so the display's id and token come in
+  // the query string, like the player's token.
+  async #acceptDisplay(url: URL, room: Room): Promise<Response> {
+    const displayId = url.searchParams.get("displayId") ?? "";
+    const token = url.searchParams.get("token") ?? "";
+    const authorized = await this.#authorizeDisplay(room.code, displayId, token);
+    if (!authorized) return new Response("Display not paired to this room", { status: 403 });
+
+    const exit = await this.#runtime.runPromiseExit(connectDisplay(openingFor(room)));
+    if (Exit.isFailure(exit)) return new Response(Cause.pretty(exit.cause), { status: 500 });
+
+    const [client, server] = Object.values(new WebSocketPair());
+    attach(server, { _tag: "Display", displayId, connectionId: crypto.randomUUID() });
+    this.ctx.acceptWebSocket(server);
+    server.send(exit.value);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async #authorizeDisplay(roomCode: string, displayId: string, token: string) {
+    const authorize = DisplayService.use((displays) =>
+      displays.authorize(roomCode, displayId, token),
+    );
+    const exit = await Effect.runPromiseExit(
+      authorize.pipe(Effect.provide(buildWorkerLayer(this.#env))),
+    );
+    return Exit.isSuccess(exit);
+  }
+
+  #revokeDisplay(request: Request, displayId: string): Response {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const sockets = this.#sockets().filter((socket) => isDisplay(attachmentOf(socket), displayId));
+    for (const socket of sockets) {
+      socket.send(DISPLAY_REVOKED_MESSAGE);
+      socket.close(DISPLAY_REVOKED_CLOSE_CODE, "Display revoked");
+    }
+    return new Response(null, { status: 204 });
+  }
+
+  async #setUpRoom(request: Request, switching: boolean): Promise<Response> {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const body = await request.json().catch(() => null);
+    const decoded = Schema.decodeUnknownExit(RoomSetupRequest)(body);
+    if (Exit.isFailure(decoded)) {
+      return Response.json({ message: Cause.pretty(decoded.cause) }, { status: BAD_REQUEST });
+    }
+    const run = switching ? switchGame(decoded.value) : loadPack(decoded.value);
+    const exit = await this.#runtime.runPromiseExit(run);
+    if (Exit.isSuccess(exit)) return new Response(null, { status: NO_CONTENT });
+    const refused = Cause.findErrorOption(exit.cause);
+    if (Option.isSome(refused) && refused.value._tag === "PackRefused") {
+      return Response.json({ message: refused.value.message }, { status: CONFLICT });
+    }
+    return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
+  }
+
+  async #admission(room: Room): Promise<Response> {
+    const exit = await this.#runtime.runPromiseExit(
+      getAdmission(openingFor(room), admissionRequestFor(room)),
+    );
+    if (Exit.isFailure(exit)) {
+      return Response.json({ allowed: false, error: Cause.pretty(exit.cause) }, { status: 500 });
+    }
+    return Response.json(exit.value, { status: exit.value.allowed ? 200 : 409 });
+  }
+
+  async #getRoom(url: URL): Promise<Room | Response> {
+    const match = /^\/ws\/room\/([^/]+)/.exec(url.pathname);
+    const roomCode = match?.[1] ? decodeURIComponent(match[1]) : null;
+    if (!roomCode) return new Response("Not Found", { status: 404 });
+
+    try {
+      return await runWithLayer(
+        Effect.flatMap(RoomService, (service) => service.getByCode(roomCode)),
+        buildWorkerLayer(this.#env),
+      );
+    } catch {
+      return new Response("Room not found", { status: 404 });
+    }
+  }
+
+  async #authenticate(
+    request: Request,
+    url: URL,
+  ): Promise<{ readonly id: string; readonly name: string } | Response> {
+    const requestedUserId = url.searchParams.get("userId");
+    const token = url.searchParams.get("token");
+    const headers = new Headers(request.headers);
+
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    try {
+      const user = await runWithLayer(requireAuth(headers), buildWorkerLayer(this.#env));
+      if (requestedUserId && requestedUserId !== user.id) {
+        return new Response("Authenticated user mismatch", { status: 403 });
+      }
+      return { id: user.id, name: user.name };
+    } catch {
+      return new Response("Unauthorized", { status: 401 });
+    }
+  }
+
+  async #consumeAiQuota(url: URL): Promise<Response> {
+    const action = url.pathname.split("/internal/ai-quota/")[1] as AiQuotaAction | undefined;
+    if (!action || !(action in AI_QUOTAS)) {
+      return new Response("Not Found", { status: 404 });
+    }
+
+    const now = Date.now();
+    const config = AI_QUOTAS[action];
+    const key = `ai-quota:${action}`;
+    const current = await this.ctx.storage.get<AiQuotaState>(key);
+    const decision = consumeQuota(current, config, now);
+
+    if (!decision.allowed) {
+      const { retryAfterSeconds } = decision;
+      return Response.json(
+        { error: "Too many AI requests", retryAfterSeconds },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+      );
+    }
+
+    await this.ctx.storage.put(key, decision.state);
+    return new Response(null, { status: 204 });
+  }
+
+  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    if (typeof message !== "string") return;
+    const attachment = attachmentOf(ws);
+    if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
+
+    const exit = await this.#runtime.runPromiseExit(receive(attachment.value.userId, message));
+    if (Exit.isFailure(exit)) {
+      console.error("Room message failed:", Cause.pretty(exit.cause));
+      return;
+    }
+    Option.map(exit.value, (reply) => ws.send(reply));
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    const attachment = attachmentOf(ws);
+    if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
+    const { userId, connectionId } = attachment.value;
+
+    const openConnections = this.#sockets().flatMap((socket) => this.#connectionOf(socket));
+    const lastConnection = shouldMarkPlayerDisconnected({
+      playerId: userId,
+      closingConnectionId: connectionId,
+      openConnections,
+    });
+    if (!lastConnection) return;
+
+    await this.#runtime.runPromiseExit(disconnect(userId));
+  }
+
+  async webSocketError(_ws: WebSocket, error: unknown): Promise<void> {
+    console.error("WebSocket error:", error);
+  }
+
+  async alarm(): Promise<void> {
+    const exit = await this.#runtime.runPromiseExit(fireDueTimers());
+    const fired = Exit.isSuccess(exit) ? exit.value : 0;
+    if (fired > 0) return;
+    if (this.#sockets().length === 0) {
+      await this.ctx.storage.deleteAll();
+      return;
+    }
+    this.ctx.storage.setAlarm(Date.now() + IDLE_TIMEOUT_MS);
+  }
+}

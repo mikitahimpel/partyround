@@ -1,14 +1,15 @@
 packages:
-  - "apps/*"
-  - "packages/shared/*"
-  - "packages/server/*"
-  - "packages/web/*"
-  - "packages/games/*"
-  - "packages/games/*/tv"
-  - "packages/games/*/display"
-  - "packages/display/*"
-  - "packages/tv/*"
-  - "packages/client/*"
+  - "contracts/*"
+  - "contracts/protocol/*"
+  - "server/*"
+  - "server/*/contract"
+  - "server/*/live"
+  - "client/*"
+  - "client/display/*"
+  - "client/display/games/*"
+  - "games/*"
+  - "platforms/*/*"
+  - "platforms/*/games/*"
 
 allowBuilds:
   esbuild: true

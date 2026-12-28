@@ -10,7 +10,7 @@ fires timers and sends each player their own view. It knows nothing about any sp
 
 ```
 packages/games/
-  core/       @partyround/game-core   contract, room lifecycle, protocol, timers, test helpers
+  core/       @partyround/game-sdk   contract, room lifecycle, protocol, timers, test helpers
   who-am-i/   @partyround/game-who-am-i
   quiz/       @partyround/game-quiz
   signal/     @partyround/game-signal   timed rounds, secret target, built-in and AI decks
@@ -106,7 +106,7 @@ button, or from `/app/pair?code=…`, which the pairing QR code opens.
 
 The Apple TV app (`apps/tv`) reads the same atoms through `@effect/atom-react`. Each game ships
 its TV view as its own package, `packages/games/<name>/tv` (`@partyround/game-<name>-tv`): a
-`TvGame` from `@partyround/tv-ui` with the stage drawn in the middle of the screen, the board for
+`TvGame` from `@partyround/tvos-ui` with the stage drawn in the middle of the screen, the board for
 the side rail and podium, and demo beats. Its `./model` entry (title, board, demo) has no
 react-native import, so it is tested in Node.
 
@@ -137,11 +137,11 @@ Games are pure, so the tests call `transition` directly:
 - View tests that check `projectPlayer` hides what it should.
 - A display privacy test (`display-privacy.test.ts`) that generates any state with
   `Arbitrary.schema` and checks the encoded display message (`displayWireFor`, `wireKeys`,
-  `wireStrings` from `@partyround/game-core/testing`) carries no secret field or value.
-- Property tests with `assertProperty` from `@partyround/game-core/testing` that run random
+  `wireStrings` from `@partyround/game-sdk/testing`) carries no secret field or value.
+- Property tests with `assertProperty` from `@partyround/game-sdk/testing` that run random
   action sequences, for example to show that state round-trips through its schema or that a
   player's view never shows their own secret.
 
-`Counter` in `@partyround/game-core/testing` is a minimal game for testing the room machine
+`Counter` in `@partyround/game-sdk/testing` is a minimal game for testing the room machine
 and the host. `apps/server/src/lib/modules/game/ws-handler.test.ts` plays full rounds through
 the host with an in-memory SQLite database and `TestClock`.

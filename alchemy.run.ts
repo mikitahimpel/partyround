@@ -3,8 +3,8 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
-import type { McpDO } from "./apps/server/src/mcp-do";
-import type { RoomDO } from "./apps/server/src/room-do";
+import type { McpDO } from "./platforms/cloudflare/worker/src/mcp-do";
+import type { RoomDO } from "./platforms/cloudflare/worker/src/room-do";
 import { validateProductionAuthConfig } from "./scripts/deploy/production-config.ts";
 
 const DB = Cloudflare.D1.Database("partyround-db", {
@@ -55,7 +55,7 @@ export default Alchemy.Stack(
     const workerSecretEnv = yield* loadWorkerSecretEnv;
     const Api = Cloudflare.Worker("partyround-api", {
       name: "partyround-api",
-      main: "./apps/server/src/worker.ts",
+      main: "./platforms/cloudflare/worker/src/worker.ts",
       compatibility: {
         date: "2024-09-23",
         flags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
@@ -77,8 +77,8 @@ export default Alchemy.Stack(
     const Web = Cloudflare.Website.StaticSite("partyround", {
       name: "partyround",
       command: "pnpm --filter @partyround/web build",
-      outdir: "apps/web/.cloudflare/output/v1/workers/default/assets",
-      main: "./apps/web/worker.ts",
+      outdir: "platforms/web/app/.cloudflare/output/v1/workers/default/assets",
+      main: "./platforms/web/app/worker.ts",
       compatibility: {
         date: "2024-09-23",
         flags: ["nodejs_compat"],

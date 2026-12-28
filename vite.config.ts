@@ -9,32 +9,8 @@ export default defineConfig({
     tasks: {
       check: { command: "vp check" },
       typecheck: {
-        command: [
-          "pnpm --dir apps/web run typecheck",
-          "pnpm --dir packages/shared/schema run typecheck",
-          "pnpm --dir packages/shared/protocol run typecheck",
-          "pnpm --dir packages/shared/design-tokens run typecheck",
-          "pnpm --dir packages/web/ui run typecheck",
-          "pnpm --dir packages/server/db run typecheck",
-          "pnpm --dir packages/games/core run typecheck",
-          "pnpm --dir packages/games/who-am-i run typecheck",
-          "pnpm --dir packages/games/quiz run typecheck",
-          "pnpm --dir packages/games/signal run typecheck",
-          "pnpm --dir packages/games/registry run typecheck",
-          "pnpm --dir packages/client/session run typecheck",
-          "pnpm --dir packages/client/atom-svelte run typecheck",
-          "pnpm --dir apps/server run typecheck",
-          "pnpm --dir packages/display/model run typecheck",
-          "pnpm --dir packages/games/who-am-i/display run typecheck",
-          "pnpm --dir packages/games/quiz/display run typecheck",
-          "pnpm --dir packages/games/signal/display run typecheck",
-          "pnpm --dir packages/display/screen run typecheck",
-          "pnpm --dir packages/tv/ui run typecheck",
-          "pnpm --dir packages/games/who-am-i/tv run typecheck",
-          "pnpm --dir packages/games/quiz/tv run typecheck",
-          "pnpm --dir packages/games/signal/tv run typecheck",
-          "pnpm --dir apps/tv run typecheck",
-        ].join(" && "),
+        // Every workspace package with a typecheck script, one at a time.
+        command: "pnpm -r --workspace-concurrency=1 run typecheck",
       },
       test: { command: "vp test" },
       build: {
@@ -48,7 +24,9 @@ export default defineConfig({
       {
         test: {
           name: "server",
-          include: ["apps/server/src/**/*.test.ts"],
+          include: ["server/*/src/**/*.test.ts",
+            "server/*/*/src/**/*.test.ts",
+            "platforms/cloudflare/worker/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
@@ -56,8 +34,8 @@ export default defineConfig({
         test: {
           name: "protocol",
           include: [
-            "packages/shared/protocol/src/**/*.test.ts",
-            "packages/shared/schema/src/**/*.test.ts",
+            "contracts/protocol/*/src/**/*.test.ts",
+            "contracts/schema/src/**/*.test.ts",
           ],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
@@ -65,15 +43,15 @@ export default defineConfig({
       {
         test: {
           name: "games",
-          include: ["packages/games/*/src/**/*.test.ts"],
+          include: ["games/*/src/**/*.test.ts"],
         },
       },
       {
         test: {
           name: "display",
           include: [
-            "packages/display/*/src/**/*.test.ts",
-            "packages/games/*/display/src/**/*.test.ts",
+            "client/display/*/src/**/*.test.ts",
+            "client/display/games/*/src/**/*.test.ts",
           ],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
@@ -82,9 +60,9 @@ export default defineConfig({
         test: {
           name: "tv",
           include: [
-            "apps/tv/src/**/*.test.ts",
-            "packages/tv/*/src/**/*.test.ts",
-            "packages/games/*/tv/src/**/*.test.ts",
+            "platforms/tvos/app/src/**/*.test.ts",
+            "platforms/tvos/ui/src/**/*.test.ts",
+            "platforms/tvos/games/*/src/**/*.test.ts",
           ],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
@@ -92,19 +70,19 @@ export default defineConfig({
       {
         test: {
           name: "client",
-          include: ["packages/client/session/src/**/*.test.ts"],
+          include: ["client/session/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
       {
         test: {
           name: "design-tokens",
-          include: ["packages/shared/design-tokens/src/**/*.test.ts"],
+          include: ["contracts/tokens/src/**/*.test.ts"],
         },
       },
-      "apps/web/vitest.config.ts",
-      "packages/web/ui/vitest.config.ts",
-      "packages/client/atom-svelte/vitest.config.ts",
+      "platforms/web/app/vitest.config.ts",
+      "platforms/web/ui/vitest.config.ts",
+      "platforms/web/atom-svelte/vitest.config.ts",
     ],
   },
   fmt: {
@@ -113,11 +91,11 @@ export default defineConfig({
       "**/node_modules/**",
       "**/.svelte-kit/**",
       "**/.wrangler/**",
-      "apps/tv/ios/**",
-      "apps/tv/dist/**",
-      "apps/tv/.expo/**",
+      "platforms/tvos/app/ios/**",
+      "platforms/tvos/app/dist/**",
+      "platforms/tvos/app/.expo/**",
       "pnpm-lock.yaml",
-      "packages/shared/design-tokens/css/tokens.css",
+      "contracts/tokens/css/tokens.css",
       // vite-plus 1 started formatting Svelte markup, and its rewrap adds visible whitespace.
       "**/*.svelte",
     ],
@@ -130,9 +108,9 @@ export default defineConfig({
       "**/node_modules/**",
       "**/.svelte-kit/**",
       "**/.wrangler/**",
-      "apps/tv/ios/**",
-      "apps/tv/dist/**",
-      "apps/tv/.expo/**",
+      "platforms/tvos/app/ios/**",
+      "platforms/tvos/app/dist/**",
+      "platforms/tvos/app/.expo/**",
     ],
     rules: {
       "no-console": ["warn", { allow: ["error", "warn"] }],

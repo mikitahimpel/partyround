@@ -68,7 +68,7 @@ and v3 package names (`@effect/platform`, `@effect/sql*`, `@effect/ai`) no longe
 - Schema: `Schema.Literals([...])`, `Schema.Union([...])`, `Schema.Record(key, value)`, checks
   with `.check(Schema.isMaxLength(n), ...)`, decode with `Schema.decodeUnknownResult` or
   `Schema.decodeUnknownEffect`.
-- Database access goes through `Database.use((db) => ...)` from `@partyround/db`
+- Database access goes through `Database.use((db) => ...)` from `@partyround/server-db`
   (`Database.fromD1`, `Database.fromDurableObjectStorage`, `Database.fromClient` in tests).
 
 ### Key patterns
