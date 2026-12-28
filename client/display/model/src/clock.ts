@@ -1,3 +1,5 @@
+import type { Localized, UiLocale } from "@partyround/schema";
+
 const MILLIS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 
@@ -11,5 +13,8 @@ export const clockLabel = (seconds: number): string => {
   return `${minutes}:${rest}`;
 };
 
+const GO: Localized = { en: "Go!", ru: "Старт!" };
+
 /** A start countdown never shows "0": the moment it runs out, it says go. */
-export const countdownLabel = (seconds: number): string => (seconds > 0 ? String(seconds) : "Go!");
+export const countdownLabel = (seconds: number, locale: UiLocale): string =>
+  seconds > 0 ? String(seconds) : GO[locale];

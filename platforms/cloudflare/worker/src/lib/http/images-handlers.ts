@@ -6,15 +6,16 @@ import { type ApiError } from "@partyround/protocol-http";
 import { ImageStore } from "@partyround/server-images-contract";
 import { AiQuota } from "@partyround/server-room-contract";
 import { toApiError, type DomainError } from "./api-errors";
-import { requireRegisteredUser } from "./room-access";
+import { GuestRefusal, requireRegisteredUser } from "./room-access";
 
 // An id always names the same bytes, so browsers and the edge may keep a picture for a year.
 const IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
 
 const asOwner = <A, E extends DomainError | ApiError, R>(
+  refusal: GuestRefusal,
   run: (ownerId: string) => Effect.Effect<A, E, R>,
 ) =>
-  requireRegisteredUser().pipe(
+  requireRegisteredUser(refusal).pipe(
     Effect.flatMap((user) => run(user.id)),
     Effect.catch(toApiError),
   );
@@ -45,7 +46,7 @@ export const ImagesHandlersLive = HttpApiBuilder.group(PartyRoundApi, "images", 
 
     return handlers
       .handle("upload", ({ query, payload }) =>
-        asOwner((owner) =>
+        asOwner(GuestRefusal.uploadImage, (owner) =>
           collectBytes(payload).pipe(
             Effect.orDie,
             Effect.flatMap((bytes) =>
@@ -55,7 +56,7 @@ export const ImagesHandlersLive = HttpApiBuilder.group(PartyRoundApi, "images", 
         ),
       )
       .handle("generate", ({ payload }) =>
-        asOwner((owner) =>
+        asOwner(GuestRefusal.generateImage, (owner) =>
           quota
             .consume(owner, "generate-image")
             .pipe(Effect.andThen(images.generate(owner, payload.prompt, payload.alt))),
@@ -64,6 +65,8 @@ export const ImagesHandlersLive = HttpApiBuilder.group(PartyRoundApi, "images", 
       .handle("get", ({ params }) =>
         images.read(params.id).pipe(Effect.map(imageResponse), Effect.catch(toApiError)),
       )
-      .handle("remove", ({ params }) => asOwner((owner) => images.remove(owner, params.id)));
+      .handle("remove", ({ params }) =>
+        asOwner(GuestRefusal.removeImage, (owner) => images.remove(owner, params.id)),
+      );
   }),
 );

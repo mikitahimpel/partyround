@@ -18,6 +18,7 @@
     type DisplayMode,
   } from "@partyround/client-display";
   import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
   import DisplayChrome from "./browser/display-chrome.svelte";
   import SelfPair from "./browser/self-pair.svelte";
   import DisplayCanvas from "./kit/display-canvas.svelte";
@@ -40,7 +41,7 @@
   let { origin, mode, beat, pairRoom, onSelfPaired, demoUrl, liveUrl }: Props = $props();
 
   const registry = getAtomRegistry();
-  const looks = statusLooksFor(browserSurface);
+  const looks = statusLooksFor(browserSurface, getLocale());
   // The API's address is fixed for the page's life, so the stages read pictures from it once.
   setPictures(picturesFor(registry.get(sessionConfigAtom)));
   const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));

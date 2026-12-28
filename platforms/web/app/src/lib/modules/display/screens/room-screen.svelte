@@ -12,6 +12,7 @@
   import ScreenFrame from "../kit/screen-frame.svelte";
   import RoomHeader from "./room-header.svelte";
   import StageView from "./stage-view.svelte";
+  import { getLocale } from "$lib/paraglide/runtime";
 
   type Props = {
     room: RoomCard;
@@ -22,7 +23,7 @@
   };
   let { room, connection, stage, now, looks }: Props = $props();
 
-  const roomHeader = $derived(roomHeaderOf(room, connection, stage, gameEyebrowOf));
+  const roomHeader = $derived(roomHeaderOf(room, connection, stage, gameEyebrowOf, getLocale()));
 </script>
 
 <ScreenFrame>

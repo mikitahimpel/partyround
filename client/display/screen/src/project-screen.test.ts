@@ -17,7 +17,7 @@ const room = {
   name: "Friday",
   code: "ABCD",
   joinUrl: "https://p.test/join/ABCD",
-  gameTitle: "Quiz",
+  gameTitle: { en: "Quiz", ru: "Викторина" },
   mode: "quiz" as const,
   seatLimit: 8,
 };

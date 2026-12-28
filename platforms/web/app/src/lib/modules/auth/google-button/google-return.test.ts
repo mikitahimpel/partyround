@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { googleReturnUrls } from "./google-return";
+import { googleFailureOf, googleReturnUrls } from "./google-return";
 
 describe("googleReturnUrls", () => {
   it("returns to the Google landing page on the same origin, keeping the destination", () => {
@@ -19,5 +19,16 @@ describe("googleReturnUrls", () => {
     const redirectTo = new URL(urls.callbackURL).searchParams.get("redirectTo") ?? "";
     expect(redirectTo.startsWith("/")).toBe(true);
     expect(redirectTo.startsWith("//")).toBe(false);
+  });
+});
+
+describe("googleFailureOf", () => {
+  it("tells an address that already has a password account from other failures", () => {
+    const existing = new URLSearchParams("error=google&error=account_not_linked");
+    const other = new URLSearchParams("error=google&error=access_denied");
+
+    expect(googleFailureOf(existing)).toBe("existing-account");
+    expect(googleFailureOf(other)).toBe("failed");
+    expect(googleFailureOf(new URLSearchParams("redirectTo=%2Fapp"))).toBeNull();
   });
 });

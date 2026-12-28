@@ -2,6 +2,7 @@ import { Eyebrow, Mark, stageColors, stageMarkSize, StageText } from "@partyroun
 import { StyleSheet, View } from "react-native";
 
 import { type DotTone, HeaderSide, type RoomHeaderModel } from "@partyround/client-display";
+import { useTvCopy } from "../i18n/use-tv-copy.ts";
 
 const dotColors: Readonly<Record<DotTone, string>> = {
   game: stageColors.coral,
@@ -20,9 +21,10 @@ function Brand() {
 }
 
 function JoinNote({ code }: { readonly code: string }) {
+  const copy = useTvCopy();
   return (
     <StageText role="caption" color={stageColors.textMuted}>
-      Join with{" "}
+      {copy.lobby.joinWith}{" "}
       <StageText role="caption" mono style={styles.code}>
         {code}
       </StageText>

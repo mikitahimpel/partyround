@@ -1,5 +1,15 @@
-import { RegistryContext, useAtomSet, useAtomSubscribe, useAtomValue } from "@effect/atom-react";
-import { displayPairingAtom, type PairingState } from "@partyround/client-session";
+import {
+  RegistryContext,
+  useAtom,
+  useAtomSet,
+  useAtomSubscribe,
+  useAtomValue,
+} from "@effect/atom-react";
+import {
+  displayPairingAtom,
+  forgetDisplayAtom,
+  type PairingState,
+} from "@partyround/client-session";
 import { useCallback, useContext } from "react";
 import { useTVEventHandler, type TVRemoteEvent } from "react-native";
 
@@ -8,14 +18,17 @@ import {
   DisplayMode,
   DisplayModeEvent,
   followSwitch,
+  forgetStoredDisplay,
   gameSwitchAtom,
   type GameSwitch,
   keepDisplay,
   type TvScreen,
 } from "@partyround/client-display";
 import { settingsStore } from "../display/settings-store.ts";
+import { settingsOpenAtom } from "../settings/settings-atoms.ts";
+import { SettingsSheet } from "../settings/settings-sheet.tsx";
 import { displayModeAtom, liveScreenAtom } from "../state/display-atoms.ts";
-import { renderScreen } from "./tv-screen-view.tsx";
+import { TvScreenView } from "./tv-screen-view.tsx";
 
 // Holding Play/Pause is the demo's hidden switch: nothing on screen ever offers it.
 const DEMO_SWITCH_EVENT = "longPlayPause";
@@ -50,19 +63,63 @@ function useFollowGameSwitch() {
   useAtomSubscribe(gameSwitchAtom, follow, { immediate: true });
 }
 
+const pairedRoomOf = (pairing: PairingState): string | null =>
+  pairing._tag === "Paired" ? pairing.roomCode : null;
+
+type SettingsHostProps = {
+  readonly pairedRoom: string | null;
+  readonly onPairAgain: () => void;
+};
+
+// The panel is drawn beside the screen, not instead of it: the room and its socket stay live.
+function SettingsHost({ pairedRoom, onPairAgain }: SettingsHostProps) {
+  const [open, setOpen] = useAtom(settingsOpenAtom);
+  return (
+    <SettingsSheet
+      visible={open}
+      pairedRoom={pairedRoom}
+      onClose={() => setOpen(false)}
+      onPairAgain={onPairAgain}
+    />
+  );
+}
+
+function usePairAgain() {
+  const forget = useAtomSet(forgetDisplayAtom);
+  return useCallback(() => {
+    forgetStoredDisplay(settingsStore);
+    forget();
+  }, [forget]);
+}
+
 function LiveDisplay() {
   useAtomSubscribe(displayPairingAtom, keepPairing, { immediate: true });
   useFollowGameSwitch();
   const screen = useAtomValue(liveScreenAtom);
+  const pairedRoom = pairedRoomOf(useAtomValue(displayPairingAtom));
+  const pairAgain = usePairAgain();
   useDemoSwitch(demoEntryOf(screen));
-  return renderScreen(screen);
+  return (
+    <>
+      <TvScreenView screen={screen} />
+      <SettingsHost pairedRoom={pairedRoom} onPairAgain={pairAgain} />
+    </>
+  );
 }
 
 const exitDemo = DisplayModeEvent.ExitDemo();
 
+// The demo is never paired, so it offers nothing to pair again.
+const noPairing = () => undefined;
+
 function DemoDisplay() {
   useDemoSwitch(exitDemo);
-  return renderScreen(useAtomValue(demoScreenAtom));
+  return (
+    <>
+      <TvScreenView screen={useAtomValue(demoScreenAtom)} />
+      <SettingsHost pairedRoom={null} onPairAgain={noPairing} />
+    </>
+  );
 }
 
 /** Live follows the paired room; the demo plays the fixture script and never calls a server. */

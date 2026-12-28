@@ -23,10 +23,28 @@ export const requireOwnedRoom = Effect.fn("requireOwnedRoom")(function* (
   return { user, room };
 });
 
-export const requireRegisteredUser = Effect.fn("requireRegisteredUser")(function* () {
+/**
+ * What a guest (a name and a room code, no account) is refused, one message per capability, so
+ * the client can say what needs an account. Guests may join, play and leave rooms.
+ */
+export const GuestRefusal = {
+  createRoom: "Guest users cannot create rooms",
+  useLibrary: "Guest users cannot use the library",
+  generatePack: "Guest users cannot generate packs",
+  planNights: "Guest users cannot plan game nights",
+  uploadImage: "Guest users cannot upload images",
+  generateImage: "Guest users cannot generate images",
+  removeImage: "Guest users cannot delete images",
+} as const;
+
+export type GuestRefusal = (typeof GuestRefusal)[keyof typeof GuestRefusal];
+
+export const requireRegisteredUser = Effect.fn("requireRegisteredUser")(function* (
+  refusal: GuestRefusal,
+) {
   const user = yield* CurrentUser;
   if (user.isGuest) {
-    return yield* new RoomAccessDeniedError({ message: "Guest users cannot create rooms" });
+    return yield* new RoomAccessDeniedError({ message: refusal });
   }
   return user;
 });

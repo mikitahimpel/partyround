@@ -11,6 +11,7 @@
   import AuthField from "../auth-field.svelte";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
   import GoogleButton from "../google-button/google-button.svelte";
+  import { googleFailureOf } from "../google-button/google-return";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import { AuthFieldSchemas, LoginFormSchema, validateField } from "../auth-validation";
   import { createFormField } from "../form-field.svelte";
@@ -35,8 +36,14 @@
   const email = createFormField(AuthFieldSchemas.email);
   const password = createFormField(AuthFieldSchemas.loginPassword);
   // Google sends a sign-in it could not finish back here with `?error=google`.
-  const googleFailed = untrack(() => page.url?.searchParams.get("error") === "google");
-  let submitError = $state<string | null>(googleFailed ? m.auth_google_error() : null);
+  const googleFailure = untrack(() =>
+    page.url ? googleFailureOf(page.url.searchParams) : null,
+  );
+  const googleMessage = {
+    "existing-account": m.auth_google_existing_account(),
+    failed: m.auth_google_error(),
+  };
+  let submitError = $state<string | null>(googleFailure ? googleMessage[googleFailure] : null);
 
   const signupHref = $derived(
     oauthQuery ? authPageWithQuery("/signup", oauthQuery) : buildAuthPageHref("/signup", redirectTo),

@@ -1,4 +1,4 @@
-import type { Role } from "@partyround/schema";
+import type { Localized, Role, UiLocale } from "@partyround/schema";
 import {
   Block,
   Footer,
@@ -13,16 +13,53 @@ import {
 import { WhoAmIView } from "../view";
 import { watcherModel } from "./standings";
 
+// Russian counts read as "2 из 5", so no line here needs a plural form.
+const copy = {
+  en: {
+    writingEyebrow: (round: number) => `Round ${round} · writing`,
+    guessingEyebrow: (round: number, guessed: number, total: number) =>
+      `Round ${round} · ${guessed} of ${total} guessed`,
+    revealedEyebrow: (round: number) => `Round ${round} · revealed`,
+    written: (lit: number, total: number) => `${lit} of ${total} written`,
+    wroteFor: (target: string) => `wrote for ${target}`,
+    writesFor: (target: string) => `writes for ${target}`,
+    writingTitle: "Everyone writes a secret role",
+    writingDetail: "Pick a famous name for the player shown. They will have to guess it.",
+    someone: "Someone",
+    guessingTitle: (guesser: string) => `${guesser} is guessing`,
+    guessingDetail: "Yes-or-no questions only. Everyone else knows the answer.",
+    revealedTitle: "Every role revealed",
+    revealedDetail: (round: number) => `Round ${round} is over. Who saw theirs coming?`,
+  },
+  ru: {
+    writingEyebrow: (round: number) => `Раунд ${round} · пишем роли`,
+    guessingEyebrow: (round: number, guessed: number, total: number) =>
+      `Раунд ${round} · угадано ${guessed} из ${total}`,
+    revealedEyebrow: (round: number) => `Раунд ${round} · роли раскрыты`,
+    written: (lit: number, total: number) => `Готово ${lit} из ${total}`,
+    wroteFor: (target: string) => `роль для ${target} готова`,
+    writesFor: (target: string) => `пишет роль для ${target}`,
+    writingTitle: "Все пишут тайную роль",
+    writingDetail:
+      "Загадайте известное имя для игрока на экране. Этому игроку предстоит его угадать.",
+    someone: "Кто-то",
+    guessingTitle: (guesser: string) => `Угадывает ${guesser}`,
+    guessingDetail: "Только вопросы с ответом «да» или «нет». Остальные знают ответ.",
+    revealedTitle: "Все роли раскрыты",
+    revealedDetail: (round: number) => `Раунд ${round} окончен. Кто догадался о своей роли?`,
+  },
+} satisfies Localized<unknown>;
+
 /** What the stage is about, after "Who Am I ·" in the header. */
-export const whoAmIEyebrow = (view: WhoAmIView): string =>
+export const whoAmIEyebrow = (view: WhoAmIView, locale: UiLocale): string =>
   WhoAmIView.match(view, {
-    Writing: ({ round }) => `Round ${round} · writing`,
+    Writing: ({ round }) => copy[locale].writingEyebrow(round),
     Guessing: (guessing) => {
       const roles = guessing.roles;
       const guessed = roles.filter((role) => role.isGuessed).length;
-      return `Round ${guessing.round} · ${guessed} of ${roles.length} guessed`;
+      return copy[locale].guessingEyebrow(guessing.round, guessed, roles.length);
     },
-    RoundOver: ({ round }) => `Round ${round} · revealed`,
+    RoundOver: ({ round }) => copy[locale].revealedEyebrow(round),
   });
 
 /** Every writer's token, lit once their secret role is in. */
@@ -31,16 +68,21 @@ export const writerTokens = (view: WhoAmIView, seats: Seats): ReadonlyArray<Play
   return seats.map((seat) => ({ playerId: seat.playerId, lit: writers.includes(seat.playerId) }));
 };
 
-export const writtenLabel = (tokens: ReadonlyArray<PlayerToken>): string =>
-  `${tokens.filter((token) => token.lit).length} of ${tokens.length} written`;
+export const writtenLabel = (tokens: ReadonlyArray<PlayerToken>, locale: UiLocale): string =>
+  copy[locale].written(tokens.filter((token) => token.lit).length, tokens.length);
 
 /** While roles are written the screen shows who writes for whom, never the role itself. */
-const pairOf = (role: Role, writers: ReadonlyArray<string>, seats: Seats): Person => {
+const pairOf = (
+  role: Role,
+  writers: ReadonlyArray<string>,
+  seats: Seats,
+  locale: UiLocale,
+): Person => {
   const written = writers.includes(role.createdBy);
-  const target = seatNameOf(seats, role.createdTo);
+  const target = seatNameOf(seats, role.createdTo, locale);
   return {
     playerId: role.createdBy,
-    text: written ? `wrote for ${target}` : `writes for ${target}`,
+    text: written ? copy[locale].wroteFor(target) : copy[locale].writesFor(target),
     highlight: written,
   };
 };
@@ -56,15 +98,15 @@ const roleCardOf = (role: Role, turn: Role | undefined): Person => ({
   highlight: role === turn,
 });
 
-const writingScreen = (view: WhoAmIView, seats: Seats): StageScreen => {
+const writingScreen = (view: WhoAmIView, seats: Seats, locale: UiLocale): StageScreen => {
   const model = watcherModel(view, seats);
   const tokens = writerTokens(view, seats);
   return StageScreen.Showcase({
     prop: "who-am-i-stage-cutout",
-    title: "Everyone writes a secret role",
-    detail: "Pick a famous name for the player shown. They will have to guess it.",
-    people: model.roles.map((role) => pairOf(role, model.writers, seats)),
-    footer: Footer.Tokens({ tokens, note: writtenLabel(tokens) }),
+    title: copy[locale].writingTitle,
+    detail: copy[locale].writingDetail,
+    people: model.roles.map((role) => pairOf(role, model.writers, seats, locale)),
+    footer: Footer.Tokens({ tokens, note: writtenLabel(tokens, locale) }),
   });
 };
 
@@ -92,13 +134,14 @@ const rolesScreen = (view: WhoAmIView, seats: Seats, screen: RolesScreen): Stage
   });
 };
 
-const guessingScreen = (view: WhoAmIView, seats: Seats): StageScreen => {
+const guessingScreen = (view: WhoAmIView, seats: Seats, locale: UiLocale): StageScreen => {
   const turn = watcherModel(view, seats).turnRole;
-  const guesser = turn === undefined ? "Someone" : seatNameOf(seats, turn.createdTo);
+  const guesser =
+    turn === undefined ? copy[locale].someone : seatNameOf(seats, turn.createdTo, locale);
   return rolesScreen(view, seats, {
     prop: "mystery-role-token",
-    title: `${guesser} is guessing`,
-    detail: "Yes-or-no questions only. Everyone else knows the answer.",
+    title: copy[locale].guessingTitle(guesser),
+    detail: copy[locale].guessingDetail,
     turn,
   });
 };
@@ -106,13 +149,13 @@ const guessingScreen = (view: WhoAmIView, seats: Seats): StageScreen => {
 /** Who writes for whom, then whose turn it is to guess, then every role revealed. */
 export const whoAmIScreen = (view: WhoAmIView, scene: Scene): StageScreen =>
   WhoAmIView.match(view, {
-    Writing: (writing) => writingScreen(writing, scene.seats),
-    Guessing: (guessing) => guessingScreen(guessing, scene.seats),
+    Writing: (writing) => writingScreen(writing, scene.seats, scene.locale),
+    Guessing: (guessing) => guessingScreen(guessing, scene.seats, scene.locale),
     RoundOver: (over) =>
       rolesScreen(over, scene.seats, {
         prop: "who-am-i-stage-cutout",
-        title: "Every role revealed",
-        detail: `Round ${over.round} is over. Who saw theirs coming?`,
+        title: copy[scene.locale].revealedTitle,
+        detail: copy[scene.locale].revealedDetail(over.round),
         turn: undefined,
       }),
   });

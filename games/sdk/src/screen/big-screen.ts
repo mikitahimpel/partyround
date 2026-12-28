@@ -1,4 +1,4 @@
-import type { ImageRef } from "@partyround/schema";
+import type { ImageRef, Localized, UiLocale } from "@partyround/schema";
 import { findSeat, type Seat } from "../seat";
 import type { StageScreen } from "./stage-screen";
 import type { Standings } from "./standings";
@@ -10,6 +10,8 @@ export interface Scene {
   readonly seats: Seats;
   /** The room's timer for this moment, when the game set one. */
   readonly timerEndsAt: number | null;
+  /** The language the screen speaks: the TV's setting, the web page's locale. */
+  readonly locale: UiLocale;
 }
 
 /** One demo moment, built from the time it goes on screen so its timers count down live. */
@@ -23,9 +25,9 @@ export interface TaggedView {
 /** Everything a game tells the big screens about its public view. */
 export interface BigScreen<View extends TaggedView> {
   /** The game's name, in the header. */
-  readonly title: string;
+  readonly title: Localized;
   /** What the stage is about, after the title: "Question 3 of 10". */
-  readonly eyebrow: (view: View) => string;
+  readonly eyebrow: (view: View, locale: UiLocale) => string;
   readonly screen: (view: View, scene: Scene) => StageScreen;
   /** The side board and the final podium. */
   readonly standings: (view: View, seats: Seats) => Standings;
@@ -36,11 +38,11 @@ export interface BigScreen<View extends TaggedView> {
 
 export const defineBigScreen = <View extends TaggedView>(bigScreen: BigScreen<View>) => bigScreen;
 
-const UNKNOWN_PLAYER = "A player";
+const UNKNOWN_PLAYER: Localized = { en: "A player", ru: "Игрок" };
 
 /** A seated player's name, for the lines a screen prints. */
-export const seatNameOf = (seats: Seats, playerId: string): string =>
-  findSeat(seats, playerId)?.name ?? UNKNOWN_PLAYER;
+export const seatNameOf = (seats: Seats, playerId: string, locale: UiLocale): string =>
+  findSeat(seats, playerId)?.name ?? UNKNOWN_PLAYER[locale];
 
 /** A big screen watches as nobody, so no projection treats any player as "me". */
 export const NOBODY = "";

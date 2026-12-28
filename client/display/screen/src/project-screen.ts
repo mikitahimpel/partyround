@@ -6,7 +6,7 @@ import {
   type DisplayScreen as SessionScreen,
 } from "@partyround/client-session";
 import type { RoomState } from "@partyround/game-sdk";
-import type { Room } from "@partyround/schema";
+import type { Localized, Room } from "@partyround/schema";
 
 import type { DisplayLinks } from "./links.ts";
 import { type GameStage, type RoomCard, RoomStage, TvScreen } from "./tv-screen.ts";
@@ -29,7 +29,7 @@ export const screenOfPairing = (pairing: PairingState, screens: PairingScreens):
     Revoked: () => TvScreen.Revoked(),
   });
 
-export const roomCardOf = (links: DisplayLinks, room: Room, gameTitle: string): RoomCard => ({
+export const roomCardOf = (links: DisplayLinks, room: Room, gameTitle: Localized): RoomCard => ({
   name: room.name,
   code: room.code,
   joinUrl: links.joinUrlOf(room.code),

@@ -5,7 +5,7 @@ import { signalEyebrow, signalScreen } from "./screen";
 import { signalStandings } from "./standings";
 
 export const signalBigScreen = defineBigScreen<SignalView>({
-  title: "Signal",
+  title: { en: "Signal", ru: "Сигнал" },
   eyebrow: signalEyebrow,
   screen: signalScreen,
   standings: signalStandings,

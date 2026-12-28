@@ -9,7 +9,8 @@ import {
 } from "@partyround/client-display";
 import { GameStageView } from "../games/game-stage-view.tsx";
 import { StatusStage } from "../screens/status-screens.tsx";
-import { tvLooks } from "../state/display-atoms.ts";
+import { useTvLocale } from "../i18n/use-tv-copy.ts";
+import { tvLooksFor } from "../state/display-atoms.ts";
 import { CountdownStage } from "./countdown-stage.tsx";
 import { LobbyStage } from "./lobby-stage.tsx";
 import { PodiumStage } from "./podium-stage.tsx";
@@ -33,16 +34,22 @@ function FinishedStage({ stage, now }: { readonly stage: Finished; readonly now:
 }
 
 function WaitingStage({ connection }: { readonly connection: ConnectionState }) {
-  return <StatusStage look={waitingLookOf(tvLooks, connection)} />;
+  return <StatusStage look={waitingLookOf(tvLooksFor(useTvLocale()), connection)} />;
 }
 
 export function StageView({ room, connection, stage, now }: StageViewProps) {
+  const locale = useTvLocale();
   return RoomStage.$match(stage, {
     Waiting: () => <WaitingStage connection={connection} />,
-    SwitchingGame: () => <StatusStage look={tvLooks.switchingGame} />,
+    SwitchingGame: () => <StatusStage look={tvLooksFor(locale).switchingGame} />,
     Lobby: ({ seats }) => <LobbyStage room={room} seats={seats} />,
     Starting: ({ startsAt }) => (
-      <CountdownStage gameTitle={room.gameTitle} mode={room.mode} startsAt={startsAt} now={now} />
+      <CountdownStage
+        gameTitle={room.gameTitle[locale]}
+        mode={room.mode}
+        startsAt={startsAt}
+        now={now}
+      />
     ),
     Playing: ({ game, seats, timerEndsAt }) => (
       <GameStageView stage={game} seats={seats} now={now} timerEndsAt={timerEndsAt} />

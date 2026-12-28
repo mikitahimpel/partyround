@@ -118,11 +118,23 @@ function themeCommands(): ReadonlyArray<PaletteCommand> {
   ];
 }
 
-export function paletteSections(): ReadonlyArray<PaletteSection> {
-  return [
+// Commands that need an account: a guest can join and play, not create rooms or keep a list.
+const ACCOUNT_ONLY = new Set(["create-room", "new-who-am-i", "new-quiz", "dashboard"]);
+
+export function paletteSections(
+  { guest }: { readonly guest: boolean } = { guest: false },
+): ReadonlyArray<PaletteSection> {
+  const sections = [
     { heading: m.command_palette_group_rooms(), commands: roomCommands() },
     { heading: m.command_palette_group_games(), commands: gameCommands() },
     { heading: m.command_palette_group_navigate(), commands: navigationCommands() },
     { heading: m.command_palette_group_theme(), commands: themeCommands() },
   ];
+  if (!guest) return sections;
+  return sections
+    .map((section) => ({
+      ...section,
+      commands: section.commands.filter((command) => !ACCOUNT_ONLY.has(command.id)),
+    }))
+    .filter((section) => section.commands.length > 0);
 }

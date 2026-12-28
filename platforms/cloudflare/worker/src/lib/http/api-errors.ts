@@ -3,6 +3,7 @@ import {
   type ApiError,
   Conflict,
   Forbidden,
+  GameInProgress,
   Internal,
   isApiError,
   NotFound,
@@ -39,6 +40,7 @@ import {
   type AiRateLimitError,
   type RoomAccessDeniedError,
   type RoomFullError,
+  type RoomGameInProgressError,
   type RoomGatewayError,
   type RoomNotAcceptingPlayersError,
   type RoomNotFoundError,
@@ -52,6 +54,7 @@ export type DomainError =
   | RoomNotFoundError
   | GameNotFoundError
   | RoomFullError
+  | RoomGameInProgressError
   | RoomNotAcceptingPlayersError
   | AiRateLimitError
   | DatabaseError
@@ -102,6 +105,8 @@ const translate = Match.type<DomainError>().pipe(
     RoomNotFoundError: () => Effect.fail(new NotFound({ message: "Room not found" })),
     GameNotFoundError: () => Effect.fail(new NotFound({ message: "Game not found" })),
     RoomFullError: () => Effect.fail(new Conflict({ message: "Room is full" })),
+    RoomGameInProgressError: () =>
+      Effect.fail(new GameInProgress({ message: "The game has already started" })),
     RoomNotAcceptingPlayersError: () =>
       Effect.fail(new Conflict({ message: "Room is not accepting players" })),
     AiRateLimitError: (error) =>

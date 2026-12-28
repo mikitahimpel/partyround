@@ -76,4 +76,42 @@ describe("GuestJoinForm", () => {
       }),
     );
   });
+
+  test("says the game has started, not that the host will pull the guest in", async () => {
+    renderForm({ roomCode: "ABC123" }, () =>
+      Response.json(
+        { _tag: "GameInProgress", message: "The game has already started" },
+        { status: 409 },
+      ),
+    );
+
+    await fireEvent.input(screen.getByLabelText("Stage name"), { target: { value: "Ben" } });
+    await fireEvent.click(screen.getByText("Enter room"));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(
+      "This game has already started. You can join when the host sets up the next one.",
+    );
+  });
+
+  test("offers the name the guest last played under", () => {
+    localStorage.setItem("guestName", "Ana");
+    renderForm({ roomCode: "ABC123" });
+
+    expect((screen.getByLabelText("Stage name") as HTMLInputElement).value).toBe("Ana");
+    expect(screen.getByText("Enter room")).toHaveProperty("disabled", false);
+    localStorage.clear();
+  });
+
+  test("remembers the name after a successful join", async () => {
+    renderForm({ roomCode: "ABC123" }, () =>
+      Response.json({ room: joinedRoom, userId: "guest-1", token: "guest-token" }),
+    );
+
+    await fireEvent.input(screen.getByLabelText("Stage name"), { target: { value: " Ben " } });
+    await fireEvent.click(screen.getByText("Enter room"));
+
+    await vi.waitFor(() => expect(localStorage.getItem("guestName")).toBe("Ben"));
+    localStorage.clear();
+  });
 });
