@@ -1,5 +1,7 @@
 <script lang="ts">
-    import { Exit } from "effect";
+  import { untrack } from "svelte";
+  import { Exit } from "effect";
+  import { page } from "$app/state";
   import { ArrowRight, CircleAlert } from "@lucide/svelte";
   import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import { causeMessage, signInAtom } from "$lib/core";
@@ -8,6 +10,7 @@
   import { authPageWithQuery, finishAuth } from "../oauth-authorization";
   import AuthField from "../auth-field.svelte";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
+  import GoogleButton from "../google-button/google-button.svelte";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import { AuthFieldSchemas, LoginFormSchema, validateField } from "../auth-validation";
   import { createFormField } from "../form-field.svelte";
@@ -31,7 +34,9 @@
   const signIn = useAtomAction(signInAtom);
   const email = createFormField(AuthFieldSchemas.email);
   const password = createFormField(AuthFieldSchemas.loginPassword);
-  let submitError = $state<string | null>(null);
+  // Google sends a sign-in it could not finish back here with `?error=google`.
+  const googleFailed = untrack(() => page.url?.searchParams.get("error") === "google");
+  let submitError = $state<string | null>(googleFailed ? m.auth_google_error() : null);
 
   const signupHref = $derived(
     oauthQuery ? authPageWithQuery("/signup", oauthQuery) : buildAuthPageHref("/signup", redirectTo),
@@ -60,6 +65,8 @@
 </script>
 
 <AuthPanel {title} {subtitle}>
+  <GoogleButton {redirectTo} {oauthQuery} />
+
   <form
     class="auth-panel__form"
     novalidate

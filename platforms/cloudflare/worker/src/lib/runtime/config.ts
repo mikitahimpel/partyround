@@ -16,6 +16,13 @@ const authConfig = Config.all({
     Config.map(splitOrigins),
   ),
   diagnosticToken: Config.option(Config.Redacted("DIAGNOSTIC_TOKEN")),
+  // Sign-in with Google is offered only where its OAuth client is configured.
+  google: Config.option(
+    Config.all({
+      clientId: Config.String("GOOGLE_CLIENT_ID"),
+      clientSecret: Config.Redacted("GOOGLE_CLIENT_SECRET"),
+    }),
+  ),
 });
 
 export type AuthConfigShape = Config.Success<typeof authConfig>;
@@ -23,6 +30,15 @@ export type AuthConfigShape = Config.Success<typeof authConfig>;
 export class AuthConfig extends Context.Service<AuthConfig, AuthConfigShape>()("AuthConfig") {
   static readonly layer = Layer.effect(AuthConfig, authConfig);
 }
+
+/** better-auth's social providers for the configured OAuth clients. */
+export const socialProviders = (config: AuthConfigShape) =>
+  Option.match(config.google, {
+    onNone: () => ({}),
+    onSome: ({ clientId, clientSecret }) => ({
+      google: { clientId, clientSecret: Redacted.value(clientSecret) },
+    }),
+  });
 
 export const authSecret = (config: AuthConfigShape): string | undefined =>
   Option.getOrUndefined(Option.map(config.secret, Redacted.value));

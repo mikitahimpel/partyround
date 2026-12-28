@@ -16,3 +16,4 @@ export {
 } from "./auth-intent";
 export { authPageWithQuery, finishAuth, signedOAuthQuery } from "./oauth-authorization";
 export { default as ConsentPanel } from "./consent-panel/consent-panel.svelte";
+export { default as GoogleButton } from "./google-button/google-button.svelte";

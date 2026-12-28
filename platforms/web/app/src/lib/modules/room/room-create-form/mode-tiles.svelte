@@ -28,7 +28,7 @@
 </script>
 
 <script lang="ts">
-  import RoomThumb from "../room-thumb/room-thumb.svelte";
+  import { Mark } from "$lib/components/mark";
 
   type Props = {
     mode: CreateMode;
@@ -45,9 +45,10 @@
       type="button"
       class="mode-tile"
       aria-pressed={mode === option.id}
+      style:--mode-color="var(--color-game-{option.id})"
       onclick={() => onModeChange(option.id)}
     >
-      <RoomThumb code={null} mode={option.id} />
+      <Mark name={option.id} size="var(--space-12)" />
       <span class="mode-tile__text">
         <span class="mode-tile__title">{option.title()}</span>
         <span class="mode-tile__description">{option.description()}</span>
@@ -97,9 +98,10 @@
     outline-offset: 2px;
   }
 
+  /* The chosen game answers in its own colour. */
   .mode-tile[aria-pressed="true"] {
-    border-color: var(--color-accent);
-    box-shadow: inset 0 0 0 1px var(--color-accent);
+    border-color: var(--mode-color);
+    box-shadow: inset 0 0 0 1px var(--mode-color);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -142,7 +144,7 @@
   }
 
   .mode-tile[aria-pressed="true"] .mode-tile__radio {
-    border: 5px solid var(--color-accent);
+    border: 5px solid var(--mode-color);
   }
 
   @media (max-width: 639px) {

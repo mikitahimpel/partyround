@@ -8,6 +8,7 @@
   import { authPageWithQuery, finishAuth } from "../oauth-authorization";
   import AuthField from "../auth-field.svelte";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
+  import GoogleButton from "../google-button/google-button.svelte";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import { AuthFieldSchemas, SignupFormSchema, validateField } from "../auth-validation";
   import { createFormField } from "../form-field.svelte";
@@ -63,6 +64,8 @@
 </script>
 
 <AuthPanel {title} {subtitle}>
+  <GoogleButton {redirectTo} {oauthQuery} />
+
   <form
     class="auth-panel__form"
     novalidate

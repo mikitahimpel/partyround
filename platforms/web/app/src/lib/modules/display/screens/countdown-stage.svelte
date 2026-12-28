@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { countdownLabel, secondsUntil, stageColors } from "@partyround/display-model";
+  import {
+    countdownLabel,
+    secondsUntil,
+    stageColors,
+    stageMarkSize,
+    type MarkName,
+  } from "@partyround/display-model";
+  import { Mark } from "$lib/components/mark";
   import Prop from "../kit/prop.svelte";
   import StageText from "../kit/stage-text.svelte";
 
@@ -8,12 +15,15 @@
   // The count overlaps the puck's base, as the round timer's seconds do.
   const COUNT_OVERLAP = -96;
 
-  type Props = { gameTitle: string; startsAt: number; now: number };
-  let { gameTitle, startsAt, now }: Props = $props();
+  type Props = { gameTitle: string; mode: MarkName; startsAt: number; now: number };
+  let { gameTitle, mode, startsAt, now }: Props = $props();
 </script>
 
 <div class="stage">
-  <StageText role="title" color={stageColors.textMuted}>{gameTitle} starts in</StageText>
+  <div class="title">
+    <Mark name={mode} size="{stageMarkSize.countdown}px" />
+    <StageText role="title" color={stageColors.textMuted}>{gameTitle} starts in</StageText>
+  </div>
   <div class="puck">
     <Prop name="timer-puck" box={PUCK_BOX} />
     <StageText
@@ -35,6 +45,12 @@
     justify-content: center;
     gap: 24px;
     height: 100%;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
   }
 
   .puck {

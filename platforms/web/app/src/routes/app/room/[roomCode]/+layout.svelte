@@ -59,6 +59,7 @@
 
 <RoomFrame
   name={room?.name ?? roomCode}
+  mark={room?.mode}
   {meta}
   {signal}
   signalLabel={statusLabel}

@@ -940,5 +940,11 @@
   "library_image_error_draw": "Не удалось нарисовать картинку. Попробуйте чуть позже",
   "library_image_dismiss": "Закрыть",
   "library_image_unavailable": "Картинка недоступна",
-  "library_image_needs_text": "Сначала напишите текст: картинка рисуется по нему"
+  "library_image_needs_text": "Сначала напишите текст: картинка рисуется по нему",
+  "auth_google_continue": "Продолжить с Google",
+  "auth_google_loading": "Входим…",
+  "auth_google_error": "Вход через Google не завершился. Попробуйте ещё раз или войдите по почте.",
+  "auth_google_divider": "или",
+  "public_footer_privacy": "Конфиденциальность",
+  "public_footer_terms": "Условия"
 }

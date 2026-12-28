@@ -1,3 +1,5 @@
+import { games } from "../color/games.ts";
+import { toCss, withAlpha } from "../color/oklch.ts";
 import { durations, easings, springs, cubicBezierCss } from "../motion/motion.ts";
 import { springSettleMs, springToCssEasing } from "../motion/spring.ts";
 import { radii } from "../radius.ts";
@@ -59,8 +61,21 @@ function motionDeclarations(): ReadonlyArray<Declaration> {
   return [...timing, ...curves, ...springCurves];
 }
 
+// A soft tint of a game's colour, for a selected tile or a badge behind its name.
+const GAME_SOFT_ALPHA = 0.16;
+
+// Game colours read the same in both themes: they paint objects, not the page.
+function gameDeclarations(): ReadonlyArray<Declaration> {
+  return Object.entries(games).flatMap(([game, colors]): ReadonlyArray<Declaration> => [
+    [`color-game-${game}`, toCss(colors.base)],
+    [`color-game-${game}-soft`, toCss(withAlpha(colors.base, GAME_SOFT_ALPHA))],
+    [`color-game-${game}-partner`, toCss(colors.partner)],
+  ]);
+}
+
 export function baseDeclarations(): ReadonlyArray<Declaration> {
   return [
+    ...gameDeclarations(),
     ...fontDeclarations(),
     ...spacingDeclarations(),
     ...radiusDeclarations(),

@@ -21,4 +21,5 @@ export const fakeAuthConfig = () =>
     baseUrl: Option.none(),
     trustedOrigins: [],
     diagnosticToken: Option.some(Redacted.make(DIAGNOSTIC_TOKEN)),
+    google: Option.none(),
   });

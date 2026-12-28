@@ -20,6 +20,7 @@ const config = Layer.succeed(AuthConfig, {
   baseUrl: Option.some(AUTH),
   trustedOrigins: [],
   diagnosticToken: Option.none(),
+  google: Option.none(),
 });
 
 const services = McpGate.layer.pipe(

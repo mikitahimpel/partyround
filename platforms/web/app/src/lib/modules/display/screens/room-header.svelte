@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { stageColors } from "@partyround/display-model";
+  import { stageColors, stageMarkSize } from "@partyround/display-model";
+  import { Mark } from "$lib/components/mark";
   import { HeaderSide, type DotTone, type RoomHeaderModel } from "@partyround/client-display";
   import Eyebrow from "../kit/eyebrow.svelte";
   import StageText from "../kit/stage-text.svelte";
@@ -17,11 +18,13 @@
 {#snippet side(model: HeaderSide)}
   {#if model._tag === "Brand"}
     <div class="brand">
-      <span class="brand-dot" style="background: {stageColors.coral}"></span>
+      <Mark name="partyround" size="{stageMarkSize.brand}px" />
       <StageText role="brand">PartyRound</StageText>
     </div>
   {:else if model._tag === "Label"}
     <Eyebrow label={model.label} dot={dotColors[model.dot]} />
+  {:else if model._tag === "Game"}
+    <Eyebrow label={model.label} mark={model.mode} />
   {:else if model._tag === "Join"}
     <StageText role="caption" color={stageColors.textMuted}>
       Join with
@@ -50,12 +53,6 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 16px;
-  }
-
-  .brand-dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
+    gap: 12px;
   }
 </style>

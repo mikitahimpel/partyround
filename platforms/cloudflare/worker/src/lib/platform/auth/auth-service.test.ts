@@ -40,6 +40,7 @@ const TestAuthConfig = Layer.succeed(AuthConfig, {
   baseUrl: Option.none(),
   trustedOrigins: [],
   diagnosticToken: Option.none(),
+  google: Option.none(),
 });
 
 const TestLayer = AuthServiceLive.pipe(

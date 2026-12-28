@@ -112,6 +112,33 @@ export const signUpAtom = authRuntime.fn((input: SignUpInput, get) =>
   ),
 );
 
+const SocialRedirect = Schema.Struct({ url: Schema.String });
+
+type GoogleSignInInput = AuthorizationInput & {
+  /** Where Google sends the browser back once the session exists. */
+  readonly callbackURL: string;
+  /** Where it goes when the user cancels or Google refuses. */
+  readonly errorCallbackURL: string;
+};
+
+/**
+ * Starts sign-in with Google and answers with Google's consent URL, which the page then opens.
+ * With an OAuth query, better-auth resumes that authorization after Google instead.
+ */
+export const googleSignInAtom = authRuntime.fn((input: GoogleSignInInput, get) =>
+  postAuth(authUrl(get, "/auth/sign-in/social"), {
+    provider: "google",
+    ...withAuthorization(input),
+  }).pipe(
+    Effect.flatMap((body) => Schema.decodeUnknownEffect(SocialRedirect)(body)),
+    Effect.map(({ url }) => url),
+    Effect.mapError(() => new AuthFailed({ message: FALLBACK_MESSAGE })),
+  ),
+);
+
+/** The session a redirect sign-in left in the browser's cookie, as the app's credentials. */
+export const sessionCredentialsAtom = authRuntime.fn((_: void, get) => sessionCredentials(get));
+
 export const signOutAtom = authRuntime.fn((_: void, get) =>
   postAuth(authUrl(get, "/auth/sign-out"), {}).pipe(Effect.asVoid),
 );

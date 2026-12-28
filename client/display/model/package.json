@@ -8,6 +8,7 @@
     "./assets/*": "./assets/*"
   },
   "scripts": {
+    "marks": "cd ../../.. && client/display/model/scripts/build-marks.sh",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

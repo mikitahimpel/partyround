@@ -9,6 +9,14 @@ export {
   demoSeats,
   type DemoPictureName,
 } from "@partyround/game-sdk/screen";
+export {
+  brandMarkSvg,
+  gameMarkSvg,
+  type MarkName,
+  markNames,
+  markSvg,
+  stageMarkSize,
+} from "./marks/marks.ts";
 export * from "./pictures.ts";
 export * from "./podium.ts";
 export * from "./prop-faces.ts";

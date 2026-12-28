@@ -34,6 +34,7 @@ export const roomCardOf = (links: DisplayLinks, room: Room, gameTitle: string): 
   code: room.code,
   joinUrl: links.joinUrlOf(room.code),
   gameTitle,
+  mode: room.mode,
   seatLimit: room.maxPlayers,
 });
 

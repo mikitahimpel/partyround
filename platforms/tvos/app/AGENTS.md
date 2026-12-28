@@ -35,6 +35,12 @@ The TV follows the approved 1920×1080 mockups (issue #140) and the website's 3D
 
 - Palette and type sizes live in `@partyround/display-model` (`stageColors`, `stageType`), the
   springs in `@partyround/tvos-ui` (`stage/motion.ts`); every animation respects Reduce Motion.
+- Each game has a colour pair (`gameColors` in `@partyround/tokens`) and an enamel token, and
+  PartyRound its logo: the site's three circles on a dark tile, given volume. `<Mark name size>` draws them from
+  `client/display/model/assets/marks`, built by
+  `client/display/model/scripts/build-marks.sh` from `src/marks/marks.ts`; rerun it after
+  changing a game colour. The header leads a game's label with its token and the brand with
+  the logo.
 - Every stage stands on a prop (`<Prop name box>`). Props ship once, in
   `client/display/model/assets/props`, built by
   `client/display/model/scripts/build-props.sh` from
@@ -69,8 +75,9 @@ localhost. `app.config.ts` holds the release identity: bundle id `app.partyround
 
 `../release/store/src/*.svg` are the sources of the layered app icon (back, middle, front at
 400×240, 800×480 and 1280×768; the 1280×768 stack is the App Store icon) and the Top Shelf
-images (1920×720 and 2320×720, @1x and @2x). They place the website's props from
-`platforms/web/app/static/images/props` on the TV's ground.
+images (1920×720 and 2320×720, @1x and @2x). The icon is the 3D room and props from
+`platforms/web/app/static/images/props` on the TV's ground; the Top Shelf adds the logo
+(`platforms/web/app/static/images/brand-mark.svg`), so rebuild the marks first when it changes.
 `platforms/tvos/release/store/build-store-assets.sh` (macOS, rsvg-convert and ffmpeg; run from the
 repo root) renders them into `../release/store/images`, which is committed; `app.config.ts` hands
 them to config-tv's `appleTVImages`, which writes them into the asset catalog on prebuild. The

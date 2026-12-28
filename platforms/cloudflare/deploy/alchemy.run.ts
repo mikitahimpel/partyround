@@ -31,6 +31,8 @@ const workerSecretNames = [
   "DIAGNOSTIC_TOKEN",
   "GOOGLE_AI_API_KEY",
   "ANTHROPIC_API_KEY",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
 ] as const;
 
 // Fails the stack before anything deploys when production's auth settings are missing or weak.
@@ -113,6 +115,8 @@ export default Alchemy.Stack(
       // A Worker in `env` becomes a service binding; the web Worker proxies /api through it.
       env: {
         API_WORKER: api,
+        // The login pages offer Google only when the API has its OAuth client.
+        GOOGLE_SIGN_IN: "GOOGLE_CLIENT_ID" in workerSecretEnv ? "on" : "off",
       },
       dev: {
         command:
