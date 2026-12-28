@@ -4,8 +4,7 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 
 ## Prerequisites
 
-- pnpm 11.x
-- Node.js 24 LTS for the pinned pnpm runtime
+- Nix with flakes: `nix develop` (or `direnv allow`) gives Node 26 and pnpm 11 from `flake.nix`
 - Cloudflare/Alchemy access for deployed environments
 
 ## Setup
@@ -54,7 +53,7 @@ pnpm dev:vite
 
 ## Checks
 
-Run the full gate before shipping:
+Run the full gate before shipping, with `nix run .#gate` or by hand:
 
 ```bash
 pnpm vpr check

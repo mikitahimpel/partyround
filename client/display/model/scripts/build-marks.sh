@@ -9,7 +9,7 @@
 #   assets/marks/icon/partyround-square.svg      the logo without corners, for that icon
 # Run it again after changing a game colour or a mark, then commit the results.
 #
-# Needs Node 24, rsvg-convert and ffmpeg with libwebp. Run from the repo root:
+# Needs Node 26, rsvg-convert and ffmpeg with libwebp. Run from the repo root:
 # client/display/model/scripts/build-marks.sh
 set -euo pipefail
 
