@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { Context, Layer, ManagedRuntime } from "effect";
+import { SyncSchedulerLive } from "./lib/runtime/sync-scheduler";
 import { HttpRouter, HttpServer } from "effect/http";
 import type { Env } from "./env";
 import { McpGate } from "./lib/platform/mcp/mcp-gate";
@@ -30,8 +31,12 @@ export class McpDO extends DurableObject {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     const memoMap = Layer.makeMemoMapUnsafe();
-    const services = mcpServicesFor(env);
-    const http = McpHttpLive.pipe(Layer.provide(services), Layer.provide(HttpServer.layerServices));
+    const services = mcpServicesFor(env).pipe(Layer.provideMerge(SyncSchedulerLive));
+    const http = McpHttpLive.pipe(
+      Layer.provide(services),
+      Layer.provide(HttpServer.layerServices),
+      Layer.provideMerge(SyncSchedulerLive),
+    );
     this.#handle = HttpRouter.toWebHandler(http, { memoMap }).handler;
     this.#runtime = ManagedRuntime.make(services, { memoMap });
   }

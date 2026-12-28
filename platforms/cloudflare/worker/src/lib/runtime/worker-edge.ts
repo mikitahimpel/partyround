@@ -11,6 +11,7 @@ import { MCP_PATH } from "../platform/mcp/mcp-server";
 import { unverifiedSubject } from "../platform/mcp/mcp-routing";
 import { AppServicesLive } from "./app-layer";
 import { PublicUrls } from "./public-urls";
+import { SyncSchedulerLive } from "./sync-scheduler";
 import { WorkerEnv } from "./worker-env";
 
 const MAX_BODY_KIBIBYTES = 128;
@@ -40,7 +41,10 @@ type WorkerEdge = {
 
 const makeEdge = (env: Env): WorkerEdge => {
   const memoMap = Layer.makeMemoMapUnsafe();
-  const services = AppServicesLive.pipe(Layer.provide(WorkerEnv.layer(env)));
+  const services = AppServicesLive.pipe(
+    Layer.provide(WorkerEnv.layer(env)),
+    Layer.provideMerge(SyncSchedulerLive),
+  );
   const apiLayer = HttpApiBuilder.layer(PartyRoundApi).pipe(
     Layer.provide(ApiHandlersLive),
     Layer.provide(AuthenticationLive),
@@ -48,6 +52,7 @@ const makeEdge = (env: Env): WorkerEdge => {
     Layer.provide(services),
     Layer.provide(BodyLimitLive),
     Layer.provide(HttpServer.layerServices),
+    Layer.provideMerge(SyncSchedulerLive),
   );
   const web = HttpRouter.toWebHandler(apiLayer, { memoMap });
   const runtime = ManagedRuntime.make(services, { memoMap });
@@ -56,7 +61,8 @@ const makeEdge = (env: Env): WorkerEdge => {
 
 const edges = new WeakMap<Env, WorkerEdge>();
 
-const edgeFor = (env: Env) => {
+/** The isolate's edge for `env`, built on first use and shared by every request after it. */
+export const edgeFor = (env: Env) => {
   const existing = edges.get(env);
   if (existing) return existing;
   const edge = makeEdge(env);

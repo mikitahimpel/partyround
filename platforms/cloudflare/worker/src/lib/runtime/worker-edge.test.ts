@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "@effect/vitest";
 import type { Env } from "../../env";
-import { handleWorkerRequest } from "./worker-edge";
+import { Effect, Scheduler } from "effect";
+import { syncScheduler } from "./sync-scheduler";
+import { edgeFor, handleWorkerRequest } from "./worker-edge";
 
 const makeEnv = () => {
   const roomFetch = vi.fn(async (_request: Request) => new Response("room"));
@@ -17,6 +19,14 @@ const makeEnv = () => {
 };
 
 describe("handleWorkerRequest", () => {
+  it("runs the shared runtime on the sync scheduler", async () => {
+    const { env } = makeEnv();
+
+    const scheduler = await edgeFor(env).runtime.runPromise(Effect.service(Scheduler.Scheduler));
+
+    expect(scheduler).toBe(syncScheduler);
+  });
+
   it("hands the WebSocket handshake to the room's Durable Object unchanged", async () => {
     const { env, roomFetch, idFromName } = makeEnv();
     const request = new Request("http://localhost/ws/room/ABC123?userId=u1", {
