@@ -98,6 +98,52 @@ export const GeneratedPack = Schema.Union([
 ]);
 export type GeneratedPack = typeof GeneratedPack.Type;
 
+// A pack made in conversation: the client keeps the whole exchange and the current plan, and
+// sends both with every turn, so the server holds no interview state.
+const INTERVIEW_TEXT_MAX = 2_000;
+// About a dozen interview questions and revisions each way; longer talks start afresh.
+const INTERVIEW_MESSAGES_MAX = 40;
+const INTERVIEW_CHOICES_MAX = 4;
+
+export const InterviewRole = Schema.Literals(["user", "assistant"]);
+export type InterviewRole = typeof InterviewRole.Type;
+
+export const InterviewMessage = Schema.Struct({
+  role: InterviewRole,
+  text: boundedText(1, INTERVIEW_TEXT_MAX),
+});
+export type InterviewMessage = typeof InterviewMessage.Type;
+
+export const PackInterviewTurn = Schema.Struct({
+  gameId: GameModeId,
+  // The language the host talks in; the pack's own language is one of the interview's answers.
+  locale: Locale,
+  messages: Schema.Array(InterviewMessage).check(Schema.isMaxLength(INTERVIEW_MESSAGES_MAX)),
+  plan: Schema.optional(PackDraft),
+});
+export type PackInterviewTurn = typeof PackInterviewTurn.Type;
+
+// The assistant either talks (a question with suggested answers, or an answer to the host's
+// question) or hands over a complete pack that already passes its game's rules.
+export const PackInterviewReply = Schema.TaggedUnion({
+  Reply: {
+    message: Schema.String,
+    choices: Schema.Array(Schema.String).check(Schema.isMaxLength(INTERVIEW_CHOICES_MAX)),
+  },
+  Plan: {
+    message: Schema.String,
+    choices: Schema.Array(Schema.String).check(Schema.isMaxLength(INTERVIEW_CHOICES_MAX)),
+    plan: PackDraft,
+  },
+});
+export type PackInterviewReply = typeof PackInterviewReply.Type;
+
+export const INTERVIEW_LIMITS = {
+  textMax: INTERVIEW_TEXT_MAX,
+  messagesMax: INTERVIEW_MESSAGES_MAX,
+  choicesMax: INTERVIEW_CHOICES_MAX,
+} as const;
+
 export const GameGuide = Schema.Struct({ gameId: GameModeId, authoringGuide: Schema.String });
 export type GameGuide = typeof GameGuide.Type;
 

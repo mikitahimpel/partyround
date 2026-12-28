@@ -52,6 +52,9 @@ export const LibraryHandlersLive = HttpApiBuilder.group(PartyRoundApi, "library"
       .handle("generatePack", ({ payload }) =>
         asOwner(GuestRefusal.generatePack, (owner) => generator.generate(owner, payload)),
       )
+      .handle("interviewPack", ({ payload }) =>
+        asOwner(GuestRefusal.generatePack, (owner) => generator.interview(owner, payload)),
+      )
       .handle("getPack", ({ params }) =>
         asOwner(GuestRefusal.useLibrary, (owner) => packs.get(owner, params.id)),
       )

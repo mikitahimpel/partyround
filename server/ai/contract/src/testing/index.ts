@@ -1,5 +1,6 @@
 import { Effect, Layer, type Option } from "effect";
 import { builtInDeck } from "@partyround/game-signal";
+import { PackInterviewReply } from "@partyround/protocol-library";
 import { AiGateway, type AiOperations } from "../ai-gateway";
 
 export const sampleQuestion = {
@@ -20,6 +21,13 @@ export const fakeAiOperations = (overrides: Partial<AiOperations> = {}): AiOpera
   draftQuiz: () => Effect.succeed({ questions: [sampleQuestion] }),
   chat: () => Effect.succeed({ reply: "Done" }),
   generateSignalDeck: ({ locale }) => Effect.succeed({ ...builtInDeck(locale), id: "ai:test" }),
+  interviewPack: () =>
+    Effect.succeed(
+      PackInterviewReply.cases.Reply.make({
+        message: "Who is playing?",
+        choices: ["Friends", "Family"],
+      }),
+    ),
   ...overrides,
 });
 

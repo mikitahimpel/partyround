@@ -49,6 +49,8 @@ const AI_QUOTAS = {
   "generate-quiz": { limit: 5, windowMs: 10 * 60 * 1000 },
   "quiz-chat": { limit: 20, windowMs: 10 * 60 * 1000 },
   "signal-deck": { limit: 5, windowMs: 10 * 60 * 1000 },
+  // A few questions and a handful of revisions per pack, two or three packs in ten minutes.
+  "pack-interview": { limit: 30, windowMs: 10 * 60 * 1000 },
   // Enough to illustrate a full 50-question quiz in one go, not enough to run a picture farm.
   "generate-image": { limit: 60, windowMs: 10 * 60 * 1000 },
 } as const;
