@@ -20,8 +20,9 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/game/quiz` — quiz components and `QuizRoom` (binds the quiz session atoms)
 - `$lib/modules/game/who-am-i` — who-am-i components and `WhoAmIRoom`
 - `$lib/modules/room` — room components, `roomKeyOf` and `signalOf`
-- `$lib/modules/display` — the `/display` TV dashboard (`DisplayScreen`, `DisplayShell`,
-  per-game stages, board projections) and the host's `PairDisplayDialog` and `PairRoomPicker`
+- `$lib/modules/display` — the `/display` TV dashboard (`DisplayScreen`, `DisplayShell`, the
+  `screen/` renderer of every screen primitive, board projections) and the host's
+  `PairDisplayDialog` and `PairRoomPicker`
 - `$lib/modules/auth` — auth forms and form-field drafts
 - `$lib/modules/dashboard` — dashboard components
 - `$lib/core` — credentials storage, auth action atoms, error messages

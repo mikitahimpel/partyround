@@ -14,8 +14,8 @@ What a display shows is decided outside this app, in framework-free packages the
   lobby seats, finished scene and status looks.
 - `@partyround/display-model` (`client/display/model`): boards, podium, clock, seats, palette,
   type scale, safe area and the props' measured faces.
-- `@partyround/display-<id>` (`client/display/games/<id>`): each game's title, eyebrow,
-  board, stage models and demo beats.
+- Each game's `BigScreen` (`games/<id>/src/big-screen`): title, eyebrow, standings, demo beats
+  and its moments as screen primitives (`@partyround/game-sdk/screen`).
 
 This app only draws them:
 
@@ -24,8 +24,8 @@ This app only draws them:
   the pairing screen to start it, hold it again to leave, or start in it with
   `EXPO_PUBLIC_PARTYROUND_DISPLAY=demo`.
 - `src/display/settings-store.ts`: display credentials in `Settings` (NSUserDefaults).
-- `src/games/tv-games.tsx` renders each `GameStage` with the game's own TV package
-  (`@partyround/tvos-<id>`).
+- `src/games/game-stage-view.tsx` draws any game's `StageScreen` with `StageScreenView`
+  (`@partyround/tvos-ui`, `src/screen`), the renderer of every screen primitive.
 - `src/room`: the room screen, lobby, countdown and final standings. `src/screens`: pairing and
   the status screens.
 
@@ -83,9 +83,9 @@ back layer and the Top Shelf images are rendered opaque, as App Store validation
 - `pnpm --filter tvos run ios`: build and run on a tvOS simulator (needs a tvOS runtime).
 - `pnpm --filter tvos run build`: Metro bundle (part of the gate's `pnpm -r build`).
 - `pnpm --filter tvos release`: TestFlight release, below.
-- Tests are the `tv` project in the root `vite.config.ts` (this app, `platforms/tvos/ui` and
-  `platforms/tvos/games/*`); the big-screen models run in the `display` project. They cover logic,
-  not rendering.
+- Tests are the `tv` project in the root `vite.config.ts` (this app and `platforms/tvos/ui`);
+  each game's big screen is tested in the `games` project, the display models in `display`.
+  They cover logic, not rendering.
 
 ## TestFlight
 

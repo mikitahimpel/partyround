@@ -146,7 +146,7 @@ interface BigScreen<View> {
   readonly title: string; //                       "Quiz", in the header
   readonly eyebrow: (view: View) => string; //     "Question 3 of 10", after the title
   readonly screen: (view: View, scene: Scene) => StageScreen;
-  readonly standings: (view: View, seats: Seats) => ReadonlyArray<Standing>; // the podium
+  readonly standings: (view: View, seats: Seats) => Standings; //               the podium
   readonly picturesAhead: (view: View) => ReadonlyArray<ImageRef>; //            preload
   readonly demo: ReadonlyArray<(startedAt: number) => View>; //                  demo beats
 }
