@@ -68,7 +68,6 @@
   .room-thumb--quiz .room-thumb__shape,
   .room-thumb--signal .room-thumb__shape {
     border-radius: var(--radius-sm);
-    transform: rotate(-8deg);
   }
 
   .room-thumb__chip {
