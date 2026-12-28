@@ -1,0 +1,61 @@
+import { Schema } from "effect";
+import {
+  makeClientMessageSchema,
+  makeDisplayEventSchema,
+  makePendingTimer,
+  makeRoomInputSchema,
+  makeRoomStateSchema,
+  makeRoomViewSchema,
+  makeServerMessageSchema,
+  type AnyGameDefinition,
+  type ClientMessage,
+  type DisplayEvent,
+  type PendingTimer,
+  type RoomInput,
+  type RoomState,
+  type ServerMessage,
+  type TaggedMessageSchema,
+} from "@partyround/game-sdk";
+
+export interface RoomRecord {
+  readonly config: unknown;
+  readonly room: RoomState<unknown>;
+  readonly timers: ReadonlyArray<PendingTimer<RoomInput<unknown>>>;
+  // A pack loaded before the game starts: the host's setup actions, applied once it does.
+  readonly setup?: ReadonlyArray<unknown>;
+}
+
+export interface GameCodecs {
+  readonly record: Schema.Codec<RoomRecord, unknown>;
+  readonly clientMessage: TaggedMessageSchema<ClientMessage<unknown>>;
+  readonly serverMessage: Schema.Codec<ServerMessage<unknown, unknown>, unknown>;
+  readonly roomView: Schema.Codec<RoomState<unknown>, unknown>;
+  readonly displayEvent: Schema.Codec<DisplayEvent<unknown>, unknown>;
+}
+
+const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
+  const { schemas } = definition;
+  const timer = makePendingTimer(makeRoomInputSchema(schemas.action));
+  return {
+    record: Schema.Struct({
+      config: schemas.config,
+      room: makeRoomStateSchema(schemas.state),
+      timers: Schema.Array(timer),
+      setup: Schema.optional(Schema.Array(schemas.action)),
+    }),
+    clientMessage: makeClientMessageSchema(schemas.action),
+    serverMessage: makeServerMessageSchema({ view: schemas.playerView, event: schemas.event }),
+    roomView: makeRoomViewSchema(schemas.playerView),
+    displayEvent: makeDisplayEventSchema(schemas.displayView),
+  };
+};
+
+const cache = new WeakMap<AnyGameDefinition, GameCodecs>();
+
+export const codecsFor = (definition: AnyGameDefinition): GameCodecs => {
+  const cached = cache.get(definition);
+  if (cached) return cached;
+  const codecs = makeCodecs(definition);
+  cache.set(definition, codecs);
+  return codecs;
+};

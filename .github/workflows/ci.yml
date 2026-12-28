@@ -50,10 +50,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # D1 migrations are immutable once locked; Alchemy applies them on deploy.
       - name: Check deployment safeguards
         run: |
-          node --test scripts/deploy/production-deploy.test.mjs
-          node scripts/deploy/validate-d1-migrations.mjs
+          pnpm --filter @partyround/cloudflare-deploy check:migrations
+          pnpm --filter @partyround/cloudflare-deploy test
 
       - name: Check formatting and lint
         run: pnpm vpr check

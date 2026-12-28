@@ -97,6 +97,6 @@ When components in `$lib/modules/...` render their own structural classes that d
 
 - Don't add dependencies. Use Tailwind 4, bits-ui, `@lucide/svelte`, existing tokens.
 - Don't refactor unrelated code. Stay in scope.
-- Never edit `apps/web/src/lib/paraglide/*` (generated).
+- Never edit `platforms/web/app/src/lib/paraglide/*` (generated).
 - For mobile auth-style flows: `min-height: 100dvh`, no scroll for the default state.
 - Save screenshots under `.context/screenshots/` as `{state}-{page}-{viewport}.png` (`before-` or `after-`).

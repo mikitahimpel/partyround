@@ -1,0 +1,30 @@
+{
+  "name": "@partyround/client-session",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-sdk": "workspace:*",
+    "@partyround/game-signal": "workspace:*",
+    "@partyround/game-who-am-i": "workspace:*",
+    "@partyround/protocol": "workspace:*",
+    "@partyround/protocol-auth": "workspace:*",
+    "@partyround/protocol-display": "workspace:*",
+    "@partyround/protocol-http": "workspace:*",
+    "@partyround/protocol-images": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

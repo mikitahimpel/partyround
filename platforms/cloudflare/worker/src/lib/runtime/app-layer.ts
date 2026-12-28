@@ -1,0 +1,88 @@
+import { Layer, Option } from "effect";
+import { QuizRepository } from "@partyround/server-ai";
+import {
+  ConnectedAppsService,
+  OAuthGrantRepository,
+  UserRepository,
+  UserService,
+} from "@partyround/server-auth";
+import { DisplayRepository, DisplayService, PairingSecrets } from "@partyround/server-display";
+import {
+  imageGeneratorPlaceholder,
+  ImageRepository,
+  ImageStoreLive,
+} from "@partyround/server-images";
+import {
+  GameNightRepository,
+  GameNightServiceLive,
+  PackGenerator,
+  PackPicturesLive,
+  PackRepository,
+  PackServiceLive,
+  RoomPlanServiceLive,
+} from "@partyround/server-library";
+import { RoomRepository, RoomServiceLive } from "@partyround/server-room";
+import { AuthAdapterLive } from "../platform/auth/auth-adapter";
+import { AuthServiceLive } from "../platform/auth/auth-service-live";
+import { databaseFromD1 } from "../platform/database";
+import { imageBucketFromR2, imageFetcherLive, imageGeneratorGeminiLive } from "../platform/images";
+import { AiQuotaLive } from "../platform/room/ai-quota";
+import { RoomGatewayLive } from "../platform/room/room-gateway";
+import { AiGatewayFromConfig } from "./ai-layer";
+import { AiConfig, AuthConfig, ImageConfig } from "./config";
+import { PublicUrls } from "./public-urls";
+import { WorkerEnv } from "./worker-env";
+
+const DatabaseLive = Layer.unwrap(WorkerEnv.useSync((env) => databaseFromD1(env.DB)));
+
+const RepositoriesLive = Layer.mergeAll(
+  RoomRepository.layer,
+  UserRepository.layer,
+  QuizRepository.layer,
+  DisplayRepository.layer,
+  PackRepository.layer,
+  GameNightRepository.layer,
+  OAuthGrantRepository.layer,
+  ImageRepository.layer,
+  AuthAdapterLive,
+).pipe(Layer.provide(DatabaseLive));
+
+const ImageBucketLive = Layer.unwrap(WorkerEnv.useSync((env) => imageBucketFromR2(env.IMAGES)));
+
+const ImageGeneratorLive = Layer.unwrap(
+  ImageConfig.useSync((config) =>
+    Option.match(config.model, {
+      onNone: () => imageGeneratorPlaceholder,
+      onSome: imageGeneratorGeminiLive,
+    }),
+  ),
+).pipe(Layer.provide(ImageConfig.layer));
+
+const ImagesLive = ImageStoreLive.pipe(
+  Layer.provide(Layer.mergeAll(ImageBucketLive, ImageGeneratorLive, imageFetcherLive)),
+);
+
+const LibraryServicesLive = GameNightServiceLive.pipe(Layer.provideMerge(PackServiceLive));
+
+export const CoreServicesLive = Layer.mergeAll(
+  AuthServiceLive,
+  RoomServiceLive,
+  UserService.layer,
+  DisplayService.layer,
+  LibraryServicesLive,
+  ConnectedAppsService.layer,
+).pipe(
+  Layer.provideMerge(ImagesLive),
+  Layer.provideMerge(RepositoriesLive),
+  Layer.provideMerge(PairingSecrets.layer),
+  Layer.provideMerge(PublicUrls.layer),
+  Layer.provideMerge(AuthConfig.layer),
+);
+
+const PlanningLive = Layer.mergeAll(RoomPlanServiceLive, PackGenerator.layer, PackPicturesLive);
+
+export const AppServicesLive = PlanningLive.pipe(
+  Layer.provideMerge(Layer.mergeAll(RoomGatewayLive, AiQuotaLive, AiGatewayFromConfig)),
+  Layer.provideMerge(CoreServicesLive),
+  Layer.provideMerge(AiConfig.layer),
+);

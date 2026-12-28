@@ -1,0 +1,25 @@
+{
+  "name": "@partyround/protocol",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/protocol-auth": "workspace:*",
+    "@partyround/protocol-display": "workspace:*",
+    "@partyround/protocol-http": "workspace:*",
+    "@partyround/protocol-images": "workspace:*",
+    "@partyround/protocol-library": "workspace:*",
+    "@partyround/protocol-room": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "typescript": "catalog:"
+  }
+}

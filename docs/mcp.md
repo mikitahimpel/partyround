@@ -120,18 +120,20 @@ enough for a fully illustrated 50-question quiz.
 
 ## How it works
 
-- `apps/server/src/lib/runtime/worker-edge.ts` routes `/mcp` to the user's `MCP_DO` Durable
-  Object (by the token's subject) and serves OAuth discovery under `/.well-known/*`. The web app
+- `platforms/cloudflare/worker/src/lib/runtime/worker-edge.ts` routes `/mcp` to the user's
+  `MCP_DO` Durable Object (by the token's subject) and serves OAuth discovery under `/.well-known/*`. The web app
   proxies `/api/*` and `/.well-known/oauth-*` to the API Worker.
-- `apps/server/src/mcp-do.ts` hosts the Effect `McpServer` (`effect/ai`): the sessionful MCP
-  revisions keep sessions in memory, so each user's requests reach one instance.
-- `apps/server/src/lib/modules/mcp` defines the tools (`Tool`/`Toolkit` with Effect Schemas),
-  resources, the prompt, the request gate (token, grant, quota) and the scopes. The library
+- `platforms/cloudflare/worker/src/mcp-do.ts` hosts the Effect `McpServer` (`effect/ai`): the
+  sessionful MCP revisions keep sessions in memory, so each user's requests reach one instance.
+  The request gate (token, grant, quota) and the transport are in
+  `platforms/cloudflare/worker/src/lib/platform/mcp`.
+- `server/mcp` (`@partyround/server-mcp`) defines the tools (`Tool`/`Toolkit` with Effect
+  Schemas), resources, the prompt, the quota and the scopes. The library
   tools call the same `PackService`, `GameNightService` and `RoomPlanService` as the web app,
   and their parameters reuse the protocol's `PackDraft` and each game's `PackContent`.
 - OAuth is `@better-auth/mcp` (built on `@better-auth/oauth-provider`) with the `jwt` plugin:
   dynamic client registration, PKCE, JWT access tokens bound to the `/api/mcp` resource. The
-  consent screen is `apps/web/src/routes/oauth/consent`.
+  consent screen is `platforms/web/app/src/routes/oauth/consent`.
 
 ### Local development
 
