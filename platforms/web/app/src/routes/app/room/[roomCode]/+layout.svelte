@@ -3,7 +3,12 @@
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
   import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
-  import { connectionFor, credentialsAtom, roomAtom } from "@partyround/client-session";
+  import {
+    connectionFor,
+    credentialsAtom,
+    roomAtom,
+    roomViewAtom,
+  } from "@partyround/client-session";
   import type { GameModeId } from "@partyround/schema";
   import {
     RoomFrame,
@@ -23,7 +28,7 @@
   const registry = getAtomRegistry();
 
   const roomCode = $derived(page.params.roomCode ?? "");
-  const roomResult = $derived(fromAtom(roomAtom(roomCode)));
+  const roomResult = $derived(fromAtom(roomViewAtom(roomCode)));
   const credentials = fromAtom(credentialsAtom);
   const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
   const loadFailed = $derived(AsyncResult.isFailure(roomResult.current));
