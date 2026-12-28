@@ -1,45 +1,29 @@
-# Server App Rules
+# Cloudflare Worker
 
-## Module Imports
+The API Worker, the room and MCP Durable Objects, and the Cloudflare and better-auth
+implementations of the server's contracts. Backend logic lives in `server/*`
+(`docs/architecture.md`); this package wires it to the platform.
 
-Never import from module internals. Always import through the module's `index.ts`.
+## Where things are
 
-```ts
-// WRONG — importing from module internals
-import { RoomService } from "$lib/modules/room/room-service";
-import { RoomStore } from "$lib/modules/game/room-store";
+- `src/worker.ts`, `src/room-do.ts`, `src/mcp-do.ts`: the entry points Alchemy deploys.
+- `src/lib/http` — `HttpApiBuilder` group handlers, the `Authentication` middleware, `toApiError`
+- `src/lib/runtime` — `WorkerEnv`, typed `Config` services, `app-layer.ts` (the one place the
+  server's Layers are composed), `ai-layer.ts`, the Worker edge
+- `src/lib/platform` — what implements a server contract on Cloudflare:
+  - `database.ts`: `databaseFromD1`, `databaseFromDurableObjectStorage`
+  - `images.ts`: the R2 `ImageBucket`, the fetch-based `ImageFetcher` and Gemini wiring
+  - `room/`: `RoomGatewayLive` and `AiQuotaLive` over the `ROOM_DO` namespace
+  - `auth/`: the better-auth adapter and `AuthServiceLive` (better-auth sessions, guest tokens)
+  - `ai/`: Anthropic and Google language-model Layers
+  - `mcp/`: the MCP gate (OAuth), routing by token subject, the HTTP transport and the
+    registrations of `@partyround/server-mcp`'s tools, resources and prompt
+- `src/lib/core` — auth helpers for the room Durable Object
+- `src/test-support` — the HTTP and MCP harnesses; fakes and fixtures re-exported from the
+  server packages' `/testing` exports
 
-// CORRECT — import through module index
-import { RoomService } from "$lib/modules/room";
-import { RoomStore } from "$lib/modules/game";
-```
-
-Module paths:
-
-- `$lib/modules/auth` — better-auth integration, session lookup
-- `$lib/modules/user` — user lookups
-- `$lib/modules/room` — room lifecycle, membership, `RoomGateway` and `AiQuota` (Durable Object clients)
-- `$lib/modules/game` — the room host (WS handler, room store, connections), AI services, `AiGateway`
-- `$lib/modules/library` — content packs, game nights, AI pack generation and room plans
-  (`RoomPlanService`: start a night, next game, load a pack into a room)
-- `$lib/modules/image` — pictures for packs: `ImageStore` (bytes sniffed and size-checked, R2
-  `IMAGES` plus the D1 `images` table), `ImageGenerator` (Gemini, a placeholder PNG without a
-  key) and the SSRF-safe `ImageFetcher` for MCP's `upload_image`
-- `$lib/modules/display` — display pairing (`DisplayService`, the pure pairing machine) for TVs
-- `$lib/core` — auth helpers and shared errors for the room Durable Object
-- `$lib/http` — `HttpApiBuilder` group handlers, the `Authentication` middleware, `toApiError`
-- `$lib/runtime` — `WorkerEnv`, typed `Config` services, the layer graph and the Worker edge
-
-## Module File Layout
-
-Each module under `src/lib/modules/<name>/` follows the same shape:
-
-```
-<name>-service.ts     # Business logic (Context.Service with a static layer)
-<name>-repository.ts  # Data access  (Context.Service with a static layer)
-<name>-errors.ts      # Schema.TaggedError classes
-index.ts              # Public surface — re-export everything
-```
+Import server code through each package's `exports` (`@partyround/server-room`,
+`@partyround/server-library-contract`, ...), never by path.
 
 ## HTTP
 
@@ -60,13 +44,14 @@ Co-locate tests as `<file>.test.ts` next to the source.
 
 - Services and repositories are `Context.Service` classes with a static `layer`.
 - Errors are `Schema.TaggedError` subclasses living in `<module>-errors.ts`. Never `throw` inside an Effect chain — fail with a tagged error and let the caller handle it.
-- Compose layers once, in `src/lib/runtime/app-layer.ts`, and provide them at the edge (Worker, DO entry point). Inner code only depends on tags.
+- Compose layers once, in `src/lib/runtime/app-layer.ts`, and provide them at the edge (Worker,
+  DO entry point). Server packages only depend on tags.
 
 ## Games and the WebSocket protocol
 
-- Game rules live in `packages/games/*` as pure state machines; the server never holds rules.
+- Game rules live in `games/*` as pure state machines; the server never holds rules.
   See `docs/GAME_MODULES.md`.
-- `room-do.ts` and `modules/game/ws-handler.ts` are a thin host: decode the `ClientMessage`,
+- `room-do.ts` and the room host in `server/room/live/src/host` are thin: decode the `ClientMessage`,
   run the room machine's `transition`, persist the record (`RoomStore`, Effect SQL on the
   Durable Object's SQLite), broadcast a per-player `Snapshot` plus the events.
 - Message schemas come from `@partyround/game-sdk` (`makeClientMessageSchema`,
@@ -79,5 +64,5 @@ Co-locate tests as `<file>.test.ts` next to the source.
 - Mock dependencies with `Layer.succeed(Tag, stub)` — no import mocks, no `vi.mock` of internal modules.
 - Write new tests with `@effect/vitest` (`it.effect`). Endpoint tests send real Requests through
   `makeTestApi` (`src/test-support/api-harness.ts`), which serves `PartyRoundApi` over fakes.
-- Room host tests run on real SQLite through `room-host.test-support.ts` (node:sqlite behind the
+- Room host tests (in `server/room/live`) run on real SQLite through `room-host.test-support.ts` (node:sqlite behind the
   Durable Object `SqlStorage` interface).

@@ -17,20 +17,17 @@ Every version lives in the pnpm `catalog:` in `pnpm-workspace.yaml`; package man
 
 ## Repository Structure
 
-The target layout and its rules are in `docs/architecture.md` (migration: #153). Current layout:
+The layout and its seven dependency rules are in `docs/architecture.md`; read it before adding a
+package or an import across packages. `tools/dependency-rules` enforces the rules in
+`pnpm vpr check`.
 
 ```
-apps/
-  server/             # HttpApi handlers, services and room Durable Object
-  web/                # SvelteKit frontend
-packages/
-  server/db/          # Drizzle schemas, migrations, the Database service
-  shared/protocol/    # The HTTP contract (Effect HttpApi): groups, payloads, status errors
-  shared/schema/      # Shared domain types & WS message schemas (Effect Schema)
-  shared/design-tokens/ # Colour, type, spacing, radius, elevation, motion tokens + tokens.css
-  web/ui/             # Svelte design-system components (@partyround/ui)
-  client/session/     # Framework-free session: RoomSocket, connection and room machines, atoms
-  client/atom-svelte/ # Svelte 5 adapter: fromAtom, useAtomAction
+contracts/   schema, tokens, protocol/<feature> (HttpApi groups), protocol/api (PartyRoundApi)
+server/      db, <feature>/contract + <feature>/live (room, library, images, ai), display, auth, mcp
+client/      session (atoms, RoomSocket), display/{model,screen,games/<id>}
+games/       sdk, quiz, who-am-i, signal, registry
+platforms/   cloudflare/{worker,deploy}, web/{app,ui,atom-svelte}, tvos/{app,ui,games,release}
+tools/       dependency-rules
 ```
 
 ## Commands
@@ -45,15 +42,18 @@ Run under Node 24.
 
 ## Architecture & Conventions
 
-### Backend module structure (`apps/server/src/lib/modules/`)
+### Backend packages
+
+A server feature is `server/<feature>` or, when another feature uses it, a pair:
 
 ```
-module/
-  index.ts              # Re-exports everything
-  <name>-service.ts     # Business logic (Context.Service with a static layer)
-  <name>-repository.ts  # Data access (Context.Service with a static layer)
-  <name>-errors.ts      # Schema.TaggedError classes
+<feature>/contract/src   # tags with explicit shapes, errors, `testing/` fakes for neighbours
+<feature>/live/src       # <name>-service.ts exports <Name>Live = Layer.effect(<Name>, ...),
+                         # repositories as Context.Service with a static layer
 ```
+
+Platform implementations (D1, R2, Durable Objects, better-auth, AI providers) and every Layer
+composition live in `platforms/cloudflare/worker`; see its `AGENTS.md`.
 
 ### Effect 4
 
@@ -68,8 +68,9 @@ and v3 package names (`@effect/platform`, `@effect/sql*`, `@effect/ai`) no longe
 - Schema: `Schema.Literals([...])`, `Schema.Union([...])`, `Schema.Record(key, value)`, checks
   with `.check(Schema.isMaxLength(n), ...)`, decode with `Schema.decodeUnknownResult` or
   `Schema.decodeUnknownEffect`.
-- Database access goes through `Database.use((db) => ...)` from `@partyround/server-db`
-  (`Database.fromD1`, `Database.fromDurableObjectStorage`, `Database.fromClient` in tests).
+- Database access goes through `Database.use((db) => ...)` from `@partyround/server-db`; the
+  worker provides it with `databaseFromD1`, tests with `memoryDatabase`
+  (`@partyround/server-db/testing`).
 
 ### Key patterns
 
@@ -82,10 +83,10 @@ and v3 package names (`@effect/platform`, `@effect/sql*`, `@effect/ai`) no longe
 
 ### SvelteKit 3
 
-- Config lives in `apps/web/vite.config.ts` (`sveltekit({ ... })`); there is no `svelte.config.js`.
+- Config lives in `platforms/web/app/vite.config.ts` (`sveltekit({ ... })`); there is no `svelte.config.js`.
 - `$lib` is kept through the plugin's `alias` until the move to `#lib` imports.
 - Hook types come from `@sveltejs/kit/hooks`; private env vars are declared in
-  `apps/web/src/env.ts` and read from `$app/env/private`.
+  `platforms/web/app/src/env.ts` and read from `$app/env/private`.
 
 ### Naming
 
@@ -102,6 +103,7 @@ and v3 package names (`@effect/platform`, `@effect/sql*`, `@effect/ai`) no longe
 
 ### Testing
 
-- Server: co-located `*.test.ts`, mock with `Layer.succeed` (no import mocks)
+- Server: co-located `*.test.ts`, mock with `Layer.succeed` (no import mocks); a neighbour's
+  fakes come from its `/testing` export
 - Web: `@testing-library/svelte`, props or an atom registry wrapper; see
-  `apps/web/AGENTS.md`
+  `platforms/web/app/AGENTS.md`

@@ -3,13 +3,14 @@
 > The target layout, where games move to `games/` and draw through screen primitives, is in
 > [architecture.md](architecture.md).
 
-Every PartyRound game is a package under `packages/games/<name>`. It exports one `GameDefinition`:
+Every PartyRound game is a package under `games/<name>`. It exports one `GameDefinition`:
 pure functions and Effect schemas, with no I/O, no clock and no randomness of its own. The room
-Durable Object (`apps/server/src/room-do.ts`) is a host. It stores the state, delivers messages,
+Durable Object (`platforms/cloudflare/worker/src/room-do.ts`, with the host in
+`server/room/live/src/host`) is a host. It stores the state, delivers messages,
 fires timers and sends each player their own view. It knows nothing about any specific game.
 
 ```
-packages/games/
+games/
   core/       @partyround/game-sdk   contract, room lifecycle, protocol, timers, test helpers
   who-am-i/   @partyround/game-who-am-i
   quiz/       @partyround/game-quiz
@@ -104,27 +105,32 @@ through `DisplaySessionMachine` into `Waiting | Showing { view } | Revoked`. The
 at `/display` (`$lib/modules/display`); the host pairs and revokes screens from the room's TV
 button, or from `/app/pair?code=…`, which the pairing QR code opens.
 
-The Apple TV app (`apps/tv`) reads the same atoms through `@effect/atom-react`. Each game ships
-its TV view as its own package, `packages/games/<name>/tv` (`@partyround/game-<name>-tv`): a
-`TvGame` from `@partyround/tvos-ui` with the stage drawn in the middle of the screen, the board for
-the side rail and podium, and demo beats. Its `./model` entry (title, board, demo) has no
-react-native import, so it is tested in Node.
+The big screen's model of each game lives in `client/display/games/<name>`
+(`@partyround/display-<name>`): title, eyebrow, board, stage models and demo beats, with no UI
+import, so it is tested in Node. `client/display/screen` (`@partyround/client-display`) projects
+the live session onto `TvScreen`. The Apple TV app (`platforms/tvos/app`) reads the same atoms
+through `@effect/atom-react` and draws each game with its own package,
+`platforms/tvos/games/<name>` (`@partyround/tvos-<name>`), on the stage kit in
+`@partyround/tvos-ui`. The second step of #153 replaces both per-game packages with screen
+primitives in `games/sdk` (see [architecture.md](architecture.md)).
 
 ## Adding a game
 
-1. Add the id to `GameModeId` in `packages/shared/schema/src/domain/game-state.ts`.
-2. Create `packages/games/<name>` (copy `package.json` and `tsconfig.json` from `who-am-i`)
-   with `schema.ts`, `transition.ts`, `view.ts`, `definition.ts` and `index.ts`.
-3. Register it in `packages/games/registry/src/index.ts`. The registry is checked against
-   `GameModeId`, so a missing or mismatched entry is a type error.
-4. Add the package to the typecheck list in the root `vite.config.ts`. Tests under
-   `packages/games/*/src` are picked up by the `games` project.
-5. On the web, map its views onto rows in `apps/web/src/lib/modules/game/core/room-rows.ts` and
-   add its screens under `apps/web/src/lib/modules/game/<name>`. For the TV, add a session to
-   `displaySessions` and a stage under `apps/web/src/lib/modules/display/stage`.
-6. For the Apple TV, create `packages/games/<name>/tv` (copy it from `who-am-i/tv`), add a
-   `GameStage` case in `apps/tv/src/display/tv-screen.ts`, an entry in `liveScreens`
-   (`apps/tv/src/display/live-display.ts`) and a case in `apps/tv/src/games/tv-games.tsx`. The
+1. Add the id to `GameModeId` in `contracts/schema/src/domain/game-state.ts`.
+2. Create `games/<name>` (copy `package.json` and `tsconfig.json` from `who-am-i`) with
+   `schema.ts`, `transition.ts`, `view.ts`, `definition.ts` and `index.ts`. It may import only
+   `@partyround/game-sdk` and `@partyround/schema`.
+3. Register it in `games/registry/src/index.ts`. The registry is checked against `GameModeId`,
+   so a missing or mismatched entry is a type error. Tests under `games/*/src` are picked up by
+   the `games` project, and its `typecheck` script by `pnpm vpr typecheck`.
+4. On the web, add the game to `platforms/web/app/src/lib/modules/game/registry.ts` with its
+   screens under `platforms/web/app/src/lib/modules/game/<name>`.
+5. For the big screen, create `client/display/games/<name>` (copy it from `who-am-i`), add a
+   session to `displaySessions` (`client/session`), a `GameStage` case in
+   `client/display/screen/src/tv-screen.ts` and `games.ts`, an entry in `liveScreens`
+   (`client/display/screen/src/live-display.ts`), a stage under
+   `platforms/web/app/src/lib/modules/display/games/<name>`, and for the Apple TV a package
+   `platforms/tvos/games/<name>` with a case in `platforms/tvos/app/src/games/tv-games.tsx`. The
    matches are exhaustive, so a missing case is a type error.
 
 The server needs no change.
@@ -143,5 +149,5 @@ Games are pure, so the tests call `transition` directly:
   player's view never shows their own secret.
 
 `Counter` in `@partyround/game-sdk/testing` is a minimal game for testing the room machine
-and the host. `apps/server/src/lib/modules/game/ws-handler.test.ts` plays full rounds through
+and the host. `server/room/live/src/host/ws-handler.test.ts` plays full rounds through
 the host with an in-memory SQLite database and `TestClock`.

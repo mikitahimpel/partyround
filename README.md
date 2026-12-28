@@ -96,8 +96,11 @@ Local D1 is managed through the Cloudflare/Alchemy dev flow. The app expects the
 ## Structure
 
 ```text
-apps/web                 SvelteKit UI and Cloudflare adapter
-apps/server              Hono routes, auth, AI, and room Durable Object
-packages/server/db       Drizzle schema and database layers
-packages/shared/schema   Shared validation and game schemas
+contracts/   schema, design tokens and the HTTP protocol, one package per feature
+server/      backend logic per feature (room, library, images, ai, display, auth, mcp), the db
+client/      session atoms and the big-screen models, framework-free
+games/       the game SDK, each game, and the registry
+platforms/   cloudflare (Worker, Durable Objects, deploy), web (SvelteKit), tvos (Apple TV)
 ```
+
+The layout and its dependency rules are in [docs/architecture.md](docs/architecture.md).

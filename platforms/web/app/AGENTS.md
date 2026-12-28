@@ -52,7 +52,7 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 
 ## Styles
 
-Default to scoped `<style>` blocks on the component that owns the markup. Do not add new rules to `apps/web/src/app.css`.
+Default to scoped `<style>` blocks on the component that owns the markup. Do not add new rules to `src/app.css`.
 
 Design tokens come from `@partyround/tokens` (generated `tokens.css`, loaded through
 `@partyround/ui/foundation.css`). Use the `--color-*`, `--text-<role>`, `--space-*`, `--radius-*`,
