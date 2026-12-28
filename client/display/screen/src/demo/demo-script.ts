@@ -27,8 +27,8 @@ const START_COUNTDOWN_MS = 3_000;
 const ROUND_TIMER_MS = 30_000;
 const RECONNECT_ATTEMPT = 2;
 const GAVE_UP_ATTEMPTS = 5;
-// The demo shows and links to the real production origin; partyround.app is not this project's.
-const DEMO_WEB_URL = "https://partyround.gimpelllll.workers.dev";
+// The demo shows and links to the real production origin.
+const DEMO_WEB_URL = "https://partyround.day";
 const DEMO_SEAT_LIMIT = 8;
 
 const room = (title: string): RoomCard => ({

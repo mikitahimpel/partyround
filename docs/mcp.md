@@ -5,7 +5,7 @@ ask for something like "prepare the materials for three game nights for my compa
 each game's rules, writes the content, saves validated packs to your Library and assembles game
 nights in your account.
 
-- Endpoint: `https://partyround.app/api/mcp` (Streamable HTTP)
+- Endpoint: `https://partyround.day/api/mcp` (Streamable HTTP)
 - Sign-in: OAuth 2.1 with your PartyRound account. The client registers itself; you approve it
   on a consent screen.
 - Disconnect any time from the dashboard: **Connected apps** › **Disconnect**. The app loses
@@ -16,7 +16,7 @@ nights in your account.
 ### Claude.ai and Claude Desktop
 
 1. Open **Settings › Connectors › Add custom connector**.
-2. Name it `PartyRound` and paste `https://partyround.app/api/mcp`.
+2. Name it `PartyRound` and paste `https://partyround.day/api/mcp`.
 3. Click **Connect**, log in to PartyRound if asked, and **Allow** on the consent screen.
 
 Claude Desktop shares the connectors of your Claude account.
@@ -24,7 +24,7 @@ Claude Desktop shares the connectors of your Claude account.
 ### Claude Code
 
 ```sh
-claude mcp add --transport http partyround https://partyround.app/api/mcp
+claude mcp add --transport http partyround https://partyround.day/api/mcp
 ```
 
 Then run `/mcp` in Claude Code, pick `partyround` and authenticate. Claude Code opens the

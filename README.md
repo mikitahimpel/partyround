@@ -25,7 +25,7 @@ key: `GOOGLE_AI_API_KEY` uses Gemini, `ANTHROPIC_API_KEY` uses Claude, and Googl
 when both are present.
 
 - `BETTER_AUTH_SECRET` for stable session signing in real environments
-- `BETTER_AUTH_URL` for the deployed app origin, for example `https://partyround.app`
+- `BETTER_AUTH_URL` for the deployed app origin, `https://partyround.day/api/auth` in production
 - `BETTER_AUTH_TRUSTED_ORIGINS` for additional browser origins, as a comma-separated list
 - `GOOGLE_AI_API_KEY` for quiz and role generation
 - `ANTHROPIC_API_KEY` as the fallback AI provider

@@ -12,19 +12,19 @@ describe("app config", () => {
   });
 
   it("derives the API from the web origin unless it is set", () => {
-    const config = readAppConfig({ webUrl: "https://partyround.app/" });
-    expect(config.apiUrl).toBe("https://partyround.app/api");
+    const config = readAppConfig({ webUrl: "https://partyround.day/" });
+    expect(config.apiUrl).toBe("https://partyround.day/api");
     const split = readAppConfig({ webUrl: "https://a.test", apiUrl: "https://api.test/v1/" });
     expect(split.apiUrl).toBe("https://api.test/v1");
   });
 
   it("refuses a URL that is not http or https", () => {
-    expect(() => readAppConfig({ webUrl: "partyround.app" })).toThrow();
+    expect(() => readAppConfig({ webUrl: "partyround.day" })).toThrow();
     expect(() => readAppConfig({ display: "kiosk" })).toThrow();
   });
 
   it("starts in the demo when asked to", () => {
-    const config = readAppConfig({ webUrl: "https://partyround.app", display: "demo" });
+    const config = readAppConfig({ webUrl: "https://partyround.day", display: "demo" });
     expect(config.startsIn).toBe("demo");
   });
 });
