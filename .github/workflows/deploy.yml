@@ -49,6 +49,7 @@ jobs:
             platforms/cloudflare/deploy/.env.deploy.pass
             platforms/cloudflare/deploy/.env.production.pass
           optional: |
+            ANTHROPIC_API_KEY
             GOOGLE_AI_API_KEY
           token: ${{ secrets.PROTON_PASS_PERSONAL_ACCESS_TOKEN }}
 

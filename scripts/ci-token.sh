@@ -16,7 +16,7 @@ set -euo pipefail
 
 repo=mikitahimpel/partyround
 env_name=production
-token_name=partyround-ci-production
+token_name="PartyRound CI"
 root=$(cd "$(dirname "$0")/.." && pwd)
 env_files=(
   "$root/platforms/cloudflare/deploy/.env.deploy.pass"
@@ -68,7 +68,7 @@ JSON
 
 # Prints the token's create or renew output, which holds the token, only into the pipe.
 issue_token() {
-  if admin_pass personal-access-token list | grep -qw -- "$token_name"; then
+  if admin_pass personal-access-token list | grep -qF -- "$token_name"; then
     admin_pass personal-access-token renew --personal-access-token-name "$token_name" \
       --expiration "$expiration"
   else
