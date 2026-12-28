@@ -9,6 +9,9 @@ import { stageMigrations } from "./src/d1-migrations.ts";
 import { productionAuthConfig } from "./src/production-config.ts";
 
 const PRODUCTION_STAGE = "production";
+// The production web Worker's own domain; www redirects to it. Dev stages keep workers.dev only,
+// and production keeps its workers.dev URL too.
+const PRODUCTION_DOMAIN = { name: "partyround.day", redirects: ["www.partyround.day"] };
 
 const IMAGES = Cloudflare.R2.Bucket("partyround-images");
 const ROOM_DO = Cloudflare.Workers.DurableObject<RoomDO>("ROOM_DO");
@@ -62,6 +65,7 @@ export default Alchemy.Stack(
   // the root package.json scripts and the deploy workflow run it.
   Effect.gen(function* () {
     yield* checkProductionConfig;
+    const stage = yield* Alchemy.Stage;
     const workerSecretEnv = yield* loadWorkerSecretEnv;
     const DB = yield* declareDatabase;
     const Api = Cloudflare.Worker("partyround-api", {
@@ -90,6 +94,7 @@ export default Alchemy.Stack(
       command: "pnpm --filter @partyround/web build",
       outdir: "platforms/web/app/.cloudflare/output/v1/workers/default/assets",
       main: "./platforms/web/app/worker.ts",
+      ...(stage === PRODUCTION_STAGE ? { domain: PRODUCTION_DOMAIN } : {}),
       compatibility: {
         date: "2024-09-23",
         flags: ["nodejs_compat"],

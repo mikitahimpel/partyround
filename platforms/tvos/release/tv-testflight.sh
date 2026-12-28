@@ -15,9 +15,8 @@ set -euo pipefail
 
 readonly TEAM_ID="2666YPBJTB"
 readonly SCHEME="PartyRound"
-# The web Worker's workers.dev origin until the project has its own domain.
-readonly PRODUCTION_WEB_URL="https://partyround.gimpelllll.workers.dev"
-readonly PRODUCTION_API_URL="https://partyround.gimpelllll.workers.dev/api"
+readonly PRODUCTION_WEB_URL="https://partyround.day"
+readonly PRODUCTION_API_URL="https://partyround.day/api"
 readonly KEPT_BUILDS=3
 
 usage() {

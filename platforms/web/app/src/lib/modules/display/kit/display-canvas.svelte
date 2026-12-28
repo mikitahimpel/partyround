@@ -8,6 +8,7 @@
 
   let { children }: { children: Snippet } = $props();
 
+  // The box the canvas fits into: the window, less whatever the page around it keeps for itself.
   let viewportWidth = $state(CANVAS_WIDTH);
   let viewportHeight = $state(CANVAS_HEIGHT);
   const scale = $derived(
@@ -15,14 +16,17 @@
   );
 </script>
 
-<svelte:window bind:innerWidth={viewportWidth} bind:innerHeight={viewportHeight} />
-
 <!-- A screen that is not 16:9 shows the canvas letterboxed on the same warm ground. -->
-<div class="viewport" style="background: {stageColors.ground}">
+<div
+  class="viewport"
+  style="background: {stageColors.ground}"
+  bind:clientWidth={viewportWidth}
+  bind:clientHeight={viewportHeight}
+>
   <div
     class="canvas"
-    style="width: {CANVAS_WIDTH}px; height: {CANVAS_HEIGHT}px; transform: scale({scale});
-      background: {stageColors.ground}; color: {stageColors.text}"
+    style="width: {CANVAS_WIDTH}px; height: {CANVAS_HEIGHT}px;
+      transform: translate(-50%, -50%) scale({scale}); background: {stageColors.ground}; color: {stageColors.text}"
   >
     {@render children()}
   </div>
@@ -30,16 +34,16 @@
 
 <style>
   .viewport {
-    position: fixed;
+    position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
     overflow: hidden;
   }
 
+  /* Centred by its own box, so a canvas wider than the viewport is not pushed off to one side. */
   .canvas {
-    position: relative;
-    flex: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
     overflow: hidden;
     font-family:
       -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", Inter, system-ui,

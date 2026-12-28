@@ -4,7 +4,7 @@ import { hostOf } from "./url-host.ts";
 
 describe("hostOf", () => {
   it("keeps only the host of a link", () => {
-    expect(hostOf("https://partyround.app/join/ABCD")).toBe("partyround.app");
+    expect(hostOf("https://partyround.day/join/ABCD")).toBe("partyround.day");
     expect(hostOf("http://localhost:5173/app/pair?code=K7Q2")).toBe("localhost:5173");
   });
 });

@@ -13,10 +13,9 @@ import { ImageFetcher } from "./image-fetcher";
 import { ImageRepository, type ImageRecord } from "./image-repository";
 
 const KEY_PREFIX = "images/";
-// Pictures are never removed on their own. A room copies its pack's content, image ids included,
-// so deleting or editing a pack must not take pictures from a game in progress; nor may a copy of
-// the pack lose them. TODO: sweep pictures no pack has named for 30 days, once packs record when
-// they last named each id; until then owners delete pictures with `DELETE /images/:id`.
+// Pictures are never removed here when a pack drops them: a room copies its pack's content, image
+// ids included, so a game in progress must keep them. Owners delete with `DELETE /images/:id`;
+// the Image sweep workflow removes what nothing has named for 30 days (docs/operations.md).
 const ALT_MAX_LENGTH = 200;
 
 const keyOf = (id: string) => `${KEY_PREFIX}${id}`;

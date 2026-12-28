@@ -83,6 +83,17 @@ const internal = (error: DomainError) => {
   );
 };
 
+const AI_UNAVAILABLE_MESSAGE = "The AI helper is unavailable right now; try again later";
+
+// The provider's reason (quota, billing, an outage) is for the logs, not for players.
+const aiUnavailable = (error: AiGenerationError) => {
+  const correlationId = crypto.randomUUID();
+  return Effect.logError("AI generation failed", Cause.fail(error)).pipe(
+    Effect.annotateLogs({ correlationId, errorTag: error._tag }),
+    Effect.andThen(Effect.fail(new ServiceUnavailable({ message: AI_UNAVAILABLE_MESSAGE }))),
+  );
+};
+
 const translate = Match.type<DomainError>().pipe(
   Match.tagsExhaustive({
     AuthError: () => Effect.fail(new Unauthorized({ message: "Not authenticated" })),
@@ -120,7 +131,7 @@ const translate = Match.type<DomainError>().pipe(
       Effect.fail(new ServiceUnavailable({ message: "The picture could not be drawn; try again" })),
     ImageStorageError: internal,
     DatabaseError: internal,
-    AiGenerationError: internal,
+    AiGenerationError: aiUnavailable,
     RoomGatewayError: internal,
   }),
 );
