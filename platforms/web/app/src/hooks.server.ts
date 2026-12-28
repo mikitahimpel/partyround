@@ -7,6 +7,7 @@ import {
 } from "@sveltejs/kit/hooks";
 import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
 import { fetchApi } from "$lib/server/api-proxy";
+import { canonicalUrlOf } from "$lib/server/canonical-host";
 import { paraglideMiddleware } from "$lib/paraglide/server";
 import { buildAuthPageHref } from "$lib/modules/auth/intent";
 import { handleTheme } from "$lib/modules/theme/theme-hook";
@@ -166,7 +167,19 @@ const handleAuth: Handle = async ({ event, resolve }) => {
   return resolve(event);
 };
 
+const PERMANENT_REDIRECT = 301;
+
+const handleCanonicalHost: Handle = ({ event, resolve }) => {
+  const canonical = canonicalUrlOf(event.url);
+  if (canonical === undefined) return resolve(event);
+  return new Response(null, {
+    status: PERMANENT_REDIRECT,
+    headers: { location: canonical.href },
+  });
+};
+
 export const handle: Handle = sequence(
+  handleCanonicalHost,
   handleSecurityHeaders,
   handleDevPreviewRoutes,
   handleParaglide,
