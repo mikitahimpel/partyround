@@ -31,11 +31,10 @@ const PARTNER_LIGHT_STEP = 0.09;
 const PARTNER_LIGHT_CHROMA = 0.8;
 const PARTNER_SHADE_STEP = -0.1;
 
-const TEAL_HUE = 190;
-const ROSE_HUE = 12;
-const MARIGOLD_HUE = 84;
-const COBALT_HUE = 256;
-const LIME_HUE = 125;
+// The props' own paint: a muted teal, a terracotta, an ochre gold and the cream of their tiles.
+const TEAL_HUE = 193;
+const OCHRE_HUE = 76;
+const CREAM_HUE = 85;
 
 const tone = (color: Oklch, step: number, chroma: number): Oklch =>
   oklch(color.l + step, color.c * chroma, color.h);
@@ -53,13 +52,15 @@ function gameColors(base: Oklch, partner: Oklch): GameColors {
 }
 
 /**
- * Hues sit far apart (teal, tomato, cobalt) so a glance tells the games apart on a phone or a
- * TV across the room. Quiz takes the coral accent's hue: the brand colour is one of the games.
+ * The three colours the 3D props are painted in (teal, terracotta, ochre gold), so a game's
+ * token sits next to its illustration as one set. They are still far enough apart to tell the
+ * games apart on a TV across the room. Quiz takes the coral accent's hue: the brand colour is
+ * one of the games.
  */
 export const games: Readonly<Record<GameColorKey, GameColors>> = {
-  "who-am-i": gameColors(oklch(0.63, 0.12, TEAL_HUE), oklch(0.75, 0.15, ROSE_HUE)),
-  quiz: gameColors(oklch(0.66, 0.19, CORAL_HUE), oklch(0.85, 0.15, MARIGOLD_HUE)),
-  signal: gameColors(oklch(0.56, 0.16, COBALT_HUE), oklch(0.88, 0.17, LIME_HUE)),
+  "who-am-i": gameColors(oklch(0.6, 0.085, TEAL_HUE), oklch(0.93, 0.045, CREAM_HUE)),
+  quiz: gameColors(oklch(0.63, 0.15, CORAL_HUE), oklch(0.93, 0.045, CREAM_HUE)),
+  signal: gameColors(oklch(0.7, 0.12, OCHRE_HUE), oklch(0.5, 0.075, TEAL_HUE)),
 };
 
 /** The metal and the base every game token and the logo share, taken from the props. */

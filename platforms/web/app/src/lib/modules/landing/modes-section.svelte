@@ -28,6 +28,7 @@
       duration={m.landing_home_modes_quiz_duration()}
       pill={m.landing_home_modes_pill_live()}
       image="/images/props/quiz-podium-stage-cutout.png"
+      webpImage="/images/props/quiz-podium-stage-cutout.webp"
     />
     <ModeCard
       mark="signal"
@@ -37,7 +38,8 @@
       players={m.landing_home_modes_signal_players()}
       duration={m.landing_home_modes_signal_duration()}
       pill={m.landing_home_modes_pill_live()}
-      image="/images/props/signal-board.svg"
+      image="/images/props/signal-stage-cutout.png"
+      webpImage="/images/props/signal-stage-cutout.webp"
     />
   </div>
 </PublicSection>
