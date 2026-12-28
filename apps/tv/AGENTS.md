@@ -60,7 +60,7 @@ Read at bundle time from `EXPO_PUBLIC_*` variables (`src/config/app-config.ts`):
 - `EXPO_PUBLIC_PARTYROUND_DISPLAY=demo`: start in the demo instead of pairing.
 
 Release bundles (Xcode's Release configuration) also read `apps/tv/.env.production`: production
-(`https://partyround.app`, API at `/api`) and always live, never the demo. Debug builds keep
+(`https://partyround.gimpelllll.workers.dev`, API at `/api`; partyround.app is not ours) and always live, never the demo. Debug builds keep
 localhost. `app.config.ts` holds the release identity: bundle id `app.partyround.tv`, team
 `2666YPBJTB`, version `1.0.0`, `ITSAppUsesNonExemptEncryption = NO`, and the build number from
 `PARTYROUND_TV_BUILD_NUMBER` (the release script sets it; `1` otherwise).
