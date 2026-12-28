@@ -1,6 +1,6 @@
 <script lang="ts">
   import "../app.css";
-  import { startClientSession } from "$lib/core";
+  import { setCapabilities, startClientSession } from "$lib/core";
   import { Toaster } from "@partyround/ui/toast";
   import {
     CommandPalette,
@@ -16,6 +16,9 @@
   const themeStore = createThemeStore(decodePreference(data.themePreference));
 
   startClientSession();
+  $effect.pre(() => {
+    setCapabilities({ imageGeneration: data.imageGeneration });
+  });
   setPaletteController(createPaletteController());
   setThemeStore(themeStore);
 </script>

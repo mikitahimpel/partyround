@@ -9,4 +9,8 @@ export const variables = defineEnvVars({
     description: '"on" when the API Worker has a Google OAuth client, so the login pages offer it',
     schema: (value: string | undefined) => value,
   },
+  IMAGE_GENERATION: {
+    description: '"on" when the API Worker can draw pictures (it has a Google AI key)',
+    schema: (value: string | undefined) => value,
+  },
 });

@@ -8,7 +8,7 @@ import {
 } from "@partyround/server-auth";
 import { DisplayRepository, DisplayService, PairingSecrets } from "@partyround/server-display";
 import {
-  imageGeneratorPlaceholder,
+  imageGeneratorUnavailable,
   ImageRepository,
   ImageStoreLive,
 } from "@partyround/server-images";
@@ -52,7 +52,7 @@ const ImageBucketLive = Layer.unwrap(WorkerEnv.useSync((env) => imageBucketFromR
 const ImageGeneratorLive = Layer.unwrap(
   ImageConfig.useSync((config) =>
     Option.match(config.model, {
-      onNone: () => imageGeneratorPlaceholder,
+      onNone: () => imageGeneratorUnavailable,
       onSome: imageGeneratorGeminiLive,
     }),
   ),

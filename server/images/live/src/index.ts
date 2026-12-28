@@ -4,6 +4,7 @@ export {
   DEFAULT_IMAGE_MODEL,
   imageGeneratorGemini,
   imageGeneratorPlaceholder,
+  imageGeneratorUnavailable,
   type ImageModelConfig,
 } from "./image-generator";
 export { placeholderPng, PLACEHOLDER_SIZE } from "./image-placeholder";
