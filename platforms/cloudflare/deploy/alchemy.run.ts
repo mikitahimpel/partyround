@@ -9,9 +9,10 @@ import { stageMigrations } from "./src/d1-migrations.ts";
 import { productionAuthConfig } from "./src/production-config.ts";
 
 const PRODUCTION_STAGE = "production";
-// The production web Worker's own domain; www redirects to it. Dev stages keep workers.dev only,
-// and production keeps its workers.dev URL too.
-const PRODUCTION_DOMAIN = { name: "partyround.day", redirects: ["www.partyround.day"] };
+// The production web Worker's own domain. www is a plain alias that the web app's hooks redirect
+// to the apex: Alchemy's `redirects` adds a zone ruleset, which the deploy token may not edit.
+// Dev stages keep workers.dev only, and production keeps its workers.dev URL too.
+const PRODUCTION_DOMAIN = { name: "partyround.day", aliases: ["www.partyround.day"] };
 
 const IMAGES = Cloudflare.R2.Bucket("partyround-images");
 const ROOM_DO = Cloudflare.Workers.DurableObject<RoomDO>("ROOM_DO");
