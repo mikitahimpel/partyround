@@ -88,7 +88,7 @@ back layer and the Top Shelf images are rendered opaque, as App Store validation
 - `pnpm --filter tvos run native:prebuild`: generate `ios/` for tvOS (gitignored) and install pods.
 - `pnpm --filter tvos run ios`: build and run on a tvOS simulator (needs a tvOS runtime).
 - `pnpm --filter tvos run build`: Metro bundle (part of the gate's `pnpm -r build`).
-- `pnpm --filter tvos release`: TestFlight release, below.
+- `nix run .#tv-testflight` (repo root): TestFlight release, below.
 - Tests are the `tv` project in the root `vite.config.ts` (this app and `platforms/tvos/ui`);
   each game's big screen is tested in the `games` project, the display models in `display`.
   They cover logic, not rendering.
@@ -99,23 +99,25 @@ Everything for a release lives in `platforms/tvos/release`: `tv-testflight.sh`, 
 references in `.env.testflight.pass`, and the store art.
 
 ```sh
-pnpm --filter tvos release
+nix run .#tv-testflight
 ```
 
-`release` runs `pp run --env-file ../release/.env.testflight.pass -- ../release/tv-testflight.sh`.
+The app runs, on the flake's Node, pnpm and CocoaPods,
+`pp run --env-file platforms/tvos/release/.env.testflight.pass -- platforms/tvos/release/tv-testflight.sh`
+(`pnpm --filter tvos release` does the same on whatever toolchain the shell has).
 The script archives commit `HEAD` from a fresh detached worktree (`pnpm install
 --frozen-lockfile`, `expo prebuild --clean` in `platforms/tvos/app`), signs automatically through
 the App Store Connect API key (`-allowProvisioningUpdates` with `-authenticationKey*`), checks the
 archive (build number, encryption flag, production URL in the bundle), then exports with `method
 app-store-connect` and `destination upload`.
 
-- `--build <n>` (`pnpm --filter tvos release --build <n>`) sets `CFBundleVersion`; the default is
+- `--build <n>` (`nix run .#tv-testflight -- --build <n>`) sets `CFBundleVersion`; the default is
   the UTC time as `YYMMDDHHMM`, so a later build always has a larger number. The marketing
   version comes from `app.config.ts`.
 - The key comes only from the environment: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_CONTENT`
   (the `.p8`, base64). `platforms/tvos/release/.env.testflight.pass` holds their `pass://`
-  references (the team-wide key in `Memoxia/TestFlight`). The key file lives in the build folder
-  only while the script runs.
+  references (the team-wide key in `PartyRound/TestFlight`, `docs/secrets.md`). The key file
+  lives in the build folder only while the script runs.
 - `pnpm --filter tvos release:unsigned` archives with `CODE_SIGNING_ALLOWED=NO` and uploads
   nothing; it needs no key.
 - Logs and the archive go to `~/.local/state/partyround/testflight/<build>-<sha>/`; the last

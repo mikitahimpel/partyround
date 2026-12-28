@@ -8,6 +8,7 @@ import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
 import { DisplayService } from "@partyround/server-display";
+import { recordHostArrival } from "./lib/core/host-arrival";
 import { consumeQuota, RoomService, type AiQuotaState } from "@partyround/server-room-contract";
 import {
   connect,
@@ -150,20 +151,26 @@ export class RoomDO extends DurableObject {
       server.close(1008, "Not admitted");
       return new Response(Cause.pretty(exit.cause), { status: 403 });
     }
-    if (user.id === room.createdBy) this.ctx.waitUntil(this.#hostOpened(user.id, room.code));
+    this.ctx.waitUntil(this.#recordArrival(room, user.id));
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  // The host has this room open now: the TVs linked to their account move to it. A failure
-  // only leaves those TVs where they were, so it never holds up the host's own connection.
-  async #hostOpened(userId: string, roomCode: string): Promise<void> {
-    const record = DisplayService.use((displays) => displays.hostOpened(userId, roomCode));
-    await Effect.runPromiseExit(
-      record.pipe(
+  // A host opening their own room moves the TVs linked to their account to it. A failure only
+  // leaves those TVs where they were, so it never holds up the connection, but it is reported:
+  // a TV that does not follow is otherwise a silent bug.
+  async #recordArrival(room: Room, userId: string): Promise<void> {
+    const exit = await Effect.runPromiseExit(
+      recordHostArrival(room, userId).pipe(
         Effect.provide(buildWorkerLayer(this.#env)),
         Effect.provideService(Scheduler.Scheduler, syncScheduler),
       ),
     );
+    if (Exit.isFailure(exit)) {
+      console.error(
+        `Recording room ${room.code} as its host's open room failed:`,
+        Cause.pretty(exit.cause),
+      );
+    }
   }
 
   // Browsers cannot set headers on a WebSocket handshake, so the display's id and token come in

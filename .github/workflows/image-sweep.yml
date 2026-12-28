@@ -29,24 +29,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 11.0.5
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: pnpm
+      # Node and pnpm from flake.nix, the versions CI and the owner run.
+      - name: Set up Node and pnpm
+        uses: ./.github/actions/nix-toolchain
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Load secrets from Proton Pass
+        uses: ./.github/actions/proton-pass-env
+        with:
+          env-files: platforms/cloudflare/deploy/.env.deploy.pass
+          token: ${{ secrets.PROTON_PASS_PERSONAL_ACCESS_TOKEN }}
 
       - name: Sweep
         run: pnpm --filter @partyround/cloudflare-deploy sweep:images
         env:
           SWEEP_MODE: ${{ inputs.mode }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

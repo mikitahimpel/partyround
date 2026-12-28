@@ -1,0 +1,31 @@
+name: Proton Pass environment
+description: >
+  Resolves the pass:// references of env files with a read-only Proton Pass personal access token
+  and exports them, masked, to the job's later steps, with the files' plain values. A reference
+  that does not resolve fails the step unless its name is listed in `optional`.
+
+inputs:
+  env-files:
+    description: Env files of NAME=value or NAME=pass://vault/item/field lines, one per line, relative to the workspace
+    required: true
+  optional:
+    description: Names, one per line, that may stay unset when their reference does not resolve
+    required: false
+    default: ""
+  token:
+    description: The environment's PROTON_PASS_PERSONAL_ACCESS_TOKEN (scripts/ci-token.sh)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Load secrets from Proton Pass
+      shell: bash
+      env:
+        ENV_FILES: ${{ inputs.env-files }}
+        OPTIONAL_NAMES: ${{ inputs.optional }}
+        PROTON_PASS_PERSONAL_ACCESS_TOKEN: ${{ inputs.token }}
+        PASS_CLI_VERSION: 2.8.1
+        PASS_CLI_SHA256_LINUX_X86_64: d7589cee24326cb8cf839636e979afcfcbbe6518ac6c8d5d903ec613104b1bfe
+        PASS_CLI_SHA256_MACOS_AARCH64: dd601161729ab9df322168da17da8e17d348a5cd8d4d681d938fe36a4dff938b
+      run: '"$GITHUB_ACTION_PATH/load.sh"'

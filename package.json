@@ -5,7 +5,8 @@
   "scripts": {
     "alchemy": "alchemy",
     "auth:cloudflare": "alchemy profile edit --add Cloudflare",
-    "dev": "alchemy dev platforms/cloudflare/deploy/alchemy.run.ts",
+    "dev": "pp run --env-file .env.pass -- alchemy dev platforms/cloudflare/deploy/alchemy.run.ts",
+    "secrets:check": "scripts/check-secrets.sh",
     "dev:vite": "cd platforms/web/app && pnpm exec vp dev",
     "vpr": "vp run",
     "deploy": "alchemy deploy platforms/cloudflare/deploy/alchemy.run.ts",
@@ -28,8 +29,8 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": ">=24 <25",
+    "node": ">=26.15.0 <27",
     "pnpm": ">=11 <12"
   },
-  "packageManager": "pnpm@11.0.5"
+  "packageManager": "pnpm@11.27.0"
 }
