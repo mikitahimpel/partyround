@@ -26,17 +26,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 11.27.0
-          run_install: false
-
-      - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1
-        with:
-          node-version: "26"
-          cache: true
+      # Node and pnpm from flake.nix, the versions agents and the owner run.
+      - name: Set up Node and pnpm
+        uses: ./.github/actions/nix-toolchain
 
       - name: Restore Vite+ task cache
         uses: actions/cache@v4
