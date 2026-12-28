@@ -1,10 +1,11 @@
 import { Cause, Option } from "effect";
 import { credentialsAtom } from "@partyround/client-session";
-import { Unauthorized, NotFound } from "@partyround/protocol-http";
+import { GameInProgress, NotFound, Unauthorized } from "@partyround/protocol-http";
 import { afterEach, describe, expect, test } from "vitest";
 import { forgetGuest, saveCredentials } from "./credentials";
 import {
   guestClaims,
+  isGameInProgress,
   isGuest,
   isGuestTokenStale,
   isUnauthorized,
@@ -44,6 +45,12 @@ describe("guest tokens on the client", () => {
     );
     expect(isUnauthorized(Cause.fail(new NotFound({ message: "Room not found" })))).toBe(false);
     expect(isUnauthorized(Cause.die(new Error("offline")))).toBe(false);
+  });
+
+  test("recognises a join refused because the game is running", () => {
+    const running = Cause.fail(new GameInProgress({ message: "The game has already started" }));
+    expect(isGameInProgress(running)).toBe(true);
+    expect(isGameInProgress(Cause.fail(new NotFound({ message: "Room not found" })))).toBe(false);
   });
 });
 

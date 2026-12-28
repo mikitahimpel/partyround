@@ -7,7 +7,13 @@
   import { Exit } from "effect";
   import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import { joinRoomAtom } from "@partyround/client-session";
-  import { causeMessage, lastGuestName, rememberGuestName, saveCredentials } from "$lib/core";
+  import {
+    causeMessage,
+    isGameInProgress,
+    lastGuestName,
+    rememberGuestName,
+    saveCredentials,
+  } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -33,7 +39,9 @@
       payload: { code: roomCode, displayName: trimmedName },
     });
     if (Exit.isFailure(exit)) {
-      submitError = causeMessage(exit.cause, m.auth_guest_join_submit_error_default());
+      submitError = isGameInProgress(exit.cause)
+        ? m.auth_guest_join_game_in_progress()
+        : causeMessage(exit.cause, m.auth_guest_join_submit_error_default());
       return;
     }
     saveCredentials({ userId: exit.value.userId, token: exit.value.token }, registry);

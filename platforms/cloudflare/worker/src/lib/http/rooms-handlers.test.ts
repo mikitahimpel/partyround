@@ -187,11 +187,24 @@ describe("POST /rooms/:code/join", () => {
     }),
   );
 
-  it.effect("refuses a game that is no longer waiting", () =>
+  it.effect("refuses a closed room", () =>
     Effect.gen(function* () {
       const { send } = joinHarness(Admission.Closed());
       const answer = yield* send({ method: "POST", path: "/rooms/ABC123/join", body: joinBody });
       expect(answer.body).toMatchObject({ message: "Room is not accepting players" });
+    }),
+  );
+
+  it.effect("tells a newcomer the game has started, as its own error", () =>
+    Effect.gen(function* () {
+      const { send, createGuestSession } = joinHarness(Admission.GameInProgress());
+      const answer = yield* send({ method: "POST", path: "/rooms/ABC123/join", body: joinBody });
+      expect(answer.status).toBe(409);
+      expect(answer.body).toMatchObject({
+        _tag: "GameInProgress",
+        message: "The game has already started",
+      });
+      expect(createGuestSession).not.toHaveBeenCalled();
     }),
   );
 

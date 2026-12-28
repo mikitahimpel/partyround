@@ -66,13 +66,17 @@ export const rememberGuestName = (name: string) => {
 
 export const lastGuestName = (): string => storage()?.getItem(LAST_NAME_KEY) ?? "";
 
-/** True when a request failed because the server no longer accepts the session. */
-export const isUnauthorized = (cause: Cause.Cause<unknown>): boolean =>
+const failedWith = (cause: Cause.Cause<unknown>, tag: string): boolean =>
   Option.match(Cause.findErrorOption(cause), {
     onNone: () => false,
     onSome: (error) =>
-      typeof error === "object" &&
-      error !== null &&
-      "_tag" in error &&
-      error._tag === "Unauthorized",
+      typeof error === "object" && error !== null && "_tag" in error && error._tag === tag,
   });
+
+/** True when a request failed because the server no longer accepts the session. */
+export const isUnauthorized = (cause: Cause.Cause<unknown>): boolean =>
+  failedWith(cause, "Unauthorized");
+
+/** True when a join was refused because the room's game is running. */
+export const isGameInProgress = (cause: Cause.Cause<unknown>): boolean =>
+  failedWith(cause, "GameInProgress");

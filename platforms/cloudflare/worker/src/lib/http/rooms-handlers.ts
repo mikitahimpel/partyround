@@ -6,6 +6,7 @@ import { AuthService } from "@partyround/server-auth";
 import {
   Admission,
   RoomFullError,
+  RoomGameInProgressError,
   RoomGateway,
   RoomNotAcceptingPlayersError,
   RoomService,
@@ -24,6 +25,7 @@ const admitOrFail = (code: string) =>
   Admission.$match({
     Admitted: () => Effect.void,
     RoomFull: () => Effect.fail(new RoomFullError({ code })),
+    GameInProgress: () => Effect.fail(new RoomGameInProgressError({ code })),
     Closed: () => Effect.fail(new RoomNotAcceptingPlayersError({ code })),
   });
 

@@ -15,8 +15,10 @@ export {
   saveCredentials,
   startClientSession,
 } from "./credentials";
+export { renewGuestSession, type GuestRenewal } from "./guest-renewal";
 export {
   guestClaims,
+  isGameInProgress,
   isGuest,
   isGuestToken,
   isGuestTokenStale,
