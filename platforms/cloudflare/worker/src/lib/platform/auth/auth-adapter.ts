@@ -157,8 +157,10 @@ const makeAuthAdapter = Effect.gen(function* () {
       basePath: "/auth",
       emailAndPassword: { enabled: true },
       socialProviders: socialProviders(config),
-      // Google verifies the address it returns, so signing in with Google reaches the account
-      // that address already has rather than failing on the taken email.
+      // Linking stays on for a signed-in user, but better-auth will not attach Google to an
+      // existing account whose address was never verified (`requireLocalEmailVerified`): someone
+      // could have registered another person's address with a password to take their account
+      // over. Such a sign-in comes back with `account_not_linked`, which the login page explains.
       account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
       onAPIError: { onError: recordAuthApiError },
       plugins: [bearer(), jwt(), mcpProvider(urls)],

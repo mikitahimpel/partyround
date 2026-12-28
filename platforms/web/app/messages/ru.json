@@ -946,5 +946,6 @@
   "auth_google_error": "Вход через Google не завершился. Попробуйте ещё раз или войдите по почте.",
   "auth_google_divider": "или",
   "public_footer_privacy": "Конфиденциальность",
-  "public_footer_terms": "Условия"
+  "public_footer_terms": "Условия",
+  "auth_google_existing_account": "На эту почту уже есть аккаунт PartyRound с паролем. Войдите по паролю ниже."
 }
