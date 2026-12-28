@@ -12,6 +12,9 @@ type Showcase = Extract<StageScreen, { readonly _tag: "Showcase" }>;
 
 const CARD_WIDTH = 640;
 const PROP_BOX = { width: 560, height: 520 };
+// A showcase title is one line beside the card; a long one shrinks a little rather than leave a
+// word alone on a second line.
+const TITLE_SHRINK = 0.75;
 
 /** A prop on its card beside a title, a line and the players' pills; a footer under both. */
 export function ShowcaseScreen({ screen, seats }: { screen: Showcase; seats: Seats }) {
@@ -22,7 +25,9 @@ export function ShowcaseScreen({ screen, seats }: { screen: Showcase; seats: Sea
           <Prop name={screen.prop} box={PROP_BOX} />
         </StageCard>
         <View style={styles.copy}>
-          <StageText role="headline">{screen.title}</StageText>
+          <StageText role="headline" numberOfLines={1} shrinkTo={TITLE_SHRINK}>
+            {screen.title}
+          </StageText>
           <StageText role="lead" color={stageColors.textMuted}>
             {screen.detail}
           </StageText>

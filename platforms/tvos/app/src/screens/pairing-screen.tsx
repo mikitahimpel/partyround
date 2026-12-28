@@ -2,11 +2,9 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   clockLabel,
   Eyebrow,
-  faceFrame,
-  fitCodeSize,
-  fitProp,
+  faceSizeIn,
+  fitCodeOnFace,
   Prop,
-  propShapes,
   QrCode,
   secondsUntil,
   type Size,
@@ -25,13 +23,13 @@ import { Brand } from "../room/room-header.tsx";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
 
 const CODE_PROP = "invite-code-tile";
-// Half of the 1760 pt between the safe-area sides, less half the gap between the columns.
-const CODE_PROP_BOX: Size = { width: 850, height: 620 };
+// Half of the 1740 pt between the 90 pt safe-area sides, less half the gap between the columns.
+const CODE_PROP_BOX: Size = { width: 840, height: 610 };
 const COLUMN_GAP = 60;
 // Big enough for a phone to read from the sofa, about 3 m from a 55-65" screen.
 const QR_SIZE = 260;
-// The design's size for the code; six of the widest glyphs still fit the face at about 140 pt.
-const CODE_FONT_SIZE = 170;
+// The design's size for a short code; longer ones shrink to stay inside the board's face.
+const CODE_FONT_SIZE = 150;
 // Wide tracking keeps similar glyphs (8/B, 0/O) apart when read from the sofa.
 const CODE_TRACKING = 8;
 // The address is the one thing to type on the phone, so it reads as large as a title.
@@ -44,16 +42,13 @@ type PairingScreenProps = {
   readonly expiresAt: number;
 };
 
-const codeFaceWidth = (): number => {
-  const face = propShapes[CODE_PROP].face;
-  return face === null ? 0 : faceFrame(face, fitProp(CODE_PROP, CODE_PROP_BOX)).width;
-};
+const CODE_FACE = faceSizeIn(CODE_PROP, CODE_PROP_BOX) ?? { width: 0, height: 0 };
 
-// A longer pairing code shrinks to stay on the tile's face.
+// Sized from the measured face, so any code keeps even room around it on the board.
 const codeStyle = (code: string) => {
-  const size = fitCodeSize({
+  const size = fitCodeOnFace({
     code,
-    width: codeFaceWidth() - CODE_TRACKING,
+    face: CODE_FACE,
     size: CODE_FONT_SIZE,
     tracking: CODE_TRACKING,
   });
@@ -98,6 +93,22 @@ function Steps({ pairUrl }: { readonly pairUrl: string }) {
   );
 }
 
+/** The other way in, as one unit: the code to scan, and beside it what scanning does. */
+function ScanBlock({ pairUrl }: { readonly pairUrl: string }) {
+  const copy = useTvCopy().pairing;
+  return (
+    <View style={styles.scan}>
+      <QrCode value={pairUrl} size={QR_SIZE} />
+      <View style={styles.scanText}>
+        <StageText role="label">{copy.scanTitle}</StageText>
+        <StageText role="lead" color={stageColors.textMuted}>
+          {copy.scanDetail(hostOf(pairUrl))}
+        </StageText>
+      </View>
+    </View>
+  );
+}
+
 function CodeTile({ code, expiresIn }: { readonly code: string; readonly expiresIn: string }) {
   return (
     <View style={styles.codeColumn}>
@@ -134,12 +145,7 @@ export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) 
           <Eyebrow label={copy.eyebrow} dot={stageColors.live} />
           <StageText role="title">{copy.headline}</StageText>
           <Steps pairUrl={pairUrl} />
-          <View style={styles.scan}>
-            <QrCode value={pairUrl} size={QR_SIZE} />
-            <StageText role="body" color={stageColors.textMuted} style={styles.scanNote}>
-              {copy.scan}
-            </StageText>
-          </View>
+          <ScanBlock pairUrl={pairUrl} />
         </View>
         <CodeTile code={code} expiresIn={expiresIn} />
       </Animated.View>
@@ -159,7 +165,8 @@ const styles = StyleSheet.create({
     lineHeight: ADDRESS_FONT_SIZE * 1.1,
     fontWeight: "800",
   },
-  scan: { flexDirection: "row", alignItems: "center", gap: 32, marginTop: 8 },
-  scanNote: { flex: 1 },
+  scan: { flexDirection: "row", gap: 36, marginTop: 12 },
+  // The title starts level with the code's top edge and the sentence ends inside its height.
+  scanText: { flex: 1, gap: 12 },
   codeColumn: { width: CODE_PROP_BOX.width, alignItems: "center", gap: 16 },
 });

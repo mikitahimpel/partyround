@@ -9,7 +9,8 @@ export interface TvCopy {
     readonly openOnPhone: string;
     readonly chooseTv: string;
     readonly enterCode: string;
-    readonly scan: string;
+    readonly scanTitle: string;
+    readonly scanDetail: (host: string) => string;
     readonly expiresIn: (clock: string) => string;
   };
   readonly lobby: {
@@ -53,7 +54,9 @@ const en: TvCopy = {
     openOnPhone: "On your phone, open",
     chooseTv: "Open your room and choose TV",
     enterCode: "Enter this code",
-    scan: "Or scan this with your phone's camera.",
+    scanTitle: "Or scan with your phone",
+    scanDetail: (host) =>
+      `Your phone opens ${host} with your rooms. Tap Show here on the one for this TV.`,
     expiresIn: (clock) => `Code expires in ${clock}`,
   },
   lobby: {
@@ -94,7 +97,9 @@ const ru: TvCopy = {
     openOnPhone: "На телефоне открой",
     chooseTv: "Открой комнату и выбери «ТВ»",
     enterCode: "Введи этот код",
-    scan: "Или отсканируй камерой телефона.",
+    scanTitle: "Или отсканируй телефоном",
+    scanDetail: (host) =>
+      `Откроется ${host} со списком твоих комнат. Нажми «Показать здесь» у нужной.`,
     expiresIn: (clock) => `Код действует ещё ${clock}`,
   },
   lobby: {
