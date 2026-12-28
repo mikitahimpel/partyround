@@ -12,11 +12,12 @@ const PRODUCTION_STAGE = "production";
 // The production web Worker's own domain. www is a plain alias that the web app's hooks redirect
 // to the apex: Alchemy's `redirects` adds a zone ruleset, which the deploy token may not edit.
 // Dev stages keep workers.dev only, and production keeps its workers.dev URL too.
-// D1 answers from its primary only (read replication is off), and `partyround-db` lives in Dallas
-// (`served_by_colo: DFW` in a query's metadata). Every API request runs a few D1 queries in a row,
-// so the API Worker runs in the cloud region next to it: one long hop from the web Worker instead
-// of one per query. Smart Placement would need steady traffic from many places to decide.
-const API_PLACEMENT = { mode: "targeted", region: "gcp:us-south1" } as const;
+// D1 answers from its primary only (read replication is off), and every API request runs a few
+// D1 queries in a row, so the API Worker runs in the cloud region next to the database: one hop
+// from the web Worker instead of one per query. `partyround-db-eu` is served from Frankfurt
+// (`served_by_colo: FRA` in a query's metadata). Smart Placement would need steady traffic from
+// many places to decide.
+const API_PLACEMENT = { mode: "targeted", region: "gcp:europe-west3" } as const;
 
 // Logs and traces for every invocation. Traces show each subrequest (fetch, D1, Durable Object,
 // service binding) with its timing, which is what tells where a stalled request waits.
@@ -65,12 +66,27 @@ const loadWorkerSecretEnv = Effect.gen(function* () {
 
 // The D1 resource applies these on every deploy and dev run, before the Worker that binds it.
 // A stack may only fail with a ConfigError, so a broken lock or unreadable file is a defect.
+const DATABASE = "partyround-db-eu";
+// Production's data was copied from `partyround-db` (Dallas) to `partyround-db-eu` (eastern
+// Europe, near the players) on 2026-12-28, after a Time Travel bookmark and an export. The old
+// database stays declared, protected and unbound until it is deliberately removed: dropping the
+// declaration would let Alchemy delete it, and giving the same name a new location hint would
+// make Alchemy delete it before creating the new one.
+const LEGACY_DATABASE = "partyround-db";
+
 const declareDatabase = Effect.gen(function* () {
   const migrations = yield* stageMigrations().pipe(Effect.orDie);
-  return Cloudflare.D1.Database("partyround-db", {
-    name: "partyround-db",
+  const isProduction = (yield* Alchemy.Stage) === PRODUCTION_STAGE;
+  if (isProduction) {
+    yield* Cloudflare.D1.Database(LEGACY_DATABASE, { name: LEGACY_DATABASE, migrations }).pipe(
+      Alchemy.RemovalPolicy.protect(),
+    );
+  }
+  return Cloudflare.D1.Database(DATABASE, {
+    name: DATABASE,
+    primaryLocationHint: "eeur",
     migrations,
-  });
+  }).pipe(Alchemy.RemovalPolicy.protect(isProduction));
 });
 
 export default Alchemy.Stack(
