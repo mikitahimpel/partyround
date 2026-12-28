@@ -18,6 +18,15 @@ const PRODUCTION_STAGE = "production";
 // of one per query. Smart Placement would need steady traffic from many places to decide.
 const API_PLACEMENT = { mode: "targeted", region: "gcp:us-south1" } as const;
 
+// Logs and traces for every invocation. Traces show each subrequest (fetch, D1, Durable Object,
+// service binding) with its timing, which is what tells where a stalled request waits.
+const OBSERVABILITY = {
+  enabled: true,
+  headSamplingRate: 1,
+  logs: { enabled: true, invocationLogs: true, headSamplingRate: 1, persist: true },
+  traces: { enabled: true, headSamplingRate: 1, persist: true },
+};
+
 const PRODUCTION_DOMAIN = { name: "partyround.day", aliases: ["www.partyround.day"] };
 
 const IMAGES = Cloudflare.R2.Bucket("partyround-images");
@@ -81,6 +90,7 @@ export default Alchemy.Stack(
       name: "partyround-api",
       main: "./platforms/cloudflare/worker/src/worker.ts",
       placement: API_PLACEMENT,
+      observability: OBSERVABILITY,
       compatibility: {
         date: "2024-09-23",
         flags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
@@ -104,6 +114,7 @@ export default Alchemy.Stack(
       command: "pnpm --filter @partyround/web build",
       outdir: "platforms/web/app/.cloudflare/output/v1/workers/default/assets",
       main: "./platforms/web/app/worker.ts",
+      observability: OBSERVABILITY,
       ...(stage === PRODUCTION_STAGE ? { domain: PRODUCTION_DOMAIN } : {}),
       compatibility: {
         date: "2024-09-23",
