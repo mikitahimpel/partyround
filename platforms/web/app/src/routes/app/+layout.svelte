@@ -4,7 +4,13 @@
   import { page } from "$app/state";
   import Seo from "$lib/components/seo.svelte";
   import { Option } from "effect";
-  import { currentCredentials } from "$lib/core";
+  import {
+    currentCredentials,
+    forgetGuest,
+    isGuest,
+    isGuestToken,
+    isGuestTokenStale,
+  } from "$lib/core";
   import Header from "$lib/components/header.svelte";
   import { buildAuthPageHref } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
@@ -18,7 +24,18 @@
   const canRenderApp = $derived(Boolean(userId) || isGuestRoomPath);
 
   onMount(() => {
-    userId = Option.getOrNull(currentCredentials())?.userId ?? null;
+    // An expired guest token would only earn 401s; drop it so the guest can rejoin by name.
+    const token = Option.getOrNull(currentCredentials())?.token ?? null;
+    if (isGuestToken(token) && isGuestTokenStale(token)) forgetGuest();
+
+    const credentials = currentCredentials();
+    if (isGuest(credentials) && !isGuestRoomPath) {
+      // Guests have rooms to play in, nothing else under /app.
+      goto("/", { replaceState: true });
+      return;
+    }
+
+    userId = Option.getOrNull(credentials)?.userId ?? null;
     if (userId) return;
 
     if (isGuestRoomPath) {

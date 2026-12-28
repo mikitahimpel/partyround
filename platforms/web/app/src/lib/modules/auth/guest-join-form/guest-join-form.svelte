@@ -7,7 +7,7 @@
   import { Exit } from "effect";
   import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import { joinRoomAtom } from "@partyround/client-session";
-  import { causeMessage, saveCredentials } from "$lib/core";
+  import { causeMessage, lastGuestName, rememberGuestName, saveCredentials } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -15,7 +15,8 @@
   };
 
   let { roomCode }: Props = $props();
-  let displayName = $state("");
+  // A guest coming back after their session ended finds the name they played under.
+  let displayName = $state(lastGuestName());
   let submitError = $state<string | null>(null);
   const submitHelperId = "guest-join-submit-helper";
   const registry = getAtomRegistry();
@@ -36,6 +37,7 @@
       return;
     }
     saveCredentials({ userId: exit.value.userId, token: exit.value.token }, registry);
+    rememberGuestName(trimmedName);
     await goto(`/app/room/${roomCode}`, { invalidateAll: true });
   }
 </script>

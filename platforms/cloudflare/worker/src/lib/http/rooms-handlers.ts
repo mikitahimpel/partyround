@@ -11,7 +11,12 @@ import {
   RoomService,
 } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
-import { ensureJoinableStatus, requireOwnedRoom, requireRegisteredUser } from "./room-access";
+import {
+  ensureJoinableStatus,
+  GuestRefusal,
+  requireOwnedRoom,
+  requireRegisteredUser,
+} from "./room-access";
 
 const DEFAULT_GUEST_NAME = "Guest";
 
@@ -31,7 +36,7 @@ export const RoomsHandlersLive = HttpApiBuilder.group(PartyRoundApi, "rooms", (h
     return handlers
       .handle("create", ({ payload }) =>
         Effect.gen(function* () {
-          const user = yield* requireRegisteredUser();
+          const user = yield* requireRegisteredUser(GuestRefusal.createRoom);
           return yield* rooms.create({ ...payload, createdBy: user.id });
         }).pipe(Effect.catch(toApiError)),
       )

@@ -1,15 +1,18 @@
 <script lang="ts">
-  import { LayoutDashboard, LogOut } from "@lucide/svelte";
+  import { DoorOpen, LayoutDashboard, LogOut } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { goto } from "$app/navigation";
-  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
-  import { clearCredentials, signOutAtom } from "$lib/core";
+  import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import { credentialsAtom } from "@partyround/client-session";
+  import { clearCredentials, forgetGuest, isGuest, signOutAtom } from "$lib/core";
   import { PaletteTrigger } from "$lib/modules/command-palette";
   import LanguageSwitcher from "./language-switcher.svelte";
   import * as m from "$lib/paraglide/messages";
 
   const registry = getAtomRegistry();
   const signOut = useAtomAction(signOutAtom);
+  const credentials = fromAtom(credentialsAtom);
+  const guest = $derived(isGuest(credentials.current));
 
   // The local session ends even when the server could not be reached.
   async function handleLogout() {
@@ -18,39 +21,63 @@
     clearCredentials(registry);
     await goto("/");
   }
+
+  // A guest has no server session to end: forgetting the token on this device is leaving.
+  async function handleLeave() {
+    forgetGuest(registry);
+    await goto("/");
+  }
 </script>
 
 <header class="app-topbar">
   <div class="app-topbar__inner">
-    <a href="/app/dashboard" class="app-topbar__brand">
+    <a href={guest ? "/" : "/app/dashboard"} class="app-topbar__brand">
       <span class="app-topbar__brand-mark" aria-hidden="true"></span>
       <span class="app-topbar__wordmark">PartyRound</span>
     </a>
-    <nav class="app-topbar__nav">
-      <PaletteTrigger class="app-topbar__search" />
-      <Button
-        variant="ghost"
-        size="sm"
-        href="/app/dashboard"
-        aria-label={m.nav_rooms()}
-        class="app-topbar__btn"
-      >
-        <LayoutDashboard class="app-topbar__icon" strokeWidth={1.75} />
-        <span class="app-topbar__label">{m.nav_rooms()}</span>
-      </Button>
-      <LanguageSwitcher />
-      <span class="app-topbar__divider" aria-hidden="true"></span>
-      <Button
-        variant="ghost"
-        size="sm"
-        onclick={handleLogout}
-        aria-label={m.nav_sign_out()}
-        class="app-topbar__btn"
-      >
-        <LogOut class="app-topbar__icon" strokeWidth={1.75} />
-        <span class="app-topbar__label">{m.nav_sign_out()}</span>
-      </Button>
-    </nav>
+    {#if guest}
+      <nav class="app-topbar__nav">
+        <a href="/signup" class="app-topbar__quiet-link">{m.nav_create_account()}</a>
+        <LanguageSwitcher />
+        <span class="app-topbar__divider" aria-hidden="true"></span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onclick={handleLeave}
+          aria-label={m.nav_leave_room()}
+          class="app-topbar__btn"
+        >
+          <DoorOpen class="app-topbar__icon" strokeWidth={1.75} />
+          <span class="app-topbar__label">{m.nav_leave_room()}</span>
+        </Button>
+      </nav>
+    {:else}
+      <nav class="app-topbar__nav">
+        <PaletteTrigger class="app-topbar__search" />
+        <Button
+          variant="ghost"
+          size="sm"
+          href="/app/dashboard"
+          aria-label={m.nav_rooms()}
+          class="app-topbar__btn"
+        >
+          <LayoutDashboard class="app-topbar__icon" strokeWidth={1.75} />
+          <span class="app-topbar__label">{m.nav_rooms()}</span>
+        </Button>
+        <LanguageSwitcher />
+        <span class="app-topbar__divider" aria-hidden="true"></span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onclick={handleLogout}
+          aria-label={m.nav_sign_out()}
+          class="app-topbar__btn"
+        >
+          <LogOut class="app-topbar__icon" strokeWidth={1.75} />
+          <span class="app-topbar__label">{m.nav_sign_out()}</span>
+        </Button>
+      </nav>
+    {/if}
   </div>
 </header>
 
@@ -139,6 +166,21 @@
     display: flex;
     align-items: center;
     gap: var(--space-0_5);
+  }
+
+  /* Signing up is an offer, not the guest's task in the room: plain text, no button chrome. */
+  .app-topbar__quiet-link {
+    padding-inline: var(--space-2);
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-callout);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+
+  .app-topbar__quiet-link:hover {
+    color: var(--color-foreground);
   }
 
   .app-topbar__divider {

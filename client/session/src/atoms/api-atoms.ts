@@ -32,6 +32,8 @@ export const roomViewAtom = Atom.family((code: string) =>
   }),
 );
 export const joinRoomAtom = ApiClient.mutation("rooms", "join");
+// An action, not a cached query: each call asks whether the server still accepts the session.
+export const checkSessionAtom = ApiClient.mutation("session", "currentUser");
 export const generateQuizAtom = ApiClient.mutation("ai", "generateQuiz");
 export const quizChatAtom = ApiClient.mutation("ai", "quizChat");
 export const suggestRolesAtom = ApiClient.mutation("ai", "suggestRoles");

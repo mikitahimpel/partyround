@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Option } from "effect";
+  import { Exit, Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
-  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
+  import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import {
+    checkSessionAtom,
     connectionFor,
     credentialsAtom,
     roomAtom,
@@ -21,6 +24,7 @@
   import { MonitorPlay } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display";
+  import { currentCredentials, forgetGuest, isGuest, isUnauthorized } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
@@ -42,7 +46,23 @@
   const isOwner = $derived(
     room !== null && Option.getOrNull(credentials.current)?.userId === room.createdBy,
   );
+  const guest = $derived(isGuest(credentials.current));
+  const backHref = $derived(guest ? "/" : "/app/dashboard");
   const modeLabel = $derived(roomModeLabel(room?.mode));
+
+  const checkSession = useAtomAction(checkSessionAtom);
+
+  // The room loads without a session and a refused socket shows only as "offline", so a guest
+  // asks the server directly. When it no longer accepts the token (its key changed, or it was
+  // tampered with) there is no account to sign in to: the guest rejoins the room by name.
+  onMount(async () => {
+    if (!isGuest(currentCredentials(registry))) return;
+    const exit = await checkSession.trigger({});
+    if (Exit.isSuccess(exit) || !isUnauthorized(exit.cause)) return;
+    forgetGuest(registry);
+    await goto(`/join/${encodeURIComponent(roomCode)}`, { replaceState: true });
+  });
+
   const meta = $derived(
     room ? [modeLabel, m.room_layout_players_max({ count: room.maxPlayers })] : [modeLabel],
   );
@@ -68,8 +88,8 @@
   {meta}
   {signal}
   signalLabel={statusLabel}
-  backHref="/app/dashboard"
-  backLabel={m.room_layout_back_to_dashboard()}
+  {backHref}
+  backLabel={guest ? m.room_layout_back_home() : m.room_layout_back_to_dashboard()}
   statusLabel={m.room_layout_status_aria()}
 >
   {#snippet actions()}
@@ -87,7 +107,7 @@
     {/if}
   {/snippet}
   {#if loadFailed}
-    <RoomLoadError backHref="/app/dashboard" onRetry={() => registry.refresh(roomAtom(roomCode))} />
+    <RoomLoadError {backHref} onRetry={() => registry.refresh(roomAtom(roomCode))} />
   {:else if !room}
     <RoomLoadingState />
   {:else}

@@ -11,7 +11,17 @@ export {
 export {
   clearCredentials,
   currentCredentials,
+  forgetGuest,
   saveCredentials,
   startClientSession,
 } from "./credentials";
+export {
+  guestClaims,
+  isGuest,
+  isGuestToken,
+  isGuestTokenStale,
+  isUnauthorized,
+  lastGuestName,
+  rememberGuestName,
+} from "./guest";
 export { ConsentFailed, consentAtom, oauthClientAtom, type OAuthClientInfo } from "./oauth-actions";

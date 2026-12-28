@@ -1,6 +1,7 @@
 import { Option } from "effect";
 import { credentialsAtom, sessionConfigAtom, type Credentials } from "@partyround/client-session";
 import { defaultAtomRegistry } from "@partyround/atom-svelte";
+import { guestClaims, isGuestToken, rememberGuestName } from "./guest";
 
 const TOKEN_KEY = "authToken";
 const USER_ID_KEY = "userId";
@@ -46,3 +47,12 @@ export const clearCredentials = (registry = defaultAtomRegistry()) => {
 
 export const currentCredentials = (registry = defaultAtomRegistry()) =>
   registry.get(credentialsAtom);
+
+/** Ends a guest's session on this device, keeping the name so the join form can offer it. */
+export const forgetGuest = (registry = defaultAtomRegistry()) => {
+  const token = Option.getOrNull(currentCredentials(registry))?.token ?? null;
+  if (isGuestToken(token)) {
+    Option.map(guestClaims(token), (claims) => rememberGuestName(claims.name));
+  }
+  clearCredentials(registry);
+};
