@@ -1,11 +1,14 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
-  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
+  import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import {
     connectionFor,
     credentialsAtom,
+    renewGuestTokenAtom,
     roomAtom,
     roomViewAtom,
   } from "@partyround/client-session";
@@ -21,6 +24,7 @@
   import { MonitorPlay } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display";
+  import { currentCredentials, isGuest, renewGuestSession } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
@@ -32,8 +36,13 @@
   const credentials = fromAtom(credentialsAtom);
   const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
   const loadFailed = $derived(AsyncResult.isFailure(roomResult.current));
+  // A guest's token is renewed before anything connects: the socket is keyed by the token, so
+  // connecting first would open the room twice.
+  let sessionSettled = $state(!isGuest(currentCredentials(registry)));
   const connection = $derived(
-    room ? fromAtom(connectionFor(room.mode)(roomKeyOf(room, credentials.current))) : null,
+    room && sessionSettled
+      ? fromAtom(connectionFor(room.mode)(roomKeyOf(room, credentials.current)))
+      : null,
   );
   const signal = $derived<RoomSignal>(
     loadFailed ? "offline" : connection ? signalOf(connection.current) : "syncing",
@@ -42,7 +51,25 @@
   const isOwner = $derived(
     room !== null && Option.getOrNull(credentials.current)?.userId === room.createdBy,
   );
+  const guest = $derived(isGuest(credentials.current));
+  const backHref = $derived(guest ? "/" : "/app/dashboard");
   const modeLabel = $derived(roomModeLabel(room?.mode));
+
+  const renewGuestToken = useAtomAction(renewGuestTokenAtom);
+
+  // Opening or reloading the room slides a guest's token forward by its full lifetime, so it does
+  // not run out during an evening of play. A token the server refuses (expired on another tab, a
+  // changed key) cannot be fixed by signing in: the guest rejoins the room by name.
+  onMount(async () => {
+    if (sessionSettled) return;
+    const renewal = await renewGuestSession(() => renewGuestToken.trigger({}), registry);
+    if (renewal === "refused") {
+      await goto(`/join/${encodeURIComponent(roomCode)}`, { replaceState: true });
+      return;
+    }
+    sessionSettled = true;
+  });
+
   const meta = $derived(
     room ? [modeLabel, m.room_layout_players_max({ count: room.maxPlayers })] : [modeLabel],
   );
@@ -68,8 +95,8 @@
   {meta}
   {signal}
   signalLabel={statusLabel}
-  backHref="/app/dashboard"
-  backLabel={m.room_layout_back_to_dashboard()}
+  {backHref}
+  backLabel={guest ? m.room_layout_back_home() : m.room_layout_back_to_dashboard()}
   statusLabel={m.room_layout_status_aria()}
 >
   {#snippet actions()}
@@ -87,8 +114,8 @@
     {/if}
   {/snippet}
   {#if loadFailed}
-    <RoomLoadError backHref="/app/dashboard" onRetry={() => registry.refresh(roomAtom(roomCode))} />
-  {:else if !room}
+    <RoomLoadError {backHref} onRetry={() => registry.refresh(roomAtom(roomCode))} />
+  {:else if !room || !sessionSettled}
     <RoomLoadingState />
   {:else}
     {@render children()}

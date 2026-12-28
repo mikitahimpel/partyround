@@ -24,6 +24,13 @@ export class Conflict extends Schema.TaggedError<Conflict>()("Conflict", message
   httpApiStatus: 409,
 }) {}
 
+/** A room's game is running; a new player can join once it is back in the lobby. */
+export class GameInProgress extends Schema.TaggedError<GameInProgress>()(
+  "GameInProgress",
+  messageFields,
+  { httpApiStatus: 409 },
+) {}
+
 export class RateLimited extends Schema.TaggedError<RateLimited>()(
   "RateLimited",
   { ...messageFields, retryAfterSeconds: Schema.Int },
@@ -48,6 +55,7 @@ export const ApiErrors = [
   Forbidden,
   NotFound,
   Conflict,
+  GameInProgress,
   RateLimited,
   Internal,
   ServiceUnavailable,

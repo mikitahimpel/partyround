@@ -17,6 +17,11 @@ export class RoomNotAcceptingPlayersError extends Schema.TaggedError<RoomNotAcce
   },
 ) {}
 
+export class RoomGameInProgressError extends Schema.TaggedError<RoomGameInProgressError>()(
+  "RoomGameInProgressError",
+  { code: Schema.String },
+) {}
+
 export class AiRateLimitError extends Schema.TaggedError<AiRateLimitError>()("AiRateLimitError", {
   retryAfterSeconds: Schema.Number,
 }) {}

@@ -10,6 +10,7 @@ import {
 
 const ROOM_ORIGIN = "https://room.internal";
 const ROOM_FULL_CODE = "ROOM_FULL";
+const GAME_NOT_WAITING_CODE = "GAME_NOT_WAITING";
 const ADMISSION_ANSWER_STATUSES = new Set([200, 409]);
 const NO_CONTENT = 204;
 const CONFLICT = 409;
@@ -24,6 +25,7 @@ const AdmissionAnswer = Schema.Struct({
 export const toAdmission = (answer: typeof AdmissionAnswer.Type): Admission => {
   if (answer.allowed) return Admission.Admitted();
   if (answer.code === ROOM_FULL_CODE) return Admission.RoomFull();
+  if (answer.code === GAME_NOT_WAITING_CODE) return Admission.GameInProgress();
   return Admission.Closed();
 };
 

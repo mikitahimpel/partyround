@@ -59,19 +59,51 @@ const requireSecret = (secret: string | undefined): string => {
   return secret;
 };
 
+type GuestIdentity = { readonly sub: string; readonly name: string };
+type SignedGuest = { userId: string; token: string };
+
+const requireDisplayName = (displayName: string) => {
+  if (displayName.length < 1 || displayName.length > 40 || !/\S/.test(displayName)) {
+    throw new AuthError({ message: "Invalid guest display name" });
+  }
+};
+
+/** A new guest: a fresh id under the given name, valid for the token lifetime. */
 export const createGuestToken = async (
   secret: string | undefined,
   displayName: string,
   now = new Date(),
-): Promise<{ userId: string; token: string }> => {
-  const signingSecret = requireSecret(secret);
-  if (displayName.length < 1 || displayName.length > 40 || !/\S/.test(displayName)) {
-    throw new AuthError({ message: "Invalid guest display name" });
+): Promise<SignedGuest> => {
+  requireDisplayName(displayName);
+  return signGuest(secret, { sub: `guest-${crypto.randomUUID()}`, name: displayName }, now);
+};
+
+/**
+ * The same guest (id and name) with a full lifetime from now. Guests keep playing for an evening
+ * and come back the next day; renewing keeps their seat, which a new id would lose mid-game.
+ */
+export const renewGuestToken = async (
+  secret: string | undefined,
+  guest: GuestIdentity,
+  now = new Date(),
+): Promise<SignedGuest> => {
+  if (!guest.sub.startsWith("guest-")) {
+    throw new AuthError({ message: "Only guest sessions can be renewed" });
   }
+  requireDisplayName(guest.name);
+  return signGuest(secret, guest, now);
+};
+
+const signGuest = async (
+  secret: string | undefined,
+  guest: GuestIdentity,
+  now: Date,
+): Promise<SignedGuest> => {
+  const signingSecret = requireSecret(secret);
   const nowSeconds = Math.floor(now.getTime() / 1000);
   const payload: GuestTokenPayload = {
-    sub: `guest-${crypto.randomUUID()}`,
-    name: displayName,
+    sub: guest.sub,
+    name: guest.name,
     guest: true,
     iat: nowSeconds,
     exp: nowSeconds + TOKEN_LIFETIME_SECONDS,

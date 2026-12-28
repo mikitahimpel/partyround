@@ -14,10 +14,12 @@ export {
 } from "@partyround/server-room-contract/testing";
 
 export const DIAGNOSTIC_TOKEN = "diagnostic-token";
+// Signs guest tokens in endpoint tests; long enough for the guest token rules.
+export const GUEST_TOKEN_SECRET = "test-guest-token-secret";
 
 export const fakeAuthConfig = () =>
   Layer.succeed(AuthConfig, {
-    secret: Option.none(),
+    secret: Option.some(Redacted.make(GUEST_TOKEN_SECRET)),
     baseUrl: Option.none(),
     trustedOrigins: [],
     diagnosticToken: Option.some(Redacted.make(DIAGNOSTIC_TOKEN)),

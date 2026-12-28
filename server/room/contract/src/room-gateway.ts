@@ -5,6 +5,8 @@ import type { RoomSetupRequest } from "./room-setup-request";
 export type Admission = Data.TaggedEnum<{
   Admitted: {};
   RoomFull: {};
+  // A game is being played; newcomers wait for the lobby (returning players are let back in).
+  GameInProgress: {};
   Closed: {};
 }>;
 export const Admission = Data.taggedEnum<Admission>();

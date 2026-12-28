@@ -30,6 +30,7 @@ const STRICT_ENDPOINTS = [
   "images.generate",
   "images.remove",
   "connectedApps.revoke",
+  "session.renewGuestToken",
 ];
 
 const endpointsWithBodies = () => {

@@ -6,12 +6,18 @@ import { AuthService } from "@partyround/server-auth";
 import {
   Admission,
   RoomFullError,
+  RoomGameInProgressError,
   RoomGateway,
   RoomNotAcceptingPlayersError,
   RoomService,
 } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
-import { ensureJoinableStatus, requireOwnedRoom, requireRegisteredUser } from "./room-access";
+import {
+  ensureJoinableStatus,
+  GuestRefusal,
+  requireOwnedRoom,
+  requireRegisteredUser,
+} from "./room-access";
 
 const DEFAULT_GUEST_NAME = "Guest";
 
@@ -19,6 +25,7 @@ const admitOrFail = (code: string) =>
   Admission.$match({
     Admitted: () => Effect.void,
     RoomFull: () => Effect.fail(new RoomFullError({ code })),
+    GameInProgress: () => Effect.fail(new RoomGameInProgressError({ code })),
     Closed: () => Effect.fail(new RoomNotAcceptingPlayersError({ code })),
   });
 
@@ -31,7 +38,7 @@ export const RoomsHandlersLive = HttpApiBuilder.group(PartyRoundApi, "rooms", (h
     return handlers
       .handle("create", ({ payload }) =>
         Effect.gen(function* () {
-          const user = yield* requireRegisteredUser();
+          const user = yield* requireRegisteredUser(GuestRefusal.createRoom);
           return yield* rooms.create({ ...payload, createdBy: user.id });
         }).pipe(Effect.catch(toApiError)),
       )

@@ -13,7 +13,7 @@ import {
 import { PackGenerator } from "@partyround/server-library";
 import { RoomService } from "@partyround/server-room-contract";
 import { toApiError, type DomainError } from "./api-errors";
-import { requireOwnedRoom, requireRegisteredUser } from "./room-access";
+import { GuestRefusal, requireOwnedRoom, requireRegisteredUser } from "./room-access";
 
 const guides: ReadonlyArray<GameGuide> = GameModeId.literals.map((gameId) => ({
   gameId,
@@ -22,9 +22,10 @@ const guides: ReadonlyArray<GameGuide> = GameModeId.literals.map((gameId) => ({
 
 // Every library call acts for the signed-in, registered owner of the items it touches.
 const asOwner = <A, E extends DomainError | ApiError, R>(
+  refusal: GuestRefusal,
   run: (ownerId: string) => Effect.Effect<A, E, R>,
 ) =>
-  requireRegisteredUser().pipe(
+  requireRegisteredUser(refusal).pipe(
     Effect.flatMap((user) => run(user.id)),
     Effect.catch(toApiError),
   );
@@ -42,36 +43,52 @@ export const LibraryHandlersLive = HttpApiBuilder.group(PartyRoundApi, "library"
 
     return handlers
       .handle("guides", () => Effect.succeed(guides))
-      .handle("listPacks", ({ query }) => asOwner((owner) => packs.list(owner, query.gameId)))
-      .handle("createPack", ({ payload }) => asOwner((owner) => packs.create(owner, payload)))
+      .handle("listPacks", ({ query }) =>
+        asOwner(GuestRefusal.useLibrary, (owner) => packs.list(owner, query.gameId)),
+      )
+      .handle("createPack", ({ payload }) =>
+        asOwner(GuestRefusal.useLibrary, (owner) => packs.create(owner, payload)),
+      )
       .handle("generatePack", ({ payload }) =>
-        asOwner((owner) => generator.generate(owner, payload)),
+        asOwner(GuestRefusal.generatePack, (owner) => generator.generate(owner, payload)),
       )
-      .handle("getPack", ({ params }) => asOwner((owner) => packs.get(owner, params.id)))
+      .handle("getPack", ({ params }) =>
+        asOwner(GuestRefusal.useLibrary, (owner) => packs.get(owner, params.id)),
+      )
       .handle("updatePack", ({ params, payload }) =>
-        asOwner((owner) => packs.update(owner, params.id, payload)),
+        asOwner(GuestRefusal.useLibrary, (owner) => packs.update(owner, params.id, payload)),
       )
-      .handle("deletePack", ({ params }) => asOwner((owner) => packs.remove(owner, params.id)))
+      .handle("deletePack", ({ params }) =>
+        asOwner(GuestRefusal.useLibrary, (owner) => packs.remove(owner, params.id)),
+      )
       .handle("duplicatePack", ({ params }) =>
-        asOwner((owner) => packs.duplicate(owner, params.id)),
+        asOwner(GuestRefusal.useLibrary, (owner) => packs.duplicate(owner, params.id)),
       )
-      .handle("listNights", () => asOwner((owner) => nights.list(owner)))
-      .handle("createNight", ({ payload }) => asOwner((owner) => nights.create(owner, payload)))
-      .handle("getNight", ({ params }) => asOwner((owner) => nights.get(owner, params.id)))
+      .handle("listNights", () => asOwner(GuestRefusal.planNights, (owner) => nights.list(owner)))
+      .handle("createNight", ({ payload }) =>
+        asOwner(GuestRefusal.planNights, (owner) => nights.create(owner, payload)),
+      )
+      .handle("getNight", ({ params }) =>
+        asOwner(GuestRefusal.planNights, (owner) => nights.get(owner, params.id)),
+      )
       .handle("updateNight", ({ params, payload }) =>
-        asOwner((owner) => nights.update(owner, params.id, payload)),
+        asOwner(GuestRefusal.planNights, (owner) => nights.update(owner, params.id, payload)),
       )
-      .handle("deleteNight", ({ params }) => asOwner((owner) => nights.remove(owner, params.id)))
-      .handle("startNight", ({ params }) => asOwner((owner) => plans.start(owner, params.id)))
+      .handle("deleteNight", ({ params }) =>
+        asOwner(GuestRefusal.planNights, (owner) => nights.remove(owner, params.id)),
+      )
+      .handle("startNight", ({ params }) =>
+        asOwner(GuestRefusal.planNights, (owner) => plans.start(owner, params.id)),
+      )
       .handle("loadPack", ({ params, payload }) =>
-        asOwner((owner) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
           ownedRoom(params.code).pipe(
             Effect.flatMap((room) => plans.loadPack(owner, room, payload.packId)),
           ),
         ),
       )
       .handle("nextGame", ({ params }) =>
-        asOwner((owner) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
           ownedRoom(params.code).pipe(Effect.flatMap((room) => plans.next(owner, room))),
         ),
       );

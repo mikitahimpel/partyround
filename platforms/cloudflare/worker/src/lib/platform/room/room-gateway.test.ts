@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { fakeRoomNamespace } from "../../../test-support/room-namespace";
 import { Admission, RoomGateway } from "@partyround/server-room-contract";
-import { RoomGatewayLive } from "./room-gateway";
+import { RoomGatewayLive, toAdmission } from "./room-gateway";
 
 const run = <A, E>(
   answer: (request: Request) => Response,
@@ -67,5 +67,18 @@ describe("RoomGateway.revokeDisplay", () => {
       const error = yield* Effect.flip(effect);
       expect(error._tag).toBe("RoomGatewayError");
     });
+  });
+});
+
+describe("the room's admission answer", () => {
+  it("tells a running game apart from a full or closed room", () => {
+    expect(toAdmission({ allowed: true })).toEqual(Admission.Admitted());
+    expect(toAdmission({ allowed: false, code: "ROOM_FULL" })).toEqual(Admission.RoomFull());
+    expect(toAdmission({ allowed: false, code: "GAME_NOT_WAITING" })).toEqual(
+      Admission.GameInProgress(),
+    );
+    expect(toAdmission({ allowed: false, code: "ROOM_NOT_ACCEPTING_PLAYERS" })).toEqual(
+      Admission.Closed(),
+    );
   });
 });

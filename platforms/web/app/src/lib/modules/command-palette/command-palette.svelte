@@ -11,6 +11,9 @@
     CommandList,
   } from "@partyround/ui/command";
   import { currentPlatform, isModShortcut } from "@partyround/ui/kbd";
+  import { fromAtom } from "@partyround/atom-svelte";
+  import { credentialsAtom } from "@partyround/client-session";
+  import { isGuest } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { PaletteAction, paletteSections, type PaletteCommand } from "./commands";
   import { isCompleteRoomCode, PaletteEvent, PaletteState } from "./palette-machine";
@@ -27,7 +30,8 @@
   const isOpen = $derived(!PaletteState.$is("Closed")(paletteState));
   const query = $derived(PaletteState.$is("Browsing")(paletteState) ? paletteState.query : "");
   const code = $derived(PaletteState.$is("JoiningRoom")(paletteState) ? paletteState.code : "");
-  const sections = paletteSections();
+  const credentials = fromAtom(credentialsAtom);
+  const sections = $derived(paletteSections({ guest: isGuest(credentials.current) }));
 
   function dispatch(event: PaletteEvent) {
     controller.dispatch(event);

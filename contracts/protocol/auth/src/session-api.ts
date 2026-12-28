@@ -1,6 +1,6 @@
 import { Schema, SchemaTransformation } from "effect";
 import { HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
-import { ApiErrors } from "@partyround/protocol-http";
+import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import { Authentication, SessionUser } from "./session";
 
 const MAX_LOOKUP_IDS = 50;
@@ -25,8 +25,17 @@ export const CommaSeparatedIds = Schema.String.pipe(
   ),
 );
 
+/** A guest's id and a freshly signed token for it. */
+export const GuestSession = Schema.Struct({ userId: Schema.String, token: Schema.String });
+export type GuestSession = typeof GuestSession.Type;
+
 export const SessionApi = HttpApiGroup.make("session")
   .add(
+    // A guest with a token the server still accepts gets the same id with a full lifetime.
+    HttpApiEndpoint.post("renewGuestToken", "/session/guest-token", {
+      success: GuestSession,
+      error: ApiErrors,
+    }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
     HttpApiEndpoint.get("currentUser", "/users/me", {
       success: SessionUser,
       error: ApiErrors,
