@@ -157,7 +157,7 @@ const handleAuth: Handle = async ({ event, resolve }) => {
     throw redirect(302, getAuthRedirectPath(event.url));
   }
 
-  const validation = await fetchApi(event.platform, "/users/me", event.request);
+  const validation = await fetchApi("/users/me", event.request);
 
   if (validation && !validation.ok) {
     throw redirect(302, getAuthRedirectPath(event.url));
