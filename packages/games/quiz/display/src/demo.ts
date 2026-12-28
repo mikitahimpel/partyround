@@ -1,6 +1,6 @@
 import type { QuizView } from "@partyround/game-quiz";
 import type { PublicQuizAnswer, PublicQuizQuestion } from "@partyround/schema";
-import { type DisplayDemoBeat, demoPlayerIds } from "@partyround/display-model";
+import { type DisplayDemoBeat, demoPictureIds, demoPlayerIds } from "@partyround/display-model";
 
 const ROUND = 1;
 const POINTS = 10;
@@ -10,6 +10,7 @@ const olympics: PublicQuizQuestion = {
   question: "Which city hosted the first modern Olympic Games?",
   controlType: "single-select",
   difficulty: "medium",
+  image: { imageId: demoPictureIds.athens, alt: "A marble stadium under a blue sky" },
   options: [
     { id: "o-paris", label: "Paris" },
     { id: "o-athens", label: "Athens" },
@@ -24,10 +25,18 @@ const planets: PublicQuizQuestion = {
   controlType: "single-select",
   difficulty: "hard",
   options: [
-    { id: "o-jupiter", label: "Jupiter" },
-    { id: "o-saturn", label: "Saturn" },
-    { id: "o-neptune", label: "Neptune" },
-    { id: "o-mars", label: "Mars" },
+    {
+      id: "o-jupiter",
+      label: "Jupiter",
+      image: { imageId: demoPictureIds.jupiter, alt: "Jupiter" },
+    },
+    { id: "o-saturn", label: "Saturn", image: { imageId: demoPictureIds.saturn, alt: "Saturn" } },
+    {
+      id: "o-neptune",
+      label: "Neptune",
+      image: { imageId: demoPictureIds.neptune, alt: "Neptune" },
+    },
+    { id: "o-mars", label: "Mars", image: { imageId: demoPictureIds.mars, alt: "Mars" } },
   ],
 };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { demoSeats } from "@partyround/display-model";
+import { demoPictureIds, demoSeats } from "@partyround/display-model";
 
 import { signalDemo } from "./demo.ts";
 import { CLUES_PER_ROUND } from "@partyround/game-signal";
@@ -36,6 +36,14 @@ describe("signal stage model", () => {
       throw new Error("demo order changed");
     }
     expect(awardLine(over, demoSeats)).toBe("Ana +3 · Ben +2 · Chloé +1");
+  });
+
+  it("shows the signal's picture only once the round is over", () => {
+    if (over?._tag !== "RoundOver") {
+      throw new Error("demo order changed");
+    }
+    expect(over.targetImage?.imageId).toBe(demoPictureIds.kettle);
+    expect("targetImage" in firstClue!).toBe(false);
   });
 });
 

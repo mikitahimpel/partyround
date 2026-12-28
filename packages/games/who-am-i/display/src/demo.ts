@@ -1,9 +1,22 @@
 import type { WhoAmIView } from "@partyround/game-who-am-i";
-import type { Role } from "@partyround/schema";
-import { demoPlayerIds, type DisplayDemoBeat } from "@partyround/display-model";
+import type { ImageRef, Role } from "@partyround/schema";
+import { demoPictureIds, demoPlayerIds, type DisplayDemoBeat } from "@partyround/display-model";
 
 const ROUND = 1;
 const NAMES = ["Frida Kahlo", "Batman", "Marie Curie", "Shrek", "Beyoncé"];
+// Some roles carry a portrait and some do not, as in a real pack.
+const PORTRAITS: ReadonlyArray<ImageRef | undefined> = [
+  { imageId: demoPictureIds.frida, alt: "A crown of red and yellow flowers" },
+  { imageId: demoPictureIds.bat, alt: "A bat against a full moon" },
+  { imageId: demoPictureIds.curie, alt: "A glowing flask" },
+];
+
+// A portrait reaches the TV with its name, exactly as `projectDisplay` sends it.
+const named = (role: Role) => {
+  const portrait = PORTRAITS[role.position];
+  const known = { ...role, name: NAMES[role.position] ?? null };
+  return portrait === undefined ? known : { ...known, image: portrait };
+};
 
 const roleOf = (holder: string, position: number): Role => ({
   createdBy: demoPlayerIds[(position + 1) % demoPlayerIds.length] ?? holder,
@@ -18,11 +31,9 @@ const hiddenRoles = demoPlayerIds.map(roleOf);
 
 // Only guessed names reach the TV, exactly as `projectDisplay` sends them.
 const guessedUpTo = (count: number) =>
-  hiddenRoles.map((role) =>
-    role.position < count ? { ...role, name: NAMES[role.position] ?? null, isGuessed: true } : role,
-  );
+  hiddenRoles.map((role) => (role.position < count ? { ...named(role), isGuessed: true } : role));
 
-const revealed = hiddenRoles.map((role) => ({ ...role, name: NAMES[role.position] ?? null }));
+const revealed = hiddenRoles.map(named);
 
 // The display learns that a card is written, never what it says.
 const writtenUpTo = (count: number) =>
