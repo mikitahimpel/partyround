@@ -3,10 +3,13 @@ import { type Localized, pluralOf, type UiLocale } from "@partyround/schema";
 /** Every line the TV app prints itself; games and status screens bring their own. */
 export interface TvCopy {
   readonly pairing: {
-    readonly device: string;
     readonly eyebrow: string;
     readonly headline: string;
-    readonly instructions: (host: string) => string;
+    /** Followed by the web address on a line of its own. */
+    readonly openOnPhone: string;
+    readonly chooseTv: string;
+    readonly enterCode: string;
+    readonly scan: string;
     readonly expiresIn: (clock: string) => string;
   };
   readonly lobby: {
@@ -45,11 +48,12 @@ export const languageNames: Localized = { en: "English", ru: "Русский" };
 
 const en: TvCopy = {
   pairing: {
-    device: "Apple TV",
     eyebrow: "Ready to pair",
-    headline: "Put your room\non this TV.",
-    instructions: (host) =>
-      `On your phone, open your room on ${host}, choose TV and enter the code. Or scan this:`,
+    headline: "Pair this TV with your room",
+    openOnPhone: "On your phone, open",
+    chooseTv: "Open your room and choose TV",
+    enterCode: "Enter this code",
+    scan: "Or scan this with your phone's camera.",
     expiresIn: (clock) => `Code expires in ${clock}`,
   },
   lobby: {
@@ -85,11 +89,12 @@ const en: TvCopy = {
 
 const ru: TvCopy = {
   pairing: {
-    device: "Apple TV",
     eyebrow: "Готов к подключению",
-    headline: "Выведи комнату\nна этот телевизор.",
-    instructions: (host) =>
-      `На телефоне открой свою комнату на ${host}, выбери «ТВ» и введи код. Или отсканируй:`,
+    headline: "Подключи телевизор к\u00a0комнате",
+    openOnPhone: "На телефоне открой",
+    chooseTv: "Открой комнату и выбери «ТВ»",
+    enterCode: "Введи этот код",
+    scan: "Или отсканируй камерой телефона.",
     expiresIn: (clock) => `Код действует ещё ${clock}`,
   },
   lobby: {
