@@ -13,7 +13,10 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 pnpm install
 ```
 
-Copy the root example env once and keep local secrets there:
+Secrets come from Proton Pass: `pnpm dev` runs Alchemy through
+`pp run --env-file .env.pass`, which resolves the `pass://PartyRound/Local Development/...`
+references (vaults, items and CI: [docs/secrets.md](docs/secrets.md)). Plain local settings go in
+`.env`:
 
 ```bash
 cp .env.example .env
@@ -37,7 +40,8 @@ Without an AI key, the core room and game flows still build and run, while AI ge
 pnpm dev
 ```
 
-Alchemy loads the root `.env` automatically for optional local worker secrets such as AI keys.
+Alchemy loads the root `.env` automatically for plain local settings; secrets come from
+`.env.pass`.
 Run `pnpm auth:cloudflare` once to add Cloudflare to your Alchemy profile.
 
 Alchemy starts the API Worker with D1, R2, and the room Durable Object on

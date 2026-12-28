@@ -5,7 +5,8 @@
   "scripts": {
     "alchemy": "alchemy",
     "auth:cloudflare": "alchemy profile edit --add Cloudflare",
-    "dev": "alchemy dev platforms/cloudflare/deploy/alchemy.run.ts",
+    "dev": "pp run --env-file .env.pass -- alchemy dev platforms/cloudflare/deploy/alchemy.run.ts",
+    "secrets:check": "scripts/check-secrets.sh",
     "dev:vite": "cd platforms/web/app && pnpm exec vp dev",
     "vpr": "vp run",
     "deploy": "alchemy deploy platforms/cloudflare/deploy/alchemy.run.ts",

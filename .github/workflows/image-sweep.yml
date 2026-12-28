@@ -36,9 +36,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Load secrets from Proton Pass
+        uses: ./.github/actions/proton-pass-env
+        with:
+          env-files: platforms/cloudflare/deploy/.env.deploy.pass
+          token: ${{ secrets.PROTON_PASS_PERSONAL_ACCESS_TOKEN }}
+
       - name: Sweep
         run: pnpm --filter @partyround/cloudflare-deploy sweep:images
         env:
           SWEEP_MODE: ${{ inputs.mode }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

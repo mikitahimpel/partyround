@@ -24,7 +24,9 @@ CI (`.github/workflows/ci.yml`, "Check deployment safeguards") runs
 
 The deploy workflow (`.github/workflows/deploy.yml`) runs after CI passes on `main`:
 
-1. `alchemy state bootstrap`, then `alchemy deploy ... --stage production --adopt --yes`.
+1. `.github/actions/proton-pass-env` loads `.env.deploy.pass` and `.env.production.pass` from the
+   `PartyRound Release` vault ([docs/secrets.md](../../../docs/secrets.md)); then
+   `alchemy state bootstrap` and `alchemy deploy ... --stage production --adopt --yes`.
 2. The stack first reads `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` through `productionAuthConfig`.
    On the `production` stage a missing, short, padded or placeholder secret, or a URL that is not
    public HTTPS, fails the run with a `ConfigError` listing every problem, before anything changes.

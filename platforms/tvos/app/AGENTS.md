@@ -116,8 +116,8 @@ app-store-connect` and `destination upload`.
   version comes from `app.config.ts`.
 - The key comes only from the environment: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_CONTENT`
   (the `.p8`, base64). `platforms/tvos/release/.env.testflight.pass` holds their `pass://`
-  references (the team-wide key in `Memoxia/TestFlight`). The key file lives in the build folder
-  only while the script runs.
+  references (the team-wide key in `PartyRound/TestFlight`, `docs/secrets.md`). The key file
+  lives in the build folder only while the script runs.
 - `pnpm --filter tvos release:unsigned` archives with `CODE_SIGNING_ALLOWED=NO` and uploads
   nothing; it needs no key.
 - Logs and the archive go to `~/.local/state/partyround/testflight/<build>-<sha>/`; the last
