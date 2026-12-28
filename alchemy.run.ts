@@ -3,6 +3,7 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
+import type { McpDO } from "./apps/server/src/mcp-do";
 import type { RoomDO } from "./apps/server/src/room-do";
 import { validateProductionAuthConfig } from "./scripts/deploy/production-config.ts";
 
@@ -11,6 +12,7 @@ const DB = Cloudflare.D1.Database("partyround-db", {
 });
 const IMAGES = Cloudflare.R2.Bucket("partyround-images");
 const ROOM_DO = Cloudflare.Workers.DurableObject<RoomDO>("ROOM_DO");
+const MCP_DO = Cloudflare.Workers.DurableObject<McpDO>("MCP_DO");
 
 const workerSecretNames = [
   "BETTER_AUTH_SECRET",
@@ -67,6 +69,7 @@ export default Alchemy.Stack(
         DB,
         IMAGES,
         ROOM_DO,
+        MCP_DO,
       },
     });
 

@@ -2,7 +2,8 @@ import { RegistryProvider } from "@effect/atom-react";
 import { sessionConfigAtom, storedDisplayAtom } from "@partyround/client-session";
 
 import { appConfig } from "./config/app-config.ts";
-import { readStoredDisplay } from "./display/display-storage.ts";
+import { picturesFor, readStoredDisplay } from "@partyround/display-screen";
+import { PicturesProvider } from "@partyround/tv-ui";
 import { settingsStore } from "./display/settings-store.ts";
 import { DisplayScreen } from "./screens/display-screen.tsx";
 
@@ -12,10 +13,14 @@ const initialValues = [
   [storedDisplayAtom, readStoredDisplay(settingsStore)],
 ] as const;
 
+const resolvePicture = picturesFor({ apiUrl: appConfig.apiUrl });
+
 export function App() {
   return (
     <RegistryProvider initialValues={initialValues}>
-      <DisplayScreen />
+      <PicturesProvider resolve={resolvePicture}>
+        <DisplayScreen />
+      </PicturesProvider>
     </RegistryProvider>
   );
 }

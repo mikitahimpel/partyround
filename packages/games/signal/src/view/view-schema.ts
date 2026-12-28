@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { PlayerId } from "@partyround/game-core";
+import { ImageRef, PlayerId } from "@partyround/game-core";
 import { DeckSummary, DeckWord } from "../schema/deck";
 import { Award, ClueStage, Lock, Score, Standing } from "../schema/state";
 
@@ -42,6 +42,7 @@ export const SignalView = Schema.TaggedUnion({
     round: PublicRound,
     scores: Scores,
     targetIndex: Schema.Number,
+    targetImage: Schema.optional(ImageRef),
     clues: Words,
     locks: Schema.Array(Lock),
     awards: Schema.Array(Award),

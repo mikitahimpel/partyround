@@ -1,7 +1,9 @@
 <script lang="ts">
+  import ConnectedAppsCard from "./connected-apps-card.svelte";
   import DashboardHeader from "./dashboard-header.svelte";
   import DashboardRooms from "./dashboard-rooms.svelte";
   import DashboardStats from "./dashboard-stats.svelte";
+  import PrepareCard from "./prepare-card.svelte";
   import QuickCreateCard from "./quick-create-card.svelte";
   import { roomStatsOf, roomsViewOf, type RoomsResult } from "./rooms-view";
 
@@ -21,9 +23,11 @@
   <div class="dashboard__rooms"><DashboardRooms {view} {onRetry} /></div>
   <aside class="dashboard__rail">
     <QuickCreateCard />
+    <PrepareCard />
     {#if stats}
       <div class="dashboard__stats"><DashboardStats {stats} /></div>
     {/if}
+    <ConnectedAppsCard />
   </aside>
 </div>
 

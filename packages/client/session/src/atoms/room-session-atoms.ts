@@ -1,4 +1,4 @@
-import { Effect, Stream } from "effect";
+import { Effect, Match, Stream } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {
   projectRoomForClient,
@@ -20,16 +20,22 @@ import { sessionRuntime } from "./session-runtime";
 
 export type RoomModel<Model> =
   | { readonly _tag: "Joining" }
-  | { readonly _tag: "InRoom"; readonly room: RoomState<Model> };
+  | { readonly _tag: "InRoom"; readonly room: RoomState<Model> }
+  | { readonly _tag: "Switched"; readonly mode: string };
 
 const modelOf = <G extends AnyGameDefinition, Model>(
   client: GameClient<G, Model>,
   room: RoomSessionState<GamePlayerView<G>, GameEvent<G>>,
   viewer: string,
 ): RoomModel<Model> =>
-  room._tag === "Joining"
-    ? { _tag: "Joining" }
-    : { _tag: "InRoom", room: projectRoomForClient(client, room.room, viewer) };
+  Match.valueTags(room, {
+    Joining: (): RoomModel<Model> => ({ _tag: "Joining" }),
+    Live: (live): RoomModel<Model> => ({
+      _tag: "InRoom",
+      room: projectRoomForClient(client, live.room, viewer),
+    }),
+    Switched: ({ mode }): RoomModel<Model> => ({ _tag: "Switched", mode }),
+  });
 
 export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
   client: GameClient<G, Model>,
@@ -65,6 +71,13 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     Atom.map(session(key), (state) => modelOf(client, state.room, key.playerId)),
   );
 
+  // The game a room moved on to, once the host pressed Next game; `null` while it plays this one.
+  const switched = Atom.family((key: RoomKey) =>
+    Atom.map(session(key), (state): string | null =>
+      state.room._tag === "Switched" ? state.room.mode : null,
+    ),
+  );
+
   const send = (key: RoomKey, message: ClientMessage<GameAction<G>>, get: Atom.FnContext) =>
     get.result(link(key)).pipe(Effect.flatMap((opened) => opened.request(message)));
 
@@ -76,7 +89,7 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     sessionRuntime.fn((command: RoomCommand, get) => send(key, { _tag: "Room", command }, get)),
   );
 
-  return { session, connection, model, sendGame, sendRoom };
+  return { session, connection, model, switched, sendGame, sendRoom };
 };
 
 export type RoomSessionAtoms<G extends AnyGameDefinition, Model> = ReturnType<

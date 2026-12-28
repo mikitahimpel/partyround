@@ -11,3 +11,7 @@ export class RoomStoreError extends Schema.TaggedError<RoomStoreError>()("RoomSt
 }) {}
 
 export class RoomNotOpened extends Schema.TaggedError<RoomNotOpened>()("RoomNotOpened", {}) {}
+
+export class PackRefused extends Schema.TaggedError<PackRefused>()("PackRefused", {
+  message: Schema.String,
+}) {}

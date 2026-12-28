@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import { Exit } from "effect";
+    import { Exit } from "effect";
   import { ArrowRight, CircleAlert } from "@lucide/svelte";
   import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
-  import { causeMessage, saveCredentials, signUpAtom } from "$lib/core";
+  import { causeMessage, signUpAtom } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { buildAuthPageHref, normalizeAuthRedirect } from "../auth-intent";
+  import { authPageWithQuery, finishAuth } from "../oauth-authorization";
   import AuthField from "../auth-field.svelte";
   import AuthPanel from "../auth-panel/auth-panel.svelte";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
@@ -14,12 +14,14 @@
 
   type Props = {
     redirectTo?: string | null;
+    oauthQuery?: string;
     title?: string;
     subtitle?: string;
   };
 
   let {
     redirectTo = null,
+    oauthQuery,
     title = m.auth_signup_title(),
     subtitle = m.auth_signup_subtitle(),
   }: Props = $props();
@@ -32,7 +34,9 @@
   const password = createFormField(AuthFieldSchemas.signupPassword);
   let submitError = $state<string | null>(null);
 
-  const loginHref = $derived(buildAuthPageHref("/login", redirectTo));
+  const loginHref = $derived(
+    oauthQuery ? authPageWithQuery("/login", oauthQuery) : buildAuthPageHref("/login", redirectTo),
+  );
   const draft = $derived({ name: name.value, email: email.value, password: password.value });
   const hasDraft = $derived(!!name.value.trim() && !!email.value.trim() && !!password.value);
   const isValid = $derived(validateField(SignupFormSchema, draft) === undefined);
@@ -48,13 +52,13 @@
       name: name.value.trim(),
       email: email.value.trim(),
       password: password.value,
+      oauthQuery,
     });
     if (Exit.isFailure(exit)) {
       submitError = causeMessage(exit.cause, m.auth_signup_submit_error_default());
       return;
     }
-    saveCredentials(exit.value, registry);
-    await goto(normalizeAuthRedirect(redirectTo));
+    await finishAuth(exit.value, registry, normalizeAuthRedirect(redirectTo));
   }
 </script>
 

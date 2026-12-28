@@ -9,3 +9,5 @@ export { default as GamePhaseHeader } from "./scaffold/game-phase-header.svelte"
 export { default as PresenceRail } from "./presence-rail/presence-rail.svelte";
 export { default as RoomStage } from "./room-stage.svelte";
 export type { RankedStanding, Standing } from "./podium/standings";
+export { default as PackImage } from "./pack-image/pack-image.svelte";
+export { preloadImages } from "./pack-image/preload";

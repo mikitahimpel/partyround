@@ -6,15 +6,20 @@
     AuthHero,
     AuthHeroSwitch,
     LoginForm,
+    authPageWithQuery,
     buildAuthPageHref,
     getAuthIntent,
+    signedOAuthQuery,
   } from "$lib/modules/auth";
   import { LiveRoomChip } from "$lib/modules/landing";
   import * as m from "$lib/paraglide/messages";
 
   const redirectTo = $derived(page.url.searchParams.get("redirectTo"));
+  const oauthQuery = $derived(signedOAuthQuery(page.url));
   const authIntent = $derived(getAuthIntent(redirectTo));
-  const signupHref = $derived(buildAuthPageHref("/signup", redirectTo));
+  const signupHref = $derived(
+    oauthQuery ? authPageWithQuery("/signup", oauthQuery) : buildAuthPageHref("/signup", redirectTo),
+  );
   const heroTitle = $derived(
     authIntent === "create-room"
       ? m.auth_login_create_room_hero_title()
@@ -23,7 +28,9 @@
         : m.auth_login_hero_title(),
   );
   const panelSubtitle = $derived(
-    authIntent === "create-room"
+    oauthQuery
+      ? m.auth_login_connect_subtitle()
+      : authIntent === "create-room"
       ? m.auth_login_create_room_subtitle()
       : authIntent === "dashboard"
         ? m.auth_login_dashboard_subtitle()
@@ -46,7 +53,7 @@
     sceneSrc="/images/props/lobby-invite-stage.png"
   >
     {#snippet panel()}
-      <LoginForm redirectTo={redirectTo} subtitle={panelSubtitle} />
+      <LoginForm {redirectTo} {oauthQuery} subtitle={panelSubtitle} />
     {/snippet}
     {#snippet sceneChip()}
       <LiveRoomChip

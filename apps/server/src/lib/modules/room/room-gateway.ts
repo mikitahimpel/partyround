@@ -1,11 +1,15 @@
 import { Context, Data, Effect, Layer, Schema } from "effect";
 import { WorkerEnv } from "../../runtime/worker-env";
-import { RoomGatewayError } from "./room-errors";
+import type { RoomSetupRequest } from "../game";
+import { RoomGatewayError, RoomPackRefusedError } from "./room-errors";
 
 const ROOM_ORIGIN = "https://room.internal";
 const ROOM_FULL_CODE = "ROOM_FULL";
 const ADMISSION_ANSWER_STATUSES = new Set([200, 409]);
 const NO_CONTENT = 204;
+const CONFLICT = 409;
+
+const RefusalAnswer = Schema.Struct({ message: Schema.String });
 
 const AdmissionAnswer = Schema.Struct({
   allowed: Schema.Boolean,
@@ -27,6 +31,9 @@ export const toAdmission = (answer: typeof AdmissionAnswer.Type): Admission => {
 
 const admissionUrl = (code: string) =>
   new URL(`/ws/room/${encodeURIComponent(code)}/admission`, ROOM_ORIGIN);
+
+const setupUrl = (action: "load-pack" | "switch") =>
+  new URL(`/internal/room-setup/${action}`, ROOM_ORIGIN);
 
 export const displayRevocationUrl = (displayId: string) =>
   new URL(`/internal/displays/${encodeURIComponent(displayId)}/revoke`, ROOM_ORIGIN);
@@ -51,6 +58,14 @@ type RoomGatewayShape = {
     code: string,
     displayId: string,
   ) => Effect.Effect<void, RoomGatewayError>;
+  readonly loadPack: (
+    code: string,
+    request: RoomSetupRequest,
+  ) => Effect.Effect<void, RoomGatewayError | RoomPackRefusedError>;
+  readonly switchGame: (
+    code: string,
+    request: RoomSetupRequest,
+  ) => Effect.Effect<void, RoomGatewayError | RoomPackRefusedError>;
 };
 
 export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>()("RoomGateway") {
@@ -88,7 +103,30 @@ export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>(
         });
       });
 
-      return RoomGateway.of({ admission, revokeDisplay });
+      const setUp = Effect.fn("RoomGateway.setUp")(function* (
+        code: string,
+        action: "load-pack" | "switch",
+        request: RoomSetupRequest,
+      ) {
+        const body = JSON.stringify(request);
+        const init = { method: "POST", body, headers: { "content-type": "application/json" } };
+        const response = yield* fetchRoom(code, new Request(setupUrl(action), init));
+        if (response.status === NO_CONTENT) return;
+        if (response.status === CONFLICT) {
+          const answer = yield* decodeOrFail(RefusalAnswer, yield* readJson(response));
+          return yield* new RoomPackRefusedError({ message: answer.message });
+        }
+        return yield* new RoomGatewayError({
+          message: `Room ${action} failed with ${response.status}`,
+        });
+      });
+
+      return RoomGateway.of({
+        admission,
+        revokeDisplay,
+        loadPack: (code, request) => setUp(code, "load-pack", request),
+        switchGame: (code, request) => setUp(code, "switch", request),
+      });
     }),
   );
 }

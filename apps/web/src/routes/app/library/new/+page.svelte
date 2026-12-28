@@ -1,0 +1,79 @@
+<script lang="ts">
+  import { page } from "$app/state";
+  import { GameModeId } from "@partyround/schema";
+  import { getLocale } from "$lib/paraglide/runtime";
+  import {
+    emptyDraft,
+    gameLabel,
+    GameProp,
+    LibraryShell,
+    PackEditorScreen,
+    PageHeader,
+  } from "$lib/modules/library";
+  import * as m from "$lib/paraglide/messages";
+
+  const gameId = $derived(
+    GameModeId.literals.find((candidate) => candidate === page.url.searchParams.get("game")),
+  );
+  const language = getLocale() === "ru" ? "ru" : "en";
+</script>
+
+<svelte:head>
+  <title>{m.library_new_head_title()}</title>
+</svelte:head>
+
+<LibraryShell narrow>
+  <PageHeader
+    eyebrow={m.library_eyebrow()}
+    title={gameId ? m.library_new_pack_for({ game: gameLabel(gameId) }) : m.library_new_pack()}
+    backHref="/app/library"
+    backLabel={m.library_back()}
+  />
+  {#if gameId}
+    {#key gameId}
+      <PackEditorScreen initial={emptyDraft(gameId, language)} />
+    {/key}
+  {:else}
+    <p class="choose">{m.library_choose_game()}</p>
+    <div class="games">
+      {#each GameModeId.literals as id (id)}
+        <a class="game" href="?game={id}">
+          <GameProp gameId={id} size="lg" />
+          <span>{gameLabel(id)}</span>
+        </a>
+      {/each}
+    </div>
+  {/if}
+</LibraryShell>
+
+<style>
+  .choose {
+    margin: 0;
+    color: var(--color-foreground-muted);
+  }
+
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3);
+  }
+
+  .game {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-4);
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--text-title-3--font-weight);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .game:hover {
+      border-color: var(--color-border-strong);
+    }
+  }
+</style>

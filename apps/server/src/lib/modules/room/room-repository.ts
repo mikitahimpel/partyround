@@ -1,8 +1,8 @@
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option, Schema } from "effect";
 import { Database } from "@partyround/db";
 import { eq } from "drizzle-orm";
 import { room } from "@partyround/db/schema/room";
-import type { Room, GameModeId, RoomSettings } from "@partyround/schema";
+import { RoomPlan, type Room, type GameModeId, type RoomSettings } from "@partyround/schema";
 
 export type RoomInsert = {
   id: string;
@@ -18,7 +18,21 @@ export type RoomInsert = {
   updatedAt: Date;
 };
 
-export type RoomUpdate = Partial<{ name: string; status: string; settings: unknown }>;
+export type RoomUpdate = Partial<{
+  name: string;
+  status: string;
+  settings: unknown;
+  mode: GameModeId;
+  plan: unknown;
+}>;
+
+const decodePlan = Schema.decodeUnknownOption(RoomPlan);
+
+// A room opened by hand has no plan column; an unreadable plan reads as none rather than
+// locking the room.
+const planOf = (stored: unknown) => Option.getOrUndefined(decodePlan(stored));
+
+const withPlan = (plan: RoomPlan | undefined) => (plan === undefined ? {} : { plan });
 
 const mapRow = (row: typeof room.$inferSelect): Room => ({
   id: row.id,
@@ -30,6 +44,7 @@ const mapRow = (row: typeof room.$inferSelect): Room => ({
   createdBy: row.createdBy,
   coverImageUrl: row.coverImageUrl ?? null,
   settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
+  ...withPlan(planOf(row.plan)),
 });
 
 export class RoomRepository extends Context.Service<RoomRepository>()("RoomRepository", {

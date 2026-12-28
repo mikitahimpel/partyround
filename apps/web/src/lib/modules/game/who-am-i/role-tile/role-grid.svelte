@@ -22,6 +22,7 @@
         state={tileStateOf(role, settled)}
         isYou={role.createdTo === table.userId}
         isTurn={role.position === turnPosition}
+        image={role.image}
       />
     </li>
   {/each}

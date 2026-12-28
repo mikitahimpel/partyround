@@ -10,7 +10,8 @@ export {
 export { connectDisplay, DISPLAY_REVOKED_MESSAGE } from "./display-socket";
 export { isDisplay, readAttachment, SocketAttachment, viewerOf } from "./socket-attachment";
 export { IDLE_TIMEOUT_MS } from "./room-apply";
-export { AdmissionDenied, RoomNotOpened, RoomStoreError } from "./room-errors";
+export { AdmissionDenied, PackRefused, RoomNotOpened, RoomStoreError } from "./room-errors";
+export { loadPack, RoomSetupRequest, switchGame } from "./room-setup";
 export {
   connect,
   disconnect,
@@ -28,7 +29,7 @@ export { QuizGeneratorService, hashQuestion } from "./ai/quiz-generator";
 export { QuizChatService, QuizChatMessage, QuizChatReplySpec } from "./ai/quiz-chat";
 export { RoleSuggesterService } from "./ai/role-suggester";
 export { SignalDeckGeneratorService, type SignalDeckRequest } from "./ai/signal-deck-generator";
-export { CoverImageService, makeCoverImageLayer } from "./ai/cover-image";
+export { CoverImageService } from "./ai/cover-image";
 export * from "./game-errors";
 export {
   AiGateway,

@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { ImageRef } from "@partyround/schema";
   import { Badge } from "@partyround/ui/badge";
+  import PackImage from "../../core/pack-image/pack-image.svelte";
   import * as m from "$lib/paraglide/messages";
   import { difficultyLabel, difficultyVariant } from "./quiz-difficulty";
 
@@ -10,6 +12,7 @@
     totalQuestions: number;
     difficulty: string;
     points?: number;
+    image?: ImageRef;
     /** Live status under the question, such as how many players have answered. */
     status?: Snippet;
     /** The bottom of the card, where the primary action lives. */
@@ -22,6 +25,7 @@
     totalQuestions,
     difficulty,
     points,
+    image,
     status,
     footer,
     children,
@@ -44,6 +48,12 @@
 
     <h2 class="question-card__title">{questionText}</h2>
 
+    {#if image}
+      <div class="question-card__picture">
+        <PackImage {image} fallbackAlt={questionText} />
+      </div>
+    {/if}
+
     {#if status}
       {@render status()}
     {/if}
@@ -61,6 +71,17 @@
 </article>
 
 <style>
+  .question-card__picture {
+    overflow: hidden;
+    max-height: 16rem;
+    border-radius: var(--radius-lg);
+    aspect-ratio: 4 / 3;
+  }
+
+  .question-card__picture:empty {
+    display: none;
+  }
+
   .question-card {
     display: grid;
     min-width: 0;

@@ -7,7 +7,7 @@ const role = (
   name: string | null,
   position: number,
   isGuessed = false,
-): Role => ({ createdBy, createdTo, name, position, round: 0, isGuessed });
+): Role => ({ createdBy, createdTo, name, position, round: 1, isGuessed });
 
 const writingRoles: ReadonlyArray<Role> = [
   role("alice", "bob", null, 0),
@@ -38,7 +38,7 @@ const guessedIn = (roles: ReadonlyArray<Role>) => roles.filter((entry) => entry.
 
 export const whoAmIWriting: WhoAmIModel = {
   phase: "Writing",
-  round: 0,
+  round: 1,
   roles: writingRoles,
   guessedCount: 0,
   turnRole: undefined,
@@ -58,7 +58,7 @@ export const whoAmIWritten: WhoAmIModel = {
 
 export const whoAmIMyTurn: WhoAmIModel = {
   phase: "Guessing",
-  round: 0,
+  round: 1,
   roles: guessingRoles,
   guessedCount: guessedIn(guessingRoles),
   turnRole: guessingRoles[5],
@@ -75,7 +75,7 @@ export const whoAmITheirTurn: WhoAmIModel = {
 
 export const whoAmIRoundOver: WhoAmIModel = {
   phase: "RoundOver",
-  round: 0,
+  round: 1,
   roles: roundOverRoles,
   guessedCount: guessedIn(roundOverRoles),
   turnRole: undefined,

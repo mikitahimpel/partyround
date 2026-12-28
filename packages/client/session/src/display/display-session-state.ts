@@ -7,6 +7,8 @@ export type DisplayScreen<View> = Data.TaggedEnum<{
   Waiting: {};
   Showing: { readonly view: DisplayView<View> };
   Revoked: {};
+  // The room moved on to another game; the display reloads the room and reconnects.
+  Switched: { readonly mode: string };
 }>;
 
 export interface DisplayScreenDefinition extends Data.TaggedEnum.WithGenerics<1> {

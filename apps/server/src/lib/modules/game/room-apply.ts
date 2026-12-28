@@ -1,5 +1,6 @@
-import { Clock, Effect, Random, Schema } from "effect";
+import { Clock, Effect, Random, Result, Schema } from "effect";
 import {
+  applySetup,
   applyTimerCommands,
   displaySnapshot,
   projectDisplayView,
@@ -9,10 +10,12 @@ import {
   type ProtocolError,
   type Rejected,
   type RoomEvent,
+  type RoomContext,
   type RoomInput,
+  type RoomStep,
   type ServerMessage,
 } from "@partyround/game-core";
-import { codecsFor } from "./game-codecs";
+import { codecsFor, type RoomRecord } from "./game-codecs";
 import { RoomAlarm, RoomConnections, Viewer } from "./room-connections";
 import { RoomStore, type StoredRoom } from "./room-store";
 
@@ -69,25 +72,60 @@ export const scheduleAlarm = Effect.fn("scheduleAlarm")(function* (stored: Store
   alarm.scheduleAt(Math.min(nextTimerAt(stored.record.timers) ?? idleAt, idleAt));
 });
 
-const remainingTimers = (stored: StoredRoom, step: ReturnType<typeof transitionRoom>) => {
-  if (step._tag === "Failure" || step.success.state._tag === "Finished") return [];
-  return applyTimerCommands(stored.record.timers, step.success.timers);
+type Step = RoomStep<unknown, unknown, unknown>;
+type Context = RoomContext<unknown>;
+
+const remainingTimers = (stored: StoredRoom, step: Step) => {
+  if (step.state._tag === "Finished") return [];
+  return applyTimerCommands(stored.record.timers, step.timers);
 };
+
+const chainSteps = (first: Step, second: Step): Step => ({
+  state: second.state,
+  events: [...first.events, ...second.events],
+  timers: [...first.timers, ...second.timers],
+});
+
+// A pack loaded in the lobby is applied the moment the game starts. If the game refuses it, the
+// host sets the game up by hand as usual.
+const settleSetup = (stored: StoredRoom, step: Step, context: Context) => {
+  const setup = stored.record.setup ?? [];
+  if (step.state._tag !== "Playing" || setup.length === 0) return { step, setup };
+  const applied = applySetup(stored.definition, step.state, setup, context);
+  if (Result.isFailure(applied)) return { step, setup: [] };
+  return { step: chainSteps(step, applied.success), setup: [] };
+};
+
+const withSetup = (record: RoomRecord, setup: ReadonlyArray<unknown>): RoomRecord => {
+  const { setup: _previous, ...rest } = record;
+  return setup.length === 0 ? rest : { ...rest, setup };
+};
+
+export const commitRoom = Effect.fn("commitRoom")(function* (
+  next: StoredRoom,
+  events: ReadonlyArray<RoomEvent<unknown>>,
+) {
+  const store = yield* RoomStore;
+  yield* store.save(next);
+  yield* broadcast(next, events);
+  yield* scheduleAlarm(next);
+  return next;
+});
+
+export const roomContext = Effect.fn("roomContext")(function* (stored: StoredRoom) {
+  const now = yield* Clock.currentTimeMillis;
+  const seed = yield* Random.nextIntBetween(0, SEED_RANGE);
+  return { now, seed, config: stored.record.config } satisfies Context;
+});
 
 export const applyInput = Effect.fn("applyInput")(function* (
   stored: StoredRoom,
   input: RoomInput<unknown>,
 ) {
-  const store = yield* RoomStore;
-  const now = yield* Clock.currentTimeMillis;
-  const seed = yield* Random.nextIntBetween(0, SEED_RANGE);
-  const context = { now, seed, config: stored.record.config };
+  const context = yield* roomContext(stored);
   const result = transitionRoom(stored.definition, stored.record.room, input, context);
-  const step = yield* Effect.fromResult(result);
-  const record = { ...stored.record, room: step.state, timers: remainingTimers(stored, result) };
-  const next: StoredRoom = { definition: stored.definition, record };
-  yield* store.save(next);
-  yield* broadcast(next, step.events);
-  yield* scheduleAlarm(next);
-  return next;
+  const settled = settleSetup(stored, yield* Effect.fromResult(result), context);
+  const timers = remainingTimers(stored, settled.step);
+  const record = withSetup({ ...stored.record, room: settled.step.state, timers }, settled.setup);
+  return yield* commitRoom({ definition: stored.definition, record }, settled.step.events);
 });

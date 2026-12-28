@@ -1,9 +1,12 @@
 import { Schema } from "effect";
+import { ImageRef } from "./image";
 
 export const Role = Schema.Struct({
   createdBy: Schema.String,
   createdTo: Schema.String,
   name: Schema.NullOr(Schema.String),
+  // The portrait follows the name: whoever cannot see the name does not get the picture either.
+  image: Schema.optional(ImageRef),
   position: Schema.Number,
   round: Schema.Number,
   isGuessed: Schema.Boolean,

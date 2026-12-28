@@ -1,6 +1,6 @@
 import { Settings } from "react-native";
 
-import type { KeyValueStore } from "./display-storage.ts";
+import type { KeyValueStore } from "@partyround/display-screen";
 
 export const settingsStore: KeyValueStore = {
   read: (key) => Settings.get(key),

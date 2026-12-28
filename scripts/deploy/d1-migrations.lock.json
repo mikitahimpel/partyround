@@ -16,6 +16,18 @@
     {
       "name": "0003_display_pairing.sql",
       "sha256": "1fa4a52066ed60241bcdf0334277506fc4880d58f76e3ab5ee9ef01195d12f5c"
+    },
+    {
+      "name": "0004_library.sql",
+      "sha256": "f8a33965cbfff4a998c604e7ab8d8e1222bc177a1b3f60ea29229cb005e0cbe3"
+    },
+    {
+      "name": "0005_mcp_oauth.sql",
+      "sha256": "18fca79812ee1185754a5fe0521809f71201aa009fa2e5731915aebfe39a46c2"
+    },
+    {
+      "name": "0006_images.sql",
+      "sha256": "54f53c680739feac7b28cad5a79371aa71086de68d5008a1490cb04f16da9811"
     }
   ]
 }

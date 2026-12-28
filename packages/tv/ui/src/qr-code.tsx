@@ -2,14 +2,16 @@ import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { encode } from "uqr";
 
-import { tvRadius, tvSpace } from "./theme/index.ts";
-import { qrRuns } from "./qr-runs.ts";
+import { qrRuns } from "@partyround/display-model";
 
 // Phones scan a TV across a room more reliably with stronger error correction.
 const QR_ERROR_CORRECTION = "Q";
 const QR_BORDER_MODULES = 0;
-const QR_LIGHT = "#ffffff";
-const QR_DARK = "#000000";
+// Warm cream and near-black, as on the mockups; the contrast still scans from across a room.
+const QR_LIGHT = "#f6f2ea";
+const QR_DARK = "#151311";
+const PLATE_PADDING = 18;
+const PLATE_RADIUS = 24;
 
 type QrCodeProps = {
   readonly value: string;
@@ -22,7 +24,7 @@ export function QrCode({ value, size }: QrCodeProps) {
     [value],
   );
   // Whole-point modules keep rows from leaving hairline gaps between them.
-  const module = Math.floor(size / qr.size);
+  const module = Math.floor((size - PLATE_PADDING * 2) / qr.size);
   const side = module * qr.size;
   const runs = useMemo(() => qrRuns(qr.data), [qr]);
 
@@ -51,7 +53,7 @@ const styles = StyleSheet.create({
   plate: {
     alignSelf: "flex-start",
     backgroundColor: QR_LIGHT,
-    padding: tvSpace(4),
-    borderRadius: tvRadius("xl"),
+    padding: PLATE_PADDING,
+    borderRadius: PLATE_RADIUS,
   },
 });

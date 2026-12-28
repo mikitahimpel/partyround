@@ -7,7 +7,9 @@ import {
   isApiError,
   NotFound,
   RateLimited,
+  ServiceUnavailable,
   Unauthorized,
+  Validation,
 } from "@partyround/protocol";
 import type { DatabaseError } from "@partyround/db";
 import type { AuthError, UnauthorizedError } from "../modules/auth";
@@ -18,12 +20,28 @@ import type {
 } from "../modules/display";
 import type { AiGenerationError, GameNotFoundError } from "../modules/game";
 import type {
+  ImageFetchError,
+  ImageGenerationError,
+  ImageNotFoundError,
+  ImageRejectedError,
+  ImageStorageError,
+} from "../modules/image";
+import type { ConnectedAppNotFoundError } from "../modules/oauth";
+import type {
+  GameNightNotFoundError,
+  LibraryRejectedError,
+  PackInUseError,
+  PackNotFoundError,
+  StoredItemCorruptError,
+} from "../modules/library";
+import type {
   AiRateLimitError,
   RoomAccessDeniedError,
   RoomFullError,
   RoomGatewayError,
   RoomNotAcceptingPlayersError,
   RoomNotFoundError,
+  RoomPackRefusedError,
 } from "../modules/room";
 
 export type DomainError =
@@ -40,7 +58,19 @@ export type DomainError =
   | RoomGatewayError
   | DisplayNotFoundError
   | PairingCodeNotFoundError
-  | PairingRejected;
+  | PairingRejected
+  | PackNotFoundError
+  | GameNightNotFoundError
+  | PackInUseError
+  | LibraryRejectedError
+  | StoredItemCorruptError
+  | RoomPackRefusedError
+  | ConnectedAppNotFoundError
+  | ImageRejectedError
+  | ImageNotFoundError
+  | ImageFetchError
+  | ImageGenerationError
+  | ImageStorageError;
 
 const INTERNAL_MESSAGE = "Internal server error";
 
@@ -73,6 +103,21 @@ const translate = Match.type<DomainError>().pipe(
     PairingCodeNotFoundError: () =>
       Effect.fail(new NotFound({ message: "Pairing code not found" })),
     PairingRejected: (error) => Effect.fail(new Conflict({ message: error.message })),
+    PackNotFoundError: () => Effect.fail(new NotFound({ message: "Pack not found" })),
+    GameNightNotFoundError: () => Effect.fail(new NotFound({ message: "Game night not found" })),
+    PackInUseError: () =>
+      Effect.fail(new Conflict({ message: "A game night plays this pack; remove it there first" })),
+    LibraryRejectedError: (error) => Effect.fail(new Validation({ message: error.message })),
+    RoomPackRefusedError: (error) => Effect.fail(new Conflict({ message: error.message })),
+    StoredItemCorruptError: internal,
+    ConnectedAppNotFoundError: () =>
+      Effect.fail(new NotFound({ message: "Connected app not found" })),
+    ImageRejectedError: (error) => Effect.fail(new Validation({ message: error.message })),
+    ImageNotFoundError: () => Effect.fail(new NotFound({ message: "Image not found" })),
+    ImageFetchError: (error) => Effect.fail(new Validation({ message: error.message })),
+    ImageGenerationError: () =>
+      Effect.fail(new ServiceUnavailable({ message: "The picture could not be drawn; try again" })),
+    ImageStorageError: internal,
     DatabaseError: internal,
     AiGenerationError: internal,
     RoomGatewayError: internal,

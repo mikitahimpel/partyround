@@ -1,7 +1,15 @@
-import { summarizeDeck } from "../schema/deck";
-import type { Lock, Revealing, Round, Sending, SignalState, Table } from "../schema/state";
+import { pictureFor, summarizeDeck } from "../schema/deck";
+import type {
+  Lock,
+  Revealing,
+  Round,
+  RoundOver,
+  Sending,
+  SignalState,
+  Table,
+} from "../schema/state";
 import { SignalState as SignalStateSchema } from "../schema/state";
-import { totalRounds } from "../machine/deal";
+import { targetWord, totalRounds } from "../machine/deal";
 import type { PendingLock, PublicRound, SignalView, Viewer } from "./view-schema";
 
 type Audience =
@@ -50,6 +58,12 @@ const projectRevealing = (state: Revealing, audience: Audience): SignalView => {
   };
 };
 
+// The target's picture appears only once the round is over, like the target itself.
+const targetImageOf = (state: RoundOver) => {
+  const image = pictureFor(state.table.deck, targetWord(state.round));
+  return image === undefined ? {} : { targetImage: image };
+};
+
 const project = (state: SignalState, audience: Audience): SignalView =>
   SignalStateSchema.match(state, {
     Choosing: (choosing): SignalView => ({
@@ -70,6 +84,7 @@ const project = (state: SignalState, audience: Audience): SignalView =>
       round: publicRound(over.table, over.round),
       scores: over.table.scores,
       targetIndex: over.round.targetIndex,
+      ...targetImageOf(over),
       clues: over.clues,
       locks: over.locks,
       awards: over.awards,

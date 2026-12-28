@@ -15,6 +15,21 @@ const STRICT_ENDPOINTS = [
   "ai.generateQuiz",
   "ai.quizChat",
   "ai.signalDeck",
+  "library.createPack",
+  "library.generatePack",
+  "library.updatePack",
+  "library.deletePack",
+  "library.duplicatePack",
+  "library.createNight",
+  "library.updateNight",
+  "library.deleteNight",
+  "library.startNight",
+  "library.loadPack",
+  "library.nextGame",
+  "images.upload",
+  "images.generate",
+  "images.remove",
+  "connectedApps.revoke",
 ];
 
 const endpointsWithBodies = () => {

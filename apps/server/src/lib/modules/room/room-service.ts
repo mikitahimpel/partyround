@@ -1,5 +1,5 @@
-import { Context, Effect, Layer } from "effect";
-import type { Room, GameModeId, RoomSettings } from "@partyround/schema";
+import { Context, Effect, Layer, Schema } from "effect";
+import { RoomPlan, type Room, type GameModeId, type RoomSettings } from "@partyround/schema";
 import { RoomNotFoundError } from "./room-errors";
 import { RoomRepository } from "./room-repository";
 
@@ -17,7 +17,11 @@ export type RoomChanges = {
   readonly name?: string;
   readonly status?: Room["status"];
   readonly settings?: RoomSettings;
+  readonly mode?: GameModeId;
+  readonly plan?: RoomPlan;
 };
+
+const encodePlan = Schema.encodeSync(RoomPlan);
 
 const randomRoomCodeCharacter = (): string =>
   ROOM_CODE_ALPHABET[Math.floor(Math.random() * ROOM_CODE_ALPHABET.length)]!;
@@ -31,6 +35,8 @@ const toRepositoryUpdate = (changes: RoomChanges) => ({
   ...(changes.settings !== undefined && {
     settings: JSON.parse(JSON.stringify(changes.settings)),
   }),
+  ...(changes.mode !== undefined && { mode: changes.mode }),
+  ...(changes.plan !== undefined && { plan: encodePlan(changes.plan) }),
 });
 
 export class RoomService extends Context.Service<RoomService>()("RoomService", {

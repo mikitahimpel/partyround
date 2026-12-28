@@ -24,6 +24,11 @@ export default defineConfig({
           "pnpm --dir packages/client/session run typecheck",
           "pnpm --dir packages/client/atom-svelte run typecheck",
           "pnpm --dir apps/server run typecheck",
+          "pnpm --dir packages/display/model run typecheck",
+          "pnpm --dir packages/games/who-am-i/display run typecheck",
+          "pnpm --dir packages/games/quiz/display run typecheck",
+          "pnpm --dir packages/games/signal/display run typecheck",
+          "pnpm --dir packages/display/screen run typecheck",
           "pnpm --dir packages/tv/ui run typecheck",
           "pnpm --dir packages/games/who-am-i/tv run typecheck",
           "pnpm --dir packages/games/quiz/tv run typecheck",
@@ -50,7 +55,10 @@ export default defineConfig({
       {
         test: {
           name: "protocol",
-          include: ["packages/shared/protocol/src/**/*.test.ts"],
+          include: [
+            "packages/shared/protocol/src/**/*.test.ts",
+            "packages/shared/schema/src/**/*.test.ts",
+          ],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
@@ -58,6 +66,16 @@ export default defineConfig({
         test: {
           name: "games",
           include: ["packages/games/*/src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "display",
+          include: [
+            "packages/display/*/src/**/*.test.ts",
+            "packages/games/*/display/src/**/*.test.ts",
+          ],
+          server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
       {

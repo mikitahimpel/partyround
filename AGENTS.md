@@ -17,6 +17,8 @@ Every version lives in the pnpm `catalog:` in `pnpm-workspace.yaml`; package man
 
 ## Repository Structure
 
+The target layout and its rules are in `docs/architecture.md` (migration: #153). Current layout:
+
 ```
 apps/
   server/             # HttpApi handlers, services and room Durable Object

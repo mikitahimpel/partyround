@@ -21,10 +21,19 @@ type CardVisibility = (card: Card) => boolean;
 
 const secretName = (card: Card) => (card.secret._tag === "Blank" ? null : card.secret.name);
 
+const secretImage = (card: Card) => (card.secret._tag === "Blank" ? undefined : card.secret.image);
+
+// The portrait is as secret as the name: it travels only to viewers who may read the name.
+const portraitOf = (card: Card, visible: boolean) => {
+  const image = visible ? secretImage(card) : undefined;
+  return image === undefined ? {} : { image };
+};
+
 const toRole = (round: number, card: Card, visible: boolean): Role => ({
   createdBy: card.author,
   createdTo: card.holder,
   name: visible ? secretName(card) : null,
+  ...portraitOf(card, visible),
   position: card.position,
   round,
   isGuessed: isGuessed(card),

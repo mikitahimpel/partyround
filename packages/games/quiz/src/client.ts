@@ -1,5 +1,5 @@
 import { defineClient, findSeat, type ClientContext, type Seat } from "@partyround/game-core";
-import type { PublicQuizAnswer, PublicQuizQuestion, QuizTeam } from "@partyround/schema";
+import type { ImageRef, PublicQuizAnswer, PublicQuizQuestion, QuizTeam } from "@partyround/schema";
 import { Quiz } from "./definition";
 import type { QuizView } from "./view";
 
@@ -87,3 +87,18 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
 };
 
 export const QuizClient = defineClient(Quiz, projectQuizClient);
+
+/** Every picture a question shows: its own, then its options' in order. */
+export const picturesOf = (question: PublicQuizQuestion | undefined): ReadonlyArray<ImageRef> => {
+  if (question === undefined) return [];
+  const options = question.options.flatMap((option) => (option.image ? [option.image] : []));
+  return question.image ? [question.image, ...options] : options;
+};
+
+// The current question and the one after it, so a screen can load the next pictures early.
+const PRELOAD_AHEAD = 1;
+
+export const upcomingPictures = (model: QuizModel): ReadonlyArray<ImageRef> =>
+  model.questions
+    .slice(model.questionIndex, model.questionIndex + 1 + PRELOAD_AHEAD)
+    .flatMap(picturesOf);

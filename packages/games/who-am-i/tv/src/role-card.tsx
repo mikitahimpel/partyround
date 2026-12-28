@@ -1,20 +1,24 @@
 import type { Role } from "@partyround/schema";
 import {
+  FacePill,
+  inkOn,
+  type PillFace,
   playerColor,
-  SeatDisc,
   seatName,
-  tvColors,
-  tvRadius,
-  tvSpace,
-  TvText,
+  stageColors,
+  StagePicture,
+  StageText,
   type Seats,
 } from "@partyround/tv-ui";
 import { StyleSheet, View } from "react-native";
 
-const DISC_SIZE = 36;
+const DOT_SIZE = 24;
+const TURN_RING = 4;
+const CARD_RADIUS = 32;
 const HIDDEN_NAME = "?";
-// Three cards a row fill the stage beside the rail; up to twelve players still fit on screen.
-const CARD_BASIS = "31%";
+const ROLE_SHRINK = 0.6;
+const PORTRAIT = { width: 148, height: 111 };
+const PORTRAIT_RADIUS = 20;
 
 type RoleCardProps = {
   readonly role: Role;
@@ -22,19 +26,38 @@ type RoleCardProps = {
   readonly isTurn: boolean;
 };
 
-export function RoleCard({ role, seats, isTurn }: RoleCardProps) {
-  const hidden = role.name === null;
+function Holder({ name, color, ink }: { name: string; color: string; ink: string }) {
   return (
-    <View style={[styles.card, role.isGuessed && styles.guessed, isTurn && styles.turn]}>
-      <View style={styles.holder}>
-        <SeatDisc color={playerColor(seats, role.createdTo)} size={DISC_SIZE} />
-        <TvText role="title-3" tone="muted" numberOfLines={1} style={styles.name}>
-          {seatName(seats, role.createdTo)}
-        </TvText>
-      </View>
-      <TvText role="title-2" tone={hidden ? "subtle" : "default"} numberOfLines={2}>
-        {role.name ?? HIDDEN_NAME}
-      </TvText>
+    <View style={styles.holder}>
+      <View style={[styles.dot, { backgroundColor: color }]} />
+      <StageText role="body" color={ink} numberOfLines={1} style={styles.holderName}>
+        {name}
+      </StageText>
+    </View>
+  );
+}
+
+/**
+ * A player's secret role: cream once it is known, dark with a "?" while it is hidden. The
+ * server sends a portrait only with a name the room may see, so it never gives a role away.
+ */
+export function RoleCard({ role, seats, isTurn }: RoleCardProps) {
+  const face: PillFace = role.name === null ? "dark" : "cream";
+  const ink = inkOn(face);
+  const color = playerColor(seats, role.createdTo);
+  return (
+    <View style={[styles.ring, isTurn && styles.turn]}>
+      <FacePill edge={color} face={face} radius={CARD_RADIUS} style={styles.card}>
+        {role.image !== undefined && (
+          <StagePicture image={role.image} style={[styles.portrait, PORTRAIT]} />
+        )}
+        <View style={styles.copy}>
+          <Holder name={seatName(seats, role.createdTo)} color={color} ink={ink} />
+          <StageText role="label" color={ink} numberOfLines={1} shrinkTo={ROLE_SHRINK}>
+            {role.name ?? HIDDEN_NAME}
+          </StageText>
+        </View>
+      </FacePill>
     </View>
   );
 }
@@ -47,37 +70,47 @@ type PairCardProps = {
 
 /** While roles are written the TV shows who writes for whom, never the role itself. */
 export function PairCard({ role, seats, written }: PairCardProps) {
+  const face: PillFace = written ? "cream" : "dark";
+  const ink = inkOn(face);
+  const writer = seatName(seats, role.createdBy);
   const target = seatName(seats, role.createdTo);
   return (
-    <View style={[styles.card, written && styles.guessed]}>
-      <View style={styles.holder}>
-        <SeatDisc color={playerColor(seats, role.createdBy)} size={DISC_SIZE} />
-        <TvText role="title-3" numberOfLines={1} style={styles.name}>
-          {seatName(seats, role.createdBy)}
-        </TvText>
-      </View>
-      <TvText role="title-3" tone={written ? "success" : "muted"} numberOfLines={1}>
+    <FacePill edge={playerColor(seats, role.createdBy)} face={face} style={styles.pair}>
+      <StageText role="chip" color={ink} numberOfLines={1} style={styles.holderName}>
+        {writer}
+      </StageText>
+      <StageText role="body" color={written ? stageColors.inkMuted : stageColors.textMuted}>
         {written ? `wrote for ${target}` : `writes for ${target}`}
-      </TvText>
-    </View>
+      </StageText>
+    </FacePill>
   );
 }
 
-const TURN_BORDER_WIDTH = 4;
-
 const styles = StyleSheet.create({
-  card: {
-    flexBasis: CARD_BASIS,
-    flexGrow: 0,
-    gap: tvSpace(2),
-    padding: tvSpace(5),
-    borderRadius: tvRadius("2xl"),
-    borderWidth: TURN_BORDER_WIDTH,
+  ring: {
+    borderRadius: CARD_RADIUS + TURN_RING * 2,
+    borderWidth: TURN_RING,
     borderColor: "transparent",
-    backgroundColor: tvColors.surface,
+    padding: TURN_RING,
   },
-  guessed: { backgroundColor: tvColors["success-soft"] },
-  turn: { borderColor: tvColors.accent },
-  holder: { flexDirection: "row", alignItems: "center", gap: tvSpace(3) },
-  name: { flex: 1 },
+  turn: { borderColor: stageColors.coral },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 20,
+    paddingHorizontal: 28,
+    paddingVertical: 22,
+  },
+  copy: { flex: 1, gap: 8 },
+  portrait: { marginLeft: -12, borderRadius: PORTRAIT_RADIUS },
+  holder: { flexDirection: "row", alignItems: "center", gap: 12 },
+  holderName: { flexShrink: 1 },
+  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
+  pair: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    height: 84,
+    paddingHorizontal: 28,
+  },
 });

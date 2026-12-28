@@ -3,6 +3,7 @@ import type { DisplayView } from "@partyround/game-core";
 import { CloseReason, ConnectionEvent, ConnectionState } from "../connection/connection-state";
 import { LinkInput } from "../socket/link-input";
 import {
+  endsDisplayLink,
   initialDisplaySession,
   isRevokedInput,
   transitionDisplaySession,
@@ -41,5 +42,16 @@ describe("display session machine", () => {
     expect(isRevokedInput(revoked)).toBe(true);
     expect(isRevokedInput(snapshot(1))).toBe(false);
     expect(isRevokedInput(opened)).toBe(false);
+  });
+
+  it("ends the link when the room switches game, ready to reconnect as the next one", () => {
+    const switched: DisplaySessionInput<View> = LinkInput.Server({
+      message: { _tag: "Switched", mode: "quiz" },
+    });
+    expect(run([opened, snapshot(1), switched]).screen).toEqual(
+      DisplayScreen.Switched({ mode: "quiz" }),
+    );
+    expect(endsDisplayLink(switched)).toBe(true);
+    expect(endsDisplayLink(snapshot(1))).toBe(false);
   });
 });

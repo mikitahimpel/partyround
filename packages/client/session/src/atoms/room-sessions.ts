@@ -15,3 +15,5 @@ export const roomSessions = {
 } as const satisfies Record<GameModeId, unknown>;
 
 export const connectionFor = (mode: GameModeId) => roomSessions[mode].connection;
+
+export const switchedFor = (mode: GameModeId) => roomSessions[mode].switched;
