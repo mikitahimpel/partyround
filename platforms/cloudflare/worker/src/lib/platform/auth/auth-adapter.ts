@@ -1,4 +1,5 @@
-import { Context, Effect, Layer, Option } from "effect";
+import { Context, Effect, Layer, Option, Scheduler } from "effect";
+import { syncScheduler } from "../../runtime/sync-scheduler";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, jwt } from "better-auth/plugins";
@@ -107,7 +108,12 @@ export const getLastAuthApiError = () => lastAuthApiError;
 const recordAuthApiError = (error: unknown) => {
   lastAuthApiError = serializeAuthError(error);
   const { stack: _stack, ...summary } = lastAuthApiError;
-  Effect.runFork(Effect.logError("Better Auth API error").pipe(Effect.annotateLogs(summary)));
+  Effect.runFork(
+    Effect.logError("Better Auth API error").pipe(
+      Effect.annotateLogs(summary),
+      Effect.provideService(Scheduler.Scheduler, syncScheduler),
+    ),
+  );
 };
 
 const schema = { ...userSchema, ...oauthSchema };

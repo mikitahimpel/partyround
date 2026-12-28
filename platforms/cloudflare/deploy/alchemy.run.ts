@@ -12,6 +12,12 @@ const PRODUCTION_STAGE = "production";
 // The production web Worker's own domain. www is a plain alias that the web app's hooks redirect
 // to the apex: Alchemy's `redirects` adds a zone ruleset, which the deploy token may not edit.
 // Dev stages keep workers.dev only, and production keeps its workers.dev URL too.
+// D1 answers from its primary only (read replication is off), and `partyround-db` lives in Dallas
+// (`served_by_colo: DFW` in a query's metadata). Every API request runs a few D1 queries in a row,
+// so the API Worker runs in the cloud region next to it: one long hop from the web Worker instead
+// of one per query. Smart Placement would need steady traffic from many places to decide.
+const API_PLACEMENT = { mode: "targeted", region: "gcp:us-south1" } as const;
+
 const PRODUCTION_DOMAIN = { name: "partyround.day", aliases: ["www.partyround.day"] };
 
 const IMAGES = Cloudflare.R2.Bucket("partyround-images");
@@ -72,6 +78,7 @@ export default Alchemy.Stack(
     const Api = Cloudflare.Worker("partyround-api", {
       name: "partyround-api",
       main: "./platforms/cloudflare/worker/src/worker.ts",
+      placement: API_PLACEMENT,
       compatibility: {
         date: "2024-09-23",
         flags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
