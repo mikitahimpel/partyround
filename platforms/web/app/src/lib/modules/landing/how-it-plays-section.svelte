@@ -3,7 +3,6 @@
   import SectionHeading from "./section-heading.svelte";
 
   type Step = {
-    num: string;
     title: string;
     copy: string;
     image: string;
@@ -22,7 +21,7 @@
 <PublicSection class="how-it-plays" labelledby={title ? "how-it-plays-title" : undefined}>
   <SectionHeading id="how-it-plays-title" {kicker} {title} />
   <ol class="how-it-plays__grid">
-    {#each steps as step (step.num)}
+    {#each steps as step (step.title)}
       <li class="how-it-plays__card">
         <div class="how-it-plays__media" aria-hidden="true">
           <picture>
@@ -38,7 +37,6 @@
               height="1024"
             />
           </picture>
-          <span class="how-it-plays__num">{step.num}</span>
         </div>
         <h3>{step.title}</h3>
         <p>{step.copy}</p>
@@ -83,7 +81,7 @@
     aspect-ratio: 16 / 10;
     margin-bottom: var(--space-3);
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 45%, oklch(0.3 0.03 50), oklch(0.18 0.006 60) 70%);
+    background: var(--color-stage);
     border-radius: var(--radius-lg);
   }
 
@@ -96,15 +94,6 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-  }
-
-  .how-it-plays__num {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    color: oklch(1 0 0 / 0.72);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
   }
 
   h3,

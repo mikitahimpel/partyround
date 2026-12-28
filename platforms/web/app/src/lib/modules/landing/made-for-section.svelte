@@ -40,11 +40,11 @@
     </DisplayTitle>
     <p>{m.landing_home_made_for_body()}</p>
     <div class="made-for__actions">
-      <Button href="/signup" rel="nofollow">
+      <Button href="/signup" size="lg" rel="nofollow">
         {m.landing_home_made_for_create()}
         <ArrowRight />
       </Button>
-      <Button href="/online-party-games" variant="outline">
+      <Button href="/online-party-games" size="lg" variant="outline">
         {m.landing_home_made_for_browse()}
       </Button>
     </div>
@@ -52,7 +52,14 @@
 
   <div class="made-for__showcase">
     <article class="made-for__feature" data-theme="dark">
-      <img src="/images/props/lobby-invite-stage.png" alt="" aria-hidden="true" loading="lazy" />
+      <img
+        src="/images/props/lobby-invite-stage.png"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        width="1024"
+        height="1024"
+      />
       <div class="made-for__feature-copy">
         <span class="made-for__label">{m.landing_home_made_for_remote_label()}</span>
         <h3>{m.landing_home_made_for_remote_title()}</h3>
@@ -123,45 +130,48 @@
     gap: var(--space-3);
   }
 
+  /* Copy and stats share the left column; the prop takes its own cell instead of hiding
+     behind the text. */
   .made-for__feature {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--space-8);
-    min-height: 21rem;
-    overflow: hidden;
+    display: grid;
+    grid-template-areas:
+      "art"
+      "copy"
+      "stats";
+    gap: var(--space-6);
     padding: var(--space-6);
     color: var(--color-foreground);
-    background: oklch(0.19 0.006 60);
+    background: var(--color-stage);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
   }
 
-  .made-for__feature img {
-    position: absolute;
-    right: -4rem;
-    bottom: -6rem;
-    width: min(28rem, 80vw);
-    opacity: 0.55;
-    mask-image: linear-gradient(to left, black 45%, transparent);
-  }
-
-  @media (max-width: 639px) {
-    .made-for__feature img {
-      right: -9rem;
-      bottom: -7rem;
-      opacity: 0.35;
+  @media (min-width: 640px) {
+    .made-for__feature {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      grid-template-areas:
+        "copy art"
+        "stats art";
+      align-items: start;
     }
   }
 
-  .made-for__feature-copy,
+  .made-for__feature img {
+    grid-area: art;
+    width: 100%;
+    max-width: 18rem;
+    height: auto;
+    justify-self: center;
+    align-self: center;
+  }
+
   .made-for__stats {
-    position: relative;
-    max-width: 24rem;
+    grid-area: stats;
+    align-self: end;
   }
 
   .made-for__feature-copy {
+    grid-area: copy;
     display: grid;
     gap: var(--space-2);
   }
@@ -176,6 +186,7 @@
 
   h3 {
     margin: 0;
+    text-wrap: balance;
     font-size: var(--text-title-1);
     font-weight: var(--text-title-1--font-weight);
     letter-spacing: var(--text-title-1--letter-spacing);

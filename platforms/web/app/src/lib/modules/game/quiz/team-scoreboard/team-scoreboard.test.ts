@@ -80,6 +80,6 @@ describe("TeamScoreboard", () => {
       },
     });
 
-    expect(screen.getByText("Team Scoreboard")).toBeTruthy();
+    expect(screen.getByText("Team scoreboard")).toBeTruthy();
   });
 });

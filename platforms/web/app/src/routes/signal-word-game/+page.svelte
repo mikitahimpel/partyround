@@ -29,19 +29,16 @@
 
   const steps = $derived([
     {
-      num: "01",
       title: m.landing_signal_feature1_title(),
       copy: m.landing_signal_feature1_copy(),
       image: "/images/props/signal-board.svg",
     },
     {
-      num: "02",
       title: m.landing_signal_feature2_title(),
       copy: m.landing_signal_feature2_copy(),
       image: "/images/props/signal-clues.svg",
     },
     {
-      num: "03",
       title: m.landing_signal_feature3_title(),
       copy: m.landing_signal_feature3_copy(),
       image: "/images/props/signal-locks.svg",
@@ -72,7 +69,7 @@
       </Button>
     {/snippet}
     {#snippet scene()}
-      <SceneCard src="/images/props/signal-board.svg" loading="eager">
+      <SceneCard src="/images/props/signal-board.svg" loading="eager" clearOverlay>
         <LiveRoomChip
           status="live"
           statusLabel={m.landing_room_preview_status()}

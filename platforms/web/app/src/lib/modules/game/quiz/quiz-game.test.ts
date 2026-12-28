@@ -55,8 +55,8 @@ describe("QuizGame", () => {
     });
 
     expect(await screen.findByText("1/2 answered")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Submit Answer" })).toHaveProperty("disabled", true);
-    expect(screen.queryByText("Answer Breakdown")).toBeNull();
+    expect(screen.getByRole("button", { name: "Submit answer" })).toHaveProperty("disabled", true);
+    expect(screen.queryByText("Answer breakdown")).toBeNull();
   });
 
   test("uses revealed public answer points and correctness for scoreboard totals", async () => {

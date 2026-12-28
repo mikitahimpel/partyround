@@ -41,7 +41,7 @@ describe("QuizConfigForm", () => {
   test("renders question count input", () => {
     renderForm();
 
-    expect(screen.getByLabelText("Number of Questions")).toBeTruthy();
+    expect(screen.getByLabelText("Number of questions")).toBeTruthy();
   });
 
   test("generate button is disabled when theme is empty", () => {

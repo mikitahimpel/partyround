@@ -34,7 +34,7 @@ describe("QuizPlayingPhase", () => {
   test("explains why submit is disabled before an answer is selected", () => {
     renderPhase();
 
-    const submit = screen.getByRole("button", { name: "Submit Answer" });
+    const submit = screen.getByRole("button", { name: "Submit answer" });
 
     expect(submit).toHaveProperty("disabled", true);
     expect(screen.getAllByText("Waiting for your answer").length).toBeGreaterThan(0);
@@ -44,7 +44,7 @@ describe("QuizPlayingPhase", () => {
     const onSubmitAnswer = renderPhase();
 
     await fireEvent.click(screen.getByRole("radio", { name: /4/ }));
-    const submit = screen.getByRole("button", { name: "Submit Answer" });
+    const submit = screen.getByRole("button", { name: "Submit answer" });
 
     expect(submit).toHaveProperty("disabled", false);
     expect(screen.getByText("Ready to lock in your answer.")).toBeTruthy();
@@ -55,7 +55,7 @@ describe("QuizPlayingPhase", () => {
       questionId: "q1",
       selectedOptionIds: ["b"],
     });
-    expect(screen.queryByRole("button", { name: "Submit Answer" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Submit answer" })).toBeNull();
     expect(screen.getAllByText("Answer submitted").length).toBeGreaterThan(0);
     expect(screen.getByRole("radio", { name: /4/ })).toHaveProperty("disabled", true);
   });
@@ -77,7 +77,7 @@ describe("QuizPlayingPhase", () => {
       },
     });
 
-    expect(screen.queryByRole("button", { name: "Submit Answer" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Submit answer" })).toBeNull();
     expect(screen.getAllByText("Answer submitted").length).toBeGreaterThan(0);
   });
 });

@@ -3,23 +3,20 @@
   import { stageColors } from "@partyround/display-model";
   import StageText from "../kit/stage-text.svelte";
 
-  const CARD_WIDTH = 360;
   const CARD_HEIGHT = 170;
-  // Dealt cards fan out a little, like the website's clue illustration.
-  const TILT_DEGREES = [-4, 0, 4];
   const FACE_DOWN = "···";
 
   let { cards }: { cards: ReadonlyArray<DealCard> } = $props();
 </script>
 
-<!-- Cards dealt one by one into a row; those still to come lie face down. -->
+<!-- Cards dealt one by one into a row on the word grid's columns; those still to come lie
+     face down. -->
 <div class="row">
   {#each cards as card, slot (slot)}
     {const dealt = $derived(card.value !== undefined)}
     <div
       class="card"
-      style="width: {CARD_WIDTH}px; height: {CARD_HEIGHT}px;
-        transform: rotate({TILT_DEGREES[slot] ?? 0}deg);
+      style="height: {CARD_HEIGHT}px;
         background: {dealt ? stageColors.cream : stageColors.card};
         border-color: {dealt ? 'transparent' : stageColors.cardBorder}"
     >
@@ -41,13 +38,17 @@
 </div>
 
 <style>
+  /* The same three columns and gutter as the word pills underneath (choice-pills.svelte). */
+  /* The extra space below keeps the clues reading as their own row, not a third row of words. */
   .row {
     display: flex;
-    justify-content: center;
-    gap: 40px;
+    gap: 20px;
+    margin-bottom: 12px;
   }
 
   .card {
+    flex: 1 1 31%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;

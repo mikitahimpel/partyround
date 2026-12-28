@@ -38,7 +38,9 @@
     grid-column: 1 / -1;
   }
 
-  .podium[data-count="1"] {
+  /* With one runner-up there is no pair to share the row, so it takes the full width. */
+  .podium[data-count="1"],
+  .podium[data-count="2"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
