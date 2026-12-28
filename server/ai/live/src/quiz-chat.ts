@@ -1,10 +1,7 @@
-import { Context, Effect, Layer, Schema } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { LanguageModel } from "effect/ai";
 import { QuizConfig, QuizQuestion } from "@partyround/schema";
-import {
-  QuizChatReplySpec,
-  type QuizChatRequest,
-} from "@partyround/server-ai-contract";
+import { QuizChatReplySpec, type QuizChatRequest } from "@partyround/server-ai-contract";
 import { toAttemptError, withAttempts } from "./generation-attempts";
 
 const MAX_ATTEMPTS = 2;

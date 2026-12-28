@@ -26,6 +26,4 @@ export type RoomGatewayShape = {
 };
 
 /** The running room, reached from outside it: admission, display revocation and game setup. */
-export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>()(
-  "RoomGateway",
-) {}
+export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>()("RoomGateway") {}

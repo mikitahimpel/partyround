@@ -1,10 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import {
-  memoryDisplayRepository,
-  scriptedPairingSecrets,
-} from "./testing/display-fakes";
+import { memoryDisplayRepository, scriptedPairingSecrets } from "./testing/display-fakes";
 import { DisplayService, PAIRING_CODE_TTL_MS } from "./display-service";
 
 const ROOM = "ROOM1";

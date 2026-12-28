@@ -27,31 +27,28 @@ const readRetryAfter = (response: Response) =>
 
 /** Counts AI calls per user in that user's quota Durable Object. */
 export const AiQuotaLive = Layer.effect(
-    AiQuota,
-    Effect.gen(function* () {
-      const env = yield* WorkerEnv;
+  AiQuota,
+  Effect.gen(function* () {
+    const env = yield* WorkerEnv;
 
-      const consume = Effect.fn("AiQuota.consume")(function* (
-        userId: string,
-        action: AiQuotaAction,
-      ) {
-        const stub = env.ROOM_DO.get(env.ROOM_DO.idFromName(`ai-quota:${userId}`));
-        const url = new URL(`/internal/ai-quota/${action}`, QUOTA_ORIGIN);
-        const response = yield* Effect.tryPromise({
-          try: () => stub.fetch(new Request(url, { method: "POST" })),
-          catch: quotaError("AI quota is unreachable"),
-        });
-        if (response.status === RATE_LIMITED_STATUS) {
-          const retryAfterSeconds = yield* readRetryAfter(response);
-          return yield* new AiRateLimitError({ retryAfterSeconds });
-        }
-        if (!response.ok) {
-          return yield* new RoomGatewayError({
-            message: `AI quota check failed with ${response.status}`,
-          });
-        }
+    const consume = Effect.fn("AiQuota.consume")(function* (userId: string, action: AiQuotaAction) {
+      const stub = env.ROOM_DO.get(env.ROOM_DO.idFromName(`ai-quota:${userId}`));
+      const url = new URL(`/internal/ai-quota/${action}`, QUOTA_ORIGIN);
+      const response = yield* Effect.tryPromise({
+        try: () => stub.fetch(new Request(url, { method: "POST" })),
+        catch: quotaError("AI quota is unreachable"),
       });
+      if (response.status === RATE_LIMITED_STATUS) {
+        const retryAfterSeconds = yield* readRetryAfter(response);
+        return yield* new AiRateLimitError({ retryAfterSeconds });
+      }
+      if (!response.ok) {
+        return yield* new RoomGatewayError({
+          message: `AI quota check failed with ${response.status}`,
+        });
+      }
+    });
 
-      return AiQuota.of({ consume });
-    }),
-  );
+    return AiQuota.of({ consume });
+  }),
+);

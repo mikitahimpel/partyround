@@ -9,7 +9,6 @@ import {
 } from "@partyround/game-sdk";
 import { gameFor, setupActions } from "@partyround/games";
 import type { RoomSetupRequest } from "@partyround/server-room-contract";
-import { GameModeId, RoomSettings } from "@partyround/schema";
 import type { RoomRecord } from "./game-codecs";
 import { commitRoom, roomContext } from "./room-apply";
 import { RoomConnections, Viewer } from "./room-connections";

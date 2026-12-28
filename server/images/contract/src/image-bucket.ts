@@ -13,6 +13,4 @@ export type ImageBucketShape = {
 };
 
 /** Where picture bytes live: the `IMAGES` R2 bucket in the Worker, a map in tests. */
-export class ImageBucket extends Context.Service<ImageBucket, ImageBucketShape>()(
-  "ImageBucket",
-) {}
+export class ImageBucket extends Context.Service<ImageBucket, ImageBucketShape>()("ImageBucket") {}

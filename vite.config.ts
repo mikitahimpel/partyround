@@ -24,19 +24,18 @@ export default defineConfig({
       {
         test: {
           name: "server",
-          include: ["server/*/src/**/*.test.ts",
+          include: [
+            "server/*/src/**/*.test.ts",
             "server/*/*/src/**/*.test.ts",
-            "platforms/cloudflare/worker/src/**/*.test.ts"],
+            "platforms/cloudflare/worker/src/**/*.test.ts",
+          ],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
       {
         test: {
           name: "protocol",
-          include: [
-            "contracts/protocol/*/src/**/*.test.ts",
-            "contracts/schema/src/**/*.test.ts",
-          ],
+          include: ["contracts/protocol/*/src/**/*.test.ts", "contracts/schema/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
@@ -49,10 +48,7 @@ export default defineConfig({
       {
         test: {
           name: "display",
-          include: [
-            "client/display/*/src/**/*.test.ts",
-            "client/display/games/*/src/**/*.test.ts",
-          ],
+          include: ["client/display/*/src/**/*.test.ts", "client/display/games/*/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },

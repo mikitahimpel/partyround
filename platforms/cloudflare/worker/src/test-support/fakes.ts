@@ -2,7 +2,11 @@ import { Layer, Option, Redacted } from "effect";
 import { AuthConfig } from "../lib/runtime/config";
 
 export { fakeAiGateway, fakeAiOperations } from "@partyround/server-ai-contract/testing";
-export { fakeAuthService, fakeConnectedApps, fakeUserService } from "@partyround/server-auth/testing";
+export {
+  fakeAuthService,
+  fakeConnectedApps,
+  fakeUserService,
+} from "@partyround/server-auth/testing";
 export {
   fakeAiQuota,
   fakeRoomGateway,

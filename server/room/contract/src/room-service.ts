@@ -28,6 +28,4 @@ export type RoomServiceShape = {
   ) => Effect.Effect<Room, RoomNotFoundError | DatabaseError>;
 };
 
-export class RoomService extends Context.Service<RoomService, RoomServiceShape>()(
-  "RoomService",
-) {}
+export class RoomService extends Context.Service<RoomService, RoomServiceShape>()("RoomService") {}

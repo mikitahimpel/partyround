@@ -112,7 +112,6 @@ const makeFetcher = Effect.gen(function* () {
   return ImageFetcher.of({ fetch });
 });
 
-
 /** Downloads a picture from a public https URL for MCP's `upload_image`. */
 export class ImageFetcher extends Context.Service<ImageFetcher, ImageFetcherShape>()(
   "ImageFetcher",

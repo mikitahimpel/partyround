@@ -50,9 +50,7 @@ export type PackServiceShape = {
 };
 
 /** Content packs: one game's roles, questions or deck, owned by a user. */
-export class PackService extends Context.Service<PackService, PackServiceShape>()(
-  "PackService",
-) {}
+export class PackService extends Context.Service<PackService, PackServiceShape>()("PackService") {}
 
 export type GameNightServiceShape = {
   readonly get: (
@@ -86,8 +84,12 @@ export type RoomPlanServiceShape = {
     nightId: string,
   ) => Effect.Effect<
     Room,
-    GameNightNotFoundError | PackNotFoundError | LibraryRejectedError | RoomNotFoundError
-    | RoomReached | Stored
+    | GameNightNotFoundError
+    | PackNotFoundError
+    | LibraryRejectedError
+    | RoomNotFoundError
+    | RoomReached
+    | Stored
   >;
   readonly next: (
     ownerId: string,

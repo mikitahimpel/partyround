@@ -52,62 +52,62 @@ const decodeOrFail = <S extends Schema.Top & { readonly DecodingServices: never 
 
 /** Reaches the room Durable Object through the `ROOM_DO` namespace. */
 export const RoomGatewayLive = Layer.effect(
-    RoomGateway,
-    Effect.gen(function* () {
-      const env = yield* WorkerEnv;
+  RoomGateway,
+  Effect.gen(function* () {
+    const env = yield* WorkerEnv;
 
-      const fetchRoom = (code: string, request: Request) =>
-        Effect.tryPromise({
-          try: () => env.ROOM_DO.get(env.ROOM_DO.idFromName(code)).fetch(request),
-          catch: gatewayError("Room is unreachable"),
-        });
-
-      const admission = Effect.fn("RoomGateway.admission")(function* (code: string) {
-        const response = yield* fetchRoom(code, new Request(admissionUrl(code)));
-        if (!ADMISSION_ANSWER_STATUSES.has(response.status)) {
-          return yield* new RoomGatewayError({
-            message: `Room admission failed with ${response.status}`,
-          });
-        }
-        const answer = yield* decodeOrFail(AdmissionAnswer, yield* readJson(response));
-        return toAdmission(answer);
+    const fetchRoom = (code: string, request: Request) =>
+      Effect.tryPromise({
+        try: () => env.ROOM_DO.get(env.ROOM_DO.idFromName(code)).fetch(request),
+        catch: gatewayError("Room is unreachable"),
       });
 
-      const revokeDisplay = Effect.fn("RoomGateway.revokeDisplay")(function* (
-        code: string,
-        displayId: string,
-      ) {
-        const request = new Request(displayRevocationUrl(displayId), { method: "POST" });
-        const response = yield* fetchRoom(code, request);
-        if (response.status === NO_CONTENT) return;
+    const admission = Effect.fn("RoomGateway.admission")(function* (code: string) {
+      const response = yield* fetchRoom(code, new Request(admissionUrl(code)));
+      if (!ADMISSION_ANSWER_STATUSES.has(response.status)) {
         return yield* new RoomGatewayError({
-          message: `Display revocation failed with ${response.status}`,
+          message: `Room admission failed with ${response.status}`,
         });
-      });
+      }
+      const answer = yield* decodeOrFail(AdmissionAnswer, yield* readJson(response));
+      return toAdmission(answer);
+    });
 
-      const setUp = Effect.fn("RoomGateway.setUp")(function* (
-        code: string,
-        action: "load-pack" | "switch",
-        request: RoomSetupRequest,
-      ) {
-        const body = JSON.stringify(request);
-        const init = { method: "POST", body, headers: { "content-type": "application/json" } };
-        const response = yield* fetchRoom(code, new Request(setupUrl(action), init));
-        if (response.status === NO_CONTENT) return;
-        if (response.status === CONFLICT) {
-          const answer = yield* decodeOrFail(RefusalAnswer, yield* readJson(response));
-          return yield* new RoomPackRefusedError({ message: answer.message });
-        }
-        return yield* new RoomGatewayError({
-          message: `Room ${action} failed with ${response.status}`,
-        });
+    const revokeDisplay = Effect.fn("RoomGateway.revokeDisplay")(function* (
+      code: string,
+      displayId: string,
+    ) {
+      const request = new Request(displayRevocationUrl(displayId), { method: "POST" });
+      const response = yield* fetchRoom(code, request);
+      if (response.status === NO_CONTENT) return;
+      return yield* new RoomGatewayError({
+        message: `Display revocation failed with ${response.status}`,
       });
+    });
 
-      return RoomGateway.of({
-        admission,
-        revokeDisplay,
-        loadPack: (code, request) => setUp(code, "load-pack", request),
-        switchGame: (code, request) => setUp(code, "switch", request),
+    const setUp = Effect.fn("RoomGateway.setUp")(function* (
+      code: string,
+      action: "load-pack" | "switch",
+      request: RoomSetupRequest,
+    ) {
+      const body = JSON.stringify(request);
+      const init = { method: "POST", body, headers: { "content-type": "application/json" } };
+      const response = yield* fetchRoom(code, new Request(setupUrl(action), init));
+      if (response.status === NO_CONTENT) return;
+      if (response.status === CONFLICT) {
+        const answer = yield* decodeOrFail(RefusalAnswer, yield* readJson(response));
+        return yield* new RoomPackRefusedError({ message: answer.message });
+      }
+      return yield* new RoomGatewayError({
+        message: `Room ${action} failed with ${response.status}`,
       });
-    }),
-  );
+    });
+
+    return RoomGateway.of({
+      admission,
+      revokeDisplay,
+      loadPack: (code, request) => setUp(code, "load-pack", request),
+      switchGame: (code, request) => setUp(code, "switch", request),
+    });
+  }),
+);

@@ -5,7 +5,7 @@ import {
   RoomNotFoundError,
   RoomService,
 } from "@partyround/server-room-contract";
-import { RoomPlan, type Room, type GameModeId, type RoomSettings } from "@partyround/schema";
+import { RoomPlan } from "@partyround/schema";
 import { RoomRepository } from "./room-repository";
 
 const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

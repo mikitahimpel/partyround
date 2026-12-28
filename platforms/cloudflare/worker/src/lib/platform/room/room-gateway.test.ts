@@ -11,10 +11,7 @@ const run = <A, E>(
   const room = fakeRoomNamespace(answer);
   return {
     room,
-    effect: RoomGateway.use(use).pipe(
-      Effect.provide(RoomGatewayLive),
-      Effect.provide(room.layer),
-    ),
+    effect: RoomGateway.use(use).pipe(Effect.provide(RoomGatewayLive), Effect.provide(room.layer)),
   };
 };
 
