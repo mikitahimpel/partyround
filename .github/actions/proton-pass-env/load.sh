@@ -113,10 +113,41 @@ load_env_files() {
   done <<<"$ENV_FILES"
 }
 
+# Each vault/item the env files reference, as "vault<TAB>item".
+referenced_items() {
+  local env_file
+  while IFS= read -r env_file; do
+    if [ -n "$env_file" ]; then
+      grep -E '^[A-Za-z_][A-Za-z0-9_]*=pass://' "$env_file" | cut -d= -f2- \
+        | sed -E 's|^pass://([^/]+)/([^/]+)/.*$|\1\t\2|'
+    fi
+  done <<<"$ENV_FILES" | sort -u
+}
+
+# A field name that appears twice in an item (an `item update` that added instead of replaced)
+# makes a reference ambiguous, so the job stops before anything is exported. jq reads the item's
+# JSON from the pipe and prints field names only.
+check_duplicate_fields() {
+  local vault item duplicates found=0
+  while IFS=$'\t' read -r vault item; do
+    duplicates=$("$pass_cli" item view --vault-name "$vault" --item-title "$item" --output json \
+      | jq -r '[.. | objects | (.extra_fields?, .section_fields?) | arrays | .[] | .name]
+        | group_by(.) | map(select(length > 1) | "\(.[0]) x\(length)") | .[]')
+    if [ -n "$duplicates" ]; then
+      echo "::error::$vault / $item has duplicated fields: $(tr '\n' ' ' <<<"$duplicates")"
+      found=1
+    fi
+  done < <(referenced_items)
+  if [ "$found" = 1 ]; then
+    exit 1
+  fi
+}
+
 error_file="$RUNNER_TEMP/pass-cli-error"
 missing=()
 install_pass_cli
 log_in
+check_duplicate_fields
 load_env_files
 if [ "${#missing[@]}" -gt 0 ]; then
   echo "::error::Not resolved: ${missing[*]}. The vault items are listed in docs/secrets.md."
