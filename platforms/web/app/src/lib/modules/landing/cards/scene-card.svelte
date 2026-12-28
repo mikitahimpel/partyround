@@ -57,8 +57,9 @@
      it reads as a screen showing the game, not as page chrome. */
   .scene-card {
     position: relative;
+    --scene-card-ratio: 1.07;
     width: 100%;
-    aspect-ratio: 1.07 / 1;
+    aspect-ratio: var(--scene-card-ratio);
     overflow: hidden;
     background: var(--color-stage);
     border: 1px solid var(--color-border);
