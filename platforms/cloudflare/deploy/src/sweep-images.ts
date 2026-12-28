@@ -13,7 +13,7 @@ import {
   type ImageFacts,
 } from "./image-sweep.ts";
 
-const DATABASE_NAME = "partyround-db";
+const DATABASE_NAME = "partyround-db-eu";
 // Alchemy names the bucket after its logical id and stage; dev stages share the account.
 const BUCKET_ID = "partyround-images-production-";
 const MILLIS_PER_SECOND = 1000;
