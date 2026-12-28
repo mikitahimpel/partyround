@@ -144,7 +144,10 @@ export const findLegacyBaseline = (migrations, schemaRows, appliedNames = []) =>
     }
 
     const present = objects.filter((object) => schema.has(`${object.type}:${object.name}`));
-    for (const object of present) {
+    // An applied migration's tables may since have been altered by a later one (SQLite rewrites
+    // the stored CREATE on ALTER TABLE), so only unrecorded schema is compared to its CREATE.
+    const unrecorded = applied.has(migration.name) ? [] : present;
+    for (const object of unrecorded) {
       const actualSql = schema.get(`${object.type}:${object.name}`);
       if (actualSql !== object.sql) {
         throw new Error(

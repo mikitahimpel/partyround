@@ -125,6 +125,22 @@ describe("D1 migration safety", () => {
     );
   });
 
+  it("accepts an applied migration whose table a later migration altered", () => {
+    const schemaRows = migrations.flatMap((migration) =>
+      extractCreatedObjects(migration).map((object) => ({
+        type: object.type,
+        name: object.name,
+        sql: object.sql,
+      })),
+    );
+    const altered = [{ ...schemaRows[0], sql: `${schemaRows[0].sql.slice(0, -2)}, plan text);` }];
+    const appliedNames = migrations.map((migration) => migration.name);
+    assert.deepEqual(
+      findLegacyBaseline(migrations, [...altered, ...schemaRows.slice(1)], appliedNames),
+      [],
+    );
+  });
+
   it("populates applied_at when adopting an existing Wrangler ledger", () => {
     const database = new DatabaseSync(":memory:");
     try {
