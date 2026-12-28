@@ -10,3 +10,4 @@ export {
   WhoAmIPackContent,
   WhoAmIRoundSettings,
 } from "./content";
+export { whoAmIBigScreen } from "./big-screen";

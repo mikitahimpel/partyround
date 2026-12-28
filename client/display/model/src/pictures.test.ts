@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { demoPictureIds, PictureSource, pictureResolver } from "./pictures.ts";
+import { demoPictureIds } from "@partyround/game-sdk/screen";
+import { PictureSource, pictureResolver } from "./pictures.ts";
 
 const resolve = pictureResolver((id) => `https://api.example/images/${id}`);
 

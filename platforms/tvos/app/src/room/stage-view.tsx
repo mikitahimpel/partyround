@@ -7,7 +7,7 @@ import {
   RoomStage,
   waitingLookOf,
 } from "@partyround/client-display";
-import { GameStageView } from "../games/tv-games.tsx";
+import { GameStageView } from "../games/game-stage-view.tsx";
 import { StatusStage } from "../screens/status-screens.tsx";
 import { tvLooks } from "../state/display-atoms.ts";
 import { CountdownStage } from "./countdown-stage.tsx";

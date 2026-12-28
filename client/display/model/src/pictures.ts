@@ -1,22 +1,5 @@
 import { Data } from "effect";
-
-/**
- * The demo's sample pictures, shipped with every big screen so the demo needs no server. Each
- * has a fixed id in the shape of a real one; a real upload never draws these by chance.
- */
-export const demoPictureIds = {
-  athens: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a01",
-  jupiter: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a02",
-  saturn: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a03",
-  neptune: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a04",
-  mars: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a05",
-  frida: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a06",
-  bat: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a07",
-  curie: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a08",
-  kettle: "5b0c1f8e-2d4a-4c6e-9a1b-3f7d8e2c4a09",
-} as const;
-
-export type DemoPictureName = keyof typeof demoPictureIds;
+import { demoPictureIds, type DemoPictureName } from "@partyround/game-sdk/screen";
 
 const demoNames = new Map<string, DemoPictureName>(
   Object.entries(demoPictureIds).map(([name, id]) => [id, name as DemoPictureName]),

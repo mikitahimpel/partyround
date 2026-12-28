@@ -204,78 +204,6 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript@7.1.2)(yaml@2.9.1))(jsdom@31.3.0(@noble/hashes@2.2.0))
 
-  client/display/games/quiz:
-    dependencies:
-      '@partyround/display-model':
-        specifier: workspace:*
-        version: link:../../model
-      '@partyround/game-quiz':
-        specifier: workspace:*
-        version: link:../../../../games/quiz
-      '@partyround/schema':
-        specifier: workspace:*
-        version: link:../../../../contracts/schema
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.2
-    devDependencies:
-      '@effect/vitest':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  client/display/games/signal:
-    dependencies:
-      '@partyround/display-model':
-        specifier: workspace:*
-        version: link:../../model
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../../games/signal
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.2
-    devDependencies:
-      '@effect/vitest':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  client/display/games/who-am-i:
-    dependencies:
-      '@partyround/display-model':
-        specifier: workspace:*
-        version: link:../../model
-      '@partyround/game-who-am-i':
-        specifier: workspace:*
-        version: link:../../../../games/who-am-i
-      '@partyround/schema':
-        specifier: workspace:*
-        version: link:../../../../contracts/schema
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.2
-    devDependencies:
-      '@effect/vitest':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
   client/display/model:
     dependencies:
       '@partyround/game-sdk':
@@ -306,27 +234,12 @@ importers:
       '@partyround/display-model':
         specifier: workspace:*
         version: link:../model
-      '@partyround/display-quiz':
-        specifier: workspace:*
-        version: link:../games/quiz
-      '@partyround/display-signal':
-        specifier: workspace:*
-        version: link:../games/signal
-      '@partyround/display-who-am-i':
-        specifier: workspace:*
-        version: link:../games/who-am-i
-      '@partyround/game-quiz':
-        specifier: workspace:*
-        version: link:../../../games/quiz
       '@partyround/game-sdk':
         specifier: workspace:*
         version: link:../../../games/sdk
-      '@partyround/game-signal':
+      '@partyround/games':
         specifier: workspace:*
-        version: link:../../../games/signal
-      '@partyround/game-who-am-i':
-        specifier: workspace:*
-        version: link:../../../games/who-am-i
+        version: link:../../../games/registry
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../contracts/schema
@@ -337,6 +250,15 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      '@partyround/game-quiz':
+        specifier: workspace:*
+        version: link:../../../games/quiz
+      '@partyround/game-signal':
+        specifier: workspace:*
+        version: link:../../../games/signal
+      '@partyround/game-who-am-i':
+        specifier: workspace:*
+        version: link:../../../games/who-am-i
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -782,18 +704,9 @@ importers:
       '@partyround/client-session':
         specifier: workspace:*
         version: link:../../../client/session
-      '@partyround/tvos-quiz':
-        specifier: workspace:*
-        version: link:../games/quiz
-      '@partyround/tvos-signal':
-        specifier: workspace:*
-        version: link:../games/signal
       '@partyround/tvos-ui':
         specifier: workspace:*
         version: link:../ui
-      '@partyround/tvos-who-am-i':
-        specifier: workspace:*
-        version: link:../games/who-am-i
       effect:
         specifier: 'catalog:'
         version: 4.2.2
@@ -831,99 +744,6 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  platforms/tvos/games/quiz:
-    dependencies:
-      '@partyround/display-quiz':
-        specifier: workspace:*
-        version: link:../../../../client/display/games/quiz
-      '@partyround/game-quiz':
-        specifier: workspace:*
-        version: link:../../../../games/quiz
-      '@partyround/schema':
-        specifier: workspace:*
-        version: link:../../../../contracts/schema
-      '@partyround/tvos-ui':
-        specifier: workspace:*
-        version: link:../../ui
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.2
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-native:
-        specifier: 'catalog:'
-        version: react-native-tvos@0.89.0-0(@babel/core@7.29.21)(@react-native/metro-config@0.89.0(@babel/core@7.29.21))(@types/react@19.3.4)(react-native-tvos@0.89.0-0)(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-
-  platforms/tvos/games/signal:
-    dependencies:
-      '@partyround/display-signal':
-        specifier: workspace:*
-        version: link:../../../../client/display/games/signal
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../../../../games/sdk
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../../games/signal
-      '@partyround/tvos-ui':
-        specifier: workspace:*
-        version: link:../../ui
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.2
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-native:
-        specifier: 'catalog:'
-        version: react-native-tvos@0.89.0-0(@babel/core@7.29.21)(@react-native/metro-config@0.89.0(@babel/core@7.29.21))(@types/react@19.3.4)(react-native-tvos@0.89.0-0)(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-
-  platforms/tvos/games/who-am-i:
-    dependencies:
-      '@partyround/display-who-am-i':
-        specifier: workspace:*
-        version: link:../../../../client/display/games/who-am-i
-      '@partyround/game-who-am-i':
-        specifier: workspace:*
-        version: link:../../../../games/who-am-i
-      '@partyround/schema':
-        specifier: workspace:*
-        version: link:../../../../contracts/schema
-      '@partyround/tvos-ui':
-        specifier: workspace:*
-        version: link:../../ui
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.2
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-native:
-        specifier: 'catalog:'
-        version: react-native-tvos@0.89.0-0(@babel/core@7.29.21)(@react-native/metro-config@0.89.0(@babel/core@7.29.21))(@types/react@19.3.4)(react-native-tvos@0.89.0-0)(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
 
   platforms/tvos/ui:
     dependencies:
@@ -991,15 +811,6 @@ importers:
       '@partyround/display-model':
         specifier: workspace:*
         version: link:../../../client/display/model
-      '@partyround/display-quiz':
-        specifier: workspace:*
-        version: link:../../../client/display/games/quiz
-      '@partyround/display-signal':
-        specifier: workspace:*
-        version: link:../../../client/display/games/signal
-      '@partyround/display-who-am-i':
-        specifier: workspace:*
-        version: link:../../../client/display/games/who-am-i
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../games/quiz

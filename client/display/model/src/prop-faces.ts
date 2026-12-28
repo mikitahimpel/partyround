@@ -1,16 +1,6 @@
-/** The website's 3D props, as shipped in `assets/props` (trimmed to their visible pixels). */
-export type PropName =
-  | "game-room-hero"
-  | "question-card-stack"
-  | "timer-puck"
-  | "quiz-podium-stage-cutout"
-  | "player-name-token"
-  | "mystery-role-token"
-  | "who-am-i-stage-cutout"
-  | "invite-code-tile"
-  | "lobby-invite-stage"
-  | "host-pass-stage-cutout"
-  | "landing-how-run-round";
+import type { PropName } from "@partyround/game-sdk/screen";
+
+export type { PropName };
 
 /**
  * A flat face on a prop where text can be printed, as fractions of the trimmed image: the

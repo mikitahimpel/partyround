@@ -10,7 +10,10 @@ import { DisplaySocket } from "../socket/display-socket";
 import { makeFakeSockets } from "../socket/fake-websocket.test-support";
 import { SessionConfig } from "../socket/session-config";
 import { displayRuntime } from "./display-runtime";
-import { whoAmIDisplay } from "./display-session-atoms";
+import { WhoAmI } from "@partyround/game-who-am-i";
+import { makeDisplaySessionAtoms } from "./display-session-atoms";
+
+const whoAmIDisplay = makeDisplaySessionAtoms(WhoAmI);
 
 const key = new DisplayKey({ roomCode: "ABC", displayId: "d-1", token: "s3cret" });
 const guessing: DisplayView<WhoAmIView> = {

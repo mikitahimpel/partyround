@@ -1,7 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { ConnectionState } from "@partyround/client-session";
 
-import { GameStage, RoomStage } from "../tv-screen.ts";
+import { quizBigScreen } from "@partyround/game-quiz";
+import { gameStageOf, RoomStage } from "../tv-screen.ts";
 import { HeaderSide, roomHeaderOf } from "./room-header-model.ts";
 
 const room = {
@@ -12,7 +13,7 @@ const room = {
   seatLimit: 8,
 };
 const open = ConnectionState.Open();
-const game = GameStage.Quiz({ view: { _tag: "Planning", round: 1, teams: [] } });
+const game = gameStageOf("quiz", quizBigScreen, { _tag: "Planning", round: 1, teams: [] });
 const playing = RoomStage.Playing({ seats: [], game, timerEndsAt: null });
 const eyebrowOf = () => "Round 1";
 

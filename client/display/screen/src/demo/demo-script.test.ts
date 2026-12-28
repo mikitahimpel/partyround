@@ -1,4 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
+import { GameModeId } from "@partyround/schema";
 import { Duration, Effect, Fiber, Stream } from "effect";
 import { TestClock } from "effect/testing";
 
@@ -14,7 +15,7 @@ const stageTags = screens.flatMap((screen) =>
 );
 
 const gameTags = screens.flatMap((screen) =>
-  screen._tag === "InRoom" && screen.stage._tag === "Playing" ? [screen.stage.game._tag] : [],
+  screen._tag === "InRoom" && screen.stage._tag === "Playing" ? [screen.stage.game.mode] : [],
 );
 
 describe("demo script", () => {
@@ -27,7 +28,7 @@ describe("demo script", () => {
   });
 
   it("plays a whole game of each mode", () => {
-    expect(new Set(gameTags)).toEqual(new Set(["Quiz", "WhoAmI", "Signal"]));
+    expect(new Set(gameTags)).toEqual(new Set(GameModeId.literals));
   });
 
   it("shows a dropped connection before a podium", () => {
