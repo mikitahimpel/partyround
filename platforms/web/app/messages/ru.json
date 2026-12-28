@@ -846,6 +846,8 @@
   "library_deck_candidates_hint": "Конкретные существительные, на которые указывают подсказки. По одному в строке.",
   "library_deck_clues_label": "Подсказки",
   "library_deck_clues_hint": "Образные слова, подходящие ко многим загаданным. По одному в строке.",
+  "library_deck_pictures_label": "Картинки",
+  "library_deck_pictures_hint": "Необязательно. Телевизор покажет картинку слова, когда раунд его откроет.",
   "library_deck_count": "{count} (минимум {minimum})",
   "nights_title": "Игровые вечера",
   "nights_eyebrow": "План на вечер",

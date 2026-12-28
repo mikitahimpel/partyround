@@ -9,9 +9,9 @@ const FETCH_TIMEOUT = Duration.seconds(10);
 const MAX_REDIRECTS = 3;
 const HTTPS_PORT = "443";
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
-// Names that only resolve inside a network, never on the public internet.
 // Picture hosts such as Wikimedia refuse requests that do not say who is asking.
 const USER_AGENT = "PartyRound-ImageFetcher/1.0";
+// Names that only resolve inside a network, never on the public internet.
 const PRIVATE_SUFFIXES = [".localhost", ".local", ".internal", ".lan", ".home.arpa", ".corp"];
 
 export interface FetchedImage {
@@ -55,28 +55,36 @@ export const checkPublicUrl = (raw: string): Result.Result<URL, string> => {
 const checked = (raw: string) =>
   Effect.fromResult(checkPublicUrl(raw)).pipe(Effect.mapError(refused));
 
+interface Download {
+  readonly parts: Array<Uint8Array>;
+  size: number;
+}
+
+const joinParts = (download: Download) => {
+  const bytes = new Uint8Array(download.size);
+  let offset = 0;
+  for (const chunk of download.parts) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
+};
+
 // Counts bytes as they arrive, so a host that lies about its size cannot fill the Worker's memory.
 const readCapped = (stream: Stream.Stream<Uint8Array, unknown>) =>
   stream.pipe(
     Stream.mapError(() => refused("The download broke off")),
     Stream.runFoldEffect(
-      () => [] as Array<Uint8Array>,
-      (parts, part) => {
-        const size = parts.reduce((sum, chunk) => sum + chunk.length, part.length);
+      (): Download => ({ parts: [], size: 0 }),
+      (download, part) => {
+        const size = download.size + part.length;
         if (size > MAX_IMAGE_BYTES) return Effect.fail(refused("The picture is larger than 5 MB"));
-        parts.push(part);
-        return Effect.succeed(parts);
+        download.parts.push(part);
+        download.size = size;
+        return Effect.succeed(download);
       },
     ),
-    Effect.map((parts) => {
-      const bytes = new Uint8Array(parts.reduce((sum, chunk) => sum + chunk.length, 0));
-      let offset = 0;
-      for (const chunk of parts) {
-        bytes.set(chunk, offset);
-        offset += chunk.length;
-      }
-      return bytes;
-    }),
+    Effect.map(joinParts),
   );
 
 const makeFetcher = Effect.gen(function* () {
