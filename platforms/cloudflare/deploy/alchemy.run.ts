@@ -144,6 +144,8 @@ export default Alchemy.Stack(
         API_WORKER: api,
         // The login pages offer Google only when the API has its OAuth client.
         GOOGLE_SIGN_IN: "GOOGLE_CLIENT_ID" in workerSecretEnv ? "on" : "off",
+        // Pictures need the Google AI key; without it the editors hide "Draw picture".
+        IMAGE_GENERATION: "GOOGLE_AI_API_KEY" in workerSecretEnv ? "on" : "off",
       },
       dev: {
         command:

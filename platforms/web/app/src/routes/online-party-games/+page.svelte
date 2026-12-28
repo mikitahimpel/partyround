@@ -13,6 +13,7 @@
     FeatureCard,
     FeatureGrid,
     LiveRoomChip,
+    ModesSection,
     PageHero,
     SceneCard,
     webPageSchema,
@@ -86,6 +87,8 @@
     </FeatureCard>
   </FeatureGrid>
 
+  <ModesSection />
+
   <FaqSection
     kicker={m.landing_partygames_why_kicker()}
     title={m.landing_partygames_why_title()}
@@ -100,10 +103,10 @@
     kicker={m.landing_partygames_cta_band_kicker()}
     title={m.landing_partygames_cta_band_title()}
     copy={m.landing_partygames_cta_band_copy()}
-    artSrc="/images/props/invite-code-tile.png"
-    artWebpSrc="/images/props/invite-code-tile.webp"
-    artWidth="1536"
-    artHeight="1024"
+    artSrc="/images/props/invite-code-tile-cutout.png"
+    artWebpSrc="/images/props/invite-code-tile-cutout.webp"
+    artWidth="914"
+    artHeight="680"
   >
     {#snippet actions()}
       <Button href="/signup" size="lg" rel="nofollow">

@@ -1,6 +1,6 @@
 import { Data, Match, Result } from "effect";
-import type { DisplayPairing } from "@partyround/protocol-display";
 import { PairingRejected, type PairingRejection } from "./display-errors";
+import type { StoredPairing } from "./display-repository";
 
 export type PairingInput = Data.TaggedEnum<{
   Claim: { readonly roomCode: string; readonly now: number };
@@ -9,24 +9,28 @@ export type PairingInput = Data.TaggedEnum<{
 }>;
 export const PairingInput = Data.taggedEnum<PairingInput>();
 
-export type PairingTransition = Result.Result<DisplayPairing, PairingRejected>;
+export type PairingTransition = Result.Result<StoredPairing, PairingRejected>;
 
-type Unpaired = Extract<DisplayPairing, { readonly _tag: "Unpaired" }>;
+type Unpaired = Extract<StoredPairing, { readonly _tag: "Unpaired" }>;
 
 const MESSAGES: Record<PairingRejection, string> = {
   CodeExpired: "The pairing code has expired",
   AlreadyPaired: "The pairing code was already used",
   Revoked: "The display was revoked",
   NotPaired: "The display is not paired",
+  NotLinked: "The display is not linked to an account",
+  NotYourRoom: "The room belongs to someone else",
 };
 
-const EXPIRED: DisplayPairing = { _tag: "Expired" };
-const REVOKED: DisplayPairing = { _tag: "Revoked" };
+const EXPIRED: StoredPairing = { _tag: "Expired" };
+const REVOKED: StoredPairing = { _tag: "Revoked" };
 
-const paired = (roomCode: string): DisplayPairing => ({ _tag: "Paired", roomCode });
+const paired = (roomCode: string): StoredPairing => ({ _tag: "Paired", roomCode });
 
-const reject = (reason: PairingRejection): PairingTransition =>
-  Result.fail(new PairingRejected({ reason, message: MESSAGES[reason] }));
+export const rejection = (reason: PairingRejection) =>
+  new PairingRejected({ reason, message: MESSAGES[reason] });
+
+const reject = (reason: PairingRejection): PairingTransition => Result.fail(rejection(reason));
 
 const isOpen = (state: Unpaired, now: number) => now < state.expiresAt;
 
@@ -38,28 +42,28 @@ const fromUnpaired = (state: Unpaired, input: PairingInput): PairingTransition =
     Revoke: () => reject("NotPaired"),
   });
 
-const fromPaired = (state: DisplayPairing, input: PairingInput): PairingTransition =>
+const fromPaired = (state: StoredPairing, input: PairingInput): PairingTransition =>
   PairingInput.$match(input, {
     Claim: () => reject("AlreadyPaired"),
     Tick: () => Result.succeed(state),
     Revoke: () => Result.succeed(REVOKED),
   });
 
-const fromExpired = (state: DisplayPairing, input: PairingInput): PairingTransition =>
+const fromExpired = (state: StoredPairing, input: PairingInput): PairingTransition =>
   PairingInput.$match(input, {
     Claim: () => reject("CodeExpired"),
     Tick: () => Result.succeed(state),
     Revoke: () => reject("NotPaired"),
   });
 
-const fromRevoked = (state: DisplayPairing, input: PairingInput): PairingTransition =>
+const fromRevoked = (state: StoredPairing, input: PairingInput): PairingTransition =>
   PairingInput.$match(input, {
     Claim: () => reject("Revoked"),
     Tick: () => Result.succeed(state),
     Revoke: () => Result.succeed(state),
   });
 
-export const transitionPairing = (state: DisplayPairing, input: PairingInput): PairingTransition =>
+export const transitionPairing = (state: StoredPairing, input: PairingInput): PairingTransition =>
   Match.value(state).pipe(
     Match.tagsExhaustive({
       Unpaired: (unpaired) => fromUnpaired(unpaired, input),

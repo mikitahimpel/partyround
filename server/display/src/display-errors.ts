@@ -5,6 +5,8 @@ export const PairingRejection = Schema.Literals([
   "AlreadyPaired",
   "Revoked",
   "NotPaired",
+  "NotLinked",
+  "NotYourRoom",
 ]);
 export type PairingRejection = typeof PairingRejection.Type;
 

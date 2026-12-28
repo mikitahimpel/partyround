@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="face" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5a97e7"/><stop offset="0.5" stop-color="#2973d0"/><stop offset="1" stop-color="#0755aa"/></linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#e7b873"/><stop offset="0.5" stop-color="#c9933d"/><stop offset="1" stop-color="#a77521"/></linearGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fadb90"/><stop offset="0.45" stop-color="#d5a13c"/><stop offset="1" stop-color="#7b5117"/></linearGradient>
-    <linearGradient id="glyph" x1="0" y1="36" x2="0" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e0ff9d"/><stop offset="0.55" stop-color="#beea63"/><stop offset="1" stop-color="#9fc93e"/></linearGradient>
+    <linearGradient id="glyph" x1="0" y1="36" x2="0" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#508987"/><stop offset="0.55" stop-color="#20716f"/><stop offset="1" stop-color="#005453"/></linearGradient>
     <radialGradient id="gloss" cx="0.3" cy="0.18" r="0.55">
       <stop offset="0" stop-color="#fff" stop-opacity="0.5"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -12,12 +12,12 @@
   <ellipse cx="66" cy="119" rx="48" ry="6.5" fill="#000" opacity="0.55" filter="url(#contact)"/>
   <rect x="9" y="17" width="110" height="102" rx="31" fill="#1a2026"/>
   <rect x="9" y="9" width="110" height="104" rx="31" fill="url(#rim)"/>
-  <rect x="15.5" y="15.5" width="97" height="91" rx="25" fill="#00306e"/>
+  <rect x="15.5" y="15.5" width="97" height="91" rx="25" fill="#74500f"/>
   <rect x="15.5" y="14" width="97" height="90" rx="25" fill="url(#face)"/>
   <rect x="15.5" y="14" width="97" height="90" rx="25" fill="url(#gloss)"/>
   <g transform="translate(0 3)" opacity="0.55">
-    <circle cx="64" cy="60" r="27" fill="none" stroke="#00306e" stroke-width="10"/>
-    <circle cx="64" cy="60" r="10.5" fill="#00306e"/></g>
+    <circle cx="64" cy="60" r="27" fill="none" stroke="#74500f" stroke-width="10"/>
+    <circle cx="64" cy="60" r="10.5" fill="#74500f"/></g>
   <g>
     <circle cx="64" cy="60" r="27" fill="none" stroke="url(#glyph)" stroke-width="10"/>
     <circle cx="64" cy="60" r="10.5" fill="url(#glyph)"/></g>

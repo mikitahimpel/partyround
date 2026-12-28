@@ -21,6 +21,8 @@
   const isGuestRoomPath = $derived(
     page.url.pathname.startsWith("/app/room/") && page.url.pathname !== "/app/room/create",
   );
+  // A guest who scans a TV's link code is told why it needs an account, not sent away.
+  const isLinkTvPath = $derived(page.url.pathname === "/app/link-tv");
   const canRenderApp = $derived(Boolean(userId) || isGuestRoomPath);
 
   onMount(() => {
@@ -29,7 +31,7 @@
     if (isGuestToken(token) && isGuestTokenStale(token)) forgetGuest();
 
     const credentials = currentCredentials();
-    if (isGuest(credentials) && !isGuestRoomPath) {
+    if (isGuest(credentials) && !isGuestRoomPath && !isLinkTvPath) {
       // Guests have rooms to play in, nothing else under /app.
       goto("/", { replaceState: true });
       return;

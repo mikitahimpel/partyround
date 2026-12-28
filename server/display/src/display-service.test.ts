@@ -1,16 +1,17 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect, Layer } from "effect";
+import { Effect } from "effect";
 import { TestClock } from "effect/testing";
-import { memoryDisplayRepository, scriptedPairingSecrets } from "./testing/display-fakes";
+import { memoryDisplayService } from "./testing/display-fakes";
 import { DisplayService, PAIRING_CODE_TTL_MS } from "./display-service";
 
 const ROOM = "ROOM1";
 
-const serviceWith = (codes: ReadonlyArray<string>) =>
-  DisplayService.layer.pipe(
-    Layer.provide(memoryDisplayRepository()),
-    Layer.provide(scriptedPairingSecrets(codes)),
-  );
+const HOST = "host-1";
+const QUIZ_NIGHT = { code: "QUIZ1", name: "Quiz night", mode: "quiz" } as const;
+const SIGNAL = { code: "SIG22", name: "Signal", mode: "signal" } as const;
+const hosts = { [HOST]: { name: "Mikita", rooms: [QUIZ_NIGHT, SIGNAL] } };
+
+const serviceWith = (codes: ReadonlyArray<string>) => memoryDisplayService(codes, hosts);
 
 const service = () => serviceWith(["K7M2QX", "P4RT9Z"]);
 

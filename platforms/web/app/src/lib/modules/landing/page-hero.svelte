@@ -52,7 +52,6 @@
     .page-hero {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: var(--space-16);
-      min-height: min(calc(100dvh - var(--public-header-height) - 6rem), 44rem);
       padding-block: var(--space-12);
     }
   }

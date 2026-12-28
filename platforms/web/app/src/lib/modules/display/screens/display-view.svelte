@@ -17,6 +17,9 @@
     LoadingRoom: () => looks.loadingRoom,
     RoomMissing: () => looks.roomMissing,
     InRoom: () => null,
+    // Only the Apple TV app links to an account; a browser display never asks to, so it would
+    // only get here after a link made elsewhere, and waits for a room like a fresh screen.
+    Linked: () => looks.starting,
   });
   const status = $derived(statusOf(screen));
 </script>

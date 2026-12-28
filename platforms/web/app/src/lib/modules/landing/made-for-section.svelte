@@ -61,7 +61,6 @@
         height="1024"
       />
       <div class="made-for__feature-copy">
-        <span class="made-for__label">{m.landing_home_made_for_remote_label()}</span>
         <h3>{m.landing_home_made_for_remote_title()}</h3>
         <p>{m.landing_home_made_for_remote_copy()}</p>
       </div>
@@ -80,8 +79,10 @@
     <ul class="made-for__tiles">
       {#each tiles as tile (tile.label)}
         <li>
-          <tile.icon aria-hidden="true" />
-          <span class="made-for__label">{tile.label}</span>
+          <span class="made-for__tile-head">
+            <tile.icon aria-hidden="true" />
+            <span class="made-for__label">{tile.label}</span>
+          </span>
           <strong>{tile.title}</strong>
         </li>
       {/each}
@@ -99,6 +100,7 @@
   @media (min-width: 1024px) {
     :global(.made-for) {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr);
+      align-items: center;
       gap: var(--space-16);
     }
   }
@@ -123,6 +125,14 @@
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-2);
+  }
+
+  /* On a phone the buttons fill the column, as they do in the hero. */
+  @media (max-width: 479px) {
+    .made-for__actions {
+      display: grid;
+      width: 100%;
+    }
   }
 
   .made-for__showcase {
@@ -234,27 +244,35 @@
     list-style: none;
   }
 
+  /* Every tile has the same height and the same two rows, so the icons, the labels and the
+     titles line up across the grid whatever the title's length. */
   @media (min-width: 640px) {
     .made-for__tiles {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
     }
   }
 
   .made-for__tiles li {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-3);
-    row-gap: var(--space-1);
-    padding: var(--space-4);
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
   }
 
-  .made-for__tiles li :global(svg) {
-    grid-row: span 2;
-    width: 1.125rem;
-    height: 1.125rem;
+  .made-for__tile-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .made-for__tile-head :global(svg) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
     color: var(--color-accent-text);
   }
 
@@ -262,5 +280,7 @@
     font-size: var(--text-body-lg);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--text-body-lg--letter-spacing);
+    line-height: var(--leading-snug);
+    text-wrap: balance;
   }
 </style>

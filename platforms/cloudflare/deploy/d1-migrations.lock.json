@@ -28,6 +28,10 @@
     {
       "name": "0006_images.sql",
       "sha256": "54f53c680739feac7b28cad5a79371aa71086de68d5008a1490cb04f16da9811"
+    },
+    {
+      "name": "0007_display_links.sql",
+      "sha256": "eaa2b57f1591ebb6823275c47ef5ef3438e4df8f4034be19d825fa01fc1ea124"
     }
   ]
 }

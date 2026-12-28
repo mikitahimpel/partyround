@@ -16,6 +16,7 @@
     "@effect/atom-react": "catalog:",
     "@partyround/client-display": "workspace:*",
     "@partyround/client-session": "workspace:*",
+    "@partyround/protocol-display": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/tvos-ui": "workspace:*",
     "effect": "catalog:",

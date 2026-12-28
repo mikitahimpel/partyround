@@ -150,7 +150,20 @@ export class RoomDO extends DurableObject {
       server.close(1008, "Not admitted");
       return new Response(Cause.pretty(exit.cause), { status: 403 });
     }
+    if (user.id === room.createdBy) this.ctx.waitUntil(this.#hostOpened(user.id, room.code));
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // The host has this room open now: the TVs linked to their account move to it. A failure
+  // only leaves those TVs where they were, so it never holds up the host's own connection.
+  async #hostOpened(userId: string, roomCode: string): Promise<void> {
+    const record = DisplayService.use((displays) => displays.hostOpened(userId, roomCode));
+    await Effect.runPromiseExit(
+      record.pipe(
+        Effect.provide(buildWorkerLayer(this.#env)),
+        Effect.provideService(Scheduler.Scheduler, syncScheduler),
+      ),
+    );
   }
 
   // Browsers cannot set headers on a WebSocket handshake, so the display's id and token come in

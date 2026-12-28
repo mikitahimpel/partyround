@@ -9,7 +9,7 @@ export type AiModelConfig = {
 };
 
 export const DEFAULT_AI_MODELS: Record<AiProvider, string> = {
-  anthropic: "claude-sonnet-4-20250514",
+  anthropic: "claude-haiku-5-5",
   google: "gemini-2.5-flash",
 };
 

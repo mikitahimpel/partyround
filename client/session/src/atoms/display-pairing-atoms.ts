@@ -55,3 +55,43 @@ export const forgetDisplayAtom = Atom.fnSync((_: void, get) => {
   get.set(storedDisplayAtom, Option.none());
   get.refresh(pairingResult);
 });
+
+// The display speaks for itself with its own id and token, never with a host's session.
+const asDisplay = (display: DisplayCredentials) => ({
+  params: { displayId: display.displayId },
+  headers: { [DISPLAY_TOKEN_HEADER]: display.token },
+});
+
+/** The code this display shows to be linked to a host's account, confirmed on the web. */
+export const startDisplayLinkAtom = ApiClient.runtime.fn(
+  Effect.fnUntraced(function* (display: DisplayCredentials) {
+    const client = yield* ApiClient;
+    return yield* client.displays.startLink(asDisplay(display));
+  }),
+);
+
+export interface ChosenRoom {
+  readonly display: DisplayCredentials;
+  readonly roomCode: string;
+}
+
+/** A linked display shows one of its host's rooms; the pairing loop then reports it. */
+export const chooseDisplayRoomAtom = ApiClient.runtime.fn(
+  Effect.fnUntraced(function* ({ display, roomCode }: ChosenRoom) {
+    const client = yield* ApiClient;
+    return yield* client.displays.chooseRoom({ ...asDisplay(display), payload: { roomCode } });
+  }),
+);
+
+/**
+ * Ends this display's link to an account and starts again as a new, unlinked display. The host
+ * app clears its own copy of the credentials too.
+ */
+export const signOutDisplayAtom = ApiClient.runtime.fn(
+  Effect.fnUntraced(function* (display: DisplayCredentials, get: Atom.FnContext) {
+    const client = yield* ApiClient;
+    yield* client.displays.signOut(asDisplay(display));
+    get.set(storedDisplayAtom, Option.none());
+    get.refresh(pairingResult);
+  }),
+);

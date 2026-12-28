@@ -9,7 +9,8 @@ export interface TvCopy {
     readonly openOnPhone: string;
     readonly chooseTv: string;
     readonly enterCode: string;
-    readonly scan: string;
+    readonly scanTitle: string;
+    readonly scanDetail: (host: string) => string;
     readonly expiresIn: (clock: string) => string;
   };
   readonly lobby: {
@@ -23,6 +24,23 @@ export interface TvCopy {
     readonly joinWith: string;
   };
   readonly startsIn: (game: string) => string;
+  /** A TV linked to an account, choosing which of its host's rooms to show. */
+  readonly linked: {
+    readonly eyebrow: (name: string) => string;
+    readonly title: string;
+    readonly detail: string;
+    readonly empty: (host: string) => string;
+  };
+  /** The settings page that links the TV to an account. */
+  readonly signIn: {
+    readonly title: string;
+    readonly open: string;
+    readonly enterCode: string;
+    readonly scan: string;
+    readonly expiresIn: (clock: string) => string;
+    readonly done: (name: string) => string;
+    readonly failed: string;
+  };
   readonly settings: {
     readonly button: string;
     readonly title: string;
@@ -40,6 +58,14 @@ export interface TvCopy {
     readonly version: string;
     readonly website: string;
     readonly websiteFooter: string;
+    readonly account: string;
+    readonly signIn: string;
+    readonly signInFooter: string;
+    readonly signedInAs: (name: string) => string;
+    readonly signedInFooter: string;
+    readonly signOut: string;
+    readonly signOutConfirmTitle: string;
+    readonly signOutConfirmMessage: string;
   };
 }
 
@@ -53,7 +79,9 @@ const en: TvCopy = {
     openOnPhone: "On your phone, open",
     chooseTv: "Open your room and choose TV",
     enterCode: "Enter this code",
-    scan: "Or scan this with your phone's camera.",
+    scanTitle: "Or scan with your phone",
+    scanDetail: (host) =>
+      `Your phone opens ${host} with your rooms. Tap Show here on the one for this TV.`,
     expiresIn: (clock) => `Code expires in ${clock}`,
   },
   lobby: {
@@ -67,6 +95,21 @@ const en: TvCopy = {
     joinWith: "Join with",
   },
   startsIn: (game) => `${game} starts in`,
+  linked: {
+    eyebrow: (name) => `Signed in as ${name}`,
+    title: "Choose a room to show",
+    detail: "Or open one of your rooms on your phone: this TV follows it.",
+    empty: (host) => `You have no rooms yet. Create one on ${host} and it shows up here.`,
+  },
+  signIn: {
+    title: "Sign In",
+    open: "On your phone, open",
+    enterCode: "and enter this code",
+    scan: "Or scan this with your phone's camera.",
+    expiresIn: (clock) => `Code expires in ${clock}`,
+    done: (name) => `Signed in as ${name}`,
+    failed: "Couldn't get a code. Check the TV's network and try again.",
+  },
   settings: {
     button: "Settings",
     title: "Settings",
@@ -84,6 +127,14 @@ const en: TvCopy = {
     version: "Version",
     website: "Website",
     websiteFooter: "Scan with your phone to host a room.",
+    account: "Account",
+    signIn: "Sign In",
+    signInFooter: "See your rooms on this TV, and have it follow the room you open on your phone.",
+    signedInAs: (name) => `Signed in as ${name}`,
+    signedInFooter: "This TV shows the room you open on your phone.",
+    signOut: "Sign Out",
+    signOutConfirmTitle: "Sign out of PartyRound?",
+    signOutConfirmMessage: "This TV forgets your account and shows a new pairing code.",
   },
 };
 
@@ -94,7 +145,9 @@ const ru: TvCopy = {
     openOnPhone: "На телефоне открой",
     chooseTv: "Открой комнату и выбери «ТВ»",
     enterCode: "Введи этот код",
-    scan: "Или отсканируй камерой телефона.",
+    scanTitle: "Или отсканируй телефоном",
+    scanDetail: (host) =>
+      `Откроется ${host} со списком твоих комнат. Нажми «Показать здесь» у нужной.`,
     expiresIn: (clock) => `Код действует ещё ${clock}`,
   },
   lobby: {
@@ -114,6 +167,21 @@ const ru: TvCopy = {
     joinWith: "Вход по коду",
   },
   startsIn: (game) => `${game}: старт через`,
+  linked: {
+    eyebrow: (name) => `Вход: ${name}`,
+    title: "Выбери комнату для показа",
+    detail: "Или открой свою комнату на телефоне — телевизор переключится сам.",
+    empty: (host) => `Комнат пока нет. Создай комнату на ${host}, и она появится здесь.`,
+  },
+  signIn: {
+    title: "Вход",
+    open: "На телефоне открой",
+    enterCode: "и введи этот код",
+    scan: "Или отсканируй камерой телефона.",
+    expiresIn: (clock) => `Код действует ещё ${clock}`,
+    done: (name) => `Вход выполнен: ${name}`,
+    failed: "Не получилось получить код. Проверь сеть телевизора и попробуй ещё раз.",
+  },
   settings: {
     button: "Настройки",
     title: "Настройки",
@@ -131,6 +199,15 @@ const ru: TvCopy = {
     version: "Версия",
     website: "Сайт",
     websiteFooter: "Отсканируй телефоном, чтобы создать комнату.",
+    account: "Аккаунт",
+    signIn: "Войти",
+    signInFooter:
+      "Твои комнаты на этом телевизоре, и он сам переключается на комнату, открытую на телефоне.",
+    signedInAs: (name) => `Вход выполнен: ${name}`,
+    signedInFooter: "Телевизор показывает комнату, которую ты открываешь на телефоне.",
+    signOut: "Выйти",
+    signOutConfirmTitle: "Выйти из PartyRound?",
+    signOutConfirmMessage: "Телевизор забудет твой аккаунт и покажет новый код подключения.",
   },
 };
 
