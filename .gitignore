@@ -13,6 +13,8 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.test
+# The stack's copy of the D1 migrations, rewritten on every Alchemy run
+platforms/cloudflare/deploy/.d1-migrations/
 # Paraglide compiler cache, regenerated on every build
 platforms/web/app/project.inlang/cache/paraglide-js/
 # Committed on purpose: production URLs of the TV's release bundle, and pass:// references only

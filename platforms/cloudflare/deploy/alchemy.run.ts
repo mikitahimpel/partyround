@@ -5,13 +5,11 @@ import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import type * as Redacted from "effect/Redacted";
+import { stageMigrations } from "./src/d1-migrations.ts";
 import { productionAuthConfig } from "./src/production-config.ts";
 
 const PRODUCTION_STAGE = "production";
 
-const DB = Cloudflare.D1.Database("partyround-db", {
-  name: "partyround-db",
-});
 const IMAGES = Cloudflare.R2.Bucket("partyround-images");
 const ROOM_DO = Cloudflare.Workers.DurableObject<RoomDO>("ROOM_DO");
 const MCP_DO = Cloudflare.Workers.DurableObject<McpDO>("MCP_DO");
@@ -44,6 +42,16 @@ const loadWorkerSecretEnv = Effect.gen(function* () {
   return env;
 });
 
+// The D1 resource applies these on every deploy and dev run, before the Worker that binds it.
+// A stack may only fail with a ConfigError, so a broken lock or unreadable file is a defect.
+const declareDatabase = Effect.gen(function* () {
+  const migrations = yield* stageMigrations().pipe(Effect.orDie);
+  return Cloudflare.D1.Database("partyround-db", {
+    name: "partyround-db",
+    migrations,
+  });
+});
+
 export default Alchemy.Stack(
   "partyround",
   {
@@ -55,6 +63,7 @@ export default Alchemy.Stack(
   Effect.gen(function* () {
     yield* checkProductionConfig;
     const workerSecretEnv = yield* loadWorkerSecretEnv;
+    const DB = yield* declareDatabase;
     const Api = Cloudflare.Worker("partyround-api", {
       name: "partyround-api",
       main: "./platforms/cloudflare/worker/src/worker.ts",

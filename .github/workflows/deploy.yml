@@ -54,17 +54,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      # The existing production DB predates Wrangler's migration ledger. The script
-      # adopts that legacy state only after every expected table/index DDL matches.
-      # A brand-new stage must provision its D1 database once before this migrate-first flow.
-      - name: Apply tracked D1 migrations
-        run: node platforms/cloudflare/deploy/src/apply-d1-migrations.mjs
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      # The stack itself refuses a production deploy whose auth secret or URL is missing or weak
-      # (platforms/cloudflare/deploy/src/production-config.ts), before it changes anything.
+      # The stack refuses a production deploy whose auth secret or URL is missing or weak, then
+      # applies the locked D1 migrations before the Worker that binds the database
+      # (platforms/cloudflare/deploy/README.md).
       - name: Deploy Cloudflare stack
         run: pnpm alchemy deploy platforms/cloudflare/deploy/alchemy.run.ts --stage production --adopt --yes
         env:
