@@ -66,13 +66,15 @@
 <svelte:window onkeydown={onKeyDown} />
 <svelte:document onfullscreenchange={onFullscreenChange} />
 
+<!-- The controls keep a band of their own under the stage, so they never cover what it shows. -->
 <div
   bind:this={root}
   class={["chrome", { idle: chrome._tag === "Hidden" }]}
+  style="background: {stageColors.ground}"
   onpointermove={onPointerMove}
   role="presentation"
 >
-  {@render children()}
+  <div class="stage">{@render children()}</div>
   <div class="controls" style="--control-bg: {stageColors.card}; --control-ink: {stageColors.text};
     --control-border: {stageColors.cardBorder}">
     {#if exit !== undefined}
@@ -89,6 +91,13 @@
   .chrome {
     position: fixed;
     inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .stage {
+    position: relative;
+    min-height: 0;
   }
 
   .idle {
@@ -96,11 +105,10 @@
   }
 
   .controls {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
     display: flex;
+    justify-content: flex-end;
     gap: 12px;
+    padding: 0 24px 16px;
     transition: opacity 200ms ease;
   }
 

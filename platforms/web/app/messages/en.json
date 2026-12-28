@@ -834,6 +834,8 @@
   "library_deck_candidates_hint": "Concrete nouns the clues point to. One per line.",
   "library_deck_clues_label": "Clues",
   "library_deck_clues_hint": "Evocative words that can hint at many candidates. One per line.",
+  "library_deck_pictures_label": "Pictures",
+  "library_deck_pictures_hint": "Optional. The TV shows a word's picture when a round reveals it.",
   "library_deck_count": "{count} (at least {minimum})",
   "nights_title": "Game nights",
   "nights_eyebrow": "Plan an evening",
