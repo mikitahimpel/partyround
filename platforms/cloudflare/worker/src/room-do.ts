@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
-import { Cause, Effect, Exit, Layer, ManagedRuntime, Option, Schema } from "effect";
+import { Cause, Effect, Exit, Layer, ManagedRuntime, Option, Scheduler, Schema } from "effect";
+import { SyncSchedulerLive, syncScheduler } from "./lib/runtime/sync-scheduler";
 import { DISPLAY_REVOKED_CLOSE_CODE } from "@partyround/game-sdk";
 import { SqliteClient } from "@effect/sql-sqlite-do";
 import type { Room } from "@partyround/schema";
@@ -87,7 +88,9 @@ export class RoomDO extends DurableObject {
     const alarm = Layer.succeed(RoomAlarm, {
       scheduleAt: (at: number) => void this.ctx.storage.setAlarm(at),
     });
-    return Layer.mergeAll(RoomStore.layer.pipe(Layer.provide(sql)), connections, alarm);
+    return Layer.mergeAll(RoomStore.layer.pipe(Layer.provide(sql)), connections, alarm).pipe(
+      Layer.provideMerge(SyncSchedulerLive),
+    );
   }
 
   #sockets() {
@@ -173,7 +176,10 @@ export class RoomDO extends DurableObject {
       displays.authorize(roomCode, displayId, token),
     );
     const exit = await Effect.runPromiseExit(
-      authorize.pipe(Effect.provide(buildWorkerLayer(this.#env))),
+      authorize.pipe(
+        Effect.provide(buildWorkerLayer(this.#env)),
+        Effect.provideService(Scheduler.Scheduler, syncScheduler),
+      ),
     );
     return Exit.isSuccess(exit);
   }

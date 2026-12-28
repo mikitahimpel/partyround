@@ -6,7 +6,7 @@
   import { AsyncResult } from "effect/reactivity";
   import { useAtomAction } from "@partyround/atom-svelte";
   import { createRoomAtom, ROOMS_KEY } from "@partyround/client-session";
-  import { ArrowLeft, ArrowRight } from "@lucide/svelte";
+  import { ArrowLeft, ArrowRight, LoaderCircle } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Alert } from "@partyround/ui/alert";
@@ -31,13 +31,17 @@
   let teamMode = $state<QuizTeamMode>("ffa");
 
   const createRoom = useAtomAction(createRoomAtom);
+  // The room exists once the request answers, but its page still has to load; the button keeps
+  // saying so until the navigation ends, rather than offering a second launch.
+  let opening = $state(false);
+  const launching = $derived(createRoom.isRunning || opening);
   const launchLabel = $derived(
-    createRoom.isRunning ? m.room_create_form_submit_loading() : m.room_create_actions_launch(),
+    launching ? m.room_create_form_submit_loading() : m.room_create_actions_launch(),
   );
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    if (createRoom.isRunning) return;
+    if (launching) return;
     const exit = await createRoom.trigger({
       payload: {
         name,
@@ -46,7 +50,13 @@
       },
       reactivityKeys: [ROOMS_KEY],
     });
-    if (Exit.isSuccess(exit)) await goto(`/app/room/${exit.value.code}`);
+    if (Exit.isFailure(exit)) return;
+    opening = true;
+    try {
+      await goto(`/app/room/${exit.value.code}`);
+    } finally {
+      opening = false;
+    }
   }
 </script>
 
@@ -101,16 +111,37 @@
         type="submit"
         size="lg"
         class="create-card__launch"
-        disabled={createRoom.isRunning || !name}
+        disabled={launching || !name}
+        aria-busy={launching}
       >
         {launchLabel}
-        <ArrowRight aria-hidden="true" />
+        {#if launching}
+          <LoaderCircle class="create-card__spinner" aria-hidden="true" />
+        {:else}
+          <ArrowRight aria-hidden="true" />
+        {/if}
       </Button>
     </footer>
   </div>
 </form>
 
 <style>
+  :global(.create-card__spinner) {
+    animation: create-spin 0.9s linear infinite;
+  }
+
+  @keyframes create-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.create-card__spinner) {
+      animation: none;
+    }
+  }
+
   .create-page {
     display: grid;
     gap: var(--space-5);

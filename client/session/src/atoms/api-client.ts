@@ -11,9 +11,23 @@ const withToken = (credentials: Option.Option<Credentials>) => {
   return HttpClient.mapRequest(HttpClientRequest.bearerToken(token.value));
 };
 
-const fetchTransport = Layer.merge(
+// A request that never answers (a stalled connection) would leave its action running forever.
+// Drawing a picture is the slowest call and takes up to about 20 seconds.
+export const REQUEST_TIMEOUT_MS = 30_000;
+
+/** `fetch` that gives up after `timeoutMs`, alongside the caller's own abort signal. */
+export const fetchWithTimeout =
+  (timeoutMs: number, run: typeof fetch = globalThis.fetch): typeof fetch =>
+  (input, init) => {
+    const deadline = AbortSignal.timeout(timeoutMs);
+    const signal = init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
+    return run(input, { ...init, signal });
+  };
+
+const fetchTransport = Layer.mergeAll(
   FetchHttpClient.layer,
   Layer.succeed(FetchHttpClient.RequestInit, { credentials: "include" }),
+  Layer.succeed(FetchHttpClient.Fetch, fetchWithTimeout(REQUEST_TIMEOUT_MS)),
 );
 
 // The transport is an atom so a host or a test can swap the fetch it runs on.
