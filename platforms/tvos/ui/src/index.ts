@@ -1,6 +1,6 @@
 // The TV draws with the same model and palette as every big screen.
 export * from "@partyround/display-model";
-export * from "./tv-game.ts";
+export { StageScreenView } from "./screen/stage-screen.tsx";
 export * from "./theme/index.ts";
 export { Arrive } from "./stage/arrive.tsx";
 export { Eyebrow } from "./stage/eyebrow.tsx";

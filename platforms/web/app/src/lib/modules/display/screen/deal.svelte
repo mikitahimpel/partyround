@@ -1,85 +1,53 @@
 <script lang="ts">
-  import { answerColor, stageColors } from "@partyround/display-model";
-  import { cluePointsFor, clueSlots } from "@partyround/display-signal";
-  import FacePill, { inkOn, type PillFace } from "../../kit/face-pill.svelte";
-  import { itemIn } from "../../kit/motion";
-  import StageText from "../../kit/stage-text.svelte";
+  import type { DealCard } from "@partyround/game-sdk/screen";
+  import { stageColors } from "@partyround/display-model";
+  import StageText from "../kit/stage-text.svelte";
 
-  const CANDIDATE_HEIGHT = 96;
-  const FADED_OPACITY = 0.35;
-  const CLUE_WIDTH = 360;
-  const CLUE_HEIGHT = 170;
+  const CARD_WIDTH = 360;
+  const CARD_HEIGHT = 170;
   // Dealt cards fan out a little, like the website's clue illustration.
-  const CLUE_TILT_DEGREES = [-4, 0, 4];
-  const ARRIVE_STAGGER_MS = 60;
+  const TILT_DEGREES = [-4, 0, 4];
+  const FACE_DOWN = "···";
 
-  type Props = {
-    clues: ReadonlyArray<string>;
-    words: ReadonlyArray<string>;
-    /** Once the round is over the signal stands out and the rest fade. */
-    targetIndex?: number;
-  };
-  let { clues, words, targetIndex }: Props = $props();
-
-  const faceOf = (index: number): PillFace =>
-    targetIndex === undefined || index === targetIndex ? "cream" : "dark";
-  const fadedAt = (index: number) => targetIndex !== undefined && index !== targetIndex;
+  let { cards }: { cards: ReadonlyArray<DealCard> } = $props();
 </script>
 
-<!-- Clues are dealt one by one, each worth less than the last; empty cards show what is to come. -->
-<div class="clues">
-  {#each clueSlots as slot (slot)}
-    {const clue = $derived(clues[slot])}
-    {const dealt = $derived(clue !== undefined)}
+<!-- Cards dealt one by one into a row; those still to come lie face down. -->
+<div class="row">
+  {#each cards as card, slot (slot)}
+    {const dealt = $derived(card.value !== undefined)}
     <div
-      class={["clue", { dealt }]}
-      style="width: {CLUE_WIDTH}px; height: {CLUE_HEIGHT}px;
-        transform: rotate({CLUE_TILT_DEGREES[slot] ?? 0}deg);
+      class="card"
+      style="width: {CARD_WIDTH}px; height: {CARD_HEIGHT}px;
+        transform: rotate({TILT_DEGREES[slot] ?? 0}deg);
         background: {dealt ? stageColors.cream : stageColors.card};
         border-color: {dealt ? 'transparent' : stageColors.cardBorder}"
     >
-      <div class="clue-top">
+      <div class="top">
         <StageText role="body" color={dealt ? stageColors.inkMuted : stageColors.textFaint}>
-          Clue {slot + 1}
+          {card.caption}
         </StageText>
         <span class="badge" style="background: {dealt ? stageColors.coral : stageColors.pillDark}">
           <StageText role="body" color={dealt ? stageColors.text : stageColors.textMuted}>
-            +{cluePointsFor(slot)}
+            {card.badge}
           </StageText>
         </span>
       </div>
       <StageText role="title" color={dealt ? stageColors.ink : stageColors.textFaint} lines={1}>
-        {clue ?? "···"}
+        {card.value ?? FACE_DOWN}
       </StageText>
     </div>
   {/each}
 </div>
 
-<!-- The six words in play: three a row, big enough to read from the sofa. -->
-<div class="grid">
-  {#each words as word, index (word)}
-    <div class="cell" style="opacity: {fadedAt(index) ? FADED_OPACITY : 1}"
-      in:itemIn={index * ARRIVE_STAGGER_MS}>
-      <FacePill
-        edge={answerColor(index)}
-        face={faceOf(index)}
-        style="display: flex; align-items: center; justify-content: center;
-          height: {CANDIDATE_HEIGHT}px; padding: 0 32px"
-      >
-        <StageText role="title" color={inkOn(faceOf(index))} lines={1}>{word}</StageText>
-      </FacePill>
-    </div>
-  {/each}
-</div>
-
 <style>
-  .clues {
+  .row {
     display: flex;
     justify-content: center;
     gap: 40px;
   }
 
-  .clue {
+  .card {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -89,7 +57,7 @@
     border-radius: 36px;
   }
 
-  .clue-top {
+  .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -101,16 +69,5 @@
     height: 46px;
     padding: 0 18px;
     border-radius: 23px;
-  }
-
-  .grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-
-  .cell {
-    flex: 1 1 31%;
-    min-width: 0;
   }
 </style>

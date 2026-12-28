@@ -1,9 +1,5 @@
-import { quizTv } from "@partyround/tvos-quiz";
-import { signalTv } from "@partyround/tvos-signal";
-import { whoAmITv } from "@partyround/tvos-who-am-i";
-import type { Seats } from "@partyround/tvos-ui";
-
-import { GameStage } from "@partyround/client-display";
+import { picturesAheadOf, stageScreenOf, type GameStage } from "@partyround/client-display";
+import { StageScreenView, usePreloadPictures, type Seats } from "@partyround/tvos-ui";
 
 type GameStageViewProps = {
   readonly stage: GameStage;
@@ -12,11 +8,9 @@ type GameStageViewProps = {
   readonly timerEndsAt: number | null;
 };
 
-/** Each game draws its own stage; a new game adds one case here. */
-export function GameStageView({ stage, ...props }: GameStageViewProps) {
-  return GameStage.$match(stage, {
-    WhoAmI: ({ view }) => <whoAmITv.Stage view={view} {...props} />,
-    Quiz: ({ view }) => <quizTv.Stage view={view} {...props} />,
-    Signal: ({ view }) => <signalTv.Stage view={view} {...props} />,
-  });
+/** Every game draws through the screen primitives; nothing here knows one game from another. */
+export function GameStageView({ stage, seats, now, timerEndsAt }: GameStageViewProps) {
+  usePreloadPictures(picturesAheadOf(stage));
+  const screen = stageScreenOf(stage, { seats, timerEndsAt });
+  return <StageScreenView screen={screen} seats={seats} now={now} />;
 }

@@ -55,18 +55,14 @@ export default defineConfig({
       {
         test: {
           name: "display",
-          include: ["client/display/*/src/**/*.test.ts", "client/display/games/*/src/**/*.test.ts"],
+          include: ["client/display/*/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
       {
         test: {
           name: "tv",
-          include: [
-            "platforms/tvos/app/src/**/*.test.ts",
-            "platforms/tvos/ui/src/**/*.test.ts",
-            "platforms/tvos/games/*/src/**/*.test.ts",
-          ],
+          include: ["platforms/tvos/app/src/**/*.test.ts", "platforms/tvos/ui/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },

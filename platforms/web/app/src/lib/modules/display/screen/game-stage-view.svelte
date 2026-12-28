@@ -1,19 +1,32 @@
 <script lang="ts">
   import type { Seats } from "@partyround/display-model";
-  import type { GameStage } from "@partyround/client-display";
-  import QuizStage from "./quiz/quiz-stage.svelte";
-  import SignalStage from "./signal/signal-stage.svelte";
-  import WhoAmIStage from "./who-am-i/who-am-i-stage.svelte";
+  import { picturesAheadOf, stageScreenOf, type GameStage } from "@partyround/client-display";
+  import { preloadImages } from "$lib/modules/game/core";
+  import { usePictureUrls } from "../kit/pictures";
+  import PropMoment from "../kit/prop-moment.svelte";
+  import PlayScreen from "./play-screen.svelte";
+  import ResultsScreen from "./results-screen.svelte";
+  import ShowcaseScreen from "./showcase-screen.svelte";
 
   type Props = { stage: GameStage; seats: Seats; now: number; timerEndsAt: number | null };
   let { stage, seats, now, timerEndsAt }: Props = $props();
+
+  const screen = $derived(stageScreenOf(stage, { seats, timerEndsAt }));
+  const urlOf = usePictureUrls();
+
+  $effect(() => {
+    const urls = picturesAheadOf(stage).map((image) => urlOf(image.imageId));
+    preloadImages(urls.filter((url) => url !== undefined));
+  });
 </script>
 
-<!-- Each game draws its own stage; a new game adds one case here. -->
-{#if stage._tag === "WhoAmI"}
-  <WhoAmIStage view={stage.view} {seats} />
-{:else if stage._tag === "Quiz"}
-  <QuizStage view={stage.view} {seats} {now} {timerEndsAt} />
+<!-- Every game draws through the screen primitives; nothing here knows one game from another. -->
+{#if screen._tag === "Moment"}
+  <PropMoment prop={screen.prop} title={screen.title} detail={screen.detail} />
+{:else if screen._tag === "Play"}
+  <PlayScreen {screen} {seats} {now} />
+{:else if screen._tag === "Showcase"}
+  <ShowcaseScreen {screen} {seats} />
 {:else}
-  <SignalStage view={stage.view} {seats} {now} />
+  <ResultsScreen {screen} {seats} />
 {/if}
