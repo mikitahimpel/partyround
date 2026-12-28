@@ -637,6 +637,34 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  platforms/cloudflare/deploy:
+    dependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(redis@6.4.0)
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: 'catalog:'
+        version: 5.20261223.1
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      '@partyround/cloudflare':
+        specifier: workspace:*
+        version: link:../worker
+      '@types/node':
+        specifier: ^24.13.2
+        version: 24.13.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+
   platforms/cloudflare/worker:
     dependencies:
       '@better-auth/mcp':

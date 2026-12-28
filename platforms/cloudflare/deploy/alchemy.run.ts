@@ -1,11 +1,13 @@
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import type { McpDO, RoomDO } from "@partyround/cloudflare";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
-import * as Redacted from "effect/Redacted";
-import type { McpDO } from "../worker/src/mcp-do";
-import type { RoomDO } from "../worker/src/room-do";
-import { validateProductionAuthConfig } from "./src/production-config.ts";
+import * as Option from "effect/Option";
+import type * as Redacted from "effect/Redacted";
+import { productionAuthConfig } from "./src/production-config.ts";
+
+const PRODUCTION_STAGE = "production";
 
 const DB = Cloudflare.D1.Database("partyround-db", {
   name: "partyround-db",
@@ -23,25 +25,22 @@ const workerSecretNames = [
   "ANTHROPIC_API_KEY",
 ] as const;
 
-const loadWorkerSecretEnv = Effect.gen(function* () {
+// Fails the stack before anything deploys when production's auth settings are missing or weak.
+const checkProductionConfig = Effect.gen(function* () {
   const stage = yield* Alchemy.Stage;
+  if (stage === PRODUCTION_STAGE) {
+    yield* productionAuthConfig;
+  }
+});
+
+const loadWorkerSecretEnv = Effect.gen(function* () {
   const env: Record<string, Redacted.Redacted<string>> = {};
   for (const name of workerSecretNames) {
-    const value = yield* Config.Redacted(name).pipe(Effect.orElseSucceed(() => undefined));
-    if (value !== undefined) {
-      env[name] = value;
+    const value = yield* Config.Redacted(name).pipe(Config.option);
+    if (Option.isSome(value)) {
+      env[name] = value.value;
     }
   }
-
-  if (stage === "production") {
-    validateProductionAuthConfig({
-      BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET
-        ? Redacted.value(env.BETTER_AUTH_SECRET)
-        : undefined,
-      BETTER_AUTH_URL: env.BETTER_AUTH_URL ? Redacted.value(env.BETTER_AUTH_URL) : undefined,
-    });
-  }
-
   return env;
 });
 
@@ -51,7 +50,10 @@ export default Alchemy.Stack(
     providers: Cloudflare.providers(),
     state: Cloudflare.state(),
   },
+  // Alchemy resolves the paths below against the working directory: the repository root, where
+  // the root package.json scripts and the deploy workflow run it.
   Effect.gen(function* () {
+    yield* checkProductionConfig;
     const workerSecretEnv = yield* loadWorkerSecretEnv;
     const Api = Cloudflare.Worker("partyround-api", {
       name: "partyround-api",

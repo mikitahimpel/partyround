@@ -11,41 +11,7 @@ import {
   normalizeCreateSql,
   parseWranglerJson,
 } from "./apply-d1-migrations.mjs";
-import { validateProductionAuthConfig } from "./production-config.ts";
 import { validateMigrationSet } from "./validate-d1-migrations.mjs";
-import { validateSmokeResponse } from "./smoke-production.mjs";
-
-const validEnvironment = {
-  BETTER_AUTH_SECRET: "abcdefghijklmnopqrstuvwxyz-1234567890",
-  BETTER_AUTH_URL: "https://partyround.app/api/auth",
-};
-
-describe("production configuration", () => {
-  it("accepts a strong secret and public HTTPS URL", () => {
-    const config = validateProductionAuthConfig(validEnvironment);
-    assert.equal(config.url.origin, "https://partyround.app");
-  });
-
-  it("rejects missing, weak, insecure, and local auth settings", () => {
-    assert.throws(() => validateProductionAuthConfig({}), /BETTER_AUTH_SECRET is required/);
-    assert.throws(
-      () =>
-        validateProductionAuthConfig({
-          BETTER_AUTH_SECRET: "short",
-          BETTER_AUTH_URL: "http://localhost:5173/api/auth",
-        }),
-      /at least 32 characters[\s\S]*must use https/,
-    );
-    assert.throws(
-      () =>
-        validateProductionAuthConfig({
-          ...validEnvironment,
-          BETTER_AUTH_URL: "https://localhost/api/auth",
-        }),
-      /must not use a localhost/,
-    );
-  });
-});
 
 describe("D1 migration safety", () => {
   const migrations = [
@@ -182,22 +148,5 @@ describe("D1 migration safety", () => {
     } finally {
       database.close();
     }
-  });
-});
-
-describe("production smoke response", () => {
-  it("requires a healthy page and deployed security headers", () => {
-    const response = new Response("ok", {
-      status: 200,
-      headers: {
-        "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "permissions-policy": "camera=(), microphone=()",
-        "x-content-type-options": "nosniff",
-        "strict-transport-security": "max-age=31536000",
-      },
-    });
-    assert.doesNotThrow(() => validateSmokeResponse(response));
-    assert.throws(() => validateSmokeResponse(new Response(null, { status: 503 })), /HTTP 503/);
   });
 });

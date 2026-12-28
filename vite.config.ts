@@ -34,6 +34,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: "deploy",
+          include: ["platforms/cloudflare/deploy/src/**/*.test.ts"],
+          server: { deps: { inline: EFFECT_VITEST_INLINE } },
+        },
+      },
+      {
+        test: {
           name: "protocol",
           include: ["contracts/protocol/*/src/**/*.test.ts", "contracts/schema/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },

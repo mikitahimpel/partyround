@@ -1,81 +1,98 @@
-export type ProductionAuthConfig = {
-  readonly BETTER_AUTH_SECRET?: string;
-  readonly BETTER_AUTH_URL?: string;
-};
+import { Config, Redacted, Schema } from "effect";
 
+const AUTH_SECRET = "BETTER_AUTH_SECRET";
+const AUTH_URL = "BETTER_AUTH_URL";
+
+// better-auth derives its session and cookie keys from this secret; 32 characters is the
+// shortest it accepts without warning.
 const MINIMUM_AUTH_SECRET_LENGTH = 32;
+const REPEATED_CHARACTER = /^(.)\1+$/;
+const PLACEHOLDER_SECRET = /^(change|replace)[-_ ]?me/i;
+const LOOPBACK_HOSTNAMES = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
 
-const isLocalHostname = (hostname: string): boolean => {
+export interface ProductionAuthConfig {
+  readonly secret: Redacted.Redacted<string>;
+  readonly url: URL;
+}
+
+const isLoopbackHostname = (hostname: string): boolean => {
   const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  return (
-    normalized === "localhost" ||
-    normalized.endsWith(".localhost") ||
-    normalized === "127.0.0.1" ||
-    normalized === "::1" ||
-    normalized === "0.0.0.0"
-  );
+  return LOOPBACK_HOSTNAMES.has(normalized) || normalized.endsWith(".localhost");
 };
 
-export const parseProductionHttpsUrl = (value: string | undefined, name: string): URL => {
+/** Every reason `secret` cannot sign production sessions; empty when it can. */
+export const authSecretProblems = (secret: string | undefined): ReadonlyArray<string> => {
+  if (!secret) {
+    return [`${AUTH_SECRET} is required`];
+  }
+  const problems: Array<string> = [];
+  if (secret !== secret.trim()) {
+    problems.push(`${AUTH_SECRET} must not have leading or trailing whitespace`);
+  }
+  if (secret.length < MINIMUM_AUTH_SECRET_LENGTH) {
+    problems.push(`${AUTH_SECRET} must contain at least ${MINIMUM_AUTH_SECRET_LENGTH} characters`);
+  }
+  if (REPEATED_CHARACTER.test(secret) || PLACEHOLDER_SECRET.test(secret)) {
+    problems.push(`${AUTH_SECRET} must not be a placeholder value`);
+  }
+  return problems;
+};
+
+/** Every reason `value` is not a public HTTPS origin for production; empty when it is. */
+export const publicHttpsUrlProblems = (
+  value: string | undefined,
+  name: string,
+): ReadonlyArray<string> => {
   if (!value?.trim()) {
-    throw new Error(`${name} is required`);
+    return [`${name} is required`];
   }
-
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error(`${name} must be an absolute URL`);
+  const url = URL.parse(value);
+  if (url === null) {
+    return [`${name} must be an absolute URL`];
   }
-
+  const problems: Array<string> = [];
   if (url.protocol !== "https:") {
-    throw new Error(`${name} must use https`);
+    problems.push(`${name} must use https`);
   }
-  if (isLocalHostname(url.hostname)) {
-    throw new Error(`${name} must not use a localhost or loopback host in production`);
+  if (isLoopbackHostname(url.hostname)) {
+    problems.push(`${name} must not use a localhost or loopback host in production`);
   }
   if (url.username || url.password) {
-    throw new Error(`${name} must not contain credentials`);
+    problems.push(`${name} must not contain credentials`);
   }
   if (url.search || url.hash) {
-    throw new Error(`${name} must not contain a query string or fragment`);
+    problems.push(`${name} must not contain a query string or fragment`);
   }
-
-  return url;
+  return problems;
 };
 
-export const validateProductionAuthConfig = (
-  env: ProductionAuthConfig,
-): { readonly secret: string; readonly url: URL } => {
-  const errors: string[] = [];
-  const secret = env.BETTER_AUTH_SECRET;
+/** A string setting that must be a public HTTPS URL; `name` labels its messages. */
+export const PublicHttpsUrl = (name: string) =>
+  Schema.String.check(Schema.makeFilter((value: string) => publicHttpsUrlProblems(value, name)));
 
-  if (!secret) {
-    errors.push("BETTER_AUTH_SECRET is required");
-  } else {
-    if (secret !== secret.trim()) {
-      errors.push("BETTER_AUTH_SECRET must not have leading or trailing whitespace");
-    }
-    if (secret.length < MINIMUM_AUTH_SECRET_LENGTH) {
-      errors.push(
-        `BETTER_AUTH_SECRET must contain at least ${MINIMUM_AUTH_SECRET_LENGTH} characters`,
-      );
-    }
-    if (/^(.)\1+$/.test(secret) || /^(change|replace)[-_ ]?me/i.test(secret)) {
-      errors.push("BETTER_AUTH_SECRET must not be a placeholder value");
-    }
-  }
+// Both keys are optional so that a missing one is reported with the others, in one message.
+const ProductionAuthSettings = Schema.Struct({
+  [AUTH_SECRET]: Schema.optionalKey(Schema.String),
+  [AUTH_URL]: Schema.optionalKey(Schema.String),
+}).check(
+  Schema.makeFilter((settings) => [
+    ...authSecretProblems(settings[AUTH_SECRET]).map((issue) => ({ path: [AUTH_SECRET], issue })),
+    ...publicHttpsUrlProblems(settings[AUTH_URL], AUTH_URL).map((issue) => ({
+      path: [AUTH_URL],
+      issue,
+    })),
+  ]),
+);
 
-  let url: URL | undefined;
-  try {
-    url = parseProductionHttpsUrl(env.BETTER_AUTH_URL, "BETTER_AUTH_URL");
-  } catch (error) {
-    errors.push(error instanceof Error ? error.message : "BETTER_AUTH_URL is invalid");
-  }
-
-  if (errors.length > 0 || !secret || !url) {
-    throw new Error(`Invalid production configuration:\n- ${errors.join("\n- ")}`);
-  }
-
-  return { secret, url };
-};
+/**
+ * The auth settings a production Worker cannot run without. Fails with a `ConfigError` that
+ * lists every problem; messages name the setting and never echo its value.
+ */
+export const productionAuthConfig: Config.Config<ProductionAuthConfig> = Config.schema(
+  ProductionAuthSettings,
+).pipe(
+  Config.map((settings): ProductionAuthConfig => ({
+    secret: Redacted.make(settings[AUTH_SECRET] ?? ""),
+    url: new URL(settings[AUTH_URL] ?? ""),
+  })),
+);
