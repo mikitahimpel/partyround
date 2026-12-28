@@ -26,6 +26,12 @@ export default defineConfig({
       adapter: adapter(),
       alias: { $lib: "src/lib" },
       preprocess: vitePreprocess(),
+      // SvelteKit refuses form-encoded POSTs without a same-site Origin. The app has no form
+      // actions; its only mutating routes proxy /api, where OAuth clients (MCP) post the token
+      // endpoint form-encoded and without an Origin. The API guards itself: better-auth checks
+      // trusted origins and session cookies are SameSite=Lax. Adding a form action means
+      // restoring this check.
+      csrf: { trustedOrigins: ["*"] },
     }),
   ],
   build: {
