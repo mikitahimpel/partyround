@@ -7,7 +7,7 @@
     type RoomStage,
     type StatusLooks,
   } from "@partyround/client-display";
-  import GameStageView from "../games/game-stage-view.svelte";
+  import GameStageView from "../screen/game-stage-view.svelte";
   import CountdownStage from "./countdown-stage.svelte";
   import LobbyStage from "./lobby-stage.svelte";
   import PodiumStage from "./podium-stage.svelte";

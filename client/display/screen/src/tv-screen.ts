@@ -1,19 +1,28 @@
 import { Data } from "effect";
 import type { ConnectionState } from "@partyround/client-session";
 import type { Seat } from "@partyround/game-sdk";
-import type { QuizView } from "@partyround/game-quiz";
-import type { SignalView } from "@partyround/game-signal";
-import type { WhoAmIView } from "@partyround/game-who-am-i";
+import type { BigScreen, TaggedView } from "@partyround/game-sdk/screen";
+import type { GameModeId } from "@partyround/schema";
 
 type Seats = ReadonlyArray<Seat>;
 
-/** A game's public view, tagged with the game that draws it. */
-export type GameStage = Data.TaggedEnum<{
-  WhoAmI: { readonly view: WhoAmIView };
-  Quiz: { readonly view: QuizView };
-  Signal: { readonly view: SignalView };
-}>;
-export const GameStage = Data.taggedEnum<GameStage>();
+export type ReadStage<R> = <View extends TaggedView>(bigScreen: BigScreen<View>, view: View) => R;
+
+/**
+ * A game's public view packed with the big screen that draws it, so a screen shows any game
+ * without a case per game. `moment` is the view's tag.
+ */
+export interface GameStage {
+  readonly mode: GameModeId;
+  readonly moment: string;
+  readonly show: <R>(read: ReadStage<R>) => R;
+}
+
+export const gameStageOf = <View extends TaggedView>(
+  mode: GameModeId,
+  bigScreen: BigScreen<View>,
+  view: View,
+): GameStage => ({ mode, moment: view._tag, show: (read) => read(bigScreen, view) });
 
 /** Where the room is, as the TV last heard it. */
 export type RoomStage = Data.TaggedEnum<{

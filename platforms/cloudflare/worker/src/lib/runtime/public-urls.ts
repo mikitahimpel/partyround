@@ -14,13 +14,13 @@ const CONSENT_PATH = "/oauth/consent";
 const RESOURCE_METADATA_PATH = "/.well-known/oauth-protected-resource";
 
 export interface PublicUrlsShape {
-  /** better-auth's public base URL and the OAuth issuer, e.g. `https://partyround.app/api/auth`. */
+  /** better-auth's public base URL and the OAuth issuer, e.g. `https://party.example/api/auth`. */
   readonly auth: string;
   /** The path of `auth`, which better-auth routes on, e.g. `/api/auth`. */
   readonly authPath: string;
-  /** The public base of the API Worker, e.g. `https://partyround.app/api`. */
+  /** The public base of the API Worker, e.g. `https://party.example/api`. */
   readonly api: string;
-  /** The web app's origin, e.g. `https://partyround.app`. */
+  /** The web app's origin, e.g. `https://party.example`. */
   readonly web: string;
   /** The MCP endpoint, also the OAuth protected-resource identifier. */
   readonly mcpResource: string;

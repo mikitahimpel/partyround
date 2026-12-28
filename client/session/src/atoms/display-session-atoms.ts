@@ -1,10 +1,6 @@
 import { Stream } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import type { AnyGameDefinition } from "@partyround/game-sdk";
-import { Quiz } from "@partyround/game-quiz";
-import { Signal } from "@partyround/game-signal";
-import { WhoAmI } from "@partyround/game-who-am-i";
-import type { GameModeId } from "@partyround/schema";
 import type { DisplayKey } from "../display/display-credentials";
 import {
   endsDisplayLink,
@@ -42,13 +38,3 @@ export const makeDisplaySessionAtoms = <G extends AnyGameDefinition>(game: G) =>
 
   return { session, connection, screen };
 };
-
-export const whoAmIDisplay = makeDisplaySessionAtoms(WhoAmI);
-export const quizDisplay = makeDisplaySessionAtoms(Quiz);
-export const signalDisplay = makeDisplaySessionAtoms(Signal);
-
-export const displaySessions = {
-  "who-am-i": whoAmIDisplay,
-  quiz: quizDisplay,
-  signal: signalDisplay,
-} as const satisfies Record<GameModeId, unknown>;

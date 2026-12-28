@@ -24,3 +24,4 @@ export {
   SignalPackInput,
   SignalRoundSettings,
 } from "./content";
+export { signalBigScreen } from "./big-screen";

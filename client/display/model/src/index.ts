@@ -1,8 +1,14 @@
 export * from "./board.ts";
 export * from "./clock.ts";
 export * from "./code-fit.ts";
-export * from "./demo-seats.ts";
-export * from "./game-model.ts";
+export * from "./standings-board.ts";
+// Every big screen plays its demo at the SDK's table, with the SDK's sample pictures.
+export {
+  demoPictureIds,
+  demoPlayerIds,
+  demoSeats,
+  type DemoPictureName,
+} from "@partyround/game-sdk/screen";
 export * from "./pictures.ts";
 export * from "./podium.ts";
 export * from "./prop-faces.ts";

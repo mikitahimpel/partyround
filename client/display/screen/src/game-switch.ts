@@ -3,12 +3,13 @@ import { AsyncResult, Atom } from "effect/reactivity";
 import {
   displayKeyOf,
   displayPairingAtom,
-  displaySessions,
   roomAtom,
   type DisplayKey,
   type DisplaySessionState,
 } from "@partyround/client-session";
 import type { GameModeId, Room } from "@partyround/schema";
+
+import { displayedGames } from "./games.ts";
 
 /** What a paired display has to reload after the host pressed Next game. */
 export type GameSwitch = Data.TaggedEnum<{
@@ -20,7 +21,7 @@ export const GameSwitch = Data.taggedEnum<GameSwitch>();
 export const sessionAtomOf = (
   mode: GameModeId,
   key: DisplayKey,
-): Atom.Atom<DisplaySessionState<unknown>> => displaySessions[mode].session(key);
+): Atom.Atom<DisplaySessionState<unknown>> => displayedGames[mode].session(key);
 
 /**
  * A switch to another game reloads the room, whose new mode opens that game's display socket.

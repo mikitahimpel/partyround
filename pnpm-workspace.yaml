@@ -6,10 +6,8 @@ packages:
   - "server/*/live"
   - "client/*"
   - "client/display/*"
-  - "client/display/games/*"
   - "games/*"
   - "platforms/*/*"
-  - "platforms/*/games/*"
   - "tools/*"
 
 allowBuilds:

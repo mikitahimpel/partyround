@@ -4,7 +4,6 @@ import {
   ConnectionState,
   displayKeyOf,
   displayPairingAtom,
-  displaySessions,
   DisplayScreen as SessionScreen,
   PairingState,
   roomAtom,
@@ -15,6 +14,7 @@ import { demoSeats } from "@partyround/display-model";
 
 import { linksOf } from "./links.ts";
 import { makeLiveScreenAtom } from "./live-display.ts";
+import { displayedGames } from "./games.ts";
 
 const liveScreenAtom = makeLiveScreenAtom(linksOf("https://p.test"));
 
@@ -64,7 +64,7 @@ describe("live display", () => {
     const screen = screenWith([
       [displayPairingAtom as never, paired],
       [roomAtom("ABCD") as never, AsyncResult.success(room)],
-      [displaySessions.signal.session(key) as never, session],
+      [displayedGames.signal.session(key) as never, session],
     ]);
     expect(screen._tag === "InRoom" && screen.room.gameTitle).toBe("Signal");
     expect(screen._tag === "InRoom" && screen.stage._tag).toBe("Playing");

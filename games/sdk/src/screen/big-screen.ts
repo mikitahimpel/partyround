@@ -1,0 +1,46 @@
+import type { ImageRef } from "@partyround/schema";
+import { findSeat, type Seat } from "../seat";
+import type { StageScreen } from "./stage-screen";
+import type { Standings } from "./standings";
+
+export type Seats = ReadonlyArray<Seat>;
+
+/** What the room adds to a game's view on the big screen. */
+export interface Scene {
+  readonly seats: Seats;
+  /** The room's timer for this moment, when the game set one. */
+  readonly timerEndsAt: number | null;
+}
+
+/** One demo moment, built from the time it goes on screen so its timers count down live. */
+export type DemoBeat<View> = (startedAt: number) => View;
+
+/** Every game's public view is a tagged union; the tag names the moment it is in. */
+export interface TaggedView {
+  readonly _tag: string;
+}
+
+/** Everything a game tells the big screens about its public view. */
+export interface BigScreen<View extends TaggedView> {
+  /** The game's name, in the header. */
+  readonly title: string;
+  /** What the stage is about, after the title: "Question 3 of 10". */
+  readonly eyebrow: (view: View) => string;
+  readonly screen: (view: View, scene: Scene) => StageScreen;
+  /** The side board and the final podium. */
+  readonly standings: (view: View, seats: Seats) => Standings;
+  /** Pictures the next moments show, so a screen loads them before they are needed. */
+  readonly picturesAhead: (view: View) => ReadonlyArray<ImageRef>;
+  readonly demo: ReadonlyArray<DemoBeat<View>>;
+}
+
+export const defineBigScreen = <View extends TaggedView>(bigScreen: BigScreen<View>) => bigScreen;
+
+const UNKNOWN_PLAYER = "A player";
+
+/** A seated player's name, for the lines a screen prints. */
+export const seatNameOf = (seats: Seats, playerId: string): string =>
+  findSeat(seats, playerId)?.name ?? UNKNOWN_PLAYER;
+
+/** A big screen watches as nobody, so no projection treats any player as "me". */
+export const NOBODY = "";

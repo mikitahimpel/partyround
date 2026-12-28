@@ -1,26 +1,58 @@
-import { quizDisplay } from "@partyround/display-quiz";
-import { signalDisplay } from "@partyround/display-signal";
-import { whoAmIDisplay } from "@partyround/display-who-am-i";
-import type { Board, Seats } from "@partyround/display-model";
+import { Record } from "effect";
+import type { Atom } from "effect/reactivity";
+import {
+  makeDisplaySessionAtoms,
+  type DisplayKey,
+  type DisplaySessionState,
+} from "@partyround/client-session";
+import { bigScreens } from "@partyround/games";
+import type { Scene, StageScreen } from "@partyround/game-sdk/screen";
+import { standingsBoard, type Board, type Seats } from "@partyround/display-model";
+import type { ImageRef } from "@partyround/schema";
 
-import { GameStage } from "./tv-screen.ts";
+import { screenOfSession } from "./project-screen.ts";
+import { gameStageOf, type GameStage, type RoomCard, type TvScreen } from "./tv-screen.ts";
 
-/** Each game ships its own TV model; a new game adds one case to each match below. */
-export const gameTitleOf = GameStage.$match({
-  WhoAmI: () => whoAmIDisplay.title,
-  Quiz: () => quizDisplay.title,
-  Signal: () => signalDisplay.title,
-});
+/** What a display does with one registered game: open its socket and show its views. */
+export interface DisplayedGame {
+  readonly title: string;
+  readonly session: (key: DisplayKey) => Atom.Atom<DisplaySessionState<unknown>>;
+  readonly liveScreen: (get: Atom.AtomContext, card: RoomCard, key: DisplayKey) => TvScreen;
+  /** The game's demo moments, each built from the time it goes on screen. */
+  readonly demo: ReadonlyArray<(startedAt: number) => GameStage>;
+}
 
-export const gameEyebrowOf = GameStage.$match({
-  WhoAmI: ({ view }) => whoAmIDisplay.eyebrow(view),
-  Quiz: ({ view }) => quizDisplay.eyebrow(view),
-  Signal: ({ view }) => signalDisplay.eyebrow(view),
-});
+// Built once per game, inside the registry's entry, where its view type is known.
+const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): DisplayedGame =>
+  entry.use((mode, game, bigScreen) => {
+    const atoms = makeDisplaySessionAtoms(game);
+    const stageOf = (view: Parameters<typeof bigScreen.screen>[0]) =>
+      gameStageOf(mode, bigScreen, view);
+    return {
+      title: bigScreen.title,
+      session: atoms.session,
+      liveScreen: (get, card, key) => screenOfSession(card, get(atoms.session(key)), stageOf),
+      demo: bigScreen.demo.map((beat) => (startedAt: number) => stageOf(beat(startedAt))),
+    };
+  });
+
+/** Every registered game as a display shows it, in the registry's order. */
+export const displayedGames = Record.map(bigScreens, displayedGame);
+
+export const gameTitleOf = (stage: GameStage): string => stage.show((bigScreen) => bigScreen.title);
+
+export const gameEyebrowOf = (stage: GameStage): string =>
+  stage.show((bigScreen, view) => bigScreen.eyebrow(view));
 
 export const boardOf = (stage: GameStage, seats: Seats): Board =>
-  GameStage.$match(stage, {
-    WhoAmI: ({ view }) => whoAmIDisplay.board(view, seats),
-    Quiz: ({ view }) => quizDisplay.board(view, seats),
-    Signal: ({ view }) => signalDisplay.board(view, seats),
-  });
+  standingsBoard(
+    stage.show((bigScreen, view) => bigScreen.standings(view, seats)),
+    seats,
+  );
+
+/** What the platforms draw for a game: its moment as screen primitives. */
+export const stageScreenOf = (stage: GameStage, scene: Scene): StageScreen =>
+  stage.show((bigScreen, view) => bigScreen.screen(view, scene));
+
+export const picturesAheadOf = (stage: GameStage): ReadonlyArray<ImageRef> =>
+  stage.show((bigScreen, view) => bigScreen.picturesAhead(view));
