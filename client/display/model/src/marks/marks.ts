@@ -1,11 +1,11 @@
 import { enamel, gameColors, type GameColorKey, type GameColors, toHex } from "@partyround/tokens";
 
 /**
- * The game tokens and the PartyRound logo, drawn as SVG from the tokens. They are the source
- * of `assets/marks` (scripts/build-marks.sh): SVG for the web, WebP for the TV, and the logo
- * the store art places. Everything sits in a 128×128 box and takes its light from the top
- * left, like the 3D props: highlights up and left, shade down and right, and a soft contact
- * shadow under the object.
+ * The game tokens, drawn from the colour tokens, and the PartyRound logo, drawn as SVG. They
+ * are the source of `assets/marks` (scripts/build-marks.sh): SVG for the web, WebP for the TV,
+ * and the logo and its parts for the store art and the app icons. Everything sits in a 128×128
+ * box and takes its light from the top left, like the 3D props: highlights up and left, shade
+ * down and right, and a soft contact shadow under the object.
  */
 
 export type MarkName = GameColorKey | "partyround";
@@ -115,44 +115,99 @@ export function gameMarkSvg(game: GameColorKey): string {
   );
 }
 
-type Marble = { readonly cx: number; readonly cy: number; readonly game: GameColorKey };
+/**
+ * The PartyRound logo keeps the site's original mark exactly: a dark rounded tile with three
+ * circles of radius 9.7 at (32, 32), (49.3, 32) and (40.6, 47.5) in a 64 box, coral, cyan and
+ * yellow, the yellow one in front. Here it is drawn twice as large and given volume in the
+ * enamel material: each circle is a glossy dome lit from the top left with a soft shadow on
+ * the tile, and the tile has a faint bevel.
+ */
+type Dome = {
+  readonly id: string;
+  readonly cx: number;
+  readonly cy: number;
+  /** Light, base, shade and the edge turned away from the light. */
+  readonly tones: readonly [string, string, string, string];
+};
 
-// The two back marbles first, so the front one overlaps them.
-const MARBLES: ReadonlyArray<Marble> = [
-  { cx: 43, cy: 46, game: "who-am-i" },
-  { cx: 85, cy: 46, game: "signal" },
-  { cx: 64, cy: 82, game: "quiz" },
+const DOME_RADIUS = 19.4;
+
+// Drawn in this order, so the yellow dome overlaps the other two as in the original.
+const DOMES: ReadonlyArray<Dome> = [
+  { id: "coral", cx: 64, cy: 64, tones: ["#ffa686", "#ff6a3d", "#e04a1d", "#a7330f"] },
+  { id: "cyan", cx: 98.6, cy: 64, tones: ["#86def0", "#23b7d2", "#178fa8", "#0c6477"] },
+  { id: "yellow", cx: 81.2, cy: 95, tones: ["#fff1b8", "#f5d75c", "#d6b22e", "#9f7f13"] },
 ];
-const MARBLE_RADIUS = 24;
 
-function marbleDefs(marble: Marble): string {
-  const colors = gameColors[marble.game];
+const TILE_RADIUS = 32.8;
+const TILE_TONES = { light: "#1d1d25", base: "#101014", shade: "#09090c" } as const;
+
+function tileDefs(): string {
   return `
-    <radialGradient id="${marble.game}" cx="0.34" cy="0.3" r="0.78">${stops(
-      [0, toHex(colors.light)],
-      [0.42, toHex(colors.base)],
-      [0.85, toHex(colors.shade)],
-      [1, toHex(colors.deep)],
+    <linearGradient id="tile" x1="0" y1="0" x2="0.6" y2="1">${stops(
+      [0, TILE_TONES.light],
+      [0.5, TILE_TONES.base],
+      [1, TILE_TONES.shade],
+    )}</linearGradient>
+    <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.3" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+}
+
+function domeDefs({ id, tones }: Dome): string {
+  return `
+    <radialGradient id="${id}" cx="0.36" cy="0.3" r="0.78">${stops(
+      [0, tones[0]],
+      [0.45, tones[1]],
+      [0.85, tones[2]],
+      [1, tones[3]],
     )}</radialGradient>`;
 }
 
-function marble({ cx, cy, game }: Marble): string {
-  const glintX = cx - 8;
-  const glintY = cy - 10;
+function dome({ id, cx, cy }: Dome): string {
+  const glintX = cx - 6.5;
+  const glintY = cy - 8;
   return `
-  <ellipse cx="${cx + 3}" cy="${cy + MARBLE_RADIUS}" rx="19" ry="4.5" fill="#000" opacity="0.5"
-    filter="url(#contact)"/>
-  <circle cx="${cx}" cy="${cy}" r="${MARBLE_RADIUS}" fill="url(#${game})"/>
-  <ellipse cx="${glintX}" cy="${glintY}" rx="8.5" ry="5.5" fill="#fff" opacity="0.55"
+  <ellipse cx="${cx + 3}" cy="${cy + 7}" rx="${DOME_RADIUS}" ry="${DOME_RADIUS * 0.8}" fill="#000"
+    opacity="0.55" filter="url(#contact)"/>
+  <circle cx="${cx}" cy="${cy}" r="${DOME_RADIUS}" fill="url(#${id})"/>
+  <ellipse cx="${glintX}" cy="${glintY}" rx="6.5" ry="4.2" fill="#fff" opacity="0.6"
     transform="rotate(-30 ${glintX} ${glintY})"/>`;
 }
 
-/** The PartyRound logo: one glossy marble per game, gathered into a round. */
-export function brandMarkSvg(): string {
-  return svg(
-    MARBLES.map(marbleDefs).join("") + softShadowFilter("contact", 2.4),
-    MARBLES.map(marble).join(""),
-  );
+function tile(cornerRadius: number): string {
+  return `<rect width="128" height="128" rx="${cornerRadius}" fill="url(#tile)"/>`;
+}
+
+// The light catching the tile's top edge; left out where a platform stretches the tile.
+function bevel(cornerRadius: number): string {
+  return `
+  <rect x="1" y="1" width="126" height="126" rx="${Math.max(cornerRadius - 1, 0)}" fill="none"
+    stroke="url(#bevel)" stroke-width="2"/>`;
+}
+
+const brandDefs = () =>
+  tileDefs() + DOMES.map(domeDefs).join("") + softShadowFilter("contact", 2.6);
+
+/** The parts of the logo, so the Apple TV icon can stack them as parallax layers. */
+export type BrandLayer = "tile" | "back-domes" | "front-dome";
+
+const DOMES_BEHIND = DOMES.slice(0, 2);
+const DOME_IN_FRONT = DOMES.slice(2);
+
+/** One layer of the logo; the tile layer is square so a platform mask can round it. */
+export function brandLayerSvg(layer: BrandLayer): string {
+  const body =
+    layer === "tile"
+      ? tile(0)
+      : (layer === "back-domes" ? DOMES_BEHIND : DOME_IN_FRONT).map(dome).join("");
+  return svg(brandDefs(), body);
+}
+
+/** The PartyRound logo; `square` drops the tile's corners for icons the platform masks. */
+export function brandMarkSvg({ square = false }: { readonly square?: boolean } = {}): string {
+  const cornerRadius = square ? 0 : TILE_RADIUS;
+  return svg(brandDefs(), tile(cornerRadius) + bevel(cornerRadius) + DOMES.map(dome).join(""));
 }
 
 export function markSvg(name: MarkName): string {

@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="768" viewBox="0 0 1280 768">
-  <image href="game-room-hero.png" x="330" y="60" width="620" height="620"
-    preserveAspectRatio="xMidYMid meet"/>
+  <!-- The logo's coral and cyan domes, with the domes' group centred on the icon. -->
+  <image href="partyround-back-domes.svg" x="128" y="-117" width="806" height="806"/>
 </svg>

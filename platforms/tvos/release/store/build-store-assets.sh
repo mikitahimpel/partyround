@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Renders the Apple TV store art (layered app icon and Top Shelf images) from the SVG sources
-# in src/ and the website's 3D props. app.config.ts hands the results to config-tv, which
-# writes them into the asset catalog on `expo prebuild`.
+# in src/, the logo and the website's 3D props. app.config.ts hands the results to config-tv,
+# which writes them into the asset catalog on `expo prebuild`.
 #
 # Needs rsvg-convert and ffmpeg. macOS only: the wordmark is set in the system font (SF), as
 # on the TV itself. Run from the repo root: platforms/tvos/release/store/build-store-assets.sh
@@ -12,6 +12,8 @@ SOURCE_DIR="$STORE_DIR/src"
 OUTPUT_DIR="$STORE_DIR/images"
 PROP_DIR="platforms/web/app/static/images/props"
 BRAND_MARK="platforms/web/app/static/images/brand-mark.svg"
+# The logo taken apart for the layered app icon, built by display-model's build-marks.sh.
+BRAND_ICON_PARTS="client/display/model/assets/marks/icon"
 # Alpha below this (of 255) counts as empty when trimming: soft shadows fade out around it.
 ALPHA_FLOOR=12
 
@@ -45,7 +47,7 @@ visible_crop() {
 # librsvg only loads images next to the SVG, so sources and props meet in one folder.
 stage_sources() {
   local stage="$1"
-  cp "$SOURCE_DIR"/*.svg "$BRAND_MARK" "$stage/"
+  cp "$SOURCE_DIR"/*.svg "$BRAND_MARK" "$BRAND_ICON_PARTS"/*.svg "$stage/"
   local prop
   for prop in "${PROPS[@]}"; do
     local source="$PROP_DIR/$prop.png"

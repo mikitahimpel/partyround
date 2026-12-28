@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gameColors, toHex } from "@partyround/tokens";
-import { brandMarkSvg, gameMarkSvg, markNames, markSvg } from "./marks.ts";
+import { brandLayerSvg, brandMarkSvg, gameMarkSvg, markNames, markSvg } from "./marks.ts";
 
 describe("marks", () => {
   it.each(markNames)("draws %s as one square SVG", (name) => {
@@ -19,10 +19,23 @@ describe("marks", () => {
     }
   });
 
-  it("gathers one marble per game into the logo", () => {
+  it("keeps the original logo: three circles of radius 9.7 placed as in the 64 box", () => {
     const svg = brandMarkSvg();
-    for (const colors of Object.values(gameColors)) {
-      expect(svg).toContain(toHex(colors.base));
+    for (const [cx, cy] of [
+      [64, 64],
+      [98.6, 64],
+      [81.2, 95],
+    ]) {
+      expect(svg).toContain(`<circle cx="${cx}" cy="${cy}" r="19.4"`);
     }
+    for (const color of ["#ff6a3d", "#23b7d2", "#f5d75c"]) {
+      expect(svg).toContain(color);
+    }
+  });
+
+  it("splits the logo into the Apple TV icon's layers", () => {
+    expect(brandLayerSvg("tile")).not.toContain("<circle");
+    expect(brandLayerSvg("back-domes").match(/<circle/g)).toHaveLength(2);
+    expect(brandLayerSvg("front-dome").match(/<circle/g)).toHaveLength(1);
   });
 });
