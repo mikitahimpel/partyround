@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/tokens": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
+    "@partyround/tokens": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

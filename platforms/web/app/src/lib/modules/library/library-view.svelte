@@ -4,7 +4,7 @@
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
-  import type { Pack } from "@partyround/protocol";
+  import type { Pack } from "@partyround/protocol-library";
   import { GameModeId } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "./game-prop.svelte";

@@ -1,14 +1,14 @@
 import { Schema } from "effect";
 import { contents } from "@partyround/games";
+import { Locale } from "@partyround/protocol-http";
 import {
   GameNightDraft,
   GameNightId,
   LibraryTitle,
-  Locale,
   Pack,
   PackId,
   PackSource,
-} from "@partyround/protocol";
+} from "@partyround/protocol-library";
 import { GameModeId, MAX_NIGHT_GAMES, MIN_NIGHT_GAMES } from "@partyround/schema";
 
 const Link = Schema.String.annotate({ description: "The item in the PartyRound web app" });

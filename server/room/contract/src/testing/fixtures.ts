@@ -1,4 +1,4 @@
-import type { SessionUser } from "@partyround/protocol";
+import type { SessionUser } from "@partyround/protocol-auth";
 import type { Room, RoomSettings } from "@partyround/schema";
 
 export const owner: SessionUser = {

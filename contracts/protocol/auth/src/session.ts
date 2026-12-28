@@ -1,6 +1,6 @@
 import { Context, Schema } from "effect";
 import { HttpApiMiddleware } from "effect/http-api";
-import { Internal, Unauthorized } from "./errors";
+import { Internal, Unauthorized } from "@partyround/protocol-http";
 
 export const SessionUser = Schema.Struct({
   id: Schema.String,

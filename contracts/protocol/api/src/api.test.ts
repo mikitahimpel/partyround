@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Context, Effect, Option, Schema } from "effect";
 import { HttpApi } from "effect/http-api";
 import { PartyRoundApi } from "./api";
-import { CommaSeparatedIds } from "./session-api";
+import { CommaSeparatedIds } from "@partyround/protocol-auth";
 
 const STRICT_ENDPOINTS = [
   "rooms.create",

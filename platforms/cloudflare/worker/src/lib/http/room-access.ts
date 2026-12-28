@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import type { Room } from "@partyround/schema";
-import { CurrentUser } from "@partyround/protocol";
+import { CurrentUser } from "@partyround/protocol-auth";
 import { RoomAccessDeniedError, RoomNotAcceptingPlayersError, type RoomService } from "@partyround/server-room-contract";
 
 const JOINABLE_ROOM_STATUSES: ReadonlySet<Room["status"]> = new Set(["created", "open"]);

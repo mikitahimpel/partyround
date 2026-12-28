@@ -10,7 +10,7 @@ import {
 } from "../../../test-support/mcp-harness";
 import { otherUser, owner } from "../../../test-support/fixtures";
 import { deckPack, fridayNight, quizPack, rolesPack } from "@partyround/server-library/testing";
-import { LIBRARY_READ_SCOPE } from "@partyround/protocol";
+import { LIBRARY_READ_SCOPE } from "@partyround/protocol-auth";
 
 const OWNER = principal(owner.id);
 const OTHER = principal(otherUser.id);

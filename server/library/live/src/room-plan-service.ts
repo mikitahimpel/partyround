@@ -6,7 +6,7 @@ import {
   RoomPlanService,
 } from "@partyround/server-library-contract";
 import type { PackBody, RoundSettingsBody } from "@partyround/games";
-import type { Pack, GameNight } from "@partyround/protocol";
+import type { Pack, GameNight } from "@partyround/protocol-library";
 import {
   currentGame,
   noPlan,

@@ -1,5 +1,5 @@
 import { Clock, Effect, Layer } from "effect";
-import type { ImageSource, StoredImage } from "@partyround/protocol";
+import type { ImageSource, StoredImage } from "@partyround/protocol-images";
 import { inspectImage } from "./image-bytes";
 import {
   ImageBucket,

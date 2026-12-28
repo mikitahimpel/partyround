@@ -14,7 +14,7 @@
     uploadImageAtom,
     uploadStateAtom,
   } from "@partyround/client-session";
-  import { IMAGE_CONTENT_TYPES } from "@partyround/protocol";
+  import { IMAGE_CONTENT_TYPES } from "@partyround/protocol-images";
   import type { ImageRef } from "@partyround/schema";
   import { Alert } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";

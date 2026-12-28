@@ -1,6 +1,6 @@
 import { Schema, SchemaTransformation } from "effect";
 import { HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
-import { ApiErrors } from "./errors";
+import { ApiErrors } from "@partyround/protocol-http";
 import { Authentication, SessionUser } from "./session";
 
 const MAX_LOOKUP_IDS = 50;

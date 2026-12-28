@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Pack } from "@partyround/protocol";
+  import type { Pack } from "@partyround/protocol-library";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "./game-prop.svelte";
   import { gameLabel } from "./game-art";

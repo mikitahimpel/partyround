@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { PairingCode } from "@partyround/protocol";
+import { PairingCode } from "@partyround/protocol-display";
 
 const isPairingCode = Schema.is(PairingCode);
 

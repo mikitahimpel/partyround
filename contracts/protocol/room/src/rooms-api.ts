@@ -1,10 +1,14 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 import { GameModeId, Room, RoomStatus } from "@partyround/schema";
-import { ApiErrors } from "./errors";
-import { boundedText, RoomName, RoomSettingsInput } from "./payload-fields";
-import { Authentication } from "./session";
-import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
+import {
+  ApiErrors,
+  boundedText,
+  STRICT_PARSE_OPTIONS,
+  strictPayload,
+} from "@partyround/protocol-http";
+import { RoomName, RoomSettingsInput } from "./room-fields";
+import { Authentication } from "@partyround/protocol-auth";
 
 const ROOM_CODE_MAX = 16;
 const DISPLAY_NAME_MAX = 40;

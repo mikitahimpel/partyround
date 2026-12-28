@@ -10,14 +10,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/game-signal": "workspace:*",
-    "@partyround/games": "workspace:*",
-    "@partyround/schema": "workspace:*",
+    "@partyround/protocol-auth": "workspace:*",
+    "@partyround/protocol-display": "workspace:*",
+    "@partyround/protocol-http": "workspace:*",
+    "@partyround/protocol-images": "workspace:*",
+    "@partyround/protocol-library": "workspace:*",
+    "@partyround/protocol-room": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }

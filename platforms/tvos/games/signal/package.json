@@ -10,9 +10,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@partyround/display-signal": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
     "@partyround/game-signal": "workspace:*",
-    "@partyround/display-signal": "workspace:*",
     "@partyround/tvos-ui": "workspace:*",
     "effect": "catalog:"
   },

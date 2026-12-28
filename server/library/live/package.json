@@ -15,7 +15,7 @@
     "@partyround/game-sdk": "workspace:*",
     "@partyround/game-who-am-i": "workspace:*",
     "@partyround/games": "workspace:*",
-    "@partyround/protocol": "workspace:*",
+    "@partyround/protocol-library": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/server-ai-contract": "workspace:*",
     "@partyround/server-db": "workspace:*",

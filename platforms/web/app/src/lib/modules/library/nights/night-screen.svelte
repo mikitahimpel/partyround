@@ -13,7 +13,7 @@
     startNightAtom,
     updateNightAtom,
   } from "@partyround/client-session";
-  import type { GameNight } from "@partyround/protocol";
+  import type { GameNight } from "@partyround/protocol-library";
   import { toast } from "@partyround/ui/toast";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";

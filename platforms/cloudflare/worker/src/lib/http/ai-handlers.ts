@@ -1,12 +1,9 @@
 import { Effect, Option } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { builtInDeck } from "@partyround/game-signal";
-import {
-  PartyRoundApi,
-  ServiceUnavailable,
-  type SignalDeckPayload,
-  type SignalDeckResult,
-} from "@partyround/protocol";
+import { PartyRoundApi } from "@partyround/protocol";
+import { ServiceUnavailable } from "@partyround/protocol-http";
+import { type SignalDeckPayload, type SignalDeckResult } from "@partyround/protocol-room";
 import { AiGateway } from "@partyround/server-ai-contract";
 import { AiQuota, type AiQuotaAction, RoomService } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";

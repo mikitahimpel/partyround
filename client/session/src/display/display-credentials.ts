@@ -1,5 +1,5 @@
 import { Data, Schema } from "effect";
-import { DisplayId, type DisplayRegistration } from "@partyround/protocol";
+import { DisplayId, type DisplayRegistration } from "@partyround/protocol-display";
 
 // What a display keeps across reloads: the server knows it by this id and token.
 export const DisplayCredentials = Schema.Struct({ displayId: DisplayId, token: Schema.String });

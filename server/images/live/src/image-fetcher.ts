@@ -1,6 +1,6 @@
 import { Context, Duration, Effect, Layer, Result, Stream } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
-import { MAX_IMAGE_BYTES } from "@partyround/protocol";
+import { MAX_IMAGE_BYTES } from "@partyround/protocol-images";
 import { ImageFetchError } from "@partyround/server-images-contract";
 
 // The whole fetch, redirects included, must finish in this time.

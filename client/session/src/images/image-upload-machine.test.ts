@@ -1,6 +1,6 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vitest";
-import { MAX_IMAGE_BYTES } from "@partyround/protocol";
+import { MAX_IMAGE_BYTES } from "@partyround/protocol-images";
 import { precheckImage, uploadUrl } from "./image-upload";
 import { transitionUpload } from "./image-upload-machine";
 import { UploadEvent, UploadFailure, UploadState } from "./image-upload-state";

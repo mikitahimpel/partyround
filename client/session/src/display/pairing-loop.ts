@@ -1,5 +1,5 @@
 import { Duration, Effect, Match, Option, Schedule } from "effect";
-import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol";
+import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol-display";
 import { credentialsOfRegistration, type DisplayCredentials } from "./display-credentials";
 import { PairingInput } from "./pairing-state";
 

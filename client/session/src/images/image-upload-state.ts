@@ -1,5 +1,5 @@
 import { Data } from "effect";
-import type { StoredImage } from "@partyround/protocol";
+import type { StoredImage } from "@partyround/protocol-images";
 
 // One picture slot in the editor: idle, sending bytes (0–1 done), or failed with a reason.
 // A finished upload returns to Idle; the slot's pack item then holds the new `ImageRef`.

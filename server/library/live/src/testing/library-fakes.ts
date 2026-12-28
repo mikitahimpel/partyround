@@ -1,5 +1,5 @@
 import { Effect, Layer } from "effect";
-import type { GameNight, Pack } from "@partyround/protocol";
+import type { GameNight, Pack } from "@partyround/protocol-library";
 import { GameNightRepository } from "../game-night-repository";
 import { GameNightServiceLive } from "../game-night-service";
 import { PackGenerator } from "../pack-generator";

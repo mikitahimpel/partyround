@@ -1,6 +1,6 @@
 import { Context, Effect, Layer } from "effect";
 import { Base64Url, Hex } from "effect/encoding";
-import { PAIRING_CODE_ALPHABET, PAIRING_CODE_LENGTH } from "@partyround/protocol";
+import { PAIRING_CODE_ALPHABET, PAIRING_CODE_LENGTH } from "@partyround/protocol-display";
 
 const TOKEN_BYTES = 32;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { DatabaseError } from "@partyround/server-db";
-import { NotFound } from "@partyround/protocol";
+import { NotFound } from "@partyround/protocol-http";
 import { RoomNotFoundError } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
 

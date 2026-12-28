@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { contents } from "@partyround/games";
 import { GameModeId, MAX_NIGHT_GAMES, MIN_NIGHT_GAMES } from "@partyround/schema";
-import { boundedInt, boundedText, Locale } from "./payload-fields";
+import { boundedInt, boundedText, Locale } from "@partyround/protocol-http";
 
 const ID_MAX = 64;
 const TITLE_MAX = 80;

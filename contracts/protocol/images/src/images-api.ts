@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
-import { ApiErrors } from "./errors";
+import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import {
   GenerateImagePayload,
   IMAGE_CONTENT_TYPES,
@@ -9,8 +9,7 @@ import {
   StoredImage,
   UploadImageQuery,
 } from "./images";
-import { Authentication } from "./session";
-import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
+import { Authentication } from "@partyround/protocol-auth";
 
 // The server reads the type from the bytes; the header only has to name one of the four.
 const UploadBody = HttpApiSchema.StreamUint8Array({

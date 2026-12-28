@@ -1,7 +1,9 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { contents } from "@partyround/games";
-import { PartyRoundApi, type ApiError, type GameGuide } from "@partyround/protocol";
+import { PartyRoundApi } from "@partyround/protocol";
+import { type ApiError } from "@partyround/protocol-http";
+import { type GameGuide } from "@partyround/protocol-library";
 import { GameModeId } from "@partyround/schema";
 import { GameNightService, PackService, RoomPlanService } from "@partyround/server-library-contract";
 import { PackGenerator } from "@partyround/server-library";

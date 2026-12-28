@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { GameNight } from "@partyround/protocol";
+  import type { GameNight } from "@partyround/protocol-library";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
 

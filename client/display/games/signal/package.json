@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@partyround/display-model": "workspace:*",
-    "@partyround/game-sdk": "workspace:*",
     "@partyround/game-signal": "workspace:*",
     "effect": "catalog:"
   },

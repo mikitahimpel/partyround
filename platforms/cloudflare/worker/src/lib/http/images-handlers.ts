@@ -1,7 +1,8 @@
 import { Effect, Stream } from "effect";
 import { HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { PartyRoundApi, type ApiError } from "@partyround/protocol";
+import { PartyRoundApi } from "@partyround/protocol";
+import { type ApiError } from "@partyround/protocol-http";
 import { ImageStore } from "@partyround/server-images-contract";
 import { AiQuota } from "@partyround/server-room-contract";
 import { toApiError, type DomainError } from "./api-errors";

@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { boundedInt, boundedText } from "@partyround/protocol-http";
 import { GameModeId, QuizCategory, QuizDifficulty, QuizTeamMode } from "@partyround/schema";
 
 const ROOM_NAME_MAX = 80;
@@ -11,15 +12,6 @@ const MAX_ROUNDS = 20;
 const MIN_TIMER_SECONDS = 5;
 const MAX_ROOM_TIMER_SECONDS = 600;
 const MAX_QUESTION_TIME_LIMIT = 300;
-
-export const boundedText = (minimum: number, maximum: number) =>
-  Schema.String.check(Schema.isBetweenLength(minimum, maximum), Schema.isPattern(/\S/));
-
-export const boundedInt = (minimum: number, maximum: number) =>
-  Schema.Int.check(Schema.isBetween({ minimum, maximum }));
-
-export const Locale = Schema.Literals(["en", "ru"]);
-export type Locale = typeof Locale.Type;
 
 export const RoomName = boundedText(1, ROOM_NAME_MAX);
 
@@ -43,4 +35,3 @@ export const RoomSettingsInput = Schema.Struct({
 });
 export type RoomSettingsInput = typeof RoomSettingsInput.Type;
 
-export { GameModeId };

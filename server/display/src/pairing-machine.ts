@@ -1,5 +1,5 @@
 import { Data, Match, Result } from "effect";
-import type { DisplayPairing } from "@partyround/protocol";
+import type { DisplayPairing } from "@partyround/protocol-display";
 import { PairingRejected, type PairingRejection } from "./display-errors";
 
 export type PairingInput = Data.TaggedEnum<{

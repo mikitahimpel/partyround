@@ -10,9 +10,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/tokens": "workspace:*",
     "@partyround/display-model": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
+    "@partyround/tokens": "workspace:*",
     "effect": "catalog:",
     "uqr": "catalog:"
   },

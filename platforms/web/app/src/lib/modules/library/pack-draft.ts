@@ -1,6 +1,7 @@
 import { Result, Schema, SchemaIssue } from "effect";
 import { contentFor } from "@partyround/games";
-import { PackDraft, type Locale, type Pack } from "@partyround/protocol";
+import { type Locale } from "@partyround/protocol-http";
+import { PackDraft, type Pack } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
 
 const TITLE_MAX_LENGTH = 80;

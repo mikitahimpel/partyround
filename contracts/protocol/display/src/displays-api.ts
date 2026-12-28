@@ -7,10 +7,9 @@ import {
   PairedDisplay,
   PairingCodeInput,
 } from "./display-pairing";
-import { ApiErrors } from "./errors";
-import { RoomCodeParams } from "./rooms-api";
-import { Authentication } from "./session";
-import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
+import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
+import { RoomCodeParams } from "@partyround/protocol-room";
+import { Authentication } from "@partyround/protocol-auth";
 
 export const DISPLAY_TOKEN_HEADER = "x-display-token";
 

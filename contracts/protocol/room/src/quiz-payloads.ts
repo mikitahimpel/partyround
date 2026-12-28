@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { QuizDifficulty } from "@partyround/schema";
-import { boundedInt, boundedText } from "./payload-fields";
+import { boundedInt, boundedText } from "@partyround/protocol-http";
 
 const ID_MAX = 100;
 const LABEL_MAX = 300;

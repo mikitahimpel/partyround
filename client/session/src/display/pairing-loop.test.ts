@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Fiber, Option, Ref } from "effect";
 import { TestClock } from "effect/testing";
-import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol";
+import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol-display";
 import type { DisplayCredentials } from "./display-credentials";
 import {
   PAIRED_POLL_MS,

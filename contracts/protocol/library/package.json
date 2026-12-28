@@ -1,0 +1,24 @@
+{
+  "name": "@partyround/protocol-library",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/games": "workspace:*",
+    "@partyround/protocol-auth": "workspace:*",
+    "@partyround/protocol-http": "workspace:*",
+    "@partyround/protocol-room": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Schema } from "effect";
 import { and, eq, inArray } from "drizzle-orm";
 import { Database, gameNightRounds, gameNights, type DatabaseError } from "@partyround/server-db";
-import { GameNight } from "@partyround/protocol";
+import { GameNight } from "@partyround/protocol-library";
 import { StoredItemCorruptError } from "@partyround/server-library-contract";
 
 type NightRow = typeof gameNights.$inferSelect;

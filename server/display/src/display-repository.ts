@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { and, eq, lte } from "drizzle-orm";
 import { Database, displayPairing } from "@partyround/server-db";
-import type { DisplayPairing } from "@partyround/protocol";
+import type { DisplayPairing } from "@partyround/protocol-display";
 
 type Row = typeof displayPairing.$inferSelect;
 type Status = Row["status"];

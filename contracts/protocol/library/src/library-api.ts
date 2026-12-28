@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema } from "effect/http-api";
 import { Room } from "@partyround/schema";
-import { ApiErrors } from "./errors";
+import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import {
   CreatePackPayload,
   GameGuide,
@@ -16,9 +16,8 @@ import {
   PackFilter,
   PackId,
 } from "./library";
-import { RoomCodeParams } from "./rooms-api";
-import { Authentication } from "./session";
-import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
+import { RoomCodeParams } from "@partyround/protocol-room";
+import { Authentication } from "@partyround/protocol-auth";
 
 const packParams = { id: PackId };
 const nightParams = { id: GameNightId };

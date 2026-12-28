@@ -17,7 +17,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@partyround/protocol": "workspace:*",
+    "@partyround/protocol-auth": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

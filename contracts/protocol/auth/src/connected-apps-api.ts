@@ -1,8 +1,7 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
-import { ApiErrors } from "./errors";
+import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import { Authentication } from "./session";
-import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
 
 export const LIBRARY_READ_SCOPE = "library:read";
 export const LIBRARY_WRITE_SCOPE = "library:write";

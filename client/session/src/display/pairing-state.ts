@@ -1,5 +1,5 @@
 import { Data } from "effect";
-import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol";
+import type { DisplayPairing, DisplayRegistration } from "@partyround/protocol-display";
 import type { DisplayCredentials } from "./display-credentials";
 
 export type PairingState = Data.TaggedEnum<{

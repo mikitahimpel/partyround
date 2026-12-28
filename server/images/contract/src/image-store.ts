@@ -1,5 +1,5 @@
 import { Context, type Effect } from "effect";
-import type { ImageSource, StoredImage } from "@partyround/protocol";
+import type { ImageSource, StoredImage } from "@partyround/protocol-images";
 import type { DatabaseError } from "@partyround/server-db";
 import type { StoredBytes } from "./image-bucket";
 import type {

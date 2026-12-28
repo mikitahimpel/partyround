@@ -1,5 +1,5 @@
 import { Effect, Layer, Option } from "effect";
-import type { DisplayPairing } from "@partyround/protocol";
+import type { DisplayPairing } from "@partyround/protocol-display";
 import {
   DisplayRepository,
   DisplayService,

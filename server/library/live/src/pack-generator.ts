@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Match, Option, Result, Schema } from "effect";
 import { PackQuestion } from "@partyround/game-quiz";
 import { PackRole } from "@partyround/game-who-am-i";
-import type { GeneratedPack, GeneratePackPayload } from "@partyround/protocol";
+import type { GeneratedPack, GeneratePackPayload } from "@partyround/protocol-library";
 import type { QuizQuestion } from "@partyround/schema";
 import { AiGateway, type AiOperations } from "@partyround/server-ai-contract";
 import { AiQuota } from "@partyround/server-room-contract";

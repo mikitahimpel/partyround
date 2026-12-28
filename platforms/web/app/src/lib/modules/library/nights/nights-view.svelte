@@ -3,7 +3,7 @@
   import { AsyncResult } from "effect/reactivity";
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
-  import type { GameNight } from "@partyround/protocol";
+  import type { GameNight } from "@partyround/protocol-library";
   import * as m from "$lib/paraglide/messages";
   import PageHeader from "../page-header.svelte";
   import NightCard from "./night-card.svelte";

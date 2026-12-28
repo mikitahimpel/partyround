@@ -1,11 +1,7 @@
 import { Effect, Layer, Option } from "effect";
 import { McpServer, McpTest } from "effect/ai";
-import {
-  type GameNight,
-  LIBRARY_READ_SCOPE,
-  LIBRARY_WRITE_SCOPE,
-  type Pack,
-} from "@partyround/protocol";
+import { LIBRARY_READ_SCOPE, LIBRARY_WRITE_SCOPE } from "@partyround/protocol-auth";
+import { type GameNight, type Pack } from "@partyround/protocol-library";
 import { MCP_PROTOCOLS, McpLinksLive, McpRegistrations } from "../lib/platform/mcp/mcp-server";
 import { McpPrincipal, type McpPrincipalShape, McpQuota } from "@partyround/server-mcp";
 import { PublicUrls, publicUrlsFrom } from "../lib/runtime/public-urls";

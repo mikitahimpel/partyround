@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { DISPLAY_TOKEN_HEADER, PartyRoundApi } from "@partyround/protocol";
+import { PartyRoundApi } from "@partyround/protocol";
+import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol-display";
 import { DisplayService } from "@partyround/server-display";
 import { RoomGateway, RoomService } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";

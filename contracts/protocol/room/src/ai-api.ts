@@ -2,12 +2,17 @@ import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 import { Deck } from "@partyround/game-signal";
 import { QuizQuestion } from "@partyround/schema";
-import { ApiErrors } from "./errors";
-import { boundedText, Locale, QuizConfigInput } from "./payload-fields";
+import {
+  ApiErrors,
+  boundedText,
+  Locale,
+  STRICT_PARSE_OPTIONS,
+  strictPayload,
+} from "@partyround/protocol-http";
+import { QuizConfigInput } from "./room-fields";
 import { QuizQuestionInput } from "./quiz-payloads";
 import { RoomCodeParams } from "./rooms-api";
-import { Authentication } from "./session";
-import { strictPayload, STRICT_PARSE_OPTIONS } from "./strict-payload";
+import { Authentication } from "@partyround/protocol-auth";
 
 const THEME_MAX = 200;
 const CHAT_MESSAGE_MAX = 2_000;

@@ -7,7 +7,7 @@ import {
   type PackDraft,
   PackDraftInput,
   PackId,
-} from "@partyround/protocol";
+} from "@partyround/protocol-library";
 import { GameModeId } from "@partyround/schema";
 import { PackPictures, PackService } from "@partyround/server-library-contract";
 import { asToolOutcome } from "./library-failures";

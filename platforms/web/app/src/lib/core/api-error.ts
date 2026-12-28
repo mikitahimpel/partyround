@@ -1,6 +1,6 @@
 import { Cause, Option } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { isApiError } from "@partyround/protocol";
+import { isApiError } from "@partyround/protocol-http";
 
 const hasMessage = (error: unknown): error is { readonly message: string } =>
   typeof error === "object" &&

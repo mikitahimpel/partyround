@@ -1,5 +1,5 @@
 import { McpServer } from "effect/ai";
-import { LIBRARY_READ_SCOPE, LIBRARY_WRITE_SCOPE, type McpScope } from "@partyround/protocol";
+import { LIBRARY_READ_SCOPE, LIBRARY_WRITE_SCOPE, type McpScope } from "@partyround/protocol-auth";
 import { McpPrincipal } from "./mcp-principal";
 
 // A tool the token's scopes don't cover is left out of `tools/list` and answered as unknown, so

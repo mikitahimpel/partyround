@@ -1,6 +1,6 @@
 import { Effect, Option } from "effect";
 import { Atom } from "effect/reactivity";
-import { imagePath, type StoredImage } from "@partyround/protocol";
+import { imagePath, type StoredImage } from "@partyround/protocol-images";
 import type { ImageRef } from "@partyround/schema";
 import { ApiClient } from "../atoms/api-client";
 import { credentialsAtom, sessionConfigAtom } from "../atoms/session-config";

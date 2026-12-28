@@ -5,7 +5,7 @@ import {
   PackNotFoundError,
   PackService,
 } from "@partyround/server-library-contract";
-import { Pack, type CreatePackPayload, type PackDraft } from "@partyround/protocol";
+import { Pack, type CreatePackPayload, type PackDraft } from "@partyround/protocol-library";
 import { imageIdsIn } from "@partyround/game-sdk";
 import type { GameModeId } from "@partyround/schema";
 import { ImageStore } from "@partyround/server-images-contract";

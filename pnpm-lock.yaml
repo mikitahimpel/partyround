@@ -212,9 +212,6 @@ importers:
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../../games/quiz
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../../../../games/sdk
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../../contracts/schema
@@ -237,9 +234,6 @@ importers:
       '@partyround/display-model':
         specifier: workspace:*
         version: link:../../model
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../../../../games/sdk
       '@partyround/game-signal':
         specifier: workspace:*
         version: link:../../../../games/signal
@@ -262,9 +256,6 @@ importers:
       '@partyround/display-model':
         specifier: workspace:*
         version: link:../../model
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../../../../games/sdk
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../../../games/who-am-i
@@ -367,12 +358,21 @@ importers:
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../games/who-am-i
-      '@partyround/games':
-        specifier: workspace:*
-        version: link:../../games/registry
       '@partyround/protocol':
         specifier: workspace:*
         version: link:../../contracts/protocol/api
+      '@partyround/protocol-auth':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/auth
+      '@partyround/protocol-display':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/display
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/http
+      '@partyround/protocol-images':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/images
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../contracts/schema
@@ -392,15 +392,24 @@ importers:
 
   contracts/protocol/api:
     dependencies:
-      '@partyround/game-signal':
+      '@partyround/protocol-auth':
         specifier: workspace:*
-        version: link:../../../games/signal
-      '@partyround/games':
+        version: link:../auth
+      '@partyround/protocol-display':
         specifier: workspace:*
-        version: link:../../../games/registry
-      '@partyround/schema':
+        version: link:../display
+      '@partyround/protocol-http':
         specifier: workspace:*
-        version: link:../../schema
+        version: link:../http
+      '@partyround/protocol-images':
+        specifier: workspace:*
+        version: link:../images
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../library
+      '@partyround/protocol-room':
+        specifier: workspace:*
+        version: link:../room
       effect:
         specifier: 'catalog:'
         version: 4.2.2
@@ -411,9 +420,120 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+
+  contracts/protocol/auth:
+    dependencies:
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../http
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  contracts/protocol/display:
+    dependencies:
+      '@partyround/protocol-auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../http
+      '@partyround/protocol-room':
+        specifier: workspace:*
+        version: link:../room
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  contracts/protocol/http:
+    dependencies:
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  contracts/protocol/images:
+    dependencies:
+      '@partyround/protocol-auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../http
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  contracts/protocol/library:
+    dependencies:
+      '@partyround/games':
+        specifier: workspace:*
+        version: link:../../../games/registry
+      '@partyround/protocol-auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../http
+      '@partyround/protocol-room':
+        specifier: workspace:*
+        version: link:../room
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.13.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@2.2.0))(vite@8.4.6(@types/node@24.13.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  contracts/protocol/room:
+    dependencies:
+      '@partyround/game-signal':
+        specifier: workspace:*
+        version: link:../../../games/signal
+      '@partyround/protocol-auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../http
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   contracts/schema:
     dependencies:
@@ -549,6 +669,21 @@ importers:
       '@partyround/protocol':
         specifier: workspace:*
         version: link:../../../contracts/protocol/api
+      '@partyround/protocol-auth':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/auth
+      '@partyround/protocol-display':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/display
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/http
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/library
+      '@partyround/protocol-room':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/room
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../contracts/schema
@@ -619,21 +754,6 @@ importers:
       '@partyround/client-session':
         specifier: workspace:*
         version: link:../../../client/session
-      '@partyround/game-quiz':
-        specifier: workspace:*
-        version: link:../../../games/quiz
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../../../games/sdk
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
-      '@partyround/game-who-am-i':
-        specifier: workspace:*
-        version: link:../../../games/who-am-i
-      '@partyround/schema':
-        specifier: workspace:*
-        version: link:../../../contracts/schema
       '@partyround/tvos-quiz':
         specifier: workspace:*
         version: link:../games/quiz
@@ -692,9 +812,6 @@ importers:
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../../games/quiz
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../../../../games/sdk
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../../contracts/schema
@@ -754,9 +871,6 @@ importers:
       '@partyround/display-who-am-i':
         specifier: workspace:*
         version: link:../../../../client/display/games/who-am-i
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../../../../games/sdk
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../../../games/who-am-i
@@ -873,9 +987,21 @@ importers:
       '@partyround/games':
         specifier: workspace:*
         version: link:../../../games/registry
-      '@partyround/protocol':
+      '@partyround/protocol-auth':
         specifier: workspace:*
-        version: link:../../../contracts/protocol/api
+        version: link:../../../contracts/protocol/auth
+      '@partyround/protocol-display':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/display
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/http
+      '@partyround/protocol-images':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/images
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/library
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../contracts/schema
@@ -1112,9 +1238,9 @@ importers:
 
   server/auth:
     dependencies:
-      '@partyround/protocol':
+      '@partyround/protocol-auth':
         specifier: workspace:*
-        version: link:../../contracts/protocol/api
+        version: link:../../contracts/protocol/auth
       '@partyround/server-db':
         specifier: workspace:*
         version: link:../db
@@ -1150,9 +1276,9 @@ importers:
 
   server/display:
     dependencies:
-      '@partyround/protocol':
+      '@partyround/protocol-display':
         specifier: workspace:*
-        version: link:../../contracts/protocol/api
+        version: link:../../contracts/protocol/display
       '@partyround/server-db':
         specifier: workspace:*
         version: link:../db
@@ -1175,9 +1301,9 @@ importers:
 
   server/images/contract:
     dependencies:
-      '@partyround/protocol':
+      '@partyround/protocol-images':
         specifier: workspace:*
-        version: link:../../../contracts/protocol/api
+        version: link:../../../contracts/protocol/images
       '@partyround/server-db':
         specifier: workspace:*
         version: link:../../db
@@ -1191,9 +1317,9 @@ importers:
 
   server/images/live:
     dependencies:
-      '@partyround/protocol':
+      '@partyround/protocol-images':
         specifier: workspace:*
-        version: link:../../../contracts/protocol/api
+        version: link:../../../contracts/protocol/images
       '@partyround/server-db':
         specifier: workspace:*
         version: link:../../db
@@ -1219,9 +1345,9 @@ importers:
 
   server/library/contract:
     dependencies:
-      '@partyround/protocol':
+      '@partyround/protocol-library':
         specifier: workspace:*
-        version: link:../../../contracts/protocol/api
+        version: link:../../../contracts/protocol/library
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../contracts/schema
@@ -1256,9 +1382,9 @@ importers:
       '@partyround/games':
         specifier: workspace:*
         version: link:../../../games/registry
-      '@partyround/protocol':
+      '@partyround/protocol-library':
         specifier: workspace:*
-        version: link:../../../contracts/protocol/api
+        version: link:../../../contracts/protocol/library
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../contracts/schema
@@ -1302,9 +1428,18 @@ importers:
       '@partyround/games':
         specifier: workspace:*
         version: link:../../games/registry
-      '@partyround/protocol':
+      '@partyround/protocol-auth':
         specifier: workspace:*
-        version: link:../../contracts/protocol/api
+        version: link:../../contracts/protocol/auth
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/http
+      '@partyround/protocol-images':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/images
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../../contracts/protocol/library
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../contracts/schema
@@ -1343,9 +1478,9 @@ importers:
         specifier: 'catalog:'
         version: 4.2.2
     devDependencies:
-      '@partyround/protocol':
+      '@partyround/protocol-auth':
         specifier: workspace:*
-        version: link:../../../contracts/protocol/api
+        version: link:../../../contracts/protocol/auth
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -8669,7 +8804,9 @@ snapshots:
       metro-config: 0.88.2
     transitivePeerDependencies:
       - '@babel/core'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.89.0': {}
 

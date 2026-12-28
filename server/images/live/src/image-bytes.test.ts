@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { MAX_IMAGE_BYTES } from "@partyround/protocol";
+import { MAX_IMAGE_BYTES } from "@partyround/protocol-images";
 import { gifSample, jpegSample, pngSample, webpSample } from "./testing/image-samples";
 import { inspectImage, MAX_IMAGE_DIMENSION } from "./image-bytes";
 import { PLACEHOLDER_SIZE } from "./image-placeholder";

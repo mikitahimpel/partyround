@@ -1,5 +1,9 @@
 import { Clock, Context, Effect, Layer, Option } from "effect";
-import type { DisplayPairing, DisplayRegistration, PairedDisplay } from "@partyround/protocol";
+import type {
+  DisplayPairing,
+  DisplayRegistration,
+  PairedDisplay,
+} from "@partyround/protocol-display";
 import { DisplayNotFoundError, PairingCodeNotFoundError, PairingRejected } from "./display-errors";
 import { DisplayRepository, type StoredDisplay } from "./display-repository";
 import { PairingInput, transitionPairing } from "./pairing-machine";

@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "@partyround/games": "workspace:*",
-    "@partyround/protocol": "workspace:*",
+    "@partyround/protocol-auth": "workspace:*",
+    "@partyround/protocol-http": "workspace:*",
+    "@partyround/protocol-images": "workspace:*",
+    "@partyround/protocol-library": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/server-images-contract": "workspace:*",
     "@partyround/server-library-contract": "workspace:*",

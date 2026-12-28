@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { CurrentUser, PartyRoundApi, type SessionUser } from "@partyround/protocol";
+import { PartyRoundApi } from "@partyround/protocol";
+import { CurrentUser, type SessionUser } from "@partyround/protocol-auth";
 import { UserService } from "@partyround/server-auth";
 import { toApiError } from "./api-errors";
 

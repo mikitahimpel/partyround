@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer, Result } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
-import { MAX_IMAGE_BYTES } from "@partyround/protocol";
+import { MAX_IMAGE_BYTES } from "@partyround/protocol-images";
 import { pngSample } from "./testing/image-samples";
 import { checkPublicUrl, ImageFetcher } from "./image-fetcher";
 

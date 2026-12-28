@@ -3,7 +3,7 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
-  import type { Pack } from "@partyround/protocol";
+  import type { Pack } from "@partyround/protocol-library";
   import { GameModeId } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";

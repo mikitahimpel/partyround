@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/protocol": "workspace:*",
+    "@partyround/protocol-images": "workspace:*",
     "@partyround/server-db": "workspace:*",
     "effect": "catalog:"
   },

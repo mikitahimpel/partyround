@@ -6,7 +6,7 @@ import { mcp, requireMcpAuth } from "@better-auth/mcp";
 import { Database } from "@partyround/server-db";
 import * as oauthSchema from "@partyround/server-db/schema/oauth";
 import * as userSchema from "@partyround/server-db/schema/user";
-import { LIBRARY_READ_SCOPE, MCP_SCOPES } from "@partyround/protocol";
+import { LIBRARY_READ_SCOPE, MCP_SCOPES } from "@partyround/protocol-auth";
 import { AuthConfig, authSecret } from "../../runtime/config";
 import { PublicUrls, type PublicUrlsShape } from "../../runtime/public-urls";
 

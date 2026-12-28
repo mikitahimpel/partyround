@@ -10,9 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/game-sdk": "workspace:*",
-    "@partyround/game-quiz": "workspace:*",
     "@partyround/display-quiz": "workspace:*",
+    "@partyround/game-quiz": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/tvos-ui": "workspace:*",
     "effect": "catalog:"

@@ -10,7 +10,7 @@ import {
   ServiceUnavailable,
   Unauthorized,
   Validation,
-} from "@partyround/protocol";
+} from "@partyround/protocol-http";
 import type { DatabaseError } from "@partyround/server-db";
 import { type AuthError, type UnauthorizedError } from "@partyround/server-auth";
 import { type DisplayNotFoundError, type PairingCodeNotFoundError, type PairingRejected } from "@partyround/server-display";

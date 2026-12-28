@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import type { DisplayPairing } from "@partyround/protocol";
+import type { DisplayPairing } from "@partyround/protocol-display";
 import { PairingInput, transitionPairing } from "./pairing-machine";
 
 const EXPIRES_AT = 10_000;

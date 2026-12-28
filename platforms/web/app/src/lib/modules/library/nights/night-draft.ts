@@ -1,5 +1,5 @@
 import { Result, Schema } from "effect";
-import { GameNightDraft, type GameNight, type Pack } from "@partyround/protocol";
+import { GameNightDraft, type GameNight, type Pack } from "@partyround/protocol-library";
 import { MAX_NIGHT_GAMES, type GameModeId } from "@partyround/schema";
 import type { FieldIssue } from "../pack-draft";
 

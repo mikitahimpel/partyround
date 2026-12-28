@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
-import { ApiErrors } from "./errors";
+import { ApiErrors } from "@partyround/protocol-http";
 
 export const AuthProbe = Schema.Union([
   Schema.TaggedStruct("Responded", {

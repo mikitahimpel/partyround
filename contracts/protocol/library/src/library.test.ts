@@ -1,7 +1,7 @@
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { CreatePackPayload, GameNightDraft, PackDraft } from "./library";
-import { STRICT_PARSE_OPTIONS } from "./strict-payload";
+import { STRICT_PARSE_OPTIONS } from "@partyround/protocol-http";
 
 const decodeDraft = Schema.decodeUnknownResult(PackDraft);
 

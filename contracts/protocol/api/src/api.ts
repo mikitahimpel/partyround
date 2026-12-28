@@ -1,12 +1,9 @@
 import { HttpApi, type HttpApiClient } from "effect/http-api";
-import { AiApi } from "./ai-api";
-import { ConnectedAppsApi } from "./connected-apps-api";
-import { DiagnosticsApi } from "./diagnostics-api";
-import { DisplaysApi } from "./displays-api";
-import { ImagesApi } from "./images-api";
-import { LibraryApi } from "./library-api";
-import { RoomsApi } from "./rooms-api";
-import { SessionApi } from "./session-api";
+import { ConnectedAppsApi, DiagnosticsApi, SessionApi } from "@partyround/protocol-auth";
+import { DisplaysApi } from "@partyround/protocol-display";
+import { ImagesApi } from "@partyround/protocol-images";
+import { LibraryApi } from "@partyround/protocol-library";
+import { AiApi, RoomsApi } from "@partyround/protocol-room";
 
 export const PartyRoundApi = HttpApi.make("partyround")
   .add(

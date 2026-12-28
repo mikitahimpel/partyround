@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/protocol": "workspace:*",
+    "@partyround/protocol-display": "workspace:*",
     "@partyround/server-db": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"

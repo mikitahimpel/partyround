@@ -6,7 +6,7 @@ import type {
   Pack,
   PackDraft,
   PackDraftInput,
-} from "@partyround/protocol";
+} from "@partyround/protocol-library";
 import type { DatabaseError } from "@partyround/server-db";
 import type { ImageStorageError } from "@partyround/server-images-contract";
 import type {

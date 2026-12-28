@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "@effect/vitest";
 import { Effect } from "effect";
-import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol";
+import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol-display";
 import { makeTestApi } from "../../test-support/api-harness";
 import { fakeRoomGateway } from "../../test-support/fakes";
 import { lobbyRoom, otherUser, owner } from "../../test-support/fixtures";

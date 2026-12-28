@@ -1,6 +1,6 @@
 import { Effect, Option, Queue, Stream } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol";
+import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol-display";
 import type { DisplayCredentials } from "../display/display-credentials";
 import { runPairingLoop, type PairingCalls } from "../display/pairing-loop";
 import { initialPairing, transitionPairing } from "../display/pairing-machine";

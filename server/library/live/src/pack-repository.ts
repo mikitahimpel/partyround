@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Schema } from "effect";
 import { and, eq } from "drizzle-orm";
 import { Database, gameNightRounds, packs, type DatabaseError } from "@partyround/server-db";
-import { Pack } from "@partyround/protocol";
+import { Pack } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
 import { StoredItemCorruptError } from "@partyround/server-library-contract";
 

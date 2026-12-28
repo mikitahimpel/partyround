@@ -1,7 +1,7 @@
 import { Effect, Layer, Schema } from "effect";
 import { LibraryRejectedError, PackPictures } from "@partyround/server-library-contract";
 import { resolveImageRequests, type ImageRequest } from "@partyround/game-sdk";
-import { PackDraft, type PackDraftInput } from "@partyround/protocol";
+import { PackDraft, type PackDraftInput } from "@partyround/protocol-library";
 import { ImageStore } from "@partyround/server-images-contract";
 import { AiQuota } from "@partyround/server-room-contract";
 

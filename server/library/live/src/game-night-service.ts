@@ -5,7 +5,7 @@ import {
   LibraryRejectedError,
   PackService,
 } from "@partyround/server-library-contract";
-import type { GameNight, GameNightDraft, NightRound } from "@partyround/protocol";
+import type { GameNight, GameNightDraft, NightRound } from "@partyround/protocol-library";
 import { GameNightRepository } from "./game-night-repository";
 
 export const GameNightServiceLive = Layer.effect(

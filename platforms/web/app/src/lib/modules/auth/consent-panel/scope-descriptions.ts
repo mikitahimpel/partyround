@@ -2,7 +2,7 @@ import {
   LIBRARY_READ_SCOPE,
   LIBRARY_WRITE_SCOPE,
   OFFLINE_ACCESS_SCOPE,
-} from "@partyround/protocol";
+} from "@partyround/protocol-auth";
 import * as m from "$lib/paraglide/messages";
 
 export interface ScopeDescription {

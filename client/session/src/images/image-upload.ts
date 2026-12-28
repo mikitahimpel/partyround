@@ -4,7 +4,7 @@ import {
   MAX_IMAGE_BYTES,
   StoredImage,
   type ImageContentType,
-} from "@partyround/protocol";
+} from "@partyround/protocol-images";
 import type { SessionConfigShape } from "../socket/session-config";
 import type { Credentials } from "../atoms/session-config";
 import { UploadFailure } from "./image-upload-state";

@@ -1,6 +1,6 @@
 import { Context } from "effect";
 import type { GameModeId } from "@partyround/schema";
-import { imagePath } from "@partyround/protocol";
+import { imagePath } from "@partyround/protocol-images";
 
 // The public page that explains each game in the web app.
 const GAME_PAGES: { readonly [Id in GameModeId]: string } = {

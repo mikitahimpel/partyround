@@ -1,5 +1,5 @@
 import { Result } from "effect";
-import { MAX_IMAGE_BYTES, type ImageContentType } from "@partyround/protocol";
+import { MAX_IMAGE_BYTES, type ImageContentType } from "@partyround/protocol-images";
 
 // Past 8K a picture adds nothing on a TV and costs the phones memory to decode.
 export const MAX_IMAGE_DIMENSION = 8192;

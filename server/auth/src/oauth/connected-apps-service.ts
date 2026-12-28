@@ -1,5 +1,5 @@
 import { Clock, Context, Effect, Layer } from "effect";
-import type { ConnectedApp } from "@partyround/protocol";
+import type { ConnectedApp } from "@partyround/protocol-auth";
 import { ConnectedAppNotFoundError } from "./oauth-errors";
 import { type OAuthGrant, OAuthGrantRepository } from "./oauth-grant-repository";
 
