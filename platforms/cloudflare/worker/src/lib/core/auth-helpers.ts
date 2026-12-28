@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { AuthService, UnauthorizedError } from "../modules/auth";
+import { AuthService, UnauthorizedError } from "@partyround/server-auth";
 
 export const requireAuth = (headers: Headers) =>
   Effect.gen(function* () {

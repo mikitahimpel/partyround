@@ -1,12 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { fakeRoomNamespace } from "../../../test-support/room-namespace";
-import { AiQuota } from "./ai-quota";
+import { AiQuota } from "@partyround/server-room-contract";
+import { AiQuotaLive } from "./ai-quota";
 
 const consume = (answer: (request: Request) => Response) => {
   const room = fakeRoomNamespace(answer);
   const effect = AiQuota.use((quota) => quota.consume("user-1", "generate-quiz")).pipe(
-    Effect.provide(AiQuota.layer),
+    Effect.provide(AiQuotaLive),
     Effect.provide(room.layer),
   );
   return { room, effect };

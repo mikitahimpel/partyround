@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { Database, gameNightRounds, packs, type DatabaseError } from "@partyround/server-db";
 import { Pack } from "@partyround/protocol";
 import type { GameModeId } from "@partyround/schema";
-import { StoredItemCorruptError } from "./library-errors";
+import { StoredItemCorruptError } from "@partyround/server-library-contract";
 
 type Row = typeof packs.$inferSelect;
 type Failure = DatabaseError | StoredItemCorruptError;

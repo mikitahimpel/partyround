@@ -1,9 +1,9 @@
-import { Context, Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
+import { LibraryRejectedError, PackPictures } from "@partyround/server-library-contract";
 import { resolveImageRequests, type ImageRequest } from "@partyround/game-sdk";
 import { PackDraft, type PackDraftInput } from "@partyround/protocol";
-import { ImageStore } from "../image";
-import { AiQuota } from "../room";
-import { LibraryRejectedError } from "./library-errors";
+import { ImageStore } from "@partyround/server-images-contract";
+import { AiQuota } from "@partyround/server-room-contract";
 
 const rejected = (message: string) => new LibraryRejectedError({ message });
 
@@ -12,9 +12,9 @@ const checkDraft = (fields: unknown) =>
     Effect.mapError((error) => rejected(error.message)),
   );
 
-/** Draws and stores every `{ generate }` picture of an authored pack, then checks the pack. */
-export class PackPictures extends Context.Service<PackPictures>()("PackPictures", {
-  make: Effect.gen(function* () {
+export const PackPicturesLive = Layer.effect(
+  PackPictures,
+  Effect.gen(function* () {
     const images = yield* ImageStore;
     const quota = yield* AiQuota;
 
@@ -47,8 +47,6 @@ export class PackPictures extends Context.Service<PackPictures>()("PackPictures"
       return yield* checkDraft({ ...input, content });
     });
 
-    return { resolve };
+    return PackPictures.of({ resolve });
   }),
-}) {
-  static readonly layer = Layer.effect(PackPictures, PackPictures.make);
-}
+);

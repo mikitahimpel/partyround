@@ -9,7 +9,7 @@ import {
   PackId,
 } from "@partyround/protocol";
 import { GameModeId } from "@partyround/schema";
-import { PackPictures, PackService } from "../library";
+import { PackPictures, PackService } from "@partyround/server-library-contract";
 import { asToolOutcome } from "./library-failures";
 import { Deleted, PackResult, PackSummary } from "./library-tool-schemas";
 import { LibraryToolFailure } from "./mcp-errors";

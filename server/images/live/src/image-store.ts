@@ -1,10 +1,15 @@
-import { Clock, Context, Effect, Layer } from "effect";
+import { Clock, Effect, Layer } from "effect";
 import type { ImageSource, StoredImage } from "@partyround/protocol";
 import { inspectImage } from "./image-bytes";
-import { ImageBucket } from "./image-bucket";
-import { ImageNotFoundError, ImageRejectedError } from "./image-errors";
+import {
+  ImageBucket,
+  ImageGenerator,
+  ImageNotFoundError,
+  ImageRejectedError,
+  ImageStore,
+  type NewImage,
+} from "@partyround/server-images-contract";
 import { ImageFetcher } from "./image-fetcher";
-import { ImageGenerator } from "./image-generator";
 import { ImageRepository, type ImageRecord } from "./image-repository";
 
 const KEY_PREFIX = "images/";
@@ -14,13 +19,6 @@ const KEY_PREFIX = "images/";
 // they last named each id; until then owners delete pictures with `DELETE /images/:id`.
 const ALT_MAX_LENGTH = 200;
 
-export interface NewImage {
-  readonly bytes: Uint8Array;
-  readonly source: ImageSource;
-  readonly alt?: string | undefined;
-  readonly declaredType?: string | undefined;
-}
-
 const keyOf = (id: string) => `${KEY_PREFIX}${id}`;
 
 const toStored = ({ ownerId: _ownerId, ...image }: ImageRecord): StoredImage => image;
@@ -28,8 +26,9 @@ const toStored = ({ ownerId: _ownerId, ...image }: ImageRecord): StoredImage => 
 // A generated picture describes itself with its prompt until the author writes better alt text.
 const altFromPrompt = (prompt: string) => prompt.slice(0, ALT_MAX_LENGTH).trim();
 
-export class ImageStore extends Context.Service<ImageStore>()("ImageStore", {
-  make: Effect.gen(function* () {
+export const ImageStoreLive = Layer.effect(
+  ImageStore,
+  Effect.gen(function* () {
     const bucket = yield* ImageBucket;
     const repository = yield* ImageRepository;
     const generator = yield* ImageGenerator;
@@ -105,8 +104,6 @@ export class ImageStore extends Context.Service<ImageStore>()("ImageStore", {
       if (missing !== undefined) return yield* new ImageNotFoundError({ id: missing });
     });
 
-    return { put, generate, fromUrl, read, remove, requireOwned };
+    return ImageStore.of({ put, generate, fromUrl, read, remove, requireOwned });
   }),
-}) {
-  static readonly layer = Layer.effect(ImageStore, ImageStore.make);
-}
+);

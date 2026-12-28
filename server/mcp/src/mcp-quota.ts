@@ -1,5 +1,5 @@
 import { Clock, Context, Effect, Layer, Ref } from "effect";
-import { type AiQuotaState, consumeQuota } from "../room";
+import { type AiQuotaState, consumeQuota } from "@partyround/server-room-contract";
 import { McpRateLimited } from "./mcp-errors";
 
 const TEN_MINUTES_MS = 10 * 60 * 1000;

@@ -1,7 +1,12 @@
-import { Context, Data, Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { WorkerEnv } from "../../runtime/worker-env";
-import type { RoomSetupRequest } from "../game";
-import { RoomGatewayError, RoomPackRefusedError } from "./room-errors";
+import {
+  Admission,
+  RoomGateway,
+  RoomGatewayError,
+  RoomPackRefusedError,
+  type RoomSetupRequest,
+} from "@partyround/server-room-contract";
 
 const ROOM_ORIGIN = "https://room.internal";
 const ROOM_FULL_CODE = "ROOM_FULL";
@@ -15,13 +20,6 @@ const AdmissionAnswer = Schema.Struct({
   allowed: Schema.Boolean,
   code: Schema.optional(Schema.String),
 });
-
-export type Admission = Data.TaggedEnum<{
-  Admitted: {};
-  RoomFull: {};
-  Closed: {};
-}>;
-export const Admission = Data.taggedEnum<Admission>();
 
 export const toAdmission = (answer: typeof AdmissionAnswer.Type): Admission => {
   if (answer.allowed) return Admission.Admitted();
@@ -52,24 +50,8 @@ const decodeOrFail = <S extends Schema.Top & { readonly DecodingServices: never 
     Effect.mapError(gatewayError("Unexpected room response")),
   );
 
-type RoomGatewayShape = {
-  readonly admission: (code: string) => Effect.Effect<Admission, RoomGatewayError>;
-  readonly revokeDisplay: (
-    code: string,
-    displayId: string,
-  ) => Effect.Effect<void, RoomGatewayError>;
-  readonly loadPack: (
-    code: string,
-    request: RoomSetupRequest,
-  ) => Effect.Effect<void, RoomGatewayError | RoomPackRefusedError>;
-  readonly switchGame: (
-    code: string,
-    request: RoomSetupRequest,
-  ) => Effect.Effect<void, RoomGatewayError | RoomPackRefusedError>;
-};
-
-export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>()("RoomGateway") {
-  static readonly layer = Layer.effect(
+/** Reaches the room Durable Object through the `ROOM_DO` namespace. */
+export const RoomGatewayLive = Layer.effect(
     RoomGateway,
     Effect.gen(function* () {
       const env = yield* WorkerEnv;
@@ -129,4 +111,3 @@ export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>(
       });
     }),
   );
-}

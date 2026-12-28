@@ -1,18 +1,27 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer, Ref } from "effect";
 import type { Room } from "@partyround/schema";
-import type { RoomSetupRequest } from "../game";
-import { fakeRoomGateway, fakeRoomService } from "../../../test-support/fakes";
-import { lobbyRoom, owner } from "../../../test-support/fixtures";
-import { imageServices } from "../../../test-support/image-fakes";
+import type { RoomSetupRequest } from "@partyround/server-room-contract";
+import {
+  fakeRoomGateway,
+  fakeRoomService,
+  lobbyRoom,
+  owner,
+} from "@partyround/server-room-contract/testing";
+import { imageServices } from "@partyround/server-images/testing";
 import {
   memoryGameNightRepository,
   memoryPackRepository,
-} from "../../../test-support/library-fakes";
-import { deckPack, fridayNight, quizPack, rolesPack } from "../../../test-support/library-fixtures";
-import { GameNightService } from "./game-night-service";
-import { PackService } from "./pack-service";
-import { RoomPlanService } from "./room-plan-service";
+} from "./testing/library-fakes";
+import { deckPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
+import {
+  GameNightService,
+  PackService,
+  RoomPlanService,
+} from "@partyround/server-library-contract";
+import { GameNightServiceLive } from "./game-night-service";
+import { PackServiceLive } from "./pack-service";
+import { RoomPlanServiceLive } from "./room-plan-service";
 
 // The fake room service hands every new room this code.
 const CREATED_CODE = "NEW123";
@@ -23,9 +32,9 @@ const setup = Effect.gen(function* () {
   const calls = yield* Ref.make<ReadonlyArray<Call>>([]);
   const record = (action: Call["action"]) => (_code: string, request: RoomSetupRequest) =>
     Ref.update(calls, (all) => [...all, { action, request }]);
-  const layer = RoomPlanService.layer.pipe(
-    Layer.provide(GameNightService.layer),
-    Layer.provideMerge(PackService.layer),
+  const layer = RoomPlanServiceLive.pipe(
+    Layer.provide(GameNightServiceLive),
+    Layer.provideMerge(PackServiceLive),
     Layer.provide(memoryPackRepository([rolesPack, quizPack, deckPack])),
     Layer.provide(memoryGameNightRepository([fridayNight])),
     Layer.provide(imageServices()),

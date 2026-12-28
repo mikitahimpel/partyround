@@ -1,18 +1,16 @@
-import { Context, Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { WorkerEnv } from "../../runtime/worker-env";
-import { AiRateLimitError, RoomGatewayError } from "./room-errors";
+import {
+  AiQuota,
+  AiRateLimitError,
+  RoomGatewayError,
+  type AiQuotaAction,
+} from "@partyround/server-room-contract";
 
 const QUOTA_ORIGIN = "https://room.internal";
 const RATE_LIMITED_STATUS = 429;
 const DEFAULT_RETRY_AFTER_SECONDS = 60;
 const MIN_RETRY_AFTER_SECONDS = 1;
-
-export type AiQuotaAction =
-  | "suggest-roles"
-  | "generate-quiz"
-  | "quiz-chat"
-  | "signal-deck"
-  | "generate-image";
 
 const RateLimitAnswer = Schema.Struct({ retryAfterSeconds: Schema.optional(Schema.Number) });
 
@@ -27,15 +25,8 @@ const readRetryAfter = (response: Response) =>
     Effect.map((seconds) => Math.max(MIN_RETRY_AFTER_SECONDS, Math.ceil(seconds))),
   );
 
-type AiQuotaShape = {
-  readonly consume: (
-    userId: string,
-    action: AiQuotaAction,
-  ) => Effect.Effect<void, AiRateLimitError | RoomGatewayError>;
-};
-
-export class AiQuota extends Context.Service<AiQuota, AiQuotaShape>()("AiQuota") {
-  static readonly layer = Layer.effect(
+/** Counts AI calls per user in that user's quota Durable Object. */
+export const AiQuotaLive = Layer.effect(
     AiQuota,
     Effect.gen(function* () {
       const env = yield* WorkerEnv;
@@ -64,4 +55,3 @@ export class AiQuota extends Context.Service<AiQuota, AiQuotaShape>()("AiQuota")
       return AiQuota.of({ consume });
     }),
   );
-}

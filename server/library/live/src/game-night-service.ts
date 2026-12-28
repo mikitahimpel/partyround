@@ -1,11 +1,16 @@
-import { Clock, Context, Effect, Layer } from "effect";
+import { Clock, Effect, Layer } from "effect";
+import {
+  GameNightNotFoundError,
+  GameNightService,
+  LibraryRejectedError,
+  PackService,
+} from "@partyround/server-library-contract";
 import type { GameNight, GameNightDraft, NightRound } from "@partyround/protocol";
 import { GameNightRepository } from "./game-night-repository";
-import { GameNightNotFoundError, LibraryRejectedError } from "./library-errors";
-import { PackService } from "./pack-service";
 
-export class GameNightService extends Context.Service<GameNightService>()("GameNightService", {
-  make: Effect.gen(function* () {
+export const GameNightServiceLive = Layer.effect(
+  GameNightService,
+  Effect.gen(function* () {
     const repository = yield* GameNightRepository;
     const packs = yield* PackService;
 
@@ -84,8 +89,6 @@ export class GameNightService extends Context.Service<GameNightService>()("GameN
       if (!removed) return yield* new GameNightNotFoundError({ id });
     });
 
-    return { get, list, create, update, remove };
+    return GameNightService.of({ get, list, create, update, remove });
   }),
-}) {
-  static readonly layer = Layer.effect(GameNightService, GameNightService.make);
-}
+);

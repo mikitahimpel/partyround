@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { ImageGenerationError, ImageGenerator } from "@partyround/server-images-contract";
-import { imageServices } from "../../../../test-support/image-fakes";
+import { imageServices } from "@partyround/server-images/testing";
 import { CoverImageService } from "./cover-image";
 
 const failingModel = Layer.succeed(ImageGenerator, {

@@ -2,12 +2,14 @@ import { DurableObject } from "cloudflare:workers";
 import { Context, Layer, ManagedRuntime } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import type { Env } from "./env";
-import { McpGate, McpHttpLive, McpLinks, McpPrincipal, McpQuota } from "./lib/modules/mcp";
+import { McpGate } from "./lib/platform/mcp/mcp-gate";
+import { McpHttpLive, McpLinksLive } from "./lib/platform/mcp/mcp-server";
+import { McpPrincipal, McpQuota } from "@partyround/server-mcp";
 import { AppServicesLive } from "./lib/runtime/app-layer";
 import { WorkerEnv } from "./lib/runtime/worker-env";
 
 const mcpServicesFor = (env: Env) =>
-  Layer.mergeAll(McpGate.layer, McpLinks.layer).pipe(
+  Layer.mergeAll(McpGate.layer, McpLinksLive).pipe(
     Layer.provideMerge(McpQuota.layer),
     Layer.provideMerge(AppServicesLive),
     Layer.provide(WorkerEnv.layer(env)),

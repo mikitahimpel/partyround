@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { Authentication, CurrentUser, Unauthorized } from "@partyround/protocol";
-import { AuthService } from "../modules/auth";
+import { AuthService } from "@partyround/server-auth";
 
 const notAuthenticated = new Unauthorized({ message: "Not authenticated" });
 

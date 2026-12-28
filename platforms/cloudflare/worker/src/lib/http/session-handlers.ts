@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { CurrentUser, PartyRoundApi, type SessionUser } from "@partyround/protocol";
-import { UserService } from "../modules/user";
+import { UserService } from "@partyround/server-auth";
 import { toApiError } from "./api-errors";
 
 const redactFor = (requester: SessionUser) => (user: SessionUser) => ({

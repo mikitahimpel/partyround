@@ -1,5 +1,5 @@
 import { Context, type Effect, type Option, Schema } from "effect";
-import type { DatabaseError } from "@partyround/db";
+import type { DatabaseError } from "@partyround/server-db";
 import type { Deck, DeckLocale } from "@partyround/game-signal";
 import { type QuizConfig, QuizQuestion } from "@partyround/schema";
 import type { AiGenerationError } from "./ai-errors";

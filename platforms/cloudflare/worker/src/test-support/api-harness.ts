@@ -15,9 +15,9 @@ import {
   fakeRoomService,
   fakeUserService,
 } from "./fakes";
-import { memoryDisplayService } from "./display-fakes";
-import { imageServices } from "./image-fakes";
-import { libraryServices } from "./library-fakes";
+import { memoryDisplayService } from "@partyround/server-display/testing";
+import { imageServices } from "@partyround/server-images/testing";
+import { libraryServices } from "@partyround/server-library/testing";
 
 type Fakes = {
   readonly auth?: ReturnType<typeof fakeAuthService>;

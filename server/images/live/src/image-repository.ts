@@ -2,7 +2,7 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { and, eq, inArray } from "drizzle-orm";
 import { Database, images, type DatabaseError } from "@partyround/server-db";
 import { StoredImage } from "@partyround/protocol";
-import { ImageStorageError } from "./image-errors";
+import { ImageStorageError } from "@partyround/server-images-contract";
 
 type Row = typeof images.$inferSelect;
 type Failure = DatabaseError | ImageStorageError;

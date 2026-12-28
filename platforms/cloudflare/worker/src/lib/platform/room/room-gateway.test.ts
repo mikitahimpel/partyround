@@ -1,7 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { fakeRoomNamespace } from "../../../test-support/room-namespace";
-import { Admission, RoomGateway } from "./room-gateway";
+import { Admission, RoomGateway } from "@partyround/server-room-contract";
+import { RoomGatewayLive } from "./room-gateway";
 
 const run = <A, E>(
   answer: (request: Request) => Response,
@@ -11,7 +12,7 @@ const run = <A, E>(
   return {
     room,
     effect: RoomGateway.use(use).pipe(
-      Effect.provide(RoomGateway.layer),
+      Effect.provide(RoomGatewayLive),
       Effect.provide(room.layer),
     ),
   };

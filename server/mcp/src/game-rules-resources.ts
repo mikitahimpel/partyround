@@ -1,4 +1,4 @@
-import { Effect, Layer } from "effect";
+import { Effect } from "effect";
 import { McpServer } from "effect/ai";
 import { rulebooks } from "@partyround/games";
 import { GameModeId } from "@partyround/schema";
@@ -16,6 +16,4 @@ const rulesResource = (id: GameModeId) =>
   });
 
 /** Each game's rules, as a markdown resource Claude can read before writing content. */
-export const GameRulesResources = GameModeId.literals
-  .map(rulesResource)
-  .reduce((all, resource) => Layer.merge(all, resource), Layer.empty);
+export const gameRulesResources = GameModeId.literals.map(rulesResource);

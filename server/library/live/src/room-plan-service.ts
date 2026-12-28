@@ -1,4 +1,10 @@
-import { Context, Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option } from "effect";
+import {
+  GameNightService,
+  LibraryRejectedError,
+  PackService,
+  RoomPlanService,
+} from "@partyround/server-library-contract";
 import type { PackBody, RoundSettingsBody } from "@partyround/games";
 import type { Pack, GameNight } from "@partyround/protocol";
 import {
@@ -11,10 +17,7 @@ import {
   type Room,
   type RoomPlan,
 } from "@partyround/schema";
-import { RoomGateway, RoomService } from "../room";
-import { GameNightService } from "./game-night-service";
-import { LibraryRejectedError } from "./library-errors";
-import { PackService } from "./pack-service";
+import { RoomGateway, RoomService } from "@partyround/server-room-contract";
 
 // Signal seats at most 12, the smallest cap of the games a night can switch between.
 const NIGHT_MAX_PLAYERS = 12;
@@ -36,8 +39,9 @@ const roundSettings = (
   return round !== undefined && round.packId === game.packId ? round : undefined;
 };
 
-export class RoomPlanService extends Context.Service<RoomPlanService>()("RoomPlanService", {
-  make: Effect.gen(function* () {
+export const RoomPlanServiceLive = Layer.effect(
+  RoomPlanService,
+  Effect.gen(function* () {
     const rooms = yield* RoomService;
     const gateway = yield* RoomGateway;
     const packs = yield* PackService;
@@ -126,8 +130,6 @@ export class RoomPlanService extends Context.Service<RoomPlanService>()("RoomPla
       yield* loadInto(room, room.mode, pack, undefined, false);
     });
 
-    return { start, next, loadPack };
+    return RoomPlanService.of({ start, next, loadPack });
   }),
-}) {
-  static readonly layer = Layer.effect(RoomPlanService, RoomPlanService.make);
-}
+);

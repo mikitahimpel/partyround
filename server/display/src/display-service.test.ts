@@ -4,7 +4,7 @@ import { TestClock } from "effect/testing";
 import {
   memoryDisplayRepository,
   scriptedPairingSecrets,
-} from "../../../test-support/display-fakes";
+} from "./testing/display-fakes";
 import { DisplayService, PAIRING_CODE_TTL_MS } from "./display-service";
 
 const ROOM = "ROOM1";

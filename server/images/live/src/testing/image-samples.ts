@@ -1,4 +1,4 @@
-import { placeholderPng } from "../lib/modules/image";
+import { placeholderPng } from "../image-placeholder";
 
 // Smallest files each sniffer accepts, built byte by byte so tests need no fixtures on disk.
 const MIN_FILE_BYTES = 40;

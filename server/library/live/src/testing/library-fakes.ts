@@ -1,14 +1,12 @@
 import { Effect, Layer } from "effect";
 import type { GameNight, Pack } from "@partyround/protocol";
-import {
-  GameNightRepository,
-  GameNightService,
-  PackGenerator,
-  PackPictures,
-  PackRepository,
-  PackService,
-  RoomPlanService,
-} from "../lib/modules/library";
+import { GameNightRepository } from "../game-night-repository";
+import { GameNightServiceLive } from "../game-night-service";
+import { PackGenerator } from "../pack-generator";
+import { PackPicturesLive } from "../pack-pictures";
+import { PackRepository } from "../pack-repository";
+import { PackServiceLive } from "../pack-service";
+import { RoomPlanServiceLive } from "../room-plan-service";
 
 const ownedBy = (ownerId: string) => (item: { readonly ownerId: string }) =>
   item.ownerId === ownerId;
@@ -76,12 +74,12 @@ export const libraryServices = (
   nights: ReadonlyArray<GameNight> = [],
 ) => {
   const nightStore = new Map(nights.map((night) => [night.id, night]));
-  const core = GameNightService.layer.pipe(
-    Layer.provideMerge(PackService.layer),
+  const core = GameNightServiceLive.pipe(
+    Layer.provideMerge(PackServiceLive),
     Layer.provide(memoryPackRepository(packs, plannedIn(nightStore))),
     Layer.provide(memoryGameNightRepository([], nightStore)),
   );
-  return Layer.mergeAll(RoomPlanService.layer, PackGenerator.layer, PackPictures.layer).pipe(
+  return Layer.mergeAll(RoomPlanServiceLive, PackGenerator.layer, PackPicturesLive).pipe(
     Layer.provideMerge(core),
   );
 };

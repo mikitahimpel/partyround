@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { CurrentUser, PartyRoundApi } from "@partyround/protocol";
-import { ConnectedAppsService } from "../modules/oauth";
+import { ConnectedAppsService } from "@partyround/server-auth";
 import { toApiError } from "./api-errors";
 
 export const ConnectedAppsHandlersLive = HttpApiBuilder.group(

@@ -7,7 +7,8 @@ import {
   type RoomState,
   type Seat,
 } from "@partyround/game-sdk";
-import { gameFor, PackBody, RoundSettingsBody, setupActions } from "@partyround/games";
+import { gameFor, setupActions } from "@partyround/games";
+import type { RoomSetupRequest } from "@partyround/server-room-contract";
 import { GameModeId, RoomSettings } from "@partyround/schema";
 import type { RoomRecord } from "./game-codecs";
 import { commitRoom, roomContext } from "./room-apply";
@@ -15,14 +16,6 @@ import { RoomConnections, Viewer } from "./room-connections";
 import { PackRefused } from "./room-errors";
 import { RoomStore, type StoredRoom } from "./room-store";
 import { openRoom } from "./ws-handler";
-
-// What the worker sends the room to load a pack, or to move on to the next game with one.
-export const RoomSetupRequest = Schema.Struct({
-  opening: Schema.Struct({ mode: GameModeId, settings: RoomSettings }),
-  pack: PackBody,
-  round: Schema.optional(RoundSettingsBody),
-});
-export type RoomSetupRequest = typeof RoomSetupRequest.Type;
 
 // `Switched` carries no game data, so it is encoded the same way for every game.
 const noGame = { view: Schema.Never, event: Schema.Never };

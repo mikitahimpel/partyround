@@ -2,7 +2,8 @@ import { Effect, Option, Redacted } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { HttpServerRequest } from "effect/http";
 import { type AuthProbe, NotFound, PartyRoundApi } from "@partyround/protocol";
-import { AuthService, getLastAuthApiError } from "../modules/auth";
+import { AuthService } from "@partyround/server-auth";
+import { getLastAuthApiError } from "../platform/auth/auth-adapter";
 import { AuthConfig } from "../runtime/config";
 import { requestHeaders } from "./authentication";
 

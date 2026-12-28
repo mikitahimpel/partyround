@@ -2,8 +2,8 @@ import { Effect, Stream } from "effect";
 import { HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { PartyRoundApi, type ApiError } from "@partyround/protocol";
-import { ImageStore } from "../modules/image";
-import { AiQuota } from "../modules/room";
+import { ImageStore } from "@partyround/server-images-contract";
+import { AiQuota } from "@partyround/server-room-contract";
 import { toApiError, type DomainError } from "./api-errors";
 import { requireRegisteredUser } from "./room-access";
 

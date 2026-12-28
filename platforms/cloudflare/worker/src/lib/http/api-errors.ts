@@ -12,37 +12,14 @@ import {
   Validation,
 } from "@partyround/protocol";
 import type { DatabaseError } from "@partyround/server-db";
-import type { AuthError, UnauthorizedError } from "../modules/auth";
-import type {
-  DisplayNotFoundError,
-  PairingCodeNotFoundError,
-  PairingRejected,
-} from "../modules/display";
-import type { AiGenerationError, GameNotFoundError } from "../modules/game";
-import type {
-  ImageFetchError,
-  ImageGenerationError,
-  ImageNotFoundError,
-  ImageRejectedError,
-  ImageStorageError,
-} from "../modules/image";
-import type { ConnectedAppNotFoundError } from "../modules/oauth";
-import type {
-  GameNightNotFoundError,
-  LibraryRejectedError,
-  PackInUseError,
-  PackNotFoundError,
-  StoredItemCorruptError,
-} from "../modules/library";
-import type {
-  AiRateLimitError,
-  RoomAccessDeniedError,
-  RoomFullError,
-  RoomGatewayError,
-  RoomNotAcceptingPlayersError,
-  RoomNotFoundError,
-  RoomPackRefusedError,
-} from "../modules/room";
+import { type AuthError, type UnauthorizedError } from "@partyround/server-auth";
+import { type DisplayNotFoundError, type PairingCodeNotFoundError, type PairingRejected } from "@partyround/server-display";
+import { type AiGenerationError } from "@partyround/server-ai-contract";
+import { type GameNotFoundError } from "@partyround/server-room-contract";
+import { type ImageFetchError, type ImageGenerationError, type ImageNotFoundError, type ImageRejectedError, type ImageStorageError } from "@partyround/server-images-contract";
+import { type ConnectedAppNotFoundError } from "@partyround/server-auth";
+import { type GameNightNotFoundError, type LibraryRejectedError, type PackInUseError, type PackNotFoundError, type StoredItemCorruptError } from "@partyround/server-library-contract";
+import { type AiRateLimitError, type RoomAccessDeniedError, type RoomFullError, type RoomGatewayError, type RoomNotAcceptingPlayersError, type RoomNotFoundError, type RoomPackRefusedError } from "@partyround/server-room-contract";
 
 export type DomainError =
   | AuthError

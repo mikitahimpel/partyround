@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { makeTestApi } from "../../test-support/api-harness";
-import { gifSample, pngSample } from "../../test-support/image-samples";
+import { gifSample, pngSample } from "@partyround/server-images/testing";
 import { guestUser, otherUser, owner } from "../../test-support/fixtures";
 
 type Stored = { readonly id: string; readonly contentType: string; readonly source: string };

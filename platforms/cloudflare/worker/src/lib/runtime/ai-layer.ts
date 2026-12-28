@@ -1,18 +1,19 @@
 import { Layer, Option } from "effect";
 import {
-  AiGateway,
+  AiGatewayLive,
+  AiGatewayUnavailable,
   type AiModelConfig,
   CoverImageService,
-  makeAiModelLayer,
   QuizChatService,
   QuizGeneratorService,
   RoleSuggesterService,
   SignalDeckGeneratorService,
-} from "../modules/game";
+} from "@partyround/server-ai";
+import { makeAiModelLayer } from "../platform/ai/model-layer";
 import { AiConfig } from "./config";
 
 const configuredGateway = (model: AiModelConfig) =>
-  AiGateway.layer.pipe(
+  AiGatewayLive.pipe(
     Layer.provide(
       Layer.mergeAll(
         RoleSuggesterService.layer,
@@ -24,10 +25,11 @@ const configuredGateway = (model: AiModelConfig) =>
     Layer.provide(CoverImageService.layer),
   );
 
-export const AiGatewayLive = Layer.unwrap(
+/** The AI operations when a model is configured, none otherwise. */
+export const AiGatewayFromConfig = Layer.unwrap(
   AiConfig.useSync((config) =>
     Option.match(config.model, {
-      onNone: () => AiGateway.unavailable,
+      onNone: () => AiGatewayUnavailable,
       onSome: configuredGateway,
     }),
   ),

@@ -2,13 +2,13 @@ import { Effect, Layer } from "effect";
 import {
   ImageBucket,
   ImageFetchError,
-  ImageFetcher,
-  ImageGenerator,
-  ImageRepository,
-  ImageStore,
-  type ImageRecord,
+  type ImageGenerator,
   type StoredBytes,
-} from "../lib/modules/image";
+} from "@partyround/server-images-contract";
+import { ImageFetcher } from "../image-fetcher";
+import { imageGeneratorPlaceholder } from "../image-generator";
+import { ImageRepository, type ImageRecord } from "../image-repository";
+import { ImageStoreLive } from "../image-store";
 
 export const memoryImageBucket = (objects = new Map<string, StoredBytes>()) =>
   Layer.succeed(ImageBucket, {
@@ -46,12 +46,12 @@ type ImageFakes = {
 
 // The real ImageStore over memory storage, the placeholder model and a fake URL fetcher.
 export const imageServices = (fakes: ImageFakes = {}) =>
-  ImageStore.layer.pipe(
+  ImageStoreLive.pipe(
     Layer.provide(
       Layer.mergeAll(
         memoryImageBucket(fakes.objects),
         memoryImageRepository(fakes.records),
-        fakes.generator ?? ImageGenerator.placeholder,
+        fakes.generator ?? imageGeneratorPlaceholder,
         fakes.fetcher ?? fakeImageFetcher(),
       ),
     ),

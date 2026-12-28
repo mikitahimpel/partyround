@@ -1,15 +1,15 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
-import { ImageStore } from "../image";
-import { pngSample } from "../../../test-support/image-samples";
-import { imageServices } from "../../../test-support/image-fakes";
-import { memoryPackRepository } from "../../../test-support/library-fakes";
-import { quizPack, rolesPack } from "../../../test-support/library-fixtures";
-import { otherUser, owner } from "../../../test-support/fixtures";
-import { PackService } from "./pack-service";
+import { ImageStore } from "@partyround/server-images-contract";
+import { imageServices, pngSample } from "@partyround/server-images/testing";
+import { memoryPackRepository } from "./testing/library-fakes";
+import { quizPack, rolesPack } from "./testing/library-fixtures";
+import { otherUser, owner } from "@partyround/server-room-contract/testing";
+import { PackService } from "@partyround/server-library-contract";
+import { PackServiceLive } from "./pack-service";
 
 const service = (planned: ReadonlySet<string> = new Set()) =>
-  PackService.layer.pipe(
+  PackServiceLive.pipe(
     Layer.provideMerge(imageServices()),
     Layer.provide(memoryPackRepository([rolesPack, quizPack], (id) => planned.has(id))),
   );

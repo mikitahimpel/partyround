@@ -1,5 +1,5 @@
 import { Context, type Effect } from "effect";
-import type { DatabaseError } from "@partyround/db";
+import type { DatabaseError } from "@partyround/server-db";
 import type { GameModeId, Room, RoomPlan, RoomSettings } from "@partyround/schema";
 import type { RoomNotFoundError } from "./room-errors";
 

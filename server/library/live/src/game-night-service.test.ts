@@ -1,18 +1,19 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
-import { imageServices } from "../../../test-support/image-fakes";
+import { imageServices } from "@partyround/server-images/testing";
 import {
   memoryGameNightRepository,
   memoryPackRepository,
-} from "../../../test-support/library-fakes";
-import { deckPack, fridayNight, quizPack, rolesPack } from "../../../test-support/library-fixtures";
-import { otherUser, owner } from "../../../test-support/fixtures";
-import { GameNightService } from "./game-night-service";
-import { PackService } from "./pack-service";
+} from "./testing/library-fakes";
+import { deckPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
+import { otherUser, owner } from "@partyround/server-room-contract/testing";
+import { GameNightService, PackService } from "@partyround/server-library-contract";
+import { GameNightServiceLive } from "./game-night-service";
+import { PackServiceLive } from "./pack-service";
 
 const service = () =>
-  GameNightService.layer.pipe(
-    Layer.provide(PackService.layer),
+  GameNightServiceLive.pipe(
+    Layer.provide(PackServiceLive),
     Layer.provide(memoryPackRepository([rolesPack, quizPack, deckPack])),
     Layer.provide(memoryGameNightRepository()),
     Layer.provide(imageServices()),

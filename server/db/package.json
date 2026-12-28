@@ -5,19 +5,17 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema/*": "./src/schema/*.ts"
+    "./schema/*": "./src/schema/*.ts",
+    "./testing": "./src/testing/memory-database.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/schema": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "catalog:",
-    "drizzle-kit": "catalog:",
     "typescript": "catalog:"
   }
 }

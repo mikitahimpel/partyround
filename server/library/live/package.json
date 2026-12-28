@@ -3,8 +3,32 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./testing": "./src/testing/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-sdk": "workspace:*",
+    "@partyround/game-who-am-i": "workspace:*",
+    "@partyround/games": "workspace:*",
+    "@partyround/protocol": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "@partyround/server-ai-contract": "workspace:*",
+    "@partyround/server-db": "workspace:*",
+    "@partyround/server-images-contract": "workspace:*",
+    "@partyround/server-library-contract": "workspace:*",
+    "@partyround/server-room-contract": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@partyround/game-signal": "workspace:*",
+    "@partyround/server-images": "workspace:*",
+    "typescript": "catalog:"
   }
 }

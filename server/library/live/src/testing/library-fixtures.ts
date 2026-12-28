@@ -1,6 +1,6 @@
 import { builtInDeck } from "@partyround/game-signal";
 import type { GameNight, Pack } from "@partyround/protocol";
-import { owner } from "./fixtures";
+import { owner } from "@partyround/server-room-contract/testing";
 
 const AT = 1_000;
 

@@ -1,14 +1,8 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { CurrentUser, PartyRoundApi } from "@partyround/protocol";
-import { AuthService } from "../modules/auth";
-import {
-  Admission,
-  RoomFullError,
-  RoomGateway,
-  RoomNotAcceptingPlayersError,
-  RoomService,
-} from "../modules/room";
+import { AuthService } from "@partyround/server-auth";
+import { Admission, RoomFullError, RoomGateway, RoomNotAcceptingPlayersError, RoomService } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
 import { ensureJoinableStatus, requireOwnedRoom, requireRegisteredUser } from "./room-access";
 

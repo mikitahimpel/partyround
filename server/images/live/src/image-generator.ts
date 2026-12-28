@@ -1,17 +1,8 @@
-import { Context, Duration, Effect, Layer, Redacted, Schema } from "effect";
+import { Duration, Effect, Layer, Redacted, Schema } from "effect";
 import { Base64 } from "effect/encoding";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
-import { ImageGenerationError } from "./image-errors";
+import { HttpClient, HttpClientRequest } from "effect/http";
+import { ImageGenerationError, ImageGenerator } from "@partyround/server-images-contract";
 import { placeholderPng } from "./image-placeholder";
-
-export interface GeneratedImage {
-  readonly bytes: Uint8Array;
-  readonly contentType: string;
-}
-
-type ImageGeneratorShape = {
-  readonly generate: (prompt: string) => Effect.Effect<GeneratedImage, ImageGenerationError>;
-};
 
 export type ImageModelConfig = {
   readonly apiKey: Redacted.Redacted<string>;
@@ -91,18 +82,15 @@ const makeGemini = (config: ImageModelConfig) =>
     return ImageGenerator.of({ generate });
   });
 
-/** Draws a picture for a prompt: Gemini when a Google AI key is set, a placeholder otherwise. */
-export class ImageGenerator extends Context.Service<ImageGenerator, ImageGeneratorShape>()(
-  "ImageGenerator",
-) {
-  static readonly gemini = (config: ImageModelConfig) =>
-    Layer.effect(ImageGenerator, makeGemini(config)).pipe(Layer.provide(FetchHttpClient.layer));
+/** Gemini draws the picture; the platform provides the HttpClient. */
+export const imageGeneratorGemini = (config: ImageModelConfig) =>
+  Layer.effect(ImageGenerator, makeGemini(config));
 
-  static readonly placeholder = Layer.succeed(
-    ImageGenerator,
-    ImageGenerator.of({
-      generate: (prompt) =>
-        Effect.succeed({ bytes: placeholderPng(prompt), contentType: "image/png" }),
-    }),
-  );
-}
+/** Without a Google AI key every prompt gets a placeholder. */
+export const imageGeneratorPlaceholder = Layer.succeed(
+  ImageGenerator,
+  ImageGenerator.of({
+    generate: (prompt) =>
+      Effect.succeed({ bytes: placeholderPng(prompt), contentType: "image/png" }),
+  }),
+);

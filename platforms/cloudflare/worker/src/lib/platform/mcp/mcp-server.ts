@@ -1,22 +1,26 @@
 import { Layer } from "effect";
 import { McpProtocol, McpServer } from "effect/ai";
-import { GameRulesResources } from "./game-rules-resources";
 import {
+  CanReadLibrary,
+  CanWriteLibrary,
   GameNightReadToolkit,
   GameNightReadToolkitLive,
   GameNightWriteToolkit,
   GameNightWriteToolkitLive,
-} from "./game-night-tools";
-import { GamesToolkit, GamesToolkitLive } from "./games-tools";
-import { ImageToolkit, ImageToolkitLive } from "./image-tools";
-import { CanReadLibrary, CanWriteLibrary } from "./mcp-scopes";
-import {
+  gameRulesResources,
+  GamesToolkit,
+  GamesToolkitLive,
+  ImageToolkit,
+  ImageToolkitLive,
+  McpLinks,
+  mcpLinksFor,
   PackReadToolkit,
   PackReadToolkitLive,
   PackWriteToolkit,
   PackWriteToolkitLive,
-} from "./pack-tools";
-import { PrepareGameNightPrompt } from "./prepare-game-night-prompt";
+  PrepareGameNightPrompt,
+} from "@partyround/server-mcp";
+import { PublicUrls } from "../../runtime/public-urls";
 
 export const MCP_PATH = "/mcp";
 
@@ -54,6 +58,15 @@ const WriteTools = Layer.mergeAll(
   McpServer.toolkit(GameNightWriteToolkit).pipe(Layer.provide(GameNightWriteToolkitLive)),
   McpServer.toolkit(ImageToolkit).pipe(Layer.provide(ImageToolkitLive)),
 ).pipe(Layer.provide(CanWriteLibrary.layer));
+
+/** Each game's rules, as a markdown resource Claude can read before writing content. */
+const GameRulesResources = gameRulesResources.reduce(
+  (all, resource) => Layer.merge(all, resource),
+  Layer.empty,
+);
+
+/** Links into the web app at its public origin. */
+export const McpLinksLive = Layer.effect(McpLinks, PublicUrls.useSync(mcpLinksFor));
 
 /** Everything the PartyRound MCP server offers: tools, rules resources and the prompt. */
 export const McpRegistrations = Layer.mergeAll(

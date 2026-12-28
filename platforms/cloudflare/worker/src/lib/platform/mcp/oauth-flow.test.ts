@@ -1,14 +1,14 @@
 import { describe, expect, it } from "@effect/vitest";
 import { createHash, randomBytes } from "node:crypto";
 import { Effect, Layer, Option, Redacted } from "effect";
-import { memoryDatabase } from "../../../test-support/memory-database";
-import { AuthAdapter, AuthAdapterLive } from "../auth";
-import { ConnectedAppsService, OAuthGrantRepository } from "../oauth";
+import { memoryDatabase } from "@partyround/server-db/testing";
+import { AuthAdapter, AuthAdapterLive } from "../auth/auth-adapter";
+import { ConnectedAppsService, OAuthGrantRepository } from "@partyround/server-auth";
 import { AuthConfig } from "../../runtime/config";
 import { PublicUrls } from "../../runtime/public-urls";
 import { McpGate } from "./mcp-gate";
-import type { McpPrincipalShape } from "./mcp-principal";
-import { McpQuota } from "./mcp-quota";
+import { type McpPrincipalShape } from "@partyround/server-mcp";
+import { McpQuota } from "@partyround/server-mcp";
 
 const AUTH = "http://localhost:5173/api/auth";
 const MCP = "http://localhost:5173/api/mcp";

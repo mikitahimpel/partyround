@@ -3,7 +3,7 @@ import { Tool, Toolkit } from "effect/ai";
 import { Base64 } from "effect/encoding";
 import { ImageAlt, ImageId } from "@partyround/schema";
 import { ImageContentType, MAX_IMAGE_BYTES, type StoredImage } from "@partyround/protocol";
-import { ImageRejectedError, ImageStore } from "../image";
+import { ImageRejectedError, ImageStore } from "@partyround/server-images-contract";
 import { asToolOutcome } from "./library-failures";
 import { LibraryToolFailure, McpRequestRejected } from "./mcp-errors";
 import { McpLinks } from "./mcp-links";

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { Effect, Layer, Option, Redacted } from "effect";
-import { AuthService, AuthServiceLive } from "./auth-service";
+import { AuthService } from "@partyround/server-auth";
+import { AuthServiceLive } from "./auth-service-live";
 import { AuthConfig } from "../../runtime/config";
 import { AuthAdapter } from "./auth-adapter";
 

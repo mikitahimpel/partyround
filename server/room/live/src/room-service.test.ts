@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
-import { RoomService } from "./room-service";
+import { RoomService } from "@partyround/server-room-contract";
+import { RoomServiceLive } from "./room-service";
 import { RoomRepository } from "./room-repository";
 
 const makeRoomRepoLayer = (initialRooms: any[] = []) => {
@@ -40,7 +41,7 @@ describe("RoomService", () => {
       expect(result.createdBy).toBe("user-1");
       expect(result.status).toBe("created");
     }).pipe(
-      Effect.provide(RoomService.layer.pipe(Layer.provide(makeRoomRepoLayer()))),
+      Effect.provide(RoomServiceLive.pipe(Layer.provide(makeRoomRepoLayer()))),
       Effect.runPromise,
     ));
 
@@ -52,7 +53,7 @@ describe("RoomService", () => {
       expect(result.code).toBe("ABC123");
     }).pipe(
       Effect.provide(
-        RoomService.layer.pipe(
+        RoomServiceLive.pipe(
           Layer.provide(
             makeRoomRepoLayer([
               {
@@ -79,7 +80,7 @@ describe("RoomService", () => {
       const error = yield* roomService.getByCode("NOPE").pipe(Effect.flip);
       expect(error._tag).toBe("RoomNotFoundError");
     }).pipe(
-      Effect.provide(RoomService.layer.pipe(Layer.provide(makeRoomRepoLayer()))),
+      Effect.provide(RoomServiceLive.pipe(Layer.provide(makeRoomRepoLayer()))),
       Effect.runPromise,
     ));
 
@@ -91,7 +92,7 @@ describe("RoomService", () => {
       expect(result[0].name).toBe("Room A");
     }).pipe(
       Effect.provide(
-        RoomService.layer.pipe(
+        RoomServiceLive.pipe(
           Layer.provide(
             makeRoomRepoLayer([
               {

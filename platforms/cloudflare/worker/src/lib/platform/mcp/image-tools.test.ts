@@ -2,8 +2,8 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { Base64 } from "effect/encoding";
 import type { McpTest } from "effect/ai";
-import { fakeImageFetcher, imageServices } from "../../../test-support/image-fakes";
-import { pngSample } from "../../../test-support/image-samples";
+import { fakeImageFetcher, imageServices } from "@partyround/server-images/testing";
+import { pngSample } from "@partyround/server-images/testing";
 import { mcpClientFor, mcpLibrary, principal } from "../../../test-support/mcp-harness";
 import { otherUser, owner } from "../../../test-support/fixtures";
 

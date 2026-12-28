@@ -6,30 +6,10 @@ import type { Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
-import { DisplayService } from "./lib/modules/display";
-import { consumeQuota, RoomService, type AiQuotaState } from "./lib/modules/room";
-import {
-  connect,
-  connectDisplay,
-  loadPack,
-  RoomSetupRequest,
-  switchGame,
-  disconnect,
-  DISPLAY_REVOKED_MESSAGE,
-  fireDueTimers,
-  getAdmission,
-  IDLE_TIMEOUT_MS,
-  isDisplay,
-  readAttachment,
-  receive,
-  RoomAlarm,
-  RoomConnections,
-  RoomStore,
-  shouldMarkPlayerDisconnected,
-  viewerOf,
-  type RoomOpening,
-  type SocketAttachment,
-} from "./lib/modules/game";
+import { DisplayService } from "@partyround/server-display";
+import { consumeQuota, RoomService, type AiQuotaState } from "@partyround/server-room-contract";
+import { connect, connectDisplay, loadPack, switchGame, disconnect, DISPLAY_REVOKED_MESSAGE, fireDueTimers, getAdmission, IDLE_TIMEOUT_MS, isDisplay, readAttachment, receive, RoomAlarm, RoomConnections, RoomStore, shouldMarkPlayerDisconnected, viewerOf, type RoomOpening, type SocketAttachment } from "@partyround/server-room";
+import { RoomSetupRequest } from "@partyround/server-room-contract";
 import { runWithLayer } from "./lib/run-effect";
 
 const DISPLAY_SOCKET_SUFFIX = "/display";

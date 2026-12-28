@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "@effect/vitest";
 import { Effect, Option } from "effect";
-import { AiGenerationError } from "../modules/game";
-import { AiRateLimitError } from "../modules/room";
+import { AiGenerationError } from "@partyround/server-ai-contract";
+import { AiRateLimitError } from "@partyround/server-room-contract";
 import { makeTestApi } from "../../test-support/api-harness";
 import { fakeAiGateway, fakeAiOperations, fakeAiQuota } from "../../test-support/fakes";
 import { otherUser, owner, sampleQuestion } from "../../test-support/fixtures";

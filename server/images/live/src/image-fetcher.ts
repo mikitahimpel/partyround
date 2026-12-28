@@ -1,7 +1,7 @@
 import { Context, Duration, Effect, Layer, Result, Stream } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { MAX_IMAGE_BYTES } from "@partyround/protocol";
-import { ImageFetchError } from "./image-errors";
+import { ImageFetchError } from "@partyround/server-images-contract";
 
 // The whole fetch, redirects included, must finish in this time.
 const FETCH_TIMEOUT = Duration.seconds(10);
@@ -112,17 +112,16 @@ const makeFetcher = Effect.gen(function* () {
   return ImageFetcher.of({ fetch });
 });
 
-// Redirects are followed by hand so every hop's address is checked again.
-const ManualRedirects = Layer.succeed(FetchHttpClient.RequestInit, { redirect: "manual" });
 
 /** Downloads a picture from a public https URL for MCP's `upload_image`. */
 export class ImageFetcher extends Context.Service<ImageFetcher, ImageFetcherShape>()(
   "ImageFetcher",
 ) {
-  static readonly layerWith = Layer.effect(ImageFetcher, makeFetcher);
+  /** Needs an HttpClient that leaves redirects to it: see `manualRedirects`. */
+  static readonly layer = Layer.effect(ImageFetcher, makeFetcher);
 
-  static readonly layer = ImageFetcher.layerWith.pipe(
-    Layer.provide(FetchHttpClient.layer),
-    Layer.provide(ManualRedirects),
-  );
+  // Redirects are followed by hand so every hop's address is checked again.
+  static readonly manualRedirects = Layer.succeed(FetchHttpClient.RequestInit, {
+    redirect: "manual",
+  });
 }

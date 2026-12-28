@@ -6,19 +6,13 @@ import {
   LIBRARY_WRITE_SCOPE,
   type Pack,
 } from "@partyround/protocol";
-import {
-  MCP_PROTOCOLS,
-  McpLinks,
-  McpPrincipal,
-  type McpPrincipalShape,
-  McpQuota,
-  McpRegistrations,
-} from "../lib/modules/mcp";
+import { MCP_PROTOCOLS, McpLinksLive, McpRegistrations } from "../lib/platform/mcp/mcp-server";
+import { McpPrincipal, type McpPrincipalShape, McpQuota } from "@partyround/server-mcp";
 import { PublicUrls, publicUrlsFrom } from "../lib/runtime/public-urls";
 import { fakeAiGateway, fakeAiQuota, fakeRoomGateway, fakeRoomService } from "./fakes";
 import { lobbyRoom } from "./fixtures";
-import { imageServices } from "./image-fakes";
-import { libraryServices } from "./library-fakes";
+import { imageServices } from "@partyround/server-images/testing";
+import { libraryServices } from "@partyround/server-library/testing";
 
 export const TEST_AUTH_URL = "https://partyround.test/api/auth";
 export const TEST_WEB = new URL(TEST_AUTH_URL).origin;
@@ -34,7 +28,7 @@ const actingAs = (who: McpPrincipalShape) =>
     Effect.provideService(effect, McpPrincipal, who),
   );
 
-const linksLive = McpLinks.layer.pipe(
+const linksLive = McpLinksLive.pipe(
   Layer.provide(Layer.succeed(PublicUrls, publicUrlsFrom(TEST_AUTH_URL))),
 );
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { ConnectedAppNotFoundError } from "../modules/oauth";
+import { ConnectedAppNotFoundError } from "@partyround/server-auth";
 import { makeTestApi } from "../../test-support/api-harness";
 import { fakeConnectedApps } from "../../test-support/fakes";
 import { owner } from "../../test-support/fixtures";

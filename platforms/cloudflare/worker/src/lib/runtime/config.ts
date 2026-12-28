@@ -1,6 +1,6 @@
 import { Config, Context, Effect, Layer, Option, Redacted } from "effect";
-import type { AiModelConfig } from "../modules/game";
-import { DEFAULT_IMAGE_MODEL, type ImageModelConfig } from "../modules/image";
+import { type AiModelConfig } from "@partyround/server-ai";
+import { DEFAULT_IMAGE_MODEL, type ImageModelConfig } from "@partyround/server-images";
 
 const splitOrigins = (value: string): ReadonlyArray<string> =>
   value

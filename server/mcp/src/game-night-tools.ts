@@ -7,7 +7,7 @@ import {
   type NightRound,
   type PackDraftInput,
 } from "@partyround/protocol";
-import { GameNightService, PackPictures, PackService, RoomPlanService } from "../library";
+import { GameNightService, PackPictures, PackService, RoomPlanService } from "@partyround/server-library-contract";
 import { asToolOutcome } from "./library-failures";
 import {
   Deleted,

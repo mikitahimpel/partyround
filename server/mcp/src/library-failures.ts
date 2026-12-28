@@ -1,11 +1,11 @@
 import { Effect, Match, Schema } from "effect";
-import { ImageFetchError, ImageRejectedError } from "../image";
+import { ImageFetchError, ImageRejectedError } from "@partyround/server-images-contract";
 import {
   GameNightNotFoundError,
   LibraryRejectedError,
   PackInUseError,
   PackNotFoundError,
-} from "../library";
+} from "@partyround/server-library-contract";
 import {
   LibraryToolFailure,
   McpItemNotFound,

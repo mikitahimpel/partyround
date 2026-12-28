@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "@effect/vitest";
 import { Effect } from "effect";
-import { Admission } from "../modules/room";
+import { Admission } from "@partyround/server-room-contract";
 import { makeTestApi } from "../../test-support/api-harness";
 import { fakeAuthService, fakeRoomGateway, fakeRoomService } from "../../test-support/fakes";
 import { guestUser, lobbyRoom, otherUser, owner } from "../../test-support/fixtures";

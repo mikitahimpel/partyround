@@ -1,25 +1,15 @@
-import { Context, Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
+import {
+  type RoomChanges,
+  type RoomCreate,
+  RoomNotFoundError,
+  RoomService,
+} from "@partyround/server-room-contract";
 import { RoomPlan, type Room, type GameModeId, type RoomSettings } from "@partyround/schema";
-import { RoomNotFoundError } from "./room-errors";
 import { RoomRepository } from "./room-repository";
 
 const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ROOM_CODE_LENGTH = 6;
-
-export type RoomCreate = {
-  readonly name: string;
-  readonly mode: GameModeId;
-  readonly settings: RoomSettings;
-  readonly createdBy: string;
-};
-
-export type RoomChanges = {
-  readonly name?: string;
-  readonly status?: Room["status"];
-  readonly settings?: RoomSettings;
-  readonly mode?: GameModeId;
-  readonly plan?: RoomPlan;
-};
 
 const encodePlan = Schema.encodeSync(RoomPlan);
 
@@ -39,8 +29,9 @@ const toRepositoryUpdate = (changes: RoomChanges) => ({
   ...(changes.plan !== undefined && { plan: encodePlan(changes.plan) }),
 });
 
-export class RoomService extends Context.Service<RoomService>()("RoomService", {
-  make: Effect.gen(function* () {
+export const RoomServiceLive = Layer.effect(
+  RoomService,
+  Effect.gen(function* () {
     const repository = yield* RoomRepository;
 
     const create = Effect.fn("RoomService.create")(function* (room: RoomCreate) {
@@ -76,8 +67,6 @@ export class RoomService extends Context.Service<RoomService>()("RoomService", {
       return room;
     });
 
-    return { create, getByCode, listByUser, update };
+    return RoomService.of({ create, getByCode, listByUser, update });
   }),
-}) {
-  static readonly layer = Layer.effect(RoomService, RoomService.make);
-}
+);

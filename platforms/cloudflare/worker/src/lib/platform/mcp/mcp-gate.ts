@@ -1,9 +1,9 @@
 import { Context, Effect, Layer, Option, Schema } from "effect";
-import { AuthAdapter } from "../auth";
-import { ConnectedAppsService } from "../oauth";
+import { AuthAdapter } from "../auth/auth-adapter";
+import { ConnectedAppsService } from "@partyround/server-auth";
 import { PublicUrls } from "../../runtime/public-urls";
-import { McpQuota } from "./mcp-quota";
-import { principalFromClaims, type McpPrincipalShape } from "./mcp-principal";
+import { McpQuota } from "@partyround/server-mcp";
+import { principalFromClaims, type McpPrincipalShape } from "@partyround/server-mcp";
 
 export type McpRequestServer = (
   request: Request,

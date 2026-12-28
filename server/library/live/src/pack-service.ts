@@ -1,9 +1,14 @@
-import { Clock, Context, Effect, Layer, Schema } from "effect";
+import { Clock, Effect, Layer, Schema } from "effect";
+import {
+  LibraryRejectedError,
+  PackInUseError,
+  PackNotFoundError,
+  PackService,
+} from "@partyround/server-library-contract";
 import { Pack, type CreatePackPayload, type PackDraft } from "@partyround/protocol";
 import { imageIdsIn } from "@partyround/game-sdk";
 import type { GameModeId } from "@partyround/schema";
-import { ImageStore } from "../image";
-import { LibraryRejectedError, PackInUseError, PackNotFoundError } from "./library-errors";
+import { ImageStore } from "@partyround/server-images-contract";
 import { PackRepository } from "./pack-repository";
 
 const TITLE_MAX_LENGTH = 80;
@@ -18,8 +23,9 @@ const assemble = (fields: unknown) =>
     Effect.mapError((error) => new LibraryRejectedError({ message: error.message })),
   );
 
-export class PackService extends Context.Service<PackService>()("PackService", {
-  make: Effect.gen(function* () {
+export const PackServiceLive = Layer.effect(
+  PackService,
+  Effect.gen(function* () {
     const repository = yield* PackRepository;
     const images = yield* ImageStore;
 
@@ -97,8 +103,6 @@ export class PackService extends Context.Service<PackService>()("PackService", {
       return yield* repository.insert(copy);
     });
 
-    return { get, list, create, update, remove, duplicate };
+    return PackService.of({ get, list, create, update, remove, duplicate });
   }),
-}) {
-  static readonly layer = Layer.effect(PackService, PackService.make);
-}
+);

@@ -7,8 +7,8 @@ import {
   type SignalDeckPayload,
   type SignalDeckResult,
 } from "@partyround/protocol";
-import { AiGateway } from "../modules/game";
-import { AiQuota, type AiQuotaAction, RoomService } from "../modules/room";
+import { AiGateway } from "@partyround/server-ai-contract";
+import { AiQuota, type AiQuotaAction, RoomService } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
 import { requireOwnedRoom } from "./room-access";
 

@@ -3,8 +3,9 @@ import { HttpApiBuilder } from "effect/http-api";
 import { contents } from "@partyround/games";
 import { PartyRoundApi, type ApiError, type GameGuide } from "@partyround/protocol";
 import { GameModeId } from "@partyround/schema";
-import { GameNightService, PackGenerator, PackService, RoomPlanService } from "../modules/library";
-import { RoomService } from "../modules/room";
+import { GameNightService, PackService, RoomPlanService } from "@partyround/server-library-contract";
+import { PackGenerator } from "@partyround/server-library";
+import { RoomService } from "@partyround/server-room-contract";
 import { toApiError, type DomainError } from "./api-errors";
 import { requireOwnedRoom, requireRegisteredUser } from "./room-access";
 

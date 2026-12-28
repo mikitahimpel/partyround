@@ -6,7 +6,7 @@ import {
   PairingSecrets,
   type NewDisplay,
   type StoredDisplay,
-} from "../lib/modules/display";
+} from "../index";
 
 const STATUS_BY_TAG = {
   Unpaired: "unpaired",

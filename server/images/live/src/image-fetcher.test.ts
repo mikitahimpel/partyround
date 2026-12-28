@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer, Result } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { MAX_IMAGE_BYTES } from "@partyround/protocol";
-import { pngSample } from "../../../test-support/image-samples";
+import { pngSample } from "./testing/image-samples";
 import { checkPublicUrl, ImageFetcher } from "./image-fetcher";
 
 const problem = (url: string) => {
@@ -65,7 +65,7 @@ const fakeHost = (pages: Record<string, Page>) =>
 
 const fetchWith = (pages: Record<string, Page>, url: string) =>
   ImageFetcher.use((fetcher) => fetcher.fetch(url)).pipe(
-    Effect.provide(ImageFetcher.layerWith.pipe(Layer.provide(fakeHost(pages)))),
+    Effect.provide(ImageFetcher.layer.pipe(Layer.provide(fakeHost(pages)))),
   );
 
 describe("ImageFetcher", () => {

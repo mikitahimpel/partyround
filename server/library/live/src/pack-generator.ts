@@ -3,9 +3,9 @@ import { PackQuestion } from "@partyround/game-quiz";
 import { PackRole } from "@partyround/game-who-am-i";
 import type { GeneratedPack, GeneratePackPayload } from "@partyround/protocol";
 import type { QuizQuestion } from "@partyround/schema";
-import { AiGateway, type AiOperations } from "../game";
-import { AiQuota } from "../room";
-import { LibraryRejectedError } from "./library-errors";
+import { AiGateway, type AiOperations } from "@partyround/server-ai-contract";
+import { AiQuota } from "@partyround/server-room-contract";
+import { LibraryRejectedError } from "@partyround/server-library-contract";
 
 const DEFAULT_QUESTIONS = 12;
 const DEFAULT_ROLES = 20;

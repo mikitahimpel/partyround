@@ -1,7 +1,6 @@
-import { Context, Layer } from "effect";
+import { Context } from "effect";
 import type { GameModeId } from "@partyround/schema";
 import { imagePath } from "@partyround/protocol";
-import { PublicUrls, type PublicUrlsShape } from "../../runtime/public-urls";
 
 // The public page that explains each game in the web app.
 const GAME_PAGES: { readonly [Id in GameModeId]: string } = {
@@ -33,7 +32,13 @@ export interface McpLinksShape {
   readonly image: (imageId: string) => string;
 }
 
-const linksFor = ({ web, api }: PublicUrlsShape): McpLinksShape => ({
+/** Where the web app and the API are reached from outside. */
+export interface PublicOrigins {
+  readonly web: string;
+  readonly api: string;
+}
+
+export const mcpLinksFor = ({ web, api }: PublicOrigins): McpLinksShape => ({
   game: (gameId) => `${web}${GAME_PAGES[gameId]}`,
   dashboard: () => `${web}${DASHBOARD_PATH}`,
   library: () => `${web}${LIBRARY_PATH}`,
@@ -46,8 +51,6 @@ const linksFor = ({ web, api }: PublicUrlsShape): McpLinksShape => ({
   image: (imageId) => `${api}${imagePath(imageId)}`,
 });
 
-export class McpLinks extends Context.Service<McpLinks, McpLinksShape>()("McpLinks") {
-  static readonly layer = Layer.effect(McpLinks, PublicUrls.useSync(linksFor));
-}
+export class McpLinks extends Context.Service<McpLinks, McpLinksShape>()("McpLinks") {}
 
 export const gameRulesUri = (gameId: GameModeId) => `partyround://games/${gameId}/rules`;
