@@ -9,7 +9,9 @@
     DisplaySection,
     MotionSection,
     OverlaySection,
+    PatternsSection,
     ShapeSection,
+    SizingSection,
     ThemeScope,
     TypeSection,
   } from "$lib/modules/design-catalog";
@@ -52,7 +54,9 @@
   <TypeSection />
   <ShapeSection />
   <MotionSection />
+  <SizingSection />
   <ControlsSection />
+  <PatternsSection />
   <DisplaySection />
   <OverlaySection />
 </main>

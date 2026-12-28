@@ -1,0 +1,122 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+
+  type Props = {
+    title?: string;
+    description?: string;
+    /** Heading level for the title; pages pick the one that fits their outline. */
+    level?: 2 | 3;
+    /** A small mark or icon before the title. It sits in the header, not beside the body, so
+        fields below always start at the card's padding edge. */
+    media?: Snippet;
+    /** Controls on the header's trailing edge. */
+    actions?: Snippet;
+    /** `card` is a surface; `dashed` marks an optional helper (generate with AI); `plain` keeps the
+        rhythm with no surface, for content that sits directly on the page. */
+    variant?: "card" | "dashed" | "plain";
+    /** `list` drops the side padding so full-width rows run to the card's edges. */
+    body?: "stack" | "list";
+    class?: string;
+    children: Snippet;
+  };
+
+  let {
+    title,
+    description,
+    level = 2,
+    media,
+    actions,
+    variant = "card",
+    body = "stack",
+    class: className,
+    children,
+  }: Props = $props();
+</script>
+
+<section class="section {className ?? ''}" data-slot="section" data-variant={variant}>
+  {#if title || actions}
+    <header class="section__header">
+      {#if media}<span class="section__media">{@render media()}</span>{/if}
+      <div class="section__heading">
+        {#if title}
+          <svelte:element this={`h${level}`} class="section__title">{title}</svelte:element>
+        {/if}
+        {#if description}<p class="section__description">{description}</p>{/if}
+      </div>
+      {#if actions}<div class="section__actions">{@render actions()}</div>{/if}
+    </header>
+  {/if}
+  <div class="section__body" data-body={body}>{@render children()}</div>
+</section>
+
+<style>
+  /* One card rhythm: the header and the body sit `--card-padding` from every edge and
+     `--card-gap` apart, whatever the section holds. */
+  .section {
+    display: grid;
+    gap: var(--card-gap);
+    min-width: 0;
+    padding: var(--card-padding);
+    border-radius: var(--card-radius);
+  }
+  .section[data-variant="card"] {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+  }
+  .section[data-variant="dashed"] {
+    border: 1px dashed var(--color-border-strong);
+    background: var(--color-surface);
+  }
+  .section[data-variant="plain"] {
+    padding: 0;
+  }
+  .section:has(.section__body[data-body="list"]) {
+    padding-bottom: 0;
+  }
+  .section__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .section__media {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+  }
+  .section__heading {
+    display: grid;
+    flex: 1;
+    gap: var(--space-0_5);
+    min-width: 0;
+  }
+  .section__title {
+    margin: 0;
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--text-title-3--font-weight);
+    line-height: var(--text-title-3--line-height);
+    letter-spacing: var(--text-title-3--letter-spacing);
+  }
+  .section__description {
+    margin: 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    line-height: var(--text-callout--line-height);
+  }
+  .section__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-2);
+  }
+  .section__body {
+    display: grid;
+    gap: var(--form-gap);
+    min-width: 0;
+  }
+  .section__body[data-body="list"] {
+    gap: 0;
+    margin-inline: calc(-1 * var(--card-padding));
+  }
+</style>
