@@ -106,7 +106,7 @@
     .cta-band__art {
       display: block;
       overflow: hidden;
-      background: oklch(0.19 0.006 60);
+      background: var(--color-stage);
       border-radius: var(--radius-xl);
     }
   }

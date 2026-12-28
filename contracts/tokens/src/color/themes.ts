@@ -7,6 +7,7 @@ export type ColorRole =
   | "surface-raised"
   | "surface-overlay"
   | "surface-sunken"
+  | "stage"
   | "fill"
   | "fill-hover"
   | "fill-active"
@@ -44,6 +45,7 @@ const dark: ThemeColors = {
   "surface-raised": neutral[850],
   "surface-overlay": neutral[800],
   "surface-sunken": neutral[975],
+  stage: neutral[900],
   fill: translucent.white(0.06),
   "fill-hover": translucent.white(0.09),
   "fill-active": translucent.white(0.13),
@@ -77,6 +79,8 @@ const light: ThemeColors = {
   "surface-raised": palette.white,
   "surface-overlay": palette.white,
   "surface-sunken": neutral[150],
+  // The props are rendered on a dark set, so their stage stays dark in the light theme too.
+  stage: neutral[900],
   fill: translucent.black(0.04),
   "fill-hover": translucent.black(0.07),
   "fill-active": translucent.black(0.1),

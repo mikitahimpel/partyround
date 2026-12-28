@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Badge } from "@partyround/ui/badge";
+
   type Props = {
     href: string;
     title: string;
@@ -24,7 +26,7 @@
   </div>
   <div class="mode-card__row">
     <h3>{title}</h3>
-    <span class="mode-card__pill">{pill}</span>
+    <Badge variant="success">{pill}</Badge>
   </div>
   <p>{body}</p>
   <div class="mode-card__meta">
@@ -65,7 +67,7 @@
     aspect-ratio: 16 / 9;
     margin-bottom: var(--space-2);
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 45%, oklch(0.3 0.03 50), oklch(0.18 0.006 60) 70%);
+    background: var(--color-stage);
     border-radius: var(--radius-lg);
   }
 
@@ -98,15 +100,6 @@
     font-size: var(--text-title-2);
     font-weight: var(--text-title-2--font-weight);
     letter-spacing: var(--text-title-2--letter-spacing);
-  }
-
-  .mode-card__pill {
-    padding: var(--space-0_5) var(--space-2);
-    color: var(--color-success);
-    font-size: var(--text-caption);
-    font-weight: var(--font-weight-medium);
-    background: var(--color-success-soft);
-    border-radius: var(--radius-full);
   }
 
   p {

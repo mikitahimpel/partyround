@@ -134,6 +134,7 @@
   --color-surface-raised: oklch(1 0 0);
   --color-surface-overlay: oklch(1 0 0);
   --color-surface-sunken: oklch(0.945 0.004 75);
+  --color-stage: oklch(0.19 0.004 75);
   --color-fill: oklch(0 0 0 / 0.04);
   --color-fill-hover: oklch(0 0 0 / 0.07);
   --color-fill-active: oklch(0 0 0 / 0.1);
@@ -185,6 +186,7 @@
     --color-surface-raised: oklch(0.215 0.004 75);
     --color-surface-overlay: oklch(0.235 0.004 75);
     --color-surface-sunken: oklch(0.135 0.004 75);
+    --color-stage: oklch(0.19 0.004 75);
     --color-fill: oklch(1 0 0 / 0.06);
     --color-fill-hover: oklch(1 0 0 / 0.09);
     --color-fill-active: oklch(1 0 0 / 0.13);
@@ -236,6 +238,7 @@
   --color-surface-raised: oklch(0.215 0.004 75);
   --color-surface-overlay: oklch(0.235 0.004 75);
   --color-surface-sunken: oklch(0.135 0.004 75);
+  --color-stage: oklch(0.19 0.004 75);
   --color-fill: oklch(1 0 0 / 0.06);
   --color-fill-hover: oklch(1 0 0 / 0.09);
   --color-fill-active: oklch(1 0 0 / 0.13);

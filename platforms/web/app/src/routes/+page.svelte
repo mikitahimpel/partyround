@@ -68,21 +68,18 @@
 
   const steps = $derived([
     {
-      num: "01",
       title: m.landing_home_how_step_1_title(),
       copy: m.landing_home_how_step_1_copy(),
       image: "/images/props/landing-how-open-room.png",
       webpImage: "/images/props/landing-how-open-room.webp",
     },
     {
-      num: "02",
       title: m.landing_home_how_step_2_title(),
       copy: m.landing_home_how_step_2_copy(),
       image: "/images/props/landing-how-gather-seats.png",
       webpImage: "/images/props/landing-how-gather-seats.webp",
     },
     {
-      num: "03",
       title: m.landing_home_how_step_3_title(),
       copy: m.landing_home_how_step_3_copy(),
       image: "/images/props/landing-how-run-round.png",
