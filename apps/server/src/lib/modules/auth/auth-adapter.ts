@@ -36,10 +36,8 @@ export class AuthAdapter extends Context.Service<AuthAdapter, BetterAuthInstance
   "AuthAdapter",
 ) {}
 
-const defaultTrustedOrigins = [
-  "https://partyround.gimpelllll.workers.dev",
-  "https://partyround.app",
-];
+// partyround.app belongs to someone else; only the origin this stack deploys to is trusted.
+const defaultTrustedOrigins = ["https://partyround.gimpelllll.workers.dev"];
 
 const localTrustedOrigins = ["http://localhost:5173", "http://localhost:5179"];
 
