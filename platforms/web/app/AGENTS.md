@@ -78,6 +78,12 @@ Classes passed to a shadcn-style child component (e.g. `<Button class="...">`, `
 
 For descendant selectors that need to reach into a child component's rendered DOM (e.g. `[data-slot="card-header"]`), use the `:global(...)` modifier on the inner selector: `.parent :global([data-slot="card-header"])`.
 
+## Security
+
+SvelteKit's CSRF origin check is off (`csrf.trustedOrigins: ["*"]` in `vite.config.ts`) so OAuth
+clients can reach the token endpoint through `/api`. Do not add form actions or remote functions
+without restoring it for them.
+
 ## Testing
 
 - Use `@testing-library/svelte`.
