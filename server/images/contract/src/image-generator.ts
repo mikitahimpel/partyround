@@ -10,7 +10,7 @@ export type ImageGeneratorShape = {
   readonly generate: (prompt: string) => Effect.Effect<GeneratedImage, ImageGenerationError>;
 };
 
-/** Draws a picture for a prompt: Gemini when a Google AI key is set, a placeholder otherwise. */
+/** Draws a picture for a prompt: Gemini when a Google AI key is set, refused otherwise. */
 export class ImageGenerator extends Context.Service<ImageGenerator, ImageGeneratorShape>()(
   "ImageGenerator",
 ) {}

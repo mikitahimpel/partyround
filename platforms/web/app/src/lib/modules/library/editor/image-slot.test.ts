@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import RegistryScope from "$lib/core/registry-scope.test-wrapper.svelte";
 import { makeTestRegistry } from "$lib/core/test-registry.test-support";
+import { capabilitiesAtom } from "$lib/core";
 import ImageSlot from "./image-slot.svelte";
 
 const IMAGE_ID = "0b5d6c1e-1d2a-4c3b-8f4e-5a6b7c8d9e0f";
@@ -17,8 +18,13 @@ const stored = {
   createdAt: 1,
 };
 
-const renderSlot = (props: Record<string, unknown>, respond = () => Response.json(stored)) => {
+const renderSlot = (
+  props: Record<string, unknown>,
+  respond = () => Response.json(stored),
+  imageGeneration = true,
+) => {
   const { registry, requests } = makeTestRegistry(respond);
+  registry.set(capabilitiesAtom, { imageGeneration });
   const onChange = vi.fn();
   render(RegistryScope, {
     props: {
@@ -77,5 +83,11 @@ describe("ImageSlot", () => {
     expect(onChange).toHaveBeenLastCalledWith({ imageId: IMAGE_ID, alt: "A red fox" });
     await fireEvent.click(screen.getByRole("button", { name: /remove picture/i }));
     expect(onChange).toHaveBeenLastCalledWith(undefined);
+  });
+  test("offers only uploads when the API has no image model", () => {
+    renderSlot({ prompt: "A lighthouse at dusk" }, undefined, false);
+
+    expect(screen.queryByRole("button", { name: /draw picture/i })).toBeNull();
+    expect(screen.getByRole("button", { name: /add picture/i })).toBeTruthy();
   });
 });

@@ -50,12 +50,13 @@ const aiModel = Config.all({
 
 type AiKeys = Config.Success<typeof aiModel>;
 
+// Text comes from Claude; Gemini writes text only where no Anthropic key is set.
 export const selectAiModel = (keys: AiKeys): Option.Option<AiModelConfig> => {
-  if (Option.isSome(keys.google)) {
-    return Option.some({ provider: "google", apiKey: Redacted.value(keys.google.value) });
+  if (Option.isSome(keys.anthropic)) {
+    return Option.some({ provider: "anthropic", apiKey: Redacted.value(keys.anthropic.value) });
   }
-  return Option.map(keys.anthropic, (key) => ({
-    provider: "anthropic" as const,
+  return Option.map(keys.google, (key) => ({
+    provider: "google" as const,
     apiKey: Redacted.value(key),
   }));
 };
@@ -75,7 +76,8 @@ const imageModel = Config.all({
   model: Config.String("IMAGE_MODEL").pipe(Config.withDefault(DEFAULT_IMAGE_MODEL)),
 });
 
-// Pictures come from Google's image model; without its key, local dev draws placeholders.
+// Pictures come from Google's image model; without its key there is no drawing, and the web app
+// hides the button (the web Worker's IMAGE_GENERATION flag).
 export class ImageConfig extends Context.Service<
   ImageConfig,
   { readonly model: Option.Option<ImageModelConfig> }

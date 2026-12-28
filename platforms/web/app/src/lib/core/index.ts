@@ -27,3 +27,4 @@ export {
   rememberGuestName,
 } from "./guest";
 export { ConsentFailed, consentAtom, oauthClientAtom, type OAuthClientInfo } from "./oauth-actions";
+export { capabilitiesAtom, setCapabilities, type Capabilities } from "./capabilities";

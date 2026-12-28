@@ -10,7 +10,8 @@ export type ImageModelConfig = {
 };
 
 // Nano Banana 2, listed as stable in the Gemini API models page (checked December 2026).
-export const DEFAULT_IMAGE_MODEL = "gemini-3.1-flash-image";
+// Nano Banana 2 Lite: about $0.034 a 1K picture.
+export const DEFAULT_IMAGE_MODEL = "gemini-3.1-flash-lite-image";
 const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 // Cards and the TV stage are landscape; 1K is the model's default size and well under 5 MB.
 const ASPECT_RATIO = "4:3";
@@ -92,5 +93,14 @@ export const imageGeneratorPlaceholder = Layer.succeed(
   ImageGenerator.of({
     generate: (prompt) =>
       Effect.succeed({ bytes: placeholderPng(prompt), contentType: "image/png" }),
+  }),
+);
+
+/** No image model configured: every drawing request is refused, and the app hides the button. */
+export const imageGeneratorUnavailable = Layer.succeed(
+  ImageGenerator,
+  ImageGenerator.of({
+    generate: () =>
+      Effect.fail(new ImageGenerationError({ message: "No image model is configured" })),
   }),
 );

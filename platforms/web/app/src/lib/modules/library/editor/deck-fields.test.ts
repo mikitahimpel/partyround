@@ -2,12 +2,14 @@ import { describe, expect, test } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import RegistryScope from "$lib/core/registry-scope.test-wrapper.svelte";
 import { makeTestRegistry } from "$lib/core/test-registry.test-support";
+import { capabilitiesAtom } from "$lib/core";
 import DeckFields from "./deck-fields.svelte";
 
 const fox = { imageId: "0b5d6c1e-1d2a-4c3b-8f4e-5a6b7c8d9e0f", alt: "A fox" };
 
 const renderDeck = (deck: Record<string, unknown>) => {
   const { registry } = makeTestRegistry();
+  registry.set(capabilitiesAtom, { imageGeneration: true });
   const content = {
     deck: { id: "zoo", title: "Zoo", locale: "en", candidates: [], clues: [], ...deck },
   };

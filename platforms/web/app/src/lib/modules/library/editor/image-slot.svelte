@@ -19,6 +19,7 @@
   import { Alert } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
+  import { capabilitiesAtom } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -41,6 +42,9 @@
   const uploadState = $derived(fromAtom(uploadStateAtom(slotKey)).current);
   const src = $derived(image === undefined ? undefined : fromAtom(imageSrcAtom(image.imageId)).current);
   const busy = $derived(isBusy(uploadState));
+  // Drawing needs the API's image model; without it only uploads are offered.
+  const capabilities = fromAtom(capabilitiesAtom);
+  const canDraw = $derived(capabilities.current.imageGeneration);
 
   let input = $state<HTMLInputElement>();
   let dragging = $state(false);
@@ -169,6 +173,7 @@
       >
         <ImagePlus aria-hidden="true" />
       </Button>
+      {#if canDraw}
       <Button
         variant="ghost"
         size="icon-sm"
@@ -179,6 +184,7 @@
       >
         <Sparkles aria-hidden="true" />
       </Button>
+      {/if}
     </div>
   {:else}
     <div class="slot__empty">
@@ -186,6 +192,7 @@
         <ImagePlus aria-hidden="true" />
         {m.library_image_add()}
       </Button>
+      {#if canDraw}
       <Button
         variant="ghost"
         size="sm"
@@ -196,6 +203,7 @@
         <Sparkles aria-hidden="true" />
         {m.library_image_generate()}
       </Button>
+      {/if}
       <span class="slot__hint">{dragging ? m.library_image_drop_here() : m.library_image_drop_hint()}</span>
     </div>
   {/if}
