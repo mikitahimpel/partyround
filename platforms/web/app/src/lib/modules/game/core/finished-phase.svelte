@@ -16,7 +16,7 @@
     /** Every player's final rank. Places up to third take the podium, the rest a list. */
     standings?: ReadonlyArray<RankedStanding>;
     body?: Snippet;
-    /** Game actions shown beside "Back to Dashboard", such as playing again. */
+    /** Game actions shown beside "Back to dashboard", such as playing again. */
     actions?: Snippet;
   };
 

@@ -25,7 +25,7 @@ describe("RoomCreateForm", () => {
   test("renders seat stepper input", () => {
     render(RoomCreateFormWrapper);
 
-    expect(screen.getByLabelText("Max Players")).toBeTruthy();
+    expect(screen.getByLabelText("Max players")).toBeTruthy();
   });
 
   test("renders decrease and increase seat buttons", () => {
