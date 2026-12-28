@@ -63,7 +63,8 @@
 
   @media (min-width: 900px) {
     .cta-band__card {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-12);
     }
   }
 
@@ -98,22 +99,23 @@
     margin-top: var(--space-2);
   }
 
+  /* The prop stands on the card itself, as the props do in the other sections; it is a
+     cut-out, so it needs no box of its own. */
   .cta-band__art {
     display: none;
   }
 
   @media (min-width: 900px) {
     .cta-band__art {
-      display: block;
-      overflow: hidden;
-      background: var(--color-stage);
-      border-radius: var(--radius-xl);
+      display: grid;
+      place-items: center;
     }
   }
 
   .cta-band__art img {
     display: block;
     width: 100%;
+    max-width: 22rem;
     height: auto;
   }
 </style>

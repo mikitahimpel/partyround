@@ -143,10 +143,10 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artSrc="/images/props/invite-code-tile.png"
-    artWebpSrc="/images/props/invite-code-tile.webp"
-    artWidth="1536"
-    artHeight="1024"
+    artSrc="/images/props/invite-code-tile-cutout.png"
+    artWebpSrc="/images/props/invite-code-tile-cutout.webp"
+    artWidth="914"
+    artHeight="680"
   >
     {#snippet actions()}
       <Button href="/signup" size="lg" rel="nofollow">

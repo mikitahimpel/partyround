@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="face" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#4fbfb9"/><stop offset="0.5" stop-color="#00a099"/><stop offset="1" stop-color="#00807a"/></linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#68b0ae"/><stop offset="0.5" stop-color="#35908e"/><stop offset="1" stop-color="#137170"/></linearGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fadb90"/><stop offset="0.45" stop-color="#d5a13c"/><stop offset="1" stop-color="#7b5117"/></linearGradient>
-    <linearGradient id="glyph" x1="0" y1="36" x2="0" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffa9b6"/><stop offset="0.55" stop-color="#fd8295"/><stop offset="1" stop-color="#da6377"/></linearGradient>
+    <linearGradient id="glyph" x1="0" y1="36" x2="0" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffeb"/><stop offset="0.55" stop-color="#f6e6c7"/><stop offset="1" stop-color="#d5c6a7"/></linearGradient>
     <radialGradient id="gloss" cx="0.3" cy="0.18" r="0.55">
       <stop offset="0" stop-color="#fff" stop-opacity="0.5"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -12,13 +12,13 @@
   <ellipse cx="66" cy="119" rx="48" ry="6.5" fill="#000" opacity="0.55" filter="url(#contact)"/>
   <rect x="9" y="17" width="110" height="102" rx="31" fill="#1a2026"/>
   <rect x="9" y="9" width="110" height="104" rx="31" fill="url(#rim)"/>
-  <rect x="15.5" y="15.5" width="97" height="91" rx="25" fill="#005350"/>
+  <rect x="15.5" y="15.5" width="97" height="91" rx="25" fill="#004746"/>
   <rect x="15.5" y="14" width="97" height="90" rx="25" fill="url(#face)"/>
   <rect x="15.5" y="14" width="97" height="90" rx="25" fill="url(#gloss)"/>
   <g transform="translate(0 3)" opacity="0.55">
-    <path d="M49 47a15 15 0 1 1 21.5 13.4c-4.6 2.3-6.5 5-6.5 10" fill="none" stroke="#005350"
+    <path d="M49 47a15 15 0 1 1 21.5 13.4c-4.6 2.3-6.5 5-6.5 10" fill="none" stroke="#004746"
       stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="64" cy="86" r="7" fill="#005350"/></g>
+    <circle cx="64" cy="86" r="7" fill="#004746"/></g>
   <g>
     <path d="M49 47a15 15 0 1 1 21.5 13.4c-4.6 2.3-6.5 5-6.5 10" fill="none" stroke="url(#glyph)"
       stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
