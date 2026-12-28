@@ -13,21 +13,23 @@ A SvelteKit and Cloudflare app for live party games. The web app, Hono API, Dura
 pnpm install
 ```
 
-Copy the root example env once and keep local secrets there:
+Secrets come from Proton Pass: `pnpm dev` runs Alchemy through
+`pp run --env-file .env.pass`, which resolves the `pass://PartyRound/Local Development/...`
+references (vaults, items and CI: [docs/secrets.md](docs/secrets.md)). Plain local settings go in
+`.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-Optional AI features use worker secrets. The server selects the AI provider from the configured
-key: `GOOGLE_AI_API_KEY` uses Gemini, `ANTHROPIC_API_KEY` uses Claude, and Google is preferred
-when both are present.
+AI features use worker secrets: `ANTHROPIC_API_KEY` writes text with Claude Haiku 5.5, and
+`GOOGLE_AI_API_KEY` draws pictures with Gemini (it writes text only where no Anthropic key is set).
 
 - `BETTER_AUTH_SECRET` for stable session signing in real environments
 - `BETTER_AUTH_URL` for the deployed app origin, `https://partyround.day/api/auth` in production
 - `BETTER_AUTH_TRUSTED_ORIGINS` for additional browser origins, as a comma-separated list
-- `GOOGLE_AI_API_KEY` for quiz and role generation
-- `ANTHROPIC_API_KEY` as the fallback AI provider
+- `ANTHROPIC_API_KEY` for quiz and role generation
+- `GOOGLE_AI_API_KEY` for pictures; without it the editors hide "Draw picture"
 
 Without an AI key, the core room and game flows still build and run, while AI generation endpoints return service unavailable. Set `BETTER_AUTH_SECRET` before inviting real users.
 
@@ -37,7 +39,8 @@ Without an AI key, the core room and game flows still build and run, while AI ge
 pnpm dev
 ```
 
-Alchemy loads the root `.env` automatically for optional local worker secrets such as AI keys.
+Alchemy loads the root `.env` automatically for plain local settings; secrets come from
+`.env.pass`.
 Run `pnpm auth:cloudflare` once to add Cloudflare to your Alchemy profile.
 
 Alchemy starts the API Worker with D1, R2, and the room Durable Object on
@@ -69,14 +72,8 @@ Each task is declared in `vite.config.ts` under `run.tasks` and cached by Vite+ 
 
 GitHub Actions runs the full quality gate on pull requests, pushes to `main`, and manual dispatches. A production deploy runs after CI succeeds on `main`, or from the manual Deploy workflow.
 
-Configure these repository secrets before using deployment:
-
-- `CLOUDFLARE_API_TOKEN` for Alchemy/Cloudflare authentication
-- `CLOUDFLARE_ACCOUNT_ID` to pin the Cloudflare account used by CI
-
-The deploy workflow also forwards optional runtime worker secrets listed in Setup above when they
-exist as GitHub secrets. Add `GOOGLE_AI_API_KEY` to deploy Gemini-backed AI generation, or
-`ANTHROPIC_API_KEY` to deploy Claude-backed generation.
+The deploy workflow reads every secret from Proton Pass with the `production` environment's one
+GitHub secret, `PROTON_PASS_PERSONAL_ACCESS_TOKEN` ([docs/secrets.md](docs/secrets.md)).
 
 ## Database
 

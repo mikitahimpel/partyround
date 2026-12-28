@@ -1,5 +1,7 @@
 # Operations
 
+Secrets, the vaults and the CI token: [secrets.md](secrets.md).
+
 ## Image sweep
 
 Pack pictures live as an `images` row in D1 plus their bytes in the `partyround-images` R2
