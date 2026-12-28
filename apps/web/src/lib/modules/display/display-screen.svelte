@@ -2,7 +2,7 @@
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
   import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
-  import { displayPairingAtom } from "@partyround/client-session";
+  import { displayPairingAtom, sessionConfigAtom } from "@partyround/client-session";
   import {
     browserSurface,
     demoScreenAtom,
@@ -13,6 +13,7 @@
     linksOf,
     makeLiveScreenAtom,
     nowAtom,
+    picturesFor,
     statusLooksFor,
     type DisplayMode,
   } from "@partyround/display-screen";
@@ -20,6 +21,7 @@
   import DisplayChrome from "./browser/display-chrome.svelte";
   import SelfPair from "./browser/self-pair.svelte";
   import DisplayCanvas from "./kit/display-canvas.svelte";
+  import { setPictures } from "./kit/pictures";
   import { browserStore } from "./display-storage";
   import DisplayView from "./screens/display-view.svelte";
 
@@ -39,6 +41,8 @@
 
   const registry = getAtomRegistry();
   const looks = statusLooksFor(browserSurface);
+  // The API's address is fixed for the page's life, so the stages read pictures from it once.
+  setPictures(picturesFor(registry.get(sessionConfigAtom)));
   const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));
   const screenAtom = $derived(mode._tag === "Demo" ? demoScreenAtom : liveScreenAtom);
   const playing = $derived(fromAtom(screenAtom, registry));

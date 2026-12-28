@@ -8,11 +8,17 @@
   import type { QuizView } from "@partyround/game-quiz";
   import {
     answerTokens,
+    hasPictureOptions,
     lockedInLabel,
+    questionTextRole,
     quizBoard,
     rightLabel,
+    upcomingStagePictures,
     watcherModel,
   } from "@partyround/game-quiz-display";
+  import { preloadImages } from "$lib/modules/game/core";
+  import { usePictureUrls } from "../../kit/pictures";
+  import StagePicture from "../../kit/stage-picture.svelte";
   import PlayerTokens from "../../kit/player-tokens.svelte";
   import PropMoment from "../../kit/prop-moment.svelte";
   import Prop from "../../kit/prop.svelte";
@@ -22,6 +28,11 @@
   import QuizOptions from "./quiz-options.svelte";
 
   const CARD_STACK_BOX = { width: 380, height: 380 };
+  // Picture answers need the height: the question row gives up a third of its own.
+  const COMPACT_STACK_BOX = { width: 260, height: 260 };
+  const QUESTION_PICTURE = { width: 400, height: 300 };
+  const COMPACT_QUESTION_PICTURE = { width: 320, height: 240 };
+  const PICTURE_RADIUS = 32;
   const PUCK_SIZE = 260;
   // Room for the tokens beside the "locked in" note at the bottom of the frame.
   const TOKEN_ROW_WIDTH = 1300;
@@ -38,6 +49,13 @@
 
   const question = $derived(watcherModel(view, seats).currentQuestion);
   const tokens = $derived(answerTokens(view, seats));
+  const compact = $derived(question !== undefined && hasPictureOptions(question));
+  const urlOf = usePictureUrls();
+
+  $effect(() => {
+    const urls = upcomingStagePictures(view).map((image) => urlOf(image.imageId));
+    preloadImages(urls.filter((url) => url !== undefined));
+  });
   const standings = $derived(
     rankedRows(boardRows(quizBoard(view, seats))).slice(0, STANDING_ROWS),
   );
@@ -71,14 +89,25 @@
 {:else if view._tag === "Answering"}
   <div class="stage">
     <div class="question-row">
-      <Prop name="question-card-stack" box={CARD_STACK_BOX} style="margin-left: -30px">
+      <Prop
+        name="question-card-stack"
+        box={compact ? COMPACT_STACK_BOX : CARD_STACK_BOX}
+        style="margin-left: -30px"
+      >
         {#snippet face()}
           {@render questionNumber(view.index, view.questions.length)}
         {/snippet}
       </Prop>
-      <StageText role="headline" lines={3} style="flex: 1; min-width: 0">
+      <StageText role={questionTextRole(question)} lines={3} style="flex: 1; min-width: 0">
         {question?.question ?? ""}
       </StageText>
+      {#if question?.image !== undefined}
+        <StagePicture
+          image={question.image}
+          size={compact ? COMPACT_QUESTION_PICTURE : QUESTION_PICTURE}
+          radius={PICTURE_RADIUS}
+        />
+      {/if}
       {#if timerEndsAt !== null}
         <TimerPuck endsAt={timerEndsAt} {now} size={PUCK_SIZE} />
       {/if}

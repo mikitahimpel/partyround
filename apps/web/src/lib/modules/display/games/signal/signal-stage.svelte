@@ -1,11 +1,13 @@
 <script lang="ts">
   import { playerColor, seatName, stageColors, type Seats } from "@partyround/display-model";
   import type { SignalView } from "@partyround/game-signal";
+  import type { ImageRef } from "@partyround/schema";
   import { awardLine, guesserTokens, lockedLabel } from "@partyround/game-signal-display";
   import FacePill from "../../kit/face-pill.svelte";
   import { itemIn } from "../../kit/motion";
   import PlayerTokens from "../../kit/player-tokens.svelte";
   import PropMoment from "../../kit/prop-moment.svelte";
+  import StagePicture from "../../kit/stage-picture.svelte";
   import StageText from "../../kit/stage-text.svelte";
   import TimerPuck from "../../kit/timer-puck.svelte";
   import SignalWords from "./signal-words.svelte";
@@ -14,12 +16,20 @@
   const TOKEN_ROW_WIDTH = 1300;
   const AWARD_HEIGHT = 84;
   const AWARD_STAGGER_MS = 80;
+  // The signal's picture stands where the timer stood while clues were coming in.
+  const TARGET_PICTURE = { width: 320, height: 240 };
+  const PICTURE_RADIUS = 28;
 
   type Props = { view: SignalView; seats: Seats; now: number };
   let { view, seats, now }: Props = $props();
 </script>
 
-{#snippet heading(title: string, detail: string, endsAt: number | undefined)}
+{#snippet heading(
+  title: string,
+  detail: string,
+  endsAt: number | undefined,
+  picture: ImageRef | undefined = undefined,
+)}
   <div class="heading">
     <div class="heading-copy">
       <StageText role="headline" lines={2}>{title}</StageText>
@@ -27,6 +37,9 @@
     </div>
     {#if endsAt !== undefined}
       <TimerPuck {endsAt} {now} size={PUCK_SIZE} />
+    {/if}
+    {#if picture !== undefined}
+      <StagePicture image={picture} size={TARGET_PICTURE} radius={PICTURE_RADIUS} />
     {/if}
   </div>
 {/snippet}
@@ -66,7 +79,12 @@
   {const target = $derived(view.round.candidates[view.targetIndex] ?? "")}
   {const scored = $derived(view.awards.filter((award) => award.points > 0))}
   <div class="stage">
-    {@render heading(`The signal was “${target}”`, "Points for every quick guess.", undefined)}
+    {@render heading(
+      `The signal was “${target}”`,
+      "Points for every quick guess.",
+      undefined,
+      view.targetImage,
+    )}
     <SignalWords clues={view.clues} words={view.round.candidates} targetIndex={view.targetIndex} />
     {#if scored.length === 0}
       <div class="awards">
