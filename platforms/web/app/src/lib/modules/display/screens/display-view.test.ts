@@ -26,7 +26,7 @@ describe("DisplayView", () => {
   test("asks for the pairing code and offers the demo", () => {
     const pairing = TvScreen.Pairing({
       code: "K7Q2",
-      pairUrl: "https://partyround.app/app/pair?code=K7Q2",
+      pairUrl: "https://partyround.day/app/pair?code=K7Q2",
       expiresAt: NOW + 65_000,
     });
     renderScreen(pairing, "/display?demo=1");
