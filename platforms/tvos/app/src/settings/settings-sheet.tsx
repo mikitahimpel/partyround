@@ -2,8 +2,18 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import { QrCode, stageColors, stageType, tvSafeArea } from "@partyround/tvos-ui";
 import { uiLocales } from "@partyround/schema";
 import Constants from "expo-constants";
-import { useState } from "react";
-import { Alert, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Alert,
+  BackHandler,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TVEventControl,
+  TVFocusGuideView,
+  View,
+} from "react-native";
+import Animated, { ReduceMotion, SlideInRight, SlideOutRight } from "react-native-reanimated";
 
 import { hostOf } from "@partyround/client-display";
 import { languageNames, type TvCopy } from "../i18n/tv-copy.ts";
@@ -16,6 +26,28 @@ const WEBSITE_URL = "https://partyround.day";
 // Wide enough for the longest Russian row; the game stays in view to its left.
 const PANEL_WIDTH = 860;
 const WEBSITE_QR_SIZE = 200;
+const SLIDE_MS = 260;
+
+const panelEnter = SlideInRight.duration(SLIDE_MS).reduceMotion(ReduceMotion.System);
+const panelExit = SlideOutRight.duration(SLIDE_MS).reduceMotion(ReduceMotion.System);
+
+/**
+ * While settings are open, Menu belongs to them: it steps back a page, then closes them.
+ * Closed, the app gives Menu back to tvOS, which leaves the app as usual.
+ */
+function useMenuKey(onMenu: () => void) {
+  useEffect(() => {
+    TVEventControl.enableTVMenuKey();
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      onMenu();
+      return true;
+    });
+    return () => {
+      subscription.remove();
+      TVEventControl.disableTVMenuKey();
+    };
+  }, [onMenu]);
+}
 
 type Page = "settings" | "language";
 
@@ -101,26 +133,24 @@ type SettingsSheetProps = {
   readonly onPairAgain: () => void;
 };
 
-/**
- * Settings slide over the right of the screen; the room keeps playing, undimmed, to the left.
- * Menu steps back from a list of choices, then closes; tvOS then returns focus to the button.
- */
-export function SettingsSheet({ visible, pairedRoom, onClose, onPairAgain }: SettingsSheetProps) {
+type OpenSheetProps = Omit<SettingsSheetProps, "visible">;
+
+function OpenSheet({ pairedRoom, onClose, onPairAgain }: OpenSheetProps) {
   const copy = useTvCopy().settings;
   const [page, setPage] = useState<Page>("settings");
-  const close = () => {
-    setPage("settings");
-    onClose();
-  };
-  const back = () => (page === "settings" ? close() : setPage("settings"));
+  const back = useCallback(
+    () => (page === "settings" ? onClose() : setPage("settings")),
+    [page, onClose],
+  );
+  useMenuKey(back);
   const pairAgain = () => {
-    close();
+    onClose();
     onPairAgain();
   };
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={back}>
-      <View style={styles.backdrop}>
-        <View style={styles.panel}>
+    <View style={styles.backdrop} pointerEvents="box-none">
+      <Animated.View entering={panelEnter} exiting={panelExit} style={styles.panel}>
+        <TVFocusGuideView autoFocus trapFocusUp trapFocusDown trapFocusLeft trapFocusRight>
           <Text style={styles.title}>{page === "settings" ? copy.title : copy.language}</Text>
           <ScrollView contentContainerStyle={styles.list}>
             {page === "settings" ? (
@@ -133,15 +163,23 @@ export function SettingsSheet({ visible, pairedRoom, onClose, onPairAgain }: Set
               <LanguagePage />
             )}
           </ScrollView>
-        </View>
-      </View>
-    </Modal>
+        </TVFocusGuideView>
+      </Animated.View>
+    </View>
   );
+}
+
+/**
+ * Settings slide over the right of the screen, drawn in the same tree as the room, which keeps
+ * playing, undimmed, to the left. Each opening starts on the main list.
+ */
+export function SettingsSheet({ visible, ...sheet }: SettingsSheetProps) {
+  return visible ? <OpenSheet {...sheet} /> : null;
 }
 
 const styles = StyleSheet.create({
   // Transparent on purpose: the room stays as bright as it was, only the panel covers it.
-  backdrop: { flex: 1, flexDirection: "row", justifyContent: "flex-end" },
+  backdrop: { ...StyleSheet.absoluteFill, flexDirection: "row", justifyContent: "flex-end" },
   panel: {
     width: PANEL_WIDTH,
     backgroundColor: stageColors.card,
@@ -151,9 +189,13 @@ const styles = StyleSheet.create({
     paddingBottom: tvSafeArea.bottom,
     paddingLeft: 56,
     paddingRight: tvSafeArea.horizontal,
-    gap: 36,
   },
-  title: { ...stageType.title, color: stageColors.text, paddingHorizontal: 28 },
+  title: {
+    ...stageType.title,
+    color: stageColors.text,
+    paddingHorizontal: 28,
+    marginBottom: 36,
+  },
   list: { gap: 40, paddingVertical: 12 },
   website: { flexDirection: "row", alignItems: "center", gap: 32, paddingHorizontal: 28 },
   websiteNote: {

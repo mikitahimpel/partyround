@@ -1,4 +1,4 @@
-import { useAtomSet } from "@effect/atom-react";
+import { useAtom } from "@effect/atom-react";
 import { stageColors, useSpringTo } from "@partyround/tvos-ui";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
@@ -18,13 +18,16 @@ const LABEL_FONT_SIZE = 26;
  */
 export function SettingsButton() {
   const copy = useTvCopy();
-  const open = useAtomSet(settingsOpenAtom);
+  const [open, setOpen] = useAtom(settingsOpenAtom);
   const [focused, setFocused] = useState(false);
   const scale = useSpringTo(focused ? FOCUSED_SCALE : RESTING_SCALE);
   const lift = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Pressable
-      onPress={() => open(true)}
+      onPress={() => setOpen(true)}
+      // Out of reach while the panel is open; preferred again once it closes, so focus returns.
+      focusable={!open}
+      hasTVPreferredFocus={!open}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       accessibilityRole="button"
