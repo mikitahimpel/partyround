@@ -10,6 +10,8 @@
     height?: number | string;
     loading?: "eager" | "lazy";
     fetchpriority?: "high" | "low" | "auto";
+    /** Keep the art above the overlay chip, for a flat drawing whose details would hide under it. */
+    clearOverlay?: boolean;
     children?: Snippet;
   };
 
@@ -22,11 +24,14 @@
     height = 1024,
     loading = "lazy",
     fetchpriority,
+    clearOverlay = false,
     children,
   }: Props = $props();
 </script>
 
-<div class="scene-card {className}" aria-hidden={alt ? undefined : true}>
+<div
+  class={["scene-card", clearOverlay && "scene-card--clear-overlay", className]}
+  aria-hidden={alt ? undefined : true}>
   <picture class="scene-card__picture">
     {#if webpSrc}
       <source srcset={webpSrc} type="image/webp" />
@@ -51,13 +56,11 @@
   /* The illustrations are rendered on a dark set, so the stage stays dark in both themes:
      it reads as a screen showing the game, not as page chrome. */
   .scene-card {
-    --scene-backdrop: oklch(0.19 0.006 60);
-    --scene-glow: oklch(0.32 0.03 50);
     position: relative;
     width: 100%;
     aspect-ratio: 1.07 / 1;
     overflow: hidden;
-    background: radial-gradient(ellipse at 40% 40%, var(--scene-glow), var(--scene-backdrop) 70%);
+    background: var(--color-stage);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
     box-shadow: var(--shadow-lg);
@@ -68,6 +71,11 @@
     inset: 4% 4% 2%;
     display: grid;
     place-items: center;
+  }
+
+  /* The overlay chip is about 6.5rem tall and sits a spacing step above the bottom edge. */
+  .scene-card--clear-overlay .scene-card__picture {
+    inset: 4% 4% 7.5rem;
   }
 
   .scene-card__img {

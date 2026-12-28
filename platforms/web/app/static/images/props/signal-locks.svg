@@ -1,37 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="170 200 684 720" width="684" height="720" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 525" width="840" height="525" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
   <title>The target word revealed with the players who locked it and when</title>
-  <g transform="translate(512 360) rotate(-3)">
-    <rect x="-296" y="-104" width="600" height="220" rx="44" fill="#1a1714" opacity="0.35"/>
-    <rect x="-300" y="-120" width="600" height="220" rx="44" fill="#e5552f"/>
-    <text x="-250" y="-40" font-size="34" font-weight="600" fill="#ffd9c9">The word was</text>
-    <text x="-250" y="50" font-size="88" font-weight="750" fill="#fff6ee">Kettle</text>
-    <circle cx="210" cy="-10" r="52" fill="#fff6ee"/>
-    <path d="M186 -10 l18 18 l34 -38" fill="none" stroke="#e5552f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#141210">
+    <rect x="120" y="48" width="600" height="160" rx="28"/>
+    <rect x="120" y="228" width="600" height="80" rx="28"/>
+    <rect x="120" y="320" width="600" height="80" rx="28"/>
+    <rect x="120" y="412" width="600" height="80" rx="28"/>
   </g>
-  <g transform="translate(512 640)">
-    <g transform="translate(-300 -60)">
-      <rect x="0" y="0" width="600" height="96" rx="48" fill="#f6f1e8"/>
-      <circle cx="48" cy="48" r="32" fill="#ef7a54"/>
-      <text x="48" y="60" font-size="30" font-weight="700" fill="#2a2520" text-anchor="middle">AN</text>
-      <text x="100" y="60" font-size="34" font-weight="650" fill="#2a2520">Ana</text>
-      <text x="300" y="60" font-size="30" font-weight="500" fill="#8a8178">after clue 1</text>
-      <text x="560" y="60" font-size="34" font-weight="700" fill="#2f8a4f" text-anchor="end">+3</text>
-    </g>
-    <g transform="translate(-300 56)">
-      <rect x="0" y="0" width="600" height="96" rx="48" fill="#f6f1e8"/>
-      <circle cx="48" cy="48" r="32" fill="#f0d264"/>
-      <text x="48" y="60" font-size="30" font-weight="700" fill="#2a2520" text-anchor="middle">BE</text>
-      <text x="100" y="60" font-size="34" font-weight="650" fill="#2a2520">Ben</text>
-      <text x="300" y="60" font-size="30" font-weight="500" fill="#8a8178">after clue 2</text>
-      <text x="560" y="60" font-size="34" font-weight="700" fill="#2f8a4f" text-anchor="end">+2</text>
-    </g>
-    <g transform="translate(-300 172)">
-      <rect x="0" y="0" width="600" height="96" rx="48" fill="#3a332d"/>
-      <circle cx="48" cy="48" r="32" fill="#5eb9d8"/>
-      <text x="48" y="60" font-size="30" font-weight="700" fill="#2a2520" text-anchor="middle">CL</text>
-      <text x="100" y="60" font-size="34" font-weight="650" fill="#f6f1e8">Cleo</text>
-      <text x="300" y="60" font-size="30" font-weight="500" fill="#a89e93">Candle</text>
-      <text x="560" y="60" font-size="34" font-weight="700" fill="#a89e93" text-anchor="end">0</text>
-    </g>
+  <rect x="120" y="40" width="600" height="160" rx="28" fill="#e5552f"/>
+  <text x="152" y="96" font-size="26" font-weight="600" fill="#ffd9c9">The word was</text>
+  <text x="152" y="166" font-size="64" font-weight="700" fill="#fff6ee">Kettle</text>
+  <circle cx="648" cy="120" r="40" fill="#fff6ee"/>
+  <path d="M630 120 l13 13 l25 -28" fill="none" stroke="#e5552f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#f6f1e8">
+    <rect x="120" y="220" width="600" height="80" rx="28"/>
+    <rect x="120" y="312" width="600" height="80" rx="28"/>
+  </g>
+  <rect x="120" y="404" width="600" height="80" rx="28" fill="#3a332d"/>
+  <circle cx="164" cy="260" r="24" fill="#ef7a54"/>
+  <circle cx="164" cy="352" r="24" fill="#f0d264"/>
+  <circle cx="164" cy="444" r="24" fill="#5eb9d8"/>
+  <g font-size="18" font-weight="700" fill="#2a2520" text-anchor="middle">
+    <text x="164" y="266">AN</text>
+    <text x="164" y="358">BE</text>
+    <text x="164" y="450">CL</text>
+  </g>
+  <g font-size="28" font-weight="600">
+    <text x="204" y="270" fill="#2a2520">Ana</text>
+    <text x="204" y="362" fill="#2a2520">Ben</text>
+    <text x="204" y="454" fill="#f6f1e8">Cleo</text>
+  </g>
+  <g font-size="24" font-weight="500">
+    <text x="344" y="269" fill="#8a8178">after clue 1</text>
+    <text x="344" y="361" fill="#8a8178">after clue 2</text>
+    <text x="344" y="453" fill="#a89e93">picked Candle</text>
+  </g>
+  <g font-size="28" font-weight="700" text-anchor="end">
+    <text x="688" y="270" fill="#2f8a4f">+3</text>
+    <text x="688" y="362" fill="#2f8a4f">+2</text>
+    <text x="688" y="454" fill="#a89e93">0</text>
   </g>
 </svg>

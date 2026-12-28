@@ -17,7 +17,7 @@
     display: block;
     flex-shrink: 0;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 45%, oklch(0.3 0.03 50), oklch(0.18 0.006 60) 70%);
+    background: var(--color-stage);
     border-radius: var(--radius-lg);
   }
 

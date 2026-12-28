@@ -29,20 +29,17 @@
 
   const steps = $derived([
     {
-      num: "01",
       title: m.landing_whoami_feature1_title(),
       copy: m.landing_whoami_feature1_copy(),
       image: "/images/props/mystery-role-token.png",
     },
     {
-      num: "02",
       title: m.landing_whoami_feature2_title(),
       copy: m.landing_whoami_feature2_copy(),
       image: "/images/props/who-am-i-stage-cutout.png",
       webpImage: "/images/props/who-am-i-stage-cutout.webp",
     },
     {
-      num: "03",
       title: m.landing_whoami_feature3_title(),
       copy: m.landing_whoami_feature3_copy(),
       image: "/images/props/host-pass-stage-cutout.png",
