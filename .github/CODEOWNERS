@@ -1,0 +1,28 @@
+# Default: everything not matched below.
+* @mikitahimpel
+
+# Contracts: shared schemas, design tokens and the wire protocol.
+/contracts/ @mikitahimpel
+
+# Server: feature contracts and implementations, plus the database.
+/server/ @mikitahimpel
+
+# Client: the framework-free session and display models.
+/client/ @mikitahimpel
+
+# Games: the SDK, the registry and each game's rules.
+/games/ @mikitahimpel
+
+# Platforms: the Cloudflare Worker, the web app and the Apple TV app.
+/platforms/cloudflare/ @mikitahimpel
+/platforms/web/ @mikitahimpel
+/platforms/tvos/ @mikitahimpel
+
+# Documentation.
+/docs/ @mikitahimpel
+
+# CI and repository settings.
+/.github/ @mikitahimpel
+
+# Repository tooling, such as the dependency-rules lint.
+/tools/ @mikitahimpel
