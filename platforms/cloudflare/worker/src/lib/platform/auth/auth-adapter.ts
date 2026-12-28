@@ -10,6 +10,7 @@ import * as userSchema from "@partyround/server-db/schema/user";
 import { LIBRARY_READ_SCOPE, MCP_SCOPES } from "@partyround/protocol-auth";
 import { AuthConfig, authSecret, socialProviders } from "../../runtime/config";
 import { PublicUrls, type PublicUrlsShape } from "../../runtime/public-urls";
+import { makeLazyInstance } from "./lazy-auth";
 
 type AccessTokenClaims = Parameters<Parameters<typeof requireMcpAuth>[1]>[1];
 
@@ -145,29 +146,38 @@ const makeAuthAdapter = Effect.gen(function* () {
   const urls = yield* PublicUrls;
   const secret = authSecret(config);
   const baseUrl = Option.getOrUndefined(config.baseUrl);
-  const auth = betterAuth({
-    database: drizzleAdapter(client, { provider: "sqlite", schema }),
-    ...(secret ? { secret } : {}),
-    // The public URL rather than the Worker's own `/auth` mount: OAuth clients follow the URLs
-    // better-auth builds from it, and the Worker edge maps `/auth/*` onto its path.
-    baseURL: urls.auth,
-    trustedOrigins: getAuthTrustedOrigins({ baseUrl, trustedOrigins: config.trustedOrigins }),
-    basePath: "/auth",
-    emailAndPassword: { enabled: true },
-    socialProviders: socialProviders(config),
-    // Google verifies the address it returns, so signing in with Google reaches the account
-    // that address already has rather than failing on the taken email.
-    account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
-    onAPIError: { onError: recordAuthApiError },
-    plugins: [bearer(), jwt(), mcpProvider(urls)],
-  });
-  const guardMcpRequest = (handler: McpRequestHandler) =>
-    requireMcpAuth(auth, handler, {
-      resource: urls.mcpResource,
-      requiredScopes: REQUIRED_SCOPES,
-      challengeScopes: CHALLENGE_SCOPES,
+  const createAuth = () =>
+    betterAuth({
+      database: drizzleAdapter(client, { provider: "sqlite", schema }),
+      ...(secret ? { secret } : {}),
+      // The public URL rather than the Worker's own `/auth` mount: OAuth clients follow the URLs
+      // better-auth builds from it, and the Worker edge maps `/auth/*` onto its path.
+      baseURL: urls.auth,
+      trustedOrigins: getAuthTrustedOrigins({ baseUrl, trustedOrigins: config.trustedOrigins }),
+      basePath: "/auth",
+      emailAndPassword: { enabled: true },
+      socialProviders: socialProviders(config),
+      // Google verifies the address it returns, so signing in with Google reaches the account
+      // that address already has rather than failing on the taken email.
+      account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
+      onAPIError: { onError: recordAuthApiError },
+      plugins: [bearer(), jwt(), mcpProvider(urls)],
     });
-  return { ...(auth as unknown as Omit<BetterAuthInstance, "guardMcpRequest">), guardMcpRequest };
+  const acquire = makeLazyInstance(createAuth);
+  const api = async () => (await acquire()).api as unknown as BetterAuthInstance["api"];
+  return {
+    handler: async (request) => (await acquire()).handler(request),
+    api: {
+      getSession: async (args) => (await api()).getSession(args),
+      signUpEmail: async (args) => (await api()).signUpEmail(args),
+    },
+    guardMcpRequest: (handler) => async (request) =>
+      requireMcpAuth(await acquire(), handler, {
+        resource: urls.mcpResource,
+        requiredScopes: REQUIRED_SCOPES,
+        challengeScopes: CHALLENGE_SCOPES,
+      })(request),
+  } satisfies BetterAuthInstance;
 });
 
 export const AuthAdapterLive = Layer.effect(AuthAdapter, makeAuthAdapter);
