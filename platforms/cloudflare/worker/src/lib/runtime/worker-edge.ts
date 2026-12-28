@@ -11,6 +11,7 @@ import { MCP_PATH } from "../platform/mcp/mcp-server";
 import { unverifiedSubject } from "../platform/mcp/mcp-routing";
 import { AppServicesLive } from "./app-layer";
 import { PublicUrls } from "./public-urls";
+import { watchStall } from "./stall-watch";
 import { SyncSchedulerLive } from "./sync-scheduler";
 import { WorkerEnv } from "./worker-env";
 
@@ -36,6 +37,8 @@ const BodyLimitLive = Layer.succeed(
 
 type WorkerEdge = {
   readonly api: (request: Request) => Promise<Response>;
+  /** Whether the HttpApi's layers are built; requests before that wait for the build. */
+  readonly apiReady: () => boolean;
   readonly runtime: ManagedRuntime.ManagedRuntime<Layer.Success<typeof AppServicesLive>, unknown>;
 };
 
@@ -55,8 +58,13 @@ const makeEdge = (env: Env): WorkerEdge => {
     Layer.provideMerge(SyncSchedulerLive),
   );
   const web = HttpRouter.toWebHandler(apiLayer, { memoMap });
+  let built = false;
+  web.ready().then(
+    () => (built = true),
+    () => undefined,
+  );
   const runtime = ManagedRuntime.make(services, { memoMap });
-  return { api: (request) => web.handler(request), runtime };
+  return { api: (request) => web.handler(request), apiReady: () => built, runtime };
 };
 
 const edges = new WeakMap<Env, WorkerEdge>();
@@ -113,8 +121,7 @@ const routeMcp = (env: Env, request: Request) => {
   return env.MCP_DO.get(env.MCP_DO.idFromName(subject.value)).fetch(request);
 };
 
-export const handleWorkerRequest = (request: Request, env: Env): Promise<Response> => {
-  const { pathname } = new URL(request.url);
+const routeRequest = (request: Request, env: Env, pathname: string): Promise<Response> => {
   const roomSocket = ROOM_SOCKET_PATH.exec(pathname);
   if (roomSocket) return proxyRoomSocket(env, roomSocket[1]!, request);
   if (pathname === MCP_PATH) return routeMcp(env, request);
@@ -122,4 +129,22 @@ export const handleWorkerRequest = (request: Request, env: Env): Promise<Respons
   if (pathname.startsWith(AUTH_PREFIX)) return handleAuth(edge, request);
   if (OAUTH_DISCOVERY_PATH.test(pathname)) return handleAuth(edge, request);
   return edge.api(request);
+};
+
+const routeOf = (pathname: string) => {
+  if (ROOM_SOCKET_PATH.test(pathname)) return "room-socket";
+  if (pathname === MCP_PATH) return "mcp";
+  if (pathname.startsWith(AUTH_PREFIX) || OAUTH_DISCOVERY_PATH.test(pathname)) return "auth";
+  return "api";
+};
+
+const edgeState = (env: Env) => () => {
+  const edge = edges.get(env);
+  return { edgeCreated: edge !== undefined, apiReady: edge?.apiReady() ?? false };
+};
+
+export const handleWorkerRequest = (request: Request, env: Env): Promise<Response> => {
+  const { pathname } = new URL(request.url);
+  const route = `${request.method} ${routeOf(pathname)} ${pathname}`;
+  return watchStall(route, () => routeRequest(request, env, pathname), edgeState(env));
 };
