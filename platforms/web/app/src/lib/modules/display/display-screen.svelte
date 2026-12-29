@@ -1,14 +1,20 @@
 <script lang="ts">
-  import { Option } from "effect";
-  import { AsyncResult } from "effect/reactivity";
-  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
-  import { displayPairingAtom, sessionConfigAtom } from "@partyround/client-session";
+  import { Cause, Exit, Option, Predicate } from "effect";
+  import { AsyncResult, Atom } from "effect/reactivity";
+  import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import {
+    displayPairingAtom,
+    sessionConfigAtom,
+    steerRoomAtom,
+  } from "@partyround/client-session";
   import {
     browserSurface,
     demoScreenAtom,
     demoStillAt,
     followSwitch,
     gameSwitchAtom,
+    hostRemoteAtom,
+    type HostRemote,
     keepDisplay,
     linksOf,
     makeLiveScreenAtom,
@@ -24,6 +30,8 @@
   import SelfPair from "./browser/self-pair.svelte";
   import DisplayCanvas from "./kit/display-canvas.svelte";
   import { setPictures } from "./kit/pictures";
+  import { setGridPicks } from "./kit/grid-picks";
+  import { gridPicksOf, makeHostPress, setHostPress, type SendStep } from "./kit/host-press";
   import { browserStore } from "./display-storage";
   import DisplayView from "./screens/display-view.svelte";
 
@@ -48,6 +56,32 @@
   const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));
   const screenAtom = $derived(mode._tag === "Demo" ? demoScreenAtom : liveScreenAtom);
   const playing = $derived(fromAtom(screenAtom, registry));
+  // The demo never pairs, so it never reads the pairing the host's remote depends on.
+  const noRemoteAtom = Atom.make<HostRemote | null>(null);
+  const remote = $derived(
+    fromAtom(mode._tag === "Demo" || beat !== null ? noRemoteAtom : hostRemoteAtom, registry),
+  );
+
+  // The host's steps from this display: the bar under the stage and the board's cells.
+  const steer = useAtomAction(steerRoomAtom);
+  const refusalOf = (cause: Cause.Cause<unknown>): string => {
+    const error = Cause.squash(cause);
+    if (!Predicate.hasProperty(error, "message")) return "";
+    return Predicate.isString(error.message) ? error.message : "";
+  };
+  const send: SendStep = async (step) => {
+    const current = remote.current;
+    if (current === null || steer.isRunning) return null;
+    const exit = await steer.trigger({
+      display: current.display,
+      roomCode: current.roomCode,
+      step,
+    });
+    return Exit.isSuccess(exit) ? null : refusalOf(exit.cause);
+  };
+  const press = makeHostPress(send, getLocale());
+  setHostPress(press);
+  setGridPicks(() => gridPicksOf(remote.current, press, getLocale()));
   const clock = fromAtom(nowAtom, registry);
   const ticking = $derived(Option.getOrElse(AsyncResult.value(clock.current), () => Date.now()));
 
@@ -94,6 +128,7 @@
       {now}
       {looks}
       demoUrl={mode._tag === "Demo" ? null : demoUrl}
+      remote={remote.current}
     />
   </DisplayCanvas>
 </DisplayChrome>
