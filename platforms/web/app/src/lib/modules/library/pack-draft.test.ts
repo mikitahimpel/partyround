@@ -1,6 +1,7 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { checkDraft, describePath, emptyDraft, exportFile, importFile } from "./pack-draft";
+import { checkDraft, emptyDraft, exportFile, importFile } from "./pack-draft";
+import { describePath } from "./pack-issues";
 
 const rolesDraft = () => ({
   ...emptyDraft("who-am-i", "en"),

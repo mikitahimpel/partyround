@@ -19,6 +19,7 @@
     "@partyround/protocol-display": "workspace:*",
     "@partyround/protocol-http": "workspace:*",
     "@partyround/protocol-images": "workspace:*",
+    "@partyround/protocol-library": "workspace:*",
     "@partyround/schema": "workspace:*",
     "effect": "catalog:"
   },
