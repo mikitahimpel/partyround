@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { RejectionReason } from "@partyround/game-sdk";
 
 export class RoomNotFoundError extends Schema.TaggedError<RoomNotFoundError>()(
   "RoomNotFoundError",
@@ -44,7 +45,13 @@ export class RoomPackRefusedError extends Schema.TaggedError<RoomPackRefusedErro
 /** The room turned a host step down: the wrong moment, not enough players, nobody ready. */
 export class RoomStepRefusedError extends Schema.TaggedError<RoomStepRefusedError>()(
   "RoomStepRefusedError",
-  { reason: Schema.String, message: Schema.String },
+  { reason: RejectionReason, message: Schema.String },
+) {}
+
+/** The room could not read a host step: the sender is broken, so it is not worth explaining. */
+export class RoomStepMalformedError extends Schema.TaggedError<RoomStepMalformedError>()(
+  "RoomStepMalformedError",
+  { message: Schema.String },
 ) {}
 
 export class GameNotFoundError extends Schema.TaggedError<GameNotFoundError>()(

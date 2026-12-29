@@ -5,20 +5,22 @@ import {
   RoomGateway,
   RoomGatewayError,
   RoomPackRefusedError,
+  RoomStepMalformedError,
   RoomStepRefusedError,
   type RoomSetupRequest,
 } from "@partyround/server-room-contract";
-import type { HostStep } from "@partyround/game-sdk";
+import { RejectionReason, type HostStep } from "@partyround/game-sdk";
 
 const ROOM_ORIGIN = "https://room.internal";
 const ROOM_FULL_CODE = "ROOM_FULL";
 const GAME_NOT_WAITING_CODE = "GAME_NOT_WAITING";
 const ADMISSION_ANSWER_STATUSES = new Set([200, 409]);
 const NO_CONTENT = 204;
+const BAD_REQUEST = 400;
 const CONFLICT = 409;
 
 const RefusalAnswer = Schema.Struct({ message: Schema.String });
-const StepRefusalAnswer = Schema.Struct({ reason: Schema.String, message: Schema.String });
+const StepRefusalAnswer = Schema.Struct({ reason: RejectionReason, message: Schema.String });
 
 const AdmissionAnswer = Schema.Struct({
   allowed: Schema.Boolean,
@@ -124,6 +126,10 @@ export const RoomGatewayLive = Layer.effect(
       if (response.status === CONFLICT) {
         const answer = yield* decodeOrFail(StepRefusalAnswer, yield* readJson(response));
         return yield* new RoomStepRefusedError(answer);
+      }
+      if (response.status === BAD_REQUEST) {
+        const answer = yield* decodeOrFail(RefusalAnswer, yield* readJson(response));
+        return yield* new RoomStepMalformedError(answer);
       }
       return yield* new RoomGatewayError({
         message: `Room host step failed with ${response.status}`,

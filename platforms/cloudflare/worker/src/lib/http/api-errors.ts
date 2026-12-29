@@ -24,7 +24,6 @@ import {
 } from "@partyround/server-auth";
 import {
   type DisplayNotFoundError,
-  type DisplayNotHostError,
   type PairingCodeNotFoundError,
   type PairingRejected,
 } from "@partyround/server-display";
@@ -54,7 +53,6 @@ import {
   type RoomNotAcceptingPlayersError,
   type RoomNotFoundError,
   type RoomPackRefusedError,
-  type RoomStepRefusedError,
 } from "@partyround/server-room-contract";
 
 export type DomainError =
@@ -76,7 +74,6 @@ export type DomainError =
   | AiGenerationError
   | RoomGatewayError
   | DisplayNotFoundError
-  | DisplayNotHostError
   | PairingCodeNotFoundError
   | PairingRejected
   | PackNotFoundError
@@ -85,7 +82,6 @@ export type DomainError =
   | LibraryRejectedError
   | StoredItemCorruptError
   | RoomPackRefusedError
-  | RoomStepRefusedError
   | ConnectedAppNotFoundError
   | ImageRejectedError
   | ImageNotFoundError
@@ -144,14 +140,12 @@ const translate = Match.type<DomainError>().pipe(
     PairingCodeNotFoundError: () =>
       Effect.fail(new NotFound({ message: "Pairing code not found" })),
     PairingRejected: (error) => Effect.fail(new Conflict({ message: error.message })),
-    DisplayNotHostError: (error) => Effect.fail(new Forbidden({ message: error.message })),
     PackNotFoundError: () => Effect.fail(new NotFound({ message: "Pack not found" })),
     GameNightNotFoundError: () => Effect.fail(new NotFound({ message: "Game night not found" })),
     PackInUseError: () =>
       Effect.fail(new Conflict({ message: "A game night plays this pack; remove it there first" })),
     LibraryRejectedError: (error) => Effect.fail(new Validation({ message: error.message })),
     RoomPackRefusedError: (error) => Effect.fail(new Conflict({ message: error.message })),
-    RoomStepRefusedError: (error) => Effect.fail(new Conflict({ message: error.message })),
     StoredItemCorruptError: internal,
     ConnectedAppNotFoundError: () =>
       Effect.fail(new NotFound({ message: "Connected app not found" })),
