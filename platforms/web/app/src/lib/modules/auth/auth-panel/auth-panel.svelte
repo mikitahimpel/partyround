@@ -64,13 +64,7 @@
   .auth-panel :global(.auth-panel__form) {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .auth-panel :global(.auth-panel__field) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1_5);
+    gap: var(--form-gap);
   }
 
   .auth-panel :global(.auth-panel__error) {
@@ -87,13 +81,13 @@
     padding: var(--space-2_5) var(--space-3);
     font-size: var(--text-body);
     background: var(--color-danger-soft);
-    border-radius: var(--control-radius);
+    border-radius: var(--card-nested-radius);
   }
 
   .auth-panel :global(.auth-panel__error--banner svg) {
     flex: none;
-    width: 1rem;
-    height: 1rem;
+    width: var(--space-4);
+    height: var(--space-4);
   }
 
   .auth-panel :global(.auth-panel__helper) {
