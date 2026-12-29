@@ -83,6 +83,11 @@
       m.library_interview_step_signal_2,
       m.library_interview_step_signal_3,
     ],
+    board: [
+      m.library_interview_step_board_1,
+      m.library_interview_step_board_2,
+      m.library_interview_step_board_3,
+    ],
   } as const satisfies Record<GameModeId, ReadonlyArray<() => string>>;
 
   const progressSteps = $derived(

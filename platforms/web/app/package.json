@@ -19,6 +19,7 @@
     "@partyround/client-display": "workspace:*",
     "@partyround/client-session": "workspace:*",
     "@partyround/display-model": "workspace:*",
+    "@partyround/game-board": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
     "@partyround/game-signal": "workspace:*",

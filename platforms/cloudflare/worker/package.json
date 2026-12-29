@@ -21,6 +21,7 @@
     "@effect/ai-anthropic": "catalog:",
     "@effect/ai-openai-compat": "catalog:",
     "@effect/sql-sqlite-do": "catalog:",
+    "@partyround/game-board": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
     "@partyround/game-signal": "workspace:*",
     "@partyround/games": "workspace:*",

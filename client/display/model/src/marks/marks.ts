@@ -10,7 +10,13 @@ import { enamel, gameColors, type GameColorKey, type GameColors, toHex } from "@
 
 export type MarkName = GameColorKey | "partyround";
 
-export const markNames: ReadonlyArray<MarkName> = ["who-am-i", "quiz", "signal", "partyround"];
+export const markNames: ReadonlyArray<MarkName> = [
+  "who-am-i",
+  "quiz",
+  "signal",
+  "board",
+  "partyround",
+];
 
 const VIEW_BOX = "0 0 128 128";
 
@@ -45,6 +51,14 @@ const glyphs: Readonly<Record<GameColorKey, Glyph>> = {
   signal: (paint) => `
     <circle cx="64" cy="60" r="27" fill="none" stroke="${paint}" stroke-width="10"/>
     <circle cx="64" cy="60" r="10.5" fill="${paint}"/>`,
+  // A board of tiles: themes across, values down, as the TV shows it.
+  board: (paint) => `
+    <rect x="35" y="45" width="16" height="13" rx="3" fill="${paint}"/>
+    <rect x="56" y="45" width="16" height="13" rx="3" fill="${paint}"/>
+    <rect x="77" y="45" width="16" height="13" rx="3" fill="${paint}"/>
+    <rect x="35" y="63" width="16" height="13" rx="3" fill="${paint}"/>
+    <rect x="56" y="63" width="16" height="13" rx="3" fill="${paint}"/>
+    <rect x="77" y="63" width="16" height="13" rx="3" fill="${paint}"/>`,
 };
 
 function svg(defs: string, body: string): string {

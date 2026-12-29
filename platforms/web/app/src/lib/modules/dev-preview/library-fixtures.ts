@@ -1,3 +1,4 @@
+import { builtInSet } from "@partyround/game-board";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { builtInDeck } from "@partyround/game-signal";
@@ -62,7 +63,15 @@ const signalPack = decodePack({
   content: { deck: builtInDeck("en") },
 });
 
-const FIXTURE_PACKS: ReadonlyArray<Pack> = [quizPack, whoAmIPack, signalPack];
+const boardPack = decodePack({
+  ...stored("p-board"),
+  title: "Something for everyone",
+  language: "en",
+  gameId: "board",
+  content: { set: builtInSet("en") },
+});
+
+const FIXTURE_PACKS: ReadonlyArray<Pack> = [quizPack, whoAmIPack, signalPack, boardPack];
 
 export type PacksResult = AsyncResult.AsyncResult<ReadonlyArray<Pack>, unknown>;
 
@@ -77,6 +86,7 @@ const FILLED_PACKS: Readonly<Record<GameModeId, Pack>> = {
   quiz: quizPack,
   "who-am-i": whoAmIPack,
   signal: signalPack,
+  board: boardPack,
 };
 
 const decodeNight = Schema.decodeUnknownSync(GameNight);

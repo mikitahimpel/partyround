@@ -283,6 +283,9 @@ importers:
 
   client/session:
     dependencies:
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../../games/board
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../games/quiz
@@ -534,6 +537,9 @@ importers:
 
   games/registry:
     dependencies:
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../board
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../quiz
@@ -647,6 +653,9 @@ importers:
       '@effect/sql-sqlite-do':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../../../games/board
       '@partyround/game-sdk':
         specifier: workspace:*
         version: link:../../../games/sdk
@@ -863,6 +872,9 @@ importers:
       '@partyround/display-model':
         specifier: workspace:*
         version: link:../../../client/display/model
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../../../games/board
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../games/quiz
@@ -1095,6 +1107,9 @@ importers:
 
   server/ai/live:
     dependencies:
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../../../games/board
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../games/quiz

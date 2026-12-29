@@ -1234,5 +1234,49 @@
   "lobby_setup_close": "Close",
   "pack_language_en": "English",
   "pack_language_ru": "Russian",
-  "library_plan_see_all": "See all {count}"
+  "library_plan_see_all": "See all {count}",
+  "library_section_content_board": "Questions",
+  "library_interview_step_board_1": "Choosing themes…",
+  "library_interview_step_board_2": "Writing questions from easy to hard…",
+  "library_interview_step_board_3": "Checking the answers…",
+  "library_plan_board_hint": "Each round's themes, with questions from the cheapest up. Players never see the answers.",
+  "library_plan_board_final": "Final",
+  "library_board_hint": "Every theme has five questions, from easiest to hardest. Only the host sees the answers.",
+  "library_board_round_title": "Round {number} · {values}",
+  "library_board_theme_label": "Theme {number}",
+  "library_board_theme_placeholder": "Planets",
+  "library_board_question_label": "Theme {theme}, question for {value}",
+  "library_board_answer_label": "Theme {theme}, answer for {value}",
+  "library_board_question_placeholder": "The question, as the host reads it",
+  "library_board_answer_placeholder": "Answer",
+  "library_board_special_label": "Special cell",
+  "library_board_special_none": "Plain question",
+  "library_board_final_title": "Final",
+  "library_board_final_theme_label": "Theme",
+  "library_board_final_question_label": "Question",
+  "library_board_final_answer_label": "Answer",
+  "library_field_round": "Round",
+  "library_field_answer": "Answer",
+  "library_field_final": "Final",
+  "library_field_special": "Special cell",
+  "library_noun_theme": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "theme",
+        "countPlural=*": "themes"
+      }
+    }
+  ],
+  "library_noun_round": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "round",
+        "countPlural=*": "rounds"
+      }
+    }
+  ]
 }

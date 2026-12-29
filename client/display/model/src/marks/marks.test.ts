@@ -12,7 +12,7 @@ describe("marks", () => {
   });
 
   it("paints each game token in its own body and partner colours", () => {
-    for (const game of ["who-am-i", "quiz", "signal"] as const) {
+    for (const game of ["who-am-i", "quiz", "signal", "board"] as const) {
       const svg = gameMarkSvg(game);
       expect(svg).toContain(toHex(gameColors[game].base));
       expect(svg).toContain(toHex(gameColors[game].partner));

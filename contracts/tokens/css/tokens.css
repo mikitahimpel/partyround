@@ -43,6 +43,9 @@
   --color-game-signal: oklch(0.7 0.12 76);
   --color-game-signal-soft: oklch(0.7 0.12 76 / 0.16);
   --color-game-signal-partner: oklch(0.5 0.075 193);
+  --color-game-board: oklch(0.7 0.12 76);
+  --color-game-board-soft: oklch(0.7 0.12 76 / 0.16);
+  --color-game-board-partner: oklch(0.5 0.075 193);
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
   --font-weight-regular: 400;

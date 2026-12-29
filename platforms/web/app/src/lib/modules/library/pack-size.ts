@@ -14,6 +14,7 @@ const GAME_UNITS = {
   quiz: "questions",
   "who-am-i": "roles",
   signal: "words",
+  board: "questions",
 } as const satisfies Record<GameModeId, string>;
 
 const LANGUAGE_NAMES = {

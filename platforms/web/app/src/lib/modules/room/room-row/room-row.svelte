@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import type { BadgeVariant } from "@partyround/ui/badge";
   import type { Room } from "@partyround/schema";
+  import { boardName } from "$lib/modules/game/board";
   import * as m from "$lib/paraglide/messages";
 
   // An enterable lobby is the default; its action says so, so only notable states get a badge.
@@ -24,6 +25,7 @@
     "who-am-i": m.room_layout_mode_whoami,
     quiz: m.room_layout_mode_quiz,
     signal: m.room_layout_mode_signal,
+    board: boardName,
   } as const satisfies Record<Room["mode"], () => string>;
 
   function isClosed(status: Room["status"]) {
