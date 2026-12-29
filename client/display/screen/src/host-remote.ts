@@ -78,3 +78,5 @@ export const remoteCopy = {
   notYet: { en: "Not yet", ru: "Пока нельзя" },
   refused: { en: "That didn't work", ru: "Не получилось" },
 } satisfies Record<string, Localized>;
+
+export type { HostControl, HostControls, HostStep } from "@partyround/game-sdk";
