@@ -43,8 +43,9 @@
         <Button variant="ghost" size="sm" href="/login" rel="nofollow">
           {m.public_nav_sign_in()}
         </Button>
-        <Button size="sm" href="/signup" rel="nofollow" class="public-header__create">
-          {m.public_nav_create_room()}
+        <Button size="sm" href="/signup" rel="nofollow" aria-label={m.public_nav_create_room()}>
+          <span class="public-header__create-full">{m.public_nav_create_room()}</span>
+          <span class="public-header__create-short">{m.public_nav_create_room_short()}</span>
         </Button>
       {/if}
     </div>
@@ -120,9 +121,23 @@
     }
   }
 
+  .public-header__create-short {
+    display: none;
+  }
+
+  /* The full Russian label pushes the button past the edge of a 390px phone, and at 360px the
+     short one fits only with a tighter gap after the brand. */
   @media (max-width: 479px) {
-    :global(.public-header__create) {
+    .public-header__inner {
+      gap: var(--space-3);
+    }
+
+    .public-header__create-full {
       display: none;
+    }
+
+    .public-header__create-short {
+      display: inline;
     }
   }
 </style>
