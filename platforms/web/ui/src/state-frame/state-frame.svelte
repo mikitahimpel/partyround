@@ -14,6 +14,11 @@
      * Only the visible loading state waits; the copy that sizes empty and error never does.
      */
     loadingDelayMs?: number;
+    /**
+     * The block was empty last time: loading also holds the empty state's footprint, so an
+     * empty answer replaces the skeleton without a jump.
+     */
+    expectEmpty?: boolean;
     /** A skeleton shaped like the content. It also sizes the empty and error states. */
     loading: Snippet;
     empty: Snippet;
@@ -26,6 +31,7 @@
     status,
     loadingLabel,
     loadingDelayMs = 0,
+    expectEmpty = false,
     loading,
     empty,
     error,
@@ -64,6 +70,10 @@
   {#if sized}
     <div class="state-frame__sizer" data-slot="state-frame-sizer" aria-hidden="true" inert>
       {@render loading()}
+    </div>
+  {:else if status === "loading" && expectEmpty}
+    <div class="state-frame__sizer" data-slot="state-frame-sizer" aria-hidden="true" inert>
+      {@render empty()}
     </div>
   {/if}
   <div class="state-frame__layer" data-slot="state-frame-layer">

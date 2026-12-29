@@ -7,18 +7,20 @@
     minTile: string;
     /** Renders skeleton tiles instead of the children. */
     loading?: boolean;
+    /** How many skeleton tiles to draw: what the list held last time. */
+    skeletonCount?: number;
     children?: Snippet;
   };
 
   const SKELETON_TILES = 3;
 
-  let { minTile, loading = false, children }: Props = $props();
+  let { minTile, loading = false, skeletonCount = SKELETON_TILES, children }: Props = $props();
 </script>
 
 <!-- Library and game-night tiles: one grid, and a skeleton of the same tiles while loading. -->
 <ul class="tile-grid" style:--tile-min={minTile} aria-hidden={loading || undefined}>
   {#if loading}
-    {#each { length: SKELETON_TILES }, index (index)}
+    {#each { length: skeletonCount }, index (index)}
       <li class="tile-grid__skeleton">
         <Skeleton width="var(--space-16)" height="var(--space-16)" radius="var(--control-radius)" />
         <span class="tile-grid__lines">
@@ -33,7 +35,10 @@
 </ul>
 
 <style>
+  /* Pack and night cards and their skeletons share one height, so a tile does not change size
+     when its data arrives. It fits a night card's prop row, eyebrow and two-line title. */
   .tile-grid {
+    --tile-height: 8.25rem;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min)), 1fr));
     gap: var(--space-3);

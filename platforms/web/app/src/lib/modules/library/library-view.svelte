@@ -9,6 +9,7 @@
   import type { Pack } from "@partyround/protocol-library";
   import { GameModeId } from "@partyround/schema";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
+  import { rememberCount, skeletonPlan } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "./game-prop.svelte";
   import { gameLabel } from "./game-art";
@@ -37,6 +38,14 @@
     if (AsyncResult.isFailure(packs)) return "error";
     if (AsyncResult.isInitial(packs)) return "loading";
     return list.length === 0 ? "empty" : "ready";
+  });
+
+  const SKELETON_TILES = 3;
+  const countKey = $derived(`library:${filter ?? ALL}`);
+  const skeleton = $derived(skeletonPlan(countKey, SKELETON_TILES));
+
+  $effect(() => {
+    if (status === "ready" || status === "empty") rememberCount(countKey, list.length);
   });
 
   function chooseFilter(value: string) {
@@ -70,9 +79,14 @@
     />
   </div>
 
-  <StateFrame {status} loadingDelayMs={LOADING_REVEAL_DELAY_MS} loadingLabel={m.library_loading()}>
+  <StateFrame
+    {status}
+    loadingDelayMs={LOADING_REVEAL_DELAY_MS}
+    loadingLabel={m.library_loading()}
+    expectEmpty={skeleton.expectEmpty}
+  >
     {#snippet loading()}
-      <TileGrid minTile="20rem" loading />
+      <TileGrid minTile="20rem" loading skeletonCount={skeleton.count} />
     {/snippet}
     {#snippet error()}
       <Section>

@@ -14,6 +14,7 @@ import { handleTheme } from "$lib/modules/theme/theme-hook";
 import {
   baseLocale,
   deLocalizeUrl,
+  extractLocaleFromRequest,
   extractLocaleFromUrl,
   localizeHref,
 } from "$lib/paraglide/runtime";
@@ -72,9 +73,16 @@ const isGuestRoomPath = (pathname: string): boolean =>
 
 const getCanonicalUrl = (url: URL): URL => deLocalizeUrl(url);
 
-const getAuthRedirectPath = (url: URL): string => {
+// A /ru address names its language; an unprefixed app address takes the one in the cookie, so a
+// host who chose Russian inside the app signs in on the Russian login page.
+const authRedirectLocale = (request: Request, url: URL) => {
+  const fromUrl = extractLocaleFromUrl(url) ?? baseLocale;
+  return fromUrl === baseLocale ? extractLocaleFromRequest(request) : fromUrl;
+};
+
+const getAuthRedirectPath = (request: Request, url: URL): string => {
   const canonicalUrl = getCanonicalUrl(url);
-  const locale = extractLocaleFromUrl(url) ?? baseLocale;
+  const locale = authRedirectLocale(request, url);
   const loginPath = localizeHref("/login", { locale });
   return buildAuthPageHref(
     loginPath,
@@ -155,13 +163,13 @@ const handleAuth: Handle = async ({ event, resolve }) => {
   const sessionCookie = getBetterAuthSessionCookie(event.cookies);
 
   if (!sessionCookie) {
-    throw redirect(302, getAuthRedirectPath(event.url));
+    throw redirect(302, getAuthRedirectPath(event.request, event.url));
   }
 
   const validation = await fetchApi("/users/me", event.request);
 
   if (validation && !validation.ok) {
-    throw redirect(302, getAuthRedirectPath(event.url));
+    throw redirect(302, getAuthRedirectPath(event.request, event.url));
   }
 
   return resolve(event);
