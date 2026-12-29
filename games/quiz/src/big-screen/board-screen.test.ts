@@ -85,7 +85,25 @@ describe("quiz board on the big screen", () => {
     const { heading } = playOf(quizScreen(answering, scene));
     expect(heading.title).toBe("Film for 200");
     expect(heading.detail).toBe("Film · 200");
+    expect(heading.prop?.counter).toEqual({ current: 2, total: 3 });
     expect(quizEyebrow(answering, "en")).toBe("Round 1 board");
+  });
+});
+
+describe("quiz board results", () => {
+  it("sums up the round's own squares in the order they were picked", () => {
+    const final = { ...question("final", "Finale", 500), round: 2 };
+    const over: QuizView = {
+      _tag: "RoundOver",
+      round: 2,
+      teams,
+      questions: [...QUESTIONS, final],
+      answers: [],
+      board: { chooser: "owls", played: ["film-100", "film-200", "misc-100", "final"] },
+    };
+    const screen = quizScreen(over, scene);
+    if (screen._tag !== "Results") throw new Error("expected Results");
+    expect(screen.rows.map((row) => row.text)).toEqual(["Finale for 500"]);
   });
 });
 
