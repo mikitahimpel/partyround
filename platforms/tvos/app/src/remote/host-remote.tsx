@@ -1,18 +1,19 @@
 import { useAtomSet } from "@effect/atom-react";
 import {
-  HostPress,
+  type HostControl,
+  type HostDialogShape,
+  type HostPress,
   type HostRemote,
   playPausePress,
+  pressDisplayHostAtom,
   pressOf,
-  remoteCopy,
-  type HostControl,
 } from "@partyround/client-display";
-import { steerRoomAtom } from "@partyround/client-session";
-import { Cause, Exit, Predicate } from "effect";
-import { createContext, useCallback, useContext, useRef } from "react";
+import type { UiLocale } from "@partyround/schema";
+import { Effect } from "effect";
+import { createContext, useCallback, useContext, useMemo } from "react";
 import { Alert, type TVRemoteEvent, useTVEventHandler } from "react-native";
 
-import { useTvLocale } from "../i18n/use-tv-copy.ts";
+import { useTvCopy, useTvLocale } from "../i18n/use-tv-copy.ts";
 
 /**
  * The remote of a TV linked to the room's host. Only the live display provides it, so the demo
@@ -31,52 +32,47 @@ export const useRemoteTakesFocus = (): boolean => {
 
 const PLAY_PAUSE_EVENT = "playPause";
 
-const messageOf = (cause: Cause.Cause<unknown>): string | null => {
-  const error = Cause.squash(cause);
-  if (Predicate.hasProperty(error, "message") && Predicate.isString(error.message)) {
-    return error.message;
-  }
-  return null;
-};
+interface AlertButtons {
+  readonly cancel: string;
+  readonly ok: string;
+}
 
 /**
- * Presses a control the way its step asks: sends it, asks first through the system alert
- * (Menu or Cancel backs out), or says what it waits for. One step at a time: a second press
- * while the first is on its way does nothing.
+ * The system alert as the host's dialogs. Cancel comes first with the cancel style, so Menu on
+ * the remote always backs out of a dangerous step.
  */
+const alertDialogs = (locale: UiLocale, buttons: AlertButtons): HostDialogShape => ({
+  confirm: (confirm) =>
+    Effect.callback<boolean>((resume) => {
+      Alert.alert(confirm.title[locale], confirm.message[locale], [
+        { text: buttons.cancel, style: "cancel", onPress: () => resume(Effect.succeed(false)) },
+        {
+          text: confirm.action[locale],
+          style: "destructive",
+          onPress: () => resume(Effect.succeed(true)),
+        },
+      ]);
+    }),
+  tell: (title, message) =>
+    Effect.callback<void>((resume) => {
+      Alert.alert(title[locale], message[locale], [
+        { text: buttons.ok, onPress: () => resume(Effect.void) },
+      ]);
+    }),
+});
+
+/** Presses a control through `pressHost`, the same press as the phone's and the web's. */
 export function useHostPress(remote: HostRemote) {
   const locale = useTvLocale();
-  const steer = useAtomSet(steerRoomAtom, { mode: "promiseExit" });
-  const sending = useRef(false);
-
-  const send = useCallback(
-    async (step: HostRemote["controls"]["actions"][number]["step"]) => {
-      if (sending.current) return;
-      sending.current = true;
-      const exit = await steer({ display: remote.display, roomCode: remote.roomCode, step });
-      sending.current = false;
-      if (Exit.isSuccess(exit)) return;
-      const message = messageOf(exit.cause) ?? "";
-      Alert.alert(remoteCopy.refused[locale], message, [{ text: remoteCopy.ok[locale] }]);
-    },
-    [locale, remote.display, remote.roomCode, steer],
+  const copy = useTvCopy().settings;
+  const press = useAtomSet(pressDisplayHostAtom);
+  const dialogs = useMemo(
+    () => alertDialogs(locale, { cancel: copy.cancel, ok: copy.ok }),
+    [locale, copy.cancel, copy.ok],
   );
-
   return useCallback(
-    (press: HostPress) =>
-      HostPress.$match(press, {
-        Send: ({ step }) => void send(step),
-        Confirm: ({ confirm, step }) =>
-          Alert.alert(confirm.title[locale], confirm.message[locale], [
-            { text: remoteCopy.cancel[locale], style: "cancel" },
-            { text: confirm.action[locale], style: "destructive", onPress: () => void send(step) },
-          ]),
-        Explain: ({ message }) =>
-          Alert.alert(remoteCopy.notYet[locale], message[locale], [
-            { text: remoteCopy.ok[locale] },
-          ]),
-      }),
-    [locale, send],
+    (hostPress: HostPress) => press({ remote, press: hostPress, dialogs }),
+    [dialogs, press, remote],
   );
 }
 
