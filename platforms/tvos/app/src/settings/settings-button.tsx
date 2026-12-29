@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
 import { useTvCopy } from "../i18n/use-tv-copy.ts";
+import { useRemoteTakesFocus } from "../remote/host-remote.tsx";
 import { settingsOpenAtom } from "./settings-atoms.ts";
 
 const FOCUSED_SCALE = 1.08;
@@ -13,13 +14,14 @@ const BUTTON_HEIGHT = 64;
 const LABEL_FONT_SIZE = 26;
 
 /**
- * The way into settings, at the end of every screen's top row. It is the only control on a
- * display screen, so tvOS keeps focus on it and a click on the remote opens settings.
+ * The way into settings, at the end of every screen's top row. Focus starts here unless the
+ * host's controls are on screen; a swipe up from them reaches it.
  */
 export function SettingsButton() {
   const copy = useTvCopy();
   const [open, setOpen] = useAtom(settingsOpenAtom);
   const [focused, setFocused] = useState(false);
+  const remoteTakesFocus = useRemoteTakesFocus();
   const scale = useSpringTo(focused ? FOCUSED_SCALE : RESTING_SCALE);
   const lift = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
@@ -27,7 +29,7 @@ export function SettingsButton() {
       onPress={() => setOpen(true)}
       // Out of reach while the panel is open; preferred again once it closes, so focus returns.
       focusable={!open}
-      hasTVPreferredFocus={!open}
+      hasTVPreferredFocus={!open && !remoteTakesFocus}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       accessibilityRole="button"
