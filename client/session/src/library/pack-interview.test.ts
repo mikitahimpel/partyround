@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PackInterviewReply } from "@partyround/protocol-library";
+import { BriefEntry, PackInterviewReply } from "@partyround/protocol-library";
 import { awaitsReply, heard, initialInterview, revised, said, turnOf } from "./pack-interview";
+
+const brief = {
+  entries: [BriefEntry.cases.Decided.make({ topic: "players", value: "Kids" })],
+  readyToWrite: false,
+};
 
 const plan = {
   gameId: "who-am-i",
@@ -13,7 +18,7 @@ describe("pack interview state", () => {
   it("records a question, the host's answer and then the plan", () => {
     const asked = heard(
       initialInterview,
-      PackInterviewReply.cases.Reply.make({ message: "Who plays?", choices: ["Kids"] }),
+      PackInterviewReply.cases.Reply.make({ message: "Who plays?", choices: ["Kids"], brief }),
     );
     expect(asked.choices).toEqual(["Kids"]);
     const answered = said(asked, " Kids ");
@@ -21,9 +26,10 @@ describe("pack interview state", () => {
     expect(awaitsReply(answered)).toBe(true);
     const planned = heard(
       answered,
-      PackInterviewReply.cases.Plan.make({ message: "Here it is.", choices: [], plan }),
+      PackInterviewReply.cases.Plan.make({ message: "Here it is.", choices: [], brief, plan }),
     );
     expect(planned.plan).toEqual(plan);
+    expect(planned.brief).toEqual(brief);
     expect(planned.messages.map((message) => message.text)).toEqual([
       "Who plays?",
       "Kids",
@@ -36,7 +42,7 @@ describe("pack interview state", () => {
     const state = revised(initialInterview, plan);
     const next = heard(
       state,
-      PackInterviewReply.cases.Reply.make({ message: "Robin is a sidekick.", choices: [] }),
+      PackInterviewReply.cases.Reply.make({ message: "Robin is a sidekick.", choices: [], brief }),
     );
     expect(next.plan).toBe(plan);
   });
@@ -55,5 +61,11 @@ describe("pack interview state", () => {
       locale: "en",
       messages: [],
     });
+  });
+
+  it("asks for the pack now only when the host pressed for it", () => {
+    const state = said(initialInterview, "Write it now");
+    expect(turnOf(state, "quiz", "en", true)).toMatchObject({ writeNow: true });
+    expect(turnOf(state, "quiz", "en")).not.toHaveProperty("writeNow");
   });
 });

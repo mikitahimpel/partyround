@@ -6,7 +6,18 @@ import { QuizConfig, QuizTeamMode } from "./quiz";
 export const RoomStatus = Schema.Literals(["created", "open", "active", "completed", "archived"]);
 export type RoomStatus = typeof RoomStatus.Type;
 
+// The pack waiting in the room for its next game, as the lobby names it. `unit` is the game's
+// own word for an item ("questions", "roles"), from its content summary.
+export const RoomPack = Schema.Struct({
+  packId: Schema.String,
+  title: Schema.String,
+  count: Schema.Number,
+  unit: Schema.String,
+});
+export type RoomPack = typeof RoomPack.Type;
+
 export const RoomSettings = Schema.Struct({
+  pack: Schema.optional(RoomPack),
   maxPlayers: Schema.Number,
   rounds: Schema.optional(Schema.Number),
   timerSeconds: Schema.optional(Schema.Number),

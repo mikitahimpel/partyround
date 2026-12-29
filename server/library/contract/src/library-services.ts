@@ -102,7 +102,10 @@ export type RoomPlanServiceShape = {
     ownerId: string,
     room: Room,
     packId: string,
-  ) => Effect.Effect<void, PackNotFoundError | LibraryRejectedError | RoomReached | Stored>;
+  ) => Effect.Effect<
+    void,
+    PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored
+  >;
 };
 
 /** Runs a game night in a room: starts it, moves to the next game, loads a single pack. */

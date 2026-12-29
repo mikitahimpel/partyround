@@ -21,8 +21,12 @@ const promptText = (prompt: Prompt.Prompt) =>
     )
     .join("\n");
 
-// Answers each call with the next canned turn and keeps the prompts it was sent.
-const modelAnswering = (...answers: ReadonlyArray<unknown>) => {
+// The brief a model writes when it has learned nothing yet.
+const blankBrief = { entries: [], asking: null, readyToWrite: false };
+
+// Answers each call with the next canned turn and keeps the prompts it was sent. A turn without
+// a brief gets a blank one, so each test spells out only what it checks.
+const modelAnswering = (...answers: ReadonlyArray<object>) => {
   const prompts: Array<string> = [];
   const model = Layer.effect(
     LanguageModel.LanguageModel,
@@ -30,7 +34,7 @@ const modelAnswering = (...answers: ReadonlyArray<unknown>) => {
       generateText: (options) => {
         prompts.push(promptText(options.prompt));
         const answer = answers[Math.min(prompts.length, answers.length) - 1];
-        return Effect.succeed(textResponseParts(JSON.stringify(answer)));
+        return Effect.succeed(textResponseParts(JSON.stringify({ brief: blankBrief, ...answer })));
       },
       streamText: () => Stream.empty,
     }),
@@ -75,7 +79,7 @@ describe("PackInterviewService", () => {
     });
     return Effect.gen(function* () {
       const reply = yield* send(turn({ messages: [] }));
-      expect(reply).toEqual({
+      expect(reply).toMatchObject({
         _tag: "Reply",
         message: "Who is playing?",
         choices: ["Kids", "Adults", "Teens", "Grandparents"],
@@ -209,6 +213,69 @@ describe("PackInterviewService", () => {
     return Effect.gen(function* () {
       yield* send(turn({ messages: answers }));
       expect(model.prompts[0]).toContain("write the plan now");
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("tidies the brief: every topic once, in order, asking only what is open", () => {
+    const model = modelAnswering({
+      message: "How hard should it be?",
+      choices: ["Easy", "Hard"],
+      brief: {
+        entries: [
+          { topic: "Theme", status: "decided", value: " Films and series since 2005 " },
+          { topic: "players", status: "decided", value: "Close friends, adults" },
+          { topic: "mood", status: "decided", value: "Cosy" },
+          { topic: "length", status: "assumed", value: "12 questions" },
+          { topic: "language", status: "decided", value: "" },
+          { topic: "difficulty", status: "open" },
+        ],
+        asking: "difficulty",
+        readyToWrite: false,
+      },
+    });
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "quiz" }));
+      expect(reply.brief).toEqual({
+        entries: [
+          { _tag: "Decided", topic: "players", value: "Close friends, adults" },
+          { _tag: "Decided", topic: "theme", value: "Films and series since 2005" },
+          { _tag: "Open", topic: "language" },
+          { _tag: "Open", topic: "difficulty" },
+          { _tag: "Assumed", topic: "length", value: "12 questions" },
+        ],
+        asking: "difficulty",
+        readyToWrite: false,
+      });
+      expect(model.prompts[0]).toContain('The brief ("brief")');
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("drops an asked topic the host already answered, and cuts long values", () => {
+    const model = modelAnswering({
+      message: "Anything else?",
+      choices: [],
+      brief: {
+        entries: [{ topic: "theme", status: "decided", value: "x".repeat(200) }],
+        asking: "theme",
+        readyToWrite: true,
+      },
+    });
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "quiz" }));
+      expect(reply.brief.asking).toBeUndefined();
+      expect(reply.brief.readyToWrite).toBe(true);
+      expect(reply.brief.entries[1]).toMatchObject({ topic: "theme", value: "x".repeat(80) });
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("writes the pack early when the host asks for it, and a plan is ready", () => {
+    const model = modelAnswering(deckAnswer(words("Pan", 8), words("Hot", 20)));
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ writeNow: true }));
+      expect(model.prompts[0]).toContain("The host asked for the pack now");
+      expect(reply._tag).toBe("Plan");
+      expect(reply.brief).toMatchObject({ readyToWrite: true });
+      expect(reply.brief.asking).toBeUndefined();
     }).pipe(Effect.provide(model.layer));
   });
 });

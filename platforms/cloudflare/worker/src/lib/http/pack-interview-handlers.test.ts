@@ -14,6 +14,8 @@ const rolesPlan = {
   content: { roles: [{ name: "Batman" }, { name: "Robin" }] },
 } as const;
 
+const readyBrief = { entries: [], readyToWrite: true };
+
 const firstTurn = { gameId: "who-am-i", locale: "en", messages: [] };
 
 const interview = (body: unknown, userId: string = owner.id): ApiCall => ({
@@ -37,6 +39,7 @@ describe("POST /packs/interview", () => {
         _tag: "Reply",
         message: "Who is playing?",
         choices: ["Friends", "Family"],
+        brief: { entries: [], asking: "players", readyToWrite: false },
       });
       expect(consume).toHaveBeenCalledWith(owner.id, "pack-interview");
     }),
@@ -48,6 +51,7 @@ describe("POST /packs/interview", () => {
       const reply = PackInterviewReply.cases.Plan.make({
         message: "Added Joker.",
         choices: [],
+        brief: readyBrief,
         plan: { ...rolesPlan, content: { roles: [...rolesPlan.content.roles, { name: "Joker" }] } },
       });
       const ai = fakeAiGateway(
@@ -77,6 +81,7 @@ describe("POST /packs/interview", () => {
       const reply = PackInterviewReply.cases.Plan.make({
         message: "Ready.",
         choices: ["Make it harder"],
+        brief: readyBrief,
         plan: rolesPlan,
       });
       const answer = yield* makeTestApi({ ai: answeringWith(reply) })(interview(firstTurn));

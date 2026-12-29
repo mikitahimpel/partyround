@@ -98,6 +98,20 @@ describe("RoomPlanService", () => {
     ),
   );
 
+  it.effect("names the loaded pack on the room, for the lobby", () =>
+    withPlans((plans) =>
+      Effect.gen(function* () {
+        const room = yield* plans.start(owner.id, fridayNight.id);
+        expect(room.settings.pack).toEqual({
+          packId: quizPack.id,
+          title: "Pub quiz",
+          count: 1,
+          unit: "questions",
+        });
+      }),
+    ),
+  );
+
   it.effect("loads only a pack made for the room's game", () =>
     withPlans((plans) =>
       Effect.gen(function* () {

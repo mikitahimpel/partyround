@@ -10,6 +10,7 @@ import {
 import { AiGenerationError } from "@partyround/server-ai-contract";
 import { toAttemptError } from "../generation-attempts";
 import { deckPlan } from "./deck-plan";
+import { briefOf, BriefSpec } from "./interview-brief";
 import { buildInterviewPrompt, MAX_CHOICES } from "./interview-prompt";
 import type { PlanGame } from "./plan-game";
 import { quizPlan } from "./quiz-plan";
@@ -33,6 +34,7 @@ const turnSpecOf = <Spec>(game: PlanGame<Spec, unknown>) =>
   Schema.Struct({
     message: Schema.String,
     choices: Schema.Array(Schema.String),
+    brief: BriefSpec,
     plan: Schema.optional(
       Schema.Struct({ title: Schema.String, language: Locale, content: game.spec }),
     ),
@@ -87,6 +89,7 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
       size: game.size,
       messages: turn.messages,
       currentPlan: currentPlanOf(game, turn, previous),
+      writeNow: turn.writeNow === true,
       feedback,
     });
 
@@ -94,13 +97,15 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
     const message = answer.message.trim();
     const choices = cleanChoices(answer.choices);
     if (answer.plan === undefined) {
-      return PackInterviewReply.cases.Reply.make({ message, choices });
+      const brief = briefOf(answer.brief, false);
+      return PackInterviewReply.cases.Reply.make({ message, choices, brief });
     }
     const title = answer.plan.title.trim().slice(0, TITLE_MAX_LENGTH).trim();
     const frame = { title, language: answer.plan.language };
     const content = game.assemble(answer.plan.content, frame, Option.getOrUndefined(previous));
     const plan = yield* checkedDraft({ gameId: turn.gameId, ...frame, content });
-    return PackInterviewReply.cases.Plan.make({ message, choices, plan });
+    const brief = briefOf(answer.brief, true);
+    return PackInterviewReply.cases.Plan.make({ message, choices, brief, plan });
   });
 
   const once = (number: number, feedback: string | undefined) =>
