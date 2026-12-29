@@ -69,6 +69,33 @@ Library refusals come back the same way: an unknown or another user's pack or ni
 … in this account"), a pack a night still plays, a round whose pack is for another game.
 Packs Claude saves are marked with the source `mcp` and show a "Claude" badge in the Library.
 
+### Games
+
+Every tool names a game by its id. `list_games` returns each one with its rules, its
+`authoringGuide` and the JSON Schema of a pack's `content`.
+
+| Id         | Players          | A pack's `content`                                                         |
+| ---------- | ---------------- | -------------------------------------------------------------------------- |
+| `who-am-i` | 2–20             | `{ theme?, roles: [{ name, hint?, image? }] }`                             |
+| `quiz`     | 2–20             | `{ questions: [{ id, question, controlType, options, correctAnswers… }] }` |
+| `board`    | 2–8 and the host | `{ set: { id, title, locale, rounds: [round, round], final } }`            |
+
+Board (in Russian «Табло») is a quiz on a board of themes. A set's shape:
+
+- Each `round` has exactly 5 `themes`, and each theme has a `title` and exactly 5 `questions`
+  from easiest to hardest. A question's value comes from its position: 100–500 in round one,
+  200–1000 in round two.
+- A question is `{ question, answer, image?, special? }`. `special` is `"gift"` (the player in
+  control hands it to another player) or `"bid"` (players bid for it), at most 3 a round.
+- `final` is `{ theme, question, answer, image? }`.
+
+The same checks run as in the web editor, so a round with a fourth special or a theme short of a
+question comes back as a tool error naming the field. A game night may mix Board rounds with the
+other games, from saved packs or inline `newPack`s.
+
+Signal is no longer offered. No tool lists or accepts it, and `signal` is refused wherever a game
+is named. Packs and nights saved for it are not deleted; they no longer appear in any list.
+
 ### Pictures
 
 Quiz questions and their options, Who Am I roles and Board questions can carry a picture
@@ -130,7 +157,11 @@ enough for a fully illustrated 50-question quiz.
 - `server/mcp` (`@partyround/server-mcp`) defines the tools (`Tool`/`Toolkit` with Effect
   Schemas), resources, the prompt, the quota and the scopes. The library
   tools call the same `PackService`, `GameNightService` and `RoomPlanService` as the web app,
-  and their parameters reuse the protocol's `PackDraft` and each game's `PackContent`.
+  and their parameters reuse the protocol's `PackDraft` and each game's `PackContent`, so a game
+  registered in `games/registry` reaches every tool without MCP code of its own.
+- The tests in `platforms/cloudflare/worker/src/lib/platform/mcp` drive the tools through a real
+  MCP client; `board-tools.test.ts` walks Board end to end (list, create, update, a night) and
+  checks that Signal is refused.
 - OAuth is `@better-auth/mcp` (built on `@better-auth/oauth-provider`) with the `jwt` plugin:
   dynamic client registration, PKCE, JWT access tokens bound to the `/api/mcp` resource. The
   consent screen is `platforms/web/app/src/routes/oauth/consent`.
