@@ -24,3 +24,9 @@ export class PairingCodeNotFoundError extends Schema.TaggedError<PairingCodeNotF
   "PairingCodeNotFoundError",
   { code: Schema.String },
 ) {}
+
+/** The TV may show the room but not steer it: it is not linked to the room owner's account. */
+export class DisplayNotHostError extends Schema.TaggedError<DisplayNotHostError>()(
+  "DisplayNotHostError",
+  { message: Schema.String },
+) {}

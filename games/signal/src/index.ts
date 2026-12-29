@@ -25,3 +25,4 @@ export {
   SignalRoundSettings,
 } from "./content";
 export { signalBigScreen } from "./big-screen";
+export { signalHostControls } from "./host-controls";

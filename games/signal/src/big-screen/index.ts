@@ -1,4 +1,5 @@
 import { defineBigScreen } from "@partyround/game-sdk/screen";
+import { signalHostControls } from "../host-controls";
 import type { SignalView } from "../view/view-schema";
 import { signalDemo } from "./demo";
 import { signalEyebrow, signalScreen } from "./screen";
@@ -11,4 +12,5 @@ export const signalBigScreen = defineBigScreen<SignalView>({
   standings: signalStandings,
   picturesAhead: () => [],
   demo: signalDemo,
+  host: signalHostControls,
 });

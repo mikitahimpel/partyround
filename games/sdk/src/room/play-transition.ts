@@ -1,14 +1,16 @@
 import { Result } from "effect";
 import type { GameDefinition, Intent, Step } from "../game-definition";
 import { reject } from "../rejection";
-import { findSeat, onlineSeats, type Actor } from "../seat";
+import { findSeat, isHost, onlineSeats, type Actor } from "../seat";
 import { mapTimerInput } from "../timer";
 import type { RoomInput } from "./room-input";
 import type { RoomState } from "./room-state";
 import type { RoomContext, RoomStep, RoomTransition } from "./room-step";
 
-const isSeatedOnline = <Game>(state: RoomState<Game>, actor: Actor) => {
-  if (actor._tag === "Timer") return true;
+// A player acts from their seat at the table. The host also steers from a TV linked to them,
+// so their phone may be asleep in a pocket while they do.
+const mayAct = <Game>(state: RoomState<Game>, actor: Actor) => {
+  if (actor._tag === "Timer" || isHost(actor)) return true;
   return findSeat(state.seats, actor.playerId)?.presence === "online";
 };
 
@@ -34,7 +36,7 @@ export const play = <Config, Game, Action, Event>(
   context: RoomContext<Config>,
 ): RoomTransition<Game, Action, Event> => {
   if (state._tag !== "Playing") return reject("WrongPhase", "No game is being played");
-  if (!isSeatedOnline(state, intent.actor)) return reject("NotSeated", "Player is not connected");
+  if (!mayAct(state, intent.actor)) return reject("NotSeated", "Player is not connected");
   const gameContext = {
     now: context.now,
     seed: context.seed,

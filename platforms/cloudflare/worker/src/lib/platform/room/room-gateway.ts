@@ -5,8 +5,10 @@ import {
   RoomGateway,
   RoomGatewayError,
   RoomPackRefusedError,
+  RoomStepRefusedError,
   type RoomSetupRequest,
 } from "@partyround/server-room-contract";
+import type { HostStep } from "@partyround/game-sdk";
 
 const ROOM_ORIGIN = "https://room.internal";
 const ROOM_FULL_CODE = "ROOM_FULL";
@@ -16,6 +18,7 @@ const NO_CONTENT = 204;
 const CONFLICT = 409;
 
 const RefusalAnswer = Schema.Struct({ message: Schema.String });
+const StepRefusalAnswer = Schema.Struct({ reason: Schema.String, message: Schema.String });
 
 const AdmissionAnswer = Schema.Struct({
   allowed: Schema.Boolean,
@@ -34,6 +37,10 @@ const admissionUrl = (code: string) =>
 
 const setupUrl = (action: "load-pack" | "switch") =>
   new URL(`/internal/room-setup/${action}`, ROOM_ORIGIN);
+
+export const HOST_STEP_PATH = "/internal/host-step";
+
+const hostStepUrl = () => new URL(HOST_STEP_PATH, ROOM_ORIGIN);
 
 export const displayRevocationUrl = (displayId: string) =>
   new URL(`/internal/displays/${encodeURIComponent(displayId)}/revoke`, ROOM_ORIGIN);
@@ -105,11 +112,30 @@ export const RoomGatewayLive = Layer.effect(
       });
     });
 
+    const steer = Effect.fn("RoomGateway.steer")(function* (
+      code: string,
+      hostId: string,
+      step: HostStep<unknown>,
+    ) {
+      const body = JSON.stringify({ roomCode: code, hostId, step });
+      const init = { method: "POST", body, headers: { "content-type": "application/json" } };
+      const response = yield* fetchRoom(code, new Request(hostStepUrl(), init));
+      if (response.status === NO_CONTENT) return;
+      if (response.status === CONFLICT) {
+        const answer = yield* decodeOrFail(StepRefusalAnswer, yield* readJson(response));
+        return yield* new RoomStepRefusedError(answer);
+      }
+      return yield* new RoomGatewayError({
+        message: `Room host step failed with ${response.status}`,
+      });
+    });
+
     return RoomGateway.of({
       admission,
       revokeDisplay,
       loadPack: (code, request) => setUp(code, "load-pack", request),
       switchGame: (code, request) => setUp(code, "switch", request),
+      steer,
     });
   }),
 );

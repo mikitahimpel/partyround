@@ -11,3 +11,4 @@ export {
   WhoAmIRoundSettings,
 } from "./content";
 export { whoAmIBigScreen } from "./big-screen";
+export { whoAmIHostControls } from "./host-controls";

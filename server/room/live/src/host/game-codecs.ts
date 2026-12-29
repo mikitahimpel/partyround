@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import {
   makeClientMessageSchema,
   makeDisplayEventSchema,
+  makeHostStepSchema,
   makePendingTimer,
   makeRoomInputSchema,
   makeRoomStateSchema,
@@ -10,6 +11,7 @@ import {
   type AnyGameDefinition,
   type ClientMessage,
   type DisplayEvent,
+  type HostStep,
   type PendingTimer,
   type RoomInput,
   type RoomState,
@@ -31,6 +33,7 @@ export interface GameCodecs {
   readonly serverMessage: Schema.Codec<ServerMessage<unknown, unknown>, unknown>;
   readonly roomView: Schema.Codec<RoomState<unknown>, unknown>;
   readonly displayEvent: Schema.Codec<DisplayEvent<unknown>, unknown>;
+  readonly hostStep: Schema.Codec<HostStep<unknown>, unknown>;
 }
 
 const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
@@ -47,6 +50,7 @@ const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
     serverMessage: makeServerMessageSchema({ view: schemas.playerView, event: schemas.event }),
     roomView: makeRoomViewSchema(schemas.playerView),
     displayEvent: makeDisplayEventSchema(schemas.displayView),
+    hostStep: makeHostStepSchema(schemas.action),
   };
 };
 
