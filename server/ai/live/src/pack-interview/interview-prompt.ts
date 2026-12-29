@@ -45,12 +45,15 @@ const conversationRules = (locale: Locale) => {
 const briefRules = (locale: Locale) => [
   'The brief ("brief"), filled on every turn:',
   '- "entries": one per topic: "players" (who plays), "theme", "language" (the pack\'s),',
-  '  "difficulty" and "length". Each has a "status" and, unless open, a "value".',
+  '  "difficulty" and "length". Each has a "status" and, unless open, what is known:',
   '  - "decided": the host said it, or it is plain from what they said.',
   '  - "assumed": your default that stands unless the host says otherwise, such as a usual',
   "    length for the game. Use it only for topics you will not ask about.",
-  '  - "open": nothing known yet; leave "value" out.',
-  `- "value": at most five words, in ${LANGUAGE_NAMES[locale]}, such as "Close friends, adults".`,
+  '  - "open": nothing known yet; leave the value out.',
+  '- For "length" put the number of items in "count" (a whole number, such as 12).',
+  '- For "language" put the pack\'s language in "language": "en" or "ru".',
+  `- For every other topic put "value": at most five words, in ${LANGUAGE_NAMES[locale]}, the`,
+  "  language the host talks in, even when the pack is in another language.",
   '- "asking": the topic your message asks about, or null when it asks none.',
   '- "readyToWrite": true once you could write a good pack from what you know.',
 ];

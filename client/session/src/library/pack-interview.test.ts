@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { BriefEntry, PackInterviewReply } from "@partyround/protocol-library";
+import { BriefEntry, BriefValue, PackInterviewReply } from "@partyround/protocol-library";
 import { awaitsReply, heard, initialInterview, revised, said, turnOf } from "./pack-interview";
 
 const brief = {
-  entries: [BriefEntry.cases.Decided.make({ topic: "players", value: "Kids" })],
+  entries: [
+    BriefEntry.cases.Decided.make({
+      topic: "players",
+      value: BriefValue.cases.Words.make({ text: "Kids" }),
+    }),
+  ],
   readyToWrite: false,
 };
 

@@ -1,3 +1,4 @@
+import { Option } from "effect";
 import { describe, expect, it } from "vitest";
 import type { Room } from "@partyround/schema";
 import { gameSetupOf } from "./game-setup";
@@ -29,6 +30,12 @@ describe("gameSetupOf", () => {
       count: 12,
       unit: "questions",
     });
+  });
+
+  it("prefers the pack the room pushed over the one its record names", () => {
+    const pushed = { packId: "pack-2", title: "Film night", count: 8, unit: "questions" };
+    const setup = gameSetupOf({ ...room, settings: { maxPlayers: 8, pack } }, Option.some(pushed));
+    expect(setup).toMatchObject({ _tag: "Pack", title: "Film night", count: 8 });
   });
 
   it("names the night's game and where the night stands", () => {

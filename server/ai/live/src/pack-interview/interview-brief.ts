@@ -1,8 +1,10 @@
 import { Option, Schema } from "effect";
+import { Locale } from "@partyround/protocol-http";
 import {
   BRIEF_TOPICS,
   BriefEntry,
   BriefTopic,
+  BriefValue,
   type InterviewBrief,
 } from "@partyround/protocol-library";
 
@@ -14,32 +16,61 @@ export const BriefSpec = Schema.Struct({
       topic: Schema.String,
       status: Schema.String,
       value: Schema.optional(Schema.String),
+      // "length": how many items, as a number.
+      count: Schema.optional(Schema.Number),
+      // "language": the pack's language, "en" or "ru".
+      language: Schema.optional(Schema.String),
     }),
   ),
   asking: Schema.optional(Schema.NullOr(Schema.String)),
   readyToWrite: Schema.Boolean,
 });
 export type BriefSpec = typeof BriefSpec.Type;
+type RawEntry = BriefSpec["entries"][number];
 
 // Room for a short phrase such as "Films and series since 2005"; longer answers are cut.
-const VALUE_MAX_LENGTH = 80;
+const WORDS_MAX_LENGTH = 80;
+// A pack size the model may name; anything else reads as words or nothing.
+const SIZE_MAX = 200;
 
 const topicOf = Schema.decodeUnknownOption(BriefTopic);
+const localeOf = Schema.decodeUnknownOption(Locale);
 
 const normalize = (text: string) => text.trim().toLocaleLowerCase();
 
-const valueOf = (value: string | undefined) =>
-  (value ?? "").trim().slice(0, VALUE_MAX_LENGTH).trim();
+const wordsOf = (raw: RawEntry): Option.Option<BriefValue> => {
+  const text = (raw.value ?? "").trim().slice(0, WORDS_MAX_LENGTH).trim();
+  return text.length === 0 ? Option.none() : Option.some(BriefValue.cases.Words.make({ text }));
+};
 
-type RawEntry = BriefSpec["entries"][number];
+const sizeOf = (raw: RawEntry): Option.Option<BriefValue> => {
+  const count = raw.count;
+  const valid = count !== undefined && Number.isInteger(count) && count >= 1 && count <= SIZE_MAX;
+  return valid ? Option.some(BriefValue.cases.Size.make({ count })) : Option.none();
+};
+
+const languageOf = (raw: RawEntry): Option.Option<BriefValue> =>
+  localeOf(normalize(raw.language ?? "")).pipe(
+    Option.map((language) => BriefValue.cases.Language.make({ language })),
+  );
+
+// The length and the language travel as data the screens put in words; anything else, and a
+// length or language the model wrote only in words, stays in its words.
+const valueOf = (topic: BriefTopic, raw: RawEntry): Option.Option<BriefValue> => {
+  if (topic === "length") return sizeOf(raw).pipe(Option.orElse(() => wordsOf(raw)));
+  if (topic === "language") return languageOf(raw).pipe(Option.orElse(() => wordsOf(raw)));
+  return wordsOf(raw);
+};
 
 const entryFor = (topic: BriefTopic, raw: RawEntry | undefined): BriefEntry => {
-  const value = valueOf(raw?.value);
-  if (value.length === 0) return BriefEntry.cases.Open.make({ topic });
-  const status = normalize(raw?.status ?? "");
-  if (status === "decided") return BriefEntry.cases.Decided.make({ topic, value });
-  if (status === "assumed") return BriefEntry.cases.Assumed.make({ topic, value });
-  return BriefEntry.cases.Open.make({ topic });
+  const open = BriefEntry.cases.Open.make({ topic });
+  if (raw === undefined) return open;
+  const status = normalize(raw.status);
+  const value = valueOf(topic, raw);
+  if (Option.isNone(value)) return open;
+  if (status === "decided") return BriefEntry.cases.Decided.make({ topic, value: value.value });
+  if (status === "assumed") return BriefEntry.cases.Assumed.make({ topic, value: value.value });
+  return open;
 };
 
 const askedTopic = (
@@ -54,7 +85,8 @@ const askedTopic = (
 
 /**
  * The model's brief as the client may trust it: every topic once, in `BRIEF_TOPICS` order, the
- * asked topic only when it is still open, and a handed-over plan always ready to write.
+ * length and language as data, the asked topic only when it is still open, and a handed-over
+ * plan always ready to write.
  */
 export const briefOf = (spec: BriefSpec, withPlan: boolean): InterviewBrief => {
   const entries = BRIEF_TOPICS.map((topic) =>

@@ -76,15 +76,15 @@ export const RoomPlanServiceLive = Layer.effect(
       round: RoundSettingsBody | undefined,
       switching: boolean,
     ) {
+      // The room keeps the pack's name with its settings, and tells the players in the lobby.
+      const settings = { ...room.settings, pack: roomPackOf(pack) };
       const request = {
-        opening: { mode, settings: room.settings },
+        opening: { mode, settings },
         pack: bodyOf(pack),
         ...(round === undefined ? {} : { round }),
       };
       if (switching) yield* gateway.switchGame(room.code, request);
       else yield* gateway.loadPack(room.code, request);
-      // The lobby names the pack that waits for the next game, for every player who loads it.
-      const settings = { ...room.settings, pack: roomPackOf(pack) };
       return yield* rooms.update(room.code, { settings });
     });
 

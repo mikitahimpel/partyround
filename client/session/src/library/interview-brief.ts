@@ -1,11 +1,16 @@
 import { Schema } from "effect";
-import { BRIEF_TOPICS, BriefTopic, type BriefEntry } from "@partyround/protocol-library";
+import {
+  BRIEF_TOPICS,
+  BriefTopic,
+  BriefValue,
+  type BriefEntry,
+} from "@partyround/protocol-library";
 import type { InterviewState } from "./pack-interview";
 
 /** One line of "Your pack so far": settled by the host, assumed, asked right now, or open. */
 export const BriefRow = Schema.TaggedUnion({
-  Decided: { topic: BriefTopic, value: Schema.String },
-  Assumed: { topic: BriefTopic, value: Schema.String },
+  Decided: { topic: BriefTopic, value: BriefValue },
+  Assumed: { topic: BriefTopic, value: BriefValue },
   Asking: { topic: BriefTopic },
   Open: { topic: BriefTopic },
 });
@@ -15,7 +20,7 @@ export interface BriefView {
   // One row per topic, in `BRIEF_TOPICS` order.
   readonly rows: ReadonlyArray<BriefRow>;
   // The values settled so far, decided or assumed, for the compact strip of chips.
-  readonly settled: ReadonlyArray<string>;
+  readonly settled: ReadonlyArray<BriefValue>;
   // The host's answers out of every topic: "3 of 5 answers".
   readonly answered: number;
   readonly total: number;

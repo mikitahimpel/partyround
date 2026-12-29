@@ -130,8 +130,21 @@ export const BriefTopic = Schema.Literals(["players", "theme", "language", "diff
 export type BriefTopic = typeof BriefTopic.Type;
 export const BRIEF_TOPICS = BriefTopic.literals;
 
-const BRIEF_VALUE_MAX = 80;
-const BriefValue = boundedText(1, BRIEF_VALUE_MAX);
+const BRIEF_WORDS_MAX = 80;
+// The largest pack a host may ask for in the interview, past any game's own limit.
+const BRIEF_SIZE_MAX = 200;
+
+/**
+ * A settled answer as typed data, so each screen says it in its own language: the host's words
+ * (written in the language the host talks in), the pack's language, or how many items it has
+ * (the screen names them in the game's unit, "12 questions", "12 вопросов").
+ */
+export const BriefValue = Schema.TaggedUnion({
+  Words: { text: boundedText(1, BRIEF_WORDS_MAX) },
+  Language: { language: Locale },
+  Size: { count: boundedInt(1, BRIEF_SIZE_MAX) },
+});
+export type BriefValue = typeof BriefValue.Type;
 
 // What the interview knows about one topic: the host's answer, the assistant's default that
 // stands unless the host says otherwise, or nothing yet.

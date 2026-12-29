@@ -8,6 +8,7 @@ import {
   type Seat,
 } from "@partyround/game-sdk";
 import { gameFor, setupActions } from "@partyround/games";
+import type { RoomPack } from "@partyround/schema";
 import type { RoomSetupRequest } from "@partyround/server-room-contract";
 import type { RoomRecord } from "./game-codecs";
 import { commitRoom, roomContext } from "./room-apply";
@@ -16,9 +17,10 @@ import { PackRefused } from "./room-errors";
 import { RoomStore, type StoredRoom } from "./room-store";
 import { openRoom } from "./ws-handler";
 
-// `Switched` carries no game data, so it is encoded the same way for every game.
+// `Switched` and `PackLoaded` carry no game data, so they are encoded the same way for every
+// game.
 const noGame = { view: Schema.Never, event: Schema.Never };
-const SWITCHED_FOR_PLAYERS = Schema.encodeSync(
+const ROOM_MESSAGE_FOR_PLAYERS = Schema.encodeSync(
   Schema.fromJsonString(makeServerMessageSchema(noGame)),
 );
 const SWITCHED_FOR_DISPLAYS = Schema.encodeSync(
@@ -46,6 +48,16 @@ const applyNow = Effect.fn("applyNow")(function* (
   yield* commitRoom({ definition: stored.definition, record }, applied.success.events);
 });
 
+// Players hear which pack waits, so every lobby names it at once; a TV has no lobby row.
+const announcePack = Effect.fn("announcePack")(function* (pack: RoomPack | undefined) {
+  if (pack === undefined) return;
+  const connections = yield* RoomConnections;
+  const message = ROOM_MESSAGE_FOR_PLAYERS({ _tag: "PackLoaded", pack });
+  for (const connection of connections.list()) {
+    if (!Viewer.$is("Display")(connection.viewer)) connection.send(message);
+  }
+});
+
 // Before the game starts the pack waits in the record; once it runs, the game's own transition
 // decides whether it is still in setup.
 export const loadPack = Effect.fn("loadPack")(function* (request: RoomSetupRequest) {
@@ -55,9 +67,10 @@ export const loadPack = Effect.fn("loadPack")(function* (request: RoomSetupReque
   }
   const setup = setupActions(request.pack, request.round);
   const phase = stored.record.room._tag;
-  if (phase === "Lobby" || phase === "Starting") return yield* keepPending(stored, setup);
   if (phase === "Finished") return yield* refuse("The game is over; start the next one first");
-  return yield* applyNow(stored, setup);
+  if (phase === "Lobby" || phase === "Starting") yield* keepPending(stored, setup);
+  else yield* applyNow(stored, setup);
+  yield* announcePack(request.opening.settings.pack);
 });
 
 const toLobbySeat = (seat: Seat): Seat => ({ ...seat, readiness: "waiting" });
@@ -72,7 +85,7 @@ const lobbyOf = (current: Option.Option<StoredRoom>): RoomState<unknown> => ({
 
 const announceSwitch = Effect.fn("announceSwitch")(function* (mode: string) {
   const connections = yield* RoomConnections;
-  const forPlayers = SWITCHED_FOR_PLAYERS({ _tag: "Switched", mode });
+  const forPlayers = ROOM_MESSAGE_FOR_PLAYERS({ _tag: "Switched", mode });
   const forDisplays = SWITCHED_FOR_DISPLAYS(displaySwitched(mode));
   for (const connection of connections.list()) {
     const message = Viewer.$is("Display")(connection.viewer) ? forDisplays : forPlayers;

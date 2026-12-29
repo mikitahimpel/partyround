@@ -1,5 +1,11 @@
 import { Option, Schema } from "effect";
-import { currentGame, GameModeId, planProgress, type Room } from "@partyround/schema";
+import {
+  currentGame,
+  GameModeId,
+  planProgress,
+  type Room,
+  type RoomPack,
+} from "@partyround/schema";
 
 /**
  * The one line the lobby gives the game ahead: the pack a game night chose, the pack the host
@@ -39,16 +45,21 @@ const nightGameOf = (room: Room): Option.Option<GameSetup> => {
   );
 };
 
-// Loading a pack, or switching to a night's next game, records it on the room.
-const loadedPackOf = (room: Room): Option.Option<GameSetup> =>
-  Option.fromNullishOr(room.settings.pack).pipe(
+// Loading a pack, or switching to a night's next game, records it on the room; a pack loaded
+// while the player is connected arrives from the room as it happens and is the newer one.
+const loadedPackOf = (room: Room, pushed: Option.Option<RoomPack>): Option.Option<GameSetup> =>
+  pushed.pipe(
+    Option.orElse(() => Option.fromNullishOr(room.settings.pack)),
     Option.map((pack) =>
       Pack.make({ gameId: room.mode, title: pack.title, count: pack.count, unit: pack.unit }),
     ),
   );
 
-export const gameSetupOf = (room: Room): GameSetup =>
+export const gameSetupOf = (
+  room: Room,
+  pushed: Option.Option<RoomPack> = Option.none(),
+): GameSetup =>
   nightGameOf(room).pipe(
-    Option.orElse(() => loadedPackOf(room)),
+    Option.orElse(() => loadedPackOf(room, pushed)),
     Option.getOrElse(() => NoPack.make({ gameId: room.mode })),
   );

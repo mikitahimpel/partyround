@@ -1,5 +1,6 @@
 import { Match, Option } from "effect";
 import type { RoomEvent, RoomState, ServerMessage } from "@partyround/game-sdk";
+import type { RoomPack } from "@partyround/schema";
 import { initialConnection, transitionConnection } from "../connection/connection-machine";
 import { RoomSessionState, SessionInput, type SessionState } from "./room-session-state";
 import { ActionRejected } from "./session-errors";
@@ -44,8 +45,14 @@ export const transitionRoomSession = <View, Event>(
     Rejected: ({ reason, message: text }) =>
       withRejection(state, new ActionRejected({ reason, message: text })),
     Switched: ({ mode }) => RoomSessionState.Switched({ mode }),
+    PackLoaded: () => state,
   });
 };
+
+const loadedPackAfter = <View, Event>(
+  current: Option.Option<RoomPack>,
+  message: ServerMessage<View, Event>,
+): Option.Option<RoomPack> => (message._tag === "PackLoaded" ? Option.some(message.pack) : current);
 
 export const transitionSession = <View, Event>(
   state: SessionState<View, Event>,
@@ -56,10 +63,15 @@ export const transitionSession = <View, Event>(
       ...state,
       connection: transitionConnection(state.connection, event),
     }),
-    Server: ({ message }) => ({ ...state, room: transitionRoomSession(state.room, message) }),
+    Server: ({ message }) => ({
+      ...state,
+      room: transitionRoomSession(state.room, message),
+      loadedPack: loadedPackAfter(state.loadedPack, message),
+    }),
   });
 
 export const initialSession = <View, Event>(): SessionState<View, Event> => ({
   connection: initialConnection,
   room: RoomSessionState.Joining(),
+  loadedPack: Option.none(),
 });

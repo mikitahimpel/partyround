@@ -225,8 +225,8 @@ describe("PackInterviewService", () => {
           { topic: "Theme", status: "decided", value: " Films and series since 2005 " },
           { topic: "players", status: "decided", value: "Close friends, adults" },
           { topic: "mood", status: "decided", value: "Cosy" },
-          { topic: "length", status: "assumed", value: "12 questions" },
-          { topic: "language", status: "decided", value: "" },
+          { topic: "length", status: "assumed", count: 12, value: "12 questions" },
+          { topic: "language", status: "decided", language: "EN", value: "English" },
           { topic: "difficulty", status: "open" },
         ],
         asking: "difficulty",
@@ -237,16 +237,60 @@ describe("PackInterviewService", () => {
       const reply = yield* send(turn({ gameId: "quiz" }));
       expect(reply.brief).toEqual({
         entries: [
-          { _tag: "Decided", topic: "players", value: "Close friends, adults" },
-          { _tag: "Decided", topic: "theme", value: "Films and series since 2005" },
-          { _tag: "Open", topic: "language" },
+          {
+            _tag: "Decided",
+            topic: "players",
+            value: { _tag: "Words", text: "Close friends, adults" },
+          },
+          {
+            _tag: "Decided",
+            topic: "theme",
+            value: { _tag: "Words", text: "Films and series since 2005" },
+          },
+          { _tag: "Decided", topic: "language", value: { _tag: "Language", language: "en" } },
           { _tag: "Open", topic: "difficulty" },
-          { _tag: "Assumed", topic: "length", value: "12 questions" },
+          { _tag: "Assumed", topic: "length", value: { _tag: "Size", count: 12 } },
         ],
         asking: "difficulty",
         readyToWrite: false,
       });
       expect(model.prompts[0]).toContain('The brief ("brief")');
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect(
+    "keeps a length or language the model gave only in words, and drops a bad count",
+    () => {
+      const model = modelAnswering({
+        message: "Anything else?",
+        choices: [],
+        brief: {
+          entries: [
+            { topic: "length", status: "assumed", count: 2.5 },
+            { topic: "language", status: "decided", language: "German", value: "Немецкий" },
+          ],
+          asking: null,
+          readyToWrite: false,
+        },
+      });
+      return Effect.gen(function* () {
+        const reply = yield* send(turn({ gameId: "quiz" }));
+        expect(reply.brief.entries[2]).toEqual({
+          _tag: "Decided",
+          topic: "language",
+          value: { _tag: "Words", text: "Немецкий" },
+        });
+        expect(reply.brief.entries[4]).toEqual({ _tag: "Open", topic: "length" });
+      }).pipe(Effect.provide(model.layer));
+    },
+  );
+
+  it.effect("asks for the host's language in every reply and every brief value", () => {
+    const model = modelAnswering({ message: "Кто играет?", choices: [] });
+    return Effect.gen(function* () {
+      yield* send(turn({ gameId: "quiz", locale: "ru" }));
+      expect(model.prompts[0]).toContain('Write "message" and "choices" in Russian');
+      expect(model.prompts[0]).toContain("at most five words, in Russian");
     }).pipe(Effect.provide(model.layer));
   });
 
@@ -264,7 +308,10 @@ describe("PackInterviewService", () => {
       const reply = yield* send(turn({ gameId: "quiz" }));
       expect(reply.brief.asking).toBeUndefined();
       expect(reply.brief.readyToWrite).toBe(true);
-      expect(reply.brief.entries[1]).toMatchObject({ topic: "theme", value: "x".repeat(80) });
+      expect(reply.brief.entries[1]).toMatchObject({
+        topic: "theme",
+        value: { _tag: "Words", text: "x".repeat(80) },
+      });
     }).pipe(Effect.provide(model.layer));
   });
 

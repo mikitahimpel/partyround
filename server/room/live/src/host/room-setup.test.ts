@@ -56,6 +56,25 @@ describe("Room setup from a pack", () => {
     expect(game.room).toMatchObject({ _tag: "Playing", game: { _tag: "Guessing" } });
   });
 
+  it("tells every player in the lobby which pack now waits, and leaves the TV out", async () => {
+    const host = makeRoomHost(PLAYERS, ["tv"]);
+    const pack = { packId: "pack-1", title: "Heroes", count: 3, unit: "roles" };
+    await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* seatEveryone;
+        yield* loadPack({
+          opening: { ...opening, settings: { ...opening.settings, pack } },
+          pack: rolesPack,
+        });
+      }),
+    );
+    for (const player of PLAYERS) {
+      expect(host.outbox.get(player)).toContainEqual({ _tag: "PackLoaded", pack });
+    }
+    expect(host.outbox.get("tv")).not.toContainEqual({ _tag: "PackLoaded", pack });
+  });
+
   it("refuses a pack made for another game", async () => {
     const host = makeRoomHost(PLAYERS);
     const refusal = await runIn(host.layer, Effect.flip(loadPack({ opening, pack: deckPack })));

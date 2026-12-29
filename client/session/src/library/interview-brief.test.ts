@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { BriefEntry, type InterviewBrief } from "@partyround/protocol-library";
+import { BriefEntry, BriefValue, type InterviewBrief } from "@partyround/protocol-library";
 import { briefView } from "./interview-brief";
 import { initialInterview, said, type InterviewState } from "./pack-interview";
 
 const { Decided, Assumed, Open } = BriefEntry.cases;
+const { Words, Language, Size } = BriefValue.cases;
+
+const players = Words.make({ text: "Close friends, adults" });
+const theme = Words.make({ text: "Films and series" });
+const english = Language.make({ language: "en" });
+const twelve = Size.make({ count: 12 });
 
 const brief: InterviewBrief = {
   entries: [
-    Decided.make({ topic: "players", value: "Close friends, adults" }),
-    Decided.make({ topic: "theme", value: "Films and series" }),
-    Decided.make({ topic: "language", value: "English" }),
+    Decided.make({ topic: "players", value: players }),
+    Decided.make({ topic: "theme", value: theme }),
+    Decided.make({ topic: "language", value: english }),
     Open.make({ topic: "difficulty" }),
-    Assumed.make({ topic: "length", value: "12 questions" }),
+    Assumed.make({ topic: "length", value: twelve }),
   ],
   asking: "difficulty",
   readyToWrite: false,
@@ -29,19 +35,14 @@ describe("briefView", () => {
   it("marks what is decided, what is asked now and what is assumed", () => {
     const view = briefView(talking);
     expect(view.rows).toEqual([
-      { _tag: "Decided", topic: "players", value: "Close friends, adults" },
-      { _tag: "Decided", topic: "theme", value: "Films and series" },
-      { _tag: "Decided", topic: "language", value: "English" },
+      { _tag: "Decided", topic: "players", value: players },
+      { _tag: "Decided", topic: "theme", value: theme },
+      { _tag: "Decided", topic: "language", value: english },
       { _tag: "Asking", topic: "difficulty" },
-      { _tag: "Assumed", topic: "length", value: "12 questions" },
+      { _tag: "Assumed", topic: "length", value: twelve },
     ]);
     expect(view.answered).toBe(3);
-    expect(view.settled).toEqual([
-      "Close friends, adults",
-      "Films and series",
-      "English",
-      "12 questions",
-    ]);
+    expect(view.settled).toEqual([players, theme, english, twelve]);
   });
 
   it("offers to write the pack early only once the host spoke and no plan exists", () => {
