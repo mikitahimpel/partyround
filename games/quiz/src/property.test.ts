@@ -29,6 +29,7 @@ const helpfulAction = (state: QuizState): QuizAction => {
     return { _tag: "Configure", questions: QUESTIONS, board: state.round % 2 === 0 };
   }
   if (state._tag === "RoundOver") return { _tag: "NextRound" };
+  if (state._tag === "Revealed") return { _tag: "NextQuestion" };
   if (state._tag === "Choosing") return { _tag: "PickCell", questionId: firstCell(state) };
   const questionId = state.questions[state.index]?.id ?? "";
   return { _tag: "SubmitAnswer", questionId, selectedOptionIds: ["a"] };
@@ -56,7 +57,7 @@ const oneAnswerPerSide = (state: QuizState) => {
 };
 
 const indexInRange = (state: QuizState) =>
-  state._tag !== "Answering" || state.index < state.questions.length;
+  (state._tag !== "Answering" && state._tag !== "Revealed") || state.index < state.questions.length;
 
 const playsKnownQuestions = (state: QuizState) => {
   if (state._tag === "Planning" || state.board === undefined) return true;

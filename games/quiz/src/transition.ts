@@ -20,6 +20,7 @@ import {
   stageHasCells,
   stageOf,
 } from "./board";
+import { closedQuestion, openQuestion, revealQuestion, timeUp } from "./reveal";
 import { scoreAnswer, teamScores } from "./scoring";
 import type { Board, QuizAction, QuizEvent, QuizState, SubmitAnswer } from "./schema";
 
@@ -76,7 +77,7 @@ const configure = (
   if (state._tag !== "Planning") return reject("WrongPhase", "The quiz is already running");
   const started: QuizEvent = { _tag: "QuizStarted", questionCount: questions.length };
   if (board) return step(startBoard(state, questions, context), [started]);
-  const answering: QuizState = {
+  const answering: Answering = {
     _tag: "Answering",
     round: state.round,
     teams: state.teams,
@@ -84,12 +85,8 @@ const configure = (
     answers: [],
     index: 0,
   };
-  return step(answering, [started]);
+  return openQuestion(answering, [started], context);
 };
-
-/** The one place a question opens to the table. */
-const openQuestion = (state: Answering, events: ReadonlyArray<QuizEvent>): QuizTransition =>
-  step(state, events);
 
 const canPickFor = (state: Choosing, actor: Actor, playerId: string) =>
   isHost(actor) || sideOf(state.teams, playerId) === state.board.chooser;
@@ -99,6 +96,7 @@ const pickCell = (
   actor: Actor,
   playerId: string,
   questionId: string,
+  context: GameContext,
 ): QuizTransition => {
   if (state._tag !== "Choosing") return reject("WrongPhase", "Nobody is picking a question");
   const index = state.questions.findIndex((question) => question.id === questionId);
@@ -118,7 +116,8 @@ const pickCell = (
     index,
     board: { ...board, played: [...board.played, questionId] },
   };
-  return openQuestion(opened, [{ _tag: "CellPicked", questionId, chooser: board.chooser }]);
+  const picked: QuizEvent = { _tag: "CellPicked", questionId, chooser: board.chooser };
+  return openQuestion(opened, [picked], context);
 };
 
 const endRound = (
@@ -134,10 +133,15 @@ const endRound = (
   ]);
 };
 
-const advance = (state: Answering, events: ReadonlyArray<QuizEvent>): QuizTransition => {
+const advance = (
+  state: Answering,
+  events: ReadonlyArray<QuizEvent>,
+  context: GameContext,
+): QuizTransition => {
   const index = state.index + 1;
   if (index < state.questions.length) {
-    return step({ ...state, index }, [...events, { _tag: "QuestionAdvanced", index }]);
+    const advanced: QuizEvent = { _tag: "QuestionAdvanced", index };
+    return openQuestion({ ...state, index }, [...events, advanced], context);
   }
   return endRound(state, undefined, events);
 };
@@ -166,7 +170,7 @@ export const afterQuestion = (
   context: GameContext,
 ): QuizTransition =>
   state.board === undefined
-    ? advance(state, events)
+    ? advance(state, events, context)
     : closeCell(state, state.board, events, context);
 
 // A team gives one answer per question: its first member to answer answers for all of it, so a
@@ -211,8 +215,22 @@ const submitAnswer = (
   const answered = { ...state, answers: [...state.answers, answer] };
   const submitted: QuizEvent = { _tag: "AnswerSubmitted", playerId, questionId: question.id };
   if (!everyoneAnswered(answered, question.id, context.players)) return step(answered, [submitted]);
-  return afterQuestion(answered, [submitted], context);
+  return revealQuestion(answered, [submitted], "answered");
 };
+
+// The host may close a question early, for a player who dropped out without answering.
+const closeQuestion = (state: QuizState): QuizTransition => {
+  if (state._tag !== "Answering") return reject("WrongPhase", "No question is open");
+  return revealQuestion(state, [], "host");
+};
+
+const nextQuestion = (state: QuizState, context: GameContext): QuizTransition => {
+  if (state._tag !== "Revealed") return reject("WrongPhase", "No answer is being shown");
+  return afterQuestion(closedQuestion(state), [], context);
+};
+
+const timerOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
+  actor._tag === "Timer" ? run() : reject("Invalid", "Only the question's clock runs out");
 
 // A board pack with a pack round still to play goes on to it; otherwise the host plans anew.
 const nextRound = (state: QuizState): QuizTransition => {
@@ -231,14 +249,20 @@ export const transition = (
   intent: Intent<QuizAction>,
   context: GameContext,
 ): QuizTransition => {
+  const action = intent.action;
+  if (action._tag === "TimeUp") {
+    return timerOnly(intent.actor, () => timeUp(state, action.questionId));
+  }
   const playerId = actingPlayerId(intent.actor);
-  if (playerId === undefined) return reject("Invalid", "The quiz has no timed actions");
-  return Match.valueTags(intent.action, {
+  if (playerId === undefined) return reject("Invalid", "The clock only closes questions");
+  return Match.valueTags(action, {
     CreateTeams: ({ teams }) => hostOnly(intent.actor, () => createTeams(state, teams)),
     Configure: ({ questions, board }) =>
       hostOnly(intent.actor, () => configure(state, questions, board === true, context)),
-    PickCell: ({ questionId }) => pickCell(state, intent.actor, playerId, questionId),
+    PickCell: ({ questionId }) => pickCell(state, intent.actor, playerId, questionId, context),
     SubmitAnswer: (submission) => submitAnswer(state, playerId, submission, context),
+    NextQuestion: () => hostOnly(intent.actor, () => nextQuestion(state, context)),
     NextRound: () => hostOnly(intent.actor, () => nextRound(state)),
+    CloseQuestion: () => hostOnly(intent.actor, () => closeQuestion(state)),
   });
 };

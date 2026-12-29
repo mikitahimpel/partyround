@@ -64,6 +64,28 @@ const answering = (index: number, answeredBy: number): QuizView => ({
   index,
 });
 
+// Once a question closes, everyone sees its answer and who scored.
+const revealed = (index: number): QuizView => {
+  const question = questions[index]!;
+  const answers = demoPlayerIds.map((id, position) => ({
+    ...scored(question.id, id, position),
+    selectedOptionIds: [question.options[position % 2 === 0 ? 1 : 0]!.id],
+  }));
+  return {
+    _tag: "Revealed",
+    round: ROUND,
+    teams: [],
+    questions,
+    answers,
+    index,
+    reveal: {
+      questionId: question.id,
+      accepted: [question.options[1]!.id],
+      explanation: "Athens hosted the first modern Games in 1896.",
+    },
+  };
+};
+
 const over: QuizView = {
   _tag: "RoundOver",
   round: ROUND,
@@ -78,6 +100,7 @@ export const quizDemo: ReadonlyArray<DemoBeat<QuizView>> = [
   () => ({ _tag: "Planning", round: ROUND, teams: [] }),
   () => answering(0, 1),
   () => answering(0, 4),
+  () => revealed(0),
   () => answering(1, 2),
   () => over,
 ];
