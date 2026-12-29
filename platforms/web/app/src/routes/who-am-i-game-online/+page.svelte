@@ -11,6 +11,7 @@
     HowItPlaysSection,
     LiveRoomChip,
     PageHero,
+    RulesSection,
     SceneCard,
     webPageSchema,
   } from "$lib/modules/landing";
@@ -94,6 +95,8 @@
     title={m.landing_whoami_questions_title()}
     {steps}
   />
+
+  <RulesSection gameId="who-am-i" />
 
   <FaqSection kicker={m.landing_whoami_questions_kicker()} items={faqItems}>
     {#snippet copy()}

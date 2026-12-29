@@ -25,6 +25,8 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
   their names and public pages. Every list of games (quick create, create-room tiles, ⌘K, the
   library, public nav, landing cards, sitemap) maps over it and keeps only its own per-game copy
   in a table keyed by `GameModeId`; `game-lists.test.ts` checks each list against the registry
+- `$lib/modules/game/guide` — a game's rules from its rulebook: `GameGuideRow` (the lobby's
+  "How to play"), `GameRulesDialog`, `GuideRoles` and `RuleSections`
 - `$lib/modules/room` — room components, `roomKeyOf` and `signalOf`
 - `$lib/modules/display` — the `/display` TV dashboard (`DisplayScreen`, `DisplayShell`, the
   `screen/` renderer of every screen primitive, board projections) and the host's

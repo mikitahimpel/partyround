@@ -1310,5 +1310,15 @@
   "auth_verified_failed_title": "This link didn't work",
   "auth_verified_failed_body": "It may have expired or been used already. Sign in and send a new one from Account.",
   "auth_verified_continue": "Go to my rooms",
-  "account_loading": "Loading your account…"
+  "account_loading": "Loading your account…",
+  "game_guide_title": "How to play {game}",
+  "game_guide_host": "Host",
+  "game_guide_players": "Players",
+  "game_guide_scoring": "Points and teams",
+  "game_guide_screen": "Big screen",
+  "game_guide_full_rules": "Full rules",
+  "game_guide_player_range": "{min}–{max} players",
+  "game_guide_rules_title": "{game}: the rules",
+  "game_guide_rules_kicker": "Rules",
+  "game_guide_close": "Close"
 }

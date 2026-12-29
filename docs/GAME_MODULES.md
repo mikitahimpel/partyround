@@ -130,6 +130,10 @@ renderer each, so no game has a view of its own on either. See
    display opens the game's session and draws its views from that table; neither the client
    nor a platform needs a change. A moment the catalog cannot express needs a new primitive,
    drawn by both renderers.
+6. Write `games/<name>/src/rulebook.ts` with `defineRulebook`, in English and Russian, and add
+   it to `games/registry/src/rulebooks.ts`. It is the game's only rules text: the room's "How
+   to play" card and its full rules, the game's public page and Claude (MCP) all read it, so
+   when a change alters how the game plays, change the rulebook in the same pull request.
 
 The server needs no change.
 

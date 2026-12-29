@@ -1342,5 +1342,15 @@
   "auth_verified_failed_title": "Ссылка не сработала",
   "auth_verified_failed_body": "Возможно, она устарела или уже использована. Войди и отправь новую из раздела «Аккаунт».",
   "auth_verified_continue": "К моим комнатам",
-  "account_loading": "Загружаем аккаунт…"
+  "account_loading": "Загружаем аккаунт…",
+  "game_guide_title": "Как играть: {game}",
+  "game_guide_host": "Ведущий",
+  "game_guide_players": "Игроки",
+  "game_guide_scoring": "Очки и команды",
+  "game_guide_screen": "Большой экран",
+  "game_guide_full_rules": "Все правила",
+  "game_guide_player_range": "{min}–{max} игроков",
+  "game_guide_rules_title": "{game}: правила",
+  "game_guide_rules_kicker": "Правила",
+  "game_guide_close": "Закрыть"
 }

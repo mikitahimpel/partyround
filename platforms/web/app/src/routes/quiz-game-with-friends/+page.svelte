@@ -11,6 +11,7 @@
     HowItPlaysSection,
     LiveRoomChip,
     PageHero,
+    RulesSection,
     SceneCard,
     webPageSchema,
   } from "$lib/modules/landing";
@@ -90,6 +91,8 @@
     title={m.landing_quiz_questions_title()}
     {steps}
   />
+
+  <RulesSection gameId="quiz" />
 
   <FaqSection kicker={m.landing_quiz_questions_kicker()} items={faqItems}>
     {#snippet copy()}

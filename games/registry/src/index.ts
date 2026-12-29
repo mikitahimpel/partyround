@@ -8,6 +8,6 @@ export {
   setupActions,
   type Contents,
 } from "./content";
-export { rulebooks, rulebookFor } from "./rulebooks";
+export { guideFor, rulebooks, rulebookFor } from "./rulebooks";
 export { bigScreens, type BigScreenEntry, type ReadBigScreen } from "./big-screens";
 export { builtInPack, builtInPacks, isBuiltInPackId, type BuiltInPack } from "./built-in-packs";

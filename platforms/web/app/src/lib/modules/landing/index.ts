@@ -11,6 +11,7 @@ export { default as FeatureCard } from "./cards/feature-card.svelte";
 export { default as FaqSection } from "./faq-section.svelte";
 export { default as FaqCard } from "./cards/faq-card.svelte";
 export { default as CtaBand } from "./cta-band.svelte";
+export { default as RulesSection } from "./rules-section.svelte";
 export {
   faqPageSchema,
   gameListSchema,
