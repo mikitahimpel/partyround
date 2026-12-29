@@ -4,6 +4,7 @@ import { Database, DatabaseError } from "@partyround/server-db";
 import { memoryDatabase } from "@partyround/server-db/testing";
 import { AuthConfig } from "../../runtime/config";
 import { PublicUrls } from "../../runtime/public-urls";
+import { mailerUnavailable } from "../email/mailer";
 import { AuthAdapter, AuthAdapterLive } from "./auth-adapter";
 
 const AUTH = "https://partyround.day/api/auth";
@@ -46,6 +47,7 @@ const adapterWith = (counter: { queries: number }) =>
       }),
     ),
     Layer.provide(countingDatabase(counter)),
+    Layer.provide(mailerUnavailable),
   );
 
 describe("AuthAdapterLive", () => {

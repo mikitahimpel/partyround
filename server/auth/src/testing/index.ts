@@ -1,5 +1,6 @@
 import { Effect, Layer } from "effect";
 import { sessionUsers } from "@partyround/server-room-contract/testing";
+import { AccountService } from "../account/account-service";
 import { AuthService } from "../auth-service";
 import { ConnectedAppsService } from "../oauth/connected-apps-service";
 import { UserService } from "../user/user-service";
@@ -32,5 +33,22 @@ export const fakeConnectedApps = (overrides: Partial<ConnectedAppsService["Servi
     list: () => Effect.succeed([]),
     revoke: () => Effect.succeed(undefined),
     isConnected: () => Effect.succeed(true),
+    ...overrides,
+  });
+
+export const fakeAccountService = (overrides: Partial<AccountService["Service"]> = {}) =>
+  Layer.succeed(AccountService, {
+    signIn: () =>
+      Effect.succeed({
+        email: "host@example.com",
+        emailVerified: true,
+        methods: [{ id: "account-password", provider: "password" as const }],
+        recentSignInEndsAt: 0,
+        googleAvailable: true,
+        emailAvailable: true,
+      }),
+    setPassword: () => Effect.succeed(undefined),
+    unlink: () => Effect.succeed(undefined),
+    sendVerification: () => Effect.succeed(undefined),
     ...overrides,
   });

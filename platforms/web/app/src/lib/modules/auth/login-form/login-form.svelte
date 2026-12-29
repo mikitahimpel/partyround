@@ -12,6 +12,8 @@
   import AuthPanel from "../auth-panel/auth-panel.svelte";
   import GoogleButton from "../google-button/google-button.svelte";
   import { googleFailureOf } from "../google-button/google-return";
+  import ExistingAccountNotice from "../google-button/existing-account-notice.svelte";
+  import { FORGOT_PASSWORD_PATH } from "../password-reset";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import { AuthFieldSchemas, LoginFormSchema, validateField } from "../auth-validation";
   import { createFormField } from "../form-field.svelte";
@@ -39,11 +41,11 @@
   const googleFailure = untrack(() =>
     page.url ? googleFailureOf(page.url.searchParams) : null,
   );
-  const googleMessage = {
-    "existing-account": m.auth_google_existing_account(),
-    failed: m.auth_google_error(),
-  };
-  let submitError = $state<string | null>(googleFailure ? googleMessage[googleFailure] : null);
+  // The existing-account case has a notice of its own, with the ways forward.
+  let existingAccount = $state(googleFailure === "existing-account");
+  let submitError = $state<string | null>(
+    googleFailure === "failed" ? m.auth_google_error() : null,
+  );
 
   const signupHref = $derived(
     oauthQuery ? authPageWithQuery("/signup", oauthQuery) : buildAuthPageHref("/signup", redirectTo),
@@ -58,6 +60,7 @@
     password.reveal();
     if (!canSubmit || !isValid) return;
     submitError = null;
+    existingAccount = false;
     const exit = await signIn.trigger({
       email: email.value.trim(),
       password: password.value,
@@ -72,6 +75,9 @@
 </script>
 
 <AuthPanel {title} {subtitle}>
+  {#if existingAccount}
+    <ExistingAccountNotice />
+  {/if}
   <GoogleButton {redirectTo} {oauthQuery} />
 
   <form
@@ -100,6 +106,9 @@
       field={password}
       oninput={() => (submitError = null)}
     />
+    {#if page.data?.accountEmail}
+      <a class="login-form__forgot" href={FORGOT_PASSWORD_PATH}>{m.auth_forgot_link()}</a>
+    {/if}
 
     {#if submitError}
       <p class="auth-panel__error auth-panel__error--banner" role="alert">
@@ -123,3 +132,13 @@
     </span>
   {/snippet}
 </AuthPanel>
+
+<style>
+  .login-form__forgot {
+    align-self: flex-start;
+    margin-top: calc(var(--space-2) * -1);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    text-decoration: underline;
+  }
+</style>

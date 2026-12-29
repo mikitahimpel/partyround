@@ -43,7 +43,31 @@ const workerSecretNames = [
   "ANTHROPIC_API_KEY",
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
+  "EMAIL_FROM",
 ] as const;
+
+// Account mail (address confirmation, password reset) goes through Cloudflare Email Sending, a
+// `send_email` binding with no key to keep. It is on where EMAIL_FROM names the sender. Under
+// `alchemy dev` the binding writes each message to `.alchemy/local/email` instead of sending
+// it. In production the sender's domain is a sending subdomain of the zone, which this stack
+// declares when EMAIL_SENDING_ZONE_ID is set; the deploy token then needs Email Sending: Edit on
+// that zone (docs/email.md).
+const declareEmail = Effect.gen(function* () {
+  const bindings: Record<string, Cloudflare.Email.SendEmail> = {};
+  const from = yield* Config.String("EMAIL_FROM").pipe(Config.option);
+  if (Option.isNone(from)) return bindings;
+  const zoneId = yield* Config.String("EMAIL_SENDING_ZONE_ID").pipe(Config.option);
+  if (Option.isSome(zoneId)) {
+    yield* Cloudflare.Email.SendingSubdomain("partyround-mail", {
+      zoneId: zoneId.value,
+      name: from.value.split("@")[1]!,
+      // Sent messages carry confirmation and reset links; Cloudflare keeps no copies of them.
+      previewEnabled: false,
+    });
+  }
+  bindings.EMAIL = yield* Cloudflare.Email.SendEmail("EMAIL");
+  return bindings;
+});
 
 // Fails the stack before anything deploys when production's auth settings are missing or weak.
 const checkProductionConfig = Effect.gen(function* () {
@@ -93,6 +117,7 @@ export default Alchemy.Stack(
     const stage = yield* Alchemy.Stage;
     const workerSecretEnv = yield* loadWorkerSecretEnv;
     const DB = yield* declareDatabase;
+    const email = yield* declareEmail;
     const Api = Cloudflare.Worker("partyround-api", {
       name: "partyround-api",
       main: "./platforms/cloudflare/worker/src/worker.ts",
@@ -108,6 +133,7 @@ export default Alchemy.Stack(
       },
       env: {
         ...workerSecretEnv,
+        ...email,
         DB,
         IMAGES,
         ROOM_DO,
@@ -135,6 +161,8 @@ export default Alchemy.Stack(
         API_WORKER: api,
         // The login pages offer Google only when the API has its OAuth client.
         GOOGLE_SIGN_IN: "GOOGLE_CLIENT_ID" in workerSecretEnv ? "on" : "off",
+        // "Forgot password" needs mail; without a sender the login page leaves it out.
+        ACCOUNT_EMAIL: "EMAIL" in email ? "on" : "off",
         // Pictures need the Google AI key; without it the editors hide "Draw picture".
         IMAGE_GENERATION: "GOOGLE_AI_API_KEY" in workerSecretEnv ? "on" : "off",
       },

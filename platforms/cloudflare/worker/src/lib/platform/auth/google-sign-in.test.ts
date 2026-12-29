@@ -3,6 +3,7 @@ import { Effect, Layer, Option, Redacted } from "effect";
 import { memoryDatabase } from "@partyround/server-db/testing";
 import { AuthConfig } from "../../runtime/config";
 import { PublicUrls } from "../../runtime/public-urls";
+import { mailerUnavailable } from "../email/mailer";
 import { AuthAdapter, AuthAdapterLive } from "./auth-adapter";
 
 const AUTH = "https://partyround.day/api/auth";
@@ -21,6 +22,7 @@ const adapterWith = (google: AuthConfig["Service"]["google"]) =>
       }),
     ),
     Layer.provide(Layer.suspend(memoryDatabase)),
+    Layer.provide(mailerUnavailable),
   );
 
 const startGoogle = AuthAdapter.use((auth) =>

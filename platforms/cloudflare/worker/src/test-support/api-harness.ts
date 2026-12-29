@@ -7,6 +7,7 @@ import { ApiHandlersLive } from "../lib/http/handlers";
 import {
   fakeAiGateway,
   fakeAiOperations,
+  fakeAccountService,
   fakeAiQuota,
   fakeAuthConfig,
   fakeAuthService,
@@ -30,6 +31,7 @@ type Fakes = {
   readonly library?: ReturnType<typeof libraryServices>;
   readonly connectedApps?: ReturnType<typeof fakeConnectedApps>;
   readonly images?: ReturnType<typeof imageServices>;
+  readonly account?: ReturnType<typeof fakeAccountService>;
 };
 
 export type ApiCall = {
@@ -60,6 +62,7 @@ const servicesFrom = (fakes: Fakes) => {
     fakes.displays ?? memoryDisplayService(),
     fakes.connectedApps ?? fakeConnectedApps(),
     fakes.images ?? imageServices(),
+    fakes.account ?? fakeAccountService(),
     fakeAuthConfig(),
   );
   return (fakes.library ?? libraryServices()).pipe(Layer.provideMerge(base));

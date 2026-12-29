@@ -13,7 +13,15 @@ import {
   Validation,
 } from "@partyround/protocol-http";
 import type { DatabaseError } from "@partyround/server-db";
-import { type AuthError, type UnauthorizedError } from "@partyround/server-auth";
+import {
+  type AuthError,
+  type EmailAlreadyVerifiedError,
+  type EmailUnavailableError,
+  type LastSignInMethodError,
+  type PasswordAlreadySetError,
+  type SignInMethodNotFoundError,
+  type UnauthorizedError,
+} from "@partyround/server-auth";
 import {
   type DisplayNotFoundError,
   type DisplayNotHostError,
@@ -52,6 +60,11 @@ import {
 export type DomainError =
   | AuthError
   | UnauthorizedError
+  | LastSignInMethodError
+  | SignInMethodNotFoundError
+  | PasswordAlreadySetError
+  | EmailAlreadyVerifiedError
+  | EmailUnavailableError
   | RoomAccessDeniedError
   | RoomNotFoundError
   | GameNotFoundError
@@ -105,6 +118,13 @@ const translate = Match.type<DomainError>().pipe(
   Match.tagsExhaustive({
     AuthError: () => Effect.fail(new Unauthorized({ message: "Not authenticated" })),
     UnauthorizedError: (error) => Effect.fail(new Unauthorized({ message: error.message })),
+    LastSignInMethodError: (error) => Effect.fail(new Conflict({ message: error.message })),
+    SignInMethodNotFoundError: () =>
+      Effect.fail(new NotFound({ message: "Sign-in method not found" })),
+    PasswordAlreadySetError: (error) => Effect.fail(new Conflict({ message: error.message })),
+    EmailAlreadyVerifiedError: (error) => Effect.fail(new Conflict({ message: error.message })),
+    EmailUnavailableError: (error) =>
+      Effect.fail(new ServiceUnavailable({ message: error.message })),
     RoomAccessDeniedError: (error) => Effect.fail(new Forbidden({ message: error.message })),
     RoomNotFoundError: () => Effect.fail(new NotFound({ message: "Room not found" })),
     GameNotFoundError: () => Effect.fail(new NotFound({ message: "Game not found" })),

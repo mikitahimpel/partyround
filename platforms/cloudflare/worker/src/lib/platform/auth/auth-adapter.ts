@@ -2,8 +2,18 @@ import { Context, Effect, Layer, Option, Scheduler } from "effect";
 import { syncScheduler } from "../../runtime/sync-scheduler";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { bearer, jwt } from "better-auth/plugins";
 import { mcp, requireMcpAuth } from "@better-auth/mcp";
+import {
+  accountEmail,
+  emailLocaleOf,
+  isRecentSignIn,
+  Mailer,
+  RECENT_SIGN_IN_SECONDS,
+  type EmailKind,
+  type EmailLocale,
+} from "@partyround/server-auth";
 import { Database } from "@partyround/server-db";
 import * as oauthSchema from "@partyround/server-db/schema/oauth";
 import * as userSchema from "@partyround/server-db/schema/user";
@@ -16,16 +26,35 @@ type AccessTokenClaims = Parameters<Parameters<typeof requireMcpAuth>[1]>[1];
 
 export type McpRequestHandler = (request: Request, claims: AccessTokenClaims) => Promise<Response>;
 
+type WithHeaders = { headers: Headers };
+
 export type BetterAuthInstance = {
   readonly handler: (request: Request) => Promise<Response>;
   readonly api: {
-    readonly getSession: (args: {
-      headers: Headers;
-    }) => Promise<{ user: { id: string; name: string; email: string } } | null>;
+    readonly getSession: (args: WithHeaders) => Promise<{
+      user: { id: string; name: string; email: string; emailVerified: boolean };
+      session: { createdAt: Date };
+    } | null>;
     readonly signUpEmail: (args: {
       body: { name: string; email: string; password: string };
     }) => Promise<{ user: { id: string }; token: string } | null>;
+    readonly listUserAccounts: (
+      args: WithHeaders,
+    ) => Promise<ReadonlyArray<{ id: string; providerId: string }>>;
+    readonly setPassword: (
+      args: WithHeaders & { body: { newPassword: string } },
+    ) => Promise<unknown>;
+    readonly unlinkAccount: (
+      args: WithHeaders & { body: { accountId: string } },
+    ) => Promise<unknown>;
+    readonly sendVerificationEmail: (
+      args: WithHeaders & { body: { email: string } },
+    ) => Promise<unknown>;
   };
+  /** Whether a deployment can send mail; without it confirmation and reset are off. */
+  readonly emailAvailable: boolean;
+  /** Whether Google sign-in is configured. */
+  readonly googleAvailable: boolean;
   /**
    * Verifies an MCP request's OAuth access token (signature, issuer, audience, expiry and the
    * read scope) and calls `handler` with its claims, or answers with the RFC 9728 challenge
@@ -140,12 +169,66 @@ const mcpProvider = (urls: PublicUrlsShape) =>
     clientRegistrationDefaultApplicationType: "infer",
   });
 
+// Linking Google needs a recent sign-in, like unlinking and setting a password: a device left
+// signed in must not let someone attach their own Google account to it.
+const SENSITIVE_PATHS = new Set(["/link-social"]);
+
+const requireRecentSignIn = createAuthMiddleware(async (ctx) => {
+  if (!SENSITIVE_PATHS.has(ctx.path)) return;
+  const session = await getSessionFromCtx(ctx);
+  if (!session) return;
+  if (!isRecentSignIn(new Date(session.session.createdAt), Date.now())) {
+    throw new APIError("FORBIDDEN", {
+      code: "SESSION_NOT_FRESH",
+      message: "Sign in again to link an account",
+    });
+  }
+});
+
+// The confirmation link lands on the web app's page in the language the user asked from.
+const verifiedPage = (urls: PublicUrlsShape, locale: EmailLocale) =>
+  `${urls.web}${locale === "ru" ? "/ru" : ""}${VERIFIED_PATH}`;
+
+const VERIFIED_PATH = "/login/verified";
+
+const withCallback = (url: string, callbackURL: string) => {
+  const target = new URL(url);
+  target.searchParams.set("callbackURL", callbackURL);
+  return target.toString();
+};
+
 const makeAuthAdapter = Effect.gen(function* () {
   const { client } = yield* Database;
   const config = yield* AuthConfig;
   const urls = yield* PublicUrls;
+  const mailer = yield* Mailer;
   const secret = authSecret(config);
   const baseUrl = Option.getOrUndefined(config.baseUrl);
+  const providers = socialProviders(config);
+
+  // A failed send is logged and swallowed: better-auth answers a reset request the same way
+  // whether or not the address exists, and a sign-up must not fail because mail is down.
+  const sendAccountEmail = (
+    kind: EmailKind,
+    user: { email: string; name: string },
+    url: string,
+    request: Request | undefined,
+  ) => {
+    const locale = emailLocaleOf(request?.headers ?? new Headers());
+    const link = kind === "verify-email" ? withCallback(url, verifiedPage(urls, locale)) : url;
+    const email = accountEmail({ kind, locale, to: user.email, name: user.name, url: link });
+    return Effect.runPromise(
+      mailer.send(email).pipe(
+        Effect.catch((error) =>
+          Effect.logError("Account email was not sent").pipe(
+            Effect.annotateLogs({ kind, error: error.message }),
+          ),
+        ),
+        Effect.provideService(Scheduler.Scheduler, syncScheduler),
+      ),
+    );
+  };
+
   const createAuth = () =>
     betterAuth({
       database: drizzleAdapter(client, { provider: "sqlite", schema }),
@@ -155,13 +238,38 @@ const makeAuthAdapter = Effect.gen(function* () {
       baseURL: urls.auth,
       trustedOrigins: getAuthTrustedOrigins({ baseUrl, trustedOrigins: config.trustedOrigins }),
       basePath: "/auth",
-      emailAndPassword: { enabled: true },
-      socialProviders: socialProviders(config),
-      // Linking stays on for a signed-in user, but better-auth will not attach Google to an
-      // existing account whose address was never verified (`requireLocalEmailVerified`): someone
-      // could have registered another person's address with a password to take their account
-      // over. Such a sign-in comes back with `account_not_linked`, which the login page explains.
+      emailAndPassword: {
+        enabled: true,
+        ...(mailer.available
+          ? {
+              sendResetPassword: ({ user, url }, request) =>
+                sendAccountEmail("reset-password", user, url, request),
+            }
+          : {}),
+        // Whoever held the old password, maybe someone who registered this address before its
+        // owner did, is signed out everywhere.
+        revokeSessionsOnPasswordReset: true,
+        // The reset link reached this inbox, which proves the address, so Google sign-in with
+        // it now opens this account.
+        onPasswordReset: async ({ user }) => {
+          const context = await (await acquire()).$context;
+          await context.internalAdapter.updateUser(user.id, { emailVerified: true });
+        },
+      },
+      emailVerification: {
+        sendOnSignUp: mailer.available,
+        sendVerificationEmail: ({ user, url }, request) =>
+          sendAccountEmail("verify-email", user, url, request),
+      },
+      session: { freshAge: RECENT_SIGN_IN_SECONDS },
+      socialProviders: providers,
+      // better-auth attaches Google to an existing account with the same address only once that
+      // address is verified (`requireLocalEmailVerified`, on by default): someone could have
+      // registered another person's address with a password to take the account over. Such a
+      // sign-in comes back with `account_not_linked`, which the login page explains. Linking from
+      // the account screen also requires Google's address to match the account's.
       account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
+      hooks: { before: requireRecentSignIn },
       onAPIError: { onError: recordAuthApiError },
       plugins: [bearer(), jwt(), mcpProvider(urls)],
     });
@@ -172,7 +280,13 @@ const makeAuthAdapter = Effect.gen(function* () {
     api: {
       getSession: async (args) => (await api()).getSession(args),
       signUpEmail: async (args) => (await api()).signUpEmail(args),
+      listUserAccounts: async (args) => (await api()).listUserAccounts(args),
+      setPassword: async (args) => (await api()).setPassword(args),
+      unlinkAccount: async (args) => (await api()).unlinkAccount(args),
+      sendVerificationEmail: async (args) => (await api()).sendVerificationEmail(args),
     },
+    emailAvailable: mailer.available,
+    googleAvailable: "google" in providers,
     guardMcpRequest: (handler) => async (request) =>
       requireMcpAuth(await acquire(), handler, {
         resource: urls.mcpResource,
