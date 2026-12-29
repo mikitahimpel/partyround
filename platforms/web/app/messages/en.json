@@ -1128,5 +1128,16 @@
   "library_interview_step_signal_2": "Writing clues…",
   "library_interview_step_signal_3": "Checking the deck…",
   "library_interview_step_assemble": "Putting the pack together…",
-  "library_interview_progress_label": "Progress"
+  "library_interview_progress_label": "Progress",
+  "library_view_label": "Pack view",
+  "library_view_editor": "Editor",
+  "library_view_questions": "Questions",
+  "library_questions_hint": "Answers stay hidden, so you can play this pack too. Open one when you need it.",
+  "library_questions_round": "Round {number}",
+  "library_questions_no_theme": "Other questions",
+  "library_questions_show_answer": "Show answer",
+  "library_questions_hide_answer": "Hide answer",
+  "library_questions_answer": "Answer",
+  "library_questions_accepted": "Accepted answers",
+  "library_questions_typed": "Typed answer"
 }

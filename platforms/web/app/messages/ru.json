@@ -1156,5 +1156,16 @@
   "library_interview_step_signal_2": "Пишу подсказки…",
   "library_interview_step_signal_3": "Проверяю колоду…",
   "library_interview_step_assemble": "Собираю пак…",
-  "library_interview_progress_label": "Ход работы"
+  "library_interview_progress_label": "Ход работы",
+  "library_view_label": "Вид пака",
+  "library_view_editor": "Редактор",
+  "library_view_questions": "Вопросы",
+  "library_questions_hint": "Ответы скрыты, так что этот пак можно играть и самому. Откройте ответ, когда он нужен.",
+  "library_questions_round": "Раунд {number}",
+  "library_questions_no_theme": "Другие вопросы",
+  "library_questions_show_answer": "Показать ответ",
+  "library_questions_hide_answer": "Скрыть ответ",
+  "library_questions_answer": "Ответ",
+  "library_questions_accepted": "Принимаются ответы",
+  "library_questions_typed": "Ответ вводят текстом"
 }
