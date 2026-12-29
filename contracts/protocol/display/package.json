@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@partyround/game-sdk": "workspace:*",
     "@partyround/protocol-auth": "workspace:*",
     "@partyround/protocol-http": "workspace:*",
     "@partyround/protocol-room": "workspace:*",

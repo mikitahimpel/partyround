@@ -7,6 +7,9 @@ import { paraglideOptions } from "./paraglide.config.js";
 
 const apiOrigin = process.env.PARTYROUND_API_ORIGIN;
 
+// How often an open tab asks whether a new build is out: a minute is soon enough after a deploy.
+const VERSION_POLL_MS = 60_000;
+
 export default defineConfig({
   plugins: [
     paraglideVitePlugin(paraglideOptions),
@@ -20,6 +23,9 @@ export default defineConfig({
       // trusted origins and session cookies are SameSite=Lax. Adding a form action means
       // restoring this check.
       csrf: { trustedOrigins: ["*"] },
+      // A tab left open across a deploy learns about the new build, so its next navigation
+      // loads it and the layout can offer a reload.
+      version: { pollInterval: VERSION_POLL_MS },
     }),
   ],
   build: {

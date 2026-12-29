@@ -21,3 +21,4 @@ export {
   QuizRoundSettings,
 } from "./content";
 export { quizBigScreen } from "./big-screen";
+export { quizHostControls } from "./host-controls";

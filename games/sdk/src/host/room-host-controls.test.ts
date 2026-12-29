@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import type { RoomPlan } from "@partyround/schema";
+import type { Seat } from "../seat";
+import type { RoomState } from "../room/room-state";
+import {
+  firstFocusedControl,
+  gridCellKey,
+  type HostControls,
+  hostGameStep,
+  playPauseControl,
+  primaryControl,
+} from "./host-control";
+import { roomHostControls } from "./room-host-controls";
+
+type View = { readonly _tag: "Over" } | { readonly _tag: "Busy" };
+
+const seat = (playerId: string, overrides: Partial<Seat> = {}): Seat => ({
+  playerId,
+  name: playerId,
+  role: "guest",
+  presence: "online",
+  readiness: "ready",
+  ...overrides,
+});
+
+const host = seat("ana", { role: "host" });
+const seats = [host, seat("ben")];
+
+const gameControls = (view: View): HostControls<unknown> =>
+  view._tag === "Over"
+    ? {
+        actions: [primaryControl("next-round", { en: "Next", ru: "Дальше" }, hostGameStep("Next"))],
+        picks: [],
+        note: null,
+      }
+    : { actions: [], picks: [], note: { en: "Answering", ru: "Отвечают" } };
+
+const night = (index: number): RoomPlan => ({
+  _tag: "Playing",
+  index,
+  night: {
+    gameNightId: "n1",
+    title: "Friday",
+    games: [
+      { gameId: "quiz", packId: "p1", packTitle: "Films" },
+      { gameId: "who-am-i", packId: "p2", packTitle: "Heroes" },
+    ],
+  },
+});
+
+const controlsOf = (room: RoomState<View>, plan?: RoomPlan) =>
+  roomHostControls({
+    room,
+    plan,
+    minPlayers: 2,
+    game: gameControls,
+    gameTitle: (id) => ({ en: id, ru: id }),
+  });
+
+const ids = (controls: HostControls<unknown>) => controls.actions.map((control) => control.id);
+
+describe("roomHostControls", () => {
+  it("offers Start in the lobby, and Play/Pause presses it once everyone is ready", () => {
+    const controls = controlsOf({ _tag: "Lobby", seats });
+    expect(ids(controls)).toEqual(["start"]);
+    expect(playPauseControl(controls)?.step).toEqual({ _tag: "Room", command: { _tag: "Start" } });
+  });
+
+  it("keeps Start on the bar, saying who it waits for, until players are ready", () => {
+    const waiting = [host, seat("ben", { readiness: "waiting" })];
+    const controls = controlsOf({ _tag: "Lobby", seats: waiting });
+    expect(controls.actions[0]?.waiting?.en).toBe("Waiting for 1 player to get ready");
+    expect(playPauseControl(controls)).toBeUndefined();
+    const alone = controlsOf({ _tag: "Lobby", seats: [host] });
+    expect(alone.actions[0]?.waiting?.ru).toBe("Нужно ещё игроков: 1");
+  });
+
+  it("asks the host to open the room on the phone when nobody holds the host's seat", () => {
+    const controls = controlsOf({ _tag: "Lobby", seats: [seat("ben")] });
+    expect(controls.actions).toEqual([]);
+    expect(controls.note?.en).toContain("on your phone");
+  });
+
+  it("offers nothing during the countdown", () => {
+    expect(controlsOf({ _tag: "Starting", seats, startsAt: 0 }).actions).toEqual([]);
+  });
+
+  it("adds End game, behind a confirmation, after the game's own controls", () => {
+    const controls = controlsOf({ _tag: "Playing", seats, game: { _tag: "Over" } });
+    expect(ids(controls)).toEqual(["next-round", "end-game"]);
+    const end = controls.actions[1];
+    expect(end?.confirm?.title.en).toBe("End this game?");
+    expect(end?.emphasis).toBe("secondary");
+    expect(firstFocusedControl(controls)?.id).toBe("next-round");
+  });
+
+  it("keeps the game's note while phones play, with End game still there", () => {
+    const controls = controlsOf({ _tag: "Playing", seats, game: { _tag: "Busy" } });
+    expect(controls.note?.en).toBe("Answering");
+    expect(ids(controls)).toEqual(["end-game"]);
+    expect(playPauseControl(controls)).toBeUndefined();
+  });
+
+  it("asks before leaving a running game for the next one of the night", () => {
+    const controls = controlsOf({ _tag: "Playing", seats, game: { _tag: "Busy" } }, night(0));
+    const next = controls.actions.find((control) => control.id === "next-game");
+    expect(next?.label.en).toBe("Next: who-am-i");
+    expect(next?.confirm).not.toBeNull();
+    expect(next?.step).toEqual({ _tag: "Night", move: "Next" });
+  });
+
+  it("makes the next game primary once a game is finished, and finishing on the last", () => {
+    const finished: RoomState<View> = { _tag: "Finished", seats, game: { _tag: "Over" } };
+    const next = playPauseControl(controlsOf(finished, night(0)));
+    expect(next?.label.en).toBe("Next: who-am-i");
+    const last = playPauseControl(controlsOf(finished, night(1)));
+    expect(last?.label.en).toBe("Finish the night");
+    expect(controlsOf(finished).actions).toEqual([]);
+  });
+});
+
+describe("where focus starts", () => {
+  const pick = { key: gridCellKey(0, 0), label: { en: "A", ru: "А" }, step: hostGameStep("A") };
+  const end = primaryControl("end", { en: "End", ru: "Конец" }, hostGameStep("E"));
+  const secondary = { ...end, emphasis: "secondary" as const };
+
+  it("starts on the primary control, even with cells to pick", () => {
+    expect(firstFocusedControl({ actions: [end], picks: [pick], note: null })?.id).toBe("end");
+  });
+
+  it("starts on the board when the bar has nothing primary", () => {
+    const controls = { actions: [secondary], picks: [pick], note: null };
+    expect(firstFocusedControl(controls)).toBeUndefined();
+    expect(firstFocusedControl({ ...controls, picks: [] })?.id).toBe("end");
+  });
+});

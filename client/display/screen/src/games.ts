@@ -6,9 +6,10 @@ import {
   type DisplaySessionState,
 } from "@partyround/client-session";
 import { bigScreens } from "@partyround/games";
+import { roomHostControls, type HostControls } from "@partyround/game-sdk";
 import type { Scene, StageScreen } from "@partyround/game-sdk/screen";
 import { standingsBoard, type Board, type Seats } from "@partyround/display-model";
-import type { GameModeId, ImageRef, Localized, UiLocale } from "@partyround/schema";
+import type { GameModeId, ImageRef, Localized, RoomPlan, UiLocale } from "@partyround/schema";
 
 import { screenOfSession } from "./project-screen.ts";
 import { gameStageOf, type GameStage, type RoomCard, type TvScreen } from "./tv-screen.ts";
@@ -21,7 +22,16 @@ export interface DisplayedGame {
   readonly liveScreen: (get: Atom.AtomContext, card: RoomCard, key: DisplayKey) => TvScreen;
   /** The game's demo moments, each built from the time it goes on screen. */
   readonly demo: ReadonlyArray<(startedAt: number) => GameStage>;
+  /** What the host can do with the room this display shows, once its view has arrived. */
+  readonly hostControls: (
+    get: Atom.AtomContext,
+    key: DisplayKey,
+    plan: RoomPlan | undefined,
+  ) => HostControls<unknown> | null;
 }
+
+const titleOfGame = (mode: GameModeId): Localized =>
+  bigScreens[mode].use((_, __, bigScreen) => bigScreen.title);
 
 // Built once per game, inside the registry's entry, where its view type is known.
 const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): DisplayedGame =>
@@ -35,6 +45,17 @@ const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): Dis
       session: atoms.session,
       liveScreen: (get, card, key) => screenOfSession(card, get(atoms.session(key)), stageOf),
       demo: bigScreen.demo.map((beat) => (startedAt: number) => stageOf(beat(startedAt))),
+      hostControls: (get, key, plan) => {
+        const session = get(atoms.session(key));
+        if (session.screen._tag !== "Showing") return null;
+        return roomHostControls({
+          room: session.screen.view.room,
+          plan,
+          minPlayers: game.minPlayers,
+          game: bigScreen.host,
+          gameTitle: titleOfGame,
+        });
+      },
     };
   });
 
