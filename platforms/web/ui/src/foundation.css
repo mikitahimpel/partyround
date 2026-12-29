@@ -34,6 +34,9 @@
   --page-top: var(--space-6);
   --page-bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
   --page-gap: var(--space-6);
+  /* The side column of a two-column app page (dashboard rail, lobby players, a game's presence
+     rail). One width, so the rail keeps its place when the lobby turns into a game. */
+  --rail-width: 22rem;
   --page-width: 72rem;
   --page-width-narrow: 48rem;
   --action-bar-padding: var(--space-3);

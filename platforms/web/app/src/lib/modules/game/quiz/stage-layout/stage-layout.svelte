@@ -25,7 +25,7 @@
 <style>
   .stage-layout {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--page-gap);
     min-width: 0;
     animation: stage-layout-in var(--duration-enter) var(--ease-out) both;
   }
@@ -34,7 +34,7 @@
   .stage-layout__rail {
     display: grid;
     align-content: start;
-    gap: var(--space-4);
+    gap: var(--page-gap);
     min-width: 0;
   }
 
@@ -46,9 +46,8 @@
 
   @media (min-width: 1024px) {
     .stage-layout.has-rail {
-      grid-template-columns: minmax(0, 1fr) 18rem;
+      grid-template-columns: minmax(0, 1fr) var(--rail-width);
       align-items: start;
-      gap: var(--space-6);
     }
 
     .stage-layout__rail {

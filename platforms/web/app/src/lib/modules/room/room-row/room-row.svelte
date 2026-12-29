@@ -121,10 +121,10 @@
 
   .room-row__name {
     overflow: hidden;
-    font-size: var(--text-body-lg);
+    font-size: var(--text-body);
     font-weight: var(--font-weight-semibold);
-    line-height: var(--text-body-lg--line-height);
-    letter-spacing: var(--text-body-lg--letter-spacing);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

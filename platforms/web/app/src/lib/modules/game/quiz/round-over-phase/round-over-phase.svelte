@@ -52,7 +52,7 @@
       "summary"
       "board"
       "action";
-    gap: var(--space-4);
+    gap: var(--page-gap);
     min-width: 0;
     animation: round-over-in var(--duration-enter) var(--ease-out) both;
   }
@@ -110,13 +110,13 @@
 
   @media (min-width: 1024px) {
     .round-over {
-      grid-template-columns: minmax(0, 1fr) 18rem;
+      grid-template-columns: minmax(0, 1fr) var(--rail-width);
       grid-template-rows: auto 1fr;
       grid-template-areas:
         "board summary"
         "board action";
       align-items: start;
-      column-gap: var(--space-6);
+      column-gap: var(--page-gap);
     }
 
     .round-over__summary {

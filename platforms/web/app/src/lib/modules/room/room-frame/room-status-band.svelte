@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ArrowLeft } from "@lucide/svelte";
+  import { BackButton } from "$lib/components/layout";
   import { LiveBadge, StatusBadge, type BadgeVariant } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
   import { Mark } from "$lib/components/mark";
@@ -40,9 +40,7 @@
 </script>
 
 <div class="room-band" aria-label={statusLabel}>
-  <a class="room-band__back" href={backHref} aria-label={backLabel}>
-    <ArrowLeft strokeWidth={1.75} />
-  </a>
+  <BackButton href={backHref} label={backLabel} />
   {#if mark}
     <Mark name={mark} size="var(--space-8)" />
   {/if}
@@ -75,45 +73,6 @@
     min-height: var(--space-14);
     padding-block: var(--space-2);
     border-bottom: 1px solid var(--color-border);
-  }
-
-  .room-band__back {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--space-8);
-    height: var(--space-8);
-    color: var(--color-foreground-muted);
-    border-radius: var(--control-radius);
-    transition:
-      background-color var(--duration-fast) ease,
-      color var(--duration-fast) ease,
-      transform var(--duration-fast) var(--ease-out);
-  }
-
-  .room-band__back:active {
-    transform: scale(0.97);
-  }
-
-  .room-band__back :global(svg) {
-    width: var(--space-4);
-    height: var(--space-4);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .room-band__back:hover {
-      color: var(--color-foreground);
-      background: var(--color-fill);
-    }
-  }
-
-  @media (pointer: coarse) {
-    .room-band__back {
-      width: var(--space-11);
-      height: var(--space-11);
-      margin-left: calc(-1 * var(--space-2_5));
-    }
   }
 
   .room-band__text {
