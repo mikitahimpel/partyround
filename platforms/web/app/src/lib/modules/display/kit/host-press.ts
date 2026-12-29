@@ -1,31 +1,22 @@
+import { Effect } from "effect";
 import { getContext, setContext } from "svelte";
-import { HostPress, remoteCopy, type HostRemote, type HostStep } from "@partyround/client-display";
+import { HostPress, type HostDialogShape, type HostRemote } from "@partyround/client-display";
 import type { UiLocale } from "@partyround/schema";
 import type { GridPicks } from "./grid-picks";
 
-/** Sends one step; resolves to the server's refusal, or null once the room took it. */
-export type SendStep = (step: HostStep<unknown>) => Promise<string | null>;
-
 /**
- * What pressing a host control does in a browser. The browser's own dialogs stand in for the
- * system alert: OK and Cancel, and Escape or a TV remote's Back cancels.
+ * The browser's own dialogs stand in for the system alert: OK and Cancel, and Escape or a TV
+ * browser remote's Back cancels.
  */
-export const makeHostPress = (send: SendStep, locale: UiLocale) => {
-  const sendAndReport = async (step: HostStep<unknown>) => {
-    const refusal = await send(step);
-    if (refusal !== null) window.alert(`${remoteCopy.refused[locale]}\n\n${refusal}`);
-  };
-  return HostPress.$match({
-    Send: ({ step }) => void sendAndReport(step),
-    Confirm: ({ confirm, step }) => {
-      const go = window.confirm(`${confirm.title[locale]}\n\n${confirm.message[locale]}`);
-      if (go) void sendAndReport(step);
-    },
-    Explain: ({ message }) => window.alert(message[locale]),
-  });
-};
+export const browserDialogs = (locale: UiLocale): HostDialogShape => ({
+  confirm: (confirm) =>
+    Effect.sync(() => window.confirm(`${confirm.title[locale]}\n\n${confirm.message[locale]}`)),
+  tell: (title, message) =>
+    Effect.sync(() => window.alert(`${title[locale]}\n\n${message[locale]}`)),
+});
 
-export type PressHost = ReturnType<typeof makeHostPress>;
+/** Presses a host control on this display; see `pressHost` in client/session. */
+export type PressHost = (press: HostPress) => void;
 
 /** The board's open cells the host may pick, keyed as the Grid keys them. */
 export const gridPicksOf = (

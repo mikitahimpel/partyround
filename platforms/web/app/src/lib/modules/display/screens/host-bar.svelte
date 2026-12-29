@@ -9,6 +9,7 @@
   import { stageColors } from "@partyround/display-model";
   import { useHostPress } from "../kit/host-press";
   import { moveFocus, type Direction } from "../kit/remote-focus";
+  import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
 
   // Keys a TV browser's remote sends besides the arrows and OK (Enter): Play/Pause, and Space
@@ -79,7 +80,7 @@
   bind:this={bar}
   class="host-bar"
   role="toolbar"
-  aria-label="Host"
+  aria-label={m.display_host_controls()}
   style="--bar-pill: {stageColors.pillDark}; --bar-border: {stageColors.cardBorder};
     --bar-text: {stageColors.text}; --bar-muted: {stageColors.textMuted};
     --bar-primary: {stageColors.coral}; --bar-ink: {stageColors.ink}"

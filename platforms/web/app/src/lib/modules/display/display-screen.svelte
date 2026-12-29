@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { Cause, Exit, Option, Predicate } from "effect";
+  import { Option } from "effect";
   import { AsyncResult, Atom } from "effect/reactivity";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import {
     displayPairingAtom,
     sessionConfigAtom,
-    steerRoomAtom,
   } from "@partyround/client-session";
   import {
     browserSurface,
@@ -14,6 +13,7 @@
     followSwitch,
     gameSwitchAtom,
     hostRemoteAtom,
+    pressDisplayHostAtom,
     type HostRemote,
     keepDisplay,
     linksOf,
@@ -31,7 +31,7 @@
   import DisplayCanvas from "./kit/display-canvas.svelte";
   import { setPictures } from "./kit/pictures";
   import { setGridPicks } from "./kit/grid-picks";
-  import { gridPicksOf, makeHostPress, setHostPress, type SendStep } from "./kit/host-press";
+  import { browserDialogs, gridPicksOf, setHostPress, type PressHost } from "./kit/host-press";
   import { browserStore } from "./display-storage";
   import DisplayView from "./screens/display-view.svelte";
 
@@ -63,23 +63,13 @@
   );
 
   // The host's steps from this display: the bar under the stage and the board's cells.
-  const steer = useAtomAction(steerRoomAtom);
-  const refusalOf = (cause: Cause.Cause<unknown>): string => {
-    const error = Cause.squash(cause);
-    if (!Predicate.hasProperty(error, "message")) return "";
-    return Predicate.isString(error.message) ? error.message : "";
-  };
-  const send: SendStep = async (step) => {
+  const pressOnDisplay = useAtomAction(pressDisplayHostAtom);
+  const dialogs = browserDialogs(getLocale());
+  const press: PressHost = (hostPress) => {
     const current = remote.current;
-    if (current === null || steer.isRunning) return null;
-    const exit = await steer.trigger({
-      display: current.display,
-      roomCode: current.roomCode,
-      step,
-    });
-    return Exit.isSuccess(exit) ? null : refusalOf(exit.cause);
+    if (current === null || pressOnDisplay.isRunning) return;
+    void pressOnDisplay.trigger({ remote: current, press: hostPress, dialogs });
   };
-  const press = makeHostPress(send, getLocale());
   setHostPress(press);
   setGridPicks(() => gridPicksOf(remote.current, press, getLocale()));
   const clock = fromAtom(nowAtom, registry);
