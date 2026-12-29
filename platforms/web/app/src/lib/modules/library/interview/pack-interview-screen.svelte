@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { Exit, Result } from "effect";
   import { ArrowLeft, PenLine, RotateCcw } from "@lucide/svelte";
@@ -46,6 +46,15 @@
   let handIssues = $state<ReadonlyArray<FieldIssue>>([]);
 
   const plan = $derived(interview.current.plan);
+  // Below this width the plan sits under the chat, out of sight when it arrives.
+  const STACKED_LAYOUT = "(max-width: 959px)";
+  let planSection: HTMLElement | undefined = $state();
+
+  async function showPlan() {
+    if (!window.matchMedia(STACKED_LAYOUT).matches) return;
+    await tick();
+    planSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   async function ask(text?: string) {
     failure = undefined;
@@ -56,6 +65,7 @@
       return;
     }
     updated = exit.value._tag === "Plan" && hadPlan;
+    if (exit.value._tag === "Plan") await showPlan();
   }
 
   onMount(() => {
@@ -150,11 +160,11 @@
       />
     </section>
 
-    <section class="interview__plan" aria-live="polite">
+    <section class="interview__plan" aria-live="polite" bind:this={planSection}>
       {#if plan}
         <PlanView {plan} {updated}>
           {#snippet actions()}
-            <Button variant="outline" onclick={editByHand} disabled={turn.isRunning}>
+            <Button variant="outline" size="lg" onclick={editByHand} disabled={turn.isRunning}>
               <PenLine aria-hidden="true" />
               {m.library_plan_edit()}
             </Button>
@@ -202,6 +212,10 @@
     margin: 0;
     color: var(--color-foreground-muted);
     font-size: var(--text-callout);
+  }
+
+  .interview__plan {
+    scroll-margin-top: var(--space-4);
   }
 
   .interview__waiting {

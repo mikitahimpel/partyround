@@ -34,7 +34,7 @@
         {LANGUAGE_NAMES[plan.language]} · {m.library_item_count({
           count: summary.count,
           unit: summary.unit,
-        })}{#if theme} · {theme}{/if}
+        })}{#if theme}{` · ${theme}`}{/if}
       </p>
     </div>
   </header>

@@ -89,7 +89,7 @@
 
   .question__options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: var(--space-1_5);
     margin: 0;
     padding: 0;
