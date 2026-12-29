@@ -26,20 +26,22 @@
 
 <style>
   .grid {
+    --gap: 20px;
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: var(--gap);
   }
 
-  /* Three cards a row: up to twelve players still fit the frame in four rows. */
+  /* Three cards a row, exactly a third of the row less the gaps, so a full row reaches the
+     frame's right edge: up to twelve players still fit the frame in four rows. */
   .cards {
-    flex: 0 0 31%;
+    flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
     min-width: 0;
   }
 
   /* Two pills a row beside the showcase's prop card. */
   .pills {
-    flex: 0 0 47%;
+    flex: 0 0 calc((100% - var(--gap)) / 2);
     min-width: 0;
   }
 </style>

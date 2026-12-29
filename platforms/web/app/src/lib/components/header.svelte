@@ -90,6 +90,15 @@
     gap: var(--space-2) !important;
   }
 
+  /* A finger needs the 44px every touch control gets (--control-height-md on coarse pointers). */
+  @media (pointer: coarse) {
+    :global(.app-topbar__btn) {
+      height: var(--control-height-md) !important;
+      min-width: var(--control-height-md);
+      justify-content: center;
+    }
+  }
+
   :global(.app-topbar__btn:hover) {
     color: var(--color-foreground) !important;
     background: var(--color-fill) !important;
