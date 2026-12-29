@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge } from "@partyround/ui/badge";
+  import { LiveBadge } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
   import { Mark } from "$lib/components/mark";
 
@@ -32,7 +32,7 @@
       <Mark name={mark} size="var(--space-10)" />
       <h3>{title}</h3>
     </span>
-    <Badge variant="success">{pill}</Badge>
+    <LiveBadge>{pill}</LiveBadge>
   </div>
   <p>{body}</p>
   <div class="mode-card__meta">

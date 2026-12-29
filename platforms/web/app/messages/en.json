@@ -207,7 +207,7 @@
   "landing_home_made_for_tile_teams": "Warm up the room",
   "landing_home_made_for_tile_classes": "Make review playful",
   "landing_home_modes_kicker": "What is open",
-  "landing_home_modes_pill_live": "live",
+  "landing_home_modes_pill_live": "Live",
   "landing_home_modes_whoami_title": "Who Am I",
   "landing_home_modes_whoami_body": "Everyone gets a secret role. The host manages turns while players ask yes/no questions and guess from their own devices.",
   "landing_home_modes_whoami_players": "3–10 players",
@@ -1100,5 +1100,16 @@
         "countPlural=*": "items"
       }
     }
-  ]
+  ],
+  "library_interview_step_quiz_1": "Choosing topics…",
+  "library_interview_step_quiz_2": "Writing questions…",
+  "library_interview_step_quiz_3": "Checking the answers…",
+  "library_interview_step_who_am_i_1": "Picking characters…",
+  "library_interview_step_who_am_i_2": "Writing hints…",
+  "library_interview_step_who_am_i_3": "Checking the list…",
+  "library_interview_step_signal_1": "Choosing candidate words…",
+  "library_interview_step_signal_2": "Writing clues…",
+  "library_interview_step_signal_3": "Checking the deck…",
+  "library_interview_step_assemble": "Putting the pack together…",
+  "library_interview_progress_label": "Progress"
 }

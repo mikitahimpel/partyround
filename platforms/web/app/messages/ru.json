@@ -207,7 +207,7 @@
   "landing_home_made_for_tile_teams": "Разогрей комнату",
   "landing_home_made_for_tile_classes": "Сделай повторение игровым",
   "landing_home_modes_kicker": "Что сейчас открыто",
-  "landing_home_modes_pill_live": "в эфире",
+  "landing_home_modes_pill_live": "В эфире",
   "landing_home_modes_whoami_title": "Кто я",
   "landing_home_modes_whoami_body": "У каждого тайная роль. Ведущий управляет ходами, а игроки задают вопросы «да/нет» и угадывают со своих устройств.",
   "landing_home_modes_whoami_players": "3–10 игроков",
@@ -1128,5 +1128,16 @@
         "countPlural=*": "элементов"
       }
     }
-  ]
+  ],
+  "library_interview_step_quiz_1": "Выбираю темы…",
+  "library_interview_step_quiz_2": "Пишу вопросы…",
+  "library_interview_step_quiz_3": "Проверяю ответы…",
+  "library_interview_step_who_am_i_1": "Подбираю персонажей…",
+  "library_interview_step_who_am_i_2": "Пишу подсказки…",
+  "library_interview_step_who_am_i_3": "Проверяю список…",
+  "library_interview_step_signal_1": "Выбираю слова-кандидаты…",
+  "library_interview_step_signal_2": "Пишу подсказки…",
+  "library_interview_step_signal_3": "Проверяю колоду…",
+  "library_interview_step_assemble": "Собираю пак…",
+  "library_interview_progress_label": "Ход работы"
 }

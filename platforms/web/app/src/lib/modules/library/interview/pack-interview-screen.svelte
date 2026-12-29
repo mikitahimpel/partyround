@@ -46,6 +46,29 @@
   let handIssues = $state<ReadonlyArray<FieldIssue>>([]);
 
   const plan = $derived(interview.current.plan);
+
+  const PROGRESS_STEPS = {
+    quiz: [
+      m.library_interview_step_quiz_1,
+      m.library_interview_step_quiz_2,
+      m.library_interview_step_quiz_3,
+    ],
+    "who-am-i": [
+      m.library_interview_step_who_am_i_1,
+      m.library_interview_step_who_am_i_2,
+      m.library_interview_step_who_am_i_3,
+    ],
+    signal: [
+      m.library_interview_step_signal_1,
+      m.library_interview_step_signal_2,
+      m.library_interview_step_signal_3,
+    ],
+  } as const satisfies Record<GameModeId, ReadonlyArray<() => string>>;
+
+  const progressSteps = $derived([
+    ...PROGRESS_STEPS[gameId].map((step) => step()),
+    m.library_interview_step_assemble(),
+  ]);
   // Below this width the plan sits under the chat, out of sight when it arrives.
   const STACKED_LAYOUT = "(max-width: 959px)";
   let planSection: HTMLElement | undefined = $state();
@@ -152,6 +175,7 @@
         messages={interview.current.messages}
         choices={interview.current.choices}
         thinking={turn.isRunning}
+        {progressSteps}
         {failure}
         maxLength={INTERVIEW_LIMITS.textMax}
         onSend={(text) => void ask(text)}
@@ -160,7 +184,11 @@
       />
     </section>
 
-    <section class="interview__plan" aria-live="polite" bind:this={planSection}>
+    <section
+      class={["interview__plan", plan === undefined && "is-empty"]}
+      aria-live="polite"
+      bind:this={planSection}
+    >
       {#if plan}
         <PlanView {plan} {updated}>
           {#snippet actions()}
@@ -219,6 +247,10 @@
   }
 
   .interview__waiting {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    height: 100%;
     margin: 0;
     padding: var(--space-6) var(--space-4);
     color: var(--color-foreground-muted);
@@ -240,6 +272,11 @@
   @media (min-width: 960px) {
     .interview {
       grid-template-columns: minmax(20rem, 2fr) 3fr;
+    }
+
+    /* Until the plan arrives, its frame matches the chat beside it. */
+    .interview__plan.is-empty {
+      align-self: stretch;
     }
 
     .interview__chat {
