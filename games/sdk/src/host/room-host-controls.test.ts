@@ -4,6 +4,7 @@ import type { Seat } from "../seat";
 import type { RoomState } from "../room/room-state";
 import {
   firstFocusedControl,
+  gridCellKey,
   type HostControls,
   hostGameStep,
   playPauseControl,
@@ -115,5 +116,21 @@ describe("roomHostControls", () => {
     const last = playPauseControl(controlsOf(finished, night(1)));
     expect(last?.label.en).toBe("Finish the night");
     expect(controlsOf(finished).actions).toEqual([]);
+  });
+});
+
+describe("where focus starts", () => {
+  const pick = { key: gridCellKey(0, 0), label: { en: "A", ru: "А" }, step: hostGameStep("A") };
+  const end = primaryControl("end", { en: "End", ru: "Конец" }, hostGameStep("E"));
+  const secondary = { ...end, emphasis: "secondary" as const };
+
+  it("starts on the primary control, even with cells to pick", () => {
+    expect(firstFocusedControl({ actions: [end], picks: [pick], note: null })?.id).toBe("end");
+  });
+
+  it("starts on the board when the bar has nothing primary", () => {
+    const controls = { actions: [secondary], picks: [pick], note: null };
+    expect(firstFocusedControl(controls)).toBeUndefined();
+    expect(firstFocusedControl({ ...controls, picks: [] })?.id).toBe("end");
   });
 });

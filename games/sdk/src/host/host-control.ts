@@ -64,6 +64,9 @@ export interface HostPick<Action> {
   readonly step: HostStep<Action>;
 }
 
+/** The key of a cell in a `Grid` block, by its column and its row: "2:0". */
+export const gridCellKey = (column: number, row: number) => `${column}:${row}`;
+
 /** What the host can do in one moment: the bar, and cells to pick when the stage has them. */
 export interface HostControls<Action> {
   readonly actions: ReadonlyArray<HostControl<Action>>;
@@ -116,8 +119,14 @@ export const playPauseControl = <Action>(
       control.emphasis === "primary" && control.confirm === null && control.waiting === null,
   );
 
-/** Where focus starts: the primary control, else the first one. */
+/**
+ * Where focus starts on the bar: the primary control. Without one, focus starts on the board's
+ * cells when there are some (undefined here), else on the bar's first control.
+ */
 export const firstFocusedControl = <Action>(
   controls: HostControls<Action>,
-): HostControl<Action> | undefined =>
-  controls.actions.find((control) => control.emphasis === "primary") ?? controls.actions[0];
+): HostControl<Action> | undefined => {
+  const primary = controls.actions.find((control) => control.emphasis === "primary");
+  if (primary !== undefined) return primary;
+  return controls.picks.length > 0 ? undefined : controls.actions[0];
+};
