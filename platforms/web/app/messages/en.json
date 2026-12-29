@@ -334,7 +334,7 @@
   "game_podium_gap_behind_winner": "{gap} pts behind winner",
   "game_finished_kicker": "Final",
   "game_finished_title": "Game over",
-  "game_finished_subtitle": "The room is wrapped. Save the moment or open another lobby.",
+  "game_finished_subtitle": "Final scores. The host can still resume the game from where it stopped.",
   "game_finished_back_to_dashboard": "Back to dashboard",
   "game_player_list_aria": "Players",
   "game_player_list_you": "You",

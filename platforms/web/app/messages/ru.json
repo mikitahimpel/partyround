@@ -334,7 +334,7 @@
   "game_podium_gap_behind_winner": "{gap} очк. до победителя",
   "game_finished_kicker": "Финал",
   "game_finished_title": "Игра окончена",
-  "game_finished_subtitle": "Комната закрыта. Сохрани момент или открой новое лобби.",
+  "game_finished_subtitle": "Итоговые очки. Ведущий может продолжить игру с того же места.",
   "game_finished_back_to_dashboard": "Назад на панель",
   "game_player_list_aria": "Игроки",
   "game_player_list_you": "Вы",
