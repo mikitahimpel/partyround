@@ -78,9 +78,17 @@
     {/snippet}
     {#if view._tag === "List"}
       <div class="dashboard-rooms__rows">
-        {#each view.rooms as room (room.id)}
+        {#each view.current as room (room.id)}
           <RoomRow {room} />
         {/each}
+        {#if view.ended.length > 0}
+          <h3 class="dashboard-rooms__group">
+            {m.dashboard_rooms_ended({ count: view.ended.length })}
+          </h3>
+          {#each view.ended as room (room.id)}
+            <RoomRow {room} />
+          {/each}
+        {/if}
       </div>
     {/if}
   </StateFrame>
@@ -94,6 +102,16 @@
 
   .dashboard-rooms__rows > :global(*) {
     border-top: 1px solid var(--color-border);
+  }
+
+  /* Ended rooms sit under their own caption, after the rooms still to play in. */
+  .dashboard-rooms__group {
+    margin: 0;
+    padding: var(--space-5) var(--card-padding) var(--space-2);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-callout--line-height);
   }
 
   .dashboard-rooms__rows > :global(:last-child) {
