@@ -84,3 +84,18 @@ export interface ResultRow {
   readonly text: string;
   readonly note: string;
 }
+
+/** A square on a pick board: its price, `live` while its question is open, dark once played. */
+export type BoardCellState = "open" | "live" | "played";
+
+export interface BoardCell {
+  readonly id: string;
+  readonly label: string;
+  readonly state: BoardCellState;
+}
+
+/** A theme over its squares, cheapest at the top. */
+export interface BoardColumn {
+  readonly title: string;
+  readonly cells: ReadonlyArray<BoardCell>;
+}

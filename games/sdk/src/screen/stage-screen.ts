@@ -1,5 +1,14 @@
 import { Data } from "effect";
-import type { Award, Choice, DealCard, Heading, Person, PlayerToken, ResultRow } from "./parts";
+import type {
+  Award,
+  BoardColumn,
+  Choice,
+  DealCard,
+  Heading,
+  Person,
+  PlayerToken,
+  ResultRow,
+} from "./parts";
 import type { PropName } from "./prop-name";
 import type { Standings } from "./standings";
 
@@ -9,6 +18,7 @@ export type Block = Data.TaggedEnum<{
   Placard: { readonly text: string };
   Deal: { readonly cards: ReadonlyArray<DealCard> };
   People: { readonly look: "cards" | "pills"; readonly entries: ReadonlyArray<Person> };
+  Board: { readonly columns: ReadonlyArray<BoardColumn> };
 }>;
 export const Block = Data.taggedEnum<Block>();
 

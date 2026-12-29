@@ -1,7 +1,8 @@
 import { defineClient, findSeat, type ClientContext, type Seat } from "@partyround/game-sdk";
 import type { ImageRef, PublicQuizAnswer, PublicQuizQuestion, QuizTeam } from "@partyround/schema";
+import { boardColumns, currentStage, pointsOf, sideOf, stageOf, stageQuestions } from "./board";
 import { Quiz } from "./definition";
-import type { QuizView } from "./view";
+import type { BoardView, QuizView } from "./view";
 
 export interface PlayerScore {
   readonly playerId: string;
@@ -18,6 +19,30 @@ export interface TeamStanding {
   readonly members: ReadonlyArray<{ readonly name: string; readonly score: number }>;
 }
 
+export interface BoardCell {
+  readonly questionId: string;
+  readonly points: number;
+  readonly played: boolean;
+}
+
+export interface BoardColumn {
+  /** The theme over the column; undefined for questions that name none. */
+  readonly category: string | undefined;
+  readonly cells: ReadonlyArray<BoardCell>;
+}
+
+export interface BoardModel {
+  /** The pack round the board shows. */
+  readonly stage: number;
+  readonly columns: ReadonlyArray<BoardColumn>;
+  /** The team or player whose turn it is to pick. */
+  readonly chooserName: string;
+  /** Whether the viewer's own side is picking. */
+  readonly isMyTurn: boolean;
+  /** Whether the viewer may pick now: on their side's turn, or as the host at any time. */
+  readonly canPick: boolean;
+}
+
 export interface QuizModel {
   readonly phase: QuizView["_tag"];
   readonly round: number;
@@ -30,6 +55,10 @@ export interface QuizModel {
   readonly myAnswer: PublicQuizAnswer | undefined;
   readonly scores: ReadonlyArray<PlayerScore>;
   readonly teamStandings: ReadonlyArray<TeamStanding>;
+  /** The teammate who already answered the open question for the viewer's team. */
+  readonly answeredForMe: string | undefined;
+  /** The board while a board round picks and plays; undefined in a plain quiz. */
+  readonly board: BoardModel | undefined;
 }
 
 const byPosition = (left: PublicQuizQuestion, right: PublicQuizQuestion) =>
@@ -63,6 +92,65 @@ const standingOf = (team: QuizTeam, scores: ReadonlyArray<PlayerScore>): TeamSta
   return { teamId: team.id, teamName: team.name, score, members };
 };
 
+const chooserNameOf = (teams: ReadonlyArray<QuizTeam>, seats: ReadonlyArray<Seat>, id: string) =>
+  teams.find((team) => team.id === id)?.name ?? nameOf(seats, id);
+
+const columnsOf = (questions: ReadonlyArray<PublicQuizQuestion>, board: BoardView) =>
+  boardColumns(questions).map((column) => ({
+    category: column.category,
+    cells: column.questions.map((question) => ({
+      questionId: question.id,
+      points: pointsOf(question),
+      played: board.played.includes(question.id),
+    })),
+  }));
+
+// While a question is open the board shows its pack round; between picks, the next one left.
+const stageShown = (
+  questions: ReadonlyArray<PublicQuizQuestion>,
+  board: BoardView,
+  open: PublicQuizQuestion | undefined,
+) => {
+  if (open !== undefined) return stageOf(open);
+  const last = questions.at(-1);
+  return currentStage(questions, board.played) ?? (last === undefined ? 1 : stageOf(last));
+};
+
+// A team answers once, so a teammate's answer is the viewer's too.
+const teammateAnswer = (
+  teams: ReadonlyArray<QuizTeam>,
+  answers: ReadonlyArray<PublicQuizAnswer>,
+  context: ClientContext,
+) => {
+  if (teams.length === 0) return undefined;
+  const side = sideOf(teams, context.viewer);
+  const answer = answers.find(
+    (candidate) => candidate.userId !== context.viewer && sideOf(teams, candidate.userId) === side,
+  );
+  return answer === undefined ? undefined : nameOf(context.seats, answer.userId);
+};
+
+const boardOf = (
+  view: QuizView,
+  questions: ReadonlyArray<PublicQuizQuestion>,
+  open: PublicQuizQuestion | undefined,
+  context: ClientContext,
+): BoardModel | undefined => {
+  if (view._tag !== "Choosing" && view._tag !== "Answering") return undefined;
+  if (view.board === undefined) return undefined;
+  const board = view.board;
+  const stage = stageShown(questions, board, open);
+  const isMyTurn = sideOf(view.teams, context.viewer) === board.chooser;
+  const isHost = findSeat(context.seats, context.viewer)?.role === "host";
+  return {
+    stage,
+    columns: columnsOf(stageQuestions(questions, stage), board),
+    chooserName: chooserNameOf(view.teams, context.seats, board.chooser),
+    isMyTurn,
+    canPick: view._tag === "Choosing" && (isMyTurn || isHost),
+  };
+};
+
 export const projectQuizClient = (view: QuizView, context: ClientContext): QuizModel => {
   const questions = view._tag === "Planning" ? [] : [...view.questions].sort(byPosition);
   const answers = view._tag === "Planning" ? [] : view.answers;
@@ -83,6 +171,8 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
     myAnswer: currentAnswers.find((answer) => answer.userId === context.viewer),
     scores,
     teamStandings: view.teams.map((team) => standingOf(team, scores)),
+    answeredForMe: teammateAnswer(view.teams, currentAnswers, context),
+    board: boardOf(view, questions, currentQuestion, context),
   };
 };
 
