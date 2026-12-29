@@ -1,14 +1,20 @@
 import type { GridCell, GridColumn } from "@partyround/game-sdk/screen";
 import { stageColors } from "@partyround/display-model";
-import { StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
+import { useSpringTo } from "../stage/motion.ts";
 import { StageText } from "../stage/stage-text.tsx";
+import { type GridPick, useGridPicks } from "./grid-picks.tsx";
 
 const COLUMN_GAP = 16;
 const CELL_GAP = 12;
 const TITLE_HEIGHT = 96;
 const CELL_RADIUS = 24;
 const TITLE_SHRINK = 0.55;
+const FOCUSED_SCALE = 1.06;
+const RESTING_SCALE = 1;
 
 function Cell({ cell }: { readonly cell: GridCell }) {
   const played = cell.state === "played";
@@ -24,8 +30,33 @@ function Cell({ cell }: { readonly cell: GridCell }) {
   );
 }
 
+// A cell the host can pick: focusable, lifted and lit under focus like every TV control.
+function PickableCell({ cell, pick }: { readonly cell: GridCell; readonly pick: GridPick }) {
+  const [focused, setFocused] = useState(false);
+  const scale = useSpringTo(focused ? FOCUSED_SCALE : RESTING_SCALE);
+  const lift = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Pressable
+      style={styles.pressable}
+      onPress={pick.onPick}
+      hasTVPreferredFocus={pick.preferred}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      accessibilityRole="button"
+      accessibilityLabel={pick.label}
+    >
+      <Animated.View style={[styles.cell, focused ? styles.focused : styles.open, lift]}>
+        <StageText role="title" color={focused ? stageColors.ink : stageColors.gold}>
+          {cell.label}
+        </StageText>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 /** Columns of cells under their titles; spent cells stay as empty slots, the one in play lights. */
 export function Grid({ columns }: { readonly columns: ReadonlyArray<GridColumn> }) {
+  const picks = useGridPicks();
   return (
     <View style={styles.grid}>
       {columns.map((column, index) => (
@@ -40,9 +71,14 @@ export function Grid({ columns }: { readonly columns: ReadonlyArray<GridColumn> 
               {column.title}
             </StageText>
           </View>
-          {column.cells.map((cell, row) => (
-            <Cell key={row} cell={cell} />
-          ))}
+          {column.cells.map((cell, row) => {
+            const pick = cell.state === "open" ? picks(`${index}:${row}`) : null;
+            return pick === null ? (
+              <Cell key={row} cell={cell} />
+            ) : (
+              <PickableCell key={row} cell={cell} pick={pick} />
+            );
+          })}
         </View>
       ))}
     </View>
@@ -60,7 +96,9 @@ const styles = StyleSheet.create({
     borderRadius: CELL_RADIUS,
     borderWidth: 2,
   },
+  pressable: { flex: 1 },
   open: { backgroundColor: stageColors.card, borderColor: stageColors.cardBorder },
+  focused: { backgroundColor: stageColors.text, borderColor: stageColors.text },
   picked: { backgroundColor: stageColors.cream, borderColor: stageColors.gold },
   played: { backgroundColor: "transparent", borderColor: stageColors.cardBorder },
 });

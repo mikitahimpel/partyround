@@ -33,6 +33,7 @@ import { settingsStore } from "../display/settings-store.ts";
 import { settingsOpenAtom } from "../settings/settings-atoms.ts";
 import { SettingsSheet, type TvAccount } from "../settings/settings-sheet.tsx";
 import { displayModeAtom, liveScreenAtom } from "../state/display-atoms.ts";
+import { HostPicks } from "../remote/host-picks.tsx";
 import { HostRemoteContext } from "../remote/host-remote.tsx";
 import { TvScreenView } from "./tv-screen-view.tsx";
 
@@ -138,7 +139,9 @@ function LiveDisplay() {
   const remote = useAtomValue(hostRemoteAtom);
   return (
     <HostRemoteContext value={remote}>
-      <TvScreenView screen={screen} />
+      <HostPicks remote={remote}>
+        <TvScreenView screen={screen} />
+      </HostPicks>
       <SettingsHost
         pairedRoom={pairedRoomOf(pairing)}
         account={account}
