@@ -123,10 +123,14 @@ describe("revealed answer model", () => {
   });
 
   it("has no reveal while a question is open", () => {
-    const open: QuizView = { ...revealedOn(capital, ["a"]), _tag: "Answering", answers: [] };
-    const { reveal: _reveal, ...answering } = open as QuizView & { reveal?: unknown };
-    expect(projectQuizClient(answering as QuizView, { viewer: "ana", seats }).reveal).toBe(
-      undefined,
-    );
+    const open: QuizView = {
+      _tag: "Answering",
+      round: 1,
+      teams,
+      questions: [capital, river],
+      answers: [],
+      index: 0,
+    };
+    expect(projectQuizClient(open, { viewer: "ana", seats }).reveal).toBe(undefined);
   });
 });

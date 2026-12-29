@@ -5,11 +5,12 @@ import type { Localized } from "@partyround/schema";
 export const HostRoomCommand = Schema.TaggedUnion({
   Start: {},
   End: {},
+  Resume: {},
 });
 export type HostRoomCommand = typeof HostRoomCommand.Type;
 
 /** Where a game night goes from the game it is on. */
-export const NightMove = Schema.Literals(["Next"]);
+export const NightMove = Schema.Literals(["Next", "Previous"]);
 export type NightMove = typeof NightMove.Type;
 
 /**

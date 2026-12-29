@@ -95,7 +95,9 @@ describe("RoomPlanService", () => {
           action: "switch",
           request: { opening: { mode: "quiz" }, move: { leaving: 1, entering: 0 } },
         });
-        const first = yield* Effect.flip(plans.previous(owner.id, { ...lobbyRoom, plan: back.plan }));
+        const first = yield* Effect.flip(
+          plans.previous(owner.id, { ...lobbyRoom, plan: back.plan }),
+        );
         expect(first._tag).toBe("LibraryRejectedError");
       }),
     ),

@@ -2,6 +2,7 @@ import {
   type GameModeId,
   type Localized,
   pluralOf,
+  previousGame,
   type RoomPlan,
   upcomingGame,
 } from "@partyround/schema";
@@ -32,13 +33,14 @@ export interface RoomHostInput<View> {
 
 const START: Localized = { en: "Start", ru: "Начать" };
 const END_GAME: Localized = { en: "End game", ru: "Завершить игру" };
+const RESUME_GAME: Localized = { en: "Resume game", ru: "Продолжить игру" };
 const FINISH_NIGHT: Localized = { en: "Finish the night", ru: "Завершить вечер" };
 
 const END_CONFIRM: HostConfirm = {
   title: { en: "End this game?", ru: "Завершить игру?" },
   message: {
-    en: "Everyone goes to the results. Points so far are kept.",
-    ru: "Все перейдут к итогам. Набранные очки сохранятся.",
+    en: "Everyone goes to the results. Points so far are kept, and you can resume the game where it stopped.",
+    ru: "Все перейдут к итогам. Очки сохранятся, и игру можно будет продолжить с того же места.",
   },
   action: END_GAME,
 };
@@ -57,8 +59,8 @@ const nextGameLabel = (title: Localized): Localized => ({
 const nextGameConfirm = (title: Localized): HostConfirm => ({
   title: { en: `Move on to ${title.en}?`, ru: `Перейти к игре «${title.ru}»?` },
   message: {
-    en: "This game stops here and everyone moves to the next one.",
-    ru: "Эта игра остановится, и все перейдут к следующей.",
+    en: "This game pauses where it is and everyone moves to the next one. Previous game brings it back.",
+    ru: "Эта игра встанет на паузу, и все перейдут к следующей. Кнопка «Назад» вернёт её как была.",
   },
   action: nextGameLabel(title),
 });
@@ -66,11 +68,25 @@ const nextGameConfirm = (title: Localized): HostConfirm => ({
 const FINISH_CONFIRM: HostConfirm = {
   title: { en: "Finish the night?", ru: "Завершить вечер?" },
   message: {
-    en: "This game stops here and the night ends.",
-    ru: "Эта игра остановится, и вечер закончится.",
+    en: "The night ends after this game. Previous game reopens it.",
+    ru: "Вечер закончится на этой игре. Кнопка «Назад» откроет его снова.",
   },
   action: FINISH_NIGHT,
 };
+
+const previousGameLabel = (title: Localized): Localized => ({
+  en: `Back: ${title.en}`,
+  ru: `Назад: ${title.ru}`,
+});
+
+const previousGameConfirm = (title: Localized): HostConfirm => ({
+  title: { en: `Back to ${title.en}?`, ru: `Вернуться к игре «${title.ru}»?` },
+  message: {
+    en: "It comes back exactly where it stopped. This game pauses and waits for you.",
+    ru: "Она вернётся ровно с того места. Эта игра встанет на паузу и подождёт.",
+  },
+  action: previousGameLabel(title),
+});
 
 const players = (count: number) => pluralOf("en", count, { one: "player", other: "players" });
 
@@ -127,6 +143,21 @@ const nightWhilePlaying = (
   ];
 };
 
+/** The night's way back to the game before, or to the last game of a finished night. */
+const nightBack = (
+  plan: RoomPlan | undefined,
+  gameTitle: RoomHostInput<unknown>["gameTitle"],
+): ReadonlyArray<HostControl<never>> => {
+  if (plan === undefined) return [];
+  const previous = previousGame(plan);
+  if (Option.isNone(previous)) return [];
+  const title = gameTitle(previous.value.gameId);
+  const step = hostNightStep("Previous");
+  return [
+    secondaryControl("previous-game", previousGameLabel(title), step, previousGameConfirm(title)),
+  ];
+};
+
 /** The night's way on once a game is over: what the room waits for, so it is primary. */
 const nightWhenFinished = (
   plan: RoomPlan | undefined,
@@ -143,9 +174,16 @@ const nightWhenFinished = (
 
 const endGame = secondaryControl("end-game", END_GAME, hostRoomStep({ _tag: "End" }), END_CONFIRM);
 
+// Resuming takes back an End, so it is offered beside whatever the room goes on to.
+const resumeGame = secondaryControl("resume-game", RESUME_GAME, hostRoomStep({ _tag: "Resume" }));
+
 const playingControls = <View>(input: RoomHostInput<View>, view: View): HostControls<unknown> => {
   const game = input.game(view);
-  const actions = [...game.actions, ...nightWhilePlaying(input.plan, input.gameTitle), endGame];
+  const night = [
+    ...nightWhilePlaying(input.plan, input.gameTitle),
+    ...nightBack(input.plan, input.gameTitle),
+  ];
+  const actions = [...game.actions, ...night, endGame];
   return { ...game, actions };
 };
 
@@ -158,6 +196,10 @@ export const roomHostControls = <View>(input: RoomHostInput<View>): HostControls
   if (room._tag === "Lobby") return lobbyControls(room.seats, input.minPlayers);
   if (room._tag === "Starting") return noHostControls;
   if (room._tag === "Playing") return playingControls(input, room.game);
-  const actions = nightWhenFinished(input.plan, input.gameTitle);
+  const actions = [
+    ...nightWhenFinished(input.plan, input.gameTitle),
+    resumeGame,
+    ...nightBack(input.plan, input.gameTitle),
+  ];
   return { actions, picks: [], note: null };
 };

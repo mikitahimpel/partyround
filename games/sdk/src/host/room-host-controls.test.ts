@@ -114,6 +114,38 @@ describe("roomHostControls", () => {
     expect(next?.label.en).toBe("Next: who-am-i");
     const last = playPauseControl(controlsOf(finished, night(1)));
     expect(last?.label.en).toBe("Finish the night");
-    expect(controlsOf(finished).actions).toEqual([]);
+    expect(ids(controlsOf(finished))).toEqual(["resume-game"]);
+  });
+
+  it("offers to resume an ended game, never as the Play/Pause step", () => {
+    const finished: RoomState<View> = { _tag: "Finished", seats, game: { _tag: "Over" } };
+    const controls = controlsOf(finished, night(0));
+    expect(ids(controls)).toEqual(["next-game", "resume-game"]);
+    const resume = controls.actions[1];
+    expect(resume?.step).toEqual({ _tag: "Room", command: { _tag: "Resume" } });
+    expect(resume?.emphasis).toBe("secondary");
+    expect(playPauseControl(controls)?.id).toBe("next-game");
+  });
+
+  it("goes back to the night's previous game behind a confirmation, not from the first", () => {
+    const playing: RoomState<View> = { _tag: "Playing", seats, game: { _tag: "Busy" } };
+    expect(ids(controlsOf(playing, night(0)))).not.toContain("previous-game");
+    const back = controlsOf(playing, night(1)).actions.find(
+      (control) => control.id === "previous-game",
+    );
+    expect(back?.label.en).toBe("Back: quiz");
+    expect(back?.step).toEqual({ _tag: "Night", move: "Previous" });
+    expect(back?.confirm?.message.en).toContain("exactly where it stopped");
+  });
+
+  it("reopens a finished night on its last game", () => {
+    const last = night(1);
+    if (last._tag !== "Playing") throw new Error("expected a running night");
+    const over: RoomPlan = { _tag: "Finished", night: last.night };
+    const playing: RoomState<View> = { _tag: "Playing", seats, game: { _tag: "Busy" } };
+    const back = controlsOf(playing, over).actions.find(
+      (control) => control.id === "previous-game",
+    );
+    expect(back?.label.en).toBe("Back: who-am-i");
   });
 });

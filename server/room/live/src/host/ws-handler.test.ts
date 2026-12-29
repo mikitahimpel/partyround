@@ -142,10 +142,53 @@ describe("room host", () => {
       yield* send("ana", game({ _tag: "Configure", questions: [question] }));
       yield* send("ana", answer);
       yield* send("ben", answer);
+      const shown = host.lastSnapshot("ben");
+      yield* send("ana", game({ _tag: "NextQuestion" }));
+      return { shown, state: yield* storedRoom };
+    });
+    const { shown, state } = await runIn(host.layer, program);
+    expect(shown?.room).toMatchObject({
+      _tag: "Playing",
+      game: { _tag: "Revealed", reveal: { questionId: "q1", accepted: ["a"] } },
+    });
+    expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "RoundOver" } });
+    expect(JSON.stringify(host.lastSnapshot("ben"))).not.toContain("correctAnswers");
+  });
+
+  it("shows a quiz question's answer when its time runs out", async () => {
+    const host = makeRoomHost(["ana", "ben"]);
+    const quizOpening = { mode: "quiz" as const, settings: ROOM.settings };
+    const timeLimitSeconds = 20;
+    const question = {
+      id: "q1",
+      question: "2 + 2?",
+      controlType: "single-select",
+      options: [
+        { id: "a", label: "4" },
+        { id: "b", label: "5" },
+      ],
+      correctAnswers: ["a"],
+      difficulty: "easy",
+      timeLimit: timeLimitSeconds,
+    };
+    const program = Effect.gen(function* () {
+      yield* connect(quizOpening, { playerId: "ana", name: "Ana", ...admission });
+      yield* connect(quizOpening, { playerId: "ben", name: "Ben", ...admission });
+      yield* send("ana", ready);
+      yield* send("ben", ready);
+      yield* send("ana", start);
+      yield* TestClock.adjust(START_COUNTDOWN_MS);
+      yield* fireDueTimers();
+      yield* send("ana", game({ _tag: "Configure", questions: [question] }));
+      yield* send(
+        "ana",
+        game({ _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["a"] }),
+      );
+      yield* TestClock.adjust(timeLimitSeconds * 1000);
+      yield* fireDueTimers();
       return yield* storedRoom;
     });
     const state = await runIn(host.layer, program);
-    expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "RoundOver" } });
-    expect(JSON.stringify(host.lastSnapshot("ben"))).not.toContain("correctAnswers");
+    expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "Revealed", index: 0 } });
   });
 });
