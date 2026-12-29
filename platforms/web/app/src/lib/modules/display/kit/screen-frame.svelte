@@ -5,7 +5,13 @@
   // Room between the header row and the stage under it, from the mockups.
   const HEADER_GAP = 36;
 
-  let { header, children }: { header?: Snippet; children: Snippet } = $props();
+  type Props = {
+    header?: Snippet;
+    /** A row under the stage, such as the host's controls. */
+    footer?: Snippet;
+    children: Snippet;
+  };
+  let { header, footer, children }: Props = $props();
 </script>
 
 <!-- The 1920×1080 canvas inset by the tvOS safe area, which TV browsers overscan too. -->
@@ -16,6 +22,7 @@
 >
   {@render header?.()}
   <div class="body">{@render children()}</div>
+  {@render footer?.()}
 </div>
 
 <style>
