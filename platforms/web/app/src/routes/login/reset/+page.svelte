@@ -15,7 +15,8 @@
 <PublicStage variant="auth">
   <AuthHero
     kicker={m.auth_forgot_kicker()}
-    title={m.auth_forgot_hero_title()}
+    title={m.auth_reset_title()}
+    subtitle={m.auth_reset_subtitle()}
     sceneSrc="/images/props/lobby-invite-stage.png"
   >
     {#snippet panel()}

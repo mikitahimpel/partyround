@@ -1,5 +1,7 @@
 import { Effect, Layer, Option, Redacted } from "effect";
 import { AccountService, Mailer, type OutgoingEmail } from "@partyround/server-auth";
+import { Database } from "@partyround/server-db";
+import { session } from "@partyround/server-db/schema/user";
 import { memoryDatabase } from "@partyround/server-db/testing";
 import { AuthConfig } from "../../runtime/config";
 import { PublicUrls } from "../../runtime/public-urls";
@@ -46,7 +48,7 @@ export const accountLayer = (mailer: Layer.Layer<Mailer>) =>
         google: Option.some({ clientId: CLIENT_ID, clientSecret: Redacted.make("test-secret") }),
       }),
     ),
-    Layer.provide(Layer.suspend(memoryDatabase)),
+    Layer.provideMerge(Layer.suspend(memoryDatabase)),
     Layer.provide(mailer),
   );
 
@@ -204,6 +206,17 @@ export const providersOf = (headers: Headers) =>
   AccountService.use((account) => account.signIn(headers)).pipe(
     Effect.map((signIn) => signIn.methods.map((method) => method.provider).sort()),
   );
+
+/** Moves every session's sign-in back by `seconds`, as if the user signed in that long ago. */
+export const ageSessions = (seconds: number) =>
+  Database.use((database) =>
+    database.use((db) =>
+      db
+        .update(session)
+        .set({ createdAt: new Date(Date.now() - seconds * 1000) })
+        .then(() => undefined),
+    ),
+  ).pipe(Effect.orDie);
 
 export const sessionUserId = (headers: Headers) =>
   AuthAdapter.use((auth) =>

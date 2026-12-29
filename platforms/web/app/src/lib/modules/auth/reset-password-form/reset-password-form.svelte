@@ -12,7 +12,7 @@
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import { AuthFieldSchemas } from "../auth-validation";
   import { createFormField } from "../form-field.svelte";
-  import { FORGOT_PASSWORD_PATH, resetLinkOf } from "../password-reset";
+  import { FORGOT_PASSWORD_PATH, localizedAuthHref, resetLinkOf } from "../password-reset";
 
   const reset = useAtomAction(resetPasswordAtom);
   const password = createFormField(AuthFieldSchemas.newPassword);
@@ -30,13 +30,13 @@
 <AuthPanel title={m.auth_reset_title()} subtitle={m.auth_reset_subtitle()}>
   {#if state === "done"}
     <p class="auth-panel__helper" role="status">{m.auth_reset_done()}</p>
-    <Button href="/login" size="lg">{m.auth_reset_sign_in()}</Button>
+    <Button href={localizedAuthHref("/login")} size="lg">{m.auth_reset_sign_in()}</Button>
   {:else if state === "invalid"}
     <p class="auth-panel__error auth-panel__error--banner" role="alert">
       <CircleAlert aria-hidden="true" />
       <span>{m.auth_reset_invalid()}</span>
     </p>
-    <Button href={FORGOT_PASSWORD_PATH} variant="secondary" size="lg">
+    <Button href={localizedAuthHref(FORGOT_PASSWORD_PATH)} variant="secondary" size="lg">
       {m.auth_reset_request_again()}
     </Button>
   {:else}

@@ -24,10 +24,10 @@ exists.
 
 ## Settings
 
-| Name                    | Where                    | What                                                    |
-| ----------------------- | ------------------------ | ------------------------------------------------------- |
-| `EMAIL_FROM`            | `.env`, production env   | The sender address. Without it no mail goes out.        |
-| `EMAIL_SENDING_ZONE_ID` | production env           | The zone whose subdomain the stack onboards for sending. |
+| Name                    | Where                  | What                                                     |
+| ----------------------- | ---------------------- | -------------------------------------------------------- |
+| `EMAIL_FROM`            | `.env`, production env | The sender address. Without it no mail goes out.         |
+| `EMAIL_SENDING_ZONE_ID` | production env         | The zone whose subdomain the stack onboards for sending. |
 
 Both are public values, not secrets. With `EMAIL_FROM` set, `alchemy.run.ts` binds `EMAIL` to
 the API Worker and sets the web Worker's `ACCOUNT_EMAIL=on`, which shows "Forgot password?" on

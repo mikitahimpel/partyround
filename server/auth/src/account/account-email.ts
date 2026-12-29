@@ -14,13 +14,14 @@ type EmailInput = {
   readonly kind: EmailKind;
   readonly locale: EmailLocale;
   readonly to: string;
-  readonly name: string;
   readonly url: string;
 };
 
+// No greeting by name: whoever registers an address chooses the name, and the mail goes to the
+// address's owner, who may be someone else.
 type Copy = {
   readonly subject: string;
-  readonly greeting: (name: string) => string;
+  readonly greeting: string;
   readonly body: (email: string) => ReadonlyArray<string>;
   readonly action: string;
   readonly footer: ReadonlyArray<string>;
@@ -31,7 +32,7 @@ const COPY: Readonly<Record<EmailKind, Readonly<Record<EmailLocale, Copy>>>> = {
   "verify-email": {
     en: {
       subject: "Confirm your PartyRound address",
-      greeting: (name) => `Hi ${name},`,
+      greeting: "Hi,",
       body: (email) => [
         `Confirm that ${email} is yours to finish setting up your PartyRound account.`,
         "Once it is confirmed, Continue with Google on the sign-in page opens this same " +
@@ -44,16 +45,16 @@ const COPY: Readonly<Record<EmailKind, Readonly<Record<EmailLocale, Copy>>>> = {
       ],
     },
     ru: {
-      subject: "Подтвердите адрес в PartyRound",
-      greeting: (name) => `Привет, ${name}!`,
+      subject: "Подтверди адрес в PartyRound",
+      greeting: "Привет!",
       body: (email) => [
-        `Подтвердите, что адрес ${email} ваш, — так вы закончите создание аккаунта PartyRound.`,
+        `Подтверди, что адрес ${email} твой, — так ты закончишь создание аккаунта PartyRound.`,
         "После этого «Продолжить с Google» на странице входа откроет этот же аккаунт, если " +
-          "ваш Google-аккаунт на этот адрес.",
+          "твой Google-аккаунт на этот адрес.",
       ],
       action: "Подтвердить адрес",
       footer: [
-        "Если вы не создавали аккаунт в PartyRound, не открывайте ссылку: кто-то ввёл ваш " +
+        "Если аккаунт в PartyRound создан не тобой, не открывай ссылку: кто-то ввёл твой " +
           "адрес по ошибке, и без ссылки аккаунт останется неподтверждённым.",
       ],
     },
@@ -61,7 +62,7 @@ const COPY: Readonly<Record<EmailKind, Readonly<Record<EmailLocale, Copy>>>> = {
   "reset-password": {
     en: {
       subject: "Set a new PartyRound password",
-      greeting: (name) => `Hi ${name},`,
+      greeting: "Hi,",
       body: (email) => [
         `Someone asked to set a new password for the PartyRound account at ${email}.`,
         "The new password also confirms this address and signs out every other device. " +
@@ -72,14 +73,14 @@ const COPY: Readonly<Record<EmailKind, Readonly<Record<EmailLocale, Copy>>>> = {
     },
     ru: {
       subject: "Новый пароль для PartyRound",
-      greeting: (name) => `Привет, ${name}!`,
+      greeting: "Привет!",
       body: (email) => [
         `Кто-то попросил задать новый пароль для аккаунта PartyRound с адресом ${email}.`,
         "Новый пароль заодно подтвердит этот адрес и выйдет из аккаунта на всех других " +
           "устройствах. Ссылка действует один час.",
       ],
       action: "Задать новый пароль",
-      footer: ["Если это были не вы, просто удалите письмо: пароль останется прежним."],
+      footer: ["Если просьба не твоя, просто удали письмо: пароль останется прежним."],
     },
   },
 };
@@ -107,16 +108,14 @@ const muted = (text: string) =>
   `${escapeHtml(text)}</p>`;
 
 /** The confirmation or reset email in the user's language, as plain text and HTML. */
-export const accountEmail = ({ kind, locale, to, name, url }: EmailInput): OutgoingEmail => {
+export const accountEmail = ({ kind, locale, to, url }: EmailInput): OutgoingEmail => {
   const copy = COPY[kind][locale];
   const body = copy.body(to);
-  const text = [copy.greeting(name), ...body, `${copy.action}: ${url}`, ...copy.footer].join(
-    "\n\n",
-  );
+  const text = [copy.greeting, ...body, `${copy.action}: ${url}`, ...copy.footer].join("\n\n");
   const html =
     `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#1c1917;` +
     `max-width:480px">` +
-    [paragraph(copy.greeting(name)), ...body.map(paragraph), button(copy.action, url)].join("") +
+    [paragraph(copy.greeting), ...body.map(paragraph), button(copy.action, url)].join("") +
     copy.footer.map(muted).join("") +
     `</div>`;
   return { to, subject: copy.subject, text, html };

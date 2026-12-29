@@ -142,6 +142,15 @@ export default Alchemy.Stack(
     });
 
     const api = yield* Api;
+    // What the web app offers follows what the API Worker can do, in dev as in production.
+    const webFlags = {
+      // The login pages offer Google only when the API has its OAuth client.
+      GOOGLE_SIGN_IN: "GOOGLE_CLIENT_ID" in workerSecretEnv ? "on" : "off",
+      // "Forgot password" needs mail; without a sender the login page leaves it out.
+      ACCOUNT_EMAIL: "EMAIL" in email ? "on" : "off",
+      // Pictures need the Google AI key; without it the editors hide "Draw picture".
+      IMAGE_GENERATION: "GOOGLE_AI_API_KEY" in workerSecretEnv ? "on" : "off",
+    };
     const Web = Cloudflare.Website.StaticSite("partyround", {
       name: "partyround",
       command: "pnpm --filter @partyround/web build",
@@ -159,18 +168,14 @@ export default Alchemy.Stack(
       // A Worker in `env` becomes a service binding; the web Worker proxies /api through it.
       env: {
         API_WORKER: api,
-        // The login pages offer Google only when the API has its OAuth client.
-        GOOGLE_SIGN_IN: "GOOGLE_CLIENT_ID" in workerSecretEnv ? "on" : "off",
-        // "Forgot password" needs mail; without a sender the login page leaves it out.
-        ACCOUNT_EMAIL: "EMAIL" in email ? "on" : "off",
-        // Pictures need the Google AI key; without it the editors hide "Draw picture".
-        IMAGE_GENERATION: "GOOGLE_AI_API_KEY" in workerSecretEnv ? "on" : "off",
+        ...webFlags,
       },
       dev: {
         command:
           "pnpm --filter @partyround/web exec vp dev --host localhost --port 5173 --strictPort",
         env: {
           PARTYROUND_API_ORIGIN: "http://localhost:1337",
+          ...webFlags,
         },
         url: "http://localhost:5173/",
       },

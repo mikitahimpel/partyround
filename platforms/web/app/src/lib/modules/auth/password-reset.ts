@@ -4,6 +4,12 @@ export const FORGOT_PASSWORD_PATH = "/login/forgot";
 export const RESET_PASSWORD_PATH = "/login/reset";
 
 /**
+ * A public auth page in the current language. These pages take their language from the URL
+ * first, so a bare `/login/forgot` from a Russian page would open in English.
+ */
+export const localizedAuthHref = (path: string) => localizeHref(path);
+
+/**
  * Where the emailed reset link lands, in the current language: the inbox's browser may not
  * have the language cookie, so the path carries it.
  */

@@ -10,7 +10,7 @@
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import { AuthFieldSchemas } from "../auth-validation";
   import { createFormField } from "../form-field.svelte";
-  import { resetPageUrl } from "../password-reset";
+  import { localizedAuthHref, resetPageUrl } from "../password-reset";
 
   const request = useAtomAction(requestPasswordResetAtom);
   const email = createFormField(AuthFieldSchemas.email);
@@ -66,6 +66,6 @@
   {/if}
 
   {#snippet meta()}
-    <a href="/login">{m.auth_forgot_back()}</a>
+    <a href={localizedAuthHref("/login")}>{m.auth_forgot_back()}</a>
   {/snippet}
 </AuthPanel>

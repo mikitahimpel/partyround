@@ -4,6 +4,7 @@ import { TestClock } from "effect/testing";
 import { AccountService, RECENT_SIGN_IN_SECONDS } from "@partyround/server-auth";
 import {
   accountLayer,
+  ageSessions,
   bearer,
   callAuth,
   linkGoogle,
@@ -146,6 +147,22 @@ describe("unlinking", () => {
       expect(failureTag(stale)).toContain("RecentSignInRequiredError");
       expect(failureTag(password)).toContain("RecentSignInRequiredError");
       expect(yield* providersOf(session)).toEqual(["google", "password"]);
+    }).pipe(Effect.provide(accountLayer(outbox.layer)));
+  });
+});
+
+describe("linking Google", () => {
+  it.effect("asks a bearer session for a recent sign-in", () => {
+    const outbox = makeOutbox();
+    return Effect.gen(function* () {
+      const created = yield* signUp(EMAIL, PASSWORD);
+      const session = bearer(created.token!);
+      yield* ageSessions(RECENT_SIGN_IN_SECONDS + 60);
+
+      const linked = yield* linkGoogle(session, SAM);
+
+      expect(linked.status).toBe(403);
+      expect(yield* providersOf(session)).toEqual(["password"]);
     }).pipe(Effect.provide(accountLayer(outbox.layer)));
   });
 });

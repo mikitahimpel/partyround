@@ -2,7 +2,7 @@ import { Context, Effect, Layer, Option, Scheduler } from "effect";
 import { syncScheduler } from "../../runtime/sync-scheduler";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { bearer, jwt } from "better-auth/plugins";
 import { mcp, requireMcpAuth } from "@better-auth/mcp";
 import {
@@ -173,17 +173,23 @@ const mcpProvider = (urls: PublicUrlsShape) =>
 // signed in must not let someone attach their own Google account to it.
 const SENSITIVE_PATHS = new Set(["/link-social"]);
 
-const requireRecentSignIn = createAuthMiddleware(async (ctx) => {
-  if (!SENSITIVE_PATHS.has(ctx.path)) return;
-  const session = await getSessionFromCtx(ctx);
-  if (!session) return;
-  if (!isRecentSignIn(new Date(session.session.createdAt), Date.now())) {
-    throw new APIError("FORBIDDEN", {
-      code: "SESSION_NOT_FRESH",
-      message: "Sign in again to link an account",
-    });
-  }
-});
+type ReadSession = (headers: Headers) => Promise<{ session: { createdAt: Date } } | null>;
+
+// The session is read through the API rather than from the hook's context: user hooks run before
+// the bearer plugin's, so a bearer-token request has no session in the context yet. With none,
+// the endpoint's own session check answers 401.
+const requireRecentSignIn = (readSession: ReadSession) =>
+  createAuthMiddleware(async (ctx) => {
+    if (!SENSITIVE_PATHS.has(ctx.path) || !ctx.headers) return;
+    const found = await readSession(ctx.headers);
+    if (!found) return;
+    if (!isRecentSignIn(new Date(found.session.createdAt), Date.now())) {
+      throw new APIError("FORBIDDEN", {
+        code: "SESSION_NOT_FRESH",
+        message: "Sign in again to link an account",
+      });
+    }
+  });
 
 // The confirmation link lands on the web app's page in the language the user asked from.
 const verifiedPage = (urls: PublicUrlsShape, locale: EmailLocale) =>
@@ -210,13 +216,13 @@ const makeAuthAdapter = Effect.gen(function* () {
   // whether or not the address exists, and a sign-up must not fail because mail is down.
   const sendAccountEmail = (
     kind: EmailKind,
-    user: { email: string; name: string },
+    user: { email: string },
     url: string,
     request: Request | undefined,
   ) => {
     const locale = emailLocaleOf(request?.headers ?? new Headers());
     const link = kind === "verify-email" ? withCallback(url, verifiedPage(urls, locale)) : url;
-    const email = accountEmail({ kind, locale, to: user.email, name: user.name, url: link });
+    const email = accountEmail({ kind, locale, to: user.email, url: link });
     return Effect.runPromise(
       mailer.send(email).pipe(
         Effect.catch((error) =>
@@ -251,10 +257,7 @@ const makeAuthAdapter = Effect.gen(function* () {
         revokeSessionsOnPasswordReset: true,
         // The reset link reached this inbox, which proves the address, so Google sign-in with
         // it now opens this account.
-        onPasswordReset: async ({ user }) => {
-          const context = await (await acquire()).$context;
-          await context.internalAdapter.updateUser(user.id, { emailVerified: true });
-        },
+        onPasswordReset: ({ user }) => markEmailVerified(user.id),
       },
       emailVerification: {
         sendOnSignUp: mailer.available,
@@ -269,12 +272,21 @@ const makeAuthAdapter = Effect.gen(function* () {
       // sign-in comes back with `account_not_linked`, which the login page explains. Linking from
       // the account screen also requires Google's address to match the account's.
       account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
-      hooks: { before: requireRecentSignIn },
+      hooks: {
+        before: requireRecentSignIn(async (headers) => (await api()).getSession({ headers })),
+      },
       onAPIError: { onError: recordAuthApiError },
       plugins: [bearer(), jwt(), mcpProvider(urls)],
     });
   const acquire = makeLazyInstance(createAuth);
-  const api = async () => (await acquire()).api as unknown as BetterAuthInstance["api"];
+  // The hooks above call the instance they configure; the explicit types end the inference loop.
+  async function api(): Promise<BetterAuthInstance["api"]> {
+    return (await acquire()).api as unknown as BetterAuthInstance["api"];
+  }
+  async function markEmailVerified(userId: string): Promise<void> {
+    const context = await (await acquire()).$context;
+    await context.internalAdapter.updateUser(userId, { emailVerified: true });
+  }
   return {
     handler: async (request) => (await acquire()).handler(request),
     api: {

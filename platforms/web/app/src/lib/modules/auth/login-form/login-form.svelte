@@ -13,7 +13,7 @@
   import GoogleButton from "../google-button/google-button.svelte";
   import { googleFailureOf } from "../google-button/google-return";
   import ExistingAccountNotice from "../google-button/existing-account-notice.svelte";
-  import { FORGOT_PASSWORD_PATH } from "../password-reset";
+  import { FORGOT_PASSWORD_PATH, localizedAuthHref } from "../password-reset";
   import AuthSubmitButton from "../auth-submit-button/auth-submit-button.svelte";
   import { AuthFieldSchemas, LoginFormSchema, validateField } from "../auth-validation";
   import { createFormField } from "../form-field.svelte";
@@ -107,7 +107,7 @@
       oninput={() => (submitError = null)}
     />
     {#if page.data?.accountEmail}
-      <a class="login-form__forgot" href={FORGOT_PASSWORD_PATH}>{m.auth_forgot_link()}</a>
+      <a class="login-form__forgot" href={localizedAuthHref(FORGOT_PASSWORD_PATH)}>{m.auth_forgot_link()}</a>
     {/if}
 
     {#if submitError}

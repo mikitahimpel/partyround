@@ -2,7 +2,7 @@
   import { page } from "$app/state";
   import { CircleAlert } from "@lucide/svelte";
   import * as m from "$lib/paraglide/messages";
-  import { FORGOT_PASSWORD_PATH } from "../password-reset";
+  import { FORGOT_PASSWORD_PATH, localizedAuthHref } from "../password-reset";
 </script>
 
 <!-- Google came back with an address that already has a password account whose address is not
@@ -18,7 +18,7 @@
     {#if page.data?.accountEmail}
       <li>
         {m.auth_google_existing_reset()}
-        <a href={FORGOT_PASSWORD_PATH}>{m.auth_google_existing_reset_cta()}</a>
+        <a href={localizedAuthHref(FORGOT_PASSWORD_PATH)}>{m.auth_google_existing_reset_cta()}</a>
       </li>
     {/if}
   </ul>

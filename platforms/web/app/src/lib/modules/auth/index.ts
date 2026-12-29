@@ -12,6 +12,7 @@ export {
   FORGOT_PASSWORD_PATH,
   RESET_PASSWORD_PATH,
   emailVerifiedOf,
+  localizedAuthHref,
   resetLinkOf,
   resetPageUrl,
   type ResetLink,

@@ -28,7 +28,6 @@ describe("accountEmail", () => {
       kind: "verify-email",
       locale: "en",
       to: "sam@example.com",
-      name: "Sam",
       url,
     });
 
@@ -36,16 +35,16 @@ describe("accountEmail", () => {
     expect(email.html).toContain(url.replace("&", "&amp;"));
   });
 
-  it("escapes the user's name in the HTML", () => {
+  it("escapes what it quotes in the HTML", () => {
     const email = accountEmail({
       kind: "reset-password",
       locale: "ru",
-      to: "sam@example.com",
-      name: "<script>",
-      url: "https://partyround.day",
+      to: "<script>@example.com",
+      url: "https://partyround.day/?a=1&b=2",
     });
 
     expect(email.html).not.toContain("<script>");
+    expect(email.html).toContain("a=1&amp;b=2");
     expect(email.subject).toBe("Новый пароль для PartyRound");
   });
 });
