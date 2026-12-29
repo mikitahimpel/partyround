@@ -8,6 +8,7 @@
     type PresenceLayout,
     type PresenceMode,
   } from "./presence-labels";
+  import PlayerMeta from "./player-meta.svelte";
 
   type Props = {
     item: PresenceItem;
@@ -30,15 +31,12 @@
   <PlayerAvatar name={item.displayName} size="sm" />
   <span class="presence-row__name" title={item.displayName}>
     <span class="presence-row__label">{item.displayName}</span>
-    {#if item.isCurrent}
+    {#if layout === "rail"}
+      <PlayerMeta isCurrent={item.isCurrent} isHost={item.isAdmin === true} />
+    {:else if item.isCurrent}
       <Badge variant="neutral">{m.game_player_list_you()}</Badge>
     {/if}
   </span>
-  {#if item.isAdmin && layout === "rail"}
-    <Badge variant="outline" aria-label={m.game_player_list_host_aria()}>
-      {m.game_player_list_host_pill()}
-    </Badge>
-  {/if}
   {#if mode === "standings"}
     <span class={["presence-row__score", { "is-leader": isLeader }]}>{score}</span>
   {:else}
@@ -82,6 +80,11 @@
     align-items: center;
     gap: var(--space-1_5);
     min-width: 0;
+  }
+
+  .presence-row.layout-rail .presence-row__name {
+    display: grid;
+    gap: 0;
   }
 
   .presence-row__label {
