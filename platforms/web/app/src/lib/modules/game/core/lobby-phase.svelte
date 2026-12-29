@@ -57,8 +57,9 @@
     margin-inline: auto;
   }
 
+  /* The bar spans the column and sinks to the bottom of the page when the stage is short. */
   .lobby > :global(.lobby-bar) {
-    align-self: end;
+    margin-top: auto;
   }
 
   .lobby__setup-slot {
