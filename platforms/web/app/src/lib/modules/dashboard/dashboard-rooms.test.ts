@@ -58,7 +58,7 @@ describe("DashboardRooms", () => {
     render(DashboardRooms, { props: { view: { _tag: "Empty" }, onRetry: () => {} } });
 
     expect(screen.getByText("No rooms yet")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Create your first room" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Create room" })).toBeTruthy();
   });
 
   test("open rooms link to the room, closed rooms do not", () => {
