@@ -24,7 +24,7 @@
 
   type Props = {
     /** Keys this slot's upload state, e.g. "q3" or "q3/b". */
-    slot: string;
+    uploadKey: string;
     image: ImageRef | undefined;
     /** The item's own text, which a drawn picture is made from. */
     prompt: string;
@@ -32,11 +32,11 @@
     onChange: (image: ImageRef | undefined) => void;
   };
 
-  let { slot, image, prompt, size = "large", onChange }: Props = $props();
+  let { uploadKey, image, prompt, size = "large", onChange }: Props = $props();
 
   const registry = getAtomRegistry();
   // A slot keeps its key for its life: lists key their items, so the actions mount once.
-  const slotKey = untrack(() => slot);
+  const slotKey = untrack(() => uploadKey);
   const upload = useAtomAction(uploadImageAtom(slotKey));
   const draw = useAtomAction(generateImageAtom(slotKey));
   const uploadState = $derived(fromAtom(uploadStateAtom(slotKey)).current);

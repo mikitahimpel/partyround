@@ -19,5 +19,4 @@ export {
   type FieldIssue,
 } from "./pack-draft";
 export { checkNight, formOf, moveRound, type NightForm } from "./nights/night-draft";
-export { default as LibraryShell } from "./library-shell.svelte";
 export { default as RoomGameSwitch } from "./room/room-game-switch.svelte";

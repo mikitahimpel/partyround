@@ -32,9 +32,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    width: min(100%, calc(var(--app-shell-max-width, 72rem) + 2 * var(--app-shell-gutter, 1rem)));
+    width: min(100%, calc(var(--page-width) + 2 * var(--page-gutter)));
     margin-inline: auto;
-    padding: 0 var(--app-shell-gutter, 1rem) var(--space-16);
+    padding: 0 var(--page-gutter) var(--space-16);
   }
 
   .room-stage {

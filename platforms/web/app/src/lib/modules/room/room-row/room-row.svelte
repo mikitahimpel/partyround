@@ -84,8 +84,8 @@
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: var(--space-3);
     align-items: center;
-    min-height: var(--space-16);
-    padding: var(--space-3) var(--space-4);
+    min-height: var(--row-height);
+    padding: var(--space-2) var(--card-padding);
     color: var(--color-foreground);
     text-decoration: none;
     transition: background-color var(--duration-fast) ease;
@@ -195,7 +195,6 @@
   @media (max-width: 639px) {
     .room-row {
       gap: var(--space-3);
-      padding: var(--space-3);
     }
 
     .room-row__action {

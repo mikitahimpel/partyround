@@ -69,10 +69,8 @@
 {/if}
 
 <style>
-  /* Children read the column through these; the room and create pages narrow or widen it. */
+  /* The header and the pages share the --page-* column; the create page narrows both. */
   .app-shell {
-    --app-shell-gutter: clamp(1rem, 4vw, 2rem);
-    --app-shell-max-width: 72rem;
     display: grid;
     min-height: 100svh;
     grid-template-rows: auto 1fr;
@@ -81,7 +79,7 @@
   }
 
   .app-shell:has(:global(.create-page)) {
-    --app-shell-max-width: 46rem;
+    --page-width: var(--page-width-narrow);
   }
 
   .app-main {

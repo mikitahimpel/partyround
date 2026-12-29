@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { AppPage } from "$lib/components/layout";
   import { page } from "$app/state";
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
@@ -7,7 +8,7 @@
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
   import { DelayedLoading } from "$lib/components/delayed-loading";
-  import { draftOf, LibraryShell, PackEditorScreen, PageHeader } from "$lib/modules/library";
+  import { draftOf, PackEditorScreen, PageHeader } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 
   const registry = getAtomRegistry();
@@ -20,7 +21,7 @@
   <title>{pack ? `${pack.title} · ${m.library_title()}` : m.library_head_title()}</title>
 </svelte:head>
 
-<LibraryShell narrow>
+<AppPage width="narrow">
   <PageHeader
     eyebrow={m.library_eyebrow()}
     title={pack?.title ?? m.library_title()}
@@ -43,4 +44,4 @@
       <LoadingState>{m.library_loading()}</LoadingState>
     </DelayedLoading>
   {/if}
-</LibraryShell>
+</AppPage>

@@ -33,15 +33,26 @@
     padding-block: var(--action-bar-padding)
       calc(var(--action-bar-padding) + env(safe-area-inset-bottom, 0px));
   }
-  /* The bar's background and top border run to the page edges while its content stays on the
-     column, so the buttons line up with the fields. */
-  .action-bar::before {
+  /* The bar's background and top border run to the window edges while its content stays on the
+     column, so the buttons line up with the fields. A spread shadow, clipped to the bar's height,
+     paints past the column without adding horizontal scroll the way a wider box would. */
+  .action-bar::before,
+  .action-bar::after {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0 calc(-1 * var(--page-gutter));
-    border-top: 1px solid var(--color-border);
+    inset: 0;
+    clip-path: inset(0 -100vmax);
+  }
+  .action-bar::before {
     background: var(--color-background);
+    box-shadow: 0 0 0 100vmax var(--color-background);
+  }
+  .action-bar::after {
+    bottom: auto;
+    height: 1px;
+    background: var(--color-border);
+    box-shadow: 0 0 0 100vmax var(--color-border);
   }
   .action-bar__secondary {
     display: flex;

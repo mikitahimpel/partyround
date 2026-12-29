@@ -2,7 +2,8 @@
   import { Plus, X } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
+  import { Field } from "@partyround/ui/field";
+  import { Textarea } from "@partyround/ui/textarea";
   import * as m from "$lib/paraglide/messages";
   import type { ImageRef } from "@partyround/schema";
   import ImageSlot from "./image-slot.svelte";
@@ -38,21 +39,25 @@
 </script>
 
 <div class="roles">
-  <div class="roles__field">
-    <Label for="roles-theme">{m.library_roles_theme_label()}</Label>
-    <Input
-      id="roles-theme"
-      value={content.theme ?? ""}
-      placeholder={m.library_roles_theme_placeholder()}
-      oninput={(event) => setTheme(event.currentTarget.value)}
-    />
-  </div>
+  <Field id="roles-theme" label={m.library_roles_theme_label()}>
+    {#snippet children(attributes)}
+      <Input
+        {...attributes}
+        value={content.theme ?? ""}
+        placeholder={m.library_roles_theme_placeholder()}
+        oninput={(event) => setTheme(event.currentTarget.value)}
+      />
+    {/snippet}
+  </Field>
 
   <ol class="roles__list">
     {#each content.roles as role, index (index)}
       <li class="role">
-        <span class="role__number">{index + 1}</span>
-        <Input bind:value={role.name} placeholder={m.library_roles_name_placeholder()} />
+        <Input
+          bind:value={role.name}
+          aria-label={m.library_roles_name_label({ number: index + 1 })}
+          placeholder={m.library_roles_name_placeholder()}
+        />
         <Input
           value={role.hint ?? ""}
           placeholder={m.library_roles_hint_placeholder()}
@@ -60,7 +65,7 @@
         />
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label={m.library_remove()}
           disabled={content.roles.length <= 2}
           onclick={() => content.roles.splice(index, 1)}
@@ -69,7 +74,7 @@
         </Button>
         <div class="role__picture">
           <ImageSlot
-            slot="role/{index}"
+            uploadKey="role/{index}"
             image={role.image}
             prompt={role.name}
             size="compact"
@@ -85,77 +90,68 @@
     {m.library_roles_add()}
   </Button>
 
-  <div class="roles__field">
-    <Label for="roles-bulk">{m.library_roles_bulk_label()}</Label>
-    <textarea
-      id="roles-bulk"
-      class="roles__bulk"
-      rows="3"
-      placeholder={m.library_roles_bulk_placeholder()}
-      bind:value={bulk}
-    ></textarea>
-    <Button variant="outline" size="sm" class="roles__add" disabled={bulk.trim() === ""} onclick={addMany}>
+  <div class="roles__bulk">
+    <Field id="roles-bulk" label={m.library_roles_bulk_label()}>
+      {#snippet children(attributes)}
+        <Textarea
+          {...attributes}
+          rows={3}
+          placeholder={m.library_roles_bulk_placeholder()}
+          bind:value={bulk}
+        />
+      {/snippet}
+    </Field>
+    <Button variant="outline" class="roles__add" disabled={bulk.trim() === ""} onclick={addMany}>
       {m.library_roles_bulk_add()}
     </Button>
   </div>
 </div>
 
 <style>
-  .roles,
-  .roles__field {
+  .roles {
     display: grid;
-    gap: var(--space-3);
-  }
-
-  .roles__field {
-    gap: var(--space-2);
+    gap: var(--form-gap);
   }
 
   .roles__list {
     display: grid;
-    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Each role is a row of its own: name, hint and remove on one line, its picture under it,
+     all starting at the card's padding edge. */
   .role {
     display: grid;
-    grid-template-columns: var(--space-6) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: var(--space-2);
     align-items: center;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .role:first-child {
+    padding-top: 0;
   }
 
   .role__picture {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
   }
 
   @media (max-width: 639px) {
     .role {
-      grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .role :global(input:nth-of-type(2)) {
-      grid-column: 2;
+      grid-column: 1;
     }
   }
 
-  .role__number {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-
   .roles__bulk {
-    width: 100%;
-    padding: var(--space-2) var(--space-3);
-    color: var(--color-foreground);
-    font: inherit;
-    background: var(--color-background);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    resize: vertical;
+    display: grid;
+    gap: var(--field-gap);
   }
 
   .roles :global(.roles__add) {

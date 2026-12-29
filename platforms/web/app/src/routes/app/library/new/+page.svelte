@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { AppPage } from "$lib/components/layout";
   import { page } from "$app/state";
   import { GameModeId } from "@partyround/schema";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -6,7 +7,6 @@
     emptyDraft,
     gameLabel,
     GameProp,
-    LibraryShell,
     PackEditorScreen,
     PageHeader,
   } from "$lib/modules/library";
@@ -23,7 +23,7 @@
   <title>{m.library_new_head_title()}</title>
 </svelte:head>
 
-<LibraryShell narrow>
+<AppPage width="narrow">
   <PageHeader
     eyebrow={m.library_eyebrow()}
     title={gameId ? m.library_new_pack_for({ game: gameLabel(gameId) }) : m.library_new_pack()}
@@ -45,7 +45,7 @@
       {/each}
     </div>
   {/if}
-</LibraryShell>
+</AppPage>
 
 <style>
   .choose {

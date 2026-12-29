@@ -40,8 +40,6 @@
 
 <style>
   .preview-shell {
-    --app-shell-gutter: clamp(1rem, 4vw, 2rem);
-    --app-shell-max-width: 72rem;
     min-height: 100dvh;
     background: var(--color-background);
     color: var(--color-foreground);

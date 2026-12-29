@@ -53,7 +53,7 @@
     align-content: center;
     justify-items: center;
     min-block-size: 100%;
-    padding: var(--card-padding);
+    padding: var(--space-4) var(--card-padding);
     text-align: center;
   }
   .empty-state[data-layout="row"] {

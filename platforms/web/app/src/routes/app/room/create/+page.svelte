@@ -147,9 +147,9 @@
   .create-page {
     display: grid;
     gap: var(--space-5);
-    width: min(100%, calc(var(--app-shell-max-width, 46rem) + 2 * var(--app-shell-gutter, 1rem)));
+    width: min(100%, calc(var(--page-width-narrow) + 2 * var(--page-gutter)));
     margin-inline: auto;
-    padding: var(--space-6) var(--app-shell-gutter, 1rem) var(--space-16);
+    padding: var(--space-6) var(--page-gutter) var(--space-16);
   }
 
   .create-header {

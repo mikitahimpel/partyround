@@ -8,6 +8,7 @@
     revokeConnectedAppAtom,
   } from "@partyround/client-session";
   import { Button } from "@partyround/ui/button";
+  import { Section } from "@partyround/ui/section";
   import * as m from "$lib/paraglide/messages";
 
   // Claude and other MCP clients connect here; the web app proxies `/api` to the API Worker.
@@ -27,14 +28,11 @@
   }
 </script>
 
-<section class="connected" aria-labelledby="connected-apps-title">
-  <header class="connected__head">
-    <span class="connected__icon"><Plug aria-hidden="true" /></span>
-    <div>
-      <h2 id="connected-apps-title">{m.dashboard_connected_apps_title()}</h2>
-      <p>{m.dashboard_connected_apps_subtitle()}</p>
-    </div>
-  </header>
+<Section
+  title={m.dashboard_connected_apps_title()}
+  description={m.dashboard_connected_apps_subtitle()}
+>
+  {#snippet media()}<Plug aria-hidden="true" />{/snippet}
 
   {#if connected.length > 0}
     <ul class="connected__list">
@@ -61,50 +59,9 @@
       <code>{mcpUrl}</code>
     </div>
   {/if}
-</section>
+</Section>
 
 <style>
-  .connected {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-xs);
-  }
-
-  .connected__head {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-  }
-
-  .connected__icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    color: var(--color-accent-text);
-    background: var(--color-accent-soft);
-    border-radius: var(--radius-lg);
-  }
-
-  .connected__icon :global(svg) {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  h2 {
-    margin: 0;
-    color: var(--color-foreground);
-    font-size: var(--text-title-3);
-    font-weight: var(--text-title-3--font-weight);
-    line-height: var(--text-title-3--line-height);
-  }
-
-  .connected__head p,
   .connected__empty p {
     margin: 0;
     color: var(--color-foreground-muted);
@@ -126,7 +83,7 @@
     gap: var(--space-3);
     padding: var(--space-3);
     background: var(--color-surface-sunken);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .connected__app {
@@ -160,7 +117,7 @@
     color: var(--color-foreground);
     font-size: var(--text-caption);
     background: var(--color-surface-sunken);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     user-select: all;
   }
 </style>
