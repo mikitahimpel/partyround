@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { LiveBadge, StatusBadge } from "@partyround/ui/badge";
+
   type Props = {
     status: "live" | "open";
     statusLabel?: string;
@@ -19,14 +21,18 @@
 
   let { status, statusLabel, round, code, playerCount, joinedLabel }: Props = $props();
 
-  const resolvedStatusLabel = $derived(statusLabel ?? (status === "live" ? "LIVE" : "OPEN"));
+  const resolvedStatusLabel = $derived(statusLabel ?? (status === "live" ? "Live" : "Open"));
   const dotColors = $derived(PLAYER_COLORS.slice(0, Math.min(playerCount, PLAYER_COLORS.length)));
   const trailingLabel = $derived(joinedLabel ?? `+${playerCount} joined`);
 </script>
 
 <div class="chip" data-theme="dark">
   <div class="chip__meta">
-    <span class="chip__status chip__status--{status}"><i></i> {resolvedStatusLabel}</span>
+    {#if status === "live"}
+      <LiveBadge>{resolvedStatusLabel}</LiveBadge>
+    {:else}
+      <StatusBadge variant="success">{resolvedStatusLabel}</StatusBadge>
+    {/if}
     {#if round}
       <span>{round}</span>
     {/if}
@@ -69,25 +75,9 @@
     text-transform: uppercase;
   }
 
-  .chip__status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1_5);
-  }
 
-  .chip__status i {
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: var(--pill-radius);
-  }
 
-  .chip__status--live i {
-    background: var(--color-accent);
-  }
 
-  .chip__status--open i {
-    background: var(--color-success);
-  }
 
   .chip__code {
     font-family: var(--font-mono);

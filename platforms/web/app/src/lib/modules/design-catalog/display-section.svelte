@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Avatar, AvatarFallback, PlayerAvatar } from "@partyround/ui/avatar";
-  import { Badge } from "@partyround/ui/badge";
+  import { LiveBadge } from "@partyround/ui/badge";
   import { Button } from "@partyround/ui/button";
   import * as Card from "@partyround/ui/card";
   import { Skeleton } from "@partyround/ui/skeleton";
@@ -25,7 +25,7 @@
       <Card.Header>
         <Card.Title>Friday night</Card.Title>
         <Card.Description>Who Am I · 6 of 8 seats</Card.Description>
-        <Card.Action><Badge variant="accent">Live</Badge></Card.Action>
+        <Card.Action><LiveBadge>Live</LiveBadge></Card.Action>
       </Card.Header>
       <Card.Content>
         <div class="row">
