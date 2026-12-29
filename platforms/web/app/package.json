@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
-    "paraglide:generate": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && node -e \"const f='./src/lib/paraglide/server.js';const fs=require('fs');if(fs.existsSync(f)){const c=fs.readFileSync(f,'utf8');if(!c.startsWith('// @ts-nocheck'))fs.writeFileSync(f,'// @ts-nocheck\\n'+c);}\"",
+    "paraglide:generate": "node scripts/paraglide-generate.mjs",
     "typecheck": "pnpm run paraglide:generate && svelte-check --tsconfig ./tsconfig.json",
     "preview": "vp preview",
     "prepare": "pnpm run paraglide:generate && svelte-kit sync || echo ''"

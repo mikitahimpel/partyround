@@ -1,16 +1,16 @@
 <script lang="ts">
   import { Languages } from "@lucide/svelte";
-  import { page } from "$app/state";
   import { Button } from "@partyround/ui/button";
   import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuItem,
     DropdownMenuTrigger,
   } from "@partyround/ui/menu";
   import {
     getLocale,
     locales,
-    localizeHref,
+    setLocale,
     type Locale,
   } from "$lib/paraglide/runtime";
 
@@ -25,7 +25,6 @@
   };
 
   const current = $derived(getLocale());
-  const currentPath = $derived(page.url.pathname + page.url.search);
 </script>
 
 <DropdownMenu>
@@ -45,16 +44,17 @@
   </DropdownMenuTrigger>
   <DropdownMenuContent align="end" class="lang-switcher__menu">
     {#each locales as locale (locale)}
-      <a
-        href={localizeHref(currentPath, { locale })}
-        hreflang={locale}
+      <!-- setLocale stores the choice in the cookie and opens the page in that language: the
+           /ru address on public pages, the same address in the app, which reads the cookie. -->
+      <DropdownMenuItem
+        lang={locale}
         aria-current={locale === current ? "true" : undefined}
-        data-sveltekit-reload
         class="lang-switcher__option"
+        onSelect={() => setLocale(locale)}
       >
         <span class="lang-switcher__code">{codes[locale]}</span>
         <span>{labels[locale]}</span>
-      </a>
+      </DropdownMenuItem>
     {/each}
   </DropdownMenuContent>
 </DropdownMenu>
@@ -75,27 +75,7 @@
   :global(.lang-switcher__menu) {
     min-width: 10rem;
   }
-  .lang-switcher__option {
-    position: relative;
-    display: flex;
-    cursor: default;
-    user-select: none;
-    align-items: center;
-    gap: var(--space-2);
-    border-radius: var(--control-radius);
-    padding: var(--space-1_5) var(--space-2);
-    font-size: var(--text-sm);
-    outline: none;
-  }
-  .lang-switcher__option:hover {
-    background: var(--color-fill-hover);
-    color: var(--color-foreground);
-  }
-  :global(.lang-switcher__option[data-highlighted]) {
-    background: var(--color-fill-hover);
-    color: var(--color-foreground);
-  }
-  .lang-switcher__option[aria-current="true"] {
+  :global(.lang-switcher__option[aria-current="true"]) {
     font-weight: var(--font-semibold);
   }
   .lang-switcher__code {

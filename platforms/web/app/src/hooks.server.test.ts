@@ -61,12 +61,14 @@ const createEvent = (
   pathname: string,
   sessionCookie?: string,
   origin = "https://partyround.test",
+  localeCookie?: string,
 ): HandleInput["event"] => {
   const url = new URL(pathname, origin);
+  const headers = localeCookie ? { cookie: `PARAGLIDE_LOCALE=${localeCookie}` } : undefined;
 
   return {
     url,
-    request: new Request(url),
+    request: new Request(url, { headers }),
     cookies: {
       get: vi.fn((name: string) =>
         name === "better-auth.session_token" ? sessionCookie : undefined,
@@ -225,6 +227,17 @@ describe("server hooks", { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
       expect(resolve).toHaveBeenCalledOnce();
     },
   );
+
+  it("sends a host who chose Russian in the app to the Russian login page", async () => {
+    const hooks = await loadHooks(false);
+
+    await expect(
+      hooks.handle({
+        event: createEvent("/app/dashboard", undefined, undefined, "ru"),
+        resolve: createResolve(),
+      }),
+    ).rejects.toMatchObject({ status: 302, location: "/ru/login?redirectTo=%2Fapp%2Fdashboard" });
+  });
 
   it.each([
     ["/app/dashboard", "/login?redirectTo=%2Fapp%2Fdashboard"],

@@ -38,6 +38,7 @@
   .night-card {
     display: grid;
     gap: var(--space-3);
+    min-height: var(--tile-height);
     padding: var(--card-padding);
     color: var(--color-foreground);
     background: var(--color-surface);

@@ -8,6 +8,7 @@
   import { AppPage, AppPageHeader } from "$lib/components/layout";
   import type { GameNight } from "@partyround/protocol-library";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
+  import { rememberCount, skeletonPlan } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import TileGrid from "../tile-grid.svelte";
   import NightCard from "./night-card.svelte";
@@ -24,6 +25,14 @@
     if (AsyncResult.isFailure(nights)) return "error";
     if (AsyncResult.isInitial(nights)) return "loading";
     return list.length === 0 ? "empty" : "ready";
+  });
+
+  const SKELETON_TILES = 3;
+  const COUNT_KEY = "nights";
+  const skeleton = skeletonPlan(COUNT_KEY, SKELETON_TILES);
+
+  $effect(() => {
+    if (status === "ready" || status === "empty") rememberCount(COUNT_KEY, list.length);
   });
 </script>
 
@@ -44,9 +53,14 @@
     {/snippet}
   </AppPageHeader>
 
-  <StateFrame {status} loadingDelayMs={LOADING_REVEAL_DELAY_MS} loadingLabel={m.library_loading()}>
+  <StateFrame
+    {status}
+    loadingDelayMs={LOADING_REVEAL_DELAY_MS}
+    loadingLabel={m.library_loading()}
+    expectEmpty={skeleton.expectEmpty}
+  >
     {#snippet loading()}
-      <TileGrid minTile="18rem" loading />
+      <TileGrid minTile="18rem" loading skeletonCount={skeleton.count} />
     {/snippet}
     {#snippet error()}
       <Section>
