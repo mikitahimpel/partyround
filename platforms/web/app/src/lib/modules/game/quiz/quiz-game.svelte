@@ -9,13 +9,15 @@
   import BoardPhase from "./board-phase/board-phase.svelte";
   import PlanningPhase from "./planning-phase/planning-phase.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
+  import RevealPhase from "./reveal-phase/reveal-phase.svelte";
+  import { nextStepOf } from "./reveal-phase/reveal-verdict";
   import RoundOverPhase from "./round-over-phase/round-over-phase.svelte";
   import StageLayout from "./stage-layout/stage-layout.svelte";
   import Scoreboard from "./scoreboard/scoreboard.svelte";
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
 
   type Props = {
-    status: "planning" | "choosing" | "playing" | "round-ended" | "finished";
+    status: "planning" | "choosing" | "playing" | "revealed" | "round-ended" | "finished";
     model: QuizModel;
     players: ReadonlyArray<Player>;
     roomCode: string;
@@ -143,6 +145,27 @@
         {/key}
         {#snippet rail()}
           <PresenceRail mode="answered" layout="rail" items={answeredRailItems} />
+        {/snippet}
+      </StageLayout>
+    </GamePhase>
+  {:else if status === "revealed" && model.reveal}
+    <GamePhase {status}>
+      <StageLayout>
+        <RevealPhase
+          reveal={model.reveal}
+          {questionNumber}
+          {totalQuestions}
+          mySelection={model.myAnswer?.selectedOptionIds ?? []}
+          {isAdmin}
+          nextStep={nextStepOf(model)}
+          onNext={() => onAction({ _tag: "NextQuestion" })}
+        />
+        {#snippet rail()}
+          {#if boardHasTeams}
+            <TeamScoreboard teams={model.teamStandings} />
+          {:else}
+            <Scoreboard entries={scoreEntries} viewerId={currentUserId} />
+          {/if}
         {/snippet}
       </StageLayout>
     </GamePhase>

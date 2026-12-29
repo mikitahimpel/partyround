@@ -2,46 +2,30 @@
   import { Option } from "effect";
   import { Exit } from "effect";
   import { getAtomRegistry, fromAtom, useAtomAction } from "@partyround/atom-svelte";
-  import {
-    loadPackAtom,
-    nextGameAtom,
-    packsAtom,
-    roomAtom,
-  } from "@partyround/client-session";
-  import { Button } from "@partyround/ui/button";
+  import { loadPackAtom, packsAtom, type RoomKey } from "@partyround/client-session";
   import { Section } from "@partyround/ui/section";
   import { toast } from "@partyround/ui/toast";
   import type { Pack } from "@partyround/protocol-library";
-  import { currentGame, planProgress, upcomingGame, type Room } from "@partyround/schema";
+  import { currentGame, planProgress, type Room } from "@partyround/schema";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
   import { gameLabel } from "../game-art";
   import PackPicker from "./pack-picker.svelte";
+  import RoomHostBar from "./room-host-bar.svelte";
 
-  type Props = { room: Room; isHost: boolean };
+  type Props = { room: Room; roomKey: RoomKey; isHost: boolean };
 
-  let { room, isHost }: Props = $props();
+  let { room, roomKey, isHost }: Props = $props();
 
   const registry = getAtomRegistry();
   const plan = $derived(room.plan ?? { _tag: "NoPlan" as const });
   const progress = $derived(Option.getOrNull(planProgress(room.plan)));
   const current = $derived(Option.getOrNull(currentGame(plan)));
-  const upcoming = $derived(Option.getOrNull(upcomingGame(plan)));
 
   const packs = $derived(isHost ? fromAtom(packsAtom(room.mode)) : null);
 
-  const nextGame = useAtomAction(nextGameAtom);
   const loadPack = useAtomAction(loadPackAtom);
-
-  async function advance() {
-    const exit = await nextGame.trigger({ params: { code: room.code } });
-    if (Exit.isFailure(exit)) {
-      toast.error(causeMessage(exit.cause, m.library_request_failed()));
-      return;
-    }
-    registry.refresh(roomAtom(room.code));
-  }
 
   async function load(pack: Pack) {
     const exit = await loadPack.trigger({
@@ -81,16 +65,14 @@
             {/if}
           </span>
         </div>
-        {#if isHost && plan._tag === "Playing"}
-          <Button variant="secondary" disabled={nextGame.isRunning} onclick={advance}>
-            {#if upcoming}
-              {m.room_plan_next({ game: gameLabel(upcoming.gameId) })}
-            {:else}
-              {m.room_plan_finish()}
-            {/if}
-          </Button>
-        {/if}
       </div>
+    {/if}
+
+    {#if isHost}
+      <!-- Keyed by game: a night's switch brings another game's session and controls. -->
+      {#key `${room.mode}:${roomKey.roomCode}`}
+        <RoomHostBar {room} {roomKey} />
+      {/key}
     {/if}
 
     {#if isHost && packs && plan._tag !== "Finished"}
@@ -112,7 +94,7 @@
 
   .host-tools__plan {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--space-3);
     align-items: center;
     min-block-size: var(--row-height);
