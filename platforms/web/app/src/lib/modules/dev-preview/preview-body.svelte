@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { GameSetup, lobbyView } from "@partyround/client-session";
+  import { Button } from "@partyround/ui/button";
   import { LobbyPhase } from "$lib/modules/game/core";
+  import * as m from "$lib/paraglide/messages";
   import { QuizGame } from "$lib/modules/game/quiz";
   import { SignalGame } from "$lib/modules/game/signal";
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
   import { RoomLoadError, RoomLoadingState } from "$lib/modules/room";
-  import { lobbyPlayers, PREVIEW_ROOM_CODE, PREVIEW_VIEWER, seatedPlayers } from "./preview-players";
+  import { lobbySeats, PREVIEW_ROOM_CODE, PREVIEW_VIEWER, seatedPlayers } from "./preview-players";
   import type { PreviewBody } from "./preview-screens";
 
   type Props = { body: PreviewBody };
@@ -13,6 +16,29 @@
 
   const PREVIEW_MAX_PLAYERS = 8;
   const SIGNAL_PLAYERS = 4;
+
+  const PREVIEW_MIN_PLAYERS = 2;
+  const PREVIEW_SITE = "partyround.day";
+
+  // The host's lobby has a pack loaded; the guest's waits for one.
+  const lobbySetup = (isHost: boolean): GameSetup =>
+    isHost
+      ? GameSetup.cases.Pack.make({
+          gameId: "who-am-i",
+          title: "Office legends",
+          count: 24,
+          unit: "roles",
+        })
+      : GameSetup.cases.NoPack.make({ gameId: "who-am-i" });
+
+  const lobbyOf = (isHost: boolean, starting: boolean) =>
+    lobbyView({
+      seats: lobbySeats,
+      viewerId: isHost ? PREVIEW_VIEWER : "dan",
+      maxPlayers: PREVIEW_MAX_PLAYERS,
+      minPlayers: PREVIEW_MIN_PLAYERS,
+      starting,
+    });
 
   function noop() {}
 </script>
@@ -23,17 +49,22 @@
   <RoomLoadError backHref="/dev/room" onRetry={noop} />
 {:else if body._tag === "Lobby"}
   <LobbyPhase
-    players={lobbyPlayers}
-    currentUserId={body.isAdmin ? PREVIEW_VIEWER : "dan"}
-    isAdmin={body.isAdmin}
-    isReady={body.isAdmin}
-    allReady={false}
+    view={lobbyOf(body.isAdmin, body.isStarting)}
     roomCode={PREVIEW_ROOM_CODE}
-    maxPlayers={PREVIEW_MAX_PLAYERS}
-    isStarting={body.isStarting}
+    site={PREVIEW_SITE}
+    setup={lobbySetup(body.isAdmin)}
+    busy={false}
     onReady={noop}
     onStart={noop}
-  />
+  >
+    {#snippet inviteActions()}
+      <Button size="lg">{m.lobby_copy_invite()}</Button>
+      {#if body.isAdmin}<Button size="lg" variant="outline">{m.lobby_show_on_tv()}</Button>{/if}
+    {/snippet}
+    {#snippet setupAction()}
+      <Button variant="outline">{m.lobby_setup_change()}</Button>
+    {/snippet}
+  </LobbyPhase>
 {:else if body._tag === "WhoAmI"}
   <WhoAmIGame
     status={body.status}

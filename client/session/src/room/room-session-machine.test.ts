@@ -47,6 +47,19 @@ describe("room session machine", () => {
     expect(roomOf(run([snapshot(lobby), snapshot(playing)]))).toEqual(playing);
   });
 
+  it("keeps the latest pack the room says was loaded, without touching the room", () => {
+    const first = { packId: "p1", title: "Heroes", count: 12, unit: "roles" };
+    const second = { packId: "p2", title: "Villains", count: 8, unit: "roles" };
+    const state = run([
+      snapshot(lobby),
+      server({ _tag: "PackLoaded", pack: first }),
+      server({ _tag: "PackLoaded", pack: second }),
+    ]);
+    expect(Option.getOrUndefined(state.loadedPack)).toEqual(second);
+    expect(roomOf(state)).toEqual(lobby);
+    expect(run([]).loadedPack).toEqual(Option.none());
+  });
+
   it("ignores events and rejections before the first snapshot", () => {
     expect(run([joined, rejected]).room).toEqual(RoomSessionState.Joining());
   });

@@ -14,14 +14,16 @@
     statusLabel: string;
     actions?: Snippet;
     mark?: MarkName;
+    /** The lobby's single centred column, which the header lines up with. */
+    stage?: boolean;
     children: Snippet;
   };
 
-  let { children, ...band }: Props = $props();
+  let { children, stage = false, ...band }: Props = $props();
 </script>
 
-<div class="room-page">
-  <RoomStatusBand {...band} />
+<div class={["room-page", stage && "is-stage"]}>
+  <div class="room-page__band"><RoomStatusBand {...band} /></div>
   <main class="room-stage">
     {@render children()}
   </main>
@@ -39,6 +41,25 @@
 
   .room-stage {
     min-width: 0;
+  }
+
+  .is-stage .room-page__band {
+    width: min(100%, var(--page-width-stage));
+    margin-inline: auto;
+  }
+
+  /* The lobby fills the window down to its bar, which rests on the bottom edge even when the
+     stage is shorter than the window; the page ends at the bar, not below it. */
+  .room-page.is-stage {
+    min-height: 100%;
+    padding-bottom: 0;
+  }
+
+  .is-stage .room-stage,
+  .is-stage .room-stage > :global(*) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
   }
 
   @media (min-width: 1024px) {

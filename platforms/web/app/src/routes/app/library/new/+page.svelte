@@ -21,19 +21,25 @@
   <title>{m.library_new_head_title()}</title>
 </svelte:head>
 
-<!-- The conversation and its plan sit side by side, so a chosen game gets the full width. -->
+<!-- The conversation and its brief sit side by side, so a chosen game gets the full width. -->
 <AppPage width={gameId === undefined ? "narrow" : "wide"}>
-  <AppPageHeader
-    eyebrow={m.library_eyebrow()}
-    title={gameId ? m.library_new_pack_for({ game: gameLabel(gameId) }) : m.library_new_pack()}
-    backHref="/app/library"
-    backLabel={m.library_back()}
-  />
   {#if gameId}
     {#key gameId}
-      <PackInterviewScreen {gameId} locale={language} />
+      <PackInterviewScreen
+        {gameId}
+        locale={language}
+        title={m.library_new_pack_for({ game: gameLabel(gameId) })}
+        backHref="/app/library"
+        backLabel={m.library_back()}
+      />
     {/key}
   {:else}
+    <AppPageHeader
+      eyebrow={m.library_eyebrow()}
+      title={m.library_new_pack()}
+      backHref="/app/library"
+      backLabel={m.library_back()}
+    />
     <p class="choose">{m.library_choose_game()}</p>
     <div class="games">
       {#each GameModeId.literals as id (id)}

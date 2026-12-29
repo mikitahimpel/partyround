@@ -120,21 +120,62 @@ export const PackInterviewTurn = Schema.Struct({
   locale: Locale,
   messages: Schema.Array(InterviewMessage).check(Schema.isMaxLength(INTERVIEW_MESSAGES_MAX)),
   plan: Schema.optional(PackDraft),
+  // The host asked for the pack now, before the interview is over.
+  writeNow: Schema.optional(Schema.Boolean),
 });
 export type PackInterviewTurn = typeof PackInterviewTurn.Type;
+
+// Every game's interview settles the same five things, in this order.
+export const BriefTopic = Schema.Literals(["players", "theme", "language", "difficulty", "length"]);
+export type BriefTopic = typeof BriefTopic.Type;
+export const BRIEF_TOPICS = BriefTopic.literals;
+
+const BRIEF_WORDS_MAX = 80;
+// The largest pack a host may ask for in the interview, past any game's own limit.
+const BRIEF_SIZE_MAX = 200;
+
+/**
+ * A settled answer as typed data, so each screen says it in its own language: the host's words
+ * (written in the language the host talks in), the pack's language, or how many items it has
+ * (the screen names them in the game's unit, "12 questions", "12 вопросов").
+ */
+export const BriefValue = Schema.TaggedUnion({
+  Words: { text: boundedText(1, BRIEF_WORDS_MAX) },
+  Language: { language: Locale },
+  Size: { count: boundedInt(1, BRIEF_SIZE_MAX) },
+});
+export type BriefValue = typeof BriefValue.Type;
+
+// What the interview knows about one topic: the host's answer, the assistant's default that
+// stands unless the host says otherwise, or nothing yet.
+export const BriefEntry = Schema.TaggedUnion({
+  Decided: { topic: BriefTopic, value: BriefValue },
+  Assumed: { topic: BriefTopic, value: BriefValue },
+  Open: { topic: BriefTopic },
+});
+export type BriefEntry = typeof BriefEntry.Type;
+
+/** The pack as the interview has settled it so far: one entry per topic, in `BRIEF_TOPICS`. */
+export const InterviewBrief = Schema.Struct({
+  entries: Schema.Array(BriefEntry).check(Schema.isMaxLength(BRIEF_TOPICS.length)),
+  // The topic the assistant's message asks about, if it asks about one.
+  asking: Schema.optional(BriefTopic),
+  // The assistant knows enough to write the pack.
+  readyToWrite: Schema.Boolean,
+});
+export type InterviewBrief = typeof InterviewBrief.Type;
+
+const replyFields = {
+  message: Schema.String,
+  choices: Schema.Array(Schema.String).check(Schema.isMaxLength(INTERVIEW_CHOICES_MAX)),
+  brief: InterviewBrief,
+};
 
 // The assistant either talks (a question with suggested answers, or an answer to the host's
 // question) or hands over a complete pack that already passes its game's rules.
 export const PackInterviewReply = Schema.TaggedUnion({
-  Reply: {
-    message: Schema.String,
-    choices: Schema.Array(Schema.String).check(Schema.isMaxLength(INTERVIEW_CHOICES_MAX)),
-  },
-  Plan: {
-    message: Schema.String,
-    choices: Schema.Array(Schema.String).check(Schema.isMaxLength(INTERVIEW_CHOICES_MAX)),
-    plan: PackDraft,
-  },
+  Reply: replyFields,
+  Plan: { ...replyFields, plan: PackDraft },
 });
 export type PackInterviewReply = typeof PackInterviewReply.Type;
 

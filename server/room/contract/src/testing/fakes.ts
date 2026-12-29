@@ -6,16 +6,23 @@ import { Admission, RoomGateway } from "../room-gateway";
 import { RoomService } from "../room-service";
 import { lobbyRoom } from "./fixtures";
 
+// Keeps each update, as the real service does, so a second change sees the first.
 export const fakeRoomService = (rooms: ReadonlyArray<Room> = [lobbyRoom]) => {
+  const stored = new Map(rooms.map((room) => [room.code, room]));
   const findRoom = (code: string) => {
-    const room = rooms.find((candidate) => candidate.code === code);
+    const room = stored.get(code);
     return room ? Effect.succeed(room) : Effect.fail(new RoomNotFoundError({ code }));
   };
+  const save = (room: Room) => {
+    stored.set(room.code, room);
+    return room;
+  };
   return Layer.succeed(RoomService, {
-    create: (input) => Effect.succeed({ ...lobbyRoom, ...input, code: "NEW123" }),
+    create: (input) => Effect.sync(() => save({ ...lobbyRoom, ...input, code: "NEW123" })),
     getByCode: findRoom,
-    listByUser: (userId) => Effect.succeed(rooms.filter((room) => room.createdBy === userId)),
-    update: (code, changes) => Effect.map(findRoom(code), (room) => ({ ...room, ...changes })),
+    listByUser: (userId) =>
+      Effect.sync(() => [...stored.values()].filter((room) => room.createdBy === userId)),
+    update: (code, changes) => Effect.map(findRoom(code), (room) => save({ ...room, ...changes })),
   });
 };
 

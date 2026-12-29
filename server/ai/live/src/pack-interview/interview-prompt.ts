@@ -14,6 +14,8 @@ export interface InterviewPromptInput {
   readonly messages: ReadonlyArray<InterviewMessage>;
   // The plan on the host's screen, in the shape the model writes, as JSON.
   readonly currentPlan: string | undefined;
+  // The host pressed "Write the pack now": the plan comes this turn, whatever is still open.
+  readonly writeNow: boolean;
   // What was wrong with the model's last plan, when this is a second try.
   readonly feedback: string | undefined;
 }
@@ -39,6 +41,23 @@ const conversationRules = (locale: Locale) => {
   ];
 };
 
+// The client shows the brief beside the chat as "Your pack so far", so its words are the host's.
+const briefRules = (locale: Locale) => [
+  'The brief ("brief"), filled on every turn:',
+  '- "entries": one per topic: "players" (who plays), "theme", "language" (the pack\'s),',
+  '  "difficulty" and "length". Each has a "status" and, unless open, what is known:',
+  '  - "decided": the host said it, or it is plain from what they said.',
+  '  - "assumed": your default that stands unless the host says otherwise, such as a usual',
+  "    length for the game. Use it only for topics you will not ask about.",
+  '  - "open": nothing known yet; leave the value out.',
+  '- For "length" put the number of items in "count" (a whole number, such as 12).',
+  '- For "language" put the pack\'s language in "language": "en" or "ru".',
+  `- For every other topic put "value": at most five words, in ${LANGUAGE_NAMES[locale]}, the`,
+  "  language the host talks in, even when the pack is in another language.",
+  '- "asking": the topic your message asks about, or null when it asks none.',
+  '- "readyToWrite": true once you could write a good pack from what you know.',
+];
+
 const planRules = (input: InterviewPromptInput) => [
   'The pack ("plan"):',
   "- title: a short name for the pack, at most 60 characters, in the pack's language.",
@@ -62,7 +81,12 @@ const answersOf = (messages: ReadonlyArray<InterviewMessage>) =>
 const nudges = (input: InterviewPromptInput) => {
   const lines: Array<string> = [];
   const enoughAsked = answersOf(input.messages) >= MAX_INTERVIEW_ANSWERS;
-  if (input.currentPlan === undefined && enoughAsked) {
+  if (input.currentPlan === undefined && input.writeNow) {
+    lines.push(
+      "The host asked for the pack now: write the plan this turn, with your best defaults",
+      "for anything still open, and ask nothing more.",
+    );
+  } else if (input.currentPlan === undefined && enoughAsked) {
     lines.push("You have asked enough questions: write the plan now.");
   }
   if (input.feedback !== undefined) {
@@ -81,6 +105,8 @@ export const buildInterviewPrompt = (input: InterviewPromptInput): string =>
     input.guide,
     "",
     ...conversationRules(input.locale),
+    "",
+    ...briefRules(input.locale),
     "",
     ...planRules(input),
     "",

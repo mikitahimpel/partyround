@@ -26,6 +26,7 @@ export const fakeAiOperations = (overrides: Partial<AiOperations> = {}): AiOpera
       PackInterviewReply.cases.Reply.make({
         message: "Who is playing?",
         choices: ["Friends", "Family"],
+        brief: { entries: [], asking: "players", readyToWrite: false },
       }),
     ),
   ...overrides,

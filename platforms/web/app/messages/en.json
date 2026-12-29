@@ -998,7 +998,7 @@
   "library_interview_kicker": "Made with AI",
   "library_interview_opening": "A few questions, then a plan you can change by talking.",
   "library_interview_input_label": "Your answer",
-  "library_interview_input_placeholder": "Type an answer or ask for a change…",
+  "library_interview_input_placeholder": "Answer or ask for a change",
   "library_interview_send": "Send",
   "library_interview_thinking": "Thinking…",
   "library_interview_failed": "The AI could not answer that. Try again.",
@@ -1112,5 +1112,109 @@
   "library_interview_step_signal_2": "Writing clues…",
   "library_interview_step_signal_3": "Checking the deck…",
   "library_interview_step_assemble": "Putting the pack together…",
-  "library_interview_progress_label": "Progress"
+  "library_interview_progress_label": "Progress",
+  "lobby_join_at": "Players join at {site} with this code",
+  "lobby_copy_invite": "Copy invite link",
+  "lobby_share_invite": "Share invite",
+  "lobby_show_on_tv": "Show on TV",
+  "lobby_players_count": "{joined} of {capacity} · {ready} ready",
+  "lobby_seat_you": "You",
+  "lobby_seat_host": "Host",
+  "lobby_seat_ready_aria": "{name}, ready",
+  "lobby_seat_waiting_aria": "{name}, not ready",
+  "lobby_open_seats": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} more can join with the code",
+        "countPlural=*": "{count} more can join with the code"
+      }
+    }
+  ],
+  "lobby_setup_change": "Change game setup",
+  "lobby_setup_change_short": "Change",
+  "lobby_setup_title": "Game setup",
+  "lobby_setup_description": "Choose the pack this game plays.",
+  "lobby_setup_no_pack": "No pack chosen yet",
+  "lobby_setup_no_pack_host": "Pick a pack, or set it up later.",
+  "lobby_setup_no_pack_guest": "The host chooses what you play.",
+  "lobby_status_need_players": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Waiting for {count} more player",
+        "countPlural=*": "Waiting for {count} more players"
+      }
+    }
+  ],
+  "lobby_status_need_players_note": "Share the code to fill the table.",
+  "lobby_status_you_not_ready": "Are you ready?",
+  "lobby_status_waiting_one": "Waiting for {name}",
+  "lobby_status_waiting_two": "Waiting for {first} and {second}",
+  "lobby_status_waiting_many": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Waiting for {count} player",
+        "countPlural=*": "Waiting for {count} players"
+      }
+    }
+  ],
+  "lobby_status_all_ready": "Everyone is ready",
+  "lobby_note_host_waiting": "Start opens once everyone is ready.",
+  "lobby_note_guest_waiting": "The host starts once everyone is ready.",
+  "lobby_note_host_ready": "Start the game when you are.",
+  "lobby_note_guest_ready": "Waiting for the host to start.",
+  "pack_size_questions": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} question",
+        "countPlural=*": "{count} questions"
+      }
+    }
+  ],
+  "pack_size_roles": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} role",
+        "countPlural=*": "{count} roles"
+      }
+    }
+  ],
+  "pack_size_words": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} word",
+        "countPlural=*": "{count} words"
+      }
+    }
+  ],
+  "library_brief_title": "Your pack so far",
+  "library_brief_progress": "{answered} of {total} answered. Then the AI writes the pack.",
+  "library_brief_topic_players": "Players",
+  "library_brief_topic_theme": "Theme",
+  "library_brief_topic_language": "Language",
+  "library_brief_topic_difficulty": "Difficulty",
+  "library_brief_topic_length": "Length",
+  "library_brief_asking": "Asking now",
+  "library_brief_open": "Not decided yet",
+  "library_brief_assumed": "{value}, unless you say otherwise",
+  "library_brief_write_prompt": "Enough for you already?",
+  "library_brief_write_now": "Write the pack now",
+  "library_brief_so_far": "So far",
+  "library_brief_decided_aria": "Decided",
+  "library_interview_chat_label": "Conversation with the AI",
+  "lobby_setup_close": "Close",
+  "pack_language_en": "English",
+  "pack_language_ru": "Russian",
+  "library_plan_see_all": "See all {count}"
 }

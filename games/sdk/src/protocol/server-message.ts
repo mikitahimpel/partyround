@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { RoomPack } from "@partyround/schema";
 import { RejectionReason } from "../rejection";
 import { makeRoomEventSchema, type RoomEvent } from "../room/room-event";
 import type { RoomState } from "../room/room-state";
@@ -20,6 +21,7 @@ export const makeServerMessageSchema = <
     Event: { event: makeRoomEventSchema(schemas.event) },
     Rejected: { reason: ServerRejectionReason, message: Schema.String },
     Switched: { mode: Schema.String },
+    PackLoaded: { pack: RoomPack },
   });
 
 export type ServerMessage<View, Event> =
@@ -31,4 +33,6 @@ export type ServerMessage<View, Event> =
       readonly message: string;
     }
   // The room moved on to another game: reload the room and reconnect with that game's codecs.
-  | { readonly _tag: "Switched"; readonly mode: string };
+  | { readonly _tag: "Switched"; readonly mode: string }
+  // The host loaded a pack for the next game: the lobby names it without reloading the room.
+  | { readonly _tag: "PackLoaded"; readonly pack: RoomPack };
