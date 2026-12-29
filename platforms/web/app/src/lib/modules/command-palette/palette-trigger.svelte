@@ -71,9 +71,15 @@
     text-align: left;
   }
 
+  @media (pointer: coarse) {
+    .palette-trigger {
+      height: var(--control-height-md);
+    }
+  }
+
   @media (max-width: 767px) {
     .palette-trigger {
-      width: var(--space-8);
+      aspect-ratio: 1;
       justify-content: center;
       padding: 0;
     }

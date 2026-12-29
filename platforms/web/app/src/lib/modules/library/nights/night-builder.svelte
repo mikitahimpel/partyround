@@ -3,6 +3,8 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
+  import { Select } from "@partyround/ui/select";
+  import { Textarea } from "@partyround/ui/textarea";
   import type { Pack } from "@partyround/protocol-library";
   import { GameModeId } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
@@ -56,11 +58,11 @@
     </div>
     <div class="builder__field">
       <Label for="night-when">{m.nights_when_label()}</Label>
-      <input id="night-when" class="builder__input" type="datetime-local" bind:value={form.scheduledFor} />
+      <Input id="night-when" type="datetime-local" bind:value={form.scheduledFor} />
     </div>
     <div class="builder__field builder__field--wide">
       <Label for="night-notes">{m.nights_notes_label()}</Label>
-      <textarea id="night-notes" class="builder__input" rows="2" bind:value={form.notes}></textarea>
+      <Textarea id="night-notes" rows={2} bind:value={form.notes} />
     </div>
   </section>
 
@@ -77,30 +79,32 @@
           <div class="round__body">
             <span class="round__game">{gameLabel(round.gameId)}</span>
             {#if packsFor(packs, round.gameId).length === 0}
-              <a class="round__create" href="/app/library/new?game={round.gameId}">
-                {m.nights_create_pack({ game: gameLabel(round.gameId) })}
-              </a>
-            {:else}
-              <select
-                class="builder__input round__pack"
-                aria-label={m.nights_pack_label()}
-                bind:value={round.packId}
+              <Button
+                variant="outline"
+                size="sm"
+                href="/app/library/new?game={round.gameId}"
+                class="round__create"
               >
+                <Plus aria-hidden="true" />
+                {m.nights_create_pack({ game: gameLabel(round.gameId) })}
+              </Button>
+            {:else}
+              <Select aria-label={m.nights_pack_label()} bind:value={round.packId}>
                 <option value="" disabled>{m.nights_pack_placeholder()}</option>
                 {#each packsFor(packs, round.gameId) as pack (pack.id)}
                   <option value={pack.id}>{pack.title}</option>
                 {/each}
-              </select>
+              </Select>
             {/if}
             {#if round.gameId === "signal"}
               <label class="round__cycles">
                 <span>{m.nights_cycles_label()}</span>
-                <select class="builder__input" bind:value={round.cycles}>
+                <Select size="sm" bind:value={round.cycles}>
                   <option value={undefined}>{m.nights_cycles_default()}</option>
                   <option value={1}>1</option>
                   <option value={2}>2</option>
                   <option value={3}>3</option>
-                </select>
+                </Select>
               </label>
             {/if}
           </div>
@@ -161,7 +165,7 @@
       <Button type="submit" variant="secondary" disabled={saving}>
         {saving ? m.library_saving() : m.library_save()}
       </Button>
-      <Button size="lg" disabled={!canStart || starting} onclick={onStart}>
+      <Button disabled={!canStart || starting} onclick={onStart}>
         {starting ? m.nights_starting() : m.nights_start()}
       </Button>
     </div>
@@ -194,17 +198,6 @@
 
   .builder__field--wide {
     grid-column: 1 / -1;
-  }
-
-  .builder__input {
-    width: 100%;
-    min-height: var(--space-10);
-    padding: var(--space-2) var(--space-3);
-    color: var(--color-foreground);
-    font: inherit;
-    background: var(--color-background);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--control-radius);
   }
 
   .builder__rounds {
@@ -260,9 +253,8 @@
     font-weight: var(--font-weight-medium);
   }
 
-  .round__create {
-    color: var(--color-foreground);
-    text-decoration: underline;
+  .round__body :global(.round__create) {
+    justify-self: start;
   }
 
   .round__cycles {
@@ -273,9 +265,6 @@
     font-size: var(--text-callout);
   }
 
-  .round__cycles select {
-    width: auto;
-  }
 
   .round__tools {
     display: flex;
