@@ -22,6 +22,7 @@ const STRICT_ENDPOINTS = [
   "ai.signalDeck",
   "library.createPack",
   "library.generatePack",
+  "library.interviewPack",
   "library.updatePack",
   "library.deletePack",
   "library.duplicatePack",

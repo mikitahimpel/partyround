@@ -1,6 +1,7 @@
 import { Effect, Layer, Option } from "effect";
 import { AiGateway, type QuizDraftRequest } from "@partyround/server-ai-contract";
 import { CoverImageService } from "./cover-image";
+import { PackInterviewService } from "./pack-interview/pack-interview";
 import { QuizChatService } from "./quiz-chat";
 import { hashQuestion, QuizGeneratorService } from "./quiz-generator";
 import { QuizRepository } from "./quiz-repository";
@@ -18,6 +19,7 @@ export const AiGatewayLive = Layer.effect(
     const coverImages = yield* CoverImageService;
     const quizRepository = yield* QuizRepository;
     const signalDecks = yield* SignalDeckGeneratorService;
+    const interviews = yield* PackInterviewService;
 
     const coverFor = (ownerId: string, prompt: string | undefined) =>
       prompt === undefined ? Effect.undefined : coverImages.generate(ownerId, prompt);
@@ -47,6 +49,7 @@ export const AiGatewayLive = Layer.effect(
         draftQuiz,
         chat: quizChat.chat,
         generateSignalDeck: signalDecks.generate,
+        interviewPack: interviews.turn,
       }),
     });
   }),

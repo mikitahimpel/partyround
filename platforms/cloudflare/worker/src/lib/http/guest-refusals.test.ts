@@ -39,6 +39,14 @@ const guardedCalls = (ids: { packId: string; nightId: string; imageId: string })
       },
       GuestRefusal.generatePack,
     ],
+    [
+      {
+        method: "POST",
+        path: "/packs/interview",
+        body: { gameId: "who-am-i", locale: "en", messages: [] },
+      },
+      GuestRefusal.generatePack,
+    ],
     [{ method: "GET", path: `/packs/${ids.packId}` }, GuestRefusal.useLibrary],
     [{ method: "PUT", path: `/packs/${ids.packId}`, body: rolesPack }, GuestRefusal.useLibrary],
     [{ method: "DELETE", path: `/packs/${ids.packId}` }, GuestRefusal.useLibrary],

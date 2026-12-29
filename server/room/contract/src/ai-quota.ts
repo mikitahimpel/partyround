@@ -6,6 +6,7 @@ export type AiQuotaAction =
   | "generate-quiz"
   | "quiz-chat"
   | "signal-deck"
+  | "pack-interview"
   | "generate-image";
 
 export type AiQuotaShape = {

@@ -38,7 +38,7 @@ server/                         backend logic, no platform
   images/contract               ImageStore, ImageBucket, ImageGenerator, image errors
   images/live                   byte checks, the store, the URL fetcher, Gemini and placeholder
   ai/contract                   AiGateway and the shapes of its operations
-  ai/live                       quiz, role, deck and cover generators over effect/ai
+  ai/live                       quiz, role, deck and cover generators, the pack interview
   display                       TV pairing
   auth                          AuthService tag, guest tokens, users, connected apps
   mcp                           MCP tools, resources and prompts over library and room

@@ -7,6 +7,7 @@ export {
   type AiModelConfig,
   type AiProvider,
 } from "./model";
+export { PackInterviewService } from "./pack-interview/pack-interview";
 export { QuizChatService } from "./quiz-chat";
 export { hashQuestion, QuizGeneratorService } from "./quiz-generator";
 export { QuizRepository } from "./quiz-repository";

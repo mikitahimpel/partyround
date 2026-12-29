@@ -1,7 +1,11 @@
 import { Context, Effect, Layer, Match, Option, Result, Schema } from "effect";
 import { PackQuestion } from "@partyround/game-quiz";
 import { PackRole } from "@partyround/game-who-am-i";
-import type { GeneratedPack, GeneratePackPayload } from "@partyround/protocol-library";
+import type {
+  GeneratedPack,
+  GeneratePackPayload,
+  PackInterviewTurn,
+} from "@partyround/protocol-library";
 import type { QuizQuestion } from "@partyround/schema";
 import { AiGateway, type AiOperations } from "@partyround/server-ai-contract";
 import { AiQuota } from "@partyround/server-room-contract";
@@ -40,6 +44,10 @@ const distinctRoles = (names: ReadonlyArray<string>) => {
 
 const nothingUsable = new LibraryRejectedError({
   message: "The generator returned nothing usable; try another topic",
+});
+
+const wrongGamePlan = new LibraryRejectedError({
+  message: "The plan belongs to another game",
 });
 
 export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerator", {
@@ -99,14 +107,16 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
       return { gameId: "signal", content: { deck: generated } } satisfies GeneratedPack;
     });
 
+    const available = Option.match(gateway.operations, {
+      onNone: () => Effect.fail(unavailable),
+      onSome: Effect.succeed,
+    });
+
     const generate = Effect.fn("PackGenerator.generate")(function* (
       userId: string,
       payload: GeneratePackPayload,
     ) {
-      const operations = yield* Option.match(gateway.operations, {
-        onNone: () => Effect.fail(unavailable),
-        onSome: Effect.succeed,
-      });
+      const operations = yield* available;
       return yield* Match.value(payload.gameId).pipe(
         Match.when("quiz", () => quiz(operations, userId, payload)),
         Match.when("who-am-i", () => roles(operations, userId, payload)),
@@ -115,7 +125,20 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
       );
     });
 
-    return { generate };
+    // One turn of the conversation that makes a pack; the client holds the conversation.
+    const interview = Effect.fn("PackGenerator.interview")(function* (
+      userId: string,
+      turn: PackInterviewTurn,
+    ) {
+      if (turn.plan !== undefined && turn.plan.gameId !== turn.gameId) {
+        return yield* wrongGamePlan;
+      }
+      const operations = yield* available;
+      yield* quota.consume(userId, "pack-interview");
+      return yield* operations.interviewPack(turn);
+    });
+
+    return { generate, interview };
   }),
 }) {
   static readonly layer = Layer.effect(PackGenerator, PackGenerator.make);

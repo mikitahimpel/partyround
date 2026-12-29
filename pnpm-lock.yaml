@@ -1054,6 +1054,9 @@ importers:
       '@partyround/game-signal':
         specifier: workspace:*
         version: link:../../../games/signal
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/library
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../contracts/schema
@@ -1070,9 +1073,24 @@ importers:
 
   server/ai/live:
     dependencies:
+      '@partyround/game-quiz':
+        specifier: workspace:*
+        version: link:../../../games/quiz
       '@partyround/game-signal':
         specifier: workspace:*
         version: link:../../../games/signal
+      '@partyround/game-who-am-i':
+        specifier: workspace:*
+        version: link:../../../games/who-am-i
+      '@partyround/games':
+        specifier: workspace:*
+        version: link:../../../games/registry
+      '@partyround/protocol-http':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/http
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/library
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../../contracts/schema
