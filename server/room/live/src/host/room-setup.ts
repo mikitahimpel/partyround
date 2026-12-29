@@ -14,7 +14,7 @@ import { gameFor, setupActions } from "@partyround/games";
 import type { RoomPack } from "@partyround/schema";
 import type { NightMove, RoomSetupRequest } from "@partyround/server-room-contract";
 import type { RoomRecord } from "./game-codecs";
-import { commitRoom, roomContext, scheduleAlarm } from "./room-apply";
+import { broadcast, commitRoom, roomContext, scheduleAlarm } from "./room-apply";
 import { RoomConnections, Viewer } from "./room-connections";
 import { PackRefused } from "./room-errors";
 import { RoomStore, type StoredRoom } from "./room-store";
@@ -178,5 +178,9 @@ export const switchGame = Effect.fn("switchGame")(function* (request: RoomSetupR
   const next = Option.isSome(returning) ? returning.value : yield* freshGame(request, current);
   yield* store.save(next);
   yield* scheduleAlarm(next);
-  yield* announceSwitch(next.definition.id);
+  // A client keeps its session when the game stays the same (a night of two quizzes): it gets
+  // the new game's snapshot. Only a different game makes it reload the room and join that one.
+  const sameGame = Option.isSome(current) && current.value.definition.id === next.definition.id;
+  if (sameGame) yield* broadcast(next, []);
+  else yield* announceSwitch(next.definition.id);
 });

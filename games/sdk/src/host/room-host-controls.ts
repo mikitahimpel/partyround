@@ -112,17 +112,6 @@ export const startWaiting = (seats: ReadonlyArray<Seat>, lineup: Lineup): Locali
 
 const hasHostSeat = (seats: ReadonlyArray<Seat>) => seats.some((seat) => seat.role === "host");
 
-const lobbyControls = (seats: ReadonlyArray<Seat>, lineup: Lineup): HostControls<never> => {
-  if (!hasHostSeat(seats)) return waitingOn(NO_HOST_SEAT);
-  const start = primaryControl(
-    "start",
-    START,
-    hostRoomStep({ _tag: "Start" }),
-    startWaiting(seats, lineup),
-  );
-  return { actions: [start], picks: [], note: null };
-};
-
 /** The night's way on while a game runs: it leaves a game in the middle, so it asks first. */
 const nightWhilePlaying = (
   plan: RoomPlan | undefined,
@@ -173,6 +162,25 @@ const nightWhenFinished = (
   return [primaryControl("next-game", nextGameLabel(title), hostNightStep("Next"))];
 };
 
+// A night's lobby can also move on or step back: a game set aside waits there to be resumed.
+const lobbyControls = <View>(
+  input: RoomHostInput<View>,
+  seats: ReadonlyArray<Seat>,
+): HostControls<never> => {
+  if (!hasHostSeat(seats)) return waitingOn(NO_HOST_SEAT);
+  const start = primaryControl(
+    "start",
+    START,
+    hostRoomStep({ _tag: "Start" }),
+    startWaiting(seats, input.lineup),
+  );
+  const night = [
+    ...nightWhilePlaying(input.plan, input.gameTitle),
+    ...nightBack(input.plan, input.gameTitle),
+  ];
+  return { actions: [start, ...night], picks: [], note: null };
+};
+
 const endGame = secondaryControl("end-game", END_GAME, hostRoomStep({ _tag: "End" }), END_CONFIRM);
 
 // Resuming takes back an End, so it is offered beside whatever the room goes on to.
@@ -198,7 +206,7 @@ const playingControls = <View>(input: RoomHostInput<View>, view: View): HostCont
  */
 export const roomHostControls = <View>(input: RoomHostInput<View>): HostControls<unknown> => {
   const { room } = input;
-  if (room._tag === "Lobby") return lobbyControls(room.seats, input.lineup);
+  if (room._tag === "Lobby") return lobbyControls(input, room.seats);
   if (room._tag === "Starting") return noHostControls;
   if (room._tag === "Playing") return playingControls(input, room.game);
   const actions = [

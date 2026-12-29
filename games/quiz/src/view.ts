@@ -96,12 +96,11 @@ const scoredAnswer = (answer: QuizAnswer, viewer: Viewer): PublicQuizAnswer => (
 type Answering = Extract<QuizState, { _tag: "Answering" }>;
 type Revealed = Extract<QuizState, { _tag: "Revealed" }>;
 
-// A board's closed questions count on the scoreboard while the next one is open; a plain quiz
-// keeps every answer hidden until the round ends.
+// Every question's answer is shown when it closes, so closed questions count on the scoreboard
+// while the next one is open; only the open question's answers stay hidden.
 const answerWhileOpen = (state: Answering | Revealed, answer: QuizAnswer, viewer: Viewer) => {
   const openId = state.questions[state.index]?.id;
-  const isHidden = state.board === undefined || answer.questionId === openId;
-  return isHidden ? hiddenAnswer(answer, viewer) : scoredAnswer(answer, viewer);
+  return answer.questionId === openId ? hiddenAnswer(answer, viewer) : scoredAnswer(answer, viewer);
 };
 
 const answeringView = (state: Answering, viewer: Viewer): QuizView => {

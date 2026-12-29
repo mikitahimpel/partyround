@@ -14,6 +14,8 @@
   const ARRIVE_STAGGER_MS = 60;
   const PICTURE_RADIUS = 24;
   const PICTURE_KEY_SIZE = 56;
+  // A revealed answer stands out by the others fading, as the pills do.
+  const FADED_OPACITY = 0.35;
   const CARD_STYLE =
     "display: flex; flex-direction: column; justify-content: space-between; height: 100%;" +
     " padding: 30px 36px";
@@ -36,10 +38,15 @@
   </span>
 {/snippet}
 
-<!-- The answers as cream game-show cards, each keyed and edged in its own colour. -->
+<!-- The answers as cream game-show cards, each keyed and edged in its own colour; once one is
+     chosen or revealed, the rest fade. -->
 <div class="grid">
   {#each items as choice, position (choice.id)}
-    <div class={["cell", { wraps }]} in:itemIn={position * ARRIVE_STAGGER_MS}>
+    <div
+      class={["cell", { wraps }]}
+      style="opacity: {choice.state === 'faded' ? FADED_OPACITY : 1}"
+      in:itemIn={position * ARRIVE_STAGGER_MS}
+    >
       {#if pictures}
         <FacePill
           edge={answerColor(choice.tone)}

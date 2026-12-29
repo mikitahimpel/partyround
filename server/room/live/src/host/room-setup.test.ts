@@ -127,6 +127,20 @@ describe("Room setup from a pack", () => {
     expect(host.outbox.get("tv")).toContainEqual({ _tag: "Switched", mode: "board" });
   });
 
+  it("hands a night's next game of the same kind to the table without a reload", async () => {
+    const host = makeRoomHost(PLAYERS, ["tv"]);
+    await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* seatEveryone;
+        yield* startGame;
+        yield* switchGame({ opening, pack: rolesPack, move: { leaving: 0, entering: 1 } });
+      }),
+    );
+    expect(host.outbox.get("ben")).not.toContainEqual({ _tag: "Switched", mode: "who-am-i" });
+    expect(host.lastSnapshot("ben")?.room).toMatchObject({ _tag: "Lobby" });
+  });
+
   it("sets a night's game aside and brings it back whole when the host steps back", async () => {
     const host = makeRoomHost(PLAYERS);
     const toBoard = { opening: { ...opening, mode: "board" }, pack: boardPack } as const;
