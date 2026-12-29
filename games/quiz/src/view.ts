@@ -18,6 +18,15 @@ export const BoardView = Schema.Struct({
 });
 export type BoardView = typeof BoardView.Type;
 
+/** What the table learns when a question closes: its answer and why. */
+export const RevealView = Schema.Struct({
+  questionId: Schema.String,
+  /** Option ids for a choice question, the accepted spellings for a typed one. */
+  accepted: Schema.Array(Schema.String),
+  explanation: Schema.optional(Schema.String),
+});
+export type RevealView = typeof RevealView.Type;
+
 export const QuizView = Schema.TaggedUnion({
   Planning: { round: Schema.Number, teams: Teams },
   Choosing: {
@@ -35,6 +44,15 @@ export const QuizView = Schema.TaggedUnion({
     index: Schema.Number,
     board: Schema.optional(BoardView),
   },
+  Revealed: {
+    round: Schema.Number,
+    teams: Teams,
+    questions: Questions,
+    answers: Answers,
+    index: Schema.Number,
+    board: Schema.optional(BoardView),
+    reveal: RevealView,
+  },
   RoundOver: {
     round: Schema.Number,
     teams: Teams,
@@ -47,8 +65,13 @@ export type QuizView = typeof QuizView.Type;
 
 type Viewer = string | undefined;
 
+// An explanation usually names the answer, so it travels with the answer, in the reveal.
 export const toPublicQuestion = (question: QuizQuestion): PublicQuizQuestion => {
-  const { correctAnswers: _correctAnswers, ...publicQuestion } = question;
+  const {
+    correctAnswers: _correctAnswers,
+    explanation: _explanation,
+    ...publicQuestion
+  } = question;
   return publicQuestion;
 };
 
@@ -71,23 +94,46 @@ const scoredAnswer = (answer: QuizAnswer, viewer: Viewer): PublicQuizAnswer => (
 });
 
 type Answering = Extract<QuizState, { _tag: "Answering" }>;
+type Revealed = Extract<QuizState, { _tag: "Revealed" }>;
 
 // A board's closed questions count on the scoreboard while the next one is open; a plain quiz
 // keeps every answer hidden until the round ends.
+const answerWhileOpen = (state: Answering | Revealed, answer: QuizAnswer, viewer: Viewer) => {
+  const openId = state.questions[state.index]?.id;
+  const isHidden = state.board === undefined || answer.questionId === openId;
+  return isHidden ? hiddenAnswer(answer, viewer) : scoredAnswer(answer, viewer);
+};
+
 const answeringView = (state: Answering, viewer: Viewer): QuizView => {
   const questions = state.questions.map(toPublicQuestion);
-  const openId = state.questions[state.index]?.id;
-  const isHidden = (answer: QuizAnswer) =>
-    state.board === undefined || answer.questionId === openId;
-  const answers = state.answers.map((answer) =>
-    isHidden(answer) ? hiddenAnswer(answer, viewer) : scoredAnswer(answer, viewer),
-  );
+  const answers = state.answers.map((answer) => answerWhileOpen(state, answer, viewer));
   return { ...state, questions, answers };
+};
+
+const revealOf = (question: QuizQuestion | undefined): RevealView => {
+  const explanation = question?.explanation;
+  return {
+    questionId: question?.id ?? "",
+    accepted: question?.correctAnswers ?? [],
+    ...(explanation === undefined ? {} : { explanation }),
+  };
+};
+
+// The closed question is shown whole: its answer, its explanation, and what every side answered
+// and scored. Other questions stay as they were while it was open.
+const revealedView = (state: Revealed, viewer: Viewer): QuizView => {
+  const closed = state.questions[state.index];
+  const questions = state.questions.map(toPublicQuestion);
+  const answers = state.answers.map((answer) =>
+    answer.questionId === closed?.id ? answer : answerWhileOpen(state, answer, viewer),
+  );
+  return { ...state, questions, answers, reveal: revealOf(closed) };
 };
 
 const project = (state: QuizState, viewer: Viewer): QuizView => {
   if (state._tag === "Planning") return state;
   if (state._tag === "Answering") return answeringView(state, viewer);
+  if (state._tag === "Revealed") return revealedView(state, viewer);
   const questions = state.questions.map(toPublicQuestion);
   if (state._tag === "Choosing") {
     const answers = state.answers.map((answer) => scoredAnswer(answer, viewer));

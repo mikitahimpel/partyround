@@ -14,11 +14,13 @@ import {
   type TitleScale,
 } from "@partyround/game-sdk/screen";
 import { picturesOf, type BoardModel, type QuizModel } from "../client";
+import type { RevealModel } from "../reveal-model";
 import { QuizView } from "../view";
 import { pointsOf } from "../board";
 import { quizStandings, watcherModel } from "./standings";
 
 type Answering = typeof QuizView.cases.Answering.Type;
+type Revealed = typeof QuizView.cases.Revealed.Type;
 type Choosing = typeof QuizView.cases.Choosing.Type;
 type RoundOver = typeof QuizView.cases.RoundOver.Type;
 
@@ -40,6 +42,10 @@ interface QuizCopy {
   readonly picks: (name: string) => string;
   readonly board: (round: number) => string;
   readonly otherTheme: string;
+  readonly answerIs: (answer: string) => string;
+  readonly nobodyRight: string;
+  readonly teamResult: (name: string, points: number) => string;
+  readonly teamMissed: (name: string) => string;
 }
 
 const copy: Localized<QuizCopy> = {
@@ -55,6 +61,10 @@ const copy: Localized<QuizCopy> = {
     picks: (name) => `${name} picks a question`,
     board: (round) => `Round ${round} board`,
     otherTheme: "Questions",
+    answerIs: (answer) => `Answer: ${answer}`,
+    nobodyRight: "Nobody got this one",
+    teamResult: (name, points) => `${name} +${points}`,
+    teamMissed: (name) => `${name} 0`,
   },
   ru: {
     round: (round) => `Раунд ${round}`,
@@ -68,6 +78,10 @@ const copy: Localized<QuizCopy> = {
     picks: (name) => `Выбирает ${name}`,
     board: (round) => `Табло раунда ${round}`,
     otherTheme: "Вопросы",
+    answerIs: (answer) => `Ответ: ${answer}`,
+    nobodyRight: "Никто не угадал",
+    teamResult: (name, points) => `${name} +${points}`,
+    teamMissed: (name) => `${name} 0`,
   },
 };
 
@@ -80,6 +94,10 @@ export const quizEyebrow = (view: QuizView, locale: UiLocale): string =>
     Planning: ({ round }) => copy[locale].round(round),
     Choosing: ({ round }) => copy[locale].board(round),
     Answering: ({ index, questions, round, board }) =>
+      board === undefined
+        ? copy[locale].question(index + 1, questions.length)
+        : copy[locale].board(round),
+    Revealed: ({ index, questions, round, board }) =>
       board === undefined
         ? copy[locale].question(index + 1, questions.length)
         : copy[locale].board(round),
@@ -100,7 +118,7 @@ export const questionScale = (question: PublicQuizQuestion | undefined): TitleSc
 
 /** Every picture a screen should have ready: the open question's and the next one's. */
 export const quizPicturesAhead = (view: QuizView): ReadonlyArray<ImageRef> =>
-  view._tag === "Answering"
+  view._tag === "Answering" || view._tag === "Revealed"
     ? view.questions.slice(view.index, view.index + 1 + PRELOAD_AHEAD).flatMap(picturesOf)
     : [];
 
@@ -136,13 +154,17 @@ const boardDetail = (
 };
 
 // A board counts the squares of its round played so far; a plain quiz counts its questions.
-const counterOf = (view: Answering, model: QuizModel) => {
+const counterOf = (view: Answering | Revealed, model: QuizModel) => {
   if (model.board === undefined) return { current: view.index + 1, total: view.questions.length };
   const cells = model.board.columns.flatMap((column) => column.cells);
   return { current: cells.filter((cell) => cell.played).length, total: cells.length };
 };
 
-const heading = (view: Answering, question: PublicQuizQuestion | undefined, scene: Scene) => {
+const heading = (
+  view: Answering | Revealed,
+  question: PublicQuizQuestion | undefined,
+  scene: Scene,
+) => {
   const model = watcherModel(view, scene.seats);
   const compact = question !== undefined && hasPictureOptions(question);
   const picture =
@@ -190,6 +212,61 @@ const answeringScreen = (view: Answering, scene: Scene): StageScreen => {
     heading: heading(view, question, scene),
     body: question === undefined ? [] : [answersOf(question, scene.locale)],
     footer: Footer.Tokens({ tokens, note: lockedInLabel(tokens, scene.locale) }),
+  });
+};
+
+// The answer stands where the question was: right options lit, the rest faded, and who scored.
+const revealedChoices = (reveal: RevealModel): ReadonlyArray<Choice> =>
+  reveal.question.options.map((option, position) => ({
+    id: option.id,
+    label: option.label,
+    tone: position,
+    key: optionKey(position),
+    picture: option.image,
+    state: reveal.correctOptionIds.includes(option.id) ? "chosen" : "faded",
+  }));
+
+const revealedAnswer = (reveal: RevealModel, locale: UiLocale): Block =>
+  reveal.question.options.length === 0
+    ? Block.Placard({ text: copy[locale].answerIs(reveal.correctLabels.join(" / ")) })
+    : Block.Choices({ look: "cards", items: revealedChoices(reveal) });
+
+const teamLine = (reveal: RevealModel, locale: UiLocale) =>
+  reveal.outcomes
+    .filter((outcome) => outcome.isTeam)
+    .map((outcome) =>
+      outcome.isCorrect
+        ? copy[locale].teamResult(outcome.name, outcome.points)
+        : copy[locale].teamMissed(outcome.name),
+    )
+    .join(" · ");
+
+const scorers = (view: Revealed, reveal: RevealModel) =>
+  view.answers
+    .filter((answer) => answer.questionId === reveal.question.id && answer.isCorrect === true)
+    .map((answer) => ({ playerId: answer.userId, points: answer.points ?? 0 }));
+
+const revealedScreen = (view: Revealed, scene: Scene): StageScreen => {
+  const model = watcherModel(view, scene.seats);
+  const reveal = model.reveal;
+  const teams = reveal === undefined ? "" : teamLine(reveal, scene.locale);
+  const body =
+    reveal === undefined
+      ? []
+      : [
+          revealedAnswer(reveal, scene.locale),
+          ...(teams === "" ? [] : [Block.Placard({ text: teams })]),
+        ];
+  return StageScreen.Play({
+    heading: {
+      ...heading(view, model.currentQuestion, { ...scene, timerEndsAt: null }),
+      detail: reveal?.explanation,
+    },
+    body,
+    footer: Footer.Awards({
+      awards: reveal === undefined ? [] : scorers(view, reveal),
+      empty: copy[scene.locale].nobodyRight,
+    }),
   });
 };
 
@@ -259,6 +336,7 @@ export const quizScreen = (view: QuizView, scene: Scene): StageScreen =>
       }),
     Choosing: (choosing) => choosingScreen(choosing, scene),
     Answering: (answering) => answeringScreen(answering, scene),
+    Revealed: (revealed) => revealedScreen(revealed, scene),
     RoundOver: (over) =>
       StageScreen.Results({
         prop: "question-card-stack",

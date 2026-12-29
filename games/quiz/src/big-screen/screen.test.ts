@@ -11,7 +11,9 @@ import {
   quizScreen,
 } from "./screen";
 
-const [planning, firstAnswer, fourAnswers, secondQuestion, over] = quizDemo.map((beat) => beat(0));
+const [planning, firstAnswer, fourAnswers, shown, secondQuestion, over] = quizDemo.map((beat) =>
+  beat(0),
+);
 const TIMER_ENDS_AT = 30_000;
 const scene = { seats: demoSeats, timerEndsAt: TIMER_ENDS_AT, locale: "en" } as const;
 const ruScene = { ...scene, locale: "ru" } as const;
@@ -36,6 +38,19 @@ describe("quiz big screen", () => {
     expect(quizEyebrow(over!, "en")).toBe("Round 1 complete");
     expect(quizEyebrow(firstAnswer!, "ru")).toBe("Вопрос 1 из 2");
     expect(quizEyebrow(over!, "ru")).toBe("Раунд 1 завершён");
+  });
+
+  it("shows the closed question's answer, why, and who scored", () => {
+    const { heading, body, footer } = playOf(quizScreen(shown!, scene));
+    expect(heading.detail).toBe("Athens hosted the first modern Games in 1896.");
+    expect(heading.aside.map((aside) => aside._tag)).toEqual(["Picture"]);
+    expect(body[0]).toMatchObject({ _tag: "Choices" });
+    const choices = body[0]?._tag === "Choices" ? body[0].items : [];
+    expect(choices.map((choice) => choice.state)).toEqual(["faded", "chosen", "faded", "faded"]);
+    expect(footer).toMatchObject({ _tag: "Awards", empty: "Nobody got this one" });
+    const awards = footer?._tag === "Awards" ? footer.awards : [];
+    expect(awards.every((award) => award.points === 10)).toBe(true);
+    expect(quizEyebrow(shown!, "ru")).toBe("Вопрос 1 из 2");
   });
 
   it("waits on a moment while the host picks questions", () => {

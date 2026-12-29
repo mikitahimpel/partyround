@@ -1,0 +1,61 @@
+import {
+  cancel,
+  reject,
+  schedule,
+  step,
+  type GameContext,
+  type Transition,
+} from "@partyround/game-sdk";
+import type { ClosedBy, QuizAction, QuizEvent, QuizState } from "./schema";
+
+type QuizTransition = Transition<QuizState, QuizEvent, QuizAction>;
+type Answering = Extract<QuizState, { _tag: "Answering" }>;
+type Revealed = Extract<QuizState, { _tag: "Revealed" }>;
+
+/** One clock per quiz: only one question is open at a time. */
+export const DEADLINE_TIMER_ID = "quiz:deadline";
+const MS_PER_SECOND = 1000;
+
+const questionAt = (state: Answering | Revealed) => state.questions[state.index];
+
+/** A question opens to the table, with its clock running when the pack gave it a time limit. */
+export const openQuestion = (
+  state: Answering,
+  events: ReadonlyArray<QuizEvent>,
+  context: GameContext,
+): QuizTransition => {
+  const question = questionAt(state);
+  const seconds = question?.timeLimit;
+  if (question === undefined || seconds === undefined) return step(state, events);
+  const deadline = schedule<QuizAction>(DEADLINE_TIMER_ID, context.now + seconds * MS_PER_SECOND, {
+    _tag: "TimeUp",
+    questionId: question.id,
+  });
+  return step(state, events, [deadline]);
+};
+
+/** The question closes and its answer is shown until the host moves on. */
+export const revealQuestion = (
+  state: Answering,
+  events: ReadonlyArray<QuizEvent>,
+  closedBy: ClosedBy,
+): QuizTransition => {
+  const revealed: Revealed = { ...state, _tag: "Revealed" };
+  const questionId = questionAt(state)?.id ?? "";
+  return step(
+    revealed,
+    [...events, { _tag: "QuestionRevealed", questionId, closedBy }],
+    [cancel(DEADLINE_TIMER_ID)],
+  );
+};
+
+// A clock that fires after its question closed (everyone answered just before) is stale.
+export const timeUp = (state: QuizState, questionId: string): QuizTransition => {
+  if (state._tag !== "Answering") return reject("WrongPhase", "No question is open");
+  if (questionAt(state)?.id !== questionId)
+    return reject("Invalid", "A stale question clock fired");
+  return revealQuestion(state, [], "time");
+};
+
+/** The revealed question as it was while open, for the step that follows it. */
+export const closedQuestion = (state: Revealed): Answering => ({ ...state, _tag: "Answering" });
