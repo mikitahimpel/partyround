@@ -135,6 +135,13 @@ const boardDetail = (
   return `${question.category ?? copy[locale].otherTheme} · ${price}`;
 };
 
+// A board counts the squares of its round played so far; a plain quiz counts its questions.
+const counterOf = (view: Answering, model: QuizModel) => {
+  if (model.board === undefined) return { current: view.index + 1, total: view.questions.length };
+  const cells = model.board.columns.flatMap((column) => column.cells);
+  return { current: cells.filter((cell) => cell.played).length, total: cells.length };
+};
+
 const heading = (view: Answering, question: PublicQuizQuestion | undefined, scene: Scene) => {
   const model = watcherModel(view, scene.seats);
   const compact = question !== undefined && hasPictureOptions(question);
@@ -150,7 +157,7 @@ const heading = (view: Answering, question: PublicQuizQuestion | undefined, scen
     prop: {
       name: "question-card-stack",
       size: compact ? "compact" : "large",
-      counter: { current: view.index + 1, total: view.questions.length },
+      counter: counterOf(view, model),
     },
     title: question?.question ?? "",
     scale: questionScale(question),
@@ -222,12 +229,24 @@ const choosingScreen = (view: Choosing, scene: Scene): StageScreen => {
   });
 };
 
+// A board round sums up its own squares in the order they were picked; a plain quiz its list.
+const roundQuestions = (view: RoundOver): ReadonlyArray<PublicQuizQuestion> => {
+  if (view.board === undefined) return view.questions;
+  const played = view.board.played.flatMap((id) =>
+    view.questions.filter((question) => question.id === id),
+  );
+  const last = played.at(-1);
+  return last === undefined ? [] : played.filter((question) => question.round === last.round);
+};
+
 const resultRows = (view: RoundOver, scene: Scene): ReadonlyArray<ResultRow> =>
-  view.questions.slice(0, SUMMARY_ROWS).map((question, index) => ({
-    number: index + 1,
-    text: question.question,
-    note: rightLabel(view, question.id, scene.seats.length, scene.locale),
-  }));
+  roundQuestions(view)
+    .slice(0, SUMMARY_ROWS)
+    .map((question, index) => ({
+      number: index + 1,
+      text: question.question,
+      note: rightLabel(view, question.id, scene.seats.length, scene.locale),
+    }));
 
 /** A question, its answers and who has locked in; the round's results once it is over. */
 export const quizScreen = (view: QuizView, scene: Scene): StageScreen =>
