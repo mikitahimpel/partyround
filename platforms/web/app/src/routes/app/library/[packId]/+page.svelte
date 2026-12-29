@@ -1,5 +1,6 @@
 <script lang="ts">
   import { AppPage, AppPageHeader } from "$lib/components/layout";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
@@ -8,13 +9,24 @@
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
   import { DelayedLoading } from "$lib/components/delayed-loading";
-  import { draftOf, PackEditorScreen } from "$lib/modules/library";
+  import { PackScreen, type PackView } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 
   const registry = getAtomRegistry();
   const packId = $derived(page.params.packId ?? "");
   const result = $derived(fromAtom(packAtom(packId), registry));
   const pack = $derived(Option.getOrNull(AsyncResult.value(result.current)));
+  // The view lives in the address, so a host can keep a link to a pack's questions alone.
+  const view = $derived<PackView>(
+    page.url.searchParams.get("view") === "questions" ? "questions" : "editor",
+  );
+
+  function showView(next: PackView) {
+    const url = new URL(page.url.href);
+    if (next === "questions") url.searchParams.set("view", next);
+    else url.searchParams.delete("view");
+    void goto(url, { replace: true, reset: false });
+  }
 </script>
 
 <svelte:head>
@@ -30,7 +42,7 @@
   />
   {#if pack}
     {#key pack.id}
-      <PackEditorScreen initial={draftOf(pack)} {pack} />
+      <PackScreen {pack} {view} onViewChange={showView} />
     {/key}
   {:else if AsyncResult.isFailure(result.current)}
     <Alert>

@@ -1203,5 +1203,16 @@
   "landing_home_modes_board_duration": "30–45 мин",
   "landing_home_game_board_description": "Викторина с кнопками на табло тем, с ведущим.",
   "landing_partygames_feature2_copy_board": ", выбери вопросы на",
-  "landing_partygames_feature2_link_board": "«{name}»"
+  "landing_partygames_feature2_link_board": "«{name}»",
+  "library_view_label": "Вид набора",
+  "library_view_editor": "Редактор",
+  "library_view_questions": "Вопросы",
+  "library_questions_hint": "Ответы скрыты, так что этот пак можно играть и самому. Откройте ответ, когда он нужен.",
+  "library_questions_round": "Раунд {number}",
+  "library_questions_no_theme": "Другие вопросы",
+  "library_questions_show_answer": "Показать ответ",
+  "library_questions_hide_answer": "Скрыть ответ",
+  "library_questions_answer": "Ответ",
+  "library_questions_accepted": "Принимаются ответы",
+  "library_questions_typed": "Ответ вводят текстом"
 }

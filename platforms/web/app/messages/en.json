@@ -1175,5 +1175,16 @@
   "landing_home_modes_board_duration": "30–45 min",
   "landing_home_game_board_description": "A buzzer quiz on a board of themes, led by a host.",
   "landing_partygames_feature2_copy_board": ", pick questions on the",
-  "landing_partygames_feature2_link_board": "{name}"
+  "landing_partygames_feature2_link_board": "{name}",
+  "library_view_label": "Pack view",
+  "library_view_editor": "Editor",
+  "library_view_questions": "Questions",
+  "library_questions_hint": "Answers stay hidden, so you can play this pack too. Open one when you need it.",
+  "library_questions_round": "Round {number}",
+  "library_questions_no_theme": "Other questions",
+  "library_questions_show_answer": "Show answer",
+  "library_questions_hide_answer": "Hide answer",
+  "library_questions_answer": "Answer",
+  "library_questions_accepted": "Accepted answers",
+  "library_questions_typed": "Typed answer"
 }
