@@ -3,19 +3,18 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
 
   type Props = {
     status: FrameStatus;
-    /**
-     * The footprint every state takes: usually what the skeleton fills, such as
-     * `calc(3 * var(--row-height))` for a three-row list. Empty and error centre in it, so the
-     * page below does not move when data arrives.
-     */
-    minBlockSize: string;
     /** Accessible name of the busy region while loading. */
     loadingLabel: string;
-    /** A skeleton shaped like the content. */
+    /**
+     * Hides the skeleton for this long, so a load that answers quickly shows no skeleton at all.
+     * Only the visible loading state waits; the copy that sizes empty and error never does.
+     */
+    loadingDelayMs?: number;
+    /** A skeleton shaped like the content. It also sizes the empty and error states. */
     loading: Snippet;
     empty: Snippet;
     error: Snippet;
@@ -25,39 +24,77 @@
 
   let {
     status,
-    minBlockSize,
     loadingLabel,
+    loadingDelayMs = 0,
     loading,
     empty,
     error,
     children,
     class: className,
   }: Props = $props();
+
+  let loadingRevealed = $state(untrack(() => loadingDelayMs <= 0));
+
+  $effect(() => {
+    if (status !== "loading") {
+      loadingRevealed = false;
+      return;
+    }
+    if (loadingDelayMs <= 0) {
+      loadingRevealed = true;
+      return;
+    }
+    const timer = setTimeout(() => (loadingRevealed = true), loadingDelayMs);
+    return () => clearTimeout(timer);
+  });
+
+  // Empty and error sit on top of an invisible copy of the skeleton, so they take exactly the
+  // skeleton's footprint at every width and the page below does not move when data arrives.
+  const sized = $derived(status === "empty" || status === "error");
 </script>
 
 <div
   class="state-frame {className ?? ''}"
   data-slot="state-frame"
   data-status={status}
-  style:--state-min-block-size={minBlockSize}
   aria-busy={status === "loading"}
   aria-label={status === "loading" ? loadingLabel : undefined}
   role={status === "loading" ? "status" : undefined}
 >
-  {#if status === "loading"}
-    {@render loading()}
-  {:else if status === "empty"}
-    {@render empty()}
-  {:else if status === "error"}
-    {@render error()}
-  {:else}
-    {@render children()}
+  {#if sized}
+    <div class="state-frame__sizer" data-slot="state-frame-sizer" aria-hidden="true" inert>
+      {@render loading()}
+    </div>
   {/if}
+  <div class="state-frame__layer" data-slot="state-frame-layer">
+    {#if status === "loading"}
+      {#if loadingRevealed}{@render loading()}{/if}
+    {:else if status === "empty"}
+      {@render empty()}
+    {:else if status === "error"}
+      {@render error()}
+    {:else}
+      {@render children()}
+    {/if}
+  </div>
 </div>
 
 <style>
   .state-frame {
     display: grid;
-    min-block-size: var(--state-min-block-size);
+    grid-template-areas: "state";
+  }
+  .state-frame__sizer,
+  .state-frame__layer {
+    display: grid;
+    grid-area: state;
+    min-width: 0;
+  }
+  .state-frame__sizer {
+    visibility: hidden;
+  }
+  /* The empty or error card stretches over the whole footprint. */
+  .state-frame__layer > :global(*) {
+    min-height: 100%;
   }
 </style>

@@ -1,12 +1,14 @@
 <script lang="ts">
   import { Copy, Download, Trash2, Upload } from "@lucide/svelte";
+  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
+  import { Field } from "@partyround/ui/field";
   import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
+  import { Section } from "@partyround/ui/section";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
+  import type { GameModeId } from "@partyround/schema";
+  import { Mark } from "$lib/components/mark";
   import * as m from "$lib/paraglide/messages";
-  import GameProp from "../game-prop.svelte";
-  import { gameLabel } from "../game-art";
   import type { EditorDraft, FieldIssue } from "../pack-draft";
   import DeckFields from "./deck-fields.svelte";
   import GeneratePanel from "./generate-panel.svelte";
@@ -45,10 +47,18 @@
     onDelete,
   }: Props = $props();
 
+  const FORM_ID = "pack-editor";
+
   const languages: ReadonlyArray<SegmentedOption> = [
     { value: "en", label: "English" },
     { value: "ru", label: "Русский" },
   ];
+
+  const CONTENT_TITLES: Record<GameModeId, () => string> = {
+    quiz: m.library_section_content_quiz,
+    "who-am-i": m.library_section_content_who_am_i,
+    signal: m.library_section_content_signal,
+  };
 
   let fileInput: HTMLInputElement | undefined = $state();
 
@@ -68,64 +78,75 @@
   }
 </script>
 
-<form class="editor" onsubmit={submit}>
-  <section class="editor__card editor__meta">
-    <GameProp gameId={draft.gameId} />
-    <div class="editor__fields">
-      <span class="editor__eyebrow">{gameLabel(draft.gameId)}</span>
-      <div class="editor__field">
-        <Label for="pack-title">{m.library_pack_title_label()}</Label>
-        <Input id="pack-title" bind:value={draft.title} placeholder={m.library_pack_title_placeholder()} />
-      </div>
-      <div class="editor__field">
-        <span class="editor__label">{m.library_pack_language_label()}</span>
-        <SegmentedControl
-          options={languages}
-          value={draft.language}
-          size="sm"
-          label={m.library_pack_language_label()}
-          onValueChange={setLanguage}
-        />
-      </div>
-    </div>
-  </section>
+<!-- The generator is its own form and forms cannot nest, so the pack's form holds only its
+     details; the save button joins it through the form id. The content is bound to `draft`. -->
+<div class="editor">
+  <form id={FORM_ID} class="editor__form" onsubmit={submit}>
+    <Section title={m.library_section_details()}>
+      {#snippet media()}<Mark name={draft.gameId} size="var(--space-8)" />{/snippet}
+      <Field id="pack-title" label={m.library_pack_title_label()}>
+        {#snippet children(attributes)}
+          <Input
+            {...attributes}
+            bind:value={draft.title}
+            placeholder={m.library_pack_title_placeholder()}
+          />
+        {/snippet}
+      </Field>
+      <Field id="pack-language" label={m.library_pack_language_label()} kind="group">
+        {#snippet children()}
+          <SegmentedControl
+            options={languages}
+            value={draft.language}
+            width="fill"
+            label={m.library_pack_language_label()}
+            onValueChange={setLanguage}
+          />
+        {/snippet}
+      </Field>
+    </Section>
+  </form>
 
   {#if onGenerate}
     <GeneratePanel gameId={draft.gameId} busy={generating} {onGenerate} />
   {/if}
 
   {#key version}
-    <section class="editor__content">
+    <div class="editor__content">
       {#if draft.gameId === "quiz"}
         <QuizFields bind:content={draft.content as never} />
-      {:else if draft.gameId === "who-am-i"}
-        <RolesFields bind:content={draft.content as never} />
       {:else}
-        <DeckFields bind:content={draft.content as never} language={draft.language} />
+        <Section title={CONTENT_TITLES[draft.gameId]()}>
+          {#if draft.gameId === "who-am-i"}
+            <RolesFields bind:content={draft.content as never} />
+          {:else}
+            <DeckFields bind:content={draft.content as never} language={draft.language} />
+          {/if}
+        </Section>
       {/if}
-    </section>
+    </div>
   {/key}
 
   <IssueList {issues} />
 
-  <footer class="editor__actions">
-    <div class="editor__secondary">
-      <Button variant="ghost" size="sm" onclick={() => fileInput?.click()}>
+  <ActionBar label={m.library_actions_label()}>
+    {#snippet secondary()}
+      <Button variant="outline" onclick={() => fileInput?.click()}>
         <Upload aria-hidden="true" />
         {m.library_import_json()}
       </Button>
-      <Button variant="ghost" size="sm" onclick={onExport}>
+      <Button variant="outline" onclick={onExport}>
         <Download aria-hidden="true" />
         {m.library_export_json()}
       </Button>
       {#if onDuplicate}
-        <Button variant="ghost" size="sm" onclick={onDuplicate}>
+        <Button variant="outline" onclick={onDuplicate}>
           <Copy aria-hidden="true" />
           {m.library_duplicate()}
         </Button>
       {/if}
       {#if onDelete}
-        <Button variant="ghost" size="sm" class="editor__delete" onclick={onDelete}>
+        <Button variant="destructive" onclick={onDelete}>
           <Trash2 aria-hidden="true" />
           {m.library_delete()}
         </Button>
@@ -137,83 +158,23 @@
         hidden
         onchange={readFile}
       />
-    </div>
-    <Button type="submit" size="lg" disabled={saving}>
+    {/snippet}
+    <Button type="submit" form={FORM_ID} disabled={saving}>
       {saving ? m.library_saving() : isNew ? m.library_create() : m.library_save()}
     </Button>
-  </footer>
-</form>
+  </ActionBar>
+</div>
 
 <style>
-  .editor {
+  .editor,
+  .editor__form {
     display: grid;
-    gap: var(--space-4);
-  }
-
-  .editor__card {
-    padding: var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-  }
-
-  .editor__meta {
-    display: flex;
-    gap: var(--space-4);
-    align-items: flex-start;
-  }
-
-  .editor__fields {
-    display: grid;
-    flex: 1;
-    gap: var(--space-3);
-    min-width: 0;
-  }
-
-  .editor__eyebrow {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .editor__field {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .editor__label {
-    color: var(--color-foreground);
-    font-size: var(--text-callout);
-    font-weight: var(--font-weight-medium);
+    gap: var(--page-gap);
   }
 
   .editor__content {
     display: grid;
-    gap: var(--space-3);
-  }
-
-  .editor__actions {
-    position: sticky;
-    bottom: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) 0;
-    background: var(--color-background);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .editor__secondary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-  }
-
-  .editor :global(.editor__delete) {
-    color: var(--color-destructive);
+    gap: var(--page-gap);
+    min-width: 0;
   }
 </style>

@@ -68,7 +68,7 @@
   .answer-option__picture {
     grid-column: 1 / -1;
     overflow: hidden;
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     aspect-ratio: 4 / 3;
   }
 
@@ -89,7 +89,7 @@
     text-align: left;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     cursor: pointer;
     transition:
       background-color var(--duration-fast) ease,
@@ -155,7 +155,7 @@
     line-height: 1;
     background: var(--color-fill);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--badge-radius);
     transition:
       background-color var(--duration-fast) ease,
       color var(--duration-fast) ease;
@@ -196,7 +196,7 @@
     height: var(--space-5);
     color: transparent;
     border: 1.5px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     transition:
       background-color var(--duration-fast) ease,
       border-color var(--duration-fast) ease,
@@ -204,7 +204,7 @@
   }
 
   .is-checkbox .answer-option__mark {
-    border-radius: var(--radius-xs);
+    border-radius: var(--badge-radius);
   }
 
   .answer-option__mark :global(svg) {

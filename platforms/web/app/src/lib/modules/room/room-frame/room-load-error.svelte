@@ -39,7 +39,7 @@
     text-align: center;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   .room-error__icon {
@@ -51,7 +51,7 @@
     margin-bottom: var(--space-2);
     color: var(--color-danger-text);
     background: var(--color-danger-soft);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .room-error__icon :global(svg) {

@@ -613,10 +613,10 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Каждый по разу",
-        "countPlural=few": "Каждый {count}×",
-        "countPlural=many": "Каждый {count}×",
-        "countPlural=*": "Каждый {count}×"
+        "countPlural=one": "По разу",
+        "countPlural=few": "По {count}×",
+        "countPlural=many": "По {count}×",
+        "countPlural=*": "По {count}×"
       }
     }
   ],
@@ -973,6 +973,16 @@
   "public_footer_privacy": "Конфиденциальность",
   "public_footer_terms": "Условия",
   "auth_google_existing_account": "На эту почту уже есть аккаунт PartyRound с паролем. Войдите по паролю ниже.",
+  "library_section_details": "О наборе",
+  "library_section_content_quiz": "Вопросы",
+  "library_section_content_who_am_i": "Роли",
+  "library_section_content_signal": "Колода",
+  "library_generate_topic_required": "Введите тему для генерации.",
+  "library_actions_label": "Действия с набором",
+  "library_roles_name_label": "Роль {number}",
+  "room_pack_empty_title": "Пока нет наборов для «{game}»",
+  "room_pack_create": "Создать набор",
+  "room_pack_choose_label": "Набор для загрузки",
   "library_issue_add_more": "Добавьте ещё {count} {noun} (нужно не меньше {minimum})",
   "library_issue_remove_some": "Уберите {count} {noun} (можно не больше {maximum})",
   "library_issue_fill_in": "Заполните это поле",

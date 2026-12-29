@@ -82,7 +82,7 @@
     user-select: none;
     align-items: center;
     gap: var(--space-2);
-    border-radius: var(--radius-sm);
+    border-radius: var(--control-radius);
     padding: var(--space-1_5) var(--space-2);
     font-size: var(--text-sm);
     outline: none;
@@ -100,7 +100,6 @@
   }
   .lang-switcher__code {
     font-size: var(--text-xs);
-    text-transform: uppercase;
     color: var(--color-foreground-muted);
   }
 </style>

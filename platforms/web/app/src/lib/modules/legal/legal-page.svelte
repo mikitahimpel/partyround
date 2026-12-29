@@ -42,7 +42,7 @@
   .legal {
     width: min(100%, 44rem);
     margin-inline: auto;
-    padding: var(--space-12) var(--app-shell-gutter, 1rem) var(--space-16);
+    padding: var(--space-12) var(--page-gutter) var(--space-16);
     line-height: 1.6;
   }
 

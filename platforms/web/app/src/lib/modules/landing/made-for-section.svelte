@@ -153,7 +153,7 @@
     color: var(--color-foreground);
     background: var(--color-stage);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
+    border-radius: var(--card-radius);
   }
 
   @media (min-width: 640px) {
@@ -260,7 +260,7 @@
     padding: var(--space-4) var(--space-5);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .made-for__tile-head {

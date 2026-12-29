@@ -53,7 +53,9 @@
   <section class="create-form__section create-form__section--row">
     <div class="create-form__text">
       <h2 class="create-form__head">{m.room_create_section_seats_title()}</h2>
-      <span class="create-form__caption">{m.room_create_section_seats_caption({ min: bounds.min, max: bounds.max })}</span>
+      <span class="create-form__caption">
+        {m.room_create_section_seats_caption({ min: bounds.min, max: bounds.max })}
+      </span>
     </div>
     <SeatStepper
       value={maxPlayers}
@@ -75,9 +77,9 @@
       <SegmentedControl
         options={TEAM_OPTIONS}
         value={teamMode}
+        width="fill"
         label={m.room_create_section_teams_title()}
         onValueChange={handleTeamMode}
-        class="create-form__teams"
       />
     </section>
   {/if}
@@ -86,12 +88,12 @@
 <style>
   .create-form {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--form-gap);
   }
 
   .create-form__section {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--field-gap);
   }
 
   .create-form__section--row {
@@ -117,16 +119,5 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-caption);
     line-height: var(--text-caption--line-height);
-  }
-
-  .create-form :global(.create-form__teams) {
-    display: grid;
-    width: 100%;
-  }
-
-  @media (pointer: coarse) {
-    .create-form :global(.create-form__teams) {
-      --segment-height: var(--space-11);
-    }
   }
 </style>

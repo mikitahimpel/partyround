@@ -37,11 +37,12 @@
     display: flex;
     gap: var(--space-4);
     align-items: center;
-    padding: var(--space-3);
+    min-height: var(--tile-height);
+    padding: var(--card-padding);
     color: var(--color-foreground);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     transition:
       border-color var(--duration-fast) var(--ease-standard),
       background-color var(--duration-fast) var(--ease-standard),
@@ -69,8 +70,6 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-caption);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .pack-card__title {

@@ -609,8 +609,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Each sends once",
-        "countPlural=*": "Each sends {count}×"
+        "countPlural=one": "Once each",
+        "countPlural=*": "{count}× each"
       }
     }
   ],
@@ -961,6 +961,16 @@
   "public_footer_privacy": "Privacy",
   "public_footer_terms": "Terms",
   "auth_google_existing_account": "This email already has a PartyRound account with a password. Sign in with your password below.",
+  "library_section_details": "Pack details",
+  "library_section_content_quiz": "Questions",
+  "library_section_content_who_am_i": "Roles",
+  "library_section_content_signal": "Deck",
+  "library_generate_topic_required": "Enter a topic to generate from.",
+  "library_actions_label": "Pack actions",
+  "library_roles_name_label": "Role {number}",
+  "room_pack_empty_title": "No {game} packs yet",
+  "room_pack_create": "Create a pack",
+  "room_pack_choose_label": "Pack to load",
   "library_issue_add_more": "Add {count} more {noun} ({minimum} needed)",
   "library_issue_remove_some": "Remove {count} {noun} ({maximum} at most)",
   "library_issue_fill_in": "Fill this in",

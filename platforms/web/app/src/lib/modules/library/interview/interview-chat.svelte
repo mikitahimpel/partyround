@@ -154,7 +154,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     background: var(--color-fill);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .chat__turn--user .chat__bubble {
@@ -173,7 +173,7 @@
     width: var(--space-1_5);
     height: var(--space-1_5);
     background: var(--color-foreground-subtle);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     animation: chat-dot 1.1s ease-in-out infinite;
   }
 
@@ -194,7 +194,7 @@
     color: var(--color-foreground);
     font-size: var(--text-callout);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .chat__failure p {
@@ -215,7 +215,7 @@
     font-size: var(--text-callout);
     background: var(--color-surface);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     cursor: pointer;
     transition:
       background-color var(--duration-fast) var(--ease-standard),
@@ -257,7 +257,7 @@
     resize: none;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     outline: none;
   }
 

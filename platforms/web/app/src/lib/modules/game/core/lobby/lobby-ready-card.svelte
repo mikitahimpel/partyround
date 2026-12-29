@@ -102,7 +102,7 @@
     padding: var(--space-5);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-xs);
   }
 
@@ -118,7 +118,7 @@
     height: var(--space-2);
     margin-top: var(--space-2);
     background: var(--color-foreground-subtle);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     transition: background-color var(--duration-base) ease;
   }
 
@@ -174,12 +174,6 @@
   @media (min-width: 640px) {
     .ready-card__actions.has-start {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    }
-  }
-
-  @media (min-width: 768px) {
-    .ready-card {
-      padding: var(--space-6);
     }
   }
 </style>

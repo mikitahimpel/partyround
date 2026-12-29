@@ -69,7 +69,7 @@
     padding: var(--space-4);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     box-shadow: var(--shadow-xs);
     animation: podium-card-enter var(--duration-enter) var(--ease-out) both;
     animation-delay: calc(var(--podium-index) * 50ms);
@@ -90,8 +90,6 @@
     font-size: var(--text-micro);
     font-weight: var(--font-weight-semibold);
     line-height: var(--text-micro--line-height);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   .podium-card__rank :global(svg) {
@@ -152,7 +150,7 @@
     font-weight: var(--font-weight-semibold);
     line-height: var(--text-micro--line-height);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .podium-card__score {

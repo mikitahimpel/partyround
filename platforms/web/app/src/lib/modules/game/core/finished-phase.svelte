@@ -76,11 +76,9 @@
 
   .finished-phase__eyebrow {
     color: var(--color-foreground-muted);
-    font-size: var(--text-micro);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--text-micro--line-height);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-callout--line-height);
   }
 
   .finished-phase__title {

@@ -38,7 +38,7 @@
     height: var(--space-8);
     padding: 0 var(--space-1_5) 0 var(--space-2_5);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     background: var(--color-fill);
     color: var(--color-foreground-muted);
     font-size: var(--text-callout);

@@ -82,7 +82,7 @@
     width: var(--space-8);
     height: var(--space-8);
     color: var(--color-foreground-muted);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     transition:
       background-color var(--duration-fast) ease,
       color var(--duration-fast) ease,
@@ -159,7 +159,7 @@
     width: var(--space-1_5);
     height: var(--space-1_5);
     background: currentColor;
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   /* A slow breath says the socket is alive without drawing the eye. */

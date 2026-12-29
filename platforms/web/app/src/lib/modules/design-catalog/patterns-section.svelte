@@ -79,7 +79,7 @@
       <Section title="Your saved rooms" body="list">
         <StateFrame
           status={status as FrameStatus}
-          minBlockSize="calc({ROWS} * var(--row-height))"
+         
           loadingLabel="Loading rooms"
         >
           {#snippet loading()}

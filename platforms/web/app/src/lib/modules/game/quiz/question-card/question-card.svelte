@@ -74,7 +74,7 @@
   .question-card__picture {
     overflow: hidden;
     max-height: 16rem;
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     aspect-ratio: 4 / 3;
   }
 
@@ -87,7 +87,7 @@
     min-width: 0;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-xs);
   }
 

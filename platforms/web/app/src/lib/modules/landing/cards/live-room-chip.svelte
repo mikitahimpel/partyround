@@ -52,7 +52,7 @@
     color: var(--color-foreground);
     background: color-mix(in oklch, var(--color-surface-overlay) 82%, transparent);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     box-shadow: var(--shadow-edge), var(--shadow-lg);
     backdrop-filter: blur(20px) saturate(160%);
   }
@@ -78,7 +78,7 @@
   .chip__status i {
     width: 0.375rem;
     height: 0.375rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .chip__status--live i {
@@ -106,7 +106,7 @@
   .chip__dot {
     width: 0.5rem;
     height: 0.5rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .chip__joined {

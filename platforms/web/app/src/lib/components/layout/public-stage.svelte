@@ -42,7 +42,11 @@
     flex-direction: column;
   }
 
-  .public-stage--auth .public-stage__main {
-    min-height: calc(100dvh - var(--public-header-height));
+  /* On a wide screen the form and its art fill the first screen; on a phone the form is
+     shorter than the screen, and stretching it would push the footer a screen away. */
+  @media (min-width: 960px) {
+    .public-stage--auth .public-stage__main {
+      min-height: calc(100dvh - var(--public-header-height));
+    }
   }
 </style>

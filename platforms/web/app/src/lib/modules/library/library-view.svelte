@@ -1,17 +1,20 @@
 <script lang="ts">
-  import { Plus } from "@lucide/svelte";
+  import { Plus, TriangleAlert } from "@lucide/svelte";
   import { AsyncResult } from "effect/reactivity";
-  import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
+  import { EmptyState } from "@partyround/ui/empty-state";
+  import { Section } from "@partyround/ui/section";
+  import { StateFrame, type FrameStatus } from "@partyround/ui/state-frame";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
   import type { Pack } from "@partyround/protocol-library";
-  import { DelayedLoading } from "$lib/components/delayed-loading";
   import { GameModeId } from "@partyround/schema";
+  import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "./game-prop.svelte";
   import { gameLabel } from "./game-art";
   import PackCard from "./pack-card.svelte";
-  import PageHeader from "./page-header.svelte";
+  import TileGrid from "./tile-grid.svelte";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
 
   const ALL = "all";
 
@@ -30,14 +33,19 @@
   ];
 
   const list = $derived(AsyncResult.isSuccess(packs) ? packs.value : []);
+  const status: FrameStatus = $derived.by(() => {
+    if (AsyncResult.isFailure(packs)) return "error";
+    if (AsyncResult.isInitial(packs)) return "loading";
+    return list.length === 0 ? "empty" : "ready";
+  });
 
   function chooseFilter(value: string) {
     onFilter(GameModeId.literals.find((gameId) => gameId === value));
   }
 </script>
 
-<div class="library">
-  <PageHeader
+<AppPage>
+  <AppPageHeader
     eyebrow={m.library_eyebrow()}
     title={m.library_title()}
     subtitle={m.library_subtitle()}
@@ -51,95 +59,58 @@
         {m.library_new_pack()}
       </Button>
     {/snippet}
-  </PageHeader>
+  </AppPageHeader>
 
-  <SegmentedControl
-    {options}
-    value={filter ?? ALL}
-    label={m.library_filter_label()}
-    onValueChange={chooseFilter}
-    class="library__filter"
-  />
+  <div class="library__filter">
+    <SegmentedControl
+      {options}
+      value={filter ?? ALL}
+      label={m.library_filter_label()}
+      onValueChange={chooseFilter}
+    />
+  </div>
 
-  {#if AsyncResult.isFailure(packs)}
-    <Alert>
-      {m.library_load_failed()}
-      <Button variant="link" onclick={onRetry}>{m.dashboard_rooms_retry()}</Button>
-    </Alert>
-  {:else if AsyncResult.isInitial(packs)}
-    <DelayedLoading>
-      <LoadingState>{m.library_loading()}</LoadingState>
-    </DelayedLoading>
-  {:else if list.length === 0}
-    <section class="library__empty">
-      <h2>{m.library_empty_title()}</h2>
-      <p>{m.library_empty_body()}</p>
-      <div class="library__starters">
-        {#each GameModeId.literals as gameId (gameId)}
-          <a class="library__starter" href="/app/library/new?game={gameId}">
-            <GameProp {gameId} size="sm" />
-            <span>{m.library_new_pack_for({ game: gameLabel(gameId) })}</span>
-          </a>
-        {/each}
-      </div>
-    </section>
-  {:else}
-    <ul class="library__grid">
+  <StateFrame {status} loadingDelayMs={LOADING_REVEAL_DELAY_MS} loadingLabel={m.library_loading()}>
+    {#snippet loading()}
+      <TileGrid minTile="20rem" loading />
+    {/snippet}
+    {#snippet error()}
+      <Section>
+        <EmptyState tone="danger" title={m.library_load_failed()}>
+          {#snippet media()}<TriangleAlert />{/snippet}
+          {#snippet action()}
+            <Button variant="secondary" onclick={onRetry}>{m.dashboard_rooms_retry()}</Button>
+          {/snippet}
+        </EmptyState>
+      </Section>
+    {/snippet}
+    {#snippet empty()}
+      <Section title={m.library_empty_title()} description={m.library_empty_body()}>
+        <TileGrid minTile="14rem">
+          {#each GameModeId.literals as gameId (gameId)}
+            <li>
+              <a class="library__starter" href="/app/library/new?game={gameId}">
+                <GameProp {gameId} size="sm" />
+                <span>{m.library_new_pack_for({ game: gameLabel(gameId) })}</span>
+              </a>
+            </li>
+          {/each}
+        </TileGrid>
+      </Section>
+    {/snippet}
+    <TileGrid minTile="20rem">
       {#each list as pack (pack.id)}
         <li><PackCard {pack} /></li>
       {/each}
-    </ul>
-  {/if}
-</div>
+    </TileGrid>
+  </StateFrame>
+</AppPage>
 
 <style>
-  .library {
-    display: grid;
-    gap: var(--space-6);
-    width: min(100%, calc(var(--app-shell-max-width, 72rem) + 2 * var(--app-shell-gutter, 1rem)));
-    margin-inline: auto;
-    padding: var(--space-6) var(--app-shell-gutter, 1rem) var(--space-16);
-  }
-
-  .library :global(.library__filter) {
-    justify-self: start;
+  /* The filter scrolls sideways on a narrow phone instead of squeezing its labels. */
+  .library__filter {
     max-width: 100%;
     overflow-x: auto;
-  }
-
-  .library__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .library__empty {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-  }
-
-  .library__empty h2 {
-    margin: 0;
-    font-size: var(--text-title-3);
-    font-weight: var(--text-title-3--font-weight);
-  }
-
-  .library__empty p {
-    margin: 0;
-    color: var(--color-foreground-muted);
-  }
-
-  .library__starters {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    gap: var(--space-2);
   }
 
   .library__starter {
@@ -149,20 +120,14 @@
     padding: var(--space-2);
     color: var(--color-foreground);
     font-weight: var(--font-weight-medium);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--card-nested-radius);
     transition: background-color var(--duration-fast) var(--ease-standard);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .library__starter:hover {
-      background: var(--color-surface-raised);
-    }
-  }
-
-  @media (min-width: 960px) {
-    .library {
-      padding-top: var(--space-10);
+      background: var(--color-fill);
     }
   }
 </style>

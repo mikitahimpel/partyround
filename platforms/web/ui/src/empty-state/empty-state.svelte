@@ -53,7 +53,7 @@
     align-content: center;
     justify-items: center;
     min-block-size: 100%;
-    padding: var(--card-padding);
+    padding: var(--space-4) var(--card-padding);
     text-align: center;
   }
   .empty-state[data-layout="row"] {
@@ -69,17 +69,18 @@
     place-items: center;
     color: var(--color-foreground-muted);
   }
-  .empty-state[data-layout="block"] .empty-state__media {
-    width: var(--space-11);
-    height: var(--space-11);
+  /* A bare icon gets a tile in either layout; a game mark or a picture brings its own shape. */
+  .empty-state__media:has(> :global(svg:only-child)) {
+    width: var(--space-10);
+    height: var(--space-10);
     border-radius: var(--control-radius);
     background: var(--color-fill);
   }
-  .empty-state[data-tone="danger"] .empty-state__media {
+  .empty-state[data-tone="danger"] .empty-state__media:has(> :global(svg:only-child)) {
     background: var(--color-danger-soft);
     color: var(--color-danger-text);
   }
-  .empty-state__media :global(svg) {
+  .empty-state__media > :global(svg:only-child) {
     width: var(--space-5);
     height: var(--space-5);
   }

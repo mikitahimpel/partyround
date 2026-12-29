@@ -3,28 +3,31 @@
   import type { RoomStats } from "./rooms-view";
 
   type Props = {
-    stats: RoomStats;
+    /** Null while the rooms load or after they failed: the card keeps its place with a dash. */
+    stats: RoomStats | null;
   };
 
   let { stats }: Props = $props();
+
+  const UNKNOWN = "—";
 </script>
 
 <dl class="dashboard-stats">
   <div class="dashboard-stats__item">
     <dt>{m.dashboard_stats_rooms_hosted_label()}</dt>
     <dd>
-      <span class="dashboard-stats__value">{stats.hosted}</span>
+      <span class="dashboard-stats__value">{stats?.hosted ?? UNKNOWN}</span>
       <span class="dashboard-stats__sub">
-        {m.dashboard_stats_rooms_hosted_sub({ count: stats.open })}
+        {#if stats}{m.dashboard_stats_rooms_hosted_sub({ count: stats.open })}{:else}&nbsp;{/if}
       </span>
     </dd>
   </div>
   <div class="dashboard-stats__item">
     <dt>{m.dashboard_stats_players_seated_label()}</dt>
     <dd>
-      <span class="dashboard-stats__value">{stats.seats}</span>
+      <span class="dashboard-stats__value">{stats?.seats ?? UNKNOWN}</span>
       <span class="dashboard-stats__sub">
-        {m.dashboard_stats_players_seated_sub({ count: stats.hosted })}
+        {#if stats}{m.dashboard_stats_players_seated_sub({ count: stats.hosted })}{:else}&nbsp;{/if}
       </span>
     </dd>
   </div>
@@ -37,13 +40,13 @@
     margin: 0;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   .dashboard-stats__item {
     display: grid;
     gap: var(--space-1);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--card-padding);
   }
 
   .dashboard-stats__item + .dashboard-stats__item {

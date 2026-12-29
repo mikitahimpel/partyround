@@ -1,8 +1,9 @@
 <script lang="ts">
   import { Sparkles } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
+  import { Field } from "@partyround/ui/field";
   import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
+  import { Section } from "@partyround/ui/section";
   import type { GameModeId } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
 
@@ -22,88 +23,111 @@
 
   let topic = $state("");
   let size = $state<number | undefined>(undefined);
+  // The button stays enabled; pressing it without a topic says what is missing.
+  let missingTopic = $state(false);
 
   const shownSize = $derived(size ?? DEFAULT_SIZES[gameId]);
 
+  function setSize(value: string) {
+    size = Number.parseInt(value, 10) || undefined;
+  }
+
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (topic.trim() === "" || busy) return;
-    onGenerate(topic.trim(), shownSize);
+    if (busy) return;
+    const trimmed = topic.trim();
+    missingTopic = trimmed === "";
+    if (missingTopic) return;
+    onGenerate(trimmed, shownSize);
   }
 </script>
 
-<form class="generate" onsubmit={submit}>
-  <div class="generate__head">
-    <Sparkles aria-hidden="true" />
-    <span>{m.library_generate_title()}</span>
-  </div>
-  <p class="generate__hint">{m.library_generate_hint()}</p>
-  <div class="generate__row">
-    <div class="generate__field">
-      <Label for="generate-topic">{m.library_generate_topic_label()}</Label>
-      <Input id="generate-topic" bind:value={topic} placeholder={m.library_generate_topic_placeholder()} />
+<form onsubmit={submit} novalidate>
+  <Section
+    variant="dashed"
+    level={3}
+    title={m.library_generate_title()}
+    description={m.library_generate_hint()}
+  >
+    {#snippet media()}<Sparkles aria-hidden="true" class="generate__icon" />{/snippet}
+    <div class="generate__row">
+      <Field
+        id="generate-topic"
+        label={m.library_generate_topic_label()}
+        error={missingTopic ? m.library_generate_topic_required() : undefined}
+        class="generate__topic"
+      >
+        {#snippet children(attributes)}
+          <Input
+            {...attributes}
+            bind:value={topic}
+            oninput={() => (missingTopic = false)}
+            placeholder={m.library_generate_topic_placeholder()}
+          />
+        {/snippet}
+      </Field>
+      {#if gameId !== "signal"}
+        <Field id="generate-size" label={m.library_generate_size_label()} class="generate__size">
+          {#snippet children(attributes)}
+            <Input
+              {...attributes}
+              type="number"
+              min="3"
+              max="30"
+              value={shownSize}
+              oninput={(event) => setSize(event.currentTarget.value)}
+            />
+          {/snippet}
+        </Field>
+      {/if}
+      <Button type="submit" variant="secondary" disabled={busy} class="generate__submit">
+        {busy ? m.library_generate_busy() : m.library_generate_action()}
+      </Button>
     </div>
-    {#if gameId !== "signal"}
-      <div class="generate__field generate__field--size">
-        <Label for="generate-size">{m.library_generate_size_label()}</Label>
-        <Input
-          id="generate-size"
-          type="number"
-          min="3"
-          max="30"
-          value={shownSize}
-          oninput={(event) => (size = Number.parseInt(event.currentTarget.value, 10) || undefined)}
-        />
-      </div>
-    {/if}
-    <Button type="submit" variant="secondary" disabled={busy || topic.trim() === ""}>
-      {busy ? m.library_generate_busy() : m.library_generate_action()}
-    </Button>
-  </div>
+  </Section>
 </form>
 
 <style>
-  .generate {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    background: var(--color-surface-raised);
-    border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-xl);
+  :global(.generate__icon) {
+    width: var(--space-5);
+    height: var(--space-5);
+    color: var(--color-accent-text);
   }
 
-  .generate__head {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    font-weight: var(--font-weight-medium);
-  }
-
-  .generate__head :global(svg) {
-    width: var(--space-4);
-    height: var(--space-4);
-  }
-
-  .generate__hint {
-    margin: 0;
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-  }
-
+  /* The button sits on the inputs' line; an error under the topic grows the row downwards. */
   .generate__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: flex-end;
-  }
-
-  .generate__field {
     display: grid;
-    flex: 1 1 14rem;
-    gap: var(--space-1);
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-3);
+    align-items: start;
   }
 
-  .generate__field--size {
-    flex: 0 0 6rem;
+  .generate__row:not(:has(:global(.generate__size))) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .generate__row :global(.generate__size) {
+    width: 6rem;
+  }
+
+  /* Label height plus the field gap puts the button level with the inputs. */
+  .generate__row :global(.generate__submit) {
+    margin-top: calc(var(--text-callout--line-height) + var(--field-gap));
+  }
+
+  @media (max-width: 479px) {
+    .generate__row,
+    .generate__row:not(:has(:global(.generate__size))) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .generate__row :global(.generate__topic) {
+      grid-column: 1 / -1;
+    }
+
+    .generate__row:not(:has(:global(.generate__size))) :global(.generate__submit) {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
   }
 </style>

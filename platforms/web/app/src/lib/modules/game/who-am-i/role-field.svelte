@@ -89,7 +89,7 @@
   .role-field__row :global(.role-field__input) {
     --input-height: var(--space-11);
     height: var(--space-11);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     font-size: var(--text-body-lg);
   }
 

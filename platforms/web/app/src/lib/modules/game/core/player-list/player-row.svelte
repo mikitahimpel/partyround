@@ -28,7 +28,7 @@
     {/if}
   </span>
   {#if player.isAdmin}
-    <Badge variant="outline" aria-label={m.game_player_list_host_aria()}>
+    <Badge variant="neutral" aria-label={m.game_player_list_host_aria()}>
       {m.game_player_list_host_pill()}
     </Badge>
   {/if}
@@ -48,7 +48,7 @@
     gap: var(--space-3);
     min-height: var(--space-11);
     padding: var(--space-1_5) var(--space-2);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .player-row.is-current {

@@ -54,7 +54,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     background: var(--color-fill);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     animation: chat-transcript-in var(--duration-base) var(--ease-out);
   }
 
@@ -73,7 +73,7 @@
     width: var(--space-1_5);
     height: var(--space-1_5);
     background: var(--color-foreground-subtle);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     animation: chat-transcript-dot 1.1s ease-in-out infinite;
   }
 

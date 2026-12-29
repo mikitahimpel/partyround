@@ -133,7 +133,7 @@
     height: var(--space-1_5);
     overflow: hidden;
     background: var(--color-fill);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .written__bar span {
