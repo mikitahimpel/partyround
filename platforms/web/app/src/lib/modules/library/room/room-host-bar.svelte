@@ -1,23 +1,22 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { Exit } from "effect";
+  import { Effect, Exit } from "effect";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import {
-    nextGameAtom,
-    previousGameAtom,
-    roomAtom,
     anyRoomSession,
+    hostPressAtom,
+    type HostDialogShape,
     type RoomKey,
   } from "@partyround/client-session";
-  import { hostControlsFor, pressOf } from "@partyround/client-display";
-  import type { HostControl, NightMove, RoomCommand } from "@partyround/game-sdk";
+  import { hostControlsFor } from "@partyround/client-display";
+  import type { HostControl } from "@partyround/game-sdk";
   import type { Room } from "@partyround/schema";
   import { Button } from "@partyround/ui/button";
   import { toast } from "@partyround/ui/toast";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
-  import { barControls, confirmText, runHostStep } from "./host-bar";
+  import { barControls, confirmText } from "./host-bar";
 
   type Props = { room: Room; roomKey: RoomKey };
 
@@ -28,10 +27,7 @@
   const sessions = untrack(() => anyRoomSession(room.mode));
   const registry = getAtomRegistry();
   const live = fromAtom(sessions.liveRoom(key), registry);
-  const roomAction = useAtomAction(sessions.sendRoom(key), registry);
-  const gameAction = useAtomAction(sessions.sendGame(key), registry);
-  const nextGame = useAtomAction(nextGameAtom);
-  const previousGame = useAtomAction(previousGameAtom);
+  const hostPress = useAtomAction(hostPressAtom, registry);
 
   const locale = getLocale();
   const controls = $derived(
@@ -39,39 +35,23 @@
   );
   let busy = $state(false);
 
-  function failed(cause: Parameters<typeof causeMessage>[0]) {
-    toast.error(causeMessage(cause, m.room_action_failed()));
-    return false;
-  }
-
-  async function sendRoom(command: RoomCommand) {
-    const exit = await roomAction.trigger(command);
-    return Exit.isFailure(exit) ? failed(exit.cause) : true;
-  }
-
-  async function sendGame(action: unknown) {
-    const exit = await gameAction.trigger(action);
-    return Exit.isFailure(exit) ? failed(exit.cause) : true;
-  }
-
-  async function moveNight(move: NightMove) {
-    const mutation = move === "Previous" ? previousGame : nextGame;
-    const exit = await mutation.trigger({ params: { code: room.code } });
-    if (Exit.isFailure(exit)) return failed(exit.cause);
-    registry.refresh(roomAtom(room.code));
-    return true;
-  }
+  // The browser's own alert, Cancel included, and a toast for a step that has to wait.
+  const dialog: HostDialogShape = {
+    confirm: (confirm) => Effect.sync(() => window.confirm(confirmText(confirm, locale))),
+    explain: (message) => Effect.sync(() => void toast(message[locale])),
+  };
 
   async function press(control: HostControl<unknown>) {
-    const pressed = pressOf(control);
-    if (pressed._tag === "Explain") {
-      toast(pressed.message[locale]);
-      return;
-    }
-    if (pressed._tag === "Confirm" && !window.confirm(confirmText(pressed.confirm, locale))) return;
     busy = true;
-    await runHostStep(pressed.step, { room: sendRoom, game: sendGame, night: moveNight });
+    const exit = await hostPress.trigger({
+      mode: room.mode,
+      key,
+      roomCode: room.code,
+      control,
+      dialog,
+    });
     busy = false;
+    if (Exit.isFailure(exit)) toast.error(causeMessage(exit.cause, m.room_action_failed()));
   }
 </script>
 

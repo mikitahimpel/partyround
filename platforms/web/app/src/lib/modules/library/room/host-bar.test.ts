@@ -7,7 +7,7 @@ import {
   secondaryControl,
   type HostControls,
 } from "@partyround/game-sdk";
-import { barControls, confirmText, runHostStep } from "./host-bar";
+import { barControls, confirmText } from "./host-bar";
 
 const label = { en: "Label", ru: "Метка" };
 
@@ -29,19 +29,6 @@ describe("host bar", () => {
       "close-question",
       "end-game",
     ]);
-  });
-
-  it("sends room and game steps over the socket and the night's over HTTP", async () => {
-    const sent: Array<string> = [];
-    const send = {
-      room: async (command: { readonly _tag: string }) => sent.push(`room:${command._tag}`) > 0,
-      game: async (action: unknown) => sent.push(`game:${String(action)}`) > 0,
-      night: async (move: string) => sent.push(`night:${move}`) > 0,
-    };
-    await runHostStep(hostRoomStep({ _tag: "Resume" }), send);
-    await runHostStep(hostGameStep("NextQuestion"), send);
-    await runHostStep(hostNightStep("Previous"), send);
-    expect(sent).toEqual(["room:Resume", "game:NextQuestion", "night:Previous"]);
   });
 
   it("asks in the reader's language", () => {

@@ -107,6 +107,7 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     Atom.map(session(key), (state) => state.loadedPack),
   );
 
+  // Sends over the room's open socket; any atom runtime may call it, the socket's own runs it.
   const send = (key: RoomKey, message: ClientMessage<GameAction<G>>, get: Atom.FnContext) =>
     get.result(link(key)).pipe(Effect.flatMap((opened) => opened.request(message)));
 
@@ -118,7 +119,18 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     sessionRuntime.fn((command: RoomCommand, get) => send(key, { _tag: "Room", command }, get)),
   );
 
-  return { session, connection, model, liveRoom, phase, loadedPack, switched, sendGame, sendRoom };
+  return {
+    session,
+    connection,
+    model,
+    liveRoom,
+    phase,
+    loadedPack,
+    switched,
+    send,
+    sendGame,
+    sendRoom,
+  };
 };
 
 export type RoomSessionAtoms<G extends AnyGameDefinition, Model> = ReturnType<

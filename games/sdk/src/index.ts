@@ -25,4 +25,5 @@ export * from "./display/display-event";
 export * from "./display/display-view";
 export { ImageInput, ImageRef, ImageRequest, type ImageId } from "@partyround/schema";
 export * from "./host/host-control";
+export * from "./host/host-press";
 export * from "./host/room-host-controls";
