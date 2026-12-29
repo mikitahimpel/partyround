@@ -24,14 +24,14 @@
   .who-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+    gap: var(--page-gap);
     min-width: 0;
   }
 
   .who-layout__main {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--page-gap);
     min-width: 0;
   }
 
@@ -42,9 +42,8 @@
 
   @media (min-width: 1024px) {
     .who-layout.has-aside {
-      grid-template-columns: minmax(0, 1fr) 18rem;
+      grid-template-columns: minmax(0, 1fr) var(--rail-width);
       align-items: start;
-      gap: var(--space-8);
     }
 
     .who-layout__aside {

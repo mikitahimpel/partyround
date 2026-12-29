@@ -19,13 +19,7 @@
   .game-phase {
     display: grid;
     min-width: 0;
-    gap: var(--space-4);
-  }
-
-  @media (min-width: 1024px) {
-    .game-phase {
-      gap: var(--space-6);
-    }
+    gap: var(--page-gap);
   }
 
   .game-phase > :global(.game-phase-header) {

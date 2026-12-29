@@ -86,8 +86,11 @@
     gap: var(--space-0_5);
   }
 
+  /* Rows read below the card's title-3 heading: the body role, not the inherited 16px. */
   .prepare__name {
+    font-size: var(--text-body);
     font-weight: var(--font-weight-medium);
+    line-height: var(--text-body--line-height);
   }
 
   .prepare__body {

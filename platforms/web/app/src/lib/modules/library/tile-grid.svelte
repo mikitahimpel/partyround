@@ -9,16 +9,29 @@
     loading?: boolean;
     /** How many skeleton tiles to draw: what the list held last time. */
     skeletonCount?: number;
+    /** A fixed set of tiles (the empty state's games) spreads across the whole row; a list keeps
+        empty columns so one tile stays tile-sized. */
+    stretch?: boolean;
     children?: Snippet;
   };
 
   const SKELETON_TILES = 3;
 
-  let { minTile, loading = false, skeletonCount = SKELETON_TILES, children }: Props = $props();
+  let {
+    minTile,
+    loading = false,
+    skeletonCount = SKELETON_TILES,
+    stretch = false,
+    children,
+  }: Props = $props();
 </script>
 
 <!-- Library and game-night tiles: one grid, and a skeleton of the same tiles while loading. -->
-<ul class="tile-grid" style:--tile-min={minTile} aria-hidden={loading || undefined}>
+<ul
+  class={["tile-grid", { "is-stretched": stretch }]}
+  style:--tile-min={minTile}
+  aria-hidden={loading || undefined}
+>
   {#if loading}
     {#each { length: skeletonCount }, index (index)}
       <li class="tile-grid__skeleton">
@@ -45,6 +58,10 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .tile-grid.is-stretched {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min)), 1fr));
   }
 
   .tile-grid__skeleton {

@@ -37,7 +37,9 @@
     </a>
     {#if guest}
       <nav class="app-topbar__nav">
-        <a href="/signup" class="app-topbar__quiet-link">{m.nav_create_account()}</a>
+        <Button variant="ghost" size="sm" href="/signup" class="app-topbar__btn">
+          {m.nav_create_account()}
+        </Button>
         <LanguageSwitcher />
         <span class="app-topbar__divider" aria-hidden="true"></span>
         <Button
@@ -88,6 +90,15 @@
     color: var(--color-foreground-muted) !important;
     font-size: var(--text-callout) !important;
     gap: var(--space-2) !important;
+  }
+
+  /* A finger needs the 44px every touch control gets (--control-height-md on coarse pointers). */
+  @media (pointer: coarse) {
+    :global(.app-topbar__btn) {
+      height: var(--control-height-md) !important;
+      min-width: var(--control-height-md);
+      justify-content: center;
+    }
   }
 
   :global(.app-topbar__btn:hover) {
@@ -166,21 +177,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-0_5);
-  }
-
-  /* Signing up is an offer, not the guest's task in the room: plain text, no button chrome. */
-  .app-topbar__quiet-link {
-    padding-inline: var(--space-2);
-    color: var(--color-foreground-subtle);
-    font-size: var(--text-callout);
-    text-decoration: underline;
-    text-decoration-color: var(--color-border-strong);
-    text-underline-offset: 0.2em;
-    white-space: nowrap;
-  }
-
-  .app-topbar__quiet-link:hover {
-    color: var(--color-foreground);
   }
 
   .app-topbar__divider {

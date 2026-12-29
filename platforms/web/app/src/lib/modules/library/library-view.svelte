@@ -100,7 +100,7 @@
     {/snippet}
     {#snippet empty()}
       <Section title={m.library_empty_title()} description={m.library_empty_body()}>
-        <TileGrid minTile="14rem">
+        <TileGrid minTile="14rem" stretch>
           {#each GameModeId.literals as gameId (gameId)}
             <li>
               <a class="library__starter" href="/app/library/new?game={gameId}">

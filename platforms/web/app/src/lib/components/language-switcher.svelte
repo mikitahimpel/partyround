@@ -13,6 +13,7 @@
     setLocale,
     type Locale,
   } from "$lib/paraglide/runtime";
+  import * as m from "$lib/paraglide/messages";
 
   const labels: Record<Locale, string> = {
     en: "English",
@@ -34,7 +35,7 @@
         {...props}
         variant="ghost"
         size="sm"
-        aria-label="Change language"
+        aria-label={m.nav_change_language()}
         class="app-topbar__btn"
       >
         <Languages class="lang-switcher__icon" strokeWidth={1.75} />

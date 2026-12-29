@@ -64,8 +64,10 @@
 </aside>
 
 <style>
+  /* minmax(0, 1fr): a long name truncates in its row instead of widening the rail. */
   .presence-rail {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     min-width: 0;
     padding: var(--space-4) var(--space-3) var(--space-3);

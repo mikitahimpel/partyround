@@ -79,13 +79,13 @@
 
   @media (min-width: 960px) {
     .dashboard {
-      grid-template-columns: minmax(0, 1fr) 22rem;
+      grid-template-columns: minmax(0, 1fr) var(--rail-width);
       grid-template-rows: auto auto 1fr;
       grid-template-areas:
         "header header"
         "rooms create"
         "rooms rail";
-      column-gap: var(--space-8);
+      column-gap: var(--page-gap);
     }
 
     .dashboard__stats {
