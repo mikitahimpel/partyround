@@ -112,7 +112,7 @@
     max-block-size: 12rem;
     inline-size: auto;
     max-inline-size: 100%;
-    border-radius: var(--radius-md);
+    border-radius: var(--card-nested-radius);
   }
 
   .outline-question__options {
