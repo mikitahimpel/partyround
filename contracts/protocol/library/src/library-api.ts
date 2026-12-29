@@ -118,6 +118,12 @@ const roomEndpoints = [
     success: Room,
     error: ApiErrors,
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  // The room keeps every game of the night it left, so stepping back returns to it as it was.
+  HttpApiEndpoint.post("previousGame", "/rooms/:code/previous-game", {
+    params: RoomCodeParams,
+    success: Room,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
 ] as const;
 
 // Every library item belongs to one registered user; another user's item answers 404. Content is

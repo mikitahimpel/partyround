@@ -1,17 +1,20 @@
-import { Effect, Option, Schema } from "effect";
+import { Clock, Effect, Option, Schema } from "effect";
 import {
   applySetup,
   displaySwitched,
+  findSeat,
   makeDisplayEventSchema,
   makeServerMessageSchema,
+  pauseTimers,
+  resumeTimers,
   type RoomState,
   type Seat,
 } from "@partyround/game-sdk";
 import { gameFor, setupActions } from "@partyround/games";
 import type { RoomPack } from "@partyround/schema";
-import type { RoomSetupRequest } from "@partyround/server-room-contract";
+import type { NightMove, RoomSetupRequest } from "@partyround/server-room-contract";
 import type { RoomRecord } from "./game-codecs";
-import { commitRoom, roomContext } from "./room-apply";
+import { commitRoom, roomContext, scheduleAlarm } from "./room-apply";
 import { RoomConnections, Viewer } from "./room-connections";
 import { PackRefused } from "./room-errors";
 import { RoomStore, type StoredRoom } from "./room-store";
@@ -93,16 +96,87 @@ const announceSwitch = Effect.fn("announceSwitch")(function* (mode: string) {
   }
 });
 
-// The table stays seated and goes back to the lobby of the next game, with its pack waiting.
+// A game set aside keeps its clock still: its pending timers wait with the moment they stopped.
+const setAside = (record: RoomRecord, now: number): RoomRecord => {
+  if (record.timers.length === 0) return record;
+  return { ...record, timers: [], paused: pauseTimers(record.timers, now) };
+};
+
+// The players who are here now keep their presence in the game they return to. A countdown that
+// was running when the game was set aside starts over from the lobby.
+const returningSeats = (shelved: ReadonlyArray<Seat>, present: ReadonlyArray<Seat>) =>
+  shelved.map((seat) => ({
+    ...seat,
+    presence: findSeat(present, seat.playerId)?.presence ?? "offline",
+  }));
+
+const returningRoom = (
+  room: RoomState<unknown>,
+  present: ReadonlyArray<Seat>,
+): RoomState<unknown> => {
+  const seats = returningSeats(room.seats, present);
+  if (room._tag === "Starting") return { _tag: "Lobby", seats: seats.map(toLobbySeat) };
+  return { ...room, seats };
+};
+
+const bringBack = (record: RoomRecord, present: ReadonlyArray<Seat>, now: number): RoomRecord => {
+  const room = returningRoom(record.room, present);
+  const { paused, ...rest } = record;
+  if (room._tag !== "Playing" || paused === undefined) return { ...record, room };
+  return { ...rest, room, timers: [...record.timers, ...resumeTimers(paused, now)] };
+};
+
+const freshGame = (request: RoomSetupRequest, current: Option.Option<StoredRoom>) =>
+  Effect.gen(function* () {
+    const definition = gameFor(request.pack.gameId);
+    const config = yield* Schema.decodeUnknownEffect(definition.schemas.config)(
+      request.opening.settings,
+    ).pipe(Effect.orDie);
+    const setup = setupActions(request.pack, request.round);
+    const record: RoomRecord = { config, room: lobbyOf(current), timers: [], setup };
+    return { definition, record } satisfies StoredRoom;
+  });
+
+const shelveCurrent = Effect.fn("shelveCurrent")(function* (
+  current: Option.Option<StoredRoom>,
+  move: NightMove,
+  now: number,
+) {
+  if (Option.isNone(current)) return;
+  const store = yield* RoomStore;
+  const stored = current.value;
+  yield* store.shelve(move.leaving, { ...stored, record: setAside(stored.record, now) });
+});
+
+const returningGame = Effect.fn("returningGame")(function* (
+  current: Option.Option<StoredRoom>,
+  move: NightMove,
+  now: number,
+) {
+  const store = yield* RoomStore;
+  const shelved = yield* store.takeShelved(move.entering);
+  const present = Option.match(current, {
+    onNone: () => [],
+    onSome: (stored) => stored.record.room.seats,
+  });
+  return Option.map(shelved, (stored) => ({
+    ...stored,
+    record: bringBack(stored.record, present, now),
+  }));
+});
+
+// The table stays seated. In a game night the game it leaves is set aside, and a game it
+// returns to comes back as it was; any other game opens its lobby with its pack waiting.
 export const switchGame = Effect.fn("switchGame")(function* (request: RoomSetupRequest) {
   const store = yield* RoomStore;
+  const now = yield* Clock.currentTimeMillis;
   const current = yield* store.load();
-  const definition = gameFor(request.pack.gameId);
-  const config = yield* Schema.decodeUnknownEffect(definition.schemas.config)(
-    request.opening.settings,
-  ).pipe(Effect.orDie);
-  const setup = setupActions(request.pack, request.round);
-  const record: RoomRecord = { config, room: lobbyOf(current), timers: [], setup };
-  yield* store.save({ definition, record });
-  yield* announceSwitch(definition.id);
+  const move = request.move;
+  if (move !== undefined) yield* shelveCurrent(current, move, now);
+  const returning =
+    move === undefined ? Option.none<StoredRoom>() : yield* returningGame(current, move, now);
+  const next = Option.isSome(returning) ? returning.value : yield* freshGame(request, current);
+  yield* store.save(next);
+  yield* scheduleAlarm(next);
+  yield* announceSwitch(next.definition.id);
 });

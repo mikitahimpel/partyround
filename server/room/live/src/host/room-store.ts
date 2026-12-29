@@ -45,11 +45,13 @@ export class RoomStore extends Context.Service<RoomStore>()("RoomStore", {
       return Option.some(stored);
     });
 
-    const save = Effect.fn("RoomStore.save")(function* (room: StoredRoom) {
+    const encodeRecord = (room: StoredRoom) => {
       const recordJson = Schema.fromJsonString(codecsFor(room.definition).record);
-      const encoded = yield* Schema.encodeEffect(recordJson)(room.record).pipe(
-        Effect.mapError(toStoreError),
-      );
+      return Schema.encodeEffect(recordJson)(room.record).pipe(Effect.mapError(toStoreError));
+    };
+
+    const save = Effect.fn("RoomStore.save")(function* (room: StoredRoom) {
+      const encoded = yield* encodeRecord(room);
       yield* ensureTable;
       const mode = room.definition.id;
       yield* sql`INSERT INTO room_record (id, mode, record) VALUES (1, ${mode}, ${encoded})
@@ -58,7 +60,35 @@ export class RoomStore extends Context.Service<RoomStore>()("RoomStore", {
       );
     });
 
-    return { load, save };
+    // A game night sets each game it leaves aside here, by its position in the night.
+    const ensureShelf = sql`CREATE TABLE IF NOT EXISTS room_shelf (
+      slot INTEGER PRIMARY KEY,
+      mode TEXT NOT NULL,
+      record TEXT NOT NULL
+    )`.pipe(Effect.mapError(toStoreError));
+
+    const shelve = Effect.fn("RoomStore.shelve")(function* (slot: number, room: StoredRoom) {
+      const encoded = yield* encodeRecord(room);
+      yield* ensureShelf;
+      const mode = room.definition.id;
+      yield* sql`INSERT INTO room_shelf (slot, mode, record) VALUES (${slot}, ${mode}, ${encoded})
+        ON CONFLICT(slot) DO UPDATE SET mode = excluded.mode, record = excluded.record`.pipe(
+        Effect.mapError(toStoreError),
+      );
+    });
+
+    const takeShelved = Effect.fn("RoomStore.takeShelved")(function* (slot: number) {
+      yield* ensureShelf;
+      const rows = yield* sql`SELECT mode, record FROM room_shelf WHERE slot = ${slot}`.pipe(
+        Effect.mapError(toStoreError),
+      );
+      if (rows.length === 0) return Option.none<StoredRoom>();
+      const stored = yield* decodeRow(rows[0]).pipe(Effect.mapError(toStoreError));
+      yield* sql`DELETE FROM room_shelf WHERE slot = ${slot}`.pipe(Effect.mapError(toStoreError));
+      return Option.some(stored);
+    });
+
+    return { load, save, shelve, takeShelved };
   }),
 }) {
   static readonly layer = Layer.effect(RoomStore, RoomStore.make);

@@ -177,6 +177,27 @@ describe("room machine", () => {
     expect(finished._tag).toBe("Finished");
   });
 
+  it("lets the host resume a finished game exactly where it ended", () => {
+    const playing = applyAll(startedRoom);
+    const bumped = Result.getOrThrow(
+      apply(playing, playerInput(playing, "guest", { _tag: "Bump" })),
+    ).state;
+    const finished = Result.getOrThrow(apply(bumped, { _tag: "End", playerId: "host" })).state;
+    expect(rejection(finished, { _tag: "Resume", playerId: "guest" })).toBe("NotHost");
+    const resumed = Result.getOrThrow(apply(finished, { _tag: "Resume", playerId: "host" }));
+    expect(resumed.state).toEqual({ ...bumped, _tag: "Playing" });
+    expect(resumed.events).toEqual([{ _tag: "GameResumed" }]);
+  });
+
+  it("resumes only a finished game", () => {
+    expect(rejection(applyAll(startedRoom), { _tag: "Resume", playerId: "host" })).toBe(
+      "WrongPhase",
+    );
+    expect(rejection(applyAll(hostAndGuest), { _tag: "Resume", playerId: "host" })).toBe(
+      "WrongPhase",
+    );
+  });
+
   it("derives the actor role from the seat, not from the client", () => {
     const state = applyAll(startedRoom);
     expect(playerInput(state, "guest", { _tag: "Bump" })).toMatchObject({
