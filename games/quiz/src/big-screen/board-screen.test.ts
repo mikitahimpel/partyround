@@ -78,7 +78,7 @@ describe("quiz board on the big screen", () => {
         ],
       }),
     ]);
-    expect(quizEyebrow(choosing, "ru")).toBe("Табло раунда 1");
+    expect(quizEyebrow(choosing, "ru")).toBe("Сетка тем · раунд 1");
   });
 
   it("reads a board question's theme and price above it", () => {
@@ -86,7 +86,7 @@ describe("quiz board on the big screen", () => {
     expect(heading.title).toBe("Film for 200");
     expect(heading.detail).toBe("Film · 200");
     expect(heading.prop?.counter).toEqual({ current: 2, total: 3 });
-    expect(quizEyebrow(answering, "en")).toBe("Round 1 board");
+    expect(quizEyebrow(answering, "en")).toBe("Round 1 topic grid");
   });
 });
 

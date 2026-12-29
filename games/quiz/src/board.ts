@@ -1,5 +1,8 @@
 import type { QuizTeam } from "@partyround/schema";
 
+// The code calls it a board; players and the round setting know it as a topic grid
+// («Сетка тем»), which keeps it apart from the standalone Board game («Табло»).
+
 // A question that sets no points of its own is worth this much, on the board as everywhere.
 export const DEFAULT_QUESTION_POINTS = 10;
 // A question without a pack round belongs to the first one.

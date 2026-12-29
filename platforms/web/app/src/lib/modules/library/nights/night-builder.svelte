@@ -97,9 +97,9 @@
               </Select>
             {/if}
             {#if round.gameId === "quiz"}
-              <label class="round__board">
-                <input type="checkbox" bind:checked={round.board} />
-                <span>{m.nights_board_label()}</span>
+              <label class="round__topic-grid">
+                <input type="checkbox" bind:checked={round.topicGrid} />
+                <span>{m.nights_topic_grid_label()}</span>
               </label>
             {/if}
             {#if round.gameId === "signal"}
@@ -263,7 +263,7 @@
     justify-self: start;
   }
 
-  .round__board {
+  .round__topic-grid {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
@@ -273,7 +273,7 @@
     cursor: pointer;
   }
 
-  .round__board input {
+  .round__topic-grid input {
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;

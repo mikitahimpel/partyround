@@ -9,7 +9,7 @@ const ID_MAX_LENGTH = 64;
 const QUESTION_MAX_LENGTH = 300;
 const LABEL_MAX_LENGTH = 120;
 const EXPLANATION_MAX_LENGTH = 500;
-// A theme heads a board column, so it stays short enough for a TV square.
+// A theme heads a topic-grid column, so it stays short enough for a TV square.
 const CATEGORY_MAX_LENGTH = 40;
 const MIN_CHOICE_OPTIONS = 2;
 const MAX_OPTIONS = 8;
@@ -117,9 +117,10 @@ export type QuizPackContent = typeof QuizPackContent.Type;
 export const QuizPackInput = makePackSchemas(ImageInput).content;
 
 export const QuizRoundSettings = Schema.Struct({
-  board: Schema.optional(Schema.Boolean).annotate({
+  topicGrid: Schema.optional(Schema.Boolean).annotate({
     description:
-      "Play the round as a board: teams take turns picking a theme and a price on their phones",
+      "Play the round as a topic grid (RU «Сетка тем»): teams take turns picking a theme and " +
+      "a price on their phones",
   }),
 });
 export type QuizRoundSettings = typeof QuizRoundSettings.Type;
@@ -137,7 +138,7 @@ export const toConfigure = (
   {
     _tag: "Configure",
     questions: Arr.sort(content.questions, byRound),
-    ...(settings.board === true ? { board: true } : {}),
+    ...(settings.topicGrid === true ? { board: true } : {}),
   },
 ];
 
@@ -155,7 +156,7 @@ Each question has:
 - difficulty: easy, medium, hard or mixed. Mix them, easiest first.
 - round (optional, 1–${MAX_ROUND}): groups questions into rounds; rounds play in order.
 - category (optional, at most ${CATEGORY_MAX_LENGTH} characters): the question's theme, such as
-  "Cinema". A board round shows one column per theme; keep the theme out of the question text.
+  "Cinema". A topic-grid round shows one column per theme; keep the theme out of the question text.
 - points (optional, 0–${MAX_POINTS}): what a correct answer scores, 10 if left out.
 - explanation (optional): one line shown after the answer.
 - image (optional, on a question or on any option of a choice question): a picture shown with
@@ -164,9 +165,9 @@ Each question has:
   the label as the answer text. Pictures are optional: every question still reads without one.
 Write everything in the pack's language. Avoid trick questions and answers that age fast.
 
-Board rounds (round setting board: true): the questions of one pack round lay out as a board,
-theme × price, and teams take turns picking a square. For a board, give every question a category
-and points, with the same prices in every theme: for example 4–6 themes × 5 questions at
+Topic-grid rounds («Сетка тем», round setting topicGrid: true): the questions of one pack
+round lay out as a grid, theme × price, and teams take turns picking a square. For a topic grid,
+give every question a category and points, with the same prices in every theme: for example 4–6 themes × 5 questions at
 100–500, and a second round at 200–1000.`;
 
 export const QuizContent = defineContent({

@@ -53,7 +53,7 @@ const copy: Localized<QuizCopy> = {
     planningTitle: "The host is choosing questions",
     planningDetail: "Phones at the ready: the first question lands here.",
     picks: (name) => `${name} picks a question`,
-    board: (round) => `Round ${round} board`,
+    board: (round) => `Round ${round} topic grid`,
     otherTheme: "Questions",
   },
   ru: {
@@ -66,7 +66,7 @@ const copy: Localized<QuizCopy> = {
     planningTitle: "Ведущий выбирает вопросы",
     planningDetail: "Телефоны наготове: первый вопрос появится здесь.",
     picks: (name) => `Выбирает ${name}`,
-    board: (round) => `Табло раунда ${round}`,
+    board: (round) => `Сетка тем · раунд ${round}`,
     otherTheme: "Вопросы",
   },
 };
@@ -124,7 +124,7 @@ export const rightLabel = (
   locale: UiLocale,
 ): string => copy[locale].right(rightCount(view, questionId), players);
 
-/** A board question's theme and price, "Cinema · 300", read above the question. */
+/** A topic-grid question's theme and price, "Cinema · 300", read above the question. */
 const boardDetail = (
   question: PublicQuizQuestion | undefined,
   model: QuizModel,
@@ -135,7 +135,7 @@ const boardDetail = (
   return `${question.category ?? copy[locale].otherTheme} · ${price}`;
 };
 
-// A board counts the squares of its round played so far; a plain quiz counts its questions.
+// A topic grid counts the squares of its round played so far; a plain quiz counts its questions.
 const counterOf = (view: Answering, model: QuizModel) => {
   if (model.board === undefined) return { current: view.index + 1, total: view.questions.length };
   const cells = model.board.columns.flatMap((column) => column.cells);
@@ -198,7 +198,7 @@ const cellState = (played: boolean, picked: boolean) => {
   return played ? "played" : "open";
 };
 
-/** The board as the big screen draws it: a column per theme, a square per price. */
+/** The topic grid as the big screen draws it: a column per theme, a square per price. */
 export const boardColumnsOf = (
   board: BoardModel,
   openId: string | undefined,
@@ -229,7 +229,7 @@ const choosingScreen = (view: Choosing, scene: Scene): StageScreen => {
   });
 };
 
-// A board round sums up its own squares in the order they were picked; a plain quiz its list.
+// A topic-grid round sums up its own squares in the order they were picked; a plain quiz its list.
 const roundQuestions = (view: RoundOver): ReadonlyArray<PublicQuizQuestion> => {
   if (view.board === undefined) return view.questions;
   const played = view.board.played.flatMap((id) =>

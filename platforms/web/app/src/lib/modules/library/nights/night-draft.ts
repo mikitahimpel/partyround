@@ -8,8 +8,8 @@ export interface DraftRound {
   gameId: GameModeId;
   packId: string;
   cycles?: number;
-  /** A quiz round played as a board of themes and prices. */
-  board?: boolean;
+  /** A quiz round played as a topic grid of themes and prices. */
+  topicGrid?: boolean;
 }
 
 export interface NightForm {
@@ -42,8 +42,10 @@ const cyclesOf = (settings: object | undefined) =>
     ? { cycles: settings.cycles }
     : {};
 
-const boardOf = (settings: object | undefined) =>
-  settings !== undefined && "board" in settings && settings.board === true ? { board: true } : {};
+const topicGridOf = (settings: object | undefined) =>
+  settings !== undefined && "topicGrid" in settings && settings.topicGrid === true
+    ? { topicGrid: true }
+    : {};
 
 export const emptyNight = (): NightForm => ({ title: "", scheduledFor: "", notes: "", rounds: [] });
 
@@ -56,7 +58,7 @@ export const formOf = (night: GameNight): NightForm => ({
     gameId: round.gameId,
     packId: round.packId,
     ...cyclesOf(round.settings),
-    ...boardOf(round.settings),
+    ...topicGridOf(round.settings),
   })),
 });
 
@@ -64,7 +66,7 @@ const settingsOf = (round: DraftRound) => {
   if (round.gameId === "signal" && round.cycles !== undefined) {
     return { settings: { cycles: round.cycles } };
   }
-  if (round.gameId === "quiz" && round.board === true) return { settings: { board: true } };
+  if (round.gameId === "quiz" && round.topicGrid === true) return { settings: { topicGrid: true } };
   return {};
 };
 
