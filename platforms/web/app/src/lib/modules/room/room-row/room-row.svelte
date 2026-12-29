@@ -158,7 +158,7 @@
     width: var(--space-1_5);
     height: var(--space-1_5);
     background: currentColor;
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .room-row__action {
@@ -169,7 +169,7 @@
     padding: 0 var(--space-2) 0 var(--space-3);
     color: var(--color-foreground-muted);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
     transition:

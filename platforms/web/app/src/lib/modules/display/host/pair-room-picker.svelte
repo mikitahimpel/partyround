@@ -90,7 +90,7 @@
     padding: var(--space-3) var(--space-4);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .picker__name {

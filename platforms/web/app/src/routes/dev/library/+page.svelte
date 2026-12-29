@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AppPage } from "$lib/components/layout";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { page } from "$app/state";
   import { GameModeId } from "@partyround/schema";
   import { editorDraft, NIGHT_LIST_STATES, PACK_LIST_STATES } from "$lib/modules/dev-preview";
@@ -7,13 +7,14 @@
     gameLabel,
     LibraryView,
     NightsView,
+    PackPicker,
     PackEditorScreen,
-    PageHeader,
-  } from "$lib/modules/library";
+    } from "$lib/modules/library";
+  import { Section } from "@partyround/ui/section";
   import * as m from "$lib/paraglide/messages";
 
   // /dev/library?state=loading|error|empty|filled previews the packs list, and with
-  // &view=nights the game nights list;
+  // &view=nights the game nights list, with &view=picker the room's pack row;
   // /dev/library?game=quiz|who-am-i|signal&fill=blank|filled previews that game's editor.
 
   const params = $derived(page.url.searchParams);
@@ -22,7 +23,7 @@
   const listState = $derived(params.get("state") ?? "filled");
   const packs = $derived(PACK_LIST_STATES[listState] ?? PACK_LIST_STATES.filled);
   const nights = $derived(NIGHT_LIST_STATES[listState] ?? NIGHT_LIST_STATES.filled);
-  const showNights = $derived(params.get("view") === "nights");
+  const view = $derived(params.get("view"));
 </script>
 
 <svelte:head>
@@ -32,7 +33,7 @@
 <div class="preview-shell">
   {#if gameId}
     <AppPage width="narrow">
-      <PageHeader
+      <AppPageHeader
         eyebrow={m.library_eyebrow()}
         title={filled
           ? editorDraft(gameId, true).title
@@ -44,7 +45,13 @@
         <PackEditorScreen initial={editorDraft(gameId, filled)} />
       {/key}
     </AppPage>
-  {:else if showNights}
+  {:else if view === "picker"}
+    <AppPage>
+      <Section title={m.room_pack_label()}>
+        <PackPicker gameId="signal" {packs} busy={false} onLoad={() => {}} onRetry={() => {}} />
+      </Section>
+    </AppPage>
+  {:else if view === "nights"}
     <NightsView {nights} onRetry={() => {}} />
   {:else}
     <LibraryView {packs} filter={undefined} onFilter={() => {}} onRetry={() => {}} />

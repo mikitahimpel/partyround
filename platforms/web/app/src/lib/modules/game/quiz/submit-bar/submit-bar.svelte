@@ -67,7 +67,7 @@
     height: var(--space-9);
     color: var(--color-success);
     background: var(--color-success-soft);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .submit-bar__icon :global(svg) {

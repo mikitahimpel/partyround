@@ -39,7 +39,7 @@
     height: var(--space-1);
     overflow: hidden;
     background: var(--color-fill);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .answer-progress__fill {

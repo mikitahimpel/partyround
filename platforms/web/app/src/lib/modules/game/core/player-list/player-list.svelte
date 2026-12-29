@@ -44,7 +44,7 @@
     padding: var(--space-4) var(--space-3) var(--space-3);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-xs);
   }
 
@@ -101,6 +101,6 @@
     width: var(--space-8);
     height: var(--space-8);
     border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 </style>

@@ -8,3 +8,4 @@ export { default as DisplayTitle } from "./display-title.svelte";
 export { default as DisplayCopy } from "./display-copy.svelte";
 export { default as PublicPanel } from "./public-panel.svelte";
 export { default as AppPage } from "./app-page.svelte";
+export { default as AppPageHeader } from "./app-page-header.svelte";

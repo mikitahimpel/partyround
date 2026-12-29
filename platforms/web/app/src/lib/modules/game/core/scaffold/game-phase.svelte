@@ -29,10 +29,10 @@
   }
 
   .game-phase > :global(.game-phase-header) {
-    padding: var(--space-5);
+    padding: var(--card-padding);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-xs);
   }
 </style>

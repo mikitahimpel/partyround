@@ -92,8 +92,6 @@
   .pair :global(.pair__input) {
     flex: 1;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
 
   .pair__error {

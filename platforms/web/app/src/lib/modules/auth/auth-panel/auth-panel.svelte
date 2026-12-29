@@ -87,7 +87,7 @@
     padding: var(--space-2_5) var(--space-3);
     font-size: var(--text-body);
     background: var(--color-danger-soft);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .auth-panel :global(.auth-panel__error--banner svg) {

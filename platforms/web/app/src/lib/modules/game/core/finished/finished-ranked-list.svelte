@@ -37,7 +37,7 @@
     list-style: none;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     box-shadow: var(--shadow-xs);
   }
 

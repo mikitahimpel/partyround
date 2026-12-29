@@ -18,7 +18,7 @@
   <div class="role-suggestions" data-testid="loading-indicator" role="status">
     <span class="role-suggestions__sr">{m.game_whoami_suggestions_loading()}</span>
     {#each SKELETON_WIDTHS as width, index (index)}
-      <Skeleton {width} height="var(--space-8)" radius="var(--radius-md)" />
+      <Skeleton {width} height="var(--space-8)" radius="var(--control-radius)" />
     {/each}
   </div>
 {:else if suggestions.length > 0}
@@ -60,7 +60,7 @@
     color: var(--color-foreground);
     background: var(--color-fill);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
     line-height: 1;

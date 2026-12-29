@@ -33,8 +33,6 @@
     font-size: var(--text-micro);
     font-weight: var(--font-weight-semibold);
     line-height: var(--text-micro--line-height);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   .chat-empty__invite {
@@ -61,7 +59,7 @@
     font-size: var(--text-callout);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     cursor: pointer;
     transition:
       background-color var(--duration-fast) ease,

@@ -60,7 +60,7 @@
     min-width: 0;
     min-height: var(--space-10);
     padding: var(--space-1_5) var(--space-2);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .presence-row.is-current {
@@ -73,7 +73,7 @@
     min-height: var(--space-9);
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .presence-row__name {

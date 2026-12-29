@@ -112,8 +112,6 @@
   .link-tv__form :global(.link-tv__code) {
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: var(--text-title-2);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
   }
 
   .link-tv__actions {

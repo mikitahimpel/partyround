@@ -61,7 +61,7 @@
     overflow: hidden;
     background: var(--color-fill);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .join-meta > div {
@@ -79,8 +79,6 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-caption);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   :global(.join-meta__icon) {

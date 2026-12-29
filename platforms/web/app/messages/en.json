@@ -609,8 +609,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Each sends once",
-        "countPlural=*": "Each sends {count}×"
+        "countPlural=one": "Once each",
+        "countPlural=*": "{count}× each"
       }
     }
   ],
@@ -967,5 +967,8 @@
   "library_section_content_signal": "Deck",
   "library_generate_topic_required": "Enter a topic to generate from.",
   "library_actions_label": "Pack actions",
-  "library_roles_name_label": "Role {number}"
+  "library_roles_name_label": "Role {number}",
+  "room_pack_empty_title": "No {game} packs yet",
+  "room_pack_create": "Create a pack",
+  "room_pack_choose_label": "Pack to load"
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { AppPage } from "$lib/components/layout";
-  import { NightScreen, PageHeader } from "$lib/modules/library";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
+  import { NightScreen } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 </script>
 
@@ -9,7 +9,7 @@
 </svelte:head>
 
 <AppPage width="narrow">
-  <PageHeader
+  <AppPageHeader
     eyebrow={m.nights_eyebrow()}
     title={m.nights_new()}
     subtitle={m.nights_builder_subtitle()}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AppPage } from "$lib/components/layout";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { page } from "$app/state";
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
@@ -8,7 +8,7 @@
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
   import { DelayedLoading } from "$lib/components/delayed-loading";
-  import { NightScreen, PageHeader } from "$lib/modules/library";
+  import { NightScreen } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 
   const registry = getAtomRegistry();
@@ -22,7 +22,7 @@
 </svelte:head>
 
 <AppPage width="narrow">
-  <PageHeader
+  <AppPageHeader
     eyebrow={m.nights_eyebrow()}
     title={night?.title ?? m.nights_title()}
     subtitle={m.nights_builder_subtitle()}

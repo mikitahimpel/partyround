@@ -36,14 +36,18 @@
       <div class="room-loading__card room-loading__invite">
         <div class="room-loading__stack">
           <Skeleton width="5rem" height="var(--space-3)" />
-          <Skeleton width="12rem" height="var(--loading-code-height)" radius="var(--radius-md)" />
+          <Skeleton
+            width="12rem"
+            height="var(--loading-code-height)"
+            radius="var(--control-radius)"
+          />
           <Skeleton width="16rem" height="var(--space-3)" />
         </div>
         <div class="room-loading__stack">
-          <Skeleton height="var(--space-9)" radius="var(--radius-md)" />
+          <Skeleton height="var(--space-9)" radius="var(--control-radius)" />
           <div class="room-loading__pair">
-            <Skeleton height="var(--space-9)" radius="var(--radius-md)" />
-            <Skeleton height="var(--space-9)" radius="var(--radius-md)" />
+            <Skeleton height="var(--space-9)" radius="var(--control-radius)" />
+            <Skeleton height="var(--space-9)" radius="var(--control-radius)" />
           </div>
         </div>
       </div>
@@ -51,7 +55,7 @@
       <div class="room-loading__card room-loading__stack">
         <Skeleton width="10rem" height="var(--space-4)" />
         <Skeleton width="18rem" height="var(--space-3)" />
-        <Skeleton height="var(--space-11)" radius="var(--radius-lg)" />
+        <Skeleton height="var(--space-11)" radius="var(--card-nested-radius)" />
       </div>
     </div>
 
@@ -59,7 +63,7 @@
       <Skeleton width="6rem" height="var(--space-4)" />
       {#each { length: SEAT_ROWS } as _, index (index)}
         <div class="room-loading__seat">
-          <Skeleton width="var(--space-8)" height="var(--space-8)" radius="var(--radius-full)" />
+          <Skeleton width="var(--space-8)" height="var(--space-8)" radius="var(--pill-radius)" />
           <Skeleton width="7rem" height="var(--space-3)" />
         </div>
       {/each}
@@ -108,11 +112,11 @@
 
   .room-loading__card {
     min-width: 0;
-    padding: var(--space-5);
+    padding: var(--card-padding);
     overflow: hidden;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-xs);
   }
 
@@ -157,7 +161,7 @@
     }
 
     .room-loading__card {
-      padding: var(--space-6);
+      padding: var(--card-padding);
     }
   }
 
