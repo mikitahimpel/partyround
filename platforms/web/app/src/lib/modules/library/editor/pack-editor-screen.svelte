@@ -11,16 +11,23 @@
     PACKS_KEY,
     updatePackAtom,
   } from "@partyround/client-session";
-  import type { Pack } from "@partyround/protocol-library";
+  import type { Pack, PackSource } from "@partyround/protocol-library";
   import { toast } from "@partyround/ui/toast";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { checkDraft, exportFile, importFile, type EditorDraft, type FieldIssue } from "../pack-draft";
   import PackEditor from "./pack-editor.svelte";
 
-  type Props = { initial: EditorDraft; pack?: Pack };
+  type Props = {
+    initial: EditorDraft;
+    pack?: Pack;
+    // A new pack written with the AI is saved as such, and the chat replaces the topic box.
+    source?: PackSource;
+    onDraftChange?: (draft: EditorDraft) => void;
+    onSaved?: () => void;
+  };
 
-  let { initial, pack }: Props = $props();
+  let { initial, pack, source, onDraftChange, onSaved }: Props = $props();
 
   let draft = $state<EditorDraft>(untrack(() => initial));
   let version = $state(0);
@@ -31,6 +38,8 @@
   const deletePack = useAtomAction(deletePackAtom);
   const duplicatePack = useAtomAction(duplicatePackAtom);
   const generatePack = useAtomAction(generatePackAtom);
+
+  $effect(() => onDraftChange?.($state.snapshot(draft) as EditorDraft));
 
   const saving = $derived(createPack.isRunning || updatePack.isRunning);
   const reactivityKeys = [PACKS_KEY];
@@ -54,9 +63,10 @@
     issues = [];
     const exit = pack
       ? await updatePack.trigger({ params: { id: pack.id }, payload: checked.success, reactivityKeys })
-      : await createPack.trigger({ payload: checked.success, reactivityKeys });
+      : await createPack.trigger({ payload: { ...checked.success, ...(source ? { source } : {}) }, reactivityKeys });
     if (Exit.isFailure(exit)) return failWith(exit.cause);
     toast.success(m.library_saved());
+    onSaved?.();
     if (!pack) await goto(`/app/library/${exit.value.id}`, { replaceState: true });
   }
 
@@ -120,7 +130,7 @@
   generating={generatePack.isRunning}
   isNew={pack === undefined}
   onSave={save}
-  onGenerate={generate}
+  onGenerate={source === "ai" ? undefined : generate}
   onImport={importText}
   onExport={exportJson}
   onDuplicate={pack ? duplicate : undefined}

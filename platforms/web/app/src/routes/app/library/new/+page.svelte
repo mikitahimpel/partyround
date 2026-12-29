@@ -4,11 +4,10 @@
   import { GameModeId } from "@partyround/schema";
   import { getLocale } from "$lib/paraglide/runtime";
   import {
-    emptyDraft,
     gameLabel,
     GameProp,
-    PackEditorScreen,
-    } from "$lib/modules/library";
+    PackInterviewScreen,
+  } from "$lib/modules/library";
   import { Mark } from "$lib/components/mark";
   import * as m from "$lib/paraglide/messages";
 
@@ -22,7 +21,8 @@
   <title>{m.library_new_head_title()}</title>
 </svelte:head>
 
-<AppPage width="narrow">
+<!-- The conversation and its plan sit side by side, so a chosen game gets the full width. -->
+<AppPage width={gameId === undefined ? "narrow" : "wide"}>
   <AppPageHeader
     eyebrow={m.library_eyebrow()}
     title={gameId ? m.library_new_pack_for({ game: gameLabel(gameId) }) : m.library_new_pack()}
@@ -31,7 +31,7 @@
   />
   {#if gameId}
     {#key gameId}
-      <PackEditorScreen initial={emptyDraft(gameId, language)} />
+      <PackInterviewScreen {gameId} locale={language} />
     {/key}
   {:else}
     <p class="choose">{m.library_choose_game()}</p>

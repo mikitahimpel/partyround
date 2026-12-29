@@ -970,5 +970,135 @@
   "library_roles_name_label": "Role {number}",
   "room_pack_empty_title": "No {game} packs yet",
   "room_pack_create": "Create a pack",
-  "room_pack_choose_label": "Pack to load"
+  "room_pack_choose_label": "Pack to load",
+  "library_issue_add_more": "Add {count} more {noun} ({minimum} needed)",
+  "library_issue_remove_some": "Remove {count} {noun} ({maximum} at most)",
+  "library_issue_fill_in": "Fill this in",
+  "library_issue_too_long": "Shorten to {maximum} characters (now {count})",
+  "library_issue_choose": "Pick one of the offered values",
+  "library_issue_invalid": "Check this value",
+  "library_issue_title_missing": "Give the pack a title",
+  "library_issue_not_json": "The file is not JSON",
+  "library_field_title": "Title",
+  "library_field_deck_title": "Deck name",
+  "library_field_question": "Question",
+  "library_field_question_text": "Question text",
+  "library_field_role": "Role",
+  "library_field_option": "Option",
+  "library_field_correct_answer": "Correct answer",
+  "library_field_candidate": "Candidate",
+  "library_field_clue": "Clue",
+  "library_field_name": "Name",
+  "library_field_label": "Label",
+  "library_field_hint": "Hint",
+  "library_field_theme": "Theme",
+  "library_field_explanation": "Explanation",
+  "library_field_picture": "Picture",
+  "library_interview_kicker": "Made with AI",
+  "library_interview_opening": "A few questions, then a plan you can change by talking.",
+  "library_interview_input_label": "Your answer",
+  "library_interview_input_placeholder": "Type an answer or ask for a change…",
+  "library_interview_send": "Send",
+  "library_interview_thinking": "Thinking…",
+  "library_interview_failed": "The AI could not answer that. Try again.",
+  "library_interview_rate_limited": "That is a lot of AI for now. Try again in {minutes} min.",
+  "library_interview_unavailable": "The AI is not available right now. You can still write the pack by hand.",
+  "library_interview_write_by_hand": "Write it by hand",
+  "library_interview_retry": "Try again",
+  "library_interview_restart": "Start over",
+  "library_interview_restart_confirm": "Start over? The conversation and the plan are cleared.",
+  "library_interview_suggestions": "Suggested answers",
+  "library_plan_heading": "The plan",
+  "library_plan_waiting": "Your pack appears here once the AI knows enough.",
+  "library_plan_save": "Save pack",
+  "library_plan_edit": "Edit by hand",
+  "library_plan_back": "Back to the chat",
+  "library_plan_updated": "Updated",
+  "library_plan_correct": "Correct",
+  "library_plan_typed": "Players type the answer: {answers}",
+  "library_plan_roles_hint": "Each player gets one of these. Everyone can see it except them.",
+  "library_plan_candidates_hint": "Each round shows six of these; the sender secretly gets one.",
+  "library_plan_clues_hint": "The sender points at the secret word with three of these.",
+  "library_plan_quiz_hint": "Questions play in this order on every phone and the TV.",
+  "library_quiz_difficulty_mixed": "Mixed",
+  "library_noun_candidate": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "candidate",
+        "countPlural=*": "candidates"
+      }
+    }
+  ],
+  "library_noun_clue": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "clue",
+        "countPlural=*": "clues"
+      }
+    }
+  ],
+  "library_noun_role": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "role",
+        "countPlural=*": "roles"
+      }
+    }
+  ],
+  "library_noun_question": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "question",
+        "countPlural=*": "questions"
+      }
+    }
+  ],
+  "library_noun_option": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "option",
+        "countPlural=*": "options"
+      }
+    }
+  ],
+  "library_noun_answer": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "correct answer",
+        "countPlural=*": "correct answers"
+      }
+    }
+  ],
+  "library_noun_picture": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "picture",
+        "countPlural=*": "pictures"
+      }
+    }
+  ],
+  "library_noun_item": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "item",
+        "countPlural=*": "items"
+      }
+    }
+  ]
 }
