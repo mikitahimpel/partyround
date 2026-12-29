@@ -34,6 +34,7 @@
     Planning: "planning",
     Choosing: "choosing",
     Answering: "playing",
+    Revealed: "revealed",
     RoundOver: "round-ended",
   } as const satisfies Record<QuizModel["phase"], string>;
 

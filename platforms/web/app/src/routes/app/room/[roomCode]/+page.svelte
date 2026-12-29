@@ -36,7 +36,7 @@
 
 <!-- The layout shows loading and errors; this page renders once the room is known. -->
 {#if room && roomKey}
-  {#if !inLobby}<RoomHostTools {room} {isHost} />{/if}
+  {#if !inLobby}<RoomHostTools {room} {roomKey} {isHost} />{/if}
   {#key roomKey}
     <RoomGameSwitch {room} {roomKey} />
     {#if room.mode === "quiz"}

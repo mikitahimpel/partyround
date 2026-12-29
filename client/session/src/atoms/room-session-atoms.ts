@@ -80,6 +80,13 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     Atom.map(session(key), (state) => modelOf(client, state.room, key.playerId)),
   );
 
+  // The room as the server last sent it to this player, before the game's client projection.
+  const liveRoom = Atom.family((key: RoomKey) =>
+    Atom.map(session(key), (state): RoomState<GamePlayerView<G>> | null =>
+      state.room._tag === "Live" ? state.room.room : null,
+    ),
+  );
+
   // The game a room moved on to, once the host pressed Next game; `null` while it plays this one.
   const switched = Atom.family((key: RoomKey) =>
     Atom.map(session(key), (state): string | null =>
@@ -111,7 +118,7 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     sessionRuntime.fn((command: RoomCommand, get) => send(key, { _tag: "Room", command }, get)),
   );
 
-  return { session, connection, model, phase, loadedPack, switched, sendGame, sendRoom };
+  return { session, connection, model, liveRoom, phase, loadedPack, switched, sendGame, sendRoom };
 };
 
 export type RoomSessionAtoms<G extends AnyGameDefinition, Model> = ReturnType<
