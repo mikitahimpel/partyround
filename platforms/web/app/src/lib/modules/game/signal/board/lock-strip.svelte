@@ -41,7 +41,7 @@
     font-size: var(--text-callout);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     animation: lock-chip-in var(--duration-base) var(--ease-out) both;
   }
 

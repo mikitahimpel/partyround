@@ -70,7 +70,7 @@
     padding: var(--space-1) var(--space-2);
     font-size: var(--text-callout);
     background: var(--color-fill);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .deck__words--candidates li {

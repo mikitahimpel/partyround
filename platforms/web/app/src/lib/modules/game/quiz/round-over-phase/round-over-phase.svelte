@@ -69,8 +69,6 @@
     font-size: var(--text-micro);
     font-weight: var(--font-weight-semibold);
     line-height: var(--text-micro--line-height);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   .round-over__title {

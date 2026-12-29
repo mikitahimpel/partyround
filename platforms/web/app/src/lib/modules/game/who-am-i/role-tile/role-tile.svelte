@@ -66,7 +66,7 @@
 <style>
   .role-tile__portrait {
     overflow: hidden;
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     aspect-ratio: 4 / 3;
   }
 
@@ -82,7 +82,7 @@
     padding: var(--space-3_5);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     box-shadow: var(--shadow-xs);
   }
 
@@ -135,7 +135,7 @@
     display: block;
     height: var(--space-2);
     background: color-mix(in oklch, var(--tile-color) 45%, transparent);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .role-tile__cover span:first-child {

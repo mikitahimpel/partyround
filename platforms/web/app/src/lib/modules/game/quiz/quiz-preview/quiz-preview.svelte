@@ -143,7 +143,7 @@
     width: var(--space-4);
     height: var(--space-4);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .is-correct .quiz-preview__marker {

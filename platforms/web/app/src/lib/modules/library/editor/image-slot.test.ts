@@ -30,7 +30,7 @@ const renderSlot = (
     props: {
       registry,
       component: ImageSlot,
-      innerProps: { slot: `slot-${Math.random()}`, image: undefined, onChange, ...props },
+      innerProps: { uploadKey: `slot-${Math.random()}`, image: undefined, onChange, ...props },
     },
   });
   return { onChange, requests };

@@ -69,13 +69,13 @@
 
   .seat-stepper__input {
     width: var(--space-12);
-    height: var(--space-9);
+    height: var(--control-height-md);
     padding: 0;
     color: var(--color-foreground);
     text-align: center;
     background: transparent;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     font: inherit;
     font-size: var(--text-title-3);
     font-weight: var(--font-weight-semibold);

@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { Field } from "@partyround/ui/field";
   import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
   import type { FormField } from "./form-field.svelte";
 
   type Props = {
@@ -16,23 +16,21 @@
   let { id, label, type, autocomplete, placeholder, field, oninput }: Props = $props();
 </script>
 
-<div class="auth-panel__field">
-  <Label for={id}>{label}</Label>
-  <Input
-    {id}
-    {type}
-    {autocomplete}
-    {placeholder}
-    value={field.value}
-    aria-invalid={field.error !== undefined}
-    aria-describedby={field.error !== undefined ? `${id}-error` : undefined}
-    onblur={field.blur}
-    oninput={(e: Event) => {
-      oninput?.();
-      field.value = (e.target as HTMLInputElement).value;
-    }}
-  />
-  {#if field.error !== undefined}
-    <p id={`${id}-error`} class="auth-panel__error">{field.error}</p>
-  {/if}
-</div>
+<!-- The field's error shows after the first blur (FormField decides), in the shared Field
+     message slot, so auth forms share the rest of the app's label, control and help rhythm. -->
+<Field {id} {label} error={field.error}>
+  {#snippet children(attributes)}
+    <Input
+      {...attributes}
+      {type}
+      {autocomplete}
+      {placeholder}
+      value={field.value}
+      onblur={field.blur}
+      oninput={(e: Event) => {
+        oninput?.();
+        field.value = (e.target as HTMLInputElement).value;
+      }}
+    />
+  {/snippet}
+</Field>

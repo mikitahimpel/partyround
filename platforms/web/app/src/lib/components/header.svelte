@@ -135,10 +135,10 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    width: min(100%, calc(var(--app-shell-max-width, 72rem) + 2 * var(--app-shell-gutter, 1rem)));
+    width: min(100%, calc(var(--page-width) + 2 * var(--page-gutter)));
     height: var(--space-14);
     margin-inline: auto;
-    padding-inline: var(--app-shell-gutter, 1rem);
+    padding-inline: var(--page-gutter);
   }
 
   .app-topbar__brand {

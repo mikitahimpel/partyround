@@ -45,13 +45,13 @@
     align-items: center;
     padding: var(--space-2);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
   .swatch__chip {
     grid-row: span 2;
     width: var(--space-9);
     height: var(--space-9);
-    border-radius: calc(var(--radius-lg) - var(--space-2));
+    border-radius: calc(var(--card-nested-radius) - var(--space-2));
     box-shadow: inset 0 0 0 1px var(--color-border);
   }
   .swatch__name {
@@ -76,7 +76,7 @@
     place-items: center;
     width: var(--space-10);
     height: var(--space-10);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     color: oklch(0.2 0.01 75);
     font-size: var(--text-callout);
     font-weight: var(--font-weight-semibold);

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { AppPage } from "$lib/components/layout";
   import ConnectedAppsCard from "./connected-apps-card.svelte";
   import LinkedTvsCard from "./linked-tvs-card.svelte";
   import DashboardHeader from "./dashboard-header.svelte";
@@ -16,38 +17,48 @@
   let { rooms, onRetry }: Props = $props();
 
   const view = $derived(roomsViewOf(rooms));
-  const stats = $derived(view._tag === "List" ? roomStatsOf(view.rooms) : null);
+  const stats = $derived.by(() => {
+    if (view._tag === "List") return roomStatsOf(view.rooms);
+    if (view._tag === "Empty") return roomStatsOf([]);
+    return null;
+  });
 </script>
 
-<div class="dashboard">
-  <div class="dashboard__header"><DashboardHeader /></div>
-  <div class="dashboard__rooms"><DashboardRooms {view} {onRetry} /></div>
-  <aside class="dashboard__rail">
-    <QuickCreateCard />
-    <PrepareCard />
-    {#if stats}
+<!-- On a phone the saved rooms follow Quick create, ahead of the cards for preparing. On a wide
+     screen they take the main column and the cards form the rail. The stats card is always in the
+     rail, so the rail does not shift when the rooms arrive. -->
+<AppPage>
+  <div class="dashboard">
+    <div class="dashboard__header"><DashboardHeader /></div>
+    <div class="dashboard__create"><QuickCreateCard /></div>
+    <div class="dashboard__rooms"><DashboardRooms {view} {onRetry} /></div>
+    <aside class="dashboard__rail">
+      <PrepareCard />
       <div class="dashboard__stats"><DashboardStats {stats} /></div>
-    {/if}
-    <LinkedTvsCard />
-    <ConnectedAppsCard />
-  </aside>
-</div>
+      <LinkedTvsCard />
+      <ConnectedAppsCard />
+    </aside>
+  </div>
+</AppPage>
 
 <style>
   .dashboard {
     display: grid;
     grid-template-areas:
       "header"
-      "rail"
-      "rooms";
-    gap: var(--space-6);
-    width: min(100%, calc(var(--app-shell-max-width, 72rem) + 2 * var(--app-shell-gutter, 1rem)));
-    margin-inline: auto;
-    padding: var(--space-6) var(--app-shell-gutter, 1rem) var(--space-16);
+      "create"
+      "rooms"
+      "rail";
+    gap: var(--page-gap);
+    min-width: 0;
   }
 
   .dashboard__header {
     grid-area: header;
+  }
+
+  .dashboard__create {
+    grid-area: create;
   }
 
   .dashboard__rooms {
@@ -58,7 +69,7 @@
   .dashboard__rail {
     display: grid;
     grid-area: rail;
-    gap: var(--space-4);
+    gap: var(--page-gap);
     align-content: start;
   }
 
@@ -69,11 +80,12 @@
   @media (min-width: 960px) {
     .dashboard {
       grid-template-columns: minmax(0, 1fr) 22rem;
+      grid-template-rows: auto auto 1fr;
       grid-template-areas:
         "header header"
+        "rooms create"
         "rooms rail";
       column-gap: var(--space-8);
-      padding-top: var(--space-10);
     }
 
     .dashboard__stats {

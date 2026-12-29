@@ -23,7 +23,7 @@
     padding: var(--space-6) var(--space-5);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-xs);
   }
 
@@ -34,7 +34,7 @@
     height: var(--space-11);
     color: var(--color-accent-text);
     background: var(--color-accent-soft);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .planning-waiting__icon :global(svg) {
@@ -81,13 +81,13 @@
     width: var(--space-2);
     height: var(--space-2);
     background: var(--color-accent);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     animation: planning-waiting-pulse 1.6s ease-in-out infinite;
   }
 
   @media (min-width: 1024px) {
     .planning-waiting {
-      padding: var(--space-8);
+      padding: var(--card-padding);
     }
   }
 

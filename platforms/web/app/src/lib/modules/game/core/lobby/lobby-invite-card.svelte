@@ -108,7 +108,7 @@
     padding: var(--space-5);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-xs);
   }
 
@@ -120,11 +120,9 @@
 
   .invite-card__eyebrow {
     color: var(--color-foreground-muted);
-    font-size: var(--text-micro);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--text-micro--line-height);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-callout--line-height);
   }
 
   .invite-card__code {
@@ -172,7 +170,7 @@
   .invite-card__url {
     width: 100%;
     min-width: 0;
-    height: var(--space-9);
+    height: var(--control-height-md);
     padding: 0 var(--space-3) 0 var(--space-9);
     color: var(--color-foreground-muted);
     font-family: var(--font-mono);
@@ -180,7 +178,7 @@
     text-overflow: ellipsis;
     background: var(--color-surface-sunken);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     outline: none;
     transition: border-color var(--duration-fast) ease;
   }
@@ -207,7 +205,6 @@
 
   @media (pointer: coarse) {
     .invite-card__url {
-      height: var(--space-11);
       font-size: var(--text-body-lg);
     }
   }
@@ -217,7 +214,6 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
       align-items: end;
       gap: var(--space-8);
-      padding: var(--space-6);
     }
 
     .invite-card__share {

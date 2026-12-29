@@ -1,13 +1,12 @@
 <script lang="ts">
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { page } from "$app/state";
   import { GameModeId } from "@partyround/schema";
   import { getLocale } from "$lib/paraglide/runtime";
   import {
     gameLabel,
     GameProp,
-    LibraryShell,
     PackInterviewScreen,
-    PageHeader,
   } from "$lib/modules/library";
   import { Mark } from "$lib/components/mark";
   import * as m from "$lib/paraglide/messages";
@@ -23,8 +22,8 @@
 </svelte:head>
 
 <!-- The conversation and its plan sit side by side, so a chosen game gets the full width. -->
-<LibraryShell narrow={gameId === undefined}>
-  <PageHeader
+<AppPage width={gameId === undefined ? "narrow" : "wide"}>
+  <AppPageHeader
     eyebrow={m.library_eyebrow()}
     title={gameId ? m.library_new_pack_for({ game: gameLabel(gameId) }) : m.library_new_pack()}
     backHref="/app/library"
@@ -45,7 +44,7 @@
       {/each}
     </div>
   {/if}
-</LibraryShell>
+</AppPage>
 
 <style>
   .choose {
@@ -68,7 +67,7 @@
     font-weight: var(--text-title-3--font-weight);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     transition: border-color var(--duration-fast) var(--ease-standard);
   }
 

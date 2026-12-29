@@ -49,10 +49,10 @@
 
   .signal-phase__side {
     align-self: start;
-    padding: var(--space-4);
+    padding: var(--card-padding);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   /* Room for the floating action bar, so the last row of the board can scroll above it. */

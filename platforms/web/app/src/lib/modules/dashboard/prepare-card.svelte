@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ArrowRight } from "@lucide/svelte";
+  import { Section } from "@partyround/ui/section";
   import * as m from "$lib/paraglide/messages";
 
   const LINKS = [
@@ -24,8 +25,7 @@
   ] as const;
 </script>
 
-<section class="prepare" aria-labelledby="prepare-title">
-  <h2 class="prepare__title" id="prepare-title">{m.dashboard_prepare_heading()}</h2>
+<Section title={m.dashboard_prepare_heading()} body="list">
   {#each LINKS as link (link.href)}
     <a class="prepare__link" href={link.href}>
       <span class="prepare__media" aria-hidden="true">
@@ -38,42 +38,30 @@
       <ArrowRight class="prepare__arrow" aria-hidden="true" />
     </a>
   {/each}
-</section>
+</Section>
 
 <style>
-  .prepare {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-5);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-xs);
-  }
-
-  .prepare__title {
-    margin: 0 0 var(--space-2);
-    color: var(--color-foreground);
-    font-size: var(--text-title-3);
-    font-weight: var(--text-title-3--font-weight);
-    line-height: var(--text-title-3--line-height);
-  }
-
   .prepare__link {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--space-3);
     align-items: center;
-    padding: var(--space-2);
+    min-height: var(--row-height);
+    padding: var(--space-2) var(--card-padding);
     color: var(--color-foreground);
-    border-radius: var(--radius-lg);
+    border-top: 1px solid var(--color-border);
     transition: background-color var(--duration-fast) var(--ease-standard);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .prepare__link:hover {
-      background: var(--color-surface-raised);
+      background: var(--color-fill);
     }
+  }
+
+  .prepare__link:last-child {
+    border-bottom-left-radius: var(--card-radius);
+    border-bottom-right-radius: var(--card-radius);
   }
 
   .prepare__media {
@@ -82,7 +70,7 @@
     height: var(--space-12);
     overflow: hidden;
     background: var(--color-stage);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .prepare__media img {
@@ -108,7 +96,7 @@
     line-height: var(--text-caption--line-height);
   }
 
-  .prepare :global(.prepare__arrow) {
+  .prepare__link :global(.prepare__arrow) {
     width: var(--space-4);
     height: var(--space-4);
     color: var(--color-foreground-muted);

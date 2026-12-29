@@ -113,7 +113,7 @@
     text-align: left;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     cursor: pointer;
     transition:
       transform var(--duration-fast) var(--ease-out),
@@ -153,7 +153,7 @@
     margin-bottom: var(--space-1);
     padding: var(--space-2);
     background: var(--color-surface-sunken);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .deck__cover span {
@@ -161,7 +161,7 @@
     font-size: var(--text-caption);
     font-weight: var(--font-weight-medium);
     background: var(--color-surface);
-    border-radius: var(--radius-sm);
+    border-radius: var(--badge-radius);
     box-shadow: var(--shadow-xs);
   }
 
@@ -189,7 +189,7 @@
     height: 1.5rem;
     color: var(--color-background);
     background: var(--color-foreground);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .deck__check :global(svg) {

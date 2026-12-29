@@ -11,6 +11,10 @@ const renderLibrary = (packs: AsyncResult.AsyncResult<ReadonlyArray<Pack>, unkno
     props: { packs, filter: undefined, onFilter: () => {}, onRetry: () => {} },
   });
 
+// The visible skeleton only; empty and error also hold a hidden copy that sizes them.
+const skeletons = () =>
+  document.querySelectorAll('[data-slot="state-frame-layer"] [data-slot="skeleton"]');
+
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -26,15 +30,22 @@ describe("LibraryView", () => {
     expect(screen.queryByText("Loading…")).toBeNull();
   });
 
-  test("the first load says it is loading only after the reveal delay", async () => {
+  test("the first load shows its skeleton only after the reveal delay", async () => {
     vi.useFakeTimers();
     renderLibrary(AsyncResult.initial(true));
+    expect(screen.getByRole("status", { name: "Loading…" })).toHaveAttribute("aria-busy", "true");
     vi.advanceTimersByTime(LOADING_REVEAL_DELAY_MS - 1);
     await tick();
-    expect(screen.queryByText("Loading…")).toBeNull();
+    expect(skeletons()).toHaveLength(0);
 
     vi.advanceTimersByTime(1);
     await tick();
-    expect(screen.getByText("Loading…")).toBeTruthy();
+    expect(skeletons().length).toBeGreaterThan(0);
+  });
+
+  test("a failed load offers a retry in place of the list", () => {
+    renderLibrary(AsyncResult.fail("offline"));
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not load your packs.");
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 });

@@ -113,7 +113,7 @@
     font-size: var(--text-body);
     font-weight: var(--font-weight-medium);
     background: var(--color-danger-soft);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .guest-join-form__error :global(svg) {

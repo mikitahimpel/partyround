@@ -2,7 +2,7 @@
   import { untrack } from "svelte";
   import { CANDIDATES_PER_ROUND, GRID_SIZE } from "@partyround/game-signal";
   import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
+  import { Field } from "@partyround/ui/field";
   import * as m from "$lib/paraglide/messages";
   import type { ImageRef } from "@partyround/schema";
   import {
@@ -73,114 +73,91 @@
 </script>
 
 <div class="deck">
-  <div class="deck__field">
-    <Label for="deck-title">{m.library_deck_title_label()}</Label>
-    <Input
-      id="deck-title"
-      value={content.deck.title}
-      placeholder={m.library_deck_title_placeholder()}
-      oninput={(event) => setTitle(event.currentTarget.value)}
-    />
-  </div>
+  <Field id="deck-title" label={m.library_deck_title_label()}>
+    {#snippet children(attributes)}
+      <Input
+        {...attributes}
+        value={content.deck.title}
+        placeholder={m.library_deck_title_placeholder()}
+        oninput={(event) => setTitle(event.currentTarget.value)}
+      />
+    {/snippet}
+  </Field>
 
-  <div class="deck__field">
-    <div class="deck__label">
-      <Label for="deck-candidates">{m.library_deck_candidates_label()}</Label>
-      <span class="deck__count">
-        {m.library_deck_count({ count: content.deck.candidates.length, minimum: CANDIDATES_PER_ROUND })}
-      </span>
-    </div>
-    <p class="deck__hint">{m.library_deck_candidates_hint()}</p>
-    <WordListInput
-      id="deck-candidates"
-      rows={5}
-      separator={"\n"}
-      words={content.deck.candidates}
-      parse={parseWords}
-      onWords={setCandidates}
-    />
-  </div>
+  <Field
+    id="deck-candidates"
+    label={m.library_deck_candidates_label()}
+    help={m.library_deck_candidates_hint()}
+  >
+    {#snippet trailing()}
+      {m.library_deck_count({
+        count: content.deck.candidates.length,
+        minimum: CANDIDATES_PER_ROUND,
+      })}
+    {/snippet}
+    {#snippet children(attributes)}
+      <WordListInput
+        {...attributes}
+        rows={5}
+        separator={"\n"}
+        words={content.deck.candidates}
+        parse={parseWords}
+        onWords={setCandidates}
+      />
+    {/snippet}
+  </Field>
 
-  <div class="deck__field">
-    <div class="deck__label">
-      <Label for="deck-clues">{m.library_deck_clues_label()}</Label>
-      <span class="deck__count">
-        {m.library_deck_count({ count: content.deck.clues.length, minimum: GRID_SIZE })}
-      </span>
-    </div>
-    <p class="deck__hint">{m.library_deck_clues_hint()}</p>
-    <WordListInput
-      id="deck-clues"
-      rows={7}
-      separator={"\n"}
-      words={content.deck.clues}
-      parse={parseWords}
-      onWords={(words) => (content.deck.clues = words)}
-    />
-  </div>
+  <Field id="deck-clues" label={m.library_deck_clues_label()} help={m.library_deck_clues_hint()}>
+    {#snippet trailing()}
+      {m.library_deck_count({ count: content.deck.clues.length, minimum: GRID_SIZE })}
+    {/snippet}
+    {#snippet children(attributes)}
+      <WordListInput
+        {...attributes}
+        rows={7}
+        separator={"\n"}
+        words={content.deck.clues}
+        parse={parseWords}
+        onWords={(words) => (content.deck.clues = words)}
+      />
+    {/snippet}
+  </Field>
 
   {#if pictured.length > 0}
-    <div class="deck__field">
-      <span class="deck__heading">{m.library_deck_pictures_label()}</span>
-      <p class="deck__hint">{m.library_deck_pictures_hint()}</p>
-      <ul class="deck__pictures">
-        {#each pictured as word (foldWord(word))}
-          <li class={["deck__picture", imageOf(word) !== undefined && "deck__picture--filled"]}>
-            <span class="deck__word">{word}</span>
-            <ImageSlot
-              slot="deck/{foldWord(word)}"
-              image={imageOf(word)}
-              prompt={word}
-              size="compact"
-              onChange={(image) => setPicture(word, image)}
-            />
-          </li>
-        {/each}
-      </ul>
-    </div>
+    <Field
+      id="deck-pictures"
+      kind="group"
+      label={m.library_deck_pictures_label()}
+      help={m.library_deck_pictures_hint()}
+    >
+      {#snippet children()}
+        <ul class="deck__pictures" aria-labelledby="deck-pictures-label">
+          {#each pictured as word (foldWord(word))}
+            <li class={["deck__picture", imageOf(word) !== undefined && "deck__picture--filled"]}>
+              <span class="deck__word">{word}</span>
+              <ImageSlot
+                uploadKey="deck/{foldWord(word)}"
+                image={imageOf(word)}
+                prompt={word}
+                size="compact"
+                onChange={(image) => setPicture(word, image)}
+              />
+            </li>
+          {/each}
+        </ul>
+      {/snippet}
+    </Field>
   {/if}
 </div>
 
 <style>
-  .deck,
-  .deck__field {
+  .deck {
     display: grid;
-    gap: var(--space-4);
-  }
-
-  .deck__field {
-    gap: var(--space-2);
-  }
-
-  .deck__label {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .deck__count {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .deck__hint {
-    margin: 0;
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-  }
-
-  .deck__heading {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-callout);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--text-callout--line-height);
+    gap: var(--form-gap);
   }
 
   .deck__pictures {
     display: grid;
-    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -191,7 +168,7 @@
     grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
     gap: var(--space-3);
     align-items: center;
-    padding-block: var(--space-1);
+    padding-block: var(--space-2);
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -210,5 +187,4 @@
       gap: var(--space-1);
     }
   }
-
 </style>

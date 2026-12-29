@@ -149,7 +149,7 @@
     resize: none;
     background: var(--color-fill);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     outline: none;
     transition:
       border-color var(--duration-fast) ease,

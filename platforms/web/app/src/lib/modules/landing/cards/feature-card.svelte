@@ -24,7 +24,7 @@
     padding: var(--space-6);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   .feature-card__icon {
@@ -35,7 +35,7 @@
     margin-bottom: var(--space-3);
     color: var(--color-accent-text);
     background: var(--color-accent-soft);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .feature-card__icon :global(svg) {

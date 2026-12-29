@@ -85,6 +85,19 @@
     flex-shrink: 0;
     place-items: center;
   }
+  /* A bare icon gets a tile, so every icon-headed card looks the same; a mark or a picture
+     brings its own shape. */
+  .section__media:has(> :global(svg:only-child)) {
+    width: var(--control-height-md);
+    height: var(--control-height-md);
+    border-radius: var(--control-radius);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+  .section__media > :global(svg:only-child) {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
   .section__heading {
     display: grid;
     flex: 1;

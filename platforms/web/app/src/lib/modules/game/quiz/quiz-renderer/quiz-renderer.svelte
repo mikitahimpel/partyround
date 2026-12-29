@@ -96,7 +96,7 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     background: var(--color-fill);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .quiz-renderer__image {
@@ -107,7 +107,7 @@
     object-fit: contain;
     background: var(--color-fill);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   @media (max-width: 639px) {
