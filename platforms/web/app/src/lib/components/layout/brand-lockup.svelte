@@ -7,9 +7,9 @@
   let { href = "/", class: className = "", label = "PartyRound" }: Props = $props();
 </script>
 
-<a {href} class="brand-lockup {className}">
+<a {href} class="brand-lockup {className}" aria-label={label}>
   <span class="brand-mark" aria-hidden="true"></span>
-  <span>{label}</span>
+  <span class="brand-lockup__name" aria-hidden="true">{label}</span>
 </a>
 
 <style>

@@ -98,7 +98,7 @@
               description="Open the first lobby and invite friends in."
             >
               {#snippet media()}<DoorOpen />{/snippet}
-              {#snippet action()}<Button variant="secondary">Create a room</Button>{/snippet}
+              {#snippet action()}<Button variant="secondary">Create room</Button>{/snippet}
             </EmptyState>
           {/snippet}
           {#snippet error()}
