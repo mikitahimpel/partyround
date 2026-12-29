@@ -43,9 +43,9 @@ const isFull = (seats: ReadonlyArray<Seat>, request: AdmissionRequest) => {
   return guestsOnline(seats, request.ownerId) >= guestCapacity;
 };
 
+// A finished game can still be resumed by the host, so its players keep their way back in.
 const admitReturning = <Game>(state: RoomState<Game>, request: AdmissionRequest) => {
-  const closed = CLOSED_ROOM_STATUSES.includes(request.roomStatus) || state._tag === "Finished";
-  if (closed) return denied("ROOM_NOT_ACCEPTING_PLAYERS", "Room is not accepting players");
+  if (CLOSED_ROOM_STATUSES.includes(request.roomStatus)) return denied("ROOM_NOT_ACCEPTING_PLAYERS", "Room is not accepting players");
   if (isFull(state.seats, request)) return denied("ROOM_FULL", "Room is full");
   return admitted;
 };

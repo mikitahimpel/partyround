@@ -94,6 +94,11 @@ export const LibraryHandlersLive = HttpApiBuilder.group(PartyRoundApi, "library"
         asOwner(GuestRefusal.planNights, (owner) =>
           ownedRoom(params.code).pipe(Effect.flatMap((room) => plans.next(owner, room))),
         ),
+      )
+      .handle("previousGame", ({ params }) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
+          ownedRoom(params.code).pipe(Effect.flatMap((room) => plans.previous(owner, room))),
+        ),
       );
   }),
 );

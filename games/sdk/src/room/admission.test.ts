@@ -47,11 +47,13 @@ describe("admission", () => {
     expect(codeOf(playing, {})).toBe("GAME_NOT_WAITING");
   });
 
-  it("lets a returning player back into a running game but not a finished one", () => {
+  it("lets a returning player back into a running or finished game, not a closed room", () => {
     const seats = [seat("owner"), seat("a", "offline")];
     const playing: RoomState<null> = { _tag: "Playing", seats, game: null };
     expect(codeOf(playing, { playerId: "a", roomStatus: "active" })).toBe("ADMITTED");
     const finished: RoomState<null> = { _tag: "Finished", seats, game: null };
-    expect(codeOf(finished, { playerId: "a" })).toBe("ROOM_NOT_ACCEPTING_PLAYERS");
+    expect(codeOf(finished, { playerId: "a", roomStatus: "active" })).toBe("ADMITTED");
+    const closed = { playerId: "a", roomStatus: "completed" } as const;
+    expect(codeOf(finished, closed)).toBe("ROOM_NOT_ACCEPTING_PLAYERS");
   });
 });

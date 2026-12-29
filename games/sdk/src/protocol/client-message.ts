@@ -5,6 +5,7 @@ export const RoomCommand = Schema.TaggedUnion({
   Unready: {},
   Start: {},
   End: {},
+  Resume: {},
 });
 export type RoomCommand = typeof RoomCommand.Type;
 

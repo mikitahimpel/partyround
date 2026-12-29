@@ -8,4 +8,4 @@ export {
   type RoomCreate,
   type RoomServiceShape,
 } from "./room-service";
-export { RoomSetupRequest } from "./room-setup-request";
+export { NightMove, RoomSetupRequest } from "./room-setup-request";

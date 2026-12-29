@@ -82,3 +82,39 @@ describe("Signal in the room host", () => {
     expect(over.standings?.[0]?.rank).toBe(1);
   });
 });
+
+describe("ending and resuming a game in the room host", () => {
+  it("brings the game back with its clock where it stopped", async () => {
+    const host = makeRoomHost(PLAYERS);
+    const roomOf = (player: string) => host.lastSnapshot(player)?.room;
+    const halfWindow = SEND_WINDOW_MS / 2;
+    const longBreak = 10 * SEND_WINDOW_MS;
+
+    const program = Effect.gen(function* () {
+      yield* startGame;
+      yield* send("ana", game({ _tag: "Begin" }));
+      const before = roomOf("ben");
+      yield* TestClock.adjust(halfWindow);
+      yield* send("ana", roomCommand("End"));
+      expect(roomOf("ben")?._tag).toBe("Finished");
+
+      yield* TestClock.adjust(longBreak);
+      yield* fireDueTimers();
+      expect(roomOf("ben")?._tag).toBe("Finished");
+
+      yield* send("ben", roomCommand("Resume"));
+      expect(roomOf("ben")?._tag).toBe("Finished");
+      yield* send("ana", roomCommand("Resume"));
+      expect(roomOf("ben")).toEqual(before);
+
+      yield* TestClock.adjust(halfWindow - 1);
+      yield* fireDueTimers();
+      expect(roomOf("ben")).toEqual(before);
+      yield* TestClock.adjust(1);
+      yield* fireDueTimers();
+      expect(roomOf("ben")).toMatchObject({ _tag: "Playing", game: { _tag: "RoundOver" } });
+    });
+
+    await runIn(host.layer, program);
+  });
+});

@@ -107,4 +107,31 @@ describe("Room setup from a pack", () => {
     expect(host.outbox.get("ben")).toContainEqual({ _tag: "Switched", mode: "signal" });
     expect(host.outbox.get("tv")).toContainEqual({ _tag: "Switched", mode: "signal" });
   });
+
+  it("sets a night's game aside and brings it back whole when the host steps back", async () => {
+    const host = makeRoomHost(PLAYERS);
+    const toSignal = { opening: { ...opening, mode: "signal" }, pack: deckPack } as const;
+    const backToRoles = { opening, pack: rolesPack } as const;
+    const result = await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* seatEveryone;
+        yield* loadPack({ opening, pack: rolesPack });
+        yield* startGame;
+        const playing = (yield* storedRoom).record.room;
+        yield* switchGame({ ...toSignal, move: { leaving: 0, entering: 1 } });
+        const away = yield* storedRoom;
+        yield* switchGame({ ...backToRoles, move: { leaving: 1, entering: 0 } });
+        const back = yield* storedRoom;
+        yield* switchGame({ ...toSignal, move: { leaving: 0, entering: 1 } });
+        const signalAgain = yield* storedRoom;
+        return { playing, away, back, signalAgain };
+      }),
+    );
+    expect(result.away.definition.id).toBe("signal");
+    expect(result.back.definition.id).toBe("who-am-i");
+    expect(result.back.record.room).toEqual(result.playing);
+    expect(result.signalAgain.record.room._tag).toBe("Lobby");
+    expect(host.outbox.get("ben")).toContainEqual({ _tag: "Switched", mode: "who-am-i" });
+  });
 });

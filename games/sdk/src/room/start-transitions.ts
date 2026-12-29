@@ -70,3 +70,18 @@ export const finish = <Game, Action, Event>(
     { _tag: "GameFinished" },
   ]);
 };
+
+// The game is kept whole when it ends, so the host can take back an End pressed by mistake for as
+// long as the room lives. The host shifts the timers that were pending forward by the pause.
+export const resume = <Game, Action, Event>(
+  state: RoomState<Game>,
+  playerId: string,
+): RoomTransition<Game, Action, Event> => {
+  if (state._tag !== "Finished") return reject("WrongPhase", "The game has not ended");
+  if (findSeat(state.seats, playerId)?.role !== "host") {
+    return reject("NotHost", "Only the host can resume the game");
+  }
+  return roomStep({ _tag: "Playing", seats: state.seats, game: state.game }, [
+    { _tag: "GameResumed" },
+  ]);
+};

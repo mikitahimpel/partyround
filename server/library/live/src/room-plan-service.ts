@@ -17,7 +17,7 @@ import {
   type Room,
   type RoomPlan,
 } from "@partyround/schema";
-import { RoomGateway, RoomService } from "@partyround/server-room-contract";
+import { RoomGateway, RoomService, type NightMove } from "@partyround/server-room-contract";
 
 // Signal seats at most 12, the smallest cap of the games a night can switch between.
 const NIGHT_MAX_PLAYERS = 12;
@@ -68,14 +68,15 @@ export const RoomPlanServiceLive = Layer.effect(
       mode: Room["mode"],
       pack: Pack,
       round: RoundSettingsBody | undefined,
-      switching: boolean,
+      move: NightMove | undefined,
     ) {
       const request = {
         opening: { mode, settings: room.settings },
         pack: bodyOf(pack),
         ...(round === undefined ? {} : { round }),
+        ...(move === undefined ? {} : { move }),
       };
-      if (switching) return yield* gateway.switchGame(room.code, request);
+      if (move !== undefined) return yield* gateway.switchGame(room.code, request);
       return yield* gateway.loadPack(room.code, request);
     });
 
@@ -100,22 +101,35 @@ export const RoomPlanServiceLive = Layer.effect(
       });
       const room = yield* rooms.update(created.code, { plan });
       const pack = yield* packs.get(ownerId, first.packId);
-      yield* loadInto(room, first.gameId, pack, roundSettings(night, 0, first), false);
+      yield* loadInto(room, first.gameId, pack, roundSettings(night, 0, first), undefined);
       return room;
     });
 
     // The room is told which game comes next before the table hears of the switch, so every
-    // client that reloads the room finds the new game.
-    const next = Effect.fn("RoomPlanService.next")(function* (ownerId: string, room: Room) {
-      const plan = yield* advancePlan(room.plan ?? noPlan, { _tag: "Advance" });
-      if (plan._tag !== "Playing") return yield* rooms.update(room.code, { plan });
+    // client that reloads the room finds the new game. Finishing the night switches nothing: the
+    // last game stays on the table, and stepping back from the finished night reopens it.
+    const move = Effect.fn("RoomPlanService.move")(function* (
+      ownerId: string,
+      room: Room,
+      event: PlanEvent,
+    ) {
+      const before = room.plan ?? noPlan;
+      const plan = yield* advancePlan(before, event);
+      if (plan._tag !== "Playing" || before._tag !== "Playing") {
+        return yield* rooms.update(room.code, { plan });
+      }
       const game = Option.getOrThrow(currentGame(plan));
       const pack = yield* packs.get(ownerId, game.packId);
       const night = yield* nightOf(ownerId, plan);
       const updated = yield* rooms.update(room.code, { plan, mode: game.gameId });
-      yield* loadInto(updated, game.gameId, pack, roundSettings(night, plan.index, game), true);
+      const round = roundSettings(night, plan.index, game);
+      const shift = { leaving: before.index, entering: plan.index };
+      yield* loadInto(updated, game.gameId, pack, round, shift);
       return updated;
     });
+
+    const next = (ownerId: string, room: Room) => move(ownerId, room, { _tag: "Advance" });
+    const previous = (ownerId: string, room: Room) => move(ownerId, room, { _tag: "Back" });
 
     const loadPack = Effect.fn("RoomPlanService.loadPack")(function* (
       ownerId: string,
@@ -127,9 +141,9 @@ export const RoomPlanServiceLive = Layer.effect(
         const message = `This room plays ${room.mode}; "${pack.title}" is a ${pack.gameId} pack`;
         return yield* new LibraryRejectedError({ message });
       }
-      yield* loadInto(room, room.mode, pack, undefined, false);
+      yield* loadInto(room, room.mode, pack, undefined, undefined);
     });
 
-    return RoomPlanService.of({ start, next, loadPack });
+    return RoomPlanService.of({ start, next, previous, loadPack });
   }),
 );

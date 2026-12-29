@@ -11,6 +11,7 @@ export const makeRoomEventSchema = <S extends Schema.Top>(event: S) =>
     CountdownCancelled: {},
     GameStarted: {},
     GameFinished: {},
+    GameResumed: {},
     Game: { event },
   });
 
@@ -23,4 +24,5 @@ export type RoomEvent<Event> =
   | { readonly _tag: "CountdownCancelled" }
   | { readonly _tag: "GameStarted" }
   | { readonly _tag: "GameFinished" }
+  | { readonly _tag: "GameResumed" }
   | { readonly _tag: "Game"; readonly event: Event };
