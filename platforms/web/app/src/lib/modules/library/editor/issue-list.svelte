@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Alert } from "@partyround/ui/alert";
   import * as m from "$lib/paraglide/messages";
-  import { describePath, type FieldIssue } from "../pack-draft";
+  import { describePath, type FieldIssue } from "../pack-issues";
 
   type Props = { issues: ReadonlyArray<FieldIssue> };
 
@@ -14,7 +14,7 @@
     <ul class="issues">
       {#each issues as issue, index (index)}
         <li>
-          {#if issue.path.length > 0}<span class="issues__where">{describePath(issue.path)}</span>{/if}
+          {#if describePath(issue.path) !== ""}<span class="issues__where">{describePath(issue.path)}</span>{/if}
           {issue.message}
         </li>
       {/each}
