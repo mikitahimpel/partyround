@@ -10,6 +10,7 @@
     HowItPlaysSection,
     LiveRoomChip,
     MadeForSection,
+    landingGames,
     ModesSection,
     PageHero,
     ProofStrip,
@@ -24,23 +25,7 @@
   const title = $derived(m.landing_home_seo_title());
   const description = $derived(m.landing_home_seo_description());
 
-  const gamePages = $derived([
-    {
-      name: m.landing_home_game_whoami_name(),
-      path: "/who-am-i-game-online",
-      description: m.landing_home_game_whoami_description(),
-    },
-    {
-      name: m.landing_home_game_quiz_name(),
-      path: "/quiz-game-with-friends",
-      description: m.landing_home_game_quiz_description(),
-    },
-    {
-      name: boardName(),
-      path: "/category-quiz-game",
-      description: m.landing_home_game_board_description(),
-    },
-  ]);
+  const gamePages = $derived(landingGames().map((game) => game.listing));
 
   const homeSchema = $derived([
     webSiteSchema(page.url.origin, description),

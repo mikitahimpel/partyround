@@ -7,17 +7,18 @@
   import { StateFrame, type FrameStatus } from "@partyround/ui/state-frame";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
   import type { Pack } from "@partyround/protocol-library";
-  import { GameModeId } from "@partyround/schema";
+  import type { GameModeId } from "@partyround/schema";
+  import { offeredGame } from "$lib/modules/game-catalog";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
   import { rememberCount, skeletonPlan } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "./game-prop.svelte";
-  import { gameLabel } from "./game-art";
+  import { ALL_GAMES, libraryFilterOptions, libraryStarters } from "./library-games";
   import PackCard from "./pack-card.svelte";
   import TileGrid from "./tile-grid.svelte";
   import { AppPage, AppPageHeader } from "$lib/components/layout";
 
-  const ALL = "all";
+
 
   type Props = {
     packs: AsyncResult.AsyncResult<ReadonlyArray<Pack>, unknown>;
@@ -28,10 +29,8 @@
 
   let { packs, filter, onFilter, onRetry }: Props = $props();
 
-  const options: ReadonlyArray<SegmentedOption> = [
-    { value: ALL, label: m.library_filter_all() },
-    ...GameModeId.literals.map((gameId) => ({ value: gameId, label: gameLabel(gameId) })),
-  ];
+  const options: ReadonlyArray<SegmentedOption> = libraryFilterOptions();
+  const starters = libraryStarters();
 
   const list = $derived(AsyncResult.isSuccess(packs) ? packs.value : []);
   const status: FrameStatus = $derived.by(() => {
@@ -41,7 +40,7 @@
   });
 
   const SKELETON_TILES = 3;
-  const countKey = $derived(`library:${filter ?? ALL}`);
+  const countKey = $derived(`library:${filter ?? ALL_GAMES}`);
   const skeleton = $derived(skeletonPlan(countKey, SKELETON_TILES));
 
   $effect(() => {
@@ -49,7 +48,7 @@
   });
 
   function chooseFilter(value: string) {
-    onFilter(GameModeId.literals.find((gameId) => gameId === value));
+    onFilter(offeredGame(value));
   }
 </script>
 
@@ -73,7 +72,7 @@
   <div class="library__filter">
     <SegmentedControl
       {options}
-      value={filter ?? ALL}
+      value={filter ?? ALL_GAMES}
       label={m.library_filter_label()}
       onValueChange={chooseFilter}
     />
@@ -101,11 +100,11 @@
     {#snippet empty()}
       <Section title={m.library_empty_title()} description={m.library_empty_body()}>
         <TileGrid minTile="14rem" stretch>
-          {#each GameModeId.literals as gameId (gameId)}
+          {#each starters as starter (starter.id)}
             <li>
-              <a class="library__starter" href="/app/library/new?game={gameId}">
-                <GameProp {gameId} size="sm" />
-                <span>{m.library_new_pack_for({ game: gameLabel(gameId) })}</span>
+              <a class="library__starter" href={starter.href}>
+                <GameProp gameId={starter.id} size="sm" />
+                <span>{m.library_new_pack_for({ game: starter.label })}</span>
               </a>
             </li>
           {/each}

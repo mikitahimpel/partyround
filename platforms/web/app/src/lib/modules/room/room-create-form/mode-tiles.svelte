@@ -1,47 +1,21 @@
-<script lang="ts" module>
-  import type { GameModeId } from "@partyround/schema";
-  import { boardName } from "$lib/modules/game/board/name";
-  import * as m from "$lib/paraglide/messages";
-
-  type CreateMode = GameModeId;
-
-  const MODES: ReadonlyArray<{
-    readonly id: CreateMode;
-    readonly title: () => string;
-    readonly description: () => string;
-  }> = [
-    {
-      id: "who-am-i",
-      title: m.room_create_form_mode_whoami_title,
-      description: m.room_create_form_mode_whoami_description,
-    },
-    {
-      id: "quiz",
-      title: m.room_create_form_mode_quiz_title,
-      description: m.room_create_form_mode_quiz_description,
-    },
-    {
-      id: "board",
-      title: boardName,
-      description: m.room_create_form_mode_board_description,
-    },
-  ];
-</script>
-
 <script lang="ts">
+  import type { GameModeId } from "@partyround/schema";
   import { Mark } from "$lib/components/mark";
+  import { createModes } from "./create-modes";
 
   type Props = {
-    mode: CreateMode;
+    mode: GameModeId;
     labelledBy: string;
-    onModeChange: (next: CreateMode) => void;
+    onModeChange: (next: GameModeId) => void;
   };
 
   let { mode, labelledBy, onModeChange }: Props = $props();
+
+  const modes = createModes();
 </script>
 
-<div class="mode-tiles" role="group" aria-labelledby={labelledBy}>
-  {#each MODES as option (option.id)}
+<div class="mode-tiles" role="group" aria-labelledby={labelledBy} style:--mode-count={modes.length}>
+  {#each modes as option (option.id)}
     <button
       type="button"
       class="mode-tile"
@@ -51,8 +25,8 @@
     >
       <Mark name={option.id} size="var(--space-12)" />
       <span class="mode-tile__text">
-        <span class="mode-tile__title">{option.title()}</span>
-        <span class="mode-tile__description">{option.description()}</span>
+        <span class="mode-tile__title">{option.title}</span>
+        <span class="mode-tile__description">{option.description}</span>
       </span>
       <span class="mode-tile__radio" aria-hidden="true"></span>
     </button>
@@ -62,7 +36,7 @@
 <style>
   .mode-tiles {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--mode-count), minmax(0, 1fr));
     gap: var(--space-2);
   }
 

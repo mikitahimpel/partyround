@@ -1,18 +1,16 @@
 <script lang="ts">
   import { JoinRoomTrigger } from "$lib/modules/command-palette";
   import { ThemeSwitcher } from "$lib/modules/theme";
-  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
   import LanguageSwitcher from "../language-switcher.svelte";
   import BrandLockup from "./brand-lockup.svelte";
+  import { publicGameLinks } from "./public-game-links";
 
   const year = new Date().getFullYear();
 
   const gameLinks = $derived([
     { href: "/online-party-games", label: m.public_footer_all_games() },
-    { href: "/who-am-i-game-online", label: m.public_footer_who_am_i() },
-    { href: "/quiz-game-with-friends", label: m.public_footer_quiz() },
-    { href: "/category-quiz-game", label: boardName() },
+    ...publicGameLinks(),
   ]);
 
   const accountLinks = $derived([

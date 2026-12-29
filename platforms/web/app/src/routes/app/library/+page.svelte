@@ -3,14 +3,13 @@
   import { page } from "$app/state";
   import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
   import { packsAtom } from "@partyround/client-session";
-  import { GameModeId } from "@partyround/schema";
+  import type { GameModeId } from "@partyround/schema";
+  import { offeredGame } from "$lib/modules/game-catalog";
   import { LibraryView } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 
   const registry = getAtomRegistry();
-  const filter = $derived(
-    GameModeId.literals.find((gameId) => gameId === page.url.searchParams.get("game")),
-  );
+  const filter = $derived(offeredGame(page.url.searchParams.get("game")));
   const packs = $derived(fromAtom(packsAtom(filter), registry));
 
   function chooseFilter(gameId: GameModeId | undefined) {

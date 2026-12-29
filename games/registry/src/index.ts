@@ -1,4 +1,5 @@
 export { games, gameFor, type Games } from "./games";
+export { gameIds, gamePages } from "./catalog";
 export {
   contentFor,
   contents,
