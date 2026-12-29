@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { ArrowLeft } from "@lucide/svelte";
-  import { Badge, type BadgeVariant } from "@partyround/ui/badge";
+  import { LiveBadge, StatusBadge, type BadgeVariant } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
   import { Mark } from "$lib/components/mark";
   import type { RoomSignal } from "../room-session";
@@ -58,10 +58,13 @@
   {#if actions}
     <div class="room-band__actions">{@render actions()}</div>
   {/if}
-  <Badge variant={SIGNAL_BADGE[signal]} class="room-band__signal" aria-live="polite">
-    <i class={["room-band__dot", signal === "live" && "is-live"]} aria-hidden="true"></i>
-    {signalLabel}
-  </Badge>
+  {#if signal === "live"}
+    <LiveBadge class="room-band__signal" aria-live="polite">{signalLabel}</LiveBadge>
+  {:else}
+    <StatusBadge variant={SIGNAL_BADGE[signal]} class="room-band__signal" aria-live="polite">
+      {signalLabel}
+    </StatusBadge>
+  {/if}
 </div>
 
 <style>
@@ -155,23 +158,7 @@
     gap: var(--space-2);
   }
 
-  .room-band__dot {
-    width: var(--space-1_5);
-    height: var(--space-1_5);
-    background: currentColor;
-    border-radius: var(--pill-radius);
-  }
 
-  /* A slow breath says the socket is alive without drawing the eye. */
-  .room-band__dot.is-live {
-    animation: room-band-breathe 2.4s var(--ease-in-out) infinite;
-  }
-
-  @keyframes room-band-breathe {
-    50% {
-      opacity: 0.35;
-    }
-  }
 
   @media (max-width: 639px) {
     .room-band__text {

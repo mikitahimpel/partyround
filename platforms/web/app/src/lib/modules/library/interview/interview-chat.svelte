@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { ArrowUp, RotateCcw } from "@lucide/svelte";
+  import { ArrowUp, Check, RotateCcw } from "@lucide/svelte";
   import type { InterviewMessage } from "@partyround/protocol-library";
   import { Button } from "@partyround/ui/button";
   import * as m from "$lib/paraglide/messages";
@@ -10,6 +10,8 @@
     messages: ReadonlyArray<InterviewMessage>;
     choices: ReadonlyArray<string>;
     thinking: boolean;
+    /** What a long turn is doing, shown one step at a time while the assistant writes a plan. */
+    progressSteps: ReadonlyArray<string>;
     failure: InterviewFailure | undefined;
     maxLength: number;
     onSend: (text: string) => void;
@@ -21,6 +23,7 @@
     messages,
     choices,
     thinking,
+    progressSteps,
     failure,
     maxLength,
     onSend,
@@ -33,10 +36,39 @@
 
   const canSend = $derived(!thinking && draft.trim().length > 0);
 
+  // A question comes back in about three seconds; a turn still running after this is writing a
+  // plan, which takes up to about twenty, so it starts telling what it does.
+  const PROGRESS_DELAY_MS = 4000;
+  // One step per stretch, holding on the last until the plan arrives.
+  const PROGRESS_STEP_MS = 4000;
+  const PROGRESS_TICK_MS = 500;
+
+  let thinkingFor = $state(0);
+
+  $effect(() => {
+    if (!thinking) {
+      thinkingFor = 0;
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = setInterval(() => (thinkingFor = Date.now() - startedAt), PROGRESS_TICK_MS);
+    return () => clearInterval(timer);
+  });
+
+  const currentStep = $derived(
+    thinkingFor < PROGRESS_DELAY_MS
+      ? -1
+      : Math.min(
+          Math.floor((thinkingFor - PROGRESS_DELAY_MS) / PROGRESS_STEP_MS),
+          progressSteps.length - 1,
+        ),
+  );
+
   // Each new message or the typing dots scroll into view, as in any chat.
   $effect(() => {
     void messages.length;
     void thinking;
+    void currentStep;
     void failure;
     void tick().then(() => transcript?.lastElementChild?.scrollIntoView({ block: "nearest" }));
   });
@@ -68,10 +100,25 @@
     {/each}
     {#if thinking}
       <li class="chat__turn chat__turn--assistant">
-        <p class="chat__bubble chat__bubble--typing" aria-label={m.library_interview_thinking()}>
-          <span class="chat__dot"></span><span class="chat__dot"></span><span class="chat__dot"
-          ></span>
-        </p>
+        {#if currentStep < 0}
+          <p class="chat__bubble chat__bubble--typing" aria-label={m.library_interview_thinking()}>
+            <span class="chat__dot"></span><span class="chat__dot"></span><span class="chat__dot"
+            ></span>
+          </p>
+        {:else}
+          <ol class="chat__bubble chat__progress" aria-label={m.library_interview_progress_label()}>
+            {#each progressSteps.slice(0, currentStep + 1) as step, index (step)}
+              <li class={["chat__step", index === currentStep && "is-current"]}>
+                {#if index < currentStep}
+                  <Check aria-hidden="true" />
+                {:else}
+                  <span class="chat__dot"></span>
+                {/if}
+                {step}
+              </li>
+            {/each}
+          </ol>
+        {/if}
       </li>
     {:else if failure}
       <li class="chat__turn chat__turn--assistant">
@@ -160,6 +207,36 @@
   .chat__turn--user .chat__bubble {
     color: var(--color-primary-foreground);
     background: var(--color-primary);
+  }
+
+  .chat__progress {
+    display: grid;
+    gap: var(--space-1_5);
+    margin: 0;
+    list-style: none;
+  }
+
+  .chat__step {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    color: var(--color-foreground-muted);
+  }
+
+  .chat__step.is-current {
+    color: var(--color-foreground);
+  }
+
+  .chat__step :global(svg) {
+    flex-shrink: 0;
+    width: var(--space-3_5);
+    height: var(--space-3_5);
+    color: var(--color-success);
+  }
+
+  .chat__step .chat__dot {
+    flex-shrink: 0;
+    margin-inline: var(--space-1);
   }
 
   .chat__bubble--typing {

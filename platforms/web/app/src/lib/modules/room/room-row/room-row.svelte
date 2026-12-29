@@ -7,7 +7,7 @@
   const STATUS_BADGE = {
     created: null,
     open: null,
-    active: "accent",
+    active: "success",
     completed: "neutral",
     archived: "outline",
   } as const satisfies Record<Room["status"], BadgeVariant | null>;
@@ -33,7 +33,7 @@
 
 <script lang="ts">
   import { ChevronRight } from "@lucide/svelte";
-  import { Badge } from "@partyround/ui/badge";
+  import { Badge, LiveBadge } from "@partyround/ui/badge";
   import { Mark } from "$lib/components/mark";
 
   type Props = {
@@ -63,10 +63,11 @@
     </span>
   </span>
   {#if badge}
-    <Badge variant={badge}>
-      {#if room.status === "active"}<i class="room-row__dot" aria-hidden="true"></i>{/if}
-      {STATUS_LABEL[room.status]()}
-    </Badge>
+    {#if room.status === "active"}
+      <LiveBadge>{STATUS_LABEL[room.status]()}</LiveBadge>
+    {:else}
+      <Badge variant={badge}>{STATUS_LABEL[room.status]()}</Badge>
+    {/if}
   {:else}
     <span aria-hidden="true"></span>
   {/if}
@@ -154,12 +155,6 @@
     color: var(--color-foreground-subtle);
   }
 
-  .room-row__dot {
-    width: var(--space-1_5);
-    height: var(--space-1_5);
-    background: currentColor;
-    border-radius: var(--pill-radius);
-  }
 
   .room-row__action {
     display: inline-flex;

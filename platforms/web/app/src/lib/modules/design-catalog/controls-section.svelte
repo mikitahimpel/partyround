@@ -1,7 +1,7 @@
 <script lang="ts">
   import Plus from "@lucide/svelte/icons/plus";
   import Settings from "@lucide/svelte/icons/settings-2";
-  import { Badge } from "@partyround/ui/badge";
+  import { Badge, LiveBadge, StatusBadge } from "@partyround/ui/badge";
   import { Button, type ButtonVariant } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Kbd } from "@partyround/ui/kbd";
@@ -68,6 +68,12 @@
     <Badge variant="warning">0:05</Badge>
     <Badge variant="danger">Offline</Badge>
     <Badge variant="outline">8 seats</Badge>
+  </Specimen>
+  <Specimen label="Status badge">
+    <LiveBadge>Live</LiveBadge>
+    <StatusBadge>Syncing</StatusBadge>
+    <StatusBadge variant="warning">Reconnecting</StatusBadge>
+    <StatusBadge variant="danger">Offline</StatusBadge>
   </Specimen>
   <Specimen label="Kbd">
     <Kbd keys={["mod", "k"]} />
