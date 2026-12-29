@@ -1,5 +1,6 @@
 <script lang="ts">
   import { PublicSection } from "$lib/components/layout";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
   import ModeCard from "./cards/mode-card.svelte";
   import SectionHeading from "./section-heading.svelte";
@@ -29,6 +30,16 @@
       pill={m.landing_home_modes_pill_live()}
       image="/images/props/quiz-podium-stage-cutout.png"
       webpImage="/images/props/quiz-podium-stage-cutout.webp"
+    />
+    <ModeCard
+      mark="board"
+      href="/category-quiz-game"
+      title={boardName()}
+      body={m.landing_home_modes_board_body()}
+      players={m.landing_home_modes_board_players()}
+      duration={m.landing_home_modes_board_duration()}
+      pill={m.landing_home_modes_pill_live()}
+      image="/images/props/board-card.svg"
     />
     <ModeCard
       mark="signal"

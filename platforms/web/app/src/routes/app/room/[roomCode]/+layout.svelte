@@ -26,7 +26,7 @@
   import { PairDisplayDialog } from "$lib/modules/display";
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import { currentCredentials, isGuest, renewGuestSession } from "$lib/core";
-  import { boardName } from "$lib/modules/game/board";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();

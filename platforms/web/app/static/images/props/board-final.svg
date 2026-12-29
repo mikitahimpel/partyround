@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title>Three sealed final wagers, two judged right and one wrong</title>
+  <rect x="56" y="72" width="224" height="280" rx="30" fill="#141210"/>
+  <rect x="56" y="64" width="224" height="280" rx="30" fill="#f6f1e8"/>
+  <text x="168" y="168" text-anchor="middle" font-size="58" font-weight="800" fill="#2a2520">500</text>
+  <circle cx="168" cy="258" r="40" fill="#e5552f"/>
+  <path d="M148 258l14 14 26-28" fill="none" stroke="#f6f1e8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="308" y="72" width="224" height="280" rx="30" fill="#141210"/>
+  <rect x="308" y="64" width="224" height="280" rx="30" fill="#f6f1e8"/>
+  <text x="420" y="168" text-anchor="middle" font-size="58" font-weight="800" fill="#2a2520">200</text>
+  <circle cx="420" cy="258" r="40" fill="#d8cfc0"/>
+  <path d="M404 242l32 32M436 242l-32 32" stroke="#2a2520" stroke-width="9" stroke-linecap="round"/>
+  <rect x="560" y="72" width="224" height="280" rx="30" fill="#141210"/>
+  <rect x="560" y="64" width="224" height="280" rx="30" fill="#f6f1e8"/>
+  <text x="672" y="168" text-anchor="middle" font-size="58" font-weight="800" fill="#2a2520">800</text>
+  <circle cx="672" cy="258" r="40" fill="#e5552f"/>
+  <path d="M652 258l14 14 26-28" fill="none" stroke="#f6f1e8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -18,6 +18,7 @@
     webSiteSchema,
   } from "$lib/modules/landing";
   import { Button } from "@partyround/ui/button";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   const title = $derived(m.landing_home_seo_title());
@@ -33,6 +34,11 @@
       name: m.landing_home_game_quiz_name(),
       path: "/quiz-game-with-friends",
       description: m.landing_home_game_quiz_description(),
+    },
+    {
+      name: boardName(),
+      path: "/category-quiz-game",
+      description: m.landing_home_game_board_description(),
     },
     {
       name: m.landing_home_game_signal_name(),

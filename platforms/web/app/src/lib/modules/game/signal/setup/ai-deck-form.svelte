@@ -9,7 +9,7 @@
   import { toast } from "@partyround/ui/toast";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
-  import { haptic } from "../timing/haptic";
+  import { haptic } from "$lib/modules/game/core";
 
   type Props = {
     roomCode: string;

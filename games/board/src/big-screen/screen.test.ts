@@ -61,9 +61,11 @@ describe("Board big screen", () => {
     expect(gridOf(screenOf(picking())).columns[0]?.title).toBe("Planets");
   });
 
-  it("lights the picked cell for a gift and a bid", () => {
+  it("lights the picked cell for a gift, and names the cell up for bids", () => {
     expect(gridOf(screenOf(gifting())).columns[2]?.cells[2]?.state).toBe("picked");
-    expect(gridOf(screenOf(bidding())).columns[0]?.cells[4]?.state).toBe("picked");
+    expect(playOf(screenOf(bidding())).body).toEqual([
+      { _tag: "Placard", text: "Planets · worth 500" },
+    ]);
   });
 
   it("puts the question in the heading and never the answer before the reveal", () => {

@@ -18,6 +18,7 @@ export {
   stageMarkSize,
 } from "./marks/marks.ts";
 export * from "./pictures.ts";
+export { signedPoints, totalPoints } from "@partyround/game-sdk/screen";
 export * from "./podium.ts";
 export * from "./prop-faces.ts";
 export * from "./qr-runs.ts";

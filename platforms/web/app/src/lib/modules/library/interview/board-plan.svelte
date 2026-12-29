@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { BoardPackContent } from "@partyround/game-board";
-  import { bidName, giftName } from "$lib/modules/game/board";
+  import { bidName, giftName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
   import { valueAt, valueRange } from "../editor/board-set";
 

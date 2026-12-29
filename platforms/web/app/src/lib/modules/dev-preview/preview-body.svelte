@@ -1,6 +1,7 @@
 <script lang="ts">
   import { GameSetup, lobbyView } from "@partyround/client-session";
   import { Button } from "@partyround/ui/button";
+  import { BoardGame } from "$lib/modules/game/board";
   import { LobbyPhase } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import { QuizGame } from "$lib/modules/game/quiz";
@@ -15,6 +16,7 @@
   let { body }: Props = $props();
 
   const PREVIEW_MAX_PLAYERS = 8;
+  // A host and three players, enough for every game the previews show.
   const SIGNAL_PLAYERS = 4;
 
   const PREVIEW_MIN_PLAYERS = 2;
@@ -75,6 +77,8 @@
     isSending={false}
     onAction={noop}
   />
+{:else if body._tag === "Board"}
+  <BoardGame model={body.model} playerCount={SIGNAL_PLAYERS} isSending={false} onAction={noop} />
 {:else if body._tag === "Signal"}
   <SignalGame
     model={body.model}

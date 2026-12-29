@@ -1,5 +1,5 @@
 import type { GameModeId } from "@partyround/schema";
-import { boardName } from "$lib/modules/game/board";
+import { boardName } from "$lib/modules/game/board/name";
 import * as m from "$lib/paraglide/messages";
 
 export interface GameArt {

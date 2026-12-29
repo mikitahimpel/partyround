@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { BadgeVariant } from "@partyround/ui/badge";
   import type { Room } from "@partyround/schema";
-  import { boardName } from "$lib/modules/game/board";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   // An enterable lobby is the default; its action says so, so only notable states get a badge.

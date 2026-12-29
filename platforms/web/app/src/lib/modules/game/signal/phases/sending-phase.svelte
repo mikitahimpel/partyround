@@ -9,8 +9,8 @@
   import { fullPicks, togglePick, type CluePicks } from "../board/clue-picks";
   import RoundHeader from "../board/round-header.svelte";
   import ScoreList from "../board/score-list.svelte";
-  import Countdown from "../timing/countdown.svelte";
-  import { haptic } from "../timing/haptic";
+  import { Countdown } from "$lib/modules/game/core";
+  import { haptic } from "$lib/modules/game/core";
   import PhaseLayout from "./phase-layout.svelte";
 
   type Props = {
