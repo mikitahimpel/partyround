@@ -29,6 +29,9 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/components/mark` — `Mark`, a game's enamel token or the PartyRound logo (SVGs in
   `static/images/marks`, built by `client/display/model/scripts/build-marks.sh`); game colours
   are the `--color-game-<id>*` tokens
+- `$lib/components/delayed-loading` — `DelayedLoading`, which holds a loading state back for
+  `LOADING_REVEAL_DELAY_MS` so a fast load never flashes it; wrap every skeleton or
+  `LoadingState` a page shows while its query is still `Initial`
 - `$lib/components/layout` — page chrome primitives (`PublicStage` with its `PublicHeader` and
   `PublicFooter`, `PublicSection`, `BrandLockup`, `PublicKicker`, `DisplayTitle`, `DisplayCopy`,
   `PublicPanel`)
@@ -41,9 +44,10 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/design-catalog` — the `/dev/design` sections
 - `$lib/modules/dev-preview` — fixtures behind `/dev/room/[screen]`, one preview per room state
   (loading, lobby, every game phase); `/dev/dashboard?state=` previews the rooms list
-- `@partyround/ui/<component>` — design-system components (`button`, `input`, `label`, `card`,
-  `dialog`, `menu`, `toast`, `command`, `avatar`, `badge`, `segmented-control`, `kbd`,
-  `skeleton`, `alert`)
+- `@partyround/ui/<component>` — design-system components (`button`, `input`, `textarea`,
+  `select`, `label`, `field`, `card`, `section`, `dialog`, `menu`, `toast`, `command`, `avatar`,
+  `badge`, `segmented-control`, `kbd`, `skeleton`, `alert`, `empty-state`, `state-frame`,
+  `action-bar`); every specimen is on `/dev/design`
 
 ## Component Architecture
 
@@ -63,6 +67,13 @@ Design tokens come from `@partyround/tokens` (generated `tokens.css`, loaded thr
 `--shadow-*`, `--duration-*` and `--ease-*` names; shadcn names such as `--accent` and
 `--muted-foreground` are legacy aliases. Change a token in the package and run its `generate`
 script, never in `app.css`.
+
+Sizes with a job have a component token in `@partyround/ui/foundation.css`; prefer it to the
+primitive: `--control-height-*` and `--control-radius` for anything you tap or type in,
+`--card-radius`/`--card-padding`/`--card-gap` for surfaces, `--field-gap`/`--form-gap` for forms,
+`--page-*` for page insets and `--row-height` for list rows. Build forms from `Field`, cards from
+`Section`, blocks that load from `StateFrame` with `EmptyState`, and page actions with
+`ActionBar`. `src/style-tokens.test.ts` fails on a raw radius or colour in a `<style>` block.
 
 `app.css` is reserved for:
 

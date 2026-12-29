@@ -21,14 +21,15 @@
 
 <style>
   /* Public style API: consumers recolor a card with `--card-bg`, `--card-border`,
-     `--card-shadow`, `--card-radius` and `--card-backdrop` instead of fighting specificity. */
+     `--card-shadow` and `--card-backdrop` instead of fighting specificity. Padding, gap and radius
+     come from the `--card-*` tokens in foundation.css so every card shares one rhythm. */
   .card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-5) 0;
+    gap: var(--card-gap);
+    padding: var(--card-padding) 0;
     border: var(--card-border, 1px solid var(--color-border));
-    border-radius: var(--card-radius, var(--radius-xl));
+    border-radius: var(--card-radius);
     background: var(--card-bg, var(--color-surface));
     color: var(--color-foreground);
     box-shadow: var(--card-shadow, var(--shadow-edge), var(--shadow-sm));

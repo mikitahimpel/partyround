@@ -22,3 +22,18 @@ describe("SegmentedControl", () => {
     expect(onValueChange).toHaveBeenCalledWith("quiz");
   });
 });
+
+describe("SegmentedControl layout", () => {
+  it("places the thumb under the selected segment", () => {
+    const { container } = render(SegmentedControl, { label: "Game", options, value: "quiz" });
+    const track = container.querySelector<HTMLElement>("[data-slot='segmented-control']");
+    expect(track?.style.getPropertyValue("--segment-count")).toBe("3");
+    expect(track?.style.getPropertyValue("--segment-index")).toBe("1");
+  });
+
+  it("stretches to its container when asked to fill", () => {
+    const { container } = render(SegmentedControl, { label: "Game", options, width: "fill" });
+    const track = container.querySelector("[data-slot='segmented-control']");
+    expect(track).toHaveAttribute("data-width", "fill");
+  });
+});

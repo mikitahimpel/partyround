@@ -1,6 +1,61 @@
 @import "@partyround/tokens/tokens.css";
 @import "@fontsource-variable/inter/opsz.css";
 
+/* Component tokens: the primitives in tokens.css given one job each. Components and pages read
+   these names; a raw radius, height or colour outside this file fails the style-token test in
+   platforms/web/app. */
+:root {
+  /* Controls (buttons, inputs, selects, textareas, segmented tracks). One radius at every size, so
+     controls side by side always match. */
+  --control-height-sm: var(--space-7);
+  --control-height-md: var(--space-9);
+  --control-height-lg: var(--space-11);
+  --control-radius: var(--radius-md);
+  /* The gap between a track and the thumb it holds; the thumb's radius is the track's minus this,
+     so both curves stay concentric. */
+  --control-inset: 3px;
+  --control-inner-radius: calc(var(--control-radius) - var(--control-inset));
+
+  /* Surfaces. A card's children sit `--card-padding` from its edge and `--card-gap` apart; a
+     tile nested in a card takes the nested radius so the corners stay concentric. */
+  --card-radius: var(--radius-xl);
+  --card-padding: var(--space-5);
+  --card-gap: var(--space-4);
+  --card-nested-radius: var(--radius-lg);
+  --pill-radius: var(--radius-full);
+  --badge-radius: var(--radius-xs);
+
+  /* Fields: label, control and help text. */
+  --field-gap: var(--space-2);
+  --form-gap: var(--space-5);
+
+  /* App pages: one column, one gutter, one bottom inset that clears the home indicator. */
+  --page-gutter: clamp(var(--space-4), 4vw, var(--space-8));
+  --page-top: var(--space-6);
+  --page-bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
+  --page-gap: var(--space-6);
+  --page-width: 72rem;
+  --page-width-narrow: 48rem;
+  --action-bar-padding: var(--space-3);
+
+  /* Rows in lists (rooms, packs, players): the filled row, its skeleton and the empty row share
+     this height so the list never jumps when data arrives. */
+  --row-height: var(--space-16);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --page-top: var(--space-10);
+  }
+}
+
+/* Touch: every control that takes a tap is at least 44px tall. */
+@media (pointer: coarse) {
+  :root {
+    --control-height-md: var(--space-11);
+  }
+}
+
 html {
   background: var(--color-background);
   color: var(--color-foreground);

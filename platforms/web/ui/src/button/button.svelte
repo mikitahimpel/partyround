@@ -61,7 +61,7 @@
 
 <style>
   .btn {
-    --btn-height: var(--space-9);
+    --btn-height: var(--control-height-md);
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -70,7 +70,7 @@
     height: var(--btn-height);
     padding: 0 var(--space-3_5);
     border: 1px solid transparent;
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     background: transparent;
     color: var(--color-foreground);
     font-size: var(--text-body);
@@ -97,6 +97,17 @@
     pointer-events: none;
     opacity: 0.45;
   }
+  /* A filled button faded to 45% turns into a grey slab; disabled, it becomes a quiet fill with
+     subtle text instead, the same in both themes. */
+  :is(.variant-default, .variant-accent, .variant-secondary, .variant-destructive):is(
+      [disabled],
+      [aria-disabled="true"]
+    ) {
+    border-color: transparent;
+    background: var(--color-fill);
+    color: var(--color-foreground-subtle);
+    opacity: 1;
+  }
   .btn[aria-invalid="true"] {
     border-color: var(--color-danger);
   }
@@ -117,8 +128,11 @@
     background: var(--color-accent);
     color: var(--color-accent-foreground);
   }
+  /* Secondary sits beside inputs, which use `fill`; a stronger fill and border keep it from
+     reading as a disabled field. */
   .variant-secondary {
-    background: var(--color-fill);
+    border-color: var(--color-border);
+    background: var(--color-fill-hover);
     color: var(--color-foreground);
   }
   .variant-outline {
@@ -149,7 +163,7 @@
     }
     .variant-secondary:hover,
     .variant-outline:hover {
-      background: var(--color-fill-hover);
+      background: var(--color-fill-active);
     }
     .variant-ghost:hover {
       background: var(--color-fill);
@@ -165,16 +179,14 @@
   }
 
   .size-sm {
-    --btn-height: var(--space-7);
+    --btn-height: var(--control-height-sm);
     gap: var(--space-1_5);
     padding: 0 var(--space-2_5);
-    border-radius: var(--radius-sm);
     font-size: var(--text-callout);
   }
   .size-lg {
-    --btn-height: var(--space-11);
+    --btn-height: var(--control-height-lg);
     padding: 0 var(--space-5);
-    border-radius: var(--radius-lg);
     font-size: var(--text-body-lg);
   }
   .size-icon,
@@ -183,15 +195,6 @@
     padding: 0;
   }
   .size-icon-sm {
-    --btn-height: var(--space-7);
-    border-radius: var(--radius-sm);
-  }
-
-  /* Touch targets: coarse pointers get at least 44px without changing the desktop density. */
-  @media (pointer: coarse) {
-    .size-default,
-    .size-icon {
-      --btn-height: var(--space-11);
-    }
+    --btn-height: var(--control-height-sm);
   }
 </style>

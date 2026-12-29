@@ -21,7 +21,6 @@
 
 <style>
   .card-content {
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
+    padding-inline: var(--card-padding);
   }
 </style>

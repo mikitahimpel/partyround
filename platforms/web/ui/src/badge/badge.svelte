@@ -24,7 +24,7 @@
     height: var(--space-5);
     padding: 0 var(--space-1_5);
     border: 1px solid transparent;
-    border-radius: var(--radius-xs);
+    border-radius: var(--badge-radius);
     font-size: var(--text-caption);
     font-weight: var(--text-caption--font-weight);
     line-height: 1;

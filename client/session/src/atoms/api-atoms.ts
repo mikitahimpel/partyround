@@ -2,13 +2,22 @@ import { Option } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import type { Room } from "@partyround/schema";
 import { ApiClient } from "./api-client";
+import { forViewer, keptFamily, keptQuery } from "./query-cache";
 
 export const ROOMS_KEY = "rooms";
 
-export const roomsAtom = ApiClient.query("rooms", "list", { reactivityKeys: [ROOMS_KEY] });
+export const roomsAtom = forViewer(
+  ApiClient.query("rooms", "list", { reactivityKeys: [ROOMS_KEY], ...keptQuery }),
+);
 
-export const roomAtom = Atom.family((code: string) =>
-  ApiClient.query("rooms", "get", { params: { code }, reactivityKeys: [ROOMS_KEY] }),
+export const roomAtom = keptFamily((code: string) =>
+  forViewer(
+    ApiClient.query("rooms", "get", {
+      params: { code },
+      reactivityKeys: [ROOMS_KEY],
+      ...keptQuery,
+    }),
+  ),
 );
 
 export const createRoomAtom = ApiClient.mutation("rooms", "create");

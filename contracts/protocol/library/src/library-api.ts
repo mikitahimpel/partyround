@@ -15,6 +15,8 @@ import {
   PackDraft,
   PackFilter,
   PackId,
+  PackInterviewReply,
+  PackInterviewTurn,
 } from "./library";
 import { RoomCodeParams } from "@partyround/protocol-room";
 import { Authentication } from "@partyround/protocol-auth";
@@ -40,6 +42,12 @@ const packEndpoints = [
   HttpApiEndpoint.post("generatePack", "/packs/generate", {
     payload: GeneratePackPayload,
     success: GeneratedPack,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  // One turn of the conversation that makes a pack; nothing is saved until the host saves it.
+  HttpApiEndpoint.post("interviewPack", "/packs/interview", {
+    payload: PackInterviewTurn,
+    success: PackInterviewReply,
     error: ApiErrors,
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
   HttpApiEndpoint.get("getPack", "/packs/:id", {

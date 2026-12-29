@@ -59,7 +59,7 @@
     overflow-y: auto;
     padding: var(--dialog-padding);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
     background: var(--color-surface-overlay);
     color: var(--color-foreground);
     box-shadow: var(--shadow-dialog);
@@ -96,7 +96,7 @@
     width: var(--space-7);
     height: var(--space-7);
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--control-radius);
     background: transparent;
     color: var(--color-foreground-subtle);
     cursor: pointer;

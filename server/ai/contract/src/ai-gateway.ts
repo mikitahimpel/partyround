@@ -2,6 +2,7 @@ import { Context, type Effect, type Option, Schema } from "effect";
 import type { DatabaseError } from "@partyround/server-db";
 import type { Deck, DeckLocale } from "@partyround/game-signal";
 import { type QuizConfig, QuizQuestion } from "@partyround/schema";
+import type { PackInterviewReply, PackInterviewTurn } from "@partyround/protocol-library";
 import type { AiGenerationError } from "./ai-errors";
 
 export type QuizDraftRequest = {
@@ -53,6 +54,10 @@ export type AiOperations = {
   readonly generateSignalDeck: (
     request: SignalDeckRequest,
   ) => Effect.Effect<Deck, AiGenerationError>;
+  // A plan in the reply always decodes as its game's `PackDraft`.
+  readonly interviewPack: (
+    turn: PackInterviewTurn,
+  ) => Effect.Effect<PackInterviewReply, AiGenerationError>;
 };
 
 /** The AI operations, present only when a model is configured. */

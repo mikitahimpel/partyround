@@ -26,8 +26,7 @@
     grid-template-rows: auto auto;
     align-items: start;
     gap: var(--space-1);
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
+    padding-inline: var(--card-padding);
     container-type: inline-size;
     container-name: card-header;
   }
@@ -35,6 +34,6 @@
     grid-template-columns: 1fr auto;
   }
   :global(.border-b) .card-header {
-    padding-bottom: var(--space-5);
+    padding-bottom: var(--card-padding);
   }
 </style>

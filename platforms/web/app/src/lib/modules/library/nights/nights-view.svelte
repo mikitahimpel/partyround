@@ -4,6 +4,7 @@
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
   import type { GameNight } from "@partyround/protocol-library";
+  import { DelayedLoading } from "$lib/components/delayed-loading";
   import * as m from "$lib/paraglide/messages";
   import PageHeader from "../page-header.svelte";
   import NightCard from "./night-card.svelte";
@@ -41,7 +42,9 @@
       <Button variant="link" onclick={onRetry}>{m.dashboard_rooms_retry()}</Button>
     </Alert>
   {:else if AsyncResult.isInitial(nights)}
-    <LoadingState>{m.library_loading()}</LoadingState>
+    <DelayedLoading>
+      <LoadingState>{m.library_loading()}</LoadingState>
+    </DelayedLoading>
   {:else if list.length === 0}
     <section class="nights__empty">
       <h2>{m.nights_empty_title()}</h2>
