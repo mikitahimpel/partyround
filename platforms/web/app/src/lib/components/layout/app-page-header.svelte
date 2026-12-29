@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ArrowLeft } from "@lucide/svelte";
-  import { Button } from "@partyround/ui/button";
+  import BackButton from "./back-button.svelte";
 
   type Props = {
     title: string;
@@ -20,15 +19,7 @@
      trailing edge. The back button is a standard icon button, the same on every page. -->
 <header class="app-page-header">
   {#if backHref}
-    <Button
-      href={backHref}
-      variant="outline"
-      size="icon"
-      aria-label={backLabel}
-      class="app-page-header__back"
-    >
-      <ArrowLeft aria-hidden="true" />
-    </Button>
+    <BackButton href={backHref} label={backLabel ?? ""} class="app-page-header__back" />
   {/if}
   <div class="app-page-header__text">
     {#if eyebrow}<span class="app-page-header__eyebrow">{eyebrow}</span>{/if}
