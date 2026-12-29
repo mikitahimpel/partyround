@@ -5,6 +5,7 @@
   import { Section } from "@partyround/ui/section";
   import { StateFrame, type FrameStatus } from "@partyround/ui/state-frame";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
+  import { rememberCount, skeletonPlan } from "$lib/core";
   import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
   import type { RoomsView } from "./rooms-view";
@@ -17,6 +18,13 @@
   let { view, onRetry }: Props = $props();
 
   const SKELETON_ROWS = 3;
+  const COUNT_KEY = "dashboard-rooms";
+  const skeleton = skeletonPlan(COUNT_KEY, SKELETON_ROWS);
+
+  $effect(() => {
+    if (view._tag === "List") rememberCount(COUNT_KEY, view.rooms.length);
+    if (view._tag === "Empty") rememberCount(COUNT_KEY, 0);
+  });
 
   const STATUS: Record<RoomsView["_tag"], FrameStatus> = {
     Loading: "loading",
@@ -32,17 +40,19 @@
   );
 </script>
 
-<!-- Every state of the list lives in one card, and empty and error take the skeleton's three
-     rows, so the page does not move when the rooms arrive. -->
+<!-- Every state of the list lives in one card. The skeleton draws as many rows as the list had
+     last time, and empty and error take its footprint, so the page does not move when the rooms
+     arrive. -->
 <Section {title} body="list" class="dashboard-rooms">
   <StateFrame
     status={STATUS[view._tag]}
     loadingDelayMs={LOADING_REVEAL_DELAY_MS}
     loadingLabel={m.dashboard_rooms_heading()}
+    expectEmpty={skeleton.expectEmpty}
   >
     {#snippet loading()}
       <div class="dashboard-rooms__rows">
-        {#each { length: SKELETON_ROWS }, index (index)}
+        {#each { length: skeleton.count }, index (index)}
           <RoomRowSkeleton />
         {/each}
       </div>

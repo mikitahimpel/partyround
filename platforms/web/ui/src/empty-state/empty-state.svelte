@@ -96,6 +96,12 @@
     font-weight: var(--font-weight-semibold);
     line-height: var(--text-body--line-height);
   }
+  /* In a row the empty state sits under its card's heading, so it reads as a quiet line of
+     content, not as a second heading. */
+  .empty-state[data-layout="row"] .empty-state__title {
+    color: var(--color-foreground-muted);
+    font-weight: var(--font-weight-regular);
+  }
   .empty-state__description {
     margin: 0;
     color: var(--color-foreground-muted);

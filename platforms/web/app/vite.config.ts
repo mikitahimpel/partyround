@@ -3,25 +3,13 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { defineConfig } from "vite";
+import { paraglideOptions } from "./paraglide.config.js";
 
 const apiOrigin = process.env.PARTYROUND_API_ORIGIN;
 
 export default defineConfig({
   plugins: [
-    paraglideVitePlugin({
-      project: "./project.inlang",
-      outdir: "./src/lib/paraglide",
-      strategy: ["url", "cookie", "baseLocale"],
-      urlPatterns: [
-        {
-          pattern: "/:path(.*)?",
-          localized: [
-            ["ru", "/ru/:path(.*)?"],
-            ["en", "/:path(.*)?"],
-          ],
-        },
-      ],
-    }),
+    paraglideVitePlugin(paraglideOptions),
     sveltekit({
       adapter: adapter(),
       alias: { $lib: "src/lib" },
