@@ -35,6 +35,8 @@
         backLabel={m.library_back()}
       />
     {/key}
+    <!-- One closed row under the chat and brief: the stage keeps its height, and a newcomer
+         can still ask what the helper does. -->
     <AiGuide />
   {:else}
     <AppPageHeader
@@ -54,8 +56,8 @@
         </a>
       {/each}
     </div>
+    <ClaudeOffer />
   {/if}
-  <ClaudeOffer />
 </AppPage>
 
 <style>
