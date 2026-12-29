@@ -500,6 +500,22 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  games/board:
+    dependencies:
+      '@partyround/game-sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../contracts/schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
   games/quiz:
     dependencies:
       '@partyround/game-sdk':
