@@ -92,7 +92,7 @@
     gap: var(--space-3);
     min-height: var(--space-12);
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .scoreboard__row + .scoreboard__row {

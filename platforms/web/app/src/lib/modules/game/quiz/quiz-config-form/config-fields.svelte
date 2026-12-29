@@ -156,7 +156,7 @@
     font-size: var(--text-body);
     background: var(--color-fill);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     outline: none;
     cursor: pointer;
     transition: border-color var(--duration-fast) ease;

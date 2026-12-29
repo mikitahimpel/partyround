@@ -64,7 +64,7 @@
     height: var(--space-1);
     overflow: hidden;
     background: var(--color-fill);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   /* A countdown is constant motion, so it runs linear on the compositor. */

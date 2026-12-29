@@ -5,11 +5,10 @@
   import { EmptyState } from "@partyround/ui/empty-state";
   import { Section } from "@partyround/ui/section";
   import { StateFrame, type FrameStatus } from "@partyround/ui/state-frame";
-  import { AppPage } from "$lib/components/layout";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
   import type { GameNight } from "@partyround/protocol-library";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
   import * as m from "$lib/paraglide/messages";
-  import PageHeader from "../page-header.svelte";
   import TileGrid from "../tile-grid.svelte";
   import NightCard from "./night-card.svelte";
 
@@ -29,7 +28,7 @@
 </script>
 
 <AppPage>
-  <PageHeader
+  <AppPageHeader
     eyebrow={m.nights_eyebrow()}
     title={m.nights_title()}
     subtitle={m.nights_subtitle()}
@@ -43,7 +42,7 @@
         {m.nights_new()}
       </Button>
     {/snippet}
-  </PageHeader>
+  </AppPageHeader>
 
   <StateFrame {status} loadingDelayMs={LOADING_REVEAL_DELAY_MS} loadingLabel={m.library_loading()}>
     {#snippet loading()}

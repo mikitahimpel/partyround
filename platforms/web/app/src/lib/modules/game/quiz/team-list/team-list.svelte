@@ -56,7 +56,7 @@
     gap: var(--space-2);
     padding: var(--space-3);
     background: var(--color-fill);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .team-list__name {

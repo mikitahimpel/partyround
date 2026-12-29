@@ -41,7 +41,7 @@
   </Specimen>
   <Specimen label="Skeleton">
     <div class="skeleton-row">
-      <Skeleton width="var(--space-8)" height="var(--space-8)" radius="var(--radius-full)" />
+      <Skeleton width="var(--space-8)" height="var(--space-8)" radius="var(--pill-radius)" />
       <div class="skeleton-lines">
         <Skeleton width="60%" />
         <Skeleton width="35%" height="var(--space-3)" />

@@ -31,6 +31,19 @@ const ALLOWED: Readonly<Record<string, string>> = {
 const RAW_RADIUS = /border(?:-[a-z]+)*-radius:\s*[^;]*\b\d*\.?\d+(?:px|rem|em)\b/g;
 const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/g;
 const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/g;
+// A primitive radius (`--radius-md`) says how round, not what for. App styles use the component
+// tokens (`--control-radius`, `--card-radius`, `--card-nested-radius`, `--pill-radius`,
+// `--badge-radius`), so two controls side by side cannot drift apart.
+const PRIMITIVE_RADIUS = /var\(--radius-[a-z0-9]+\)/g;
+
+/** App files that may name a primitive radius, each with the reason. */
+const PRIMITIVE_RADIUS_ALLOWED: Readonly<Record<string, string>> = {
+  "app/src/lib/modules/design-catalog/shape-section.svelte": "shows the primitive scale",
+  "app/src/lib/modules/design-catalog/motion-section.svelte": "catalog specimen",
+  // The landing hero's first screen is being resized in its own change.
+  "app/src/lib/modules/landing/page-hero.svelte": "owned by the hero change",
+  "app/src/lib/modules/landing/cards/scene-card.svelte": "owned by the hero change",
+};
 
 function svelteFiles(dir: string): Array<string> {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -44,11 +57,15 @@ function stylesOf(source: string): string {
   return [...source.matchAll(STYLE_BLOCK)].map((match) => match[1]).join("\n");
 }
 
-function violations(pattern: RegExp): Array<string> {
-  const files = SOURCE_DIRS.flatMap((dir) => svelteFiles(join(WEB_ROOT, dir)));
+function violations(
+  pattern: RegExp,
+  dirs: ReadonlyArray<string> = SOURCE_DIRS,
+  allowed: Readonly<Record<string, string>> = ALLOWED,
+): Array<string> {
+  const files = dirs.flatMap((dir) => svelteFiles(join(WEB_ROOT, dir)));
   return files.flatMap((file) => {
     const path = relative(WEB_ROOT, file);
-    if (path in ALLOWED) return [];
+    if (path in allowed) return [];
     const found = stylesOf(readFileSync(file, "utf8")).match(pattern) ?? [];
     return found.map((value) => `${path}: ${value}`);
   });
@@ -57,6 +74,10 @@ function violations(pattern: RegExp): Array<string> {
 describe("component styles", () => {
   it("take radii from the radius tokens", () => {
     expect(violations(RAW_RADIUS)).toEqual([]);
+  });
+
+  it("in the app name a radius by its job, not by its size", () => {
+    expect(violations(PRIMITIVE_RADIUS, ["app/src"], PRIMITIVE_RADIUS_ALLOWED)).toEqual([]);
   });
 
   it("take colours from the colour tokens", () => {

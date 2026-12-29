@@ -64,7 +64,7 @@
   .quiz-text-answer :global(.quiz-text-answer__input) {
     --input-height: var(--space-11);
     font-size: var(--text-body-lg);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .quiz-text-answer :global(.quiz-text-answer__submit) {

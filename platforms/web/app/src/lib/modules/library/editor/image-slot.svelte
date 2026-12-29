@@ -234,7 +234,7 @@
     grid-template-columns: auto 1fr;
     gap: var(--space-2) var(--space-3);
     align-items: start;
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     transition: background-color var(--duration-fast) var(--ease-out);
   }
   .slot--dragging {
@@ -254,7 +254,7 @@
     place-items: center;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     background: var(--color-fill);
     aspect-ratio: 4 / 3;
   }

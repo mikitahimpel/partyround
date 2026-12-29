@@ -79,7 +79,7 @@
     text-align: left;
     background: var(--color-surface);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     font: inherit;
     cursor: pointer;
     transition:
@@ -137,7 +137,7 @@
     width: var(--space-4);
     height: var(--space-4);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     transition:
       border-color var(--duration-fast) ease,
       border-width var(--duration-fast) var(--ease-out);

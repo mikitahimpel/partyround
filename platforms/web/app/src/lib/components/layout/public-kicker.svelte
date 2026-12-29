@@ -30,7 +30,7 @@
     height: 0.375rem;
     content: "";
     background: var(--kicker-dot);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .public-kicker--cyan {

@@ -65,7 +65,7 @@
     font-weight: var(--font-weight-medium);
     background: var(--color-surface-sunken);
     border: 1px solid transparent;
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     cursor: pointer;
     transition:
       transform var(--duration-fast) var(--ease-out),
@@ -111,7 +111,7 @@
     font-size: var(--text-micro);
     font-weight: var(--font-weight-bold);
     background: var(--color-primary-foreground);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
   }
 
   .clue__word {

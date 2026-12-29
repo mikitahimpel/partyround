@@ -74,8 +74,6 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-caption);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .night-card__title {

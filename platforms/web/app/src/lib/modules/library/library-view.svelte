@@ -13,9 +13,8 @@
   import GameProp from "./game-prop.svelte";
   import { gameLabel } from "./game-art";
   import PackCard from "./pack-card.svelte";
-  import PageHeader from "./page-header.svelte";
   import TileGrid from "./tile-grid.svelte";
-  import { AppPage } from "$lib/components/layout";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
 
   const ALL = "all";
 
@@ -46,7 +45,7 @@
 </script>
 
 <AppPage>
-  <PageHeader
+  <AppPageHeader
     eyebrow={m.library_eyebrow()}
     title={m.library_title()}
     subtitle={m.library_subtitle()}
@@ -60,7 +59,7 @@
         {m.library_new_pack()}
       </Button>
     {/snippet}
-  </PageHeader>
+  </AppPageHeader>
 
   <div class="library__filter">
     <SegmentedControl

@@ -175,10 +175,10 @@
   }
 
   .builder__card {
-    padding: var(--space-4);
+    padding: var(--card-padding);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   .builder__meta {
@@ -204,7 +204,7 @@
     font: inherit;
     background: var(--color-background);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .builder__rounds {
@@ -239,7 +239,7 @@
     padding: var(--space-3);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   .round__number {
@@ -258,8 +258,6 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-caption);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .round__create {

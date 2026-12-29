@@ -50,7 +50,6 @@
     font-size: var(--text-caption);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--text-caption--letter-spacing);
-    text-transform: uppercase;
   }
 
   ol {

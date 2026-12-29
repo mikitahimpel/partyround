@@ -39,7 +39,7 @@
   .preview-index a {
     display: block;
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .preview-index a:hover {

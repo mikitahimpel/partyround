@@ -26,7 +26,7 @@
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--color-stage);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .game-prop img {

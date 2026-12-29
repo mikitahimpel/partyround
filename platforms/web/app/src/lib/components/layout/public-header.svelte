@@ -90,7 +90,7 @@
     font-size: var(--text-body);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--text-body--letter-spacing);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
     transition:
       color var(--duration-fast) var(--ease-standard),
       background-color var(--duration-fast) var(--ease-standard);

@@ -63,7 +63,7 @@
     align-items: center;
     height: var(--space-10);
     padding: 0 var(--space-1);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     background: var(--color-fill);
   }
   .track__label {
@@ -75,7 +75,7 @@
   .track__dot {
     width: var(--space-8);
     height: var(--space-8);
-    border-radius: var(--radius-full);
+    border-radius: var(--pill-radius);
     background: var(--color-primary);
     transition-property: transform;
   }

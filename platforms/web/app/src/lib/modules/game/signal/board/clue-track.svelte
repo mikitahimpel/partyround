@@ -58,7 +58,7 @@
     padding: var(--space-3);
     background: var(--color-surface-sunken);
     border: 1px solid transparent;
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     transition:
       background-color var(--duration-base) var(--ease-standard),
       border-color var(--duration-base) var(--ease-standard);

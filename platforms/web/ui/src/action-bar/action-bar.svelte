@@ -64,10 +64,11 @@
     gap: var(--space-2);
     margin-left: auto;
   }
-  /* On a phone the main action takes the full width under the secondary ones. */
+  /* On a phone the main action takes the rest of the row, or a row of its own when the
+     secondary actions leave it too little. */
   @media (max-width: 479px) {
     .action-bar__primary {
-      flex: 1 1 100%;
+      flex: 1 1 10rem;
     }
     .action-bar__primary > :global(*) {
       flex: 1;
