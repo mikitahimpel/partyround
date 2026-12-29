@@ -179,6 +179,7 @@ draws around it (header, safe area).
 | `Placard`   | one wide card with a line, in place of `Choices`                                                                                                                 | quiz typed answer                  |
 | `Deal`      | a row of dealt cards, each a caption, a badge and a value, or face down until dealt                                                                              | signal clues; drawing hints        |
 | `People`    | players' cards in a grid: `cards` (portrait, name, a secret that is shown or `?`, ringed when it is their turn) or `pills` (name and a note, lit when done)      | who am I roles and pairs           |
+| `Grid`      | columns of cells under titles: each cell `open`, `picked` (lit, in play) or `played` (an empty slot)                                                             | the board of themes and values     |
 | `Sketch`    | a drawing as strokes in the drawer's colour, filling the body                                                                                                    | drawing (designed, not built)      |
 | `Tokens`    | every player's token, lit once they have acted, with a note                                                                                                      | quiz, who am I, signal             |
 | `Awards`    | a pill per player who scored, with the points, or a line when nobody did                                                                                         | signal                             |

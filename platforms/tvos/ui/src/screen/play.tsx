@@ -11,10 +11,10 @@ import { StyleSheet, View } from "react-native";
 import { Prop } from "../props/prop.tsx";
 import { StageText } from "../stage/stage-text.tsx";
 import { StandingPill } from "../stage/standing-pill.tsx";
-import { Board } from "./board.tsx";
 import { ChoiceCards, ChoicePills, Placard } from "./choices.tsx";
 import { Deal } from "./deal.tsx";
 import { FooterRow } from "./footer.tsx";
+import { Grid } from "./grid.tsx";
 import { HeadingRow, playGap } from "./heading.tsx";
 import { People } from "./people.tsx";
 
@@ -37,7 +37,7 @@ function BlockView({ block, seats }: { readonly block: Block; readonly seats: Se
     Placard: ({ text }) => <Placard text={text} />,
     Deal: ({ cards }) => <Deal cards={cards} />,
     People: ({ look, entries }) => <People look={look} entries={entries} seats={seats} />,
-    Board: ({ columns }) => <Board columns={columns} />,
+    Grid: ({ columns }) => <Grid columns={columns} />,
   });
 }
 

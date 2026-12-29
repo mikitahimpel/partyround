@@ -4,7 +4,7 @@ import {
   Footer,
   HeadingAside,
   StageScreen,
-  type BoardColumn,
+  type GridColumn,
   type Choice,
   type Heading,
   type PlayerToken,
@@ -79,7 +79,10 @@ export const quizEyebrow = (view: QuizView, locale: UiLocale): string =>
   QuizView.match(view, {
     Planning: ({ round }) => copy[locale].round(round),
     Choosing: ({ round }) => copy[locale].board(round),
-    Answering: ({ index, questions }) => copy[locale].question(index + 1, questions.length),
+    Answering: ({ index, questions, round, board }) =>
+      board === undefined
+        ? copy[locale].question(index + 1, questions.length)
+        : copy[locale].board(round),
     RoundOver: ({ round }) => copy[locale].roundComplete(round),
   });
 
@@ -183,8 +186,8 @@ const answeringScreen = (view: Answering, scene: Scene): StageScreen => {
   });
 };
 
-const cellState = (played: boolean, live: boolean) => {
-  if (live) return "live";
+const cellState = (played: boolean, picked: boolean) => {
+  if (picked) return "picked";
   return played ? "played" : "open";
 };
 
@@ -193,11 +196,10 @@ export const boardColumnsOf = (
   board: BoardModel,
   openId: string | undefined,
   locale: UiLocale,
-): ReadonlyArray<BoardColumn> =>
+): ReadonlyArray<GridColumn> =>
   board.columns.map((column) => ({
     title: column.category ?? copy[locale].otherTheme,
     cells: column.cells.map((cell) => ({
-      id: cell.questionId,
       label: String(cell.points),
       state: cellState(cell.played, cell.questionId === openId),
     })),
@@ -215,7 +217,7 @@ const choosingScreen = (view: Choosing, scene: Scene): StageScreen => {
     body:
       board === undefined
         ? []
-        : [Block.Board({ columns: boardColumnsOf(board, undefined, scene.locale) })],
+        : [Block.Grid({ columns: boardColumnsOf(board, undefined, scene.locale) })],
     footer: undefined,
   });
 };

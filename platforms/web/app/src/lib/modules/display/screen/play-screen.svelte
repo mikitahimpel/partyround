@@ -1,11 +1,11 @@
 <script lang="ts">
   import { StageScreen, type Block, type Heading } from "@partyround/game-sdk/screen";
   import type { Seats } from "@partyround/display-model";
-  import Board from "./board.svelte";
   import ChoiceCards from "./choice-cards.svelte";
   import ChoicePills from "./choice-pills.svelte";
   import Deal from "./deal.svelte";
   import FooterRow from "./footer-row.svelte";
+  import Grid from "./grid.svelte";
   import HeadingRow from "./heading-row.svelte";
   import People from "./people.svelte";
   import Placard from "./placard.svelte";
@@ -32,8 +32,8 @@
     <Placard text={part.text} />
   {:else if part._tag === "Deal"}
     <Deal cards={part.cards} />
-  {:else if part._tag === "Board"}
-    <Board columns={part.columns} />
+  {:else if part._tag === "Grid"}
+    <Grid columns={part.columns} />
   {:else}
     <People look={part.look} entries={part.entries} {seats} />
   {/if}

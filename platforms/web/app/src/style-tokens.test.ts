@@ -21,6 +21,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/src/lib/modules/display/browser/display-chrome.svelte": "1080p stage pixels",
   "app/src/lib/modules/display/screen/results-screen.svelte": "1080p stage pixels",
   "app/src/lib/modules/display/screen/deal.svelte": "1080p stage pixels",
+  "app/src/lib/modules/display/screen/grid.svelte": "1080p stage pixels",
   "app/src/lib/modules/display/screen/person-card.svelte": "1080p stage pixels",
   // Ink and edge drawn on top of any of the eight player colours, in both themes.
   "ui/src/avatar/player-avatar.svelte": "ink on player colours",

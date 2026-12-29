@@ -51,6 +51,7 @@ export interface QuizModel {
   readonly questionIndex: number;
   readonly currentQuestion: PublicQuizQuestion | undefined;
   readonly answers: ReadonlyArray<PublicQuizAnswer>;
+  /** Players whose answer to the open question is in, their own or their team's. */
   readonly answeredPlayerIds: ReadonlyArray<string>;
   readonly myAnswer: PublicQuizAnswer | undefined;
   readonly scores: ReadonlyArray<PlayerScore>;
@@ -116,6 +117,18 @@ const stageShown = (
   return currentStage(questions, board.played) ?? (last === undefined ? 1 : stageOf(last));
 };
 
+// A team answers once, so a teammate's answer counts for every player of the team.
+const answeredPlayers = (
+  teams: ReadonlyArray<QuizTeam>,
+  answers: ReadonlyArray<PublicQuizAnswer>,
+  seated: ReadonlyArray<string>,
+) => {
+  const sides = new Set(answers.map((answer) => sideOf(teams, answer.userId)));
+  const answerers = answers.map((answer) => answer.userId);
+  const covered = seated.filter((playerId) => sides.has(sideOf(teams, playerId)));
+  return [...new Set([...answerers, ...covered])];
+};
+
 // A team answers once, so a teammate's answer is the viewer's too.
 const teammateAnswer = (
   teams: ReadonlyArray<QuizTeam>,
@@ -167,7 +180,7 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
     questionIndex,
     currentQuestion,
     answers,
-    answeredPlayerIds: currentAnswers.map((answer) => answer.userId),
+    answeredPlayerIds: answeredPlayers(view.teams, currentAnswers, seated),
     myAnswer: currentAnswers.find((answer) => answer.userId === context.viewer),
     scores,
     teamStandings: view.teams.map((team) => standingOf(team, scores)),

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkNight, emptyNight, formOf, moveRound } from "./night-draft";
 
 const rounds = [
-  { key: 0, gameId: "quiz" as const, packId: "p1" },
+  { key: 0, gameId: "quiz" as const, packId: "p1", board: true },
   { key: 1, gameId: "signal" as const, packId: "p2", cycles: 2 },
 ];
 
@@ -16,13 +16,14 @@ describe("night draft", () => {
     expect(Result.isFailure(checked) && checked.failure[0]?.path).toEqual(["rounds", 0]);
   });
 
-  it("sends Signal's turns as round settings", () => {
+  it("sends Signal's turns and the quiz board as round settings", () => {
     const night = Result.getOrThrow(checkNight({ ...emptyNight(), title: "Friday", rounds }));
     expect(night.rounds).toEqual([
-      { gameId: "quiz", packId: "p1" },
+      { gameId: "quiz", packId: "p1", settings: { board: true } },
       { gameId: "signal", packId: "p2", settings: { cycles: 2 } },
     ]);
     const form = formOf({ ...night, id: "n", ownerId: "o", createdAt: 0, updatedAt: 0 });
+    expect(form.rounds[0]).toMatchObject({ gameId: "quiz", board: true });
     expect(form.rounds[1]).toMatchObject({ gameId: "signal", cycles: 2 });
   });
 

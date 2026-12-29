@@ -19,7 +19,7 @@ function renderPhase(onSubmitAnswer = vi.fn()) {
   render(QuizPlayingPhase, {
     props: {
       currentQuestion: singleSelectQuestion,
-      questionIndex: 0,
+      questionNumber: 1,
       totalQuestions: 3,
       answeredCount: 0,
       totalPlayers: 2,
@@ -64,7 +64,7 @@ describe("QuizPlayingPhase", () => {
     render(QuizPlayingPhase, {
       props: {
         currentQuestion: singleSelectQuestion,
-        questionIndex: 0,
+        questionNumber: 1,
         totalQuestions: 3,
         answeredCount: 1,
         totalPlayers: 2,
