@@ -80,6 +80,12 @@ describe("roomHostControls", () => {
     expect(controls.note?.en).toContain("on your phone");
   });
 
+  it("lets a night's lobby step back to the game set aside, or on to the next", () => {
+    const controls = controlsOf({ _tag: "Lobby", seats }, night(1));
+    expect(ids(controls)).toEqual(["start", "next-game", "previous-game"]);
+    expect(playPauseControl(controls)?.id).toBe("start");
+  });
+
   it("offers nothing during the countdown", () => {
     expect(controlsOf({ _tag: "Starting", seats, startsAt: 0 }).actions).toEqual([]);
   });

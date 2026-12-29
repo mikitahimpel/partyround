@@ -69,8 +69,9 @@
     line-height: var(--text-title-2--line-height);
   }
 
-  /* A section without a title puts its first row at the top edge: no divider there. */
+  /* The first row sits right under the theme: the section's own gap already parts them. */
   .pack-questions__list > :global(:first-child) {
+    padding-top: 0;
     border-top: none;
   }
 </style>
