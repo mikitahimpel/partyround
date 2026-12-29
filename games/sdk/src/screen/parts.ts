@@ -85,17 +85,16 @@ export interface ResultRow {
   readonly note: string;
 }
 
-/** A square on a pick board: its price, `live` while its question is open, dark once played. */
-export type BoardCellState = "open" | "live" | "played";
+/** `picked` is the cell in play; `played` cells are spent and shown empty. */
+export type GridCellState = "open" | "picked" | "played";
 
-export interface BoardCell {
-  readonly id: string;
+export interface GridCell {
   readonly label: string;
-  readonly state: BoardCellState;
+  readonly state: GridCellState;
 }
 
-/** A theme over its squares, cheapest at the top. */
-export interface BoardColumn {
+/** A column of a grid: a heading over cells read top to bottom, like a theme over its values. */
+export interface GridColumn {
   readonly title: string;
-  readonly cells: ReadonlyArray<BoardCell>;
+  readonly cells: ReadonlyArray<GridCell>;
 }

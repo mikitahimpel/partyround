@@ -8,6 +8,8 @@ export interface DraftRound {
   gameId: GameModeId;
   packId: string;
   cycles?: number;
+  /** A quiz round played as a board of themes and prices. */
+  board?: boolean;
 }
 
 export interface NightForm {
@@ -40,6 +42,9 @@ const cyclesOf = (settings: object | undefined) =>
     ? { cycles: settings.cycles }
     : {};
 
+const boardOf = (settings: object | undefined) =>
+  settings !== undefined && "board" in settings && settings.board === true ? { board: true } : {};
+
 export const emptyNight = (): NightForm => ({ title: "", scheduledFor: "", notes: "", rounds: [] });
 
 export const formOf = (night: GameNight): NightForm => ({
@@ -51,15 +56,22 @@ export const formOf = (night: GameNight): NightForm => ({
     gameId: round.gameId,
     packId: round.packId,
     ...cyclesOf(round.settings),
+    ...boardOf(round.settings),
   })),
 });
+
+const settingsOf = (round: DraftRound) => {
+  if (round.gameId === "signal" && round.cycles !== undefined) {
+    return { settings: { cycles: round.cycles } };
+  }
+  if (round.gameId === "quiz" && round.board === true) return { settings: { board: true } };
+  return {};
+};
 
 const roundPayload = (round: DraftRound) => ({
   gameId: round.gameId,
   packId: round.packId,
-  ...(round.gameId === "signal" && round.cycles !== undefined
-    ? { settings: { cycles: round.cycles } }
-    : {}),
+  ...settingsOf(round),
 });
 
 const missingPacks = (form: NightForm): ReadonlyArray<FieldIssue> =>

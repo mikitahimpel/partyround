@@ -11,6 +11,8 @@
     questionNumber: number;
     totalQuestions: number;
     difficulty: string;
+    /** The theme a board question was picked from. */
+    category?: string;
     points?: number;
     image?: ImageRef;
     /** Live status under the question, such as how many players have answered. */
@@ -24,6 +26,7 @@
     questionNumber,
     totalQuestions,
     difficulty,
+    category,
     points,
     image,
     status,
@@ -39,6 +42,9 @@
         {m.game_quiz_question_card_progress({ number: questionNumber, total: totalQuestions })}
       </span>
       <span class="question-card__badges">
+        {#if category}
+          <Badge variant="outline">{category}</Badge>
+        {/if}
         <Badge variant={difficultyVariant(difficulty)}>{difficultyLabel(difficulty)}</Badge>
         {#if points}
           <Badge variant="outline">{m.game_quiz_question_card_points({ points })}</Badge>

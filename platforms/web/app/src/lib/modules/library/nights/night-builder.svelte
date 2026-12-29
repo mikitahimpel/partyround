@@ -96,6 +96,12 @@
                 {/each}
               </Select>
             {/if}
+            {#if round.gameId === "quiz"}
+              <label class="round__board">
+                <input type="checkbox" bind:checked={round.board} />
+                <span>{m.nights_board_label()}</span>
+              </label>
+            {/if}
             {#if round.gameId === "signal"}
               <label class="round__cycles">
                 <span>{m.nights_cycles_label()}</span>
@@ -255,6 +261,23 @@
 
   .round__body :global(.round__create) {
     justify-self: start;
+  }
+
+  .round__board {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height-sm);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    cursor: pointer;
+  }
+
+  .round__board input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--color-accent);
   }
 
   .round__cycles {

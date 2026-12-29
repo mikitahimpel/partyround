@@ -9,16 +9,25 @@
     /** Shown under the confirmation once the answer is in, e.g. "4/6 answered". */
     progressLabel: string;
     canSubmit?: boolean;
+    /** The confirmation once the answer is in; "Answer submitted" unless a teammate sent it. */
+    doneTitle?: string;
     onSubmit: () => void;
   };
-  let { submitted, hint, progressLabel, canSubmit = false, onSubmit }: Props = $props();
+  let {
+    submitted,
+    hint,
+    progressLabel,
+    canSubmit = false,
+    doneTitle = m.game_quiz_playing_progress_submitted(),
+    onSubmit,
+  }: Props = $props();
 </script>
 
 {#if submitted}
   <div class="submit-bar submit-bar--done" role="status">
     <span class="submit-bar__icon" aria-hidden="true"><Check strokeWidth={2.5} /></span>
     <span class="submit-bar__copy">
-      <strong>{m.game_quiz_playing_progress_submitted()}</strong>
+      <strong>{doneTitle}</strong>
       <span>{progressLabel}</span>
     </span>
   </div>

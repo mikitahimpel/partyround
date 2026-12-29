@@ -16,7 +16,9 @@ export interface EditableQuestion {
   options: Array<EditableOption>;
   correctAnswers: Array<string>;
   difficulty: "easy" | "medium" | "hard" | "mixed";
+  category?: string;
   round?: number;
+  points?: number;
   explanation?: string;
   image?: ImageRef;
 }
