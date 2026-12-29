@@ -11,6 +11,8 @@ const SETTINGS_GAP = 32;
 
 type ScreenFrameProps = {
   readonly header?: ReactNode;
+  /** A row under the stage, such as the host's controls. */
+  readonly footer?: ReactNode;
   readonly children: ReactNode;
 };
 
@@ -18,7 +20,7 @@ type ScreenFrameProps = {
  * The 1920×1080 canvas: the warm ground, inset by the tvOS safe area. Every screen's top row
  * ends in the settings button, so it is in the same place whatever the TV shows.
  */
-export function ScreenFrame({ header, children }: ScreenFrameProps) {
+export function ScreenFrame({ header, footer, children }: ScreenFrameProps) {
   return (
     <View style={styles.screen}>
       <View style={styles.top}>
@@ -26,6 +28,7 @@ export function ScreenFrame({ header, children }: ScreenFrameProps) {
         <SettingsButton />
       </View>
       <View style={styles.body}>{children}</View>
+      {footer}
     </View>
   );
 }
