@@ -1,6 +1,5 @@
 export { everyoneReady, isHostOf, isReadyIn, playersOf } from "./room-players";
 export { default as RoomLobby } from "./room-lobby.svelte";
-export { default as PlayerList } from "./player-list/player-list.svelte";
 export { default as LobbyPhase } from "./lobby-phase.svelte";
 export { default as FinishedPhase } from "./finished-phase.svelte";
 export { default as Podium } from "./podium.svelte";

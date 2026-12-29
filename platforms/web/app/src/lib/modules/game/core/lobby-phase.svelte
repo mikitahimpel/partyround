@@ -1,98 +1,73 @@
 <script lang="ts">
-  import type { Player } from "@partyround/schema";
-  import LobbyInviteCard from "./lobby/lobby-invite-card.svelte";
-  import LobbyReadyCard from "./lobby/lobby-ready-card.svelte";
-  import PlayerList from "./player-list/player-list.svelte";
-  import GamePhase from "./scaffold/game-phase.svelte";
+  import type { Snippet } from "svelte";
+  import type { GameSetup, LobbyView } from "@partyround/client-session";
+  import GameSetupRow from "./lobby/game-setup-row.svelte";
+  import LobbyActionBar from "./lobby/lobby-action-bar.svelte";
+  import LobbyHero from "./lobby/lobby-hero.svelte";
 
   type Props = {
-    players: ReadonlyArray<Player>;
-    currentUserId: string;
-    isAdmin: boolean;
-    isReady: boolean;
-    allReady: boolean;
+    view: LobbyView;
     roomCode: string;
-    maxPlayers?: number | null;
-    isStarting?: boolean;
+    /** Where players type the code, such as "partyround.day". */
+    site: string;
+    /** `null` until the room's record arrives; the row then holds its place empty. */
+    setup: GameSetup | null;
+    busy: boolean;
+    /** Copy invite link and, for the host, Show on TV. */
+    inviteActions: Snippet;
+    /** The host's "Change game setup". */
+    setupAction?: Snippet;
     onReady: () => void;
     onStart: () => void;
   };
 
   let {
-    players,
-    currentUserId,
-    isAdmin,
-    isReady,
-    allReady,
+    view,
     roomCode,
-    maxPlayers = null,
-    isStarting = false,
+    site,
+    setup,
+    busy,
+    inviteActions,
+    setupAction,
     onReady,
     onStart,
   }: Props = $props();
-
-  /** A round needs a second player before the host can start it. */
-  const MINIMUM_START_SEATS = 2;
-
-  const playerCount = $derived(players.length);
-  const readyCount = $derived(players.filter((player) => player.status === "ready").length);
-  const fallbackCapacity = $derived(Math.max(MINIMUM_START_SEATS, playerCount));
-  const seatCapacity = $derived(Math.max(maxPlayers ?? fallbackCapacity, fallbackCapacity));
-  const needsMore = $derived(playerCount < MINIMUM_START_SEATS);
 </script>
 
-<GamePhase class="lobby-phase">
-  <div class="lobby">
-    <div class="lobby__main">
-      <LobbyInviteCard {roomCode} />
-      <LobbyReadyCard
-        {isAdmin}
-        {isReady}
-        {allReady}
-        {isStarting}
-        {needsMore}
-        {readyCount}
-        {playerCount}
-        {onReady}
-        {onStart}
-      />
-    </div>
-    <aside class="lobby__rail">
-      <PlayerList {players} {currentUserId} {seatCapacity} />
-    </aside>
-  </div>
-</GamePhase>
+<!-- One stage: the code and the table in one card, the game ahead in one row, and what to do
+     next in the bar along the bottom. -->
+<div class="lobby">
+  <LobbyHero {roomCode} {site} {view} actions={inviteActions} />
+  {#if setup}
+    <GameSetupRow {setup} isHost={view.isHost} action={setupAction} />
+  {:else}
+    <div class="lobby__setup-slot" aria-hidden="true"></div>
+  {/if}
+  <LobbyActionBar {view} {busy} {onReady} {onStart} />
+</div>
 
 <style>
+  /* The bar takes the last row, so it rests on the window's bottom edge (see RoomFrame). */
   .lobby {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    min-width: 0;
+    flex: 1;
+    grid-template-rows: auto auto 1fr;
+    gap: var(--space-3_5);
+    width: min(100%, var(--page-width-stage));
+    margin-inline: auto;
   }
 
-  .lobby__main {
-    display: grid;
-    align-content: start;
-    gap: var(--space-4);
-    min-width: 0;
+  .lobby > :global(.lobby-bar) {
+    align-self: end;
   }
 
-  .lobby__rail {
-    min-width: 0;
+  .lobby__setup-slot {
+    min-height: var(--row-height);
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
     .lobby {
-      grid-template-columns: minmax(0, 1fr) 22rem;
-      align-items: start;
-      gap: var(--space-6);
-    }
-
-    .lobby__rail {
-      position: sticky;
-      top: var(--space-6);
+      gap: var(--space-5);
     }
   }
-
 </style>

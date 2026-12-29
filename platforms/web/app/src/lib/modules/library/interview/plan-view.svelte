@@ -5,6 +5,7 @@
   import { Badge } from "@partyround/ui/badge";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
+  import { packSizeLabel } from "../pack-size";
   import DeckPlan from "./deck-plan.svelte";
   import { planContent } from "./plan-content";
   import QuizPlan from "./quiz-plan.svelte";
@@ -14,14 +15,22 @@
 
   let { plan, updated, actions }: Props = $props();
 
+  // The plan shows in the side panel on a desk and inside the chat on a phone.
+  const titleId = $props.id();
+
   const LANGUAGE_NAMES = { en: "English", ru: "Русский" } as const;
 
   const body = $derived(planContent(plan));
   const summary = $derived(contentFor(plan.gameId).summarize(plan.content));
   const theme = $derived(body.gameId === "who-am-i" ? body.content.theme : undefined);
+  const meta = $derived(
+    [LANGUAGE_NAMES[plan.language], packSizeLabel(summary.count, summary.unit), theme]
+      .filter((part) => part !== undefined && part.length > 0)
+      .join(" · "),
+  );
 </script>
 
-<article class="plan" aria-labelledby="plan-title">
+<article class="plan" aria-labelledby={titleId}>
   <header class="plan__header">
     <GameProp gameId={plan.gameId} size="sm" />
     <div class="plan__heading">
@@ -29,12 +38,9 @@
         {m.library_plan_heading()}
         {#if updated}<Badge variant="accent">{m.library_plan_updated()}</Badge>{/if}
       </span>
-      <h2 id="plan-title" class="plan__title">{plan.title}</h2>
+      <h2 id={titleId} class="plan__title">{plan.title}</h2>
       <p class="plan__meta">
-        {LANGUAGE_NAMES[plan.language]} · {m.library_item_count({
-          count: summary.count,
-          unit: summary.unit,
-        })}{#if theme}{` · ${theme}`}{/if}
+        {meta}
       </p>
     </div>
   </header>
@@ -79,8 +85,6 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-caption);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .plan__title {
@@ -103,15 +107,16 @@
     gap: var(--space-3);
   }
 
+  /* The actions stay in reach while the list scrolls under them. */
   .plan__actions {
     position: sticky;
     bottom: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-2_5);
     justify-content: flex-end;
-    padding: var(--space-3) 0;
-    background: var(--color-background);
+    padding: var(--space-3_5) 0;
+    background: var(--color-surface);
     border-top: 1px solid var(--color-border);
   }
 </style>

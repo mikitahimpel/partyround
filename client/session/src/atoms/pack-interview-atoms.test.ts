@@ -5,6 +5,7 @@ import { AtomRegistry } from "effect/reactivity";
 import { WRITING_DELAY_MS, WRITING_STEP_MS } from "../library/writing-progress";
 import { httpTransportAtom } from "./api-client";
 import { copiedAtom, copiedNoticeAtom, COPIED_NOTICE_MS } from "./copy-notice-atoms";
+import { delayPassedAtom } from "./delay-atoms";
 import { interviewBriefAtom, interviewTurnAtom, writingProgressAtom } from "./pack-interview-atoms";
 import { sessionConfigAtom } from "./session-config";
 
@@ -54,6 +55,19 @@ describe("interviewBriefAtom", () => {
     registry.set(interviewTurnAtom("quiz"), { locale: "en", text: "Kids" });
     await vi.advanceTimersByTimeAsync(0);
     expect(registry.get(interviewBriefAtom("quiz")).canWriteNow).toBe(true);
+  });
+});
+
+describe("delayPassedAtom", () => {
+  it("turns true once the delay has passed", async () => {
+    const registry = makeRegistry();
+    const passed = delayPassedAtom(5000);
+    registry.mount(passed);
+    expect(registry.get(passed)).toBe(false);
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(registry.get(passed)).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(registry.get(passed)).toBe(true);
   });
 });
 

@@ -3,7 +3,12 @@
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
   import { fromAtom } from "@partyround/atom-svelte";
-  import { credentialsAtom, roomViewAtom } from "@partyround/client-session";
+  import {
+    credentialsAtom,
+    isLobbyPhase,
+    phaseFor,
+    roomViewAtom,
+  } from "@partyround/client-session";
   import { Alert } from "@partyround/ui/alert";
   import { QuizRoom } from "$lib/modules/game/quiz";
   import { SignalRoom } from "$lib/modules/game/signal";
@@ -17,6 +22,9 @@
   const credentials = fromAtom(credentialsAtom);
   const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
   const roomKey = $derived(room ? roomKeyOf(room, credentials.current) : null);
+  const phase = $derived(room && roomKey ? fromAtom(phaseFor(room.mode)(roomKey)) : null);
+  // The lobby names the night's game in its own setup row.
+  const inLobby = $derived(phase !== null && isLobbyPhase(phase.current));
   const isHost = $derived(
     room !== null && Option.getOrNull(credentials.current)?.userId === room.createdBy,
   );
@@ -28,7 +36,7 @@
 
 <!-- The layout shows loading and errors; this page renders once the room is known. -->
 {#if room && roomKey}
-  <RoomHostTools {room} {isHost} />
+  {#if !inLobby}<RoomHostTools {room} {isHost} />{/if}
   {#key roomKey}
     <RoomGameSwitch {room} {roomKey} />
     {#if room.mode === "quiz"}

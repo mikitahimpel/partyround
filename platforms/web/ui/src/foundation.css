@@ -19,6 +19,8 @@
   /* Surfaces. A card's children sit `--card-padding` from its edge and `--card-gap` apart; a
      tile nested in a card takes the nested radius so the corners stay concentric. */
   --card-radius: var(--radius-xl);
+  /* The one large card a page is built around (the lobby's room code and table). */
+  --card-radius-hero: var(--radius-2xl);
   --card-padding: var(--space-5);
   --card-gap: var(--space-4);
   --card-nested-radius: var(--radius-lg);
@@ -39,6 +41,8 @@
   --rail-width: 22rem;
   --page-width: 72rem;
   --page-width-narrow: 48rem;
+  /* One centred stage, wide enough for eight seats in a row (the lobby). */
+  --page-width-stage: 55rem;
   --action-bar-padding: var(--space-3);
 
   /* Rows in lists (rooms, packs, players): the filled row, its skeleton and the empty row share

@@ -8,6 +8,8 @@
   import {
     connectionFor,
     credentialsAtom,
+    isLobbyPhase,
+    phaseFor,
     renewGuestTokenAtom,
     roomAtom,
     roomViewAtom,
@@ -21,8 +23,6 @@
     signalOf,
     type RoomSignal,
   } from "$lib/modules/room";
-  import { MonitorPlay } from "@lucide/svelte";
-  import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display";
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import { currentCredentials, isGuest, renewGuestSession } from "$lib/core";
@@ -40,11 +40,14 @@
   // A guest's token is renewed before anything connects: the socket is keyed by the token, so
   // connecting first would open the room twice.
   let sessionSettled = $state(!isGuest(currentCredentials(registry)));
+  const roomKey = $derived(room && sessionSettled ? roomKeyOf(room, credentials.current) : null);
   const connection = $derived(
-    room && sessionSettled
-      ? fromAtom(connectionFor(room.mode)(roomKeyOf(room, credentials.current)))
-      : null,
+    room && roomKey ? fromAtom(connectionFor(room.mode)(roomKey)) : null,
   );
+  const phase = $derived(room && roomKey ? fromAtom(phaseFor(room.mode)(roomKey)) : null);
+  // The lobby is one centred stage; its header follows that column and leaves the TV to it.
+  // Until the room connects the page keeps that shape, since most players arrive in the lobby.
+  const inLobby = $derived(phase === null || isLobbyPhase(phase.current));
   const signal = $derived<RoomSignal>(
     loadFailed ? "offline" : connection ? signalOf(connection.current) : "syncing",
   );
@@ -72,7 +75,9 @@
   });
 
   const meta = $derived(
-    room ? [modeLabel, m.room_layout_players_max({ count: room.maxPlayers })] : [modeLabel],
+    room && !inLobby
+      ? [modeLabel, m.room_layout_players_max({ count: room.maxPlayers })]
+      : [modeLabel],
   );
 
   function signalLabel(value: RoomSignal) {
@@ -92,7 +97,8 @@
 
 <RoomFrame
   name={room?.name ?? roomCode}
-  mark={room?.mode}
+  mark={inLobby ? undefined : room?.mode}
+  stage={inLobby}
   {meta}
   {signal}
   signalLabel={statusLabel}
@@ -101,16 +107,7 @@
   statusLabel={m.room_layout_status_aria()}
 >
   {#snippet actions()}
-    {#if room && isOwner}
-      <Button
-        href="/display?pair={encodeURIComponent(room.code)}"
-        target="_blank"
-        variant="secondary"
-        size="sm"
-        aria-label={m.display_host_open_here_aria()}
-      >
-        <MonitorPlay />{m.display_host_open_here()}
-      </Button>
+    {#if room && isOwner && !inLobby}
       <PairDisplayDialog roomCode={room.code} />
     {/if}
   {/snippet}

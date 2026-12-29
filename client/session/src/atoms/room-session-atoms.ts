@@ -23,6 +23,15 @@ export type RoomModel<Model> =
   | { readonly _tag: "InRoom"; readonly room: RoomState<Model> }
   | { readonly _tag: "Switched"; readonly mode: string };
 
+export type RoomPhaseView = RoomState<unknown>["_tag"] | "Joining" | "Switched";
+
+/**
+ * The lobby, where the page shows the room code and the setup instead of the game. Joining
+ * counts too: most players arrive at the lobby, so the page keeps its shape while it connects.
+ */
+export const isLobbyPhase = (phase: RoomPhaseView) =>
+  phase === "Joining" || phase === "Lobby" || phase === "Starting";
+
 const modelOf = <G extends AnyGameDefinition, Model>(
   client: GameClient<G, Model>,
   room: RoomSessionState<GamePlayerView<G>, GameEvent<G>>,
@@ -78,6 +87,14 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     ),
   );
 
+  // Where the room stands for the page around the game: still joining, or one of the room's
+  // phases ("Lobby", "Starting", "Playing", "Finished").
+  const phase = Atom.family((key: RoomKey) =>
+    Atom.map(model(key), (current): RoomPhaseView =>
+      current._tag === "InRoom" ? current.room._tag : current._tag,
+    ),
+  );
+
   const send = (key: RoomKey, message: ClientMessage<GameAction<G>>, get: Atom.FnContext) =>
     get.result(link(key)).pipe(Effect.flatMap((opened) => opened.request(message)));
 
@@ -89,7 +106,7 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     sessionRuntime.fn((command: RoomCommand, get) => send(key, { _tag: "Room", command }, get)),
   );
 
-  return { session, connection, model, switched, sendGame, sendRoom };
+  return { session, connection, model, phase, switched, sendGame, sendRoom };
 };
 
 export type RoomSessionAtoms<G extends AnyGameDefinition, Model> = ReturnType<

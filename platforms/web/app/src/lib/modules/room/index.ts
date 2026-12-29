@@ -1,7 +1,7 @@
 export { default as RoomCreateForm } from "./room-create-form/room-create-form.svelte";
 export { default as RoomRow } from "./room-row/room-row.svelte";
 export { default as RoomRowSkeleton } from "./room-row/room-row-skeleton.svelte";
-export { useInvite, type UseInvite } from "./use-invite.svelte";
+export { canShareInvite, copyInvite, inviteUrl, shareInvite } from "./invite";
 export { default as RoomLoadingState } from "./room-loading-state.svelte";
 export { roomKeyOf, signalOf, type RoomSignal } from "./room-session";
 export { default as RoomFrame } from "./room-frame/room-frame.svelte";

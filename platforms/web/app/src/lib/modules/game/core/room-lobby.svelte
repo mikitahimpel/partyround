@@ -1,8 +1,25 @@
 <script lang="ts">
+  import { untrack } from "svelte";
+  import { page } from "$app/state";
+  import { Option } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { Check, Link, Share, Tv } from "@lucide/svelte";
+  import { fromAtom, useAtomAction, type AtomAction } from "@partyround/atom-svelte";
+  import {
+    copiedAtom,
+    copiedNoticeAtom,
+    gameSetupOf,
+    lobbyView,
+    roomViewAtom,
+  } from "@partyround/client-session";
   import { RoomCommand, type Seat } from "@partyround/game-sdk";
-  import type { AtomAction } from "@partyround/atom-svelte";
+  import { gameFor } from "@partyround/games";
+  import { Button } from "@partyround/ui/button";
+  import { PairDisplayDialog } from "$lib/modules/display/host";
+  import { GameSetupDialog } from "$lib/modules/library";
+  import { canShareInvite, copyInvite, shareInvite } from "$lib/modules/room";
+  import * as m from "$lib/paraglide/messages";
   import LobbyPhase from "./lobby-phase.svelte";
-  import { everyoneReady, isHostOf, isReadyIn, playersOf } from "./room-players";
 
   type Props = {
     seats: ReadonlyArray<Seat>;
@@ -15,7 +32,27 @@
 
   let { seats, isStarting, userId, roomCode, maxPlayers, roomAction }: Props = $props();
 
-  const isReady = $derived(isReadyIn(seats, userId));
+  // Every game needs at least two; the room's own game says more once its record is here.
+  const FEWEST_PLAYERS = 2;
+
+  // The room page remounts the lobby for another room, so the code is fixed for its life.
+  const code = untrack(() => roomCode);
+  const roomResult = fromAtom(roomViewAtom(code));
+  const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
+  const copied = fromAtom(copiedAtom(`invite:${code}`));
+  const copiedNotice = useAtomAction(copiedNoticeAtom(`invite:${code}`));
+
+  const view = $derived(
+    lobbyView({
+      seats,
+      viewerId: userId,
+      maxPlayers,
+      minPlayers: room ? gameFor(room.mode).minPlayers : FEWEST_PLAYERS,
+      starting: isStarting,
+    }),
+  );
+  const setup = $derived(room ? gameSetupOf(room) : null);
+  const canShare = canShareInvite();
 
   const { Ready, Unready, Start } = RoomCommand.cases;
 
@@ -23,17 +60,47 @@
     if (roomAction.isRunning) return;
     void roomAction.trigger(command);
   }
+
+  const copyOnly = (target: string) => copyInvite(target).then(() => "copied" as const);
+
+  // A refused clipboard is explained by the browser; the button then stays as it is.
+  async function invite() {
+    const share = canShare ? shareInvite : copyOnly;
+    const outcome = await share(code).catch(() => "refused" as const);
+    if (outcome === "copied") void copiedNotice.trigger();
+  }
 </script>
 
 <LobbyPhase
-  players={playersOf(seats)}
-  currentUserId={userId}
-  isAdmin={isHostOf(seats, userId)}
-  {isReady}
-  allReady={everyoneReady(seats)}
-  {roomCode}
-  {maxPlayers}
-  {isStarting}
-  onReady={() => send(isReady ? Unready.make({}) : Ready.make({}))}
+  {view}
+  roomCode={code}
+  site={page.url.host}
+  {setup}
+  busy={roomAction.isRunning}
+  onReady={() => send(view.isReady ? Unready.make({}) : Ready.make({}))}
   onStart={() => send(Start.make({}))}
-/>
+>
+  {#snippet inviteActions()}
+    <Button size="lg" onclick={invite}>
+      {#if copied.current}
+        <Check aria-hidden="true" />{m.room_invite_copied()}
+      {:else if canShare}
+        <Share aria-hidden="true" />{m.lobby_share_invite()}
+      {:else}
+        <Link aria-hidden="true" />{m.lobby_copy_invite()}
+      {/if}
+    </Button>
+    {#if view.isHost}
+      <PairDisplayDialog roomCode={code}>
+        {#snippet trigger(props)}
+          <Button {...props} size="lg" variant="outline">
+            <Tv aria-hidden="true" />{m.lobby_show_on_tv()}
+          </Button>
+        {/snippet}
+      </PairDisplayDialog>
+    {/if}
+  {/snippet}
+  {#snippet setupAction()}
+    {#if room}<GameSetupDialog {room} />{/if}
+  {/snippet}
+</LobbyPhase>
