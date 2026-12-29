@@ -8,7 +8,9 @@
   import {
     copiedAtom,
     copiedNoticeAtom,
+    credentialsAtom,
     gameSetupOf,
+    loadedPackFor,
     lobbyView,
     roomViewAtom,
   } from "@partyround/client-session";
@@ -17,7 +19,7 @@
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display/host";
   import { GameSetupDialog } from "$lib/modules/library";
-  import { canShareInvite, copyInvite, shareInvite } from "$lib/modules/room";
+  import { canShareInvite, copyInvite, roomKeyOf, shareInvite } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
   import LobbyPhase from "./lobby-phase.svelte";
 
@@ -39,6 +41,11 @@
   const code = untrack(() => roomCode);
   const roomResult = fromAtom(roomViewAtom(code));
   const room = $derived(Option.getOrNull(AsyncResult.value(roomResult.current)));
+  const credentials = fromAtom(credentialsAtom);
+  // A pack the host loads while this lobby is open arrives from the room, ahead of its record.
+  const pushedPack = $derived(
+    room ? fromAtom(loadedPackFor(room.mode)(roomKeyOf(room, credentials.current))) : null,
+  );
   const copied = fromAtom(copiedAtom(`invite:${code}`));
   const copiedNotice = useAtomAction(copiedNoticeAtom(`invite:${code}`));
 
@@ -51,7 +58,9 @@
       starting: isStarting,
     }),
   );
-  const setup = $derived(room ? gameSetupOf(room) : null);
+  const setup = $derived(
+    room ? gameSetupOf(room, pushedPack?.current ?? Option.none()) : null,
+  );
   const canShare = canShareInvite();
 
   const { Ready, Unready, Start } = RoomCommand.cases;

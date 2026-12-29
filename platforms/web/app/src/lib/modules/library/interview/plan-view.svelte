@@ -1,30 +1,41 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
+  import { planExpandedAtom } from "@partyround/client-session";
   import { contentFor } from "@partyround/games";
   import type { PackDraft } from "@partyround/protocol-library";
   import { Badge } from "@partyround/ui/badge";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
-  import { packSizeLabel } from "../pack-size";
+  import { packLanguageLabel, packSizeLabel } from "../pack-size";
   import DeckPlan from "./deck-plan.svelte";
   import { planContent } from "./plan-content";
   import QuizPlan from "./quiz-plan.svelte";
   import RolesPlan from "./roles-plan.svelte";
 
-  type Props = { plan: PackDraft; updated: boolean; actions: Snippet };
+  type Props = {
+    plan: PackDraft;
+    updated: boolean;
+    /** Edit and save; left out where the page puts them elsewhere (the phone's bottom bar). */
+    actions?: Snippet;
+    /** Shows the first few items and a "See all" row, for the plan as a card in the chat. */
+    preview?: boolean;
+  };
 
-  let { plan, updated, actions }: Props = $props();
+  let { plan, updated, actions, preview = false }: Props = $props();
 
   // The plan shows in the side panel on a desk and inside the chat on a phone.
   const titleId = $props.id();
-
-  const LANGUAGE_NAMES = { en: "English", ru: "Русский" } as const;
+  const registry = getAtomRegistry();
+  const expandedAtom = $derived(planExpandedAtom(plan.gameId));
+  const expanded = $derived(fromAtom(expandedAtom));
+  const collapsed = $derived(preview && !expanded.current);
 
   const body = $derived(planContent(plan));
   const summary = $derived(contentFor(plan.gameId).summarize(plan.content));
   const theme = $derived(body.gameId === "who-am-i" ? body.content.theme : undefined);
   const meta = $derived(
-    [LANGUAGE_NAMES[plan.language], packSizeLabel(summary.count, summary.unit), theme]
+    [packLanguageLabel(plan.language), packSizeLabel(summary.count, summary.unit), theme]
       .filter((part) => part !== undefined && part.length > 0)
       .join(" · "),
   );
@@ -45,7 +56,7 @@
     </div>
   </header>
 
-  <div class="plan__body">
+  <div class={["plan__body", collapsed && "is-collapsed"]}>
     {#if body.gameId === "quiz"}
       <p class="plan__hint">{m.library_plan_quiz_hint()}</p>
       <QuizPlan content={body.content} />
@@ -57,10 +68,43 @@
     {/if}
   </div>
 
-  <footer class="plan__actions">{@render actions()}</footer>
+  {#if collapsed}
+    <button type="button" class="plan__see-all" onclick={() => registry.set(expandedAtom, true)}>
+      {m.library_plan_see_all({ count: summary.count })}
+    </button>
+  {/if}
+  {#if actions}<footer class="plan__actions">{@render actions()}</footer>{/if}
 </article>
 
 <style>
+  /* A preview keeps the first three items of a list (or a deck's first dozen words), so the
+     card ends inside the conversation and the "See all" row says there is more. */
+  .plan__body.is-collapsed :global(.questions > li:nth-child(n + 4)),
+  .plan__body.is-collapsed :global(.roles > li:nth-child(n + 4)),
+  .plan__body.is-collapsed :global(.deck__group:nth-child(n + 2)),
+  .plan__body.is-collapsed :global(.deck__words > li:nth-child(n + 13)) {
+    display: none;
+  }
+
+  .plan__see-all {
+    min-height: var(--control-height-md);
+    padding: 0;
+    color: var(--color-foreground-muted);
+    font: inherit;
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    cursor: pointer;
+  }
+
+  .plan__see-all:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
   .plan {
     display: grid;
     gap: var(--space-4);

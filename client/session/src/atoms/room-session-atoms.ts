@@ -95,6 +95,11 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     ),
   );
 
+  // The pack the host loaded since this player connected, pushed by the room.
+  const loadedPack = Atom.family((key: RoomKey) =>
+    Atom.map(session(key), (state) => state.loadedPack),
+  );
+
   const send = (key: RoomKey, message: ClientMessage<GameAction<G>>, get: Atom.FnContext) =>
     get.result(link(key)).pipe(Effect.flatMap((opened) => opened.request(message)));
 
@@ -106,7 +111,7 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     sessionRuntime.fn((command: RoomCommand, get) => send(key, { _tag: "Room", command }, get)),
   );
 
-  return { session, connection, model, phase, switched, sendGame, sendRoom };
+  return { session, connection, model, phase, loadedPack, switched, sendGame, sendRoom };
 };
 
 export type RoomSessionAtoms<G extends AnyGameDefinition, Model> = ReturnType<

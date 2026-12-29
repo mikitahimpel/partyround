@@ -22,6 +22,8 @@
     head?: Snippet;
     /** Content after the last message, inside the conversation (the plan on a phone). */
     after?: Snippet;
+    /** A bar over the composer (the plan's Save and Edit on a phone). */
+    footer?: Snippet;
     onSend: (text: string) => void;
     onRetry: () => void;
     onWriteByHand: () => void;
@@ -36,6 +38,7 @@
     maxLength,
     head,
     after,
+    footer,
     onSend,
     onRetry,
     onWriteByHand,
@@ -143,6 +146,8 @@
       </li>
     {/if}
   </ol>
+
+  {#if footer}<div class="chat__footer">{@render footer()}</div>{/if}
 
   <form class="chat__compose" onsubmit={submit}>
     <Textarea
@@ -342,6 +347,24 @@
     .chat__choice:hover {
       background: var(--color-fill-hover);
     }
+  }
+
+  .chat__footer {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2_5);
+    padding: var(--space-3) var(--card-padding) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Two words each at most, side by side on a 360px phone: the buttons go without icons. */
+  .chat__footer :global(svg) {
+    display: none;
+  }
+
+  .chat__footer + .chat__compose {
+    border-top: 0;
   }
 
   .chat__compose {

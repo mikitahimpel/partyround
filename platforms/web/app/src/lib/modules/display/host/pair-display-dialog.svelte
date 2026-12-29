@@ -50,8 +50,14 @@
       {#if trigger}
         {@render trigger(props)}
       {:else}
-        <Button {...props} variant="secondary" size="sm" aria-label={m.display_host_open_aria()}>
-          <Tv />{m.display_host_open()}
+        <Button
+          {...props}
+          variant="secondary"
+          size="sm"
+          class="pair-trigger"
+          aria-label={m.display_host_open_aria()}
+        >
+          <Tv /><span class="pair-trigger__label">{m.display_host_open()}</span>
         </Button>
       {/if}
     {/snippet}
@@ -100,6 +106,23 @@
 
 
 <style>
+  /* On a phone the header's TV button is its icon alone, so the room's name keeps its room. */
+  @media (max-width: 639px) {
+    :global(.pair-trigger) {
+      width: var(--control-height-sm);
+      padding: 0;
+    }
+
+    .pair-trigger__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   .pair {
     display: grid;
     gap: var(--space-2);

@@ -1,6 +1,8 @@
-import type { BriefTopic } from "@partyround/protocol-library";
+import type { BriefTopic, BriefValue } from "@partyround/protocol-library";
 import type { BriefRow } from "@partyround/client-session";
+import type { GameModeId } from "@partyround/schema";
 import * as m from "$lib/paraglide/messages";
+import { gameSizeLabel, packLanguageLabel } from "../pack-size";
 
 const TOPIC_LABELS = {
   players: m.library_brief_topic_players,
@@ -12,13 +14,25 @@ const TOPIC_LABELS = {
 
 export const topicLabel = (topic: BriefTopic) => TOPIC_LABELS[topic]();
 
+/** A settled answer in the page's language: the host's words, a language, or a size. */
+export const valueLabel = (value: BriefValue, gameId: GameModeId): string => {
+  switch (value._tag) {
+    case "Words":
+      return value.text;
+    case "Language":
+      return packLanguageLabel(value.language);
+    case "Size":
+      return gameSizeLabel(gameId, value.count);
+  }
+};
+
 /** What a row of "Your pack so far" says about its topic. */
-export const rowValue = (row: BriefRow): string => {
+export const rowValue = (row: BriefRow, gameId: GameModeId): string => {
   switch (row._tag) {
     case "Decided":
-      return row.value;
+      return valueLabel(row.value, gameId);
     case "Assumed":
-      return m.library_brief_assumed({ value: row.value });
+      return m.library_brief_assumed({ value: valueLabel(row.value, gameId) });
     case "Asking":
       return m.library_brief_asking();
     case "Open":

@@ -999,7 +999,7 @@
   "library_interview_kicker": "Made with AI",
   "library_interview_opening": "A few questions, then a plan you can change by talking.",
   "library_interview_input_label": "Your answer",
-  "library_interview_input_placeholder": "Type an answer or ask for a change…",
+  "library_interview_input_placeholder": "Answer or ask for a change",
   "library_interview_send": "Send",
   "library_interview_thinking": "Thinking…",
   "library_interview_failed": "The AI could not answer that. Try again.",
@@ -1214,5 +1214,8 @@
   "library_brief_so_far": "So far",
   "library_brief_decided_aria": "Decided",
   "library_interview_chat_label": "Conversation with the AI",
-  "lobby_setup_close": "Close"
+  "lobby_setup_close": "Close",
+  "pack_language_en": "English",
+  "pack_language_ru": "Russian",
+  "library_plan_see_all": "See all {count}"
 }

@@ -11,6 +11,7 @@
     interviewTurnAtom,
     packInterviewAtom,
     PACKS_KEY,
+    planExpandedAtom,
     revised,
     WRITING_STEP_COUNT,
     writingProgressAtom,
@@ -28,6 +29,7 @@
   import { checkDraft, emptyDraft, type EditorDraft } from "../pack-draft";
   import type { FieldIssue } from "../pack-issues";
   import BriefPanel from "./brief-panel.svelte";
+  import { valueLabel } from "./brief-labels";
   import BriefStrip from "./brief-strip.svelte";
   import InterviewChat from "./interview-chat.svelte";
   import { interviewFailure, type InterviewFailure } from "./interview-failure";
@@ -37,12 +39,11 @@
     gameId: GameModeId;
     locale: Locale;
     title: string;
-    eyebrow: string;
     backHref: string;
     backLabel: string;
   };
 
-  let { gameId, locale, title, eyebrow, backHref, backLabel }: Props = $props();
+  let { gameId, locale, title, backHref, backLabel }: Props = $props();
 
   const registry = getAtomRegistry();
   // The page keys this screen by game, so the atoms below never change under it.
@@ -62,6 +63,8 @@
   let handIssues = $state<ReadonlyArray<FieldIssue>>([]);
 
   const plan = $derived(interview.current.plan);
+  // The brief's chips, in the page's language.
+  const settledLabels = $derived(brief.current.settled.map((value) => valueLabel(value, game)));
 
   // Three steps of the game's own, then putting the pack together: WRITING_STEP_COUNT in all.
   const GAME_STEPS = {
@@ -119,6 +122,7 @@
 
   function forget() {
     registry.set(conversation, initialInterview);
+    registry.set(planExpandedAtom(game), false);
   }
 
   function startOver() {
@@ -168,24 +172,36 @@
 
 <!-- On a phone the brief is a line of chips at the top of the chat, once it holds anything. -->
 {#snippet briefChips()}
-  <BriefStrip settled={brief.current.settled} />
+  <BriefStrip settled={settledLabels} scroll />
 {/snippet}
 
 <!-- On a phone the plan arrives inside the conversation, as a card under its message. -->
 {#snippet inlinePlan()}
   {#if plan}
     <div class="interview__inline-plan">
-      <PlanView {plan} {updated} actions={planActions} />
+      <PlanView {plan} {updated} preview />
     </div>
   {/if}
 {/snippet}
 
-<AppPageHeader {title} {eyebrow} {backHref} {backLabel}>
+<!-- On a phone the plan's Edit and Save stay in reach, in a bar over the composer. -->
+{#snippet phoneActions()}
+  {@render planActions()}
+{/snippet}
+
+<AppPageHeader {title} {backHref} {backLabel} inline>
   {#snippet actions()}
     {#if mode === "chat" && interview.current.messages.length > 1}
-      <Button variant="ghost" size="sm" onclick={startOver} disabled={turn.isRunning}>
+      <Button
+        variant="ghost"
+        size="sm"
+        class="interview__restart"
+        onclick={startOver}
+        disabled={turn.isRunning}
+        aria-label={m.library_interview_restart()}
+      >
         <RotateCcw aria-hidden="true" />
-        {m.library_interview_restart()}
+        <span class="interview__restart-label">{m.library_interview_restart()}</span>
       </Button>
     {/if}
   {/snippet}
@@ -222,13 +238,14 @@
         onWriteByHand={editByHand}
         head={brief.current.settled.length > 0 ? briefChips : undefined}
         after={plan ? inlinePlan : undefined}
+        footer={plan ? phoneActions : undefined}
       />
     </div>
 
     <div class="interview__side" aria-live="polite">
       {#if plan}
         <section class="interview__plan">
-          <BriefStrip settled={brief.current.settled} class="interview__plan-brief" />
+          <BriefStrip settled={settledLabels} class="interview__plan-brief" />
           <PlanView {plan} {updated} actions={planActions} />
         </section>
       {:else}
@@ -248,7 +265,7 @@
      plan arrives; the transcript and the plan scroll inside it. */
   .interview {
     /* The window less the app header, the page title above and the page's bottom inset. */
-    --interview-height: clamp(28rem, calc(100dvh - 14rem - var(--page-bottom)), 54rem);
+    --interview-height: clamp(28rem, calc(100dvh - 10rem - var(--page-bottom)), 54rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -295,6 +312,23 @@
     border-bottom: 1px solid var(--color-border);
   }
 
+  /* On a phone "Start over" is its icon, so the title keeps the row. */
+  @media (max-width: 639px) {
+    :global(.interview__restart) {
+      width: var(--control-height-sm);
+      padding: 0;
+    }
+
+    .interview__restart-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   .interview__edit {
     display: grid;
     gap: var(--space-3);
@@ -325,7 +359,8 @@
     }
 
     .interview :global(.chat__head),
-    .interview :global(.chat__after) {
+    .interview :global(.chat__after),
+    .interview :global(.chat__footer) {
       display: none;
     }
   }

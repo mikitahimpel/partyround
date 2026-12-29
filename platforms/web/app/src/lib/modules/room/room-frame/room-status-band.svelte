@@ -96,10 +96,13 @@
     white-space: nowrap;
   }
 
+  /* The name and the meta line give way to the actions and the badge: they shrink and end
+     in an ellipsis rather than run under them. */
   .room-band__meta {
-    display: inline-flex;
-    gap: var(--space-1_5);
+    max-width: 100%;
     margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--color-foreground-muted);
     font-size: var(--text-callout);
     line-height: var(--text-callout--line-height);
@@ -108,6 +111,7 @@
   }
 
   .room-band__sep {
+    margin-inline: var(--space-1_5);
     color: var(--color-foreground-subtle);
   }
 
@@ -117,6 +121,9 @@
     gap: var(--space-2);
   }
 
+  .room-band__actions:empty {
+    display: none;
+  }
 
 
   @media (max-width: 639px) {

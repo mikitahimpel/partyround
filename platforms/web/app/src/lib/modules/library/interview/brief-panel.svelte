@@ -46,7 +46,7 @@
     {#each view.rows as row (row.topic)}
       <div class="brief__row" data-state={row._tag}>
         <dt class="brief__topic">{topicLabel(row.topic)}</dt>
-        <dd class="brief__value">{rowValue(row)}</dd>
+        <dd class="brief__value">{rowValue(row, gameId)}</dd>
         <span class="brief__mark" aria-hidden="true">
           {#if row._tag === "Decided"}
             <Check strokeWidth={2.25} />

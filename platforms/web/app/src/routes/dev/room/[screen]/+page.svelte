@@ -1,18 +1,36 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { PreviewBody, previewScreenById } from "$lib/modules/dev-preview";
+  import { PairDisplayDialog } from "$lib/modules/display/host";
   import { RoomFrame } from "$lib/modules/room";
+  import * as m from "$lib/paraglide/messages";
 
   const screen = $derived(previewScreenById(page.params.screen ?? ""));
 
   const MARKS = { "Who Am I": "who-am-i", Quiz: "quiz", Signal: "signal" } as const;
 
-  const SIGNAL_LABELS = {
-    live: "Live",
-    syncing: "Syncing",
-    reconnecting: "Reconnecting",
-    offline: "Offline",
+  // The band in the words a real room uses, so a preview in Russian is Russian throughout.
+  const MODE_LABELS = {
+    "Who Am I": m.room_layout_mode_whoami,
+    Quiz: m.room_layout_mode_quiz,
+    Signal: m.room_layout_mode_signal,
   } as const;
+
+  const SIGNAL_LABELS = {
+    live: m.room_layout_signal_live,
+    syncing: m.room_layout_signal_syncing,
+    reconnecting: m.room_layout_reconnecting,
+    offline: m.room_layout_signal_offline,
+  } as const;
+
+  const PREVIEW_MAX_PLAYERS = 8;
+  const PREVIEW_ROOM_CODE = "FRI42K";
+
+  // The lobby shows the TV in its own card; every other phase keeps it in the band, as the
+  // room page does for its host.
+  const inLobby = $derived(
+    screen?.body._tag === "Lobby" || screen?.body._tag === "Loading" || false,
+  );
 </script>
 
 <svelte:head>
@@ -23,14 +41,18 @@
   {#if screen}
     <RoomFrame
       name="Friday night"
-      mark={MARKS[screen.mode]}
-      meta={[screen.mode, "Up to 8 players"]}
+      mark={inLobby ? undefined : MARKS[screen.mode]}
+      meta={[MODE_LABELS[screen.mode](), m.room_layout_players_max({ count: PREVIEW_MAX_PLAYERS })]}
       signal={screen.signal}
-      signalLabel={SIGNAL_LABELS[screen.signal]}
+      signalLabel={SIGNAL_LABELS[screen.signal]()}
+      stage={inLobby}
       backHref="/dev/room"
       backLabel="All previews"
       statusLabel="Room status"
     >
+      {#snippet actions()}
+        {#if !inLobby}<PairDisplayDialog roomCode={PREVIEW_ROOM_CODE} />{/if}
+      {/snippet}
       <PreviewBody body={screen.body} />
     </RoomFrame>
   {:else}
@@ -40,6 +62,8 @@
 
 <style>
   .preview-shell {
+    display: flex;
+    flex-direction: column;
     min-height: 100dvh;
     background: var(--color-background);
     color: var(--color-foreground);

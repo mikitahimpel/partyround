@@ -19,6 +19,9 @@ export const packInterviewAtom = Atom.family((_gameId: GameModeId) =>
   Atom.make<InterviewState>(initialInterview).pipe(Atom.keepAlive),
 );
 
+/** Whether the plan's card in the chat shows every item or the first few. */
+export const planExpandedAtom = Atom.family((_gameId: GameModeId) => Atom.make(false));
+
 /** "Your pack so far", from the conversation as it stands. */
 export const interviewBriefAtom = Atom.family((gameId: GameModeId) =>
   Atom.make((get) => briefView(get(packInterviewAtom(gameId)))),

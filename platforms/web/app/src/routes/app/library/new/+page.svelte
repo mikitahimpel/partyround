@@ -28,7 +28,6 @@
       <PackInterviewScreen
         {gameId}
         locale={language}
-        eyebrow={m.library_eyebrow()}
         title={m.library_new_pack_for({ game: gameLabel(gameId) })}
         backHref="/app/library"
         backLabel={m.library_back()}

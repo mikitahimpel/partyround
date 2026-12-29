@@ -1011,7 +1011,7 @@
   "library_interview_kicker": "Вместе с ИИ",
   "library_interview_opening": "Несколько вопросов, а потом план, который можно менять в разговоре.",
   "library_interview_input_label": "Ваш ответ",
-  "library_interview_input_placeholder": "Напишите ответ или попросите изменить…",
+  "library_interview_input_placeholder": "Ответ или просьба",
   "library_interview_send": "Отправить",
   "library_interview_thinking": "Думаю…",
   "library_interview_failed": "ИИ не смог ответить. Попробуйте ещё раз.",
@@ -1254,5 +1254,8 @@
   "library_brief_so_far": "Пока что",
   "library_brief_decided_aria": "Решено",
   "library_interview_chat_label": "Разговор с ИИ",
-  "lobby_setup_close": "Закрыть"
+  "lobby_setup_close": "Закрыть",
+  "pack_language_en": "Английский",
+  "pack_language_ru": "Русский",
+  "library_plan_see_all": "Показать все ({count})"
 }
