@@ -27,17 +27,20 @@ import {
   RoomConnections,
   RoomStore,
   shouldMarkPlayerDisconnected,
+  steer,
   viewerOf,
   type RoomOpening,
   type SocketAttachment,
 } from "@partyround/server-room";
 import { RoomSetupRequest } from "@partyround/server-room-contract";
+import { HOST_STEP_PATH } from "./lib/platform/room/room-gateway";
 import { runWithLayer } from "./lib/run-effect";
 
 const DISPLAY_SOCKET_SUFFIX = "/display";
 const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
 const ROOM_SETUP_PATH = /^\/internal\/room-setup\/(load-pack|switch)$/;
 const CONFLICT = 409;
+const FORBIDDEN = 403;
 const BAD_REQUEST = 400;
 const SERVER_ERROR = 500;
 const NO_CONTENT = 204;
@@ -62,6 +65,13 @@ const attachmentOf = (socket: WebSocket) => readAttachment(socket.deserializeAtt
 const attach = (socket: WebSocket, attachment: SocketAttachment) => {
   socket.serializeAttachment(attachment);
 };
+
+// Sent by the worker once it has checked the TV: the room's owner steering it.
+const HostStepRequest = Schema.Struct({
+  roomCode: Schema.String,
+  hostId: Schema.String,
+  step: Schema.Unknown,
+});
 
 const openingFor = (room: Room): RoomOpening => ({ mode: room.mode, settings: room.settings });
 
@@ -120,6 +130,8 @@ export class RoomDO extends DurableObject {
 
     const setup = ROOM_SETUP_PATH.exec(url.pathname);
     if (setup) return this.#setUpRoom(request, setup[1] === "switch");
+
+    if (url.pathname === HOST_STEP_PATH) return this.#takeHostStep(request);
 
     if (url.pathname.startsWith("/internal/ai-quota/")) {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -233,6 +245,30 @@ export class RoomDO extends DurableObject {
     return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
   }
 
+  // The worker has checked the TV already; the room checks once more that the step comes from
+  // its owner, so nothing else reaching this path can act as the host.
+  async #takeHostStep(request: Request): Promise<Response> {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const body = await request.json().catch(() => null);
+    const decoded = Schema.decodeUnknownExit(HostStepRequest)(body);
+    if (Exit.isFailure(decoded)) {
+      return Response.json({ message: Cause.pretty(decoded.cause) }, { status: BAD_REQUEST });
+    }
+    const { roomCode, hostId, step } = decoded.value;
+    const room = await this.#roomByCode(roomCode);
+    if (room instanceof Response) return room;
+    if (room.createdBy !== hostId)
+      return new Response("Not the room's host", { status: FORBIDDEN });
+    const exit = await this.#runtime.runPromiseExit(steer(hostId, step));
+    if (Exit.isFailure(exit)) {
+      return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
+    }
+    return Option.match(exit.value, {
+      onNone: () => new Response(null, { status: NO_CONTENT }),
+      onSome: (refusal) => Response.json(refusal, { status: CONFLICT }),
+    });
+  }
+
   async #admission(room: Room): Promise<Response> {
     const exit = await this.#runtime.runPromiseExit(
       getAdmission(openingFor(room), admissionRequestFor(room)),
@@ -247,7 +283,10 @@ export class RoomDO extends DurableObject {
     const match = /^\/ws\/room\/([^/]+)/.exec(url.pathname);
     const roomCode = match?.[1] ? decodeURIComponent(match[1]) : null;
     if (!roomCode) return new Response("Not Found", { status: 404 });
+    return this.#roomByCode(roomCode);
+  }
 
+  async #roomByCode(roomCode: string): Promise<Room | Response> {
     try {
       return await runWithLayer(
         Effect.flatMap(RoomService, (service) => service.getByCode(roomCode)),

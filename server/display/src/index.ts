@@ -11,6 +11,7 @@ export { PairingSecrets } from "./pairing-secrets";
 export { PairingInput, transitionPairing } from "./pairing-machine";
 export {
   DisplayNotFoundError,
+  DisplayNotHostError,
   PairingCodeNotFoundError,
   PairingRejected,
   PairingRejection,

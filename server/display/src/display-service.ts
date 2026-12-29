@@ -7,7 +7,12 @@ import type {
   LinkedOwner,
   PairedDisplay,
 } from "@partyround/protocol-display";
-import { DisplayNotFoundError, PairingCodeNotFoundError, PairingRejected } from "./display-errors";
+import {
+  DisplayNotFoundError,
+  DisplayNotHostError,
+  PairingCodeNotFoundError,
+  PairingRejected,
+} from "./display-errors";
 import {
   DisplayRepository,
   OpenRoomRepository,
@@ -206,6 +211,32 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
       return yield* new PairingRejected({ reason: "NotPaired", message: "Display not paired" });
     });
 
+    const notHost = (message: string) => new DisplayNotHostError({ message });
+
+    /**
+     * The account a TV steers a room for: only a TV linked to the room owner, showing that room.
+     * A guest TV (paired with a code), a TV of another account, or one that moved on is refused.
+     */
+    const hostOf = Effect.fn("DisplayService.hostOf")(function* (
+      displayId: string,
+      token: string,
+      roomCode: string,
+    ) {
+      const display = yield* authenticated(displayId, token).pipe(
+        Effect.mapError(() => notHost("Unknown display")),
+      );
+      const ownerUserId = display.ownerUserId;
+      if (ownerUserId === null || isOver(display)) {
+        return yield* notHost("Sign the TV in to the host's account to steer the room");
+      }
+      if (!isPairedTo(display.pairing, roomCode)) {
+        return yield* notHost("The TV is showing another room");
+      }
+      const owned = yield* roomOwnedBy(ownerUserId, roomCode);
+      if (!owned) return yield* notHost("The room belongs to someone else");
+      return ownerUserId;
+    });
+
     const startLink = Effect.fn("DisplayService.startLink")(function* (
       displayId: string,
       token: string,
@@ -298,6 +329,7 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
       list,
       revoke,
       authorize,
+      hostOf,
       startLink,
       confirmLink,
       chooseRoom,

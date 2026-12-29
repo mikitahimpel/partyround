@@ -1,4 +1,5 @@
 import type { ImageRef, Localized, UiLocale } from "@partyround/schema";
+import type { HostControls } from "../host/host-control";
 import { findSeat, type Seat } from "../seat";
 import type { StageScreen } from "./stage-screen";
 import type { Standings } from "./standings";
@@ -34,6 +35,8 @@ export interface BigScreen<View extends TaggedView> {
   /** Pictures the next moments show, so a screen loads them before they are needed. */
   readonly picturesAhead: (view: View) => ReadonlyArray<ImageRef>;
   readonly demo: ReadonlyArray<DemoBeat<View>>;
+  /** What the host can do in this moment, from a TV linked to them or their phone. */
+  readonly host: (view: View) => HostControls<unknown>;
 }
 
 export const defineBigScreen = <View extends TaggedView>(bigScreen: BigScreen<View>) => bigScreen;

@@ -1,4 +1,5 @@
 import { defineBigScreen } from "@partyround/game-sdk/screen";
+import { whoAmIHostControls } from "../host-controls";
 import type { WhoAmIView } from "../view";
 import { whoAmIDemo } from "./demo";
 import { whoAmIEyebrow, whoAmIScreen } from "./screen";
@@ -11,4 +12,5 @@ export const whoAmIBigScreen = defineBigScreen<WhoAmIView>({
   standings: whoAmIStandings,
   picturesAhead: () => [],
   demo: whoAmIDemo,
+  host: whoAmIHostControls,
 });

@@ -25,6 +25,7 @@ export const fakeRoomGateway = (overrides: Partial<RoomGateway["Service"]> = {})
     revokeDisplay: () => Effect.void,
     loadPack: () => Effect.void,
     switchGame: () => Effect.void,
+    steer: () => Effect.void,
     ...overrides,
   });
 

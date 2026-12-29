@@ -1,0 +1,123 @@
+import { Schema } from "effect";
+import type { Localized } from "@partyround/schema";
+
+/** The room steps a host takes; readiness stays each player's own. */
+export const HostRoomCommand = Schema.TaggedUnion({
+  Start: {},
+  End: {},
+});
+export type HostRoomCommand = typeof HostRoomCommand.Type;
+
+/** Where a game night goes from the game it is on. */
+export const NightMove = Schema.Literals(["Next"]);
+export type NightMove = typeof NightMove.Type;
+
+/**
+ * One thing the host can make happen. A screen sends it the way its platform can: the host's
+ * phone over its room socket (and the night over HTTP), a TV linked to the host over its own
+ * endpoint. The game's codec checks a `Game` action on the server either way.
+ */
+export type HostStep<Action> =
+  | { readonly _tag: "Room"; readonly command: HostRoomCommand }
+  | { readonly _tag: "Game"; readonly action: Action }
+  | { readonly _tag: "Night"; readonly move: NightMove };
+
+/** A host step on the wire, with the game's action schema (`Schema.Unknown` in transit). */
+export const makeHostStepSchema = <S extends Schema.Top>(action: S) =>
+  Schema.TaggedUnion({
+    Room: { command: HostRoomCommand },
+    Game: { action },
+    Night: { move: NightMove },
+  });
+
+/** The system alert a dangerous step asks through first; Cancel is always its other button. */
+export interface HostConfirm {
+  readonly title: Localized;
+  readonly message: Localized;
+  /** The button that goes ahead: "End game". */
+  readonly action: Localized;
+}
+
+/**
+ * A button on the host's bar. `primary` is the one the phase is waiting for: the filled button,
+ * where focus starts, and what Play/Pause presses. A dangerous step is never primary.
+ */
+export interface HostControl<Action> {
+  /** Stable across phases and screens, so focus can stay on it: "next-round". */
+  readonly id: string;
+  readonly label: Localized;
+  readonly step: HostStep<Action>;
+  readonly emphasis: "primary" | "secondary";
+  readonly confirm: HostConfirm | null;
+  /**
+   * Why the step cannot go yet ("Waiting for 2 players"). The control stays on the bar, so the
+   * host learns what is missing; pressing it explains instead of sending.
+   */
+  readonly waiting: Localized | null;
+}
+
+/** A cell the host picks on the stage itself, such as a question on a board. */
+export interface HostPick<Action> {
+  /** The key of the stage element it sits on. */
+  readonly key: string;
+  readonly label: Localized;
+  readonly step: HostStep<Action>;
+}
+
+/** What the host can do in one moment: the bar, and cells to pick when the stage has them. */
+export interface HostControls<Action> {
+  readonly actions: ReadonlyArray<HostControl<Action>>;
+  readonly picks: ReadonlyArray<HostPick<Action>>;
+  /** A line in place of the bar when the moment waits on phones: "Players are answering". */
+  readonly note: Localized | null;
+}
+
+export const noHostControls: HostControls<never> = { actions: [], picks: [], note: null };
+
+/** A moment the host only watches, with a line saying who it is waiting for. */
+export const waitingOn = (note: Localized): HostControls<never> => ({
+  actions: [],
+  picks: [],
+  note,
+});
+
+export const hostGameStep = <Action>(action: Action): HostStep<Action> => ({
+  _tag: "Game",
+  action,
+});
+
+export const hostRoomStep = (command: HostRoomCommand): HostStep<never> => ({
+  _tag: "Room",
+  command,
+});
+
+export const hostNightStep = (move: NightMove): HostStep<never> => ({ _tag: "Night", move });
+
+export const primaryControl = <Action>(
+  id: string,
+  label: Localized,
+  step: HostStep<Action>,
+  waiting: Localized | null = null,
+): HostControl<Action> => ({ id, label, step, emphasis: "primary", confirm: null, waiting });
+
+export const secondaryControl = <Action>(
+  id: string,
+  label: Localized,
+  step: HostStep<Action>,
+  confirm: HostConfirm | null = null,
+): HostControl<Action> => ({ id, label, step, emphasis: "secondary", confirm, waiting: null });
+
+/** The control Play/Pause presses: the primary one, when it can go and asks nothing. */
+export const playPauseControl = <Action>(
+  controls: HostControls<Action>,
+): HostControl<Action> | undefined =>
+  controls.actions.find(
+    (control) =>
+      control.emphasis === "primary" && control.confirm === null && control.waiting === null,
+  );
+
+/** Where focus starts: the primary control, else the first one. */
+export const firstFocusedControl = <Action>(
+  controls: HostControls<Action>,
+): HostControl<Action> | undefined =>
+  controls.actions.find((control) => control.emphasis === "primary") ?? controls.actions[0];

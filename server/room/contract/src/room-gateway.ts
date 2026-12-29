@@ -1,5 +1,6 @@
 import { Context, Data, type Effect } from "effect";
-import type { RoomGatewayError, RoomPackRefusedError } from "./room-errors";
+import type { HostStep } from "@partyround/game-sdk";
+import type { RoomGatewayError, RoomPackRefusedError, RoomStepRefusedError } from "./room-errors";
 import type { RoomSetupRequest } from "./room-setup-request";
 
 export type Admission = Data.TaggedEnum<{
@@ -25,7 +26,16 @@ export type RoomGatewayShape = {
     code: string,
     request: RoomSetupRequest,
   ) => Effect.Effect<void, RoomGatewayError | RoomPackRefusedError>;
+  /** A room or game step taken as the room's host, `hostId`, from a TV linked to them. */
+  readonly steer: (
+    code: string,
+    hostId: string,
+    step: HostStep<unknown>,
+  ) => Effect.Effect<void, RoomGatewayError | RoomStepRefusedError>;
 };
 
-/** The running room, reached from outside it: admission, display revocation and game setup. */
+/**
+ * The running room, reached from outside it: admission, display revocation, game setup and the
+ * host's steps from a TV.
+ */
 export class RoomGateway extends Context.Service<RoomGateway, RoomGatewayShape>()("RoomGateway") {}

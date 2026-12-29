@@ -12,6 +12,7 @@ import {
 import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import { RoomCodeParams } from "@partyround/protocol-room";
 import { Authentication } from "@partyround/protocol-auth";
+import { makeHostStepSchema } from "@partyround/game-sdk";
 
 export const DISPLAY_TOKEN_HEADER = "x-display-token";
 
@@ -23,6 +24,16 @@ export type ConfirmLinkPayload = typeof ConfirmLinkPayload.Type;
 
 export const ChooseRoomPayload = Schema.Struct({ roomCode: RoomCodeParams.code });
 export type ChooseRoomPayload = typeof ChooseRoomPayload.Type;
+
+/** A host step from a TV, with the game's action left for the room to check with its codec. */
+export const DisplayHostStep = makeHostStepSchema(Schema.Unknown);
+export type DisplayHostStep = typeof DisplayHostStep.Type;
+
+export const SteerPayload = Schema.Struct({
+  roomCode: RoomCodeParams.code,
+  step: DisplayHostStep,
+});
+export type SteerPayload = typeof SteerPayload.Type;
 
 const displayParams = { displayId: DisplayId };
 const displayToken = { [DISPLAY_TOKEN_HEADER]: Schema.String };
@@ -78,6 +89,15 @@ export const DisplaysApi = HttpApiGroup.make("displays").add(
     headers: displayToken,
     payload: ChooseRoomPayload,
     success: DisplayPairing,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  // A TV linked to the room owner's account steers the room as its host. Any other TV, a guest
+  // TV paired with a code included, is refused with 403.
+  HttpApiEndpoint.post("steer", "/displays/:displayId/host", {
+    params: displayParams,
+    headers: displayToken,
+    payload: SteerPayload,
+    success: HttpApiSchema.NoContent,
     error: ApiErrors,
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
   HttpApiEndpoint.post("confirmLink", "/display-links", {

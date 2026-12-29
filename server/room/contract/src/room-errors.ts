@@ -41,6 +41,12 @@ export class RoomPackRefusedError extends Schema.TaggedError<RoomPackRefusedErro
   { message: Schema.String },
 ) {}
 
+/** The room turned a host step down: the wrong moment, not enough players, nobody ready. */
+export class RoomStepRefusedError extends Schema.TaggedError<RoomStepRefusedError>()(
+  "RoomStepRefusedError",
+  { reason: Schema.String, message: Schema.String },
+) {}
+
 export class GameNotFoundError extends Schema.TaggedError<GameNotFoundError>()(
   "GameNotFoundError",
   {},

@@ -2,9 +2,10 @@ import { Effect, Option } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { PartyRoundApi } from "@partyround/protocol";
 import { CurrentUser } from "@partyround/protocol-auth";
-import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol-display";
+import { DISPLAY_TOKEN_HEADER, type SteerPayload } from "@partyround/protocol-display";
 import { Forbidden } from "@partyround/protocol-http";
 import { DisplayService } from "@partyround/server-display";
+import { RoomPlanService } from "@partyround/server-library-contract";
 import { RoomGateway, RoomService } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
 import { requireOwnedRoom } from "./room-access";
@@ -23,6 +24,22 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
     const displays = yield* DisplayService;
     const rooms = yield* RoomService;
     const gateway = yield* RoomGateway;
+    const plans = yield* RoomPlanService;
+
+    // The TV's step, taken for the owner it is linked to; the night moves through the library.
+    const steer = Effect.fn("displays.steer")(function* (
+      displayId: string,
+      token: string,
+      payload: SteerPayload,
+    ) {
+      const hostId = yield* displays.hostOf(displayId, token, payload.roomCode);
+      if (payload.step._tag === "Night") {
+        const room = yield* rooms.getByCode(payload.roomCode);
+        yield* plans.next(hostId, room);
+        return;
+      }
+      yield* gateway.steer(payload.roomCode, hostId, payload.step);
+    });
 
     return handlers
       .handle("register", () => displays.register().pipe(Effect.catch(toApiError)))
@@ -64,6 +81,11 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
         displays
           .chooseRoom(params.displayId, headers[DISPLAY_TOKEN_HEADER], payload.roomCode)
           .pipe(Effect.catch(toApiError)),
+      )
+      .handle("steer", ({ params, headers, payload }) =>
+        steer(params.displayId, headers[DISPLAY_TOKEN_HEADER], payload).pipe(
+          Effect.catch(toApiError),
+        ),
       )
       .handle("confirmLink", ({ payload }) =>
         Effect.gen(function* () {
