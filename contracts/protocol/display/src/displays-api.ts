@@ -12,7 +12,7 @@ import {
 import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import { RoomCodeParams } from "@partyround/protocol-room";
 import { Authentication } from "@partyround/protocol-auth";
-import { makeHostStepSchema } from "@partyround/game-sdk";
+import { HostStep, RejectionReason } from "@partyround/game-sdk";
 
 export const DISPLAY_TOKEN_HEADER = "x-display-token";
 
@@ -25,15 +25,34 @@ export type ConfirmLinkPayload = typeof ConfirmLinkPayload.Type;
 export const ChooseRoomPayload = Schema.Struct({ roomCode: RoomCodeParams.code });
 export type ChooseRoomPayload = typeof ChooseRoomPayload.Type;
 
-/** A host step from a TV, with the game's action left for the room to check with its codec. */
-export const DisplayHostStep = makeHostStepSchema(Schema.Unknown);
-export type DisplayHostStep = typeof DisplayHostStep.Type;
-
+/** A host step from a TV; the room checks its game action with the game's codec. */
 export const SteerPayload = Schema.Struct({
   roomCode: RoomCodeParams.code,
-  step: DisplayHostStep,
+  step: HostStep,
 });
 export type SteerPayload = typeof SteerPayload.Type;
+
+/** Why a TV may not steer a room. Each screen says it in its own language. */
+export const TvNotHostReason = Schema.Literals([
+  "UnknownDisplay",
+  "NotLinked",
+  "OtherRoom",
+  "NotOwner",
+]);
+export type TvNotHostReason = typeof TvNotHostReason.Type;
+
+export class TvNotHost extends Schema.TaggedError<TvNotHost>()(
+  "TvNotHost",
+  { reason: TvNotHostReason, message: Schema.String },
+  { httpApiStatus: 403 },
+) {}
+
+/** The room turned the step down, for a reason the TV explains in its own language. */
+export class StepRefused extends Schema.TaggedError<StepRefused>()(
+  "StepRefused",
+  { reason: RejectionReason, message: Schema.String },
+  { httpApiStatus: 409 },
+) {}
 
 const displayParams = { displayId: DisplayId };
 const displayToken = { [DISPLAY_TOKEN_HEADER]: Schema.String };
@@ -98,7 +117,7 @@ export const DisplaysApi = HttpApiGroup.make("displays").add(
     headers: displayToken,
     payload: SteerPayload,
     success: HttpApiSchema.NoContent,
-    error: ApiErrors,
+    error: [...ApiErrors, TvNotHost, StepRefused],
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
   HttpApiEndpoint.post("confirmLink", "/display-links", {
     payload: ConfirmLinkPayload,

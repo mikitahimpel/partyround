@@ -52,7 +52,7 @@ describe("DisplayService.hostOf: who may steer a room from a TV", () => {
       yield* displays.pair(QUIZ_NIGHT.code, PAIRING_CODE);
       yield* displays.authorize(QUIZ_NIGHT.code, tv.displayId, tv.token);
       const refused = yield* refusal(tv.displayId, tv.token, QUIZ_NIGHT.code);
-      expect(refused._tag).toBe("DisplayNotHostError");
+      expect(refused).toMatchObject({ _tag: "DisplayNotHostError", reason: "NotLinked" });
     }).pipe(Effect.provide(service())),
   );
 
@@ -68,7 +68,7 @@ describe("DisplayService.hostOf: who may steer a room from a TV", () => {
     Effect.gen(function* () {
       const tv = yield* linkedTvShowing(HOST, QUIZ_NIGHT.code);
       const refused = yield* refusal(tv.displayId, tv.token, SIGNAL.code);
-      expect(refused).toMatchObject({ message: "The TV is showing another room" });
+      expect(refused).toMatchObject({ reason: "OtherRoom" });
     }).pipe(Effect.provide(service())),
   );
 

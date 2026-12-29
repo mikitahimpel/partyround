@@ -12,11 +12,12 @@ import {
   type HostConfirm,
   type HostControl,
   type HostControls,
+  endStep,
   hostNightStep,
   noHostControls,
   primaryControl,
-  hostRoomStep,
   secondaryControl,
+  startStep,
   waitingOn,
 } from "./host-control";
 
@@ -97,12 +98,7 @@ const hasHostSeat = (seats: ReadonlyArray<Seat>) => seats.some((seat) => seat.ro
 
 const lobbyControls = (seats: ReadonlyArray<Seat>, minPlayers: number): HostControls<never> => {
   if (!hasHostSeat(seats)) return waitingOn(NO_HOST_SEAT);
-  const start = primaryControl(
-    "start",
-    START,
-    hostRoomStep({ _tag: "Start" }),
-    startWaiting(seats, minPlayers),
-  );
+  const start = primaryControl("start", START, startStep, startWaiting(seats, minPlayers));
   return { actions: [start], picks: [], note: null };
 };
 
@@ -141,7 +137,7 @@ const nightWhenFinished = (
   return [primaryControl("next-game", nextGameLabel(title), hostNightStep("Next"))];
 };
 
-const endGame = secondaryControl("end-game", END_GAME, hostRoomStep({ _tag: "End" }), END_CONFIRM);
+const endGame = secondaryControl("end-game", END_GAME, endStep, END_CONFIRM);
 
 const playingControls = <View>(input: RoomHostInput<View>, view: View): HostControls<unknown> => {
   const game = input.game(view);

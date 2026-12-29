@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import type { HostStep } from "@partyround/game-sdk";
 import { DISPLAY_TOKEN_HEADER } from "@partyround/protocol-display";
 import { memoryDisplayService } from "@partyround/server-display/testing";
-import { RoomStepRefusedError } from "@partyround/server-room-contract";
+import { RoomStepMalformedError, RoomStepRefusedError } from "@partyround/server-room-contract";
 import { makeTestApi } from "../../test-support/api-harness";
 import { fakeRoomGateway } from "../../test-support/fakes";
 import { lobbyRoom, otherUser, owner } from "../../test-support/fixtures";
@@ -18,7 +18,7 @@ type Send = ReturnType<typeof makeTestApi>;
 type Steered = { readonly code: string; readonly hostId: string; readonly step: unknown };
 
 // A room gateway that records every step it is asked to take, or refuses them all.
-const recordingGateway = (refuse?: RoomStepRefusedError) => {
+const recordingGateway = (refuse?: RoomStepRefusedError | RoomStepMalformedError) => {
   const steered: Array<Steered> = [];
   const gateway = fakeRoomGateway({
     steer: (code: string, hostId: string, step: HostStep<unknown>) => {
@@ -108,6 +108,7 @@ describe("steering a room from a TV over HTTP", () => {
       const tv = yield* guestTv(send);
       const refused = yield* steer(send, tv, START);
       expect(refused.status).toBe(403);
+      expect(refused.body).toMatchObject({ _tag: "TvNotHost", reason: "NotLinked" });
       expect(steered).toEqual([]);
     }),
   );
@@ -119,6 +120,7 @@ describe("steering a room from a TV over HTTP", () => {
       const tv = yield* linkedTv(send, otherUser.id);
       const refused = yield* steer(send, tv, START);
       expect(refused.status).toBe(403);
+      expect(refused.body).toMatchObject({ _tag: "TvNotHost" });
       expect(steered).toEqual([]);
     }),
   );
@@ -134,7 +136,18 @@ describe("steering a room from a TV over HTTP", () => {
     }),
   );
 
-  it.effect("passes on the room's refusal as a conflict with its message", () =>
+  it.effect("answers a step the room cannot read with 400, not a refusal", () =>
+    Effect.gen(function* () {
+      const { gateway } = recordingGateway(new RoomStepMalformedError({ message: "bad action" }));
+      const send = apiWith(gateway);
+      const tv = yield* linkedTv(send, owner.id);
+      const answer = yield* steer(send, tv, NEXT_ROUND);
+      expect(answer.status).toBe(400);
+      expect(answer.body).toMatchObject({ _tag: "Validation" });
+    }),
+  );
+
+  it.effect("passes on the room's refusal as a conflict with its reason", () =>
     Effect.gen(function* () {
       const refusal = new RoomStepRefusedError({
         reason: "PlayersNotReady",
@@ -145,7 +158,7 @@ describe("steering a room from a TV over HTTP", () => {
       const tv = yield* linkedTv(send, owner.id);
       const refused = yield* steer(send, tv, START);
       expect(refused.status).toBe(409);
-      expect(refused.body).toMatchObject({ message: "Not every player is ready" });
+      expect(refused.body).toMatchObject({ _tag: "StepRefused", reason: "PlayersNotReady" });
     }),
   );
 

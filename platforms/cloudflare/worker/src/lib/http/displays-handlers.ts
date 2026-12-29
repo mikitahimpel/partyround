@@ -2,13 +2,26 @@ import { Effect, Option } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { PartyRoundApi } from "@partyround/protocol";
 import { CurrentUser } from "@partyround/protocol-auth";
-import { DISPLAY_TOKEN_HEADER, type SteerPayload } from "@partyround/protocol-display";
-import { Forbidden } from "@partyround/protocol-http";
+import {
+  DISPLAY_TOKEN_HEADER,
+  StepRefused,
+  type SteerPayload,
+  TvNotHost,
+} from "@partyround/protocol-display";
+import { type ApiError, Forbidden, Validation } from "@partyround/protocol-http";
 import { DisplayService } from "@partyround/server-display";
 import { RoomPlanService } from "@partyround/server-library-contract";
 import { RoomGateway, RoomService } from "@partyround/server-room-contract";
-import { toApiError } from "./api-errors";
+import { toApiError, type DomainError } from "./api-errors";
 import { requireOwnedRoom } from "./room-access";
+
+type SteerFailure = ApiError | TvNotHost | StepRefused;
+
+// The steer endpoint's own refusals pass as they are; every other failure is the API's.
+const steerFailure = (error: SteerFailure | DomainError): Effect.Effect<never, SteerFailure> =>
+  error._tag === "TvNotHost" || error._tag === "StepRefused"
+    ? Effect.fail(error)
+    : toApiError(error);
 
 // A guest's account ends with the browser it lives in; a TV linked to it would outlive it.
 const accountHolder = Effect.gen(function* () {
@@ -40,6 +53,19 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
       }
       yield* gateway.steer(payload.roomCode, hostId, payload.step);
     });
+
+    // Refusals keep their reason, so each TV can say it in its own language.
+    const steerAnswer = (displayId: string, token: string, payload: SteerPayload) =>
+      steer(displayId, token, payload).pipe(
+        Effect.catchTags({
+          DisplayNotHostError: ({ reason, message }) =>
+            Effect.fail(new TvNotHost({ reason, message })),
+          RoomStepRefusedError: ({ reason, message }) =>
+            Effect.fail(new StepRefused({ reason, message })),
+          RoomStepMalformedError: ({ message }) => Effect.fail(new Validation({ message })),
+        }),
+        Effect.catch(steerFailure),
+      );
 
     return handlers
       .handle("register", () => displays.register().pipe(Effect.catch(toApiError)))
@@ -83,9 +109,7 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
           .pipe(Effect.catch(toApiError)),
       )
       .handle("steer", ({ params, headers, payload }) =>
-        steer(params.displayId, headers[DISPLAY_TOKEN_HEADER], payload).pipe(
-          Effect.catch(toApiError),
-        ),
+        steerAnswer(params.displayId, headers[DISPLAY_TOKEN_HEADER], payload),
       )
       .handle("confirmLink", ({ payload }) =>
         Effect.gen(function* () {

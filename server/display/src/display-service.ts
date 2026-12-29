@@ -1,5 +1,6 @@
 import { Clock, Context, Effect, Layer, Option } from "effect";
 import type {
+  TvNotHostReason,
   DisplayPairing,
   DisplayRegistration,
   LinkCode,
@@ -211,7 +212,8 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
       return yield* new PairingRejected({ reason: "NotPaired", message: "Display not paired" });
     });
 
-    const notHost = (message: string) => new DisplayNotHostError({ message });
+    const notHost = (reason: TvNotHostReason, message: string) =>
+      new DisplayNotHostError({ reason, message });
 
     /**
      * The account a TV steers a room for: only a TV linked to the room owner, showing that room.
@@ -223,17 +225,17 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
       roomCode: string,
     ) {
       const display = yield* authenticated(displayId, token).pipe(
-        Effect.mapError(() => notHost("Unknown display")),
+        Effect.mapError(() => notHost("UnknownDisplay", "Unknown display")),
       );
       const ownerUserId = display.ownerUserId;
       if (ownerUserId === null || isOver(display)) {
-        return yield* notHost("Sign the TV in to the host's account to steer the room");
+        return yield* notHost("NotLinked", "The TV is not signed in to the host's account");
       }
       if (!isPairedTo(display.pairing, roomCode)) {
-        return yield* notHost("The TV is showing another room");
+        return yield* notHost("OtherRoom", "The TV is showing another room");
       }
       const owned = yield* roomOwnedBy(ownerUserId, roomCode);
-      if (!owned) return yield* notHost("The room belongs to someone else");
+      if (!owned) return yield* notHost("NotOwner", "The room belongs to someone else");
       return ownerUserId;
     });
 

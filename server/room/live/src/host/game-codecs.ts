@@ -34,11 +34,13 @@ export interface GameCodecs {
   readonly roomView: Schema.Codec<RoomState<unknown>, unknown>;
   readonly displayEvent: Schema.Codec<DisplayEvent<unknown>, unknown>;
   readonly hostStep: Schema.Codec<HostStep<unknown>, unknown>;
+  readonly roomInput: ReturnType<typeof makeRoomInputSchema<Schema.Codec<unknown, unknown>>>;
 }
 
 const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
   const { schemas } = definition;
-  const timer = makePendingTimer(makeRoomInputSchema(schemas.action));
+  const roomInput = makeRoomInputSchema(schemas.action);
+  const timer = makePendingTimer(roomInput);
   return {
     record: Schema.Struct({
       config: schemas.config,
@@ -51,6 +53,7 @@ const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
     roomView: makeRoomViewSchema(schemas.playerView),
     displayEvent: makeDisplayEventSchema(schemas.displayView),
     hostStep: makeHostStepSchema(schemas.action),
+    roomInput,
   };
 };
 

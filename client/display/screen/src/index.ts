@@ -5,6 +5,8 @@ export * from "./display-mode.ts";
 export * from "./display-storage.ts";
 export * from "./game-switch.ts";
 export * from "./games.ts";
+export * from "./display-steer.ts";
+export * from "./host-press.ts";
 export * from "./host-remote.ts";
 export * from "./links.ts";
 export * from "./live-display.ts";

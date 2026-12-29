@@ -77,22 +77,23 @@ describe("a host step from a linked TV", () => {
     expect(Option.getOrThrow(refusal).reason).toBe("NotEnoughPlayers");
   });
 
-  it("refuses a malformed step, readiness and the night, which are not the room's", async () => {
+  it("fails a malformed step, readiness and the night as malformed, not as refusals", async () => {
     const host = makeRoomHost(["ana", "ben"]);
+    const malformed = (step: unknown) =>
+      steer("ana", step).pipe(
+        Effect.flip,
+        Effect.map((error) => (error._tag === "ProtocolError" ? error.reason : error._tag)),
+      );
     const program = Effect.gen(function* () {
       yield* arrive("ana");
       return yield* Effect.all([
-        steer("ana", { _tag: "Game", action: { _tag: "Shout" } }),
-        steer("ana", { _tag: "Room", command: { _tag: "Ready" } }),
-        steer("ana", { _tag: "Night", move: "Next" }),
+        malformed({ _tag: "Game", action: { _tag: "Shout" } }),
+        malformed({ _tag: "Room", command: { _tag: "Ready" } }),
+        malformed({ _tag: "Night", move: "Next" }),
       ]);
     });
-    const refusals = await runIn(host.layer, program);
-    expect(refusals.map((refusal) => Option.getOrThrow(refusal).reason)).toEqual([
-      "MalformedMessage",
-      "MalformedMessage",
-      "MalformedMessage",
-    ]);
+    const reasons = await runIn(host.layer, program);
+    expect(reasons).toEqual(["MalformedMessage", "MalformedMessage", "MalformedMessage"]);
   });
 
   it("keeps Start for the host's seat: a player's id cannot start", async () => {

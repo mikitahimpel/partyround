@@ -5,7 +5,7 @@ import {
   primaryControl,
   waitingOn,
 } from "@partyround/game-sdk";
-import type { SignalAction } from "./schema/action";
+import { SignalAction } from "./schema/action";
 import type { SignalView } from "./view/view-schema";
 
 const SENDING = {
@@ -32,14 +32,18 @@ const step = (action: SignalAction) => hostGameStep(action);
 export const signalHostControls = (view: Pick<SignalView, "_tag">): HostControls<SignalAction> => {
   switch (view._tag) {
     case "Choosing":
-      return only(primaryControl("begin", BEGIN, step({ _tag: "Begin" })));
+      return only(primaryControl("begin", BEGIN, step(SignalAction.cases.Begin.make({}))));
     case "Sending":
       return waitingOn(SENDING);
     case "Revealing":
       return waitingOn(REVEALING);
     case "RoundOver":
-      return only(primaryControl("next-round", NEXT_ROUND, step({ _tag: "NextRound" })));
+      return only(
+        primaryControl("next-round", NEXT_ROUND, step(SignalAction.cases.NextRound.make({}))),
+      );
     case "GameOver":
-      return only(primaryControl("play-again", PLAY_AGAIN, step({ _tag: "PlayAgain" })));
+      return only(
+        primaryControl("play-again", PLAY_AGAIN, step(SignalAction.cases.PlayAgain.make({}))),
+      );
   }
 };

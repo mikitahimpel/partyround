@@ -1,5 +1,5 @@
 import { hostGameStep, type HostControls, primaryControl, waitingOn } from "@partyround/game-sdk";
-import type { QuizAction } from "./schema";
+import { QuizAction } from "./schema";
 import type { QuizView } from "./view";
 
 const CHOOSE_PACK = {
@@ -19,7 +19,7 @@ export const quizHostControls = (view: Pick<QuizView, "_tag">): HostControls<Qui
   const nextRound = primaryControl(
     "next-round",
     NEXT_ROUND,
-    hostGameStep<QuizAction>({ _tag: "NextRound" }),
+    hostGameStep(QuizAction.cases.NextRound.make({})),
   );
   return { actions: [nextRound], picks: [], note: null };
 };

@@ -1,4 +1,3 @@
-import { Data } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {
   type DisplayCredentials,
@@ -9,15 +8,13 @@ import {
 } from "@partyround/client-session";
 import {
   firstFocusedControl,
-  type HostConfirm,
   type HostControl,
   type HostControls,
-  type HostStep,
   playPauseControl,
 } from "@partyround/game-sdk";
-import type { Localized } from "@partyround/schema";
 
 import { displayedGames } from "./games.ts";
+import { HostPress } from "./host-press.ts";
 
 /**
  * The host's remote on a TV linked to the room's owner: what it can do now, and where to send
@@ -45,14 +42,6 @@ export const hostRemoteAtom: Atom.Atom<HostRemote | null> = Atom.make((get) => {
   return { display: pairing.display, roomCode: pairing.roomCode, controls };
 });
 
-/** What pressing a control does: send its step, ask first, or say what it waits for. */
-export type HostPress = Data.TaggedEnum<{
-  Send: { readonly step: HostStep<unknown> };
-  Confirm: { readonly confirm: HostConfirm; readonly step: HostStep<unknown> };
-  Explain: { readonly message: Localized };
-}>;
-export const HostPress = Data.taggedEnum<HostPress>();
-
 export const pressOf = (control: HostControl<unknown>): HostPress => {
   if (control.waiting !== null) return HostPress.Explain({ message: control.waiting });
   if (control.confirm !== null) {
@@ -70,13 +59,5 @@ export const playPausePress = (controls: HostControls<unknown>): HostPress | nul
 /** The control focus starts on in each moment. */
 export const preferredControlId = (controls: HostControls<unknown>): string | null =>
   firstFocusedControl(controls)?.id ?? null;
-
-/** Words the remote's own alerts use; the controls bring theirs. */
-export const remoteCopy = {
-  cancel: { en: "Cancel", ru: "Отмена" },
-  ok: { en: "OK", ru: "Понятно" },
-  notYet: { en: "Not yet", ru: "Пока нельзя" },
-  refused: { en: "That didn't work", ru: "Не получилось" },
-} satisfies Record<string, Localized>;
 
 export type { HostControl, HostControls, HostStep } from "@partyround/game-sdk";

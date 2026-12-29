@@ -1,5 +1,5 @@
 import { hostGameStep, type HostControls, primaryControl, waitingOn } from "@partyround/game-sdk";
-import type { WhoAmIAction } from "./schema";
+import { WhoAmIAction } from "./schema";
 import type { WhoAmIView } from "./view";
 
 const WRITING = {
@@ -19,7 +19,7 @@ export const whoAmIHostControls = (view: Pick<WhoAmIView, "_tag">): HostControls
   const nextRound = primaryControl(
     "next-round",
     NEXT_ROUND,
-    hostGameStep<WhoAmIAction>({ _tag: "NextRound" }),
+    hostGameStep(WhoAmIAction.cases.NextRound.make({})),
   );
   return { actions: [nextRound], picks: [], note: null };
 };

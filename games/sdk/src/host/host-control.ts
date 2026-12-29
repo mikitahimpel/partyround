@@ -12,16 +12,6 @@ export type HostRoomCommand = typeof HostRoomCommand.Type;
 export const NightMove = Schema.Literals(["Next"]);
 export type NightMove = typeof NightMove.Type;
 
-/**
- * One thing the host can make happen. A screen sends it the way its platform can: the host's
- * phone over its room socket (and the night over HTTP), a TV linked to the host over its own
- * endpoint. The game's codec checks a `Game` action on the server either way.
- */
-export type HostStep<Action> =
-  | { readonly _tag: "Room"; readonly command: HostRoomCommand }
-  | { readonly _tag: "Game"; readonly action: Action }
-  | { readonly _tag: "Night"; readonly move: NightMove };
-
 /** A host step on the wire, with the game's action schema (`Schema.Unknown` in transit). */
 export const makeHostStepSchema = <S extends Schema.Top>(action: S) =>
   Schema.TaggedUnion({
@@ -29,6 +19,20 @@ export const makeHostStepSchema = <S extends Schema.Top>(action: S) =>
     Game: { action },
     Night: { move: NightMove },
   });
+
+/**
+ * One thing the host can make happen. A screen sends it the way its platform can: the host's
+ * phone over its room socket (and the night over HTTP), a TV linked to the host over its own
+ * endpoint. The game's codec checks a `Game` action on the server either way.
+ */
+export const HostStep = makeHostStepSchema(Schema.Unknown);
+type AnyHostStep = typeof HostStep.Type;
+type GameStep = Extract<AnyHostStep, { readonly _tag: "Game" }>;
+
+/** A host step whose game action has the game's own type. */
+export type HostStep<Action = unknown> =
+  | Exclude<AnyHostStep, GameStep>
+  | (Omit<GameStep, "action"> & { readonly action: Action });
 
 /** The system alert a dangerous step asks through first; Cancel is always its other button. */
 export interface HostConfirm {
@@ -85,16 +89,18 @@ export const waitingOn = (note: Localized): HostControls<never> => ({
 });
 
 export const hostGameStep = <Action>(action: Action): HostStep<Action> => ({
-  _tag: "Game",
+  ...HostStep.cases.Game.make({ action }),
   action,
 });
 
-export const hostRoomStep = (command: HostRoomCommand): HostStep<never> => ({
-  _tag: "Room",
-  command,
-});
+export const hostRoomStep = (command: HostRoomCommand): HostStep<never> =>
+  HostStep.cases.Room.make({ command });
 
-export const hostNightStep = (move: NightMove): HostStep<never> => ({ _tag: "Night", move });
+export const hostNightStep = (move: NightMove): HostStep<never> =>
+  HostStep.cases.Night.make({ move });
+
+export const startStep = hostRoomStep(HostRoomCommand.cases.Start.make({}));
+export const endStep = hostRoomStep(HostRoomCommand.cases.End.make({}));
 
 export const primaryControl = <Action>(
   id: string,

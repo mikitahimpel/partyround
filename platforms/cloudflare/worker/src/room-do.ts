@@ -261,11 +261,16 @@ export class RoomDO extends DurableObject {
       return new Response("Not the room's host", { status: FORBIDDEN });
     const exit = await this.#runtime.runPromiseExit(steer(hostId, step));
     if (Exit.isFailure(exit)) {
+      // A step the game's codec cannot read is the sender's mistake, not the room's refusal.
+      const failure = Cause.findErrorOption(exit.cause);
+      if (Option.isSome(failure) && failure.value._tag === "ProtocolError") {
+        return Response.json({ message: failure.value.message }, { status: BAD_REQUEST });
+      }
       return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
     }
     return Option.match(exit.value, {
       onNone: () => new Response(null, { status: NO_CONTENT }),
-      onSome: (refusal) => Response.json(refusal, { status: CONFLICT }),
+      onSome: ({ reason, message }) => Response.json({ reason, message }, { status: CONFLICT }),
     });
   }
 
