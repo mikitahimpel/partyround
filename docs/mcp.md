@@ -13,22 +13,15 @@ nights in your account.
 
 ## Connect
 
-### Claude.ai and Claude Desktop
+People connect from [partyround.day/claude](https://partyround.day/claude)
+(`platforms/web/app/src/routes/claude`, texts under `claude_*` in the web app's messages). It is
+the one place for the steps for Claude.ai, Claude Desktop and Claude Code, the example requests,
+the limits and how to disconnect, in English and Russian; change them there. The app's Library,
+new-pack and game-night pages and the dashboard's **Connected apps** card link to it, and so do
+the landing page and the footer.
 
-1. Open **Settings › Connectors › Add custom connector**.
-2. Name it `PartyRound` and paste `https://partyround.day/api/mcp`.
-3. Click **Connect**, log in to PartyRound if asked, and **Allow** on the consent screen.
-
-Claude Desktop shares the connectors of your Claude account.
-
-### Claude Code
-
-```sh
-claude mcp add --transport http partyround https://partyround.day/api/mcp
-```
-
-Then run `/mcp` in Claude Code, pick `partyround` and authenticate. Claude Code opens the
-PartyRound consent screen in your browser.
+In short: Claude.ai and Desktop take a custom connector with the URL above; Claude Code takes
+`claude mcp add --transport http partyround https://partyround.day/api/mcp`, then `/mcp`.
 
 ## Permissions
 

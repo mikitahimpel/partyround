@@ -3,7 +3,9 @@
   import { page } from "$app/state";
   import { getLocale } from "$lib/paraglide/runtime";
   import { offeredGame } from "$lib/modules/game-catalog";
+  import { ClaudeOffer } from "$lib/modules/claude";
   import {
+    AiGuide,
     gameLabel,
     GameProp,
     libraryStarters,
@@ -33,6 +35,7 @@
         backLabel={m.library_back()}
       />
     {/key}
+    <AiGuide />
   {:else}
     <AppPageHeader
       eyebrow={m.library_eyebrow()}
@@ -52,6 +55,7 @@
       {/each}
     </div>
   {/if}
+  <ClaudeOffer />
 </AppPage>
 
 <style>

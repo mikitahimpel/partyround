@@ -9,6 +9,7 @@
   import type { GameNight } from "@partyround/protocol-library";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
   import { rememberCount, skeletonPlan } from "$lib/core";
+  import { ClaudeOffer } from "$lib/modules/claude";
   import * as m from "$lib/paraglide/messages";
   import TileGrid from "../tile-grid.svelte";
   import NightCard from "./night-card.svelte";
@@ -88,4 +89,6 @@
       {/each}
     </TileGrid>
   </StateFrame>
+
+  <ClaudeOffer />
 </AppPage>

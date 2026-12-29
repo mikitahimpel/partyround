@@ -17,6 +17,7 @@
   import PackCard from "./pack-card.svelte";
   import TileGrid from "./tile-grid.svelte";
   import { AppPage, AppPageHeader } from "$lib/components/layout";
+  import { ClaudeOffer } from "$lib/modules/claude";
 
 
 
@@ -117,6 +118,8 @@
       {/each}
     </TileGrid>
   </StateFrame>
+
+  <ClaudeOffer />
 </AppPage>
 
 <style>

@@ -17,6 +17,7 @@ export const sitemapRoutes = (): ReadonlyArray<SitemapRoute> => [
     priority: GAME_PAGE_PRIORITY,
     changefreq: "weekly",
   })),
+  { path: "/claude", priority: "0.6", changefreq: "monthly" },
   { path: "/privacy", priority: "0.2", changefreq: "yearly" },
   { path: "/terms", priority: "0.2", changefreq: "yearly" },
 ];

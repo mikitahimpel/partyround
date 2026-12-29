@@ -49,6 +49,8 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
   `PaletteTrigger` (the header entry) and `JoinRoomTrigger`
 - `$lib/modules/theme` — theme preference machine, `ThemeSwitcher`, and the server hook that
   renders `data-theme` on every route
+- `$lib/modules/claude` — connecting Claude over MCP: `ClaudeOffer` (the quiet card on the
+  Library and game night pages), `ClaudeChatScene`, `CopyField` and the `/claude` page's content
 - `$lib/modules/landing` — public page sections (`PageHero`, `FeatureGrid`, `FaqSection`,
   `CtaBand`, …) and JSON-LD builders
 - `$lib/modules/design-catalog` — the `/dev/design` sections

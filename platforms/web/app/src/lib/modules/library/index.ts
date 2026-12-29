@@ -1,4 +1,5 @@
 export { default as LibraryView } from "./library-view.svelte";
+export { default as AiGuide } from "./ai-guide.svelte";
 export { default as PackCard } from "./pack-card.svelte";
 export { default as GameProp } from "./game-prop.svelte";
 export { default as PackEditorScreen } from "./editor/pack-editor-screen.svelte";
