@@ -15,7 +15,6 @@ const STRICT_ENDPOINTS = [
   "displays.steer",
   "displays.signOut",
   "displays.chooseRoom",
-  "displays.steer",
   "displays.confirmLink",
   "displays.unlink",
   "ai.suggestRoles",
