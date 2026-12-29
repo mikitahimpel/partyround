@@ -17,3 +17,7 @@ export const roomSessions = {
 export const connectionFor = (mode: GameModeId) => roomSessions[mode].connection;
 
 export const switchedFor = (mode: GameModeId) => roomSessions[mode].switched;
+
+export const phaseFor = (mode: GameModeId) => roomSessions[mode].phase;
+
+export const loadedPackFor = (mode: GameModeId) => roomSessions[mode].loadedPack;

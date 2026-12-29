@@ -5,7 +5,7 @@ import {
   PackService,
   RoomPlanService,
 } from "@partyround/server-library-contract";
-import type { PackBody, RoundSettingsBody } from "@partyround/games";
+import { contentFor, type PackBody, type RoundSettingsBody } from "@partyround/games";
 import type { Pack, GameNight } from "@partyround/protocol-library";
 import {
   currentGame,
@@ -15,6 +15,7 @@ import {
   type PlanEvent,
   type PlannedGame,
   type Room,
+  type RoomPack,
   type RoomPlan,
 } from "@partyround/schema";
 import { RoomGateway, RoomService } from "@partyround/server-room-contract";
@@ -23,6 +24,11 @@ import { RoomGateway, RoomService } from "@partyround/server-room-contract";
 const NIGHT_MAX_PLAYERS = 12;
 
 const bodyOf = (pack: Pack): PackBody => pack;
+
+const roomPackOf = (pack: Pack): RoomPack => {
+  const summary = contentFor(pack.gameId).summarize(pack.content);
+  return { packId: pack.id, title: pack.title, count: summary.count, unit: summary.unit };
+};
 
 const advancePlan = (plan: RoomPlan, event: PlanEvent) =>
   Effect.fromResult(transitionPlan(plan, event)).pipe(
@@ -70,13 +76,16 @@ export const RoomPlanServiceLive = Layer.effect(
       round: RoundSettingsBody | undefined,
       switching: boolean,
     ) {
+      // The room keeps the pack's name with its settings, and tells the players in the lobby.
+      const settings = { ...room.settings, pack: roomPackOf(pack) };
       const request = {
-        opening: { mode, settings: room.settings },
+        opening: { mode, settings },
         pack: bodyOf(pack),
         ...(round === undefined ? {} : { round }),
       };
-      if (switching) return yield* gateway.switchGame(room.code, request);
-      return yield* gateway.loadPack(room.code, request);
+      if (switching) yield* gateway.switchGame(room.code, request);
+      else yield* gateway.loadPack(room.code, request);
+      return yield* rooms.update(room.code, { settings });
     });
 
     const nightOf = (ownerId: string, plan: RoomPlan) =>
@@ -100,8 +109,7 @@ export const RoomPlanServiceLive = Layer.effect(
       });
       const room = yield* rooms.update(created.code, { plan });
       const pack = yield* packs.get(ownerId, first.packId);
-      yield* loadInto(room, first.gameId, pack, roundSettings(night, 0, first), false);
-      return room;
+      return yield* loadInto(room, first.gameId, pack, roundSettings(night, 0, first), false);
     });
 
     // The room is told which game comes next before the table hears of the switch, so every
@@ -113,8 +121,13 @@ export const RoomPlanServiceLive = Layer.effect(
       const pack = yield* packs.get(ownerId, game.packId);
       const night = yield* nightOf(ownerId, plan);
       const updated = yield* rooms.update(room.code, { plan, mode: game.gameId });
-      yield* loadInto(updated, game.gameId, pack, roundSettings(night, plan.index, game), true);
-      return updated;
+      return yield* loadInto(
+        updated,
+        game.gameId,
+        pack,
+        roundSettings(night, plan.index, game),
+        true,
+      );
     });
 
     const loadPack = Effect.fn("RoomPlanService.loadPack")(function* (

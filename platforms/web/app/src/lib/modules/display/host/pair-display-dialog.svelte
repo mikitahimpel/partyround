@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Exit } from "effect";
-    import { Tv } from "@lucide/svelte";
+  import type { Snippet } from "svelte";
+  import { MonitorPlay, Tv } from "@lucide/svelte";
   import { useAtomAction } from "@partyround/atom-svelte";
   import { DISPLAYS_KEY, pairDisplayAtom } from "@partyround/client-session";
   import { Button } from "@partyround/ui/button";
@@ -13,7 +14,13 @@
   import PairedDisplays from "./paired-displays.svelte";
   import { validPairingCode } from "./pairing-code";
 
-  let { roomCode }: { roomCode: string } = $props();
+  type Props = {
+    roomCode: string;
+    /** The button that opens the dialog; the header's small "TV" button by default. */
+    trigger?: Snippet<[Record<string, unknown>]>;
+  };
+
+  let { roomCode, trigger }: Props = $props();
 
   let open = $state(false);
   let typed = $state("");
@@ -40,9 +47,19 @@
 <Dialog.Root bind:open onOpenChange={() => pair.reset()}>
   <Dialog.Trigger>
     {#snippet child({ props })}
-      <Button {...props} variant="secondary" size="sm" aria-label={m.display_host_open_aria()}>
-        <Tv />{m.display_host_open()}
-      </Button>
+      {#if trigger}
+        {@render trigger(props)}
+      {:else}
+        <Button
+          {...props}
+          variant="secondary"
+          size="sm"
+          class="pair-trigger"
+          aria-label={m.display_host_open_aria()}
+        >
+          <Tv /><span class="pair-trigger__label">{m.display_host_open()}</span>
+        </Button>
+      {/if}
     {/snippet}
   </Dialog.Trigger>
   <Dialog.Content size="sm">
@@ -74,11 +91,38 @@
     {#if open}
       <PairedDisplays {roomCode} />
     {/if}
+    <Dialog.Footer>
+      <Button
+        href="/display?pair={encodeURIComponent(roomCode)}"
+        target="_blank"
+        variant="ghost"
+        aria-label={m.display_host_open_here_aria()}
+      >
+        <MonitorPlay />{m.display_host_open_here()}
+      </Button>
+    </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
 
 
 <style>
+  /* On a phone the header's TV button is its icon alone, so the room's name keeps its room. */
+  @media (max-width: 639px) {
+    :global(.pair-trigger) {
+      width: var(--control-height-sm);
+      padding: 0;
+    }
+
+    .pair-trigger__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   .pair {
     display: grid;
     gap: var(--space-2);

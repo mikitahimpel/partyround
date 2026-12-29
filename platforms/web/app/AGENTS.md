@@ -23,6 +23,8 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/modules/display` — the `/display` TV dashboard (`DisplayScreen`, `DisplayShell`, the
   `screen/` renderer of every screen primitive, board projections) and the host's
   `PairDisplayDialog` and `PairRoomPicker`
+- `$lib/modules/display/host` — the host's TV pieces alone (`PairDisplayDialog`, `PairRoomPicker`,
+  `LinkTvPanel`), for pages rendered on the server: the big screen's services need a document
 - `$lib/modules/auth` — auth forms and form-field drafts
 - `$lib/modules/dashboard` — dashboard components
 - `$lib/core` — credentials storage, auth action atoms, error messages

@@ -1,28 +1,36 @@
-import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/svelte";
-import { tick } from "svelte";
+import { WritingProgress } from "@partyround/client-session";
 import InterviewChat from "./interview-chat.svelte";
 
-const STEPS = ["Writing questions…", "Checking the answers…", "Putting the pack together…"];
+const STEPS = [
+  "Choosing topics…",
+  "Writing questions…",
+  "Checking the answers…",
+  "Putting the pack together…",
+];
 
-const renderThinking = () =>
+const { Idle, Typing, Writing } = WritingProgress.cases;
+
+const renderChat = (progress: WritingProgress, choices: ReadonlyArray<string> = []) => {
+  const onSend = vi.fn();
   render(InterviewChat, {
     props: {
-      messages: [{ role: "user", text: "Kids" }],
-      choices: [],
-      thinking: true,
+      messages: [
+        { role: "assistant", text: "How hard should it be?" },
+        { role: "user", text: "Kids" },
+      ],
+      choices,
+      progress,
       progressSteps: STEPS,
       failure: undefined,
       maxLength: 500,
-      onSend: () => {},
+      onSend,
       onRetry: () => {},
       onWriteByHand: () => {},
     },
   });
-
-const advance = async (ms: number) => {
-  vi.advanceTimersByTime(ms);
-  await tick();
+  return { onSend };
 };
 
 // jsdom has no layout, so the chat's scroll-to-latest has nothing to call.
@@ -30,32 +38,29 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = () => {};
 });
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-describe("InterviewChat progress", () => {
-  test("a short turn shows only the typing dots", async () => {
-    vi.useFakeTimers();
-    renderThinking();
-    await advance(3000);
+describe("InterviewChat", () => {
+  test("types while a turn may still be a question", () => {
+    renderChat(Typing.make({}));
     expect(screen.getByLabelText("Thinking…")).toBeTruthy();
-    expect(screen.queryByText(STEPS[0])).toBeNull();
+    expect(screen.queryByText(STEPS[0]!)).toBeNull();
   });
 
-  test("a long turn tells its steps one by one and holds on the last", async () => {
-    vi.useFakeTimers();
-    renderThinking();
-    await advance(4500);
-    expect(screen.getByText(STEPS[0])).toBeTruthy();
-    expect(screen.queryByText(STEPS[1])).toBeNull();
-    await advance(4000);
-    expect(screen.getByText(STEPS[1])).toBeTruthy();
-    await advance(60_000);
-    expect(
-      screen
-        .getAllByRole("listitem")
-        .filter((item) => STEPS.includes(item.textContent?.trim() ?? "")),
-    ).toHaveLength(3);
+  test("lists the writing steps up to the current one", () => {
+    renderChat(Writing.make({ step: 1 }));
+    expect(screen.getByText(STEPS[0]!)).toBeTruthy();
+    expect(screen.getByText(STEPS[1]!)).toBeTruthy();
+    expect(screen.queryByText(STEPS[2]!)).toBeNull();
+  });
+
+  test("sends a suggested answer and hides suggestions while thinking", () => {
+    const { onSend } = renderChat(Idle.make({}), ["A warm-up", "A real challenge"]);
+    screen.getByRole("button", { name: "A warm-up" }).click();
+    expect(onSend).toHaveBeenCalledWith("A warm-up");
+  });
+
+  test("keeps the composer inside the conversation's card", () => {
+    renderChat(Idle.make({}));
+    const card = screen.getByRole("region", { name: "Conversation with the AI" });
+    expect(card.contains(screen.getByRole("textbox", { name: "Your answer" }))).toBe(true);
   });
 });

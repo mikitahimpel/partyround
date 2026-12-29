@@ -27,6 +27,17 @@ export const seatedPlayers: ReadonlyArray<Player> = NAMES.map((name, index) =>
   toPlayer(name, index, NAMES.length),
 );
 
+const seatOf = (player: Player): Seat => ({
+  playerId: player.userId,
+  name: player.displayName,
+  role: player.isAdmin ? "host" : "guest",
+  presence: "online",
+  readiness: player.status === "ready" ? "ready" : "waiting",
+});
+
+/** The lobby's table: the first three are ready, the rest are not yet. */
+export const lobbySeats: ReadonlyArray<Seat> = lobbyPlayers.map(seatOf);
+
 export const previewSeats: ReadonlyArray<Seat> = seatedPlayers.map((player) => ({
   playerId: player.userId,
   name: player.displayName,

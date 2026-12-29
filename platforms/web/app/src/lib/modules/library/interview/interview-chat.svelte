@@ -1,19 +1,29 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { ArrowUp, Check, RotateCcw } from "@lucide/svelte";
+  import type { WritingProgress } from "@partyround/client-session";
   import type { InterviewMessage } from "@partyround/protocol-library";
   import { Button } from "@partyround/ui/button";
+  import { Textarea } from "@partyround/ui/textarea";
+  import { Mark } from "$lib/components/mark";
   import * as m from "$lib/paraglide/messages";
   import type { InterviewFailure } from "./interview-failure";
 
   type Props = {
     messages: ReadonlyArray<InterviewMessage>;
     choices: ReadonlyArray<string>;
-    thinking: boolean;
-    /** What a long turn is doing, shown one step at a time while the assistant writes a plan. */
+    /** Typing dots, then the steps of writing a plan, while a turn runs. */
+    progress: WritingProgress;
+    /** The words of each writing step, in order. */
     progressSteps: ReadonlyArray<string>;
     failure: InterviewFailure | undefined;
     maxLength: number;
+    /** A line over the conversation, inside the card (the brief's chips on a phone). */
+    head?: Snippet;
+    /** Content after the last message, inside the conversation (the plan on a phone). */
+    after?: Snippet;
+    /** A bar over the composer (the plan's Save and Edit on a phone). */
+    footer?: Snippet;
     onSend: (text: string) => void;
     onRetry: () => void;
     onWriteByHand: () => void;
@@ -22,10 +32,13 @@
   let {
     messages,
     choices,
-    thinking,
+    progress,
     progressSteps,
     failure,
     maxLength,
+    head,
+    after,
+    footer,
     onSend,
     onRetry,
     onWriteByHand,
@@ -34,41 +47,15 @@
   let draft = $state("");
   let transcript: HTMLOListElement | undefined = $state();
 
+  const thinking = $derived(progress._tag !== "Idle");
   const canSend = $derived(!thinking && draft.trim().length > 0);
+  const currentStep = $derived(progress._tag === "Writing" ? progress.step : -1);
 
-  // A question comes back in about three seconds; a turn still running after this is writing a
-  // plan, which takes up to about twenty, so it starts telling what it does.
-  const PROGRESS_DELAY_MS = 4000;
-  // One step per stretch, holding on the last until the plan arrives.
-  const PROGRESS_STEP_MS = 4000;
-  const PROGRESS_TICK_MS = 500;
-
-  let thinkingFor = $state(0);
-
-  $effect(() => {
-    if (!thinking) {
-      thinkingFor = 0;
-      return;
-    }
-    const startedAt = Date.now();
-    const timer = setInterval(() => (thinkingFor = Date.now() - startedAt), PROGRESS_TICK_MS);
-    return () => clearInterval(timer);
-  });
-
-  const currentStep = $derived(
-    thinkingFor < PROGRESS_DELAY_MS
-      ? -1
-      : Math.min(
-          Math.floor((thinkingFor - PROGRESS_DELAY_MS) / PROGRESS_STEP_MS),
-          progressSteps.length - 1,
-        ),
-  );
-
-  // Each new message or the typing dots scroll into view, as in any chat.
+  // Each new message, the typing dots or a writing step scrolls into view, as in any chat.
   $effect(() => {
     void messages.length;
-    void thinking;
     void currentStep;
+    void thinking;
     void failure;
     void tick().then(() => transcript?.lastElementChild?.scrollIntoView({ block: "nearest" }));
   });
@@ -91,22 +78,30 @@
   }
 </script>
 
-<section class="chat" aria-label={m.library_interview_kicker()}>
+<!-- One card holds the whole conversation, the composer included, so it is clear where the
+     chat ends. Its height is fixed by the page; the transcript scrolls inside it. -->
+<section class="chat" aria-label={m.library_interview_chat_label()}>
+  {#if head}<div class="chat__head">{@render head()}</div>{/if}
+
   <ol class="chat__transcript" bind:this={transcript} aria-live="polite">
     {#each messages as message, index (index)}
       <li class="chat__turn chat__turn--{message.role}">
-        <p class="chat__bubble">{message.text}</p>
+        {#if message.role === "assistant"}
+          <Mark name="partyround" size="var(--space-7)" />
+        {/if}
+        <p class="chat__text">{message.text}</p>
       </li>
     {/each}
     {#if thinking}
       <li class="chat__turn chat__turn--assistant">
+        <Mark name="partyround" size="var(--space-7)" />
         {#if currentStep < 0}
-          <p class="chat__bubble chat__bubble--typing" aria-label={m.library_interview_thinking()}>
+          <p class="chat__text chat__typing" aria-label={m.library_interview_thinking()}>
             <span class="chat__dot"></span><span class="chat__dot"></span><span class="chat__dot"
             ></span>
           </p>
         {:else}
-          <ol class="chat__bubble chat__progress" aria-label={m.library_interview_progress_label()}>
+          <ol class="chat__progress" aria-label={m.library_interview_progress_label()}>
             {#each progressSteps.slice(0, currentStep + 1) as step, index (step)}
               <li class={["chat__step", index === currentStep && "is-current"]}>
                 {#if index < currentStep}
@@ -122,6 +117,7 @@
       </li>
     {:else if failure}
       <li class="chat__turn chat__turn--assistant">
+        <Mark name="partyround" size="var(--space-7)" />
         <div class="chat__failure" role="alert">
           <p>{failure.message}</p>
           {#if failure.unavailable}
@@ -137,27 +133,39 @@
         </div>
       </li>
     {/if}
+    {#if after && !thinking}
+      <li class="chat__after">{@render after()}</li>
+    {/if}
+    {#if choices.length > 0 && !thinking}
+      <li class="chat__choices" role="group" aria-label={m.library_interview_suggestions()}>
+        {#each choices as choice (choice)}
+          <button type="button" class="chat__choice" onclick={() => send(choice)}>
+            {choice}
+          </button>
+        {/each}
+      </li>
+    {/if}
   </ol>
 
-  {#if choices.length > 0 && !thinking}
-    <div class="chat__choices" role="group" aria-label={m.library_interview_suggestions()}>
-      {#each choices as choice (choice)}
-        <button type="button" class="chat__choice" onclick={() => send(choice)}>{choice}</button>
-      {/each}
-    </div>
-  {/if}
+  {#if footer}<div class="chat__footer">{@render footer()}</div>{/if}
 
   <form class="chat__compose" onsubmit={submit}>
-    <textarea
+    <Textarea
       class="chat__input"
       bind:value={draft}
       onkeydown={sendOnEnter}
-      rows="1"
+      rows={1}
       maxlength={maxLength}
       placeholder={m.library_interview_input_placeholder()}
       aria-label={m.library_interview_input_label()}
-    ></textarea>
-    <Button type="submit" size="icon" disabled={!canSend} aria-label={m.library_interview_send()}>
+    />
+    <Button
+      type="submit"
+      size="icon"
+      class="chat__send"
+      disabled={!canSend}
+      aria-label={m.library_interview_send()}
+    >
       <ArrowUp aria-hidden="true" />
     </Button>
   </form>
@@ -165,54 +173,78 @@
 
 <style>
   .chat {
-    display: grid;
-    grid-template-rows: 1fr auto auto;
-    gap: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     min-height: 0;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow-xs);
   }
 
+  .chat__head {
+    flex-shrink: 0;
+    padding: var(--space-3) var(--card-padding);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* Messages gather at the bottom, by the composer, as in any chat. */
   .chat__transcript {
-    display: grid;
-    align-content: start;
-    gap: var(--space-2);
-    min-height: 12rem;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3_5);
+    min-height: 0;
     margin: 0;
-    padding: 0;
+    padding: var(--card-padding);
     overflow-y: auto;
     overscroll-behavior: contain;
     list-style: none;
   }
 
+  .chat__transcript > :first-child {
+    margin-top: auto;
+  }
+
   .chat__turn {
     display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .chat__turn :global(.mark) {
+    flex-shrink: 0;
   }
 
   .chat__turn--user {
     justify-content: flex-end;
   }
 
-  .chat__bubble {
-    max-width: min(88%, 32rem);
+  .chat__text {
+    max-width: min(100%, 34rem);
     margin: 0;
-    padding: var(--space-2) var(--space-3);
+    padding-top: var(--space-0_5);
     color: var(--color-foreground);
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    background: var(--color-fill);
-    border-radius: var(--card-nested-radius);
   }
 
-  .chat__turn--user .chat__bubble {
-    color: var(--color-primary-foreground);
-    background: var(--color-primary);
+  .chat__turn--user .chat__text {
+    max-width: min(88%, 30rem);
+    padding: var(--space-2) var(--space-3_5);
+    background: var(--color-fill);
+    border-radius: var(--card-nested-radius);
   }
 
   .chat__progress {
     display: grid;
     gap: var(--space-1_5);
     margin: 0;
+    padding: var(--space-0_5) 0 0;
     list-style: none;
   }
 
@@ -239,11 +271,11 @@
     margin-inline: var(--space-1);
   }
 
-  .chat__bubble--typing {
+  .chat__typing {
     display: inline-flex;
     gap: var(--space-1);
     align-items: center;
-    min-height: var(--space-9);
+    min-height: var(--space-7);
   }
 
   .chat__dot {
@@ -266,31 +298,34 @@
     display: grid;
     justify-items: start;
     gap: var(--space-2);
-    max-width: min(88%, 32rem);
-    padding: var(--space-2) var(--space-3);
+    max-width: min(100%, 34rem);
     color: var(--color-foreground);
-    font-size: var(--text-callout);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-nested-radius);
+    font-size: var(--text-body);
   }
 
   .chat__failure p {
     margin: 0;
   }
 
+  .chat__after {
+    padding-left: calc(var(--space-7) + var(--space-3));
+  }
+
   .chat__choices {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    padding-left: calc(var(--space-7) + var(--space-3));
   }
 
   .chat__choice {
-    min-height: var(--space-9);
-    padding: 0 var(--space-3);
+    min-height: var(--control-height-md);
+    padding: 0 var(--space-3_5);
     color: var(--color-foreground);
     font: inherit;
-    font-size: var(--text-callout);
-    background: var(--color-surface);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    background: var(--color-surface-raised);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--pill-radius);
     cursor: pointer;
@@ -314,42 +349,61 @@
     }
   }
 
+  .chat__footer {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2_5);
+    padding: var(--space-3) var(--card-padding) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Two words each at most, side by side on a 360px phone: the buttons go without icons. */
+  .chat__footer :global(svg) {
+    display: none;
+  }
+
+  .chat__footer + .chat__compose {
+    border-top: 0;
+  }
+
   .chat__compose {
     display: flex;
-    gap: var(--space-2);
+    flex-shrink: 0;
+    gap: var(--space-2_5);
     align-items: flex-end;
+    padding: var(--space-3_5) var(--card-padding);
+    border-top: 1px solid var(--color-border);
   }
 
-  .chat__input {
+  /* One line tall like the send button beside it, growing with the text up to a few lines. */
+  .chat__compose :global(.chat__input) {
     flex: 1;
-    min-width: 0;
-    min-height: var(--space-10);
+    min-height: var(--control-height-lg);
     max-height: 9rem;
-    padding: var(--space-2) var(--space-3);
-    color: var(--color-foreground);
-    font: inherit;
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
+    padding-block: calc((var(--control-height-lg) - var(--text-body-lg--line-height)) / 2 - 1px);
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
     field-sizing: content;
     resize: none;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-nested-radius);
-    outline: none;
   }
 
-  .chat__input:focus-visible {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  /* A long hint stays on one line, so the empty composer is as tall as the button. */
+  .chat__compose :global(.chat__input::placeholder) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  @media (pointer: coarse) {
-    .chat__input {
-      font-size: var(--text-body-lg);
-    }
+  .chat__compose :global(.chat__send) {
+    --btn-height: var(--control-height-lg);
+    flex-shrink: 0;
+  }
 
-    .chat__choice {
-      min-height: var(--space-11);
+  /* On a phone the plan takes the card's full width rather than sitting under the avatar. */
+  @media (max-width: 639px) {
+    .chat__after {
+      padding-left: 0;
     }
   }
 

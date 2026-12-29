@@ -1010,7 +1010,7 @@
   "library_interview_kicker": "Вместе с ИИ",
   "library_interview_opening": "Несколько вопросов, а потом план, который можно менять в разговоре.",
   "library_interview_input_label": "Ваш ответ",
-  "library_interview_input_placeholder": "Напишите ответ или попросите изменить…",
+  "library_interview_input_placeholder": "Ответ или просьба",
   "library_interview_send": "Отправить",
   "library_interview_thinking": "Думаю…",
   "library_interview_failed": "ИИ не смог ответить. Попробуйте ещё раз.",
@@ -1140,5 +1140,121 @@
   "library_interview_step_signal_2": "Пишу подсказки…",
   "library_interview_step_signal_3": "Проверяю колоду…",
   "library_interview_step_assemble": "Собираю пак…",
-  "library_interview_progress_label": "Ход работы"
+  "library_interview_progress_label": "Ход работы",
+  "lobby_join_at": "Игроки заходят на {site} с этим кодом",
+  "lobby_copy_invite": "Скопировать приглашение",
+  "lobby_share_invite": "Пригласить",
+  "lobby_show_on_tv": "Показать на ТВ",
+  "lobby_players_count": "{joined} из {capacity} · готовы: {ready}",
+  "lobby_seat_you": "Вы",
+  "lobby_seat_host": "Ведущий",
+  "lobby_seat_ready_aria": "{name}, готов",
+  "lobby_seat_waiting_aria": "{name}, не готов",
+  "lobby_open_seats": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ещё {count} игрок может войти по коду",
+        "countPlural=few": "Ещё {count} игрока могут войти по коду",
+        "countPlural=many": "Ещё {count} игроков могут войти по коду",
+        "countPlural=*": "Ещё {count} игрока могут войти по коду"
+      }
+    }
+  ],
+  "lobby_setup_change": "Изменить настройки игры",
+  "lobby_setup_change_short": "Изменить",
+  "lobby_setup_title": "Настройки игры",
+  "lobby_setup_description": "Выберите набор для этой игры.",
+  "lobby_setup_no_pack": "Набор пока не выбран",
+  "lobby_setup_no_pack_host": "Выберите набор или настройте позже.",
+  "lobby_setup_no_pack_guest": "Во что играть, выбирает ведущий.",
+  "lobby_status_need_players": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ждём ещё {count} игрока",
+        "countPlural=few": "Ждём ещё {count} игроков",
+        "countPlural=many": "Ждём ещё {count} игроков",
+        "countPlural=*": "Ждём ещё {count} игрока"
+      }
+    }
+  ],
+  "lobby_status_need_players_note": "Поделитесь кодом, чтобы собрать компанию.",
+  "lobby_status_you_not_ready": "Вы готовы?",
+  "lobby_status_waiting_one": "Ждём: {name}",
+  "lobby_status_waiting_two": "Ждём: {first} и {second}",
+  "lobby_status_waiting_many": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ждём {count} игрока",
+        "countPlural=few": "Ждём {count} игроков",
+        "countPlural=many": "Ждём {count} игроков",
+        "countPlural=*": "Ждём {count} игрока"
+      }
+    }
+  ],
+  "lobby_status_all_ready": "Все готовы",
+  "lobby_note_host_waiting": "Начать можно, когда все будут готовы.",
+  "lobby_note_guest_waiting": "Ведущий начнёт, когда все будут готовы.",
+  "lobby_note_host_ready": "Начинайте, когда захотите.",
+  "lobby_note_guest_ready": "Ждём, когда ведущий начнёт.",
+  "pack_size_questions": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} вопрос",
+        "countPlural=few": "{count} вопроса",
+        "countPlural=many": "{count} вопросов",
+        "countPlural=*": "{count} вопроса"
+      }
+    }
+  ],
+  "pack_size_roles": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} роль",
+        "countPlural=few": "{count} роли",
+        "countPlural=many": "{count} ролей",
+        "countPlural=*": "{count} роли"
+      }
+    }
+  ],
+  "pack_size_words": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} слово",
+        "countPlural=few": "{count} слова",
+        "countPlural=many": "{count} слов",
+        "countPlural=*": "{count} слова"
+      }
+    }
+  ],
+  "library_brief_title": "Ваш набор пока",
+  "library_brief_progress": "Ответов: {answered} из {total}. Потом ИИ напишет набор.",
+  "library_brief_topic_players": "Игроки",
+  "library_brief_topic_theme": "Тема",
+  "library_brief_topic_language": "Язык",
+  "library_brief_topic_difficulty": "Сложность",
+  "library_brief_topic_length": "Объём",
+  "library_brief_asking": "Спрашиваем сейчас",
+  "library_brief_open": "Пока не решено",
+  "library_brief_assumed": "{value}, если не скажете иначе",
+  "library_brief_write_prompt": "Уже достаточно?",
+  "library_brief_write_now": "Напиши набор сейчас",
+  "library_brief_so_far": "Пока что",
+  "library_brief_decided_aria": "Решено",
+  "library_interview_chat_label": "Разговор с ИИ",
+  "lobby_setup_close": "Закрыть",
+  "pack_language_en": "Английский",
+  "pack_language_ru": "Русский",
+  "library_plan_see_all": "Показать все ({count})"
 }

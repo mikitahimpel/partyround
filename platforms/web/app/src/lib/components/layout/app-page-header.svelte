@@ -10,14 +10,18 @@
     backHref?: string;
     backLabel?: string;
     actions?: Snippet;
+    /** One row on every screen: back, the title and the actions, for a page whose content
+        fills the window below (a conversation) and cannot spare a row. */
+    inline?: boolean;
   };
 
-  let { title, eyebrow, subtitle, backHref, backLabel, actions }: Props = $props();
+  let { title, eyebrow, subtitle, backHref, backLabel, actions, inline = false }: Props =
+    $props();
 </script>
 
 <!-- The head of every /app page: an optional back button, the title block, and actions on the
      trailing edge. The back button is a standard icon button, the same on every page. -->
-<header class="app-page-header">
+<header class={["app-page-header", inline && "is-inline"]}>
   {#if backHref}
     <BackButton href={backHref} label={backLabel ?? ""} class="app-page-header__back" />
   {/if}
@@ -87,10 +91,26 @@
     justify-content: flex-end;
   }
 
+  .app-page-header.is-inline {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "back text actions";
+    align-items: center;
+  }
+
+  .is-inline .app-page-header__title {
+    overflow: hidden;
+    font-size: var(--text-title-2);
+    font-weight: var(--text-title-2--font-weight);
+    line-height: var(--text-title-2--line-height);
+    letter-spacing: var(--text-title-2--letter-spacing);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* On a phone the actions drop under the title, starting on the page edge. */
   @media (max-width: 639px) {
-    .app-page-header,
-    .app-page-header:not(:has(:global(.app-page-header__back))) {
+    .app-page-header:not(.is-inline),
+    .app-page-header:not(.is-inline):not(:has(:global(.app-page-header__back))) {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "back"
@@ -98,14 +118,19 @@
         "actions";
     }
 
-    .app-page-header:not(:has(:global(.app-page-header__back))) {
+    .app-page-header:not(.is-inline):not(:has(:global(.app-page-header__back))) {
       grid-template-areas:
         "text"
         "actions";
     }
 
-    .app-page-header__actions {
+    .app-page-header:not(.is-inline) .app-page-header__actions {
       justify-content: flex-start;
+    }
+
+    .is-inline .app-page-header__title {
+      font-size: var(--text-title-3);
+      line-height: var(--text-title-3--line-height);
     }
   }
 </style>
