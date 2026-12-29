@@ -7,9 +7,14 @@ export const PREVIEW_ROOM_CODE = "FRI42K";
 const NAMES = ["alice", "bob", "cara", "dan", "eli", "fox"] as const;
 const READY_IN_LOBBY = 3;
 
-const toPlayer = (name: string, index: number, readyCount: number): Player => ({
+// One stage name long enough to overflow a phone row, so every preview shows how names truncate.
+const DISPLAY_NAMES: Partial<Record<(typeof NAMES)[number], string>> = {
+  fox: "Alexandra Konstantinopolskaya",
+};
+
+const toPlayer = (name: (typeof NAMES)[number], index: number, readyCount: number): Player => ({
   userId: name,
-  displayName: name,
+  displayName: DISPLAY_NAMES[name] ?? name,
   isAdmin: index === 0,
   status: index < readyCount ? "ready" : "not-ready",
 });
