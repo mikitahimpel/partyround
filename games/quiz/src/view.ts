@@ -12,16 +12,36 @@ const Teams = Schema.Array(QuizTeam);
 const Questions = Schema.Array(PublicQuizQuestion);
 const Answers = Schema.Array(PublicQuizAnswer);
 
+export const BoardView = Schema.Struct({
+  chooser: Schema.String,
+  played: Schema.Array(Schema.String),
+});
+export type BoardView = typeof BoardView.Type;
+
 export const QuizView = Schema.TaggedUnion({
   Planning: { round: Schema.Number, teams: Teams },
+  Choosing: {
+    round: Schema.Number,
+    teams: Teams,
+    questions: Questions,
+    answers: Answers,
+    board: BoardView,
+  },
   Answering: {
     round: Schema.Number,
     teams: Teams,
     questions: Questions,
     answers: Answers,
     index: Schema.Number,
+    board: Schema.optional(BoardView),
   },
-  RoundOver: { round: Schema.Number, teams: Teams, questions: Questions, answers: Answers },
+  RoundOver: {
+    round: Schema.Number,
+    teams: Teams,
+    questions: Questions,
+    answers: Answers,
+    board: Schema.optional(BoardView),
+  },
 });
 export type QuizView = typeof QuizView.Type;
 
@@ -43,12 +63,37 @@ const hiddenAnswer = (answer: QuizAnswer, viewer: Viewer): PublicQuizAnswer => {
   return { ...summary, selectedOptionIds: answer.selectedOptionIds, ...text };
 };
 
+// A closed board question counts on the scoreboard, but what each player chose stays theirs.
+const scoredAnswer = (answer: QuizAnswer, viewer: Viewer): PublicQuizAnswer => ({
+  ...hiddenAnswer(answer, viewer),
+  isCorrect: answer.isCorrect,
+  points: answer.points,
+});
+
+type Answering = Extract<QuizState, { _tag: "Answering" }>;
+
+// A board's closed questions count on the scoreboard while the next one is open; a plain quiz
+// keeps every answer hidden until the round ends.
+const answeringView = (state: Answering, viewer: Viewer): QuizView => {
+  const questions = state.questions.map(toPublicQuestion);
+  const openId = state.questions[state.index]?.id;
+  const isHidden = (answer: QuizAnswer) =>
+    state.board === undefined || answer.questionId === openId;
+  const answers = state.answers.map((answer) =>
+    isHidden(answer) ? hiddenAnswer(answer, viewer) : scoredAnswer(answer, viewer),
+  );
+  return { ...state, questions, answers };
+};
+
 const project = (state: QuizState, viewer: Viewer): QuizView => {
   if (state._tag === "Planning") return state;
+  if (state._tag === "Answering") return answeringView(state, viewer);
   const questions = state.questions.map(toPublicQuestion);
-  if (state._tag === "RoundOver") return { ...state, questions };
-  const answers = state.answers.map((answer) => hiddenAnswer(answer, viewer));
-  return { ...state, questions, answers };
+  if (state._tag === "Choosing") {
+    const answers = state.answers.map((answer) => scoredAnswer(answer, viewer));
+    return { ...state, questions, answers };
+  }
+  return { ...state, questions };
 };
 
 export const projectPlayer = (state: QuizState, playerId: string): QuizView =>

@@ -64,6 +64,9 @@ export const planning = (): QuizState => Quiz.initial({}, context());
 export const answering = (): QuizState =>
   applyOk(planning(), HOST, { _tag: "Configure", questions: QUESTIONS });
 
+export const choosing = (): QuizState =>
+  applyOk(planning(), HOST, { _tag: "Configure", questions: QUESTIONS, board: true });
+
 export const answerAll = (state: QuizState, answer: QuizAction) =>
   PLAYERS.reduce((current, player) => applyOk(current, player, answer), state);
 
