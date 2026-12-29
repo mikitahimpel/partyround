@@ -24,7 +24,6 @@
   const MODE_LABEL = {
     "who-am-i": m.room_layout_mode_whoami,
     quiz: m.room_layout_mode_quiz,
-    signal: m.room_layout_mode_signal,
     board: boardName,
   } as const satisfies Record<Room["mode"], () => string>;
 

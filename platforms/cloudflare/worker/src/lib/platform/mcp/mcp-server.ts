@@ -28,7 +28,7 @@ const SERVER_NAME = "PartyRound";
 const SERVER_VERSION = "1.0.0";
 
 const INSTRUCTIONS =
-  "PartyRound runs party games (Who Am I, Quiz, Signal) in the browser. With these tools you " +
+  "PartyRound runs party games (Who Am I, Quiz, Board) in the browser. With these tools you " +
   "prepare content for the user's account: start with list_games, save content packs per game, " +
   "assemble game nights, and start one when the user wants to play. Items can carry pictures: " +
   "upload_image stores one, or { generate: prompt } in a pack draws one. Every result carries a " +

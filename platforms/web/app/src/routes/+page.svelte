@@ -40,11 +40,6 @@
       path: "/category-quiz-game",
       description: m.landing_home_game_board_description(),
     },
-    {
-      name: m.landing_home_game_signal_name(),
-      path: "/signal-word-game",
-      description: m.landing_home_game_signal_description(),
-    },
   ]);
 
   const homeSchema = $derived([
@@ -68,7 +63,7 @@
 
   const proofPoints = $derived([
     { value: m.landing_home_proof_1_value(), label: m.landing_home_proof_1_label() },
-    { value: m.landing_home_proof_2_value(), label: m.landing_home_proof_2_label() },
+    { value: m.landing_home_proof_2_value(), label: m.landing_home_proof_2_label({ name: boardName() }) },
     { value: m.landing_home_proof_3_value(), label: m.landing_home_proof_3_label() },
   ]);
 

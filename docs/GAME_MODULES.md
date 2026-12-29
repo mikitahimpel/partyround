@@ -14,7 +14,6 @@ games/
   core/       @partyround/game-sdk   contract, room lifecycle, protocol, timers, test helpers
   who-am-i/   @partyround/game-who-am-i
   quiz/       @partyround/game-quiz
-  signal/     @partyround/game-signal   timed rounds, secret target, built-in and AI decks
   board/      @partyround/game-board    a board of themes, buzzers, a host who judges, a final
   registry/   @partyround/games       mode id → definition
 ```

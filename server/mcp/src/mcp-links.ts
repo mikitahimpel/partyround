@@ -6,7 +6,6 @@ import { imagePath } from "@partyround/protocol-images";
 const GAME_PAGES: { readonly [Id in GameModeId]: string } = {
   "who-am-i": "/who-am-i-game-online",
   quiz: "/quiz-game-with-friends",
-  signal: "/signal-word-game",
   board: "/category-quiz-game",
 };
 

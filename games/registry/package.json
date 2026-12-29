@@ -13,7 +13,6 @@
     "@partyround/game-board": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
-    "@partyround/game-signal": "workspace:*",
     "@partyround/game-who-am-i": "workspace:*",
     "@partyround/schema": "workspace:*",
     "effect": "catalog:"

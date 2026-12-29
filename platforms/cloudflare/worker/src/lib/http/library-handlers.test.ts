@@ -25,7 +25,7 @@ describe("library over HTTP", () => {
       const answer = yield* send({ path: "/library/games", userId: owner.id });
       expect(
         (answer.body as ReadonlyArray<{ gameId: string }>).map((guide) => guide.gameId),
-      ).toEqual(["who-am-i", "quiz", "signal", "board"]);
+      ).toEqual(["who-am-i", "quiz", "board"]);
     }),
   );
 
@@ -83,7 +83,7 @@ describe("library over HTTP", () => {
   it.effect("generates a draft pack without saving it", () =>
     Effect.gen(function* () {
       const send = makeTestApi();
-      const body = { gameId: "signal", topic: "Kitchen", language: "en" };
+      const body = { gameId: "quiz", topic: "Kitchen", language: "en" };
       const answer = yield* send({
         method: "POST",
         path: "/packs/generate",
@@ -91,7 +91,7 @@ describe("library over HTTP", () => {
         userId: owner.id,
       });
       expect(answer.status).toBe(200);
-      expect(answer.body).toMatchObject({ gameId: "signal", content: { deck: { id: "ai:test" } } });
+      expect(answer.body).toMatchObject({ gameId: "quiz", content: { questions: [{ id: "q1" }] } });
       const listed = yield* send({ path: "/packs", userId: owner.id });
       expect(listed.body).toEqual([]);
     }),

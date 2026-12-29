@@ -8,12 +8,12 @@ const action = createRawSnippet(() => ({ render: () => "<a href='/new'>Create a 
 describe("EmptyState", () => {
   it("shows a title, a line and a real action", () => {
     render(EmptyState, {
-      title: "No Signal packs yet",
+      title: "No Board packs yet",
       description: "Make one to load it here.",
       layout: "row",
       action,
     });
-    expect(screen.getByText("No Signal packs yet")).toBeInTheDocument();
+    expect(screen.getByText("No Board packs yet")).toBeInTheDocument();
     expect(screen.getByText("Make one to load it here.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Create a pack" })).toHaveAttribute("href", "/new");
   });

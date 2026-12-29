@@ -8,7 +8,7 @@ import {
   PairingState,
   roomAtom,
 } from "@partyround/client-session";
-import type { SignalView } from "@partyround/game-signal";
+import { BoardView, builtInSet, summarizeSet } from "@partyround/game-board";
 import type { Room } from "@partyround/schema";
 import { demoSeats } from "@partyround/display-model";
 
@@ -25,18 +25,14 @@ const room = {
   id: "r-1",
   code: "ABCD",
   name: "Friday night",
-  mode: "signal",
+  mode: "board",
   status: "active",
   maxPlayers: 8,
   createdBy: "u-1",
   coverImageUrl: null,
   settings: {},
 } as unknown as Room;
-const choosing: SignalView = {
-  _tag: "Choosing",
-  deck: { id: "d", title: "Home", locale: "en" },
-  cycles: 1,
-};
+const choosing = BoardView.cases.Setup.make({ set: summarizeSet(builtInSet("en")) });
 
 const screenWith = (initialValues: Iterable<readonly [never, unknown]>) => {
   const registry = AtomRegistry.make({ initialValues });
@@ -64,9 +60,9 @@ describe("live display", () => {
     const screen = screenWith([
       [displayPairingAtom as never, paired],
       [roomAtom("ABCD") as never, AsyncResult.success(room)],
-      [displayedGames.signal.session(key) as never, session],
+      [displayedGames.board.session(key) as never, session],
     ]);
-    expect(screen._tag === "InRoom" && screen.room.gameTitle.en).toBe("Signal");
+    expect(screen._tag === "InRoom" && screen.room.gameTitle.en).toBe("Board");
     expect(screen._tag === "InRoom" && screen.stage._tag).toBe("Playing");
   });
 

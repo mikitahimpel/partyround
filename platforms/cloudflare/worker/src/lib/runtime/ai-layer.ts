@@ -8,7 +8,6 @@ import {
   QuizChatService,
   QuizGeneratorService,
   RoleSuggesterService,
-  SignalDeckGeneratorService,
 } from "@partyround/server-ai";
 import { makeAiModelLayer } from "../platform/ai/model-layer";
 import { AiConfig } from "./config";
@@ -20,7 +19,6 @@ const configuredGateway = (model: AiModelConfig) =>
         RoleSuggesterService.layer,
         QuizGeneratorService.layer,
         QuizChatService.layer,
-        SignalDeckGeneratorService.layer,
         PackInterviewService.layer,
       ).pipe(Layer.provide(makeAiModelLayer(model))),
     ),

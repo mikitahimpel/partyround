@@ -25,11 +25,6 @@
       title: boardName,
       description: m.room_create_form_mode_board_description,
     },
-    {
-      id: "signal",
-      title: m.room_create_form_mode_signal_title,
-      description: m.room_create_form_mode_signal_description,
-    },
   ];
 </script>
 

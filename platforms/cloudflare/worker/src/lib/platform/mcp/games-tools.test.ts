@@ -14,15 +14,11 @@ describe("list_games", () => {
       const { games } = result.structuredContent as {
         games: Array<{ id: string; players: { min: number }; rules: string; link: string }>;
       };
-      expect(games.map((game) => game.id)).toEqual(["who-am-i", "quiz", "signal", "board"]);
+      expect(games.map((game) => game.id)).toEqual(["who-am-i", "quiz", "board"]);
       const board = games.find((game) => game.id === "board");
       expect(board?.players.min).toBe(3);
       expect(board?.rules).toContain("# Board");
       expect(board?.link).toBe(`${TEST_WEB}/category-quiz-game`);
-      const signal = games.find((game) => game.id === "signal");
-      expect(signal?.players.min).toBe(3);
-      expect(signal?.rules).toContain("# Signal");
-      expect(signal?.link).toBe(`${TEST_WEB}/signal-word-game`);
     }).pipe(Effect.scoped),
   );
 
@@ -53,7 +49,7 @@ describe("game rules resources", () => {
       const resources = yield* client.listResources();
       const read = yield* client.readResource({ uri: "partyround://games/quiz/rules" });
 
-      expect(resources.resources.map((resource) => resource.uri)).toHaveLength(4);
+      expect(resources.resources.map((resource) => resource.uri)).toHaveLength(3);
       expect(read.contents[0]).toMatchObject({ mimeType: "text/markdown" });
     }).pipe(Effect.scoped),
   );

@@ -5,7 +5,6 @@ export type AiQuotaAction =
   | "suggest-roles"
   | "generate-quiz"
   | "quiz-chat"
-  | "signal-deck"
   | "pack-interview"
   | "generate-image";
 

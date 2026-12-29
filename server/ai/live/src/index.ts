@@ -12,4 +12,3 @@ export { QuizChatService } from "./quiz-chat";
 export { hashQuestion, QuizGeneratorService } from "./quiz-generator";
 export { QuizRepository } from "./quiz-repository";
 export { RoleSuggesterService } from "./role-suggester";
-export { SignalDeckGeneratorService } from "./signal-deck-generator";

@@ -1,4 +1,4 @@
-import { builtInDeck } from "@partyround/game-signal";
+import { builtInSet } from "@partyround/game-board";
 import type { GameNight, Pack } from "@partyround/protocol-library";
 import { owner } from "@partyround/server-room-contract/testing";
 
@@ -39,14 +39,14 @@ export const quizPack: Pack = {
   updatedAt: AT,
 };
 
-export const deckPack: Pack = {
-  id: "pack-deck",
+export const boardPack: Pack = {
+  id: "pack-board",
   ownerId: owner.id,
-  gameId: "signal",
-  title: "Kitchen deck",
+  gameId: "board",
+  title: "Pub board",
   language: "en",
   source: "mcp",
-  content: { deck: { ...builtInDeck("en"), id: "kitchen", title: "Kitchen deck" } },
+  content: { set: { ...builtInSet("en"), id: "pub", title: "Pub board" } },
   createdAt: AT,
   updatedAt: AT,
 };
@@ -57,7 +57,7 @@ export const fridayNight: GameNight = {
   title: "Friday",
   rounds: [
     { gameId: "quiz", packId: quizPack.id },
-    { gameId: "signal", packId: deckPack.id, settings: { cycles: 2 } },
+    { gameId: "board", packId: boardPack.id },
     { gameId: "who-am-i", packId: rolesPack.id },
   ],
   createdAt: AT,

@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@partyround/game-board": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
     "@partyround/game-sdk": "workspace:*",
     "@partyround/game-who-am-i": "workspace:*",
@@ -27,7 +28,6 @@
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@partyround/game-signal": "workspace:*",
     "@partyround/server-images": "workspace:*",
     "typescript": "catalog:"
   }

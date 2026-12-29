@@ -78,11 +78,6 @@
       m.library_interview_step_who_am_i_2,
       m.library_interview_step_who_am_i_3,
     ],
-    signal: [
-      m.library_interview_step_signal_1,
-      m.library_interview_step_signal_2,
-      m.library_interview_step_signal_3,
-    ],
     board: [
       m.library_interview_step_board_1,
       m.library_interview_step_board_2,

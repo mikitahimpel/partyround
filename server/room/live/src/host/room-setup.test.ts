@@ -2,7 +2,7 @@ import { Effect, Option } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
 import { START_COUNTDOWN_MS } from "@partyround/game-sdk";
-import { builtInDeck } from "@partyround/game-signal";
+import { builtInSet } from "@partyround/game-board";
 import { makeRoomHost, room, runIn } from "./room-host.test-support";
 import { loadPack, switchGame } from "./room-setup";
 import { RoomStore } from "./room-store";
@@ -18,8 +18,8 @@ const rolesPack = {
   content: { roles: [{ name: "Batman" }, { name: "Robin" }, { name: "Alfred" }] },
 } as const;
 
-const kitchenDeck = { ...builtInDeck("en"), id: "kitchen", title: "Kitchen deck" };
-const deckPack = { gameId: "signal", content: { deck: kitchenDeck } } as const;
+const pubSet = { ...builtInSet("en"), id: "pub", title: "Pub board" };
+const boardPack = { gameId: "board", content: { set: pubSet } } as const;
 
 const send = (playerId: string, message: unknown) => receive(playerId, JSON.stringify(message));
 const roomCommand = (command: string) => ({ _tag: "Room", command: { _tag: command } });
@@ -77,7 +77,7 @@ describe("Room setup from a pack", () => {
 
   it("refuses a pack made for another game", async () => {
     const host = makeRoomHost(PLAYERS);
-    const refusal = await runIn(host.layer, Effect.flip(loadPack({ opening, pack: deckPack })));
+    const refusal = await runIn(host.layer, Effect.flip(loadPack({ opening, pack: boardPack })));
     expect(refusal._tag).toBe("PackRefused");
   });
 
@@ -105,14 +105,14 @@ describe("Room setup from a pack", () => {
       Effect.gen(function* () {
         yield* seatEveryone;
         yield* startGame;
-        yield* switchGame({ opening: { ...opening, mode: "signal" }, pack: deckPack });
+        yield* switchGame({ opening: { ...opening, mode: "board" }, pack: boardPack });
         const lobby = yield* storedRoom;
         for (const player of PLAYERS) yield* send(player, roomCommand("Ready"));
         yield* startGame;
         return { lobby, playing: yield* storedRoom };
       }),
     );
-    expect(switched.lobby.definition.id).toBe("signal");
+    expect(switched.lobby.definition.id).toBe("board");
     expect(switched.lobby.record.room._tag).toBe("Lobby");
     expect(switched.lobby.record.room.seats.map((seat) => seat.readiness)).toEqual([
       "waiting",
@@ -121,9 +121,9 @@ describe("Room setup from a pack", () => {
     ]);
     expect(switched.playing.record.room).toMatchObject({
       _tag: "Playing",
-      game: { _tag: "Choosing", deck: { title: "Kitchen deck" } },
+      game: { _tag: "Setup", set: { title: "Pub board" } },
     });
-    expect(host.outbox.get("ben")).toContainEqual({ _tag: "Switched", mode: "signal" });
-    expect(host.outbox.get("tv")).toContainEqual({ _tag: "Switched", mode: "signal" });
+    expect(host.outbox.get("ben")).toContainEqual({ _tag: "Switched", mode: "board" });
+    expect(host.outbox.get("tv")).toContainEqual({ _tag: "Switched", mode: "board" });
   });
 });

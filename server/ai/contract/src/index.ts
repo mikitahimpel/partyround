@@ -8,5 +8,4 @@ export {
   type QuizChatRole,
   type QuizDraft,
   type QuizDraftRequest,
-  type SignalDeckRequest,
 } from "./ai-gateway";

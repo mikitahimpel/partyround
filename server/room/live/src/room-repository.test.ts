@@ -84,18 +84,45 @@ describe("RoomRepository", () => {
       Effect.runPromise,
     ));
 
-  it("findByCreatedBy returns rooms", () =>
+  it("findByCode reads a room of a retired game as missing", () =>
     Effect.gen(function* () {
       const repo = yield* RoomRepository;
-      const result = yield* repo.findByCreatedBy("user-1");
-      expect(result).toHaveLength(2);
+      expect(yield* repo.findByCode("OLD111")).toBeUndefined();
     }).pipe(
       Effect.provide(
         RoomRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
-              { id: "r1", code: "A", name: "Room A", createdBy: "user-1" },
-              { id: "r2", code: "B", name: "Room B", createdBy: "user-1" },
+              {
+                id: "r1",
+                code: "OLD111",
+                name: "Old room",
+                mode: "signal",
+                status: "open",
+                maxPlayers: 6,
+                createdBy: "user-1",
+              },
+            ]),
+          ),
+        ),
+      ),
+      Effect.runPromise,
+    ));
+
+  it("findByCreatedBy returns rooms", () =>
+    Effect.gen(function* () {
+      const repo = yield* RoomRepository;
+      const result = yield* repo.findByCreatedBy("user-1");
+      expect(result.map((room) => room.code)).toEqual(["A", "B"]);
+    }).pipe(
+      Effect.provide(
+        RoomRepository.layer.pipe(
+          Layer.provide(
+            makeMockDrizzle([
+              { id: "r1", code: "A", name: "Room A", mode: "quiz", createdBy: "user-1" },
+              { id: "r2", code: "B", name: "Room B", mode: "board", createdBy: "user-1" },
+              // A game the app no longer offers: the row stays, the list leaves it out.
+              { id: "r3", code: "C", name: "Room C", mode: "signal", createdBy: "user-1" },
             ]),
           ),
         ),

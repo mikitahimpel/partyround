@@ -11,7 +11,6 @@
   const MARKS = {
     "Who Am I": "who-am-i",
     Quiz: "quiz",
-    Signal: "signal",
     Board: "board",
   } as const;
 
@@ -19,7 +18,6 @@
   const MODE_LABELS = {
     "Who Am I": m.room_layout_mode_whoami,
     Quiz: m.room_layout_mode_quiz,
-    Signal: m.room_layout_mode_signal,
     Board: boardName,
   } as const;
 

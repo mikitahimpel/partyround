@@ -7,7 +7,6 @@ export interface DraftRound {
   key: number;
   gameId: GameModeId;
   packId: string;
-  cycles?: number;
   /** A quiz round played as a topic grid of themes and prices. */
   topicGrid?: boolean;
 }
@@ -37,11 +36,6 @@ const fromLocalInput = (value: string) => {
   return Number.isNaN(at) ? undefined : at;
 };
 
-const cyclesOf = (settings: object | undefined) =>
-  settings !== undefined && "cycles" in settings && typeof settings.cycles === "number"
-    ? { cycles: settings.cycles }
-    : {};
-
 const topicGridOf = (settings: object | undefined) =>
   settings !== undefined && "topicGrid" in settings && settings.topicGrid === true
     ? { topicGrid: true }
@@ -57,15 +51,11 @@ export const formOf = (night: GameNight): NightForm => ({
     key,
     gameId: round.gameId,
     packId: round.packId,
-    ...cyclesOf(round.settings),
     ...topicGridOf(round.settings),
   })),
 });
 
 const settingsOf = (round: DraftRound) => {
-  if (round.gameId === "signal" && round.cycles !== undefined) {
-    return { settings: { cycles: round.cycles } };
-  }
   if (round.gameId === "quiz" && round.topicGrid === true) return { settings: { topicGrid: true } };
   return {};
 };

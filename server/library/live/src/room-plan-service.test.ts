@@ -10,7 +10,7 @@ import {
 } from "@partyround/server-room-contract/testing";
 import { imageServices } from "@partyround/server-images/testing";
 import { memoryGameNightRepository, memoryPackRepository } from "./testing/library-fakes";
-import { deckPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
+import { boardPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
 import { RoomPlanService } from "@partyround/server-library-contract";
 import { GameNightServiceLive } from "./game-night-service";
 import { PackServiceLive } from "./pack-service";
@@ -28,7 +28,7 @@ const setup = Effect.gen(function* () {
   const layer = RoomPlanServiceLive.pipe(
     Layer.provide(GameNightServiceLive),
     Layer.provideMerge(PackServiceLive),
-    Layer.provide(memoryPackRepository([rolesPack, quizPack, deckPack])),
+    Layer.provide(memoryPackRepository([rolesPack, quizPack, boardPack])),
     Layer.provide(memoryGameNightRepository([fridayNight])),
     Layer.provide(imageServices()),
     Layer.provide(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: CREATED_CODE }])),
@@ -63,20 +63,19 @@ describe("RoomPlanService", () => {
     ),
   );
 
-  it.effect("moves to the next game with its pack and the round's settings", () =>
+  it.effect("moves to the next game with its pack", () =>
     withPlans((plans, calls) =>
       Effect.gen(function* () {
         const started = yield* plans.start(owner.id, fridayNight.id);
         const room: Room = { ...lobbyRoom, plan: started.plan };
         const next = yield* plans.next(owner.id, room);
-        expect(next).toMatchObject({ mode: "signal", plan: { _tag: "Playing", index: 1 } });
+        expect(next).toMatchObject({ mode: "board", plan: { _tag: "Playing", index: 1 } });
         const last = (yield* Ref.get(calls)).at(-1);
         expect(last).toMatchObject({
           action: "switch",
           request: {
-            opening: { mode: "signal" },
-            pack: { gameId: "signal" },
-            round: { settings: { cycles: 2 } },
+            opening: { mode: "board" },
+            pack: { gameId: "board" },
           },
         });
       }),

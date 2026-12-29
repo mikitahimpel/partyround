@@ -5,7 +5,7 @@ import SegmentedControl from "./segmented-control.svelte";
 const options = [
   { value: "who-am-i", label: "Who Am I" },
   { value: "quiz", label: "Quiz" },
-  { value: "signal", label: "Signal", disabled: true },
+  { value: "board", label: "Board", disabled: true },
 ];
 
 describe("SegmentedControl", () => {

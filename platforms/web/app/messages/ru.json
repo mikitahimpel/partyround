@@ -179,7 +179,7 @@
   "landing_home_proof_1_value": "Игрокам не нужен аккаунт",
   "landing_home_proof_1_label": "Гости заходят по коду комнаты",
   "landing_home_proof_2_value": "3 игры",
-  "landing_home_proof_2_label": "«Кто я», викторины и «Сигнал»",
+  "landing_home_proof_2_label": "«Кто я», викторины и «{name}»",
   "landing_home_proof_3_value": "Игрокам ничего не ставить",
   "landing_home_proof_3_label": "Браузер на телефоне, приложение на Apple TV",
   "landing_home_how_title": "Открой комнату, отправь код и играй через пару минут.",
@@ -255,7 +255,6 @@
   "room_layout_signal_syncing": "Синхронизация",
   "room_layout_mode_quiz": "Викторина",
   "room_layout_mode_whoami": "Кто я",
-  "room_layout_mode_signal": "Сигнал",
   "room_mode_unavailable": "В эту игру пока нельзя играть в браузере.",
   "room_action_failed": "Не получилось. Попробуй ещё раз.",
   "room_layout_mode_loading": "Загрузка",
@@ -581,183 +580,12 @@
   "display_quiz_question": "Вопрос {index} из {total}",
   "display_quiz_questions_played": "Сыграно вопросов: {count}",
   "display_round": "Раунд {round}",
-  "display_signal_answer": "Загаданное слово: {word}",
-  "display_signal_choosing": "Колода: {deck}",
-  "display_signal_locked": "Зафиксировали: {count}",
-  "display_signal_revealing": "Подсказка {shown} из {total}",
-  "display_signal_round": "Раунд {round} из {total}",
-  "display_signal_sending": "{name} выбирает подсказки",
   "display_starting_title": "Приготовьтесь",
   "display_timer_label": "Осталось времени",
   "display_whoami_guessed_count": "Угадано {count} из {total}",
   "display_whoami_round_over": "Кто есть кто",
   "display_whoami_turn": "Угадывает {name}",
   "display_whoami_writing_title": "Пишем тайные роли",
-  "room_create_form_mode_signal_title": "Сигнал",
-  "room_create_form_mode_signal_description": "Три подсказки, одно тайное слово",
-  "game_signal_you": "ты",
-  "game_signal_phase_setup": "Настройка «Сигнала»",
-  "game_signal_phase_sending": "Сигнальщик выбирает подсказки",
-  "game_signal_phase_revealing": "Подсказки открываются",
-  "game_signal_phase_round_over": "Итоги раунда",
-  "game_signal_phase_finished": "Итоговая таблица",
-  "game_signal_setup_kicker": "Сигнал",
-  "game_signal_setup_host_title": "Выбери колоду и начинай",
-  "game_signal_setup_guest_title": "Ведущий готовит игру",
-  "game_signal_setup_rules": "В каждом раунде один игрок — сигнальщик. Он видит тайное слово среди шести и выбирает три подсказки из шестнадцати. Чем раньше угадаешь, тем больше очков.",
-  "game_signal_setup_decks_title": "Колода",
-  "game_signal_setup_language_label": "Язык колоды",
-  "game_signal_setup_deck_size": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} слово",
-        "countPlural=few": "{count} слова",
-        "countPlural=many": "{count} слов",
-        "countPlural=*": "{count} слов"
-      }
-    }
-  ],
-  "game_signal_setup_deck_label": "Колода",
-  "game_signal_setup_cycles_title": "Раунды",
-  "game_signal_setup_cycles_option": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "По разу",
-        "countPlural=few": "По {count}×",
-        "countPlural=many": "По {count}×",
-        "countPlural=*": "По {count}×"
-      }
-    }
-  ],
-  "game_signal_setup_rounds_total": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "Всего {count} раунд",
-        "countPlural=few": "Всего {count} раунда",
-        "countPlural=many": "Всего {count} раундов",
-        "countPlural=*": "Всего {count} раундов"
-      }
-    }
-  ],
-  "game_signal_setup_need_players": "Для «Сигнала» нужно минимум {count} игрока",
-  "game_signal_setup_begin_button": "Начать «Сигнал»",
-  "game_signal_setup_waiting": "Ждём, когда ведущий начнёт",
-  "game_signal_deck_home": "Дома",
-  "game_signal_deck_nature": "Дикая природа",
-  "game_signal_deck_city": "Город",
-  "game_signal_deck_language_en": "English",
-  "game_signal_deck_language_ru": "Русский",
-  "game_signal_ai_label": "Или собери колоду по теме",
-  "game_signal_ai_placeholder": "Космос, мультфильмы 90-х, кухня…",
-  "game_signal_ai_button": "Собрать",
-  "game_signal_ai_generating": "Собираем…",
-  "game_signal_ai_failed": "Не получилось собрать колоду. Попробуй другую тему.",
-  "game_signal_ai_fallback": "ИИ сейчас недоступен, поэтому взята встроенная колода.",
-  "game_signal_round_of": "Раунд {number} из {total}",
-  "game_signal_sender_you": "Ты — сигнальщик",
-  "game_signal_sender_named": "{name} — сигнальщик",
-  "game_signal_sending_sender_title": "Передай «{word}»",
-  "game_signal_sending_sender_copy": "Выбери три подсказки в том порядке, в каком их увидят. Первая стоит дороже всех.",
-  "game_signal_sending_guesser_title": "{name} выбирает подсказки",
-  "game_signal_sending_guesser_copy": "Одно из шести слов — загаданное. Изучи сетку: подсказки будут из неё.",
-  "game_signal_time_to_send": "Время на выбор подсказок",
-  "game_signal_time_to_next_clue": "До следующей подсказки",
-  "game_signal_candidates_label": "Слова-кандидаты",
-  "game_signal_candidate_target": "Загадано",
-  "game_signal_candidate_locked": "Твой ответ",
-  "game_signal_candidate_missed": "Мимо",
-  "game_signal_grid_label": "Слова-подсказки",
-  "game_signal_grid_heading": "Сетка подсказок",
-  "game_signal_grid_pick_heading": "Выбрано {count} из 3",
-  "game_signal_send_button": "Отправить подсказки",
-  "game_signal_clues_label": "Подсказки",
-  "game_signal_clue_number": "Подсказка {number}",
-  "game_signal_clue_hidden": "Ещё не открыта",
-  "game_signal_points_short": "+{points}",
-  "game_signal_revealing_sender_title": "Твои подсказки открываются",
-  "game_signal_revealing_guesser_title": "Фиксируй, когда уверен",
-  "game_signal_revealing_locked_title": "Ответ после подсказки {number}",
-  "game_signal_revealing_watcher_title": "Подсказки открываются",
-  "game_signal_lock_pick_first": "Выбери слово",
-  "game_signal_lock_button": "Ответить «{word}» · +{points}",
-  "game_signal_lock_cancel": "Отмена",
-  "game_signal_locked_after": "после подсказки {number}",
-  "game_signal_still_thinking": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} ещё думает",
-        "countPlural=few": "{count} ещё думают",
-        "countPlural=many": "{count} ещё думают",
-        "countPlural=*": "{count} ещё думают"
-      }
-    }
-  ],
-  "game_signal_scores_title": "Очки",
-  "game_signal_round_over_title": "Загадано «{word}»",
-  "game_signal_round_over_found": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "Угадал {count} игрок.",
-        "countPlural=few": "Угадали {count} игрока.",
-        "countPlural=many": "Угадали {count} игроков.",
-        "countPlural=*": "Угадали {count} игроков."
-      }
-    }
-  ],
-  "game_signal_round_over_nobody": "В этот раз никто не угадал.",
-  "game_signal_round_over_missed": "{name} не успел, подсказок не было.",
-  "game_signal_lock_results_label": "Кто что выбрал",
-  "game_signal_waiting_for_host": "Ждём ведущего",
-  "game_signal_see_results_button": "К итогам",
-  "game_signal_finished_kicker": "Игра окончена",
-  "game_signal_finished_winner": "Побеждает {name}",
-  "game_signal_finished_tie": "{names} делят победу",
-  "game_signal_finished_copy": "Колода: {deck}",
-  "game_signal_play_again_button": "Сыграть ещё",
-  "landing_home_modes_signal_title": "Сигнал",
-  "landing_home_modes_signal_body": "Один игрок видит тайное слово и передаёт три подсказки из общей сетки. Ответь раньше, чтобы получить больше очков, или дождись следующей подсказки.",
-  "landing_home_modes_signal_players": "3–12 игроков",
-  "landing_home_modes_signal_duration": "~2 мин/раунд",
-  "landing_home_game_signal_name": "Словесная игра «Сигнал»",
-  "landing_home_game_signal_description": "Игра в подсказки: один сигнальщик, шесть слов-кандидатов, три подсказки и очки за ранний ответ.",
-  "public_footer_signal": "Сигнал",
-  "landing_partygames_feature2_copy_signal": ", передай подсказки в",
-  "landing_partygames_feature2_link_signal": "раунде «Сигнал»",
-  "landing_signal_seo_title": "«Сигнал» — онлайн-игра в подсказки для компании | PartyRound",
-  "landing_signal_seo_description": "Играй в «Сигнал» — бесплатную онлайн-игру в подсказки для 3–12 игроков. Сигнальщик выбирает три подсказки, остальные угадывают тайное слово. Без скачивания.",
-  "landing_signal_schema_name": "Онлайн-игра в подсказки «Сигнал»",
-  "landing_signal_kicker": "Словесная игра",
-  "landing_signal_hero_title": "Три подсказки. Одно тайное слово. Кто поймает сигнал первым?",
-  "landing_signal_hero_copy": "В каждом раунде один игрок — сигнальщик. Он видит загаданное слово среди шести и выбирает три подсказки из общей сетки. Остальные отвечают с телефонов, и чем раньше верный ответ, тем больше очков.",
-  "landing_signal_cta_create": "Открыть комнату «Сигнал»",
-  "landing_signal_nav_all_games": "Все игры",
-  "landing_signal_questions_title": "Как проходит раунд «Сигнала»",
-  "landing_signal_feature1_title": "Сигнальщик видит слово",
-  "landing_signal_feature1_copy": "Все видят шесть слов-кандидатов и сетку из шестнадцати подсказок. Только сигнальщик знает загаданное слово, и у него 45 секунд, чтобы выбрать три подсказки по порядку.",
-  "landing_signal_feature2_title": "Подсказки открываются по одной",
-  "landing_signal_feature2_copy": "Каждые восемь секунд открывается новая подсказка. Ответ после первой — 3 очка, после второй — 2, после третьей — 1. Ошибка не приносит очков и завершает твой раунд.",
-  "landing_signal_feature3_title": "Итоги показывают, кто понял",
-  "landing_signal_feature3_copy": "Загаданное слово открывается вместе с тем, кто что выбрал и когда. Сигнальщик получает очки за каждого угадавшего и бонус, если кто-то понял с первой подсказки.",
-  "landing_signal_questions_kicker": "Вопросы",
-  "landing_signal_questions_copy_before": "Ответы об игре «Сигнал» онлайн. Ищешь другое? Загляни в раздел",
-  "landing_signal_questions_hub_link": "онлайн-игр для компании",
-  "landing_signal_questions_copy_after": ".",
-  "landing_signal_faq_q1": "Сколько нужно игроков?",
-  "landing_signal_faq_a1": "В «Сигнал» играют от 3 до 12 человек. Каждый становится сигнальщиком по разу за круг, а ведущий может выбрать от одного до трёх кругов.",
-  "landing_signal_faq_q2": "Можно ли подсказать словами?",
-  "landing_signal_faq_a2": "Нет. Сигнальщик выбирает только слова из общей сетки, свободного текста нет, а остальные не видят загаданное слово до итогов.",
-  "landing_signal_faq_q3": "Есть ли «Сигнал» на других языках?",
-  "landing_signal_faq_a3": "Встроенные колоды есть на английском и русском, а ведущий может собрать новую колоду по любой теме с помощью ИИ.",
   "room_layout_players_max": "До {count} игроков",
   "dashboard_title": "Комнаты",
   "dashboard_subtitle": "Начни раунд или открой сохранённую комнату.",
@@ -800,7 +628,7 @@
   "room_load_error_title": "Комната не загрузилась",
   "room_load_error_retry": "Повторить",
   "dashboard_prepare_heading": "Подготовьтесь заранее",
-  "dashboard_prepare_library_body": "Вопросы викторины, списки ролей и колоды «Сигнала» — готовы к игре.",
+  "dashboard_prepare_library_body": "Вопросы викторины, списки ролей и наборы для игры «{name}» — готовы к игре.",
   "dashboard_prepare_nights_body": "Соберите несколько игр в один вечер.",
   "library_title": "Библиотека",
   "library_eyebrow": "Готовые материалы",
@@ -875,15 +703,6 @@
   "library_roles_bulk_label": "Добавить сразу много",
   "library_roles_bulk_placeholder": "По одной роли в строке или через запятую",
   "library_roles_bulk_add": "Добавить в список",
-  "library_deck_title_label": "Название колоды",
-  "library_deck_title_placeholder": "Кухня",
-  "library_deck_candidates_label": "Загаданные слова",
-  "library_deck_candidates_hint": "Конкретные существительные, на которые указывают подсказки. По одному в строке.",
-  "library_deck_clues_label": "Подсказки",
-  "library_deck_clues_hint": "Образные слова, подходящие ко многим загаданным. По одному в строке.",
-  "library_deck_pictures_label": "Картинки",
-  "library_deck_pictures_hint": "Необязательно. Телевизор покажет картинку слова, когда раунд его откроет.",
-  "library_deck_count": "{count} (минимум {minimum})",
   "nights_title": "Игровые вечера",
   "nights_eyebrow": "План на вечер",
   "nights_subtitle": "Расставьте игры и наборы по порядку и нажмите «Начать» в тот вечер.",
@@ -906,8 +725,6 @@
   "nights_pack_label": "Набор",
   "nights_pack_placeholder": "Выберите набор",
   "nights_create_pack": "Сначала создайте набор: {game}",
-  "nights_cycles_label": "Ходов на игрока",
-  "nights_cycles_default": "По умолчанию",
   "nights_topic_grid_label": "Играть «Сеткой тем»",
   "nights_move_up": "Выше",
   "nights_move_down": "Ниже",
@@ -995,7 +812,6 @@
   "library_section_details": "О наборе",
   "library_section_content_quiz": "Вопросы",
   "library_section_content_who_am_i": "Роли",
-  "library_section_content_signal": "Колода",
   "library_generate_topic_required": "Введите тему для генерации.",
   "library_actions_label": "Действия с набором",
   "library_roles_name_label": "Роль {number}",
@@ -1011,14 +827,11 @@
   "library_issue_title_missing": "Дайте набору название",
   "library_issue_not_json": "Файл не в формате JSON",
   "library_field_title": "Название",
-  "library_field_deck_title": "Название колоды",
   "library_field_question": "Вопрос",
   "library_field_question_text": "Текст вопроса",
   "library_field_role": "Роль",
   "library_field_option": "Вариант",
   "library_field_correct_answer": "Верный ответ",
-  "library_field_candidate": "Загаданное слово",
-  "library_field_clue": "Подсказка",
   "library_field_name": "Имя",
   "library_field_label": "Подпись",
   "library_field_hint": "Подсказка",
@@ -1048,34 +861,8 @@
   "library_plan_correct": "Верно",
   "library_plan_typed": "Игроки вводят ответ: {answers}",
   "library_plan_roles_hint": "Каждый игрок получает одну роль. Её видят все, кроме него.",
-  "library_plan_candidates_hint": "В каждом раунде шесть из них на экране; ведущему тайно достаётся одно.",
-  "library_plan_clues_hint": "Ведущий указывает на загаданное слово тремя из них.",
   "library_plan_quiz_hint": "Вопросы идут в этом порядке на телефонах и на телевизоре.",
   "library_quiz_difficulty_mixed": "Смешанная",
-  "library_noun_candidate": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "слово",
-        "countPlural=few": "слова",
-        "countPlural=many": "слов",
-        "countPlural=*": "слов"
-      }
-    }
-  ],
-  "library_noun_clue": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "подсказку",
-        "countPlural=few": "подсказки",
-        "countPlural=many": "подсказок",
-        "countPlural=*": "подсказок"
-      }
-    }
-  ],
   "library_noun_role": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1154,9 +941,6 @@
   "library_interview_step_who_am_i_1": "Подбираю персонажей…",
   "library_interview_step_who_am_i_2": "Пишу подсказки…",
   "library_interview_step_who_am_i_3": "Проверяю список…",
-  "library_interview_step_signal_1": "Выбираю слова-кандидаты…",
-  "library_interview_step_signal_2": "Пишу подсказки…",
-  "library_interview_step_signal_3": "Проверяю колоду…",
   "library_interview_step_assemble": "Собираю пак…",
   "library_interview_progress_label": "Ход работы",
   "lobby_join_at": "Игроки заходят на {site} с этим кодом",
@@ -1241,18 +1025,6 @@
         "countPlural=few": "{count} роли",
         "countPlural=many": "{count} ролей",
         "countPlural=*": "{count} роли"
-      }
-    }
-  ],
-  "pack_size_words": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} слово",
-        "countPlural=few": "{count} слова",
-        "countPlural=many": "{count} слов",
-        "countPlural=*": "{count} слова"
       }
     }
   ],
@@ -1418,5 +1190,7 @@
   "landing_home_modes_board_body": "Выбирайте вопросы с табло тем, жмите первыми и рискуйте всем в финале.",
   "landing_home_modes_board_players": "2–8 игроков и ведущий",
   "landing_home_modes_board_duration": "30–45 мин",
-  "landing_home_game_board_description": "Викторина с кнопками на табло тем, с ведущим."
+  "landing_home_game_board_description": "Викторина с кнопками на табло тем, с ведущим.",
+  "landing_partygames_feature2_copy_board": ", выбери вопросы на",
+  "landing_partygames_feature2_link_board": "«{name}»"
 }

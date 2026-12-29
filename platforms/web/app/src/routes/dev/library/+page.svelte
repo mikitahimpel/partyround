@@ -15,7 +15,7 @@
 
   // /dev/library?state=loading|error|empty|filled previews the packs list, and with
   // &view=nights the game nights list, with &view=picker the room's pack row;
-  // /dev/library?game=quiz|who-am-i|signal&fill=blank|filled previews that game's editor.
+  // /dev/library?game=quiz|who-am-i|board&fill=blank|filled previews that game's editor.
 
   const params = $derived(page.url.searchParams);
   const gameId = $derived(GameModeId.literals.find((id) => id === params.get("game")));
@@ -48,7 +48,7 @@
   {:else if view === "picker"}
     <AppPage>
       <Section title={m.room_pack_label()}>
-        <PackPicker gameId="signal" {packs} busy={false} onLoad={() => {}} onRetry={() => {}} />
+        <PackPicker gameId="board" {packs} busy={false} onLoad={() => {}} onRetry={() => {}} />
       </Section>
     </AppPage>
   {:else if view === "nights"}

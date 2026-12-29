@@ -1,7 +1,6 @@
 import { builtInSet } from "@partyround/game-board";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { builtInDeck } from "@partyround/game-signal";
 import { GameNight, Pack } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
 import { draftOf, emptyDraft, type EditorDraft } from "$lib/modules/library";
@@ -55,14 +54,6 @@ const whoAmIPack = decodePack({
   },
 });
 
-const signalPack = decodePack({
-  ...stored("p-signal"),
-  title: "City life",
-  language: "en",
-  gameId: "signal",
-  content: { deck: builtInDeck("en") },
-});
-
 const boardPack = decodePack({
   ...stored("p-board"),
   title: "Something for everyone",
@@ -71,7 +62,7 @@ const boardPack = decodePack({
   content: { set: builtInSet("en") },
 });
 
-const FIXTURE_PACKS: ReadonlyArray<Pack> = [quizPack, whoAmIPack, signalPack, boardPack];
+const FIXTURE_PACKS: ReadonlyArray<Pack> = [quizPack, whoAmIPack, boardPack];
 
 export type PacksResult = AsyncResult.AsyncResult<ReadonlyArray<Pack>, unknown>;
 
@@ -85,7 +76,6 @@ export const PACK_LIST_STATES: Readonly<Record<string, PacksResult>> = {
 const FILLED_PACKS: Readonly<Record<GameModeId, Pack>> = {
   quiz: quizPack,
   "who-am-i": whoAmIPack,
-  signal: signalPack,
   board: boardPack,
 };
 
@@ -105,9 +95,9 @@ const FIXTURE_NIGHTS: ReadonlyArray<GameNight> = [
     ...stored("n2"),
     title: "Word night",
     rounds: [
-      { gameId: "signal", packId: "p-signal" },
+      { gameId: "board", packId: "p-board" },
       { gameId: "quiz", packId: "p-quiz" },
-      { gameId: "signal", packId: "p-signal" },
+      { gameId: "board", packId: "p-board" },
     ],
   }),
 ];

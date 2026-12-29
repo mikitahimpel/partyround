@@ -58,8 +58,8 @@
 
   <Specimen label="Section">
     <div class="column">
-      <Section title="New Signal pack" description="Fields start at the card's padding edge.">
-        {#snippet media()}<Mark name="signal" size="var(--space-8)" />{/snippet}
+      <Section title="New Board pack" description="Fields start at the card's padding edge.">
+        {#snippet media()}<Mark name="board" size="var(--space-8)" />{/snippet}
         <Field id="catalog-section-title" label="Title">
           {#snippet children(attributes)}<Input {...attributes} />{/snippet}
         </Field>
@@ -122,10 +122,10 @@
       <Section title="Load a pack" level={3}>
         <EmptyState
           layout="row"
-          title="No Signal packs yet"
+          title="No Board packs yet"
           description="Make a deck, then load it here."
         >
-          {#snippet media()}<Mark name="signal" size="var(--space-10)" />{/snippet}
+          {#snippet media()}<Mark name="board" size="var(--space-10)" />{/snippet}
           {#snippet action()}<Button variant="secondary" size="sm" href="#">Create a pack</Button>{/snippet}
         </EmptyState>
       </Section>

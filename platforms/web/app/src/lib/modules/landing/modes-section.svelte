@@ -41,17 +41,6 @@
       pill={m.landing_home_modes_pill_live()}
       image="/images/props/board-card.svg"
     />
-    <ModeCard
-      mark="signal"
-      href="/signal-word-game"
-      title={m.landing_home_modes_signal_title()}
-      body={m.landing_home_modes_signal_body()}
-      players={m.landing_home_modes_signal_players()}
-      duration={m.landing_home_modes_signal_duration()}
-      pill={m.landing_home_modes_pill_live()}
-      image="/images/props/signal-stage-cutout.png"
-      webpImage="/images/props/signal-stage-cutout.webp"
-    />
   </div>
 </PublicSection>
 

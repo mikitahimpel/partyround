@@ -40,9 +40,6 @@
   --color-game-quiz: oklch(0.63 0.15 37);
   --color-game-quiz-soft: oklch(0.63 0.15 37 / 0.16);
   --color-game-quiz-partner: oklch(0.93 0.045 85);
-  --color-game-signal: oklch(0.7 0.12 76);
-  --color-game-signal-soft: oklch(0.7 0.12 76 / 0.16);
-  --color-game-signal-partner: oklch(0.5 0.075 193);
   --color-game-board: oklch(0.7 0.12 76);
   --color-game-board-soft: oklch(0.7 0.12 76 / 0.16);
   --color-game-board-partner: oklch(0.5 0.075 193);

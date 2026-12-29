@@ -6,14 +6,12 @@ import * as m from "$lib/paraglide/messages";
 const SIZE_LABELS: Record<string, (inputs: { count: number }) => string> = {
   questions: m.pack_size_questions,
   roles: m.pack_size_roles,
-  words: m.pack_size_words,
 };
 
 // The unit each game's content summary uses, for a size known before the pack exists.
 const GAME_UNITS = {
   quiz: "questions",
   "who-am-i": "roles",
-  signal: "words",
   board: "questions",
 } as const satisfies Record<GameModeId, string>;
 

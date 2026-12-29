@@ -247,8 +247,8 @@ describe("rule 4: games", () => {
       registry,
       quiz,
       {
-        dir: "games/signal",
-        name: "@partyround/game-signal",
+        dir: "games/board",
+        name: "@partyround/game-board",
         dependencies: ["@partyround/game-quiz", "@partyround/games"],
       },
     ]);

@@ -2,6 +2,7 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { and, eq, inArray } from "drizzle-orm";
 import { Database, gameNightRounds, gameNights, type DatabaseError } from "@partyround/server-db";
 import { GameNight } from "@partyround/protocol-library";
+import { GameModeId } from "@partyround/schema";
 import { StoredItemCorruptError } from "@partyround/server-library-contract";
 
 type NightRow = typeof gameNights.$inferSelect;
@@ -11,6 +12,15 @@ type Failure = DatabaseError | StoredItemCorruptError;
 const corrupt = (error: unknown) => new StoredItemCorruptError({ message: String(error) });
 
 const withoutNull = <A>(value: A | null) => (value === null ? undefined : value);
+
+const isOfferedGame = Schema.is(GameModeId);
+
+// A night with a round of a game the app no longer offers stays in the table untouched and reads
+// as missing: dropping only that round would rewrite the night on its next save.
+const playsOnlyOfferedGames = (night: NightRow, rounds: ReadonlyArray<RoundRow>) =>
+  rounds
+    .filter((round) => round.gameNightId === night.id)
+    .every((round) => isOfferedGame(round.gameId));
 
 const toRound = (row: RoundRow) => ({
   gameId: row.gameId,
@@ -94,7 +104,8 @@ export class GameNightRepository extends Context.Service<
         rows: ReadonlyArray<NightRow>,
       ) {
         const rounds = yield* roundsOf(rows.map((row) => row.id));
-        return yield* Effect.forEach(rows, (row) => decodeNight(row, rounds));
+        const offered = rows.filter((row) => playsOnlyOfferedGames(row, rounds));
+        return yield* Effect.forEach(offered, (row) => decodeNight(row, rounds));
       });
 
       const writeRounds = (night: typeof GameNight.Encoded) =>

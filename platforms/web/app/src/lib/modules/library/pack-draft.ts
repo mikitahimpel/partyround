@@ -10,7 +10,6 @@ import { humanIssues, type FieldIssue } from "./pack-issues";
 export type { FieldIssue } from "./pack-issues";
 
 const TITLE_MAX_LENGTH = 80;
-const DEFAULT_DECK_ID = "my-deck";
 
 // What the editor's form holds: the game's content in its JSON shape, edited in place.
 export interface EditorDraft {
@@ -37,10 +36,7 @@ export const newQuestion = blankQuestion;
 export const emptyContent = (gameId: GameModeId, language: Locale): Record<string, unknown> => {
   if (gameId === "quiz") return { questions: [blankQuestion(1)] };
   if (gameId === "who-am-i") return { roles: [{ name: "" }, { name: "" }] };
-  if (gameId === "board") return { set: emptyBoardSet(language) };
-  return {
-    deck: { id: DEFAULT_DECK_ID, title: "", locale: language, candidates: [], clues: [] },
-  };
+  return { set: emptyBoardSet(language) };
 };
 
 export const emptyDraft = (gameId: GameModeId, language: Locale): EditorDraft => ({

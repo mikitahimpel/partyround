@@ -71,7 +71,7 @@ Packs Claude saves are marked with the source `mcp` and show a "Claude" badge in
 
 ### Pictures
 
-Quiz questions and their options, Who Am I roles and Signal candidate words can carry a picture
+Quiz questions and their options, Who Am I roles and Board questions can carry a picture
 under `image` (each game's `authoringGuide` says where). A picture is either:
 
 - `{ "imageId": "…", "alt": "…" }`: a picture already in the account, from `upload_image` or the
@@ -104,7 +104,7 @@ save a quiz whose options carry `{ "generate": "The flag of Portugal, flat, no t
 ## Example
 
 > Prepare three game nights for my 25-person design team, in English, playful but work-safe.
-> Use Quiz, Who Am I and Signal each night.
+> Use Quiz, Who Am I and Board each night.
 
 Claude calls `list_games`, writes and saves one pack per game per night with `create_pack` (or
 inline in `create_game_night`), assembles three nights with `create_game_night`, and answers

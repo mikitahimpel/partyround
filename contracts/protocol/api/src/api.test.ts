@@ -20,7 +20,6 @@ const STRICT_ENDPOINTS = [
   "ai.suggestRoles",
   "ai.generateQuiz",
   "ai.quizChat",
-  "ai.signalDeck",
   "library.createPack",
   "library.generatePack",
   "library.interviewPack",
