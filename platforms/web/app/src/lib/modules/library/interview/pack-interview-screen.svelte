@@ -198,7 +198,7 @@
     padding: var(--space-4);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   .interview__chat-head {
@@ -224,7 +224,7 @@
     color: var(--color-foreground-muted);
     text-align: center;
     border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-xl);
+    border-radius: var(--card-radius);
   }
 
   .interview__edit {

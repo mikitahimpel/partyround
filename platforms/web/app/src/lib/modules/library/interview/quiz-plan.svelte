@@ -66,7 +66,7 @@
     padding: var(--space-3);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
   }
 
   .question__head {
@@ -104,7 +104,7 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-callout);
     background: var(--color-fill);
-    border-radius: var(--radius-md);
+    border-radius: var(--control-radius);
   }
 
   .option--correct {
