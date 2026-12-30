@@ -9,6 +9,7 @@ export { elevation, type ElevationLevel } from "./elevation.ts";
 export {
   materials,
   press,
+  focusRing,
   shapes,
   wells,
   type Material,

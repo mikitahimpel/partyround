@@ -150,6 +150,8 @@
   --press-scale: 0.97;
   --press-scale-row: 0.985;
   --duration-press: 100ms;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
 }
 
 :root,

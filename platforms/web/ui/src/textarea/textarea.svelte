@@ -19,7 +19,7 @@
 ></textarea>
 
 <style>
-  /* Shares the input's well and focus ring; a capsule can't hold several lines, so it takes the
+  /* Shares the input's well and focus; a capsule can't hold several lines, so it takes the
      field radius. Its padding puts the first line where a single-line input puts its text. */
   .textarea {
     display: block;
@@ -37,7 +37,6 @@
     line-height: var(--text-body--line-height);
     letter-spacing: var(--text-body--letter-spacing);
     resize: vertical;
-    outline: none;
     transition:
       box-shadow var(--duration-fast) ease,
       background-color var(--duration-fast) ease;
@@ -46,9 +45,7 @@
     color: var(--color-foreground-subtle);
   }
   .textarea:focus-visible {
-    box-shadow:
-      var(--field-well),
-      0 0 0 2px var(--color-ring);
+    background-color: var(--field-focus-fill);
   }
   .textarea:disabled {
     cursor: not-allowed;

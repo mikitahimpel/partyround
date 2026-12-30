@@ -136,8 +136,7 @@
   }
 
   .control:focus-visible {
-    outline: 2px solid var(--control-ink);
-    outline-offset: 2px;
+    outline-color: var(--control-ink);
   }
 
   kbd {

@@ -113,10 +113,6 @@
     transform: scale(0.97);
   }
 
-  .answer-option:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
 
   .answer-option:disabled {
     cursor: default;

@@ -68,10 +68,6 @@
     transform: scale(0.98);
   }
 
-  .mode-tile:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
 
   /* The chosen game answers in its own colour. */
   .mode-tile[aria-pressed="true"] {
