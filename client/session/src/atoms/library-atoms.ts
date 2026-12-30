@@ -54,5 +54,6 @@ export const deleteNightAtom = ApiClient.mutation("library", "deleteNight");
 export const startNightAtom = ApiClient.mutation("library", "startNight");
 export const loadPackAtom = ApiClient.mutation("library", "loadPack");
 export const nextGameAtom = ApiClient.mutation("library", "nextGame");
+export const previousGameAtom = ApiClient.mutation("library", "previousGame");
 
 export const LIBRARY_KEYS = { packs: PACKS_KEY, nights: NIGHTS_KEY, rooms: ROOMS_KEY } as const;

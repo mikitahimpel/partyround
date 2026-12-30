@@ -29,10 +29,16 @@ export type RoomPlan = typeof RoomPlan.Type;
 export const PlanEvent = Schema.TaggedUnion({
   Begin: { night: NightPlan },
   Advance: {},
+  Back: {},
 });
 export type PlanEvent = typeof PlanEvent.Type;
 
-export const PlanRejection = Schema.Literals(["NoPlan", "AlreadyPlanned", "NightOver"]);
+export const PlanRejection = Schema.Literals([
+  "NoPlan",
+  "AlreadyPlanned",
+  "NightOver",
+  "FirstGame",
+]);
 export type PlanRejection = typeof PlanRejection.Type;
 
 export class PlanRejected extends Schema.TaggedError<PlanRejected>()("PlanRejected", {
@@ -63,6 +69,19 @@ const advance = (state: RoomPlan): Result.Result<RoomPlan, PlanRejected> =>
     Finished: () => rejectPlan("NightOver", "The game night is over"),
   });
 
+// Finishing the night leaves the last game running, so stepping back from a finished night
+// returns to that game.
+const back = (state: RoomPlan): Result.Result<RoomPlan, PlanRejected> =>
+  RoomPlan.match(state, {
+    NoPlan: () => rejectPlan("NoPlan", "This room has no game night"),
+    Playing: ({ night, index }) =>
+      index === 0
+        ? rejectPlan("FirstGame", "This is the first game of the night")
+        : Result.succeed(RoomPlan.cases.Playing.make({ night, index: index - 1 })),
+    Finished: ({ night }) =>
+      Result.succeed(RoomPlan.cases.Playing.make({ night, index: night.games.length - 1 })),
+  });
+
 export const transitionPlan = (
   state: RoomPlan,
   event: PlanEvent,
@@ -70,6 +89,7 @@ export const transitionPlan = (
   PlanEvent.match(event, {
     Begin: ({ night }) => begin(state, night),
     Advance: () => advance(state),
+    Back: () => back(state),
   });
 
 export const currentGame = (state: RoomPlan): Option.Option<PlannedGame> =>
@@ -79,6 +99,13 @@ export const upcomingGame = (state: RoomPlan): Option.Option<PlannedGame> =>
   state._tag === "Playing"
     ? Option.fromNullishOr(state.night.games[state.index + 1])
     : Option.none();
+
+// The game the host would return to with Back: the one before, or the last one of a finished night.
+export const previousGame = (state: RoomPlan): Option.Option<PlannedGame> => {
+  if (state._tag === "Finished") return Option.fromNullishOr(state.night.games.at(-1));
+  if (state._tag !== "Playing") return Option.none();
+  return Option.fromNullishOr(state.night.games[state.index - 1]);
+};
 
 export interface PlanProgress {
   readonly title: string;

@@ -1,24 +1,31 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import { Quiz } from "./definition";
 import type { QuizAction, QuizState } from "./schema";
 import {
   answering,
   answerAll,
+  context,
   choosing,
   apply,
   applyOk,
   HOST,
   NOW,
+  nextQuestion,
+  onSecond,
   planning,
   QUESTIONS,
   rejectionOf,
+  revealed,
   roundOver,
 } from "./fixtures.test-support";
+import { DEADLINE_TIMER_ID } from "./reveal";
 
 const phases: Record<QuizState["_tag"], () => QuizState> = {
   Planning: planning,
   Choosing: choosing,
   Answering: answering,
+  Revealed: revealed,
   RoundOver: roundOver,
 };
 
@@ -27,7 +34,10 @@ const actions: Record<QuizAction["_tag"], QuizAction> = {
   Configure: { _tag: "Configure", questions: QUESTIONS },
   PickCell: { _tag: "PickCell", questionId: "q1" },
   SubmitAnswer: { _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["b"] },
+  CloseQuestion: { _tag: "CloseQuestion" },
+  NextQuestion: { _tag: "NextQuestion" },
   NextRound: { _tag: "NextRound" },
+  TimeUp: { _tag: "TimeUp", questionId: "q1" },
 };
 
 // Every phase × action pair, sent by the host.
@@ -37,28 +47,50 @@ const expectedOutcome: Record<QuizState["_tag"], Record<QuizAction["_tag"], stri
     Configure: "Accepted",
     PickCell: "WrongPhase",
     SubmitAnswer: "WrongPhase",
+    CloseQuestion: "WrongPhase",
+    NextQuestion: "WrongPhase",
     NextRound: "WrongPhase",
+    TimeUp: "Invalid",
   },
   Choosing: {
     CreateTeams: "WrongPhase",
     Configure: "WrongPhase",
     PickCell: "Accepted",
     SubmitAnswer: "WrongPhase",
+    CloseQuestion: "WrongPhase",
+    NextQuestion: "WrongPhase",
     NextRound: "WrongPhase",
+    TimeUp: "Invalid",
   },
   Answering: {
     CreateTeams: "WrongPhase",
     Configure: "WrongPhase",
     PickCell: "WrongPhase",
     SubmitAnswer: "Accepted",
+    CloseQuestion: "Accepted",
+    NextQuestion: "WrongPhase",
     NextRound: "WrongPhase",
+    TimeUp: "Invalid",
+  },
+  Revealed: {
+    CreateTeams: "WrongPhase",
+    Configure: "WrongPhase",
+    PickCell: "WrongPhase",
+    SubmitAnswer: "WrongPhase",
+    CloseQuestion: "WrongPhase",
+    NextQuestion: "Accepted",
+    NextRound: "WrongPhase",
+    TimeUp: "Invalid",
   },
   RoundOver: {
     CreateTeams: "WrongPhase",
     Configure: "WrongPhase",
     PickCell: "WrongPhase",
     SubmitAnswer: "WrongPhase",
+    CloseQuestion: "WrongPhase",
+    NextQuestion: "WrongPhase",
     NextRound: "Accepted",
+    TimeUp: "Invalid",
   },
 };
 
@@ -76,6 +108,8 @@ describe("Quiz transition", () => {
     expect(rejectionOf(planning(), "ben", actions.Configure)).toBe("NotHost");
     expect(rejectionOf(planning(), "ben", actions.CreateTeams)).toBe("NotHost");
     expect(rejectionOf(roundOver(), "ben", actions.NextRound)).toBe("NotHost");
+    expect(rejectionOf(revealed(), "ben", actions.NextQuestion)).toBe("NotHost");
+    expect(rejectionOf(answering(), "ben", actions.CloseQuestion)).toBe("NotHost");
   });
 
   it("numbers the configured questions for the round", () => {
@@ -129,7 +163,7 @@ describe("Quiz transition", () => {
     const wrong = { ...right, selectedOptionIds: ["b"] };
     const afterRight = applyOk(answering(), HOST, right);
     const afterBoth = applyOk(afterRight, "ben", wrong);
-    if (afterBoth._tag !== "Answering") throw new Error("expected Answering");
+    if (afterBoth._tag !== "Revealed") throw new Error("expected Revealed");
     expect(
       afterBoth.answers.map((answer) => [answer.userId, answer.isCorrect, answer.points]),
     ).toEqual([
@@ -139,8 +173,7 @@ describe("Quiz transition", () => {
   });
 
   it("scores text answers trimmed and case-insensitively, keeping what was typed", () => {
-    const onText = applyOk(answering(), HOST, actions.SubmitAnswer);
-    const typed = applyOk(applyOk(onText, "ben", actions.SubmitAnswer), HOST, {
+    const typed = applyOk(onSecond(), HOST, {
       _tag: "SubmitAnswer",
       questionId: "q2",
       selectedOptionIds: [],
@@ -156,8 +189,7 @@ describe("Quiz transition", () => {
   });
 
   it("scores a legacy text answer sent as the first selected option", () => {
-    const onText = answerAll(answering(), actions.SubmitAnswer);
-    const legacy = applyOk(onText, HOST, {
+    const legacy = applyOk(onSecond(), HOST, {
       _tag: "SubmitAnswer",
       questionId: "q2",
       selectedOptionIds: [" Paris "],
@@ -183,7 +215,9 @@ describe("Quiz transition", () => {
       selectedOptionIds: [],
     });
     const text = { _tag: "SubmitAnswer", questionId: "q2", textAnswer: "paris" } as const;
-    const last = Result.getOrThrow(apply(applyOk(first, HOST, text), "ben", text));
+    const second = nextQuestion(first);
+    const shown = applyOk(applyOk(second, HOST, text), "ben", text);
+    const last = Result.getOrThrow(apply(shown, HOST, { _tag: "NextQuestion" }));
     expect(last.events.at(-1)).toEqual({
       _tag: "RoundEnded",
       round: 1,
@@ -194,10 +228,73 @@ describe("Quiz transition", () => {
     });
   });
 
-  it("advances once every connected player answered, ignoring disconnected ones", () => {
+  it("shows the answer once every connected player answered, ignoring disconnected ones", () => {
     const connected = { players: [HOST] };
     const step = Result.getOrThrow(apply(answering(), HOST, actions.SubmitAnswer, connected));
+    expect(step.state).toMatchObject({ _tag: "Revealed", index: 0 });
+    expect(step.events.at(-1)).toEqual({
+      _tag: "QuestionRevealed",
+      questionId: "q1",
+      closedBy: "answered",
+    });
+    expect(step.timers).toEqual([{ _tag: "Cancel", id: DEADLINE_TIMER_ID }]);
+  });
+
+  it("moves on from a shown answer to the next question only when the host says so", () => {
+    const step = Result.getOrThrow(apply(revealed(), HOST, actions.NextQuestion));
     expect(step.state).toMatchObject({ _tag: "Answering", index: 1 });
-    expect(step.events.at(-1)).toEqual({ _tag: "QuestionAdvanced", index: 1 });
+    expect(step.events).toEqual([{ _tag: "QuestionAdvanced", index: 1 }]);
+  });
+
+  it("lets the host close a question nobody can finish", () => {
+    const step = Result.getOrThrow(apply(answering(), HOST, actions.CloseQuestion));
+    expect(step.state).toMatchObject({ _tag: "Revealed", index: 0, answers: [] });
+    expect(step.events).toEqual([{ _tag: "QuestionRevealed", questionId: "q1", closedBy: "host" }]);
+  });
+});
+
+describe("Quiz question clock", () => {
+  const TIME_LIMIT_SECONDS = 30;
+  const timed = QUESTIONS.map((question) => ({ ...question, timeLimit: TIME_LIMIT_SECONDS }));
+  const timer = { _tag: "Timer" } as const;
+  const timeUp = (questionId: string) => ({ _tag: "TimeUp", questionId }) as const;
+  const configureTimed = () =>
+    Result.getOrThrow(apply(planning(), HOST, { _tag: "Configure", questions: timed }));
+
+  it("starts a question's clock when it opens, if the pack gave it a time limit", () => {
+    expect(configureTimed().timers).toEqual([
+      {
+        _tag: "Schedule",
+        id: DEADLINE_TIMER_ID,
+        at: NOW + TIME_LIMIT_SECONDS * 1000,
+        input: timeUp("q1"),
+      },
+    ]);
+    expect(
+      Result.getOrThrow(apply(planning(), HOST, { _tag: "Configure", questions: QUESTIONS }))
+        .timers,
+    ).toEqual([]);
+  });
+
+  it("shows the answer when the time runs out, with the answers given so far", () => {
+    const open = applyOk(configureTimed().state, HOST, actions.SubmitAnswer);
+    const step = Result.getOrThrow(
+      Quiz.transition(open, { actor: timer, action: timeUp("q1") }, context()),
+    );
+    expect(step.state).toMatchObject({ _tag: "Revealed", index: 0 });
+    expect(step.events).toEqual([{ _tag: "QuestionRevealed", questionId: "q1", closedBy: "time" }]);
+  });
+
+  it("ignores a clock that fires after its question closed, and refuses it from a player", () => {
+    const shown = answerAll(configureTimed().state, actions.SubmitAnswer);
+    const late = Quiz.transition(shown, { actor: timer, action: timeUp("q1") }, context());
+    expect(Result.isFailure(late)).toBe(true);
+    expect(rejectionOf(configureTimed().state, HOST, timeUp("q1"))).toBe("Invalid");
+  });
+
+  it("starts the next question's clock when the host moves on", () => {
+    const shown = answerAll(configureTimed().state, actions.SubmitAnswer);
+    const step = Result.getOrThrow(apply(shown, HOST, actions.NextQuestion));
+    expect(step.timers).toMatchObject([{ _tag: "Schedule", input: timeUp("q2") }]);
   });
 });

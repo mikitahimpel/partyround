@@ -3,6 +3,7 @@ import {
   makeClientMessageSchema,
   makeDisplayEventSchema,
   makeHostStepSchema,
+  makePausedTimers,
   makePendingTimer,
   makeRoomInputSchema,
   makeRoomStateSchema,
@@ -12,6 +13,7 @@ import {
   type ClientMessage,
   type DisplayEvent,
   type HostStep,
+  type PausedTimers,
   type PendingTimer,
   type RoomInput,
   type RoomState,
@@ -25,6 +27,8 @@ export interface RoomRecord {
   readonly timers: ReadonlyArray<PendingTimer<RoomInput<unknown>>>;
   // A pack loaded before the game starts: the host's setup actions, applied once it does.
   readonly setup?: ReadonlyArray<unknown>;
+  // The timers of a game that ended or was set aside, given back when it resumes.
+  readonly paused?: PausedTimers<RoomInput<unknown>>;
 }
 
 export interface GameCodecs {
@@ -38,13 +42,15 @@ export interface GameCodecs {
 
 const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
   const { schemas } = definition;
-  const timer = makePendingTimer(makeRoomInputSchema(schemas.action));
+  const input = makeRoomInputSchema(schemas.action);
+  const timer = makePendingTimer(input);
   return {
     record: Schema.Struct({
       config: schemas.config,
       room: makeRoomStateSchema(schemas.state),
       timers: Schema.Array(timer),
       setup: Schema.optional(Schema.Array(schemas.action)),
+      paused: Schema.optional(makePausedTimers(input)),
     }),
     clientMessage: makeClientMessageSchema(schemas.action),
     serverMessage: makeServerMessageSchema({ view: schemas.playerView, event: schemas.event }),

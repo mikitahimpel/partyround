@@ -6,7 +6,7 @@ import {
   type DisplaySessionState,
 } from "@partyround/client-session";
 import { bigScreens } from "@partyround/games";
-import { roomHostControls, type HostControls } from "@partyround/game-sdk";
+import { roomHostControls, type HostControls, type RoomState } from "@partyround/game-sdk";
 import type { Scene, StageScreen } from "@partyround/game-sdk/screen";
 import { standingsBoard, type Board, type Seats } from "@partyround/display-model";
 import type { GameModeId, ImageRef, Localized, RoomPlan, UiLocale } from "@partyround/schema";
@@ -39,6 +39,26 @@ export interface DisplayedGame {
 const titleOfGame = (mode: GameModeId): Localized =>
   bigScreens[mode].use((_, __, bigScreen) => bigScreen.title);
 
+/**
+ * What the host can do with a room of `mode`, from any screen that holds the room's view: the
+ * host's phone (its player view) or a TV (the display view). Every game uses one view type for
+ * both, so the game's own controls read either.
+ */
+export const hostControlsFor = (
+  mode: GameModeId,
+  room: RoomState<unknown>,
+  plan: RoomPlan | undefined,
+): HostControls<unknown> =>
+  bigScreens[mode].use((_, game, bigScreen) =>
+    roomHostControls({
+      room: room as RoomState<Parameters<typeof bigScreen.host>[0]>,
+      plan,
+      lineup: game,
+      game: bigScreen.host,
+      gameTitle: titleOfGame,
+    }),
+  );
+
 // Built once per game, inside the registry's entry, where its view type is known.
 const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): DisplayedGame =>
   entry.use((mode, game, bigScreen) => {
@@ -54,13 +74,7 @@ const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): Dis
       hostControls: (get, key, plan) => {
         const session = get(atoms.session(key));
         if (session.screen._tag !== "Showing") return null;
-        return roomHostControls({
-          room: session.screen.view.room,
-          plan,
-          lineup: game,
-          game: bigScreen.host,
-          gameTitle: titleOfGame,
-        });
+        return hostControlsFor(mode, session.screen.view.room, plan);
       },
     };
   });

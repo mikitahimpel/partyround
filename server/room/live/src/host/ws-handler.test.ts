@@ -29,6 +29,36 @@ const startGame = Effect.gen(function* () {
   yield* fireDueTimers();
 });
 
+const end = { _tag: "Room", command: { _tag: "End" } };
+const resume = { _tag: "Room", command: { _tag: "Resume" } };
+
+const TIME_LIMIT_SECONDS = 20;
+const timedQuestion = {
+  id: "q1",
+  question: "2 + 2?",
+  controlType: "single-select",
+  options: [
+    { id: "a", label: "4" },
+    { id: "b", label: "5" },
+  ],
+  correctAnswers: ["a"],
+  difficulty: "easy",
+  timeLimit: TIME_LIMIT_SECONDS,
+};
+
+// Ana hosts and plays: a one-question quiz whose question closes after its time limit.
+const startTimedQuiz = Effect.gen(function* () {
+  const quizOpening = { mode: "quiz" as const, settings: ROOM.settings };
+  yield* connect(quizOpening, { playerId: "ana", name: "Ana", ...admission });
+  yield* connect(quizOpening, { playerId: "ben", name: "Ben", ...admission });
+  yield* send("ana", ready);
+  yield* send("ben", ready);
+  yield* send("ana", start);
+  yield* TestClock.adjust(START_COUNTDOWN_MS);
+  yield* fireDueTimers();
+  yield* send("ana", game({ _tag: "Configure", questions: [timedQuestion] }));
+});
+
 const storedRoom = Effect.gen(function* () {
   const store = yield* RoomStore;
   return Option.getOrThrow(yield* store.load()).record.room;
@@ -142,10 +172,63 @@ describe("room host", () => {
       yield* send("ana", game({ _tag: "Configure", questions: [question] }));
       yield* send("ana", answer);
       yield* send("ben", answer);
+      const shown = host.lastSnapshot("ben");
+      yield* send("ana", game({ _tag: "NextQuestion" }));
+      return { shown, state: yield* storedRoom };
+    });
+    const { shown, state } = await runIn(host.layer, program);
+    expect(shown?.room).toMatchObject({
+      _tag: "Playing",
+      game: { _tag: "Revealed", reveal: { questionId: "q1", accepted: ["a"] } },
+    });
+    expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "RoundOver" } });
+    expect(JSON.stringify(host.lastSnapshot("ben"))).not.toContain("correctAnswers");
+  });
+
+  it("shows a quiz question's answer when its time runs out", async () => {
+    const host = makeRoomHost(["ana", "ben"]);
+    const program = Effect.gen(function* () {
+      yield* startTimedQuiz;
+      yield* send(
+        "ana",
+        game({ _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["a"] }),
+      );
+      yield* TestClock.adjust(TIME_LIMIT_SECONDS * 1000);
+      yield* fireDueTimers();
       return yield* storedRoom;
     });
     const state = await runIn(host.layer, program);
-    expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "RoundOver" } });
-    expect(JSON.stringify(host.lastSnapshot("ben"))).not.toContain("correctAnswers");
+    expect(state).toMatchObject({ _tag: "Playing", game: { _tag: "Revealed", index: 0 } });
+  });
+
+  it("brings an ended game back with its question clock where it stopped", async () => {
+    const host = makeRoomHost(["ana", "ben"]);
+    const roomOf = (player: string) => host.lastSnapshot(player)?.room;
+    const halfLimit = (TIME_LIMIT_SECONDS * 1000) / 2;
+    const longBreak = 10 * TIME_LIMIT_SECONDS * 1000;
+    const program = Effect.gen(function* () {
+      yield* startTimedQuiz;
+      const before = roomOf("ben");
+      yield* TestClock.adjust(halfLimit);
+      yield* send("ana", end);
+      expect(roomOf("ben")?._tag).toBe("Finished");
+
+      yield* TestClock.adjust(longBreak);
+      yield* fireDueTimers();
+      expect(roomOf("ben")?._tag).toBe("Finished");
+
+      yield* send("ben", resume);
+      expect(roomOf("ben")?._tag).toBe("Finished");
+      yield* send("ana", resume);
+      expect(roomOf("ben")).toEqual(before);
+
+      yield* TestClock.adjust(halfLimit - 1);
+      yield* fireDueTimers();
+      expect(roomOf("ben")).toEqual(before);
+      yield* TestClock.adjust(1);
+      yield* fireDueTimers();
+      expect(roomOf("ben")).toMatchObject({ _tag: "Playing", game: { _tag: "Revealed" } });
+    });
+    await runIn(host.layer, program);
   });
 });

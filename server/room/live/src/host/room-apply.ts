@@ -2,6 +2,8 @@ import { Clock, Effect, Random, Result, Schema } from "effect";
 import {
   applySetup,
   applyTimerCommands,
+  pauseTimers,
+  resumeTimers,
   displaySnapshot,
   projectDisplayView,
   nextTimerAt,
@@ -75,9 +77,25 @@ export const scheduleAlarm = Effect.fn("scheduleAlarm")(function* (stored: Store
 type Step = RoomStep<unknown, unknown, unknown>;
 type Context = RoomContext<unknown>;
 
-const remainingTimers = (stored: StoredRoom, step: Step) => {
-  if (step.state._tag === "Finished") return [];
-  return applyTimerCommands(stored.record.timers, step.timers);
+type TimerRecord = Pick<RoomRecord, "timers" | "paused">;
+
+// An ended game keeps its timers paused instead of letting them fire, so a resumed game finds
+// its clock where it stopped.
+const settleTimers = (stored: StoredRoom, step: Step, now: number): TimerRecord => {
+  const timers = applyTimerCommands(stored.record.timers, step.timers);
+  const wasFinished = stored.record.room._tag === "Finished";
+  const isFinished = step.state._tag === "Finished";
+  if (isFinished && !wasFinished) return { timers: [], paused: pauseTimers(timers, now) };
+  if (isFinished) return { timers: [], paused: stored.record.paused };
+  const paused = stored.record.paused;
+  if (wasFinished && paused) return { timers: [...resumeTimers(paused, now), ...timers] };
+  return { timers };
+};
+
+const withTimers = (record: RoomRecord, timers: TimerRecord): RoomRecord => {
+  const { paused: _previous, ...rest } = record;
+  const base = { ...rest, timers: timers.timers };
+  return timers.paused === undefined ? base : { ...base, paused: timers.paused };
 };
 
 const chainSteps = (first: Step, second: Step): Step => ({
@@ -125,7 +143,8 @@ export const applyInput = Effect.fn("applyInput")(function* (
   const context = yield* roomContext(stored);
   const result = transitionRoom(stored.definition, stored.record.room, input, context);
   const settled = settleSetup(stored, yield* Effect.fromResult(result), context);
-  const timers = remainingTimers(stored, settled.step);
-  const record = withSetup({ ...stored.record, room: settled.step.state, timers }, settled.setup);
+  const timers = settleTimers(stored, settled.step, context.now);
+  const playing = withTimers({ ...stored.record, room: settled.step.state }, timers);
+  const record = withSetup(playing, settled.setup);
   return yield* commitRoom({ definition: stored.definition, record }, settled.step.events);
 });

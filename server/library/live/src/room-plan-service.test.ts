@@ -76,8 +76,43 @@ describe("RoomPlanService", () => {
           request: {
             opening: { mode: "board" },
             pack: { gameId: "board" },
+            move: { leaving: 0, entering: 1 },
           },
         });
+      }),
+    ),
+  );
+
+  it.effect("steps back to the previous game, naming the game it leaves", () =>
+    withPlans((plans, calls) =>
+      Effect.gen(function* () {
+        const started = yield* plans.start(owner.id, fridayNight.id);
+        const second = yield* plans.next(owner.id, { ...lobbyRoom, plan: started.plan });
+        const back = yield* plans.previous(owner.id, { ...lobbyRoom, plan: second.plan });
+        expect(back).toMatchObject({ mode: "quiz", plan: { _tag: "Playing", index: 0 } });
+        expect((yield* Ref.get(calls)).at(-1)).toMatchObject({
+          action: "switch",
+          request: { opening: { mode: "quiz" }, move: { leaving: 1, entering: 0 } },
+        });
+        const first = yield* Effect.flip(
+          plans.previous(owner.id, { ...lobbyRoom, plan: back.plan }),
+        );
+        expect(first._tag).toBe("LibraryRejectedError");
+      }),
+    ),
+  );
+
+  it.effect("reopens a finished night on its last game without switching", () =>
+    withPlans((plans, calls) =>
+      Effect.gen(function* () {
+        const started = yield* plans.start(owner.id, fridayNight.id);
+        let room: Room = { ...lobbyRoom, plan: started.plan };
+        for (let step = 0; step < 3; step++)
+          room = { ...lobbyRoom, plan: (yield* plans.next(owner.id, room)).plan };
+        const switches = (yield* Ref.get(calls)).length;
+        const reopened = yield* plans.previous(owner.id, room);
+        expect(reopened.plan).toMatchObject({ _tag: "Playing", index: 2 });
+        expect(yield* Ref.get(calls)).toHaveLength(switches);
       }),
     ),
   );

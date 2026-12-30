@@ -98,6 +98,13 @@ export type RoomPlanServiceShape = {
     Room,
     PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored
   >;
+  readonly previous: (
+    ownerId: string,
+    room: Room,
+  ) => Effect.Effect<
+    Room,
+    PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored
+  >;
   readonly loadPack: (
     ownerId: string,
     room: Room,
@@ -108,7 +115,10 @@ export type RoomPlanServiceShape = {
   >;
 };
 
-/** Runs a game night in a room: starts it, moves to the next game, loads a single pack. */
+/**
+ * Runs a game night in a room: starts it, moves to the next or the previous game (the room keeps
+ * each game it leaves), loads a single pack.
+ */
 export class RoomPlanService extends Context.Service<RoomPlanService, RoomPlanServiceShape>()(
   "RoomPlanService",
 ) {}

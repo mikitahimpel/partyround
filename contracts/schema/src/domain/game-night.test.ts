@@ -4,6 +4,7 @@ import {
   currentGame,
   noPlan,
   planProgress,
+  previousGame,
   transitionPlan,
   upcomingGame,
   type NightPlan,
@@ -23,6 +24,7 @@ const night: NightPlan = {
 
 const BEGIN: PlanEvent = { _tag: "Begin", night };
 const ADVANCE: PlanEvent = { _tag: "Advance" };
+const BACK: PlanEvent = { _tag: "Back" };
 
 const run = (events: ReadonlyArray<PlanEvent>): RoomPlan =>
   events.reduce((state, event) => Result.getOrThrow(transitionPlan(state, event)), noPlan);
@@ -47,8 +49,21 @@ describe("game night plan machine", () => {
     expect(Option.isNone(currentGame(finished))).toBe(true);
   });
 
+  it("steps back game by game, and from a finished night to its last game", () => {
+    expect(run([BEGIN, ADVANCE, BACK])).toMatchObject({ _tag: "Playing", index: 0 });
+    const reopened = run([BEGIN, ADVANCE, ADVANCE, ADVANCE, BACK]);
+    expect(reopened).toMatchObject({ _tag: "Playing", index: 2 });
+    expect(Option.getOrThrow(previousGame(run([BEGIN, ADVANCE]))).packTitle).toBe("Pub quiz");
+    expect(Option.getOrThrow(previousGame(run([BEGIN, ADVANCE, ADVANCE, ADVANCE]))).gameId).toBe(
+      "who-am-i",
+    );
+    expect(Option.isNone(previousGame(run([BEGIN])))).toBe(true);
+  });
+
   it("rejects what each state cannot do", () => {
     expect(rejectionOf(noPlan, ADVANCE)).toBe("NoPlan");
+    expect(rejectionOf(noPlan, BACK)).toBe("NoPlan");
+    expect(rejectionOf(run([BEGIN]), BACK)).toBe("FirstGame");
     expect(rejectionOf(run([BEGIN]), BEGIN)).toBe("AlreadyPlanned");
     expect(rejectionOf(run([BEGIN, ADVANCE, ADVANCE, ADVANCE]), ADVANCE)).toBe("NightOver");
     expect(rejectionOf(run([BEGIN, ADVANCE, ADVANCE, ADVANCE]), BEGIN)).toBe("AlreadyPlanned");

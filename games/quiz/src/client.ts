@@ -2,6 +2,7 @@ import { defineClient, findSeat, type ClientContext, type Seat } from "@partyrou
 import type { ImageRef, PublicQuizAnswer, PublicQuizQuestion, QuizTeam } from "@partyround/schema";
 import { boardColumns, currentStage, pointsOf, sideOf, stageOf, stageQuestions } from "./board";
 import { Quiz } from "./definition";
+import { revealModelOf, type RevealModel } from "./reveal-model";
 import type { BoardView, QuizView } from "./view";
 
 export interface PlayerScore {
@@ -60,6 +61,8 @@ export interface QuizModel {
   readonly answeredForMe: string | undefined;
   /** The board while a board round picks and plays; undefined in a plain quiz. */
   readonly board: BoardModel | undefined;
+  /** The answer to the question just closed, while it is shown; undefined otherwise. */
+  readonly reveal: RevealModel | undefined;
 }
 
 const byPosition = (left: PublicQuizQuestion, right: PublicQuizQuestion) =>
@@ -149,7 +152,7 @@ const boardOf = (
   open: PublicQuizQuestion | undefined,
   context: ClientContext,
 ): BoardModel | undefined => {
-  if (view._tag !== "Choosing" && view._tag !== "Answering") return undefined;
+  if (view._tag === "Planning" || view._tag === "RoundOver") return undefined;
   if (view.board === undefined) return undefined;
   const board = view.board;
   const stage = stageShown(questions, board, open);
@@ -167,8 +170,9 @@ const boardOf = (
 export const projectQuizClient = (view: QuizView, context: ClientContext): QuizModel => {
   const questions = view._tag === "Planning" ? [] : [...view.questions].sort(byPosition);
   const answers = view._tag === "Planning" ? [] : view.answers;
-  const questionIndex = view._tag === "Answering" ? view.index : 0;
-  const currentQuestion = view._tag === "Answering" ? questions[questionIndex] : undefined;
+  const hasQuestion = view._tag === "Answering" || view._tag === "Revealed";
+  const questionIndex = hasQuestion ? view.index : 0;
+  const currentQuestion = hasQuestion ? questions[questionIndex] : undefined;
   const currentAnswers = answers.filter((answer) => answer.questionId === currentQuestion?.id);
   const seated = context.seats.map((seat) => seat.playerId);
   const scores = seated.map((id) => scoreOf(answers, context.seats, questions.length, id));
@@ -186,6 +190,10 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
     teamStandings: view.teams.map((team) => standingOf(team, scores)),
     answeredForMe: teammateAnswer(view.teams, currentAnswers, context),
     board: boardOf(view, questions, currentQuestion, context),
+    reveal:
+      view._tag === "Revealed" && currentQuestion !== undefined
+        ? revealModelOf(view.reveal, currentQuestion, view.teams, answers, context)
+        : undefined,
   };
 };
 

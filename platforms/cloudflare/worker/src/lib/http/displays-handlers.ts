@@ -35,7 +35,8 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
       const hostId = yield* displays.hostOf(displayId, token, payload.roomCode);
       if (payload.step._tag === "Night") {
         const room = yield* rooms.getByCode(payload.roomCode);
-        yield* plans.next(hostId, room);
+        const move = payload.step.move === "Previous" ? plans.previous : plans.next;
+        yield* move(hostId, room);
         return;
       }
       yield* gateway.steer(payload.roomCode, hostId, payload.step);

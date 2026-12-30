@@ -45,6 +45,7 @@ const right = (questionId: string): QuizAction => ({
   selectedOptionIds: ["a"],
 });
 const pick = (questionId: string): QuizAction => ({ _tag: "PickCell", questionId });
+const NEXT: QuizAction = { _tag: "NextQuestion" };
 
 const run = (state: QuizState, playerId: string, action: QuizAction, players = TABLE) =>
   Result.getOrThrow(apply(state, playerId, action, { players }));
@@ -139,7 +140,9 @@ describe("board round", () => {
     const open = play(withTeams(true), "oleg", pick("film-200"));
     const owlsDone = play(open, "olga", right("film-200"));
     expect(reasonOf(owlsDone, HOST, right("film-200"))).toBe("AlreadyDone");
-    const closed = play(owlsDone, "fil", right("film-200"));
+    const shown = play(owlsDone, "fil", right("film-200"));
+    expect(shown).toMatchObject({ _tag: "Revealed", board: { chooser: "owls" } });
+    const closed = play(shown, HOST, NEXT);
     expect(closed).toMatchObject({
       _tag: "Choosing",
       board: { chooser: "foxes", played: ["film-200"] },
@@ -152,7 +155,7 @@ describe("board round", () => {
     let state = withTeams(true);
     for (const id of ["film-100", "film-200", "music-100", "music-200"]) {
       state = play(state, HOST, pick(id));
-      state = play(play(state, HOST, right(id)), "fay", right(id));
+      state = play(play(play(state, HOST, right(id)), "fay", right(id)), HOST, NEXT);
     }
     expect(state).toMatchObject({ _tag: "RoundOver", round: 1 });
     const next = play(state, HOST, { _tag: "NextRound" });
@@ -162,7 +165,8 @@ describe("board round", () => {
       questionId: "final",
       selectedOptionIds: ["b"],
     };
-    const final = play(play(play(next, "oleg", pick("final")), HOST, right("final")), "fyo", wrong);
+    const opened = play(play(next, "oleg", pick("final")), HOST, right("final"));
+    const final = play(play(opened, "fyo", wrong), HOST, NEXT);
     expect(final).toMatchObject({ _tag: "RoundOver", round: 2 });
     expect(play(final, HOST, { _tag: "NextRound" })).toMatchObject({ _tag: "Planning", round: 3 });
   });
@@ -171,12 +175,13 @@ describe("board round", () => {
     const players = ["ana", "ben"];
     const open = play(solo(), "ana", pick("film-100"), players);
     expect(reasonOf(solo(), "ben", pick("film-100"), players)).toBe("NotYourTurn");
-    const closed = play(
+    const shown = play(
       play(open, "ana", right("film-100"), players),
       "ben",
       right("film-100"),
       players,
     );
+    const closed = play(shown, "ana", NEXT, players);
     expect(closed).toMatchObject({ _tag: "Choosing", board: { chooser: "ben" } });
     if (closed._tag !== "Choosing") throw new Error("expected Choosing");
     expect(closed.answers.map((answer) => answer.points)).toEqual([100, 50]);
@@ -191,7 +196,7 @@ describe("uneven teams", () => {
     for (const id of ["film-200", "film-100"]) {
       state = play(state, "olga", right(id));
       expect(reasonOf(state, "oleg", right(id))).toBe("AlreadyDone");
-      state = play(state, "fox", right(id));
+      state = play(play(state, "fox", right(id)), HOST, NEXT);
     }
     expect(state._tag).toBe("RoundOver");
     expect(scoreOf(state, "owls")).toBe(300);
@@ -200,7 +205,8 @@ describe("uneven teams", () => {
 
   it("reports one score per team when the round ends", () => {
     const step = run(withTeams(false, BOARD.slice(0, 1)), "olga", right("film-200"));
-    const last = run(step.state, "fyo", right("film-200"));
+    const shown = run(step.state, "fyo", right("film-200"));
+    const last = run(shown.state, HOST, NEXT);
     expect(last.events.at(-1)).toEqual({
       _tag: "RoundEnded",
       round: 1,
