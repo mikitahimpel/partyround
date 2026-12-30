@@ -20,7 +20,7 @@
     display: grid;
     justify-items: start;
     gap: var(--space-4);
-    padding: var(--space-6) var(--space-5);
+    padding: var(--space-6) var(--card-padding);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--card-radius);

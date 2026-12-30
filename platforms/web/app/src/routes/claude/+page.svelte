@@ -198,7 +198,7 @@
   }
 
   .claude-asks__list li {
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--card-padding);
     font-size: var(--text-body-lg);
     line-height: var(--text-body-lg--line-height);
     background: var(--color-surface);

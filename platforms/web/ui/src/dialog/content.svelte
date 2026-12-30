@@ -47,7 +47,7 @@
     background: var(--color-scrim);
   }
   :global(.ui-dialog) {
-    --dialog-padding: var(--space-6);
+    --dialog-padding: var(--card-padding);
     position: fixed;
     z-index: 50;
     top: 50%;

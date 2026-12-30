@@ -65,6 +65,8 @@ platforms/                      everything that touches a platform
   web/app                       SvelteKit app, the screen renderer, browser Layers
   web/ui                        Svelte design-system components                 @partyround/ui
   web/atom-svelte               Svelte 5 adapter for atoms
+  web/visual-audit              every page and game phase measured in Chromium; CI fails on layout
+                                problems (overflow, uneven controls, cramped text, focus rings)
   tvos/app                      Expo app for Apple TV                           @partyround/tvos
   tvos/ui                       React Native stage kit and the screen renderer
   tvos/release/                 TestFlight script, store art

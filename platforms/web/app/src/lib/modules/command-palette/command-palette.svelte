@@ -147,11 +147,12 @@
 </CommandDialog>
 
 <style>
+  /* Help for the field above it: under it, on its left edge (the list pads by 8px), quieter. */
   .code-hint {
     margin: 0;
-    padding: var(--space-6) var(--space-4);
+    padding: var(--space-1) var(--space-2) var(--space-4);
     color: var(--color-foreground-subtle);
-    font-size: var(--text-body);
-    text-align: center;
+    font-size: var(--text-callout);
+    line-height: var(--text-callout--line-height);
   }
 </style>

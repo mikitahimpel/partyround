@@ -40,10 +40,10 @@
     <div class="public-header__actions">
       <PaletteTrigger />
       {#if variant === "full"}
-        <Button variant="ghost" size="sm" href={localeHref("/login")} rel="nofollow">
+        <Button variant="secondary" size="chrome" href={localeHref("/login")} rel="nofollow">
           {m.public_nav_sign_in()}
         </Button>
-        <Button size="sm" href={localeHref("/signup")} rel="nofollow">
+        <Button size="chrome" href={localeHref("/signup")} rel="nofollow">
           {m.public_nav_create_room()}
         </Button>
       {/if}

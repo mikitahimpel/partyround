@@ -16,7 +16,7 @@
 
 <AppPageHeader title={m.dashboard_title()} subtitle={m.dashboard_subtitle()}>
   {#snippet actions()}
-    <Button variant="outline" aria-haspopup="dialog" onclick={joinByCode}>
+    <Button variant="secondary" aria-haspopup="dialog" onclick={joinByCode}>
       <DoorOpen aria-hidden="true" />
       {m.command_palette_join_room()}
     </Button>

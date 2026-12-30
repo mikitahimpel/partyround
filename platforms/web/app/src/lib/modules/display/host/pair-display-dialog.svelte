@@ -53,7 +53,7 @@
         <Button
           {...props}
           variant="secondary"
-          size="sm"
+          size="chrome"
           class="pair-trigger"
           aria-label={m.display_host_open_aria()}
         >

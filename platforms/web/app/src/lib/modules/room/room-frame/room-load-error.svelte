@@ -35,7 +35,7 @@
     gap: var(--space-2);
     width: min(100%, 32rem);
     margin: var(--space-10) auto 0;
-    padding: var(--space-8) var(--space-6);
+    padding: var(--space-8) var(--card-padding);
     text-align: center;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
