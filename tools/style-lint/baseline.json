@@ -31,9 +31,6 @@
   "platforms/web/app/src/lib/modules/auth/guest-join-form/guest-join-form.svelte": {
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/claude/claude-chat-scene.svelte": {
-    "raw-size": 1
-  },
   "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
     "border": 1,
     "raw-size": 1
