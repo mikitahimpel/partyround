@@ -76,6 +76,14 @@ Design tokens come from `@partyround/tokens` (generated `tokens.css`, loaded thr
 `--muted-foreground` are legacy aliases. Change a token in the package and run its `generate`
 script, never in `app.css`.
 
+The web and the Apple TV share one design source: surfaces stand on `--elevation-surface`,
+`--elevation-raised`, `--elevation-face` and `--elevation-pressed` (light along the top edge and
+a soft shadow below; never a border, divider or coloured bottom edge), the role radii
+`--radius-surface`/`-hero`/`-row`/`-tile`/`-field`/`-capsule`, cream `--color-face` with
+`--color-face-ink`, `--color-answer-1…4`, and a press of `--press-scale` (`--press-scale-row` for
+rows) over `--duration-press`. The TV reads the same values from `nativeTokens`; the pieces share
+names on both (`components`: stage, card, heroCard, capsule, answerTile, seat).
+
 Sizes with a job have a component token in `@partyround/ui/foundation.css`; prefer it to the
 primitive: `--control-height-*` and `--control-radius` for anything you tap or type in,
 `--card-radius`/`--card-padding`/`--card-gap` for surfaces, `--field-gap`/`--form-gap` for forms,
