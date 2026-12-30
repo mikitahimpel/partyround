@@ -1,5 +1,6 @@
 <script lang="ts">
   import { PublicSection } from "$lib/components/layout";
+  import FeatureCard from "./cards/feature-card.svelte";
   import SectionHeading from "./section-heading.svelte";
 
   type Step = {
@@ -22,24 +23,15 @@
   <SectionHeading id="how-it-plays-title" {kicker} {title} />
   <ol class="how-it-plays__grid">
     {#each steps as step (step.title)}
-      <li class="how-it-plays__card">
-        <div class="how-it-plays__media" aria-hidden="true">
-          <picture>
-            {#if step.webpImage}
-              <source srcset={step.webpImage} type="image/webp" />
-            {/if}
-            <img
-              src={step.image}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              width="1024"
-              height="1024"
-            />
-          </picture>
-        </div>
-        <h3>{step.title}</h3>
-        <p>{step.copy}</p>
+      <li>
+        <FeatureCard
+          image={step.image}
+          webpImage={step.webpImage}
+          title={step.title}
+          layout="stack"
+        >
+          {step.copy}
+        </FeatureCard>
       </li>
     {/each}
   </ol>
@@ -60,57 +52,14 @@
     list-style: none;
   }
 
+  /* The card fills its cell, so cards in a row share one height. */
+  .how-it-plays__grid > li {
+    display: grid;
+  }
+
   @media (min-width: 768px) {
     .how-it-plays__grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-
-  .how-it-plays__card {
-    display: grid;
-    align-content: start;
-    gap: var(--space-2);
-    padding: var(--card-media-inset) var(--card-media-inset) var(--space-5);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-radius);
-  }
-
-  .how-it-plays__media {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    margin-bottom: var(--space-3);
-    overflow: hidden;
-    background: var(--color-stage);
-    border-radius: var(--card-media-radius);
-  }
-
-  .how-it-plays__media picture {
-    position: absolute;
-    inset: var(--space-3);
-  }
-
-  .how-it-plays__media img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  h3,
-  p {
-    margin: 0;
-    padding-inline: var(--space-2);
-  }
-
-  h3 {
-    font-size: var(--text-title-3);
-    font-weight: var(--text-title-3--font-weight);
-    letter-spacing: var(--text-title-3--letter-spacing);
-  }
-
-  p {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-body);
-    line-height: var(--leading-relaxed);
   }
 </style>

@@ -2,9 +2,6 @@
   import { localeHref } from "$lib/core";
   import { page } from "$app/state";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
-  import Gamepad2 from "@lucide/svelte/icons/gamepad-2";
-  import Link from "@lucide/svelte/icons/link";
-  import Users from "@lucide/svelte/icons/users";
   import Seo from "$lib/components/seo.svelte";
   import { PublicStage } from "$lib/components/layout";
   import {
@@ -72,10 +69,10 @@
   </PageHero>
 
   <FeatureGrid>
-    <FeatureCard icon={Link} title={m.landing_partygames_feature1_title()}>
+    <FeatureCard image="/images/props/invite-code-tile.png" webpImage="/images/props/invite-code-tile.webp" title={m.landing_partygames_feature1_title()}>
       {m.landing_partygames_feature1_copy()}
     </FeatureCard>
-    <FeatureCard icon={Gamepad2} title={m.landing_partygames_feature2_title()}>
+    <FeatureCard image="/images/props/mystery-role-token.png" webpImage="/images/props/mystery-role-token.webp" title={m.landing_partygames_feature2_title()}>
       {m.landing_partygames_feature2_copy_before()}
       <a href={localeHref("/who-am-i-game-online")}>{m.landing_partygames_feature2_link_whoami()}</a
       >{m.landing_partygames_feature2_copy_middle()}
@@ -84,7 +81,7 @@
       <a href={localeHref("/category-quiz-game")}>{m.landing_partygames_feature2_link_board({ name: boardName() })}</a
       >{m.landing_partygames_feature2_copy_after()}
     </FeatureCard>
-    <FeatureCard icon={Users} title={m.landing_partygames_feature3_title()}>
+    <FeatureCard image="/images/props/player-name-token.png" webpImage="/images/props/player-name-token.webp" title={m.landing_partygames_feature3_title()}>
       {m.landing_partygames_feature3_copy()}
     </FeatureCard>
   </FeatureGrid>

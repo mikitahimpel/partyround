@@ -56,9 +56,8 @@
     overflow: hidden;
     padding: clamp(var(--card-padding), 5vw, var(--space-12));
     background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-radius);
-    box-shadow: var(--shadow-edge), var(--shadow-sm);
+    border-radius: var(--card-radius-hero);
+    box-shadow: var(--card-elevation-hero);
   }
 
   @media (min-width: 900px) {

@@ -46,6 +46,7 @@
   }
 
   .faq-section__list {
-    border-top: 1px solid var(--color-border);
+    display: grid;
+    gap: var(--space-3);
   }
 </style>
