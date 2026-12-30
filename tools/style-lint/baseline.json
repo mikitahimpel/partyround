@@ -31,6 +31,9 @@
   "platforms/web/app/src/lib/modules/auth/guest-join-form/guest-join-form.svelte": {
     "raw-size": 1
   },
+  "platforms/web/app/src/lib/modules/claude/claude-chat-scene.svelte": {
+    "surface-in-surface": 3
+  },
   "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
     "border": 1,
     "raw-size": 1
@@ -278,6 +281,9 @@
   },
   "platforms/web/app/src/lib/modules/landing/proof-strip.svelte": {
     "border": 2
+  },
+  "platforms/web/app/src/lib/modules/library/ai-guide.svelte": {
+    "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/library/editor/board-fields.svelte": {
     "border": 1
