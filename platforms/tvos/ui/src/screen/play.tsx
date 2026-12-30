@@ -2,6 +2,7 @@ import { Block, StageScreen } from "@partyround/game-sdk/screen";
 import {
   boardRows,
   rankedRows,
+  resultNoteColor,
   stageColors,
   standingsBoard,
   type Seats,
@@ -88,7 +89,7 @@ export function ResultsScreen({ screen, seats }: ScreenProps<Results>) {
               <StageText role="body" numberOfLines={1} style={styles.grow}>
                 {row.text}
               </StageText>
-              <StageText role="body" color={stageColors.live}>
+              <StageText role="body" color={resultNoteColor(row.tone)}>
                 {row.note}
               </StageText>
             </View>

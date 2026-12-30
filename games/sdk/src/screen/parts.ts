@@ -79,10 +79,15 @@ export interface Award {
 }
 
 /** A numbered line in a summary: a question and how many got it right. */
+/** Whether a result's note tells of a right or a wrong answer; it colours the note. */
+export type ResultTone = "right" | "wrong";
+
 export interface ResultRow {
   readonly number: number;
   readonly text: string;
   readonly note: string;
+  /** A note without a tone reads as right, like a quiz's correct answer. */
+  readonly tone?: ResultTone;
 }
 
 /** An unnumbered line over a summary's rows: what they answer, and its answer. */
