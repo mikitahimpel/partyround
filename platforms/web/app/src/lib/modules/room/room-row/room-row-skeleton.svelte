@@ -12,13 +12,14 @@
 </div>
 
 <style>
+  /* A Row's geometry: its media column, its height and its text on the card's padding edge. */
   .room-row-skeleton {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-3);
+    grid-template-columns: var(--row-media-size) minmax(0, 1fr) auto;
+    column-gap: var(--row-gap);
     align-items: center;
     min-height: var(--row-height);
-    padding: var(--space-2) var(--card-padding);
+    padding-block: var(--space-2);
   }
 
   .room-row-skeleton__text {
