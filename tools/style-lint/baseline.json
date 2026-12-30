@@ -32,20 +32,14 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/claude/claude-chat-scene.svelte": {
-    "surface-in-surface": 3
+    "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
     "border": 1,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/dashboard/dashboard-rooms.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/dashboard/dashboard-stats.svelte": {
     "border": 2
-  },
-  "platforms/web/app/src/lib/modules/dashboard/prepare-card.svelte": {
-    "border": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/catalog-section.svelte": {
     "border": 1
@@ -324,27 +318,14 @@
     "border": 3,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/library/nights/night-card.svelte": {
-    "border": 2
-  },
-  "platforms/web/app/src/lib/modules/library/pack-card.svelte": {
-    "border": 2
-  },
   "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
     "border": 3,
     "raw-size": 2
   },
-  "platforms/web/app/src/lib/modules/library/tile-grid.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/room/room-frame/room-load-error.svelte": {
     "border": 1
   },
-  "platforms/web/app/src/lib/modules/room/room-loading-state.svelte": {
-    "border": 3
-  },
   "platforms/web/app/src/lib/modules/room/room-row/room-row.svelte": {
-    "border": 2,
     "raw-size": 1
   },
   "platforms/web/app/src/routes/app/library/new/+page.svelte": {
