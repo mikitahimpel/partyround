@@ -97,9 +97,9 @@
     background: var(--color-fill);
   }
 
-  a.room-row:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: -2px;
+  /* A row sits flush in its card, so its ring is drawn inside. */
+  a.room-row {
+    --focus-ring-offset: var(--focus-ring-inset);
   }
 
   @media (hover: hover) and (pointer: fine) {

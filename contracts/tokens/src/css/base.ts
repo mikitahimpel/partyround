@@ -3,7 +3,7 @@ import { answerColors, stage } from "../color/stage.ts";
 import { toCss, withAlpha } from "../color/oklch.ts";
 import { durations, easings, springs, cubicBezierCss } from "../motion/motion.ts";
 import { springSettleMs, springToCssEasing } from "../motion/spring.ts";
-import { press, shapes } from "../material.ts";
+import { focusRing, press, shapes } from "../material.ts";
 import { radii } from "../radius.ts";
 import { spacingPx, spacingSteps, SPACING_UNIT_PX } from "../spacing.ts";
 import { fontFamilies, fontWeights, typeScale, type TypeStyle } from "../typography.ts";
@@ -56,6 +56,13 @@ function pressDeclarations(): ReadonlyArray<Declaration> {
     ["press-scale", String(press.scale)],
     ["press-scale-row", String(press.rowScale)],
     ["duration-press", `${press.durationMs}ms`],
+  ];
+}
+
+function focusDeclarations(): ReadonlyArray<Declaration> {
+  return [
+    ["focus-ring-width", px(focusRing.widthPx)],
+    ["focus-ring-offset", px(focusRing.offsetPx)],
   ];
 }
 
@@ -112,5 +119,6 @@ export function baseDeclarations(): ReadonlyArray<Declaration> {
     ...shapeDeclarations(),
     ...motionDeclarations(),
     ...pressDeclarations(),
+    ...focusDeclarations(),
   ];
 }

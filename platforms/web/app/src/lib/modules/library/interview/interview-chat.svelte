@@ -338,10 +338,6 @@
     transform: scale(0.97);
   }
 
-  .chat__choice:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
 
   @media (hover: hover) and (pointer: fine) {
     .chat__choice:hover {

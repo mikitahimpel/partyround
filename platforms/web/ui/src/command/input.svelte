@@ -43,6 +43,7 @@
     width: var(--space-4);
     height: var(--space-4);
     color: var(--color-foreground-subtle);
+    transition: color var(--duration-fast) ease;
   }
   :global(.ui-command-input) {
     flex: 1;
@@ -53,7 +54,10 @@
     color: var(--color-foreground);
     font-size: var(--text-body-lg);
     letter-spacing: var(--text-body-lg--letter-spacing);
-    outline: none;
+  }
+  /* The palette's field takes no ring (see foundation.css): its icon lights up instead. */
+  .ui-command-input-row:focus-within :global(.ui-command-input-icon) {
+    color: var(--color-foreground);
   }
   :global(.ui-command-input::placeholder) {
     color: var(--color-foreground-subtle);

@@ -101,10 +101,6 @@
     cursor: pointer;
   }
 
-  .plan__see-all:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
 
   .plan {
     display: grid;

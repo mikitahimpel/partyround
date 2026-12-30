@@ -34,6 +34,8 @@
   --face-elevation-pressed: var(--elevation-pressed);
   /* A field is a well cut into its card: darker, lit from inside at the top. */
   --field-well: var(--elevation-well);
+  /* A focused well lifts a shade, so focus shows where the ring is left out (in a sheet). */
+  --field-focus-fill: color-mix(in oklch, var(--color-surface-sunken), var(--color-foreground) 6%);
   --pill-radius: var(--radius-full);
   --badge-radius: var(--radius-capsule);
 
@@ -103,9 +105,20 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* The one focus ring. An outline follows the element's own radius, so a capsule gets a capsule
+   ring; a control packed into a track or card row sets `--focus-ring-offset` to
+   `var(--focus-ring-inset)` and draws it inside. */
+:root {
+  --focus-ring-inset: calc(-1 * var(--focus-ring-width));
+}
 :focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--color-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+/* A field in a palette or sheet is where typing goes the moment it opens: a ring there would
+   run into the sheet's own edge. Its caret, and the fill it takes, show the focus instead. */
+:where([role="dialog"]) :where(input, textarea):focus-visible {
+  outline: none;
 }
 
 ::selection {

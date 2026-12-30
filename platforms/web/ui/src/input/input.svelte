@@ -61,7 +61,6 @@
     color: var(--color-foreground);
     font-size: var(--text-body);
     letter-spacing: var(--text-body--letter-spacing);
-    outline: none;
     transition:
       box-shadow var(--duration-fast) ease,
       background-color var(--duration-fast) ease;
@@ -76,9 +75,7 @@
     background: var(--color-accent-soft);
   }
   .input:focus-visible {
-    box-shadow:
-      var(--field-well),
-      0 0 0 2px var(--color-ring);
+    background-color: var(--field-focus-fill);
   }
   .input:disabled {
     cursor: not-allowed;

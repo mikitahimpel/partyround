@@ -95,6 +95,8 @@
     }
   }
   :global(.segmented__item) {
+    /* Items fill the track edge to edge, so the ring is drawn inside. */
+    --focus-ring-offset: var(--focus-ring-inset);
     min-width: 0;
     padding: 0 var(--space-3);
     border: 0;
@@ -118,10 +120,6 @@
     :global(.segmented__item:not([data-state="checked"]):not([data-disabled]):hover) {
       color: var(--color-foreground);
     }
-  }
-  :global(.segmented__item:focus-visible) {
-    outline: 2px solid var(--color-ring);
-    outline-offset: -2px;
   }
   :global(.segmented__item[data-disabled]) {
     cursor: not-allowed;
