@@ -75,3 +75,53 @@ export function toHex(color: Oklch): string {
   }
   return `#${rgb}${toByteHex(color.alpha)}`;
 }
+
+const HEX_COLOR = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i;
+const HUE_TURN = 360;
+// Below this chroma a colour is grey and its hue is noise; it is stored as 0.
+const ACHROMATIC_CHROMA = 1e-6;
+
+function gammaDecode(encoded: number): number {
+  if (encoded <= SRGB_LINEAR_LIMIT * SRGB_LINEAR_SLOPE) {
+    return encoded / SRGB_LINEAR_SLOPE;
+  }
+  return ((encoded + SRGB_OFFSET) / (1 + SRGB_OFFSET)) ** SRGB_GAMMA;
+}
+
+function byteAt(hex: string, index: number): number {
+  return Number.parseInt(hex.slice(index, index + 2), 16) / BYTE_MAX;
+}
+
+// The inverse matrices of `oklabToLinearSrgb`, from the same reference.
+function linearSrgbToOklab([red, green, blue]: LinearRgb): LinearRgb {
+  const long = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+  const medium = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+  const short = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+  return [
+    0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short,
+    1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short,
+    0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short,
+  ];
+}
+
+/**
+ * The OKLCH colour of an sRGB hex, for palettes first drawn in hex (the TV's stage). Kept at
+ * full precision, so `toHex(fromHex(hex))` gives the same hex back.
+ */
+export function fromHex(hex: string): Oklch {
+  const match = HEX_COLOR.exec(hex);
+  if (match === null) {
+    throw new Error(`Not a #rrggbb or #rrggbbaa colour: ${hex}`);
+  }
+  const rgb = match[1];
+  const linear: LinearRgb = [
+    gammaDecode(byteAt(rgb, 0)),
+    gammaDecode(byteAt(rgb, 2)),
+    gammaDecode(byteAt(rgb, 4)),
+  ];
+  const [lightness, a, b] = linearSrgbToOklab(linear);
+  const chroma = Math.hypot(a, b);
+  const hue = chroma < ACHROMATIC_CHROMA ? 0 : (Math.atan2(b, a) * 180) / Math.PI;
+  const alpha = match[2] === undefined ? OPAQUE : byteAt(match[2], 0);
+  return { l: lightness, c: chroma, h: (hue + HUE_TURN) % HUE_TURN, alpha };
+}

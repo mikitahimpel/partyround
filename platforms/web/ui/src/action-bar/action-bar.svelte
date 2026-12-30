@@ -33,26 +33,26 @@
     padding-block: var(--action-bar-padding)
       calc(var(--action-bar-padding) + env(safe-area-inset-bottom, 0px));
   }
-  /* The bar's background and top border run to the window edges while its content stays on the
-     column, so the buttons line up with the fields. A spread shadow, clipped to the bar's height,
-     paints past the column without adding horizontal scroll the way a wider box would. */
-  .action-bar::before,
-  .action-bar::after {
+  /* The bar is a translucent material running to the window edges while its content stays on
+     the column, so the buttons line up with the fields. Content fades in under its top edge
+     instead of meeting a hairline. Inset past the column on both sides, clipped to the window by
+     the page, so it adds no horizontal scroll. */
+  .action-bar::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0;
-    clip-path: inset(0 -100vmax);
+    inset: calc(-1 * var(--space-6)) -100vmax 0;
+    background: var(--material-bar);
+    -webkit-backdrop-filter: var(--material-blur);
+    backdrop-filter: var(--material-blur);
+    mask-image: linear-gradient(to bottom, transparent, black var(--space-6));
   }
-  .action-bar::before {
-    background: var(--color-background);
-    box-shadow: 0 0 0 100vmax var(--color-background);
-  }
-  .action-bar::after {
-    bottom: auto;
-    height: 1px;
-    background: var(--color-border);
-    box-shadow: 0 0 0 100vmax var(--color-border);
+  @media (prefers-reduced-transparency: reduce) {
+    .action-bar::before {
+      background: var(--color-background);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
   .action-bar__secondary {
     display: flex;

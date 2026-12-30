@@ -17,7 +17,6 @@
     gap: var(--space-2_5);
     margin: 0;
     padding: var(--space-3) var(--space-3_5);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-nested-radius);
     background: var(--color-fill);
     color: var(--color-foreground-muted);

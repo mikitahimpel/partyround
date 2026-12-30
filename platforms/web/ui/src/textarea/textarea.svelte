@@ -19,17 +19,18 @@
 ></textarea>
 
 <style>
-  /* Shares the input's border, fill, radius and focus ring; its padding puts the first line where
-     a single-line input puts its text. */
+  /* Shares the input's well and focus ring; a capsule can't hold several lines, so it takes the
+     field radius. Its padding puts the first line where a single-line input puts its text. */
   .textarea {
     display: block;
     width: 100%;
     min-width: 0;
     min-height: calc(var(--control-height-md) * 2);
     padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--control-radius);
-    background: var(--color-fill);
+    border: 0;
+    border-radius: var(--field-radius);
+    background: var(--color-surface-sunken);
+    box-shadow: var(--field-well);
     color: var(--color-foreground);
     font: inherit;
     font-size: var(--text-body);
@@ -38,30 +39,25 @@
     resize: vertical;
     outline: none;
     transition:
-      border-color var(--duration-fast) ease,
       box-shadow var(--duration-fast) ease,
       background-color var(--duration-fast) ease;
   }
   .textarea::placeholder {
     color: var(--color-foreground-subtle);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .textarea:hover {
-      border-color: var(--color-border-strong);
-    }
-  }
   .textarea:focus-visible {
-    border-color: var(--color-accent);
-    background: transparent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow:
+      var(--field-well),
+      0 0 0 2px var(--color-ring);
   }
   .textarea:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
   .textarea[aria-invalid="true"] {
-    border-color: var(--color-danger);
-    box-shadow: 0 0 0 3px var(--color-danger-soft);
+    box-shadow:
+      var(--field-well),
+      0 0 0 2px var(--color-danger);
   }
   /* 16px text stops iOS Safari from zooming into a focused field. */
   @media (pointer: coarse) {

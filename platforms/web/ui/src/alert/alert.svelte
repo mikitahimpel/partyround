@@ -16,7 +16,6 @@
 <style>
   .app-alert {
     padding: var(--space-3) var(--space-3_5);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-nested-radius);
     background: var(--color-fill);
     color: var(--color-foreground-muted);
@@ -24,7 +23,6 @@
     line-height: var(--text-body--line-height);
   }
   .app-alert--error {
-    border-color: transparent;
     background: var(--color-danger-soft);
     color: var(--color-danger-text);
   }

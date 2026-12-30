@@ -76,10 +76,21 @@ Design tokens come from `@partyround/tokens` (generated `tokens.css`, loaded thr
 `--muted-foreground` are legacy aliases. Change a token in the package and run its `generate`
 script, never in `app.css`.
 
+The web and the Apple TV share one design source: surfaces stand on `--elevation-surface`,
+`--elevation-raised`, `--elevation-face` and `--elevation-pressed` (light along the top edge and
+a soft shadow below; never a border, divider or coloured bottom edge), the role radii
+`--radius-surface`/`-hero`/`-row`/`-tile`/`-field`/`-capsule`, cream `--color-face` with
+`--color-face-ink`, `--color-answer-1…4`, and a press of `--press-scale` (`--press-scale-row` for
+rows) over `--duration-press`. The TV reads the same values from `nativeTokens`; the pieces share
+names on both (`components`: stage, card, heroCard, capsule, answerTile, seat).
+
 Sizes with a job have a component token in `@partyround/ui/foundation.css`; prefer it to the
 primitive: `--control-height-*` and `--control-radius` for anything you tap or type in,
 `--card-radius`/`--card-padding`/`--card-gap` for surfaces, `--field-gap`/`--form-gap` for forms,
-`--page-*` for page insets and `--row-height` for list rows. Build forms from `Field`, cards from
+`--page-*` for page insets and `--row-height` for list rows. Raised things take `--card-elevation`,
+`--card-elevation-hero` or `--face-elevation`, never a border. Arrivals use `enter`/`exit` and
+`staggerDelay` from `@partyround/ui/motion` (token springs, a crossfade under Reduce Motion);
+pressables shrink by `--press-scale` and release with `--press-release`. Build forms from `Field`, cards from
 `Section`, blocks that load from `StateFrame` with `EmptyState`, and page actions with
 `ActionBar`. `src/style-tokens.test.ts` fails on a raw radius or colour in a `<style>` block.
 
@@ -87,6 +98,7 @@ primitive: `--control-height-*` and `--control-radius` for anything you tap or t
 
 - Element resets (`*`, `html`, `body`, form controls, links)
 - `@font-face`, `@keyframes`, `prefers-reduced-motion`
+- The page transition (`::view-transition-*`, started by `onNavigate` in the root layout)
 - The `.font-clash` utility
 
 When markup needs to be reused with the same styles, extract a small wrapper component that owns the styles, rather than introducing a shared global class. Examples: `PublicStage`/`PublicHeader`/`BrandLockup`/`PublicKicker`/`DisplayTitle`/`DisplayCopy`/`PublicPanel` (page chrome), `RoomFrame`/`RoomStatusBand` (room chrome), `GamePhase`/`GamePhaseHeader`/`PresenceRail` (game scaffolding), `StageLayout`/`SubmitBar` (quiz phases), `Alert`/`LoadingState` (status messages), `AuthPanel` (auth forms), `FaqCard` (landing pages), `AnswerOptionButton` (quiz controls), `RoomRowSkeleton` (dashboard loading state).

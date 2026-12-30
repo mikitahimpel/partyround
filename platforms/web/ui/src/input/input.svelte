@@ -53,16 +53,16 @@
     width: 100%;
     min-width: 0;
     height: var(--input-height);
-    padding: 0 var(--space-3);
-    border: 1px solid var(--color-border);
+    padding: 0 var(--space-4);
+    border: 0;
     border-radius: var(--control-radius);
-    background: var(--color-fill);
+    background: var(--color-surface-sunken);
+    box-shadow: var(--field-well);
     color: var(--color-foreground);
     font-size: var(--text-body);
     letter-spacing: var(--text-body--letter-spacing);
     outline: none;
     transition:
-      border-color var(--duration-fast) ease,
       box-shadow var(--duration-fast) ease,
       background-color var(--duration-fast) ease;
   }
@@ -75,23 +75,19 @@
   .input::selection {
     background: var(--color-accent-soft);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .input:hover {
-      border-color: var(--color-border-strong);
-    }
-  }
   .input:focus-visible {
-    border-color: var(--color-accent);
-    background: transparent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow:
+      var(--field-well),
+      0 0 0 2px var(--color-ring);
   }
   .input:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
   .input[aria-invalid="true"] {
-    border-color: var(--color-danger);
-    box-shadow: 0 0 0 3px var(--color-danger-soft);
+    box-shadow:
+      var(--field-well),
+      0 0 0 2px var(--color-danger);
   }
   .input[type="number"] {
     font-variant-numeric: tabular-nums;

@@ -33,8 +33,13 @@ This app only draws them:
 
 The TV follows the approved 1920×1080 mockups (issue #140) and the website's 3D props:
 
-- Palette and type sizes live in `@partyround/display-model` (`stageColors`, `stageType`), the
-  springs in `@partyround/tvos-ui` (`stage/motion.ts`); every animation respects Reduce Motion.
+- The stage palette, materials (top-edge light and soft shadow as `boxShadow`), radii, press and
+  springs come from `nativeTokens` in `@partyround/tokens`, the same source as the web's
+  `tokens.css`; `contracts/tokens/src/native/platforms.test.ts` checks both outputs agree.
+  Components and states share the web's names (`components`: stage, card, heroCard, capsule,
+  answerTile, seat). Type sizes live in `@partyround/display-model` (`stageType`), the
+  Reanimated presets in `@partyround/tvos-ui` (`stage/motion.ts`); every animation respects
+  Reduce Motion. The system font and system controls and dialogs stay tvOS's own.
 - Each game has a colour pair (`gameColors` in `@partyround/tokens`) and an enamel token, and
   PartyRound its logo: the site's three circles on a dark tile, given volume. `<Mark name size>` draws them from
   `client/display/model/assets/marks`, built by
