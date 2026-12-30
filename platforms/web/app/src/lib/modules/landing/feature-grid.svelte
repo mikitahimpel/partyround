@@ -18,7 +18,7 @@
   :global(.feature-grid) {
     display: grid;
     gap: var(--space-4);
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--public-section-gap);
   }
 
   @media (min-width: 768px) {

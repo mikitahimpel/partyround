@@ -34,7 +34,7 @@
   :global(.faq-section) {
     display: grid;
     gap: var(--space-8);
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--public-section-gap);
   }
 
   /* One column under the heading, at a reading width: beside the heading, the list left an

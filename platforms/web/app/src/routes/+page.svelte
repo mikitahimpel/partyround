@@ -49,9 +49,24 @@
   ]);
 
   const proofPoints = $derived([
-    { value: m.landing_home_proof_1_value(), label: m.landing_home_proof_1_label() },
-    { value: m.landing_home_proof_2_value(), label: m.landing_home_proof_2_label({ name: boardName() }) },
-    { value: m.landing_home_proof_3_value(), label: m.landing_home_proof_3_label() },
+    {
+      value: m.landing_home_proof_1_value(),
+      label: m.landing_home_proof_1_label(),
+      image: "/images/props/lobby-invite-stage.png",
+      webpImage: "/images/props/lobby-invite-stage.webp",
+    },
+    {
+      value: m.landing_home_proof_2_value(),
+      label: m.landing_home_proof_2_label({ name: boardName() }),
+      image: "/images/props/game-props-collage.png",
+      webpImage: "/images/props/game-props-collage.webp",
+    },
+    {
+      value: m.landing_home_proof_3_value(),
+      label: m.landing_home_proof_3_label(),
+      image: "/images/props/mystery-role-token.png",
+      webpImage: "/images/props/mystery-role-token.webp",
+    },
   ]);
 
   const steps = $derived([
