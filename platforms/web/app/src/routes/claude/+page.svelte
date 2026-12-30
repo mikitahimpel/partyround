@@ -2,9 +2,6 @@
   import { page } from "$app/state";
   import { localeHref } from "$lib/core";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
-  import CalendarDays from "@lucide/svelte/icons/calendar-days";
-  import DoorOpen from "@lucide/svelte/icons/door-open";
-  import PenLine from "@lucide/svelte/icons/pen-line";
   import Seo from "$lib/components/seo.svelte";
   import { PublicPanel, PublicSection, PublicStage } from "$lib/components/layout";
   import {
@@ -63,13 +60,13 @@
   </PageHero>
 
   <FeatureGrid label={m.claude_can_title()}>
-    <FeatureCard icon={PenLine} title={m.claude_can_packs_title()}>
+    <FeatureCard image="/images/props/question-card-stack.png" webpImage="/images/props/question-card-stack.webp" title={m.claude_can_packs_title()}>
       {m.claude_can_packs_copy()}
     </FeatureCard>
-    <FeatureCard icon={CalendarDays} title={m.claude_can_nights_title()}>
+    <FeatureCard image="/images/props/timer-puck.png" webpImage="/images/props/timer-puck.webp" title={m.claude_can_nights_title()}>
       {m.claude_can_nights_copy()}
     </FeatureCard>
-    <FeatureCard icon={DoorOpen} title={m.claude_can_start_title()}>
+    <FeatureCard image="/images/props/invite-code-tile.png" webpImage="/images/props/invite-code-tile.webp" title={m.claude_can_start_title()}>
       {m.claude_can_start_copy()}
     </FeatureCard>
   </FeatureGrid>
@@ -141,12 +138,14 @@
   @media (min-width: 1024px) {
     .claude-connect__ways {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
+      align-items: stretch;
     }
   }
 
+  /* The steps sit at the top of a card stretched to its neighbour's height. */
   :global(.claude-connect__way) {
     display: grid;
+    align-content: start;
     gap: var(--space-4);
     min-width: 0;
     padding: var(--card-padding);

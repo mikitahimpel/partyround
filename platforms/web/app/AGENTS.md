@@ -94,7 +94,9 @@ primitive: `--control-height-*` and `--control-radius` for anything you tap or t
 `--page-*` for page insets and `--row-height` for list rows. Raised things take `--card-elevation`,
 `--card-elevation-hero` or `--face-elevation`, never a border. Arrivals use `enter`/`exit` and
 `staggerDelay` from `@partyround/ui/motion` (token springs, a crossfade under Reduce Motion);
-pressables shrink by `--press-scale` and release with `--press-release`. Build forms from
+a public page's sections arrive on scroll through `reveal` (`PublicSection` attaches it; mark
+the pieces that follow one another `data-reveal`), and a link card's picture may lean toward
+the pointer with `pointerParallax`; pressables shrink by `--press-scale` and release with `--press-release`. Build forms from
 `Field`, cards from `Section`, blocks that load from `StateFrame` with `EmptyState`, page actions
 with `ActionBar`, and a form card's own actions with `Section`'s `footer`.
 `tools/style-lint` (in `pnpm vpr check`) holds every `.svelte` file here to this: padding,

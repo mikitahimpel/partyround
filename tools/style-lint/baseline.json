@@ -8,17 +8,8 @@
   "platforms/web/app/src/lib/components/layout/brand-lockup.svelte": {
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/components/layout/public-footer.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/components/layout/public-header.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/components/layout/public-kicker.svelte": {
     "raw-size": 1
-  },
-  "platforms/web/app/src/lib/components/layout/public-panel.svelte": {
-    "border": 1
   },
   "platforms/web/app/src/lib/modules/auth/consent-panel/consent-panel.svelte": {
     "border": 1,
@@ -60,7 +51,6 @@
     "border": 1
   },
   "platforms/web/app/src/lib/modules/display/browser/display-chrome.svelte": {
-    "border": 2,
     "focus-ring": 1
   },
   "platforms/web/app/src/lib/modules/display/host/pair-display-dialog.svelte": {
@@ -86,26 +76,16 @@
   "platforms/web/app/src/lib/modules/display/kit/prop-moment.svelte": {
     "raw-spacing": 3
   },
-  "platforms/web/app/src/lib/modules/display/kit/seat-chip.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/modules/display/kit/stage-card.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/display/screen/choice-cards.svelte": {
     "raw-spacing": 3
   },
   "platforms/web/app/src/lib/modules/display/screen/choice-pills.svelte": {
     "raw-spacing": 1
   },
-  "platforms/web/app/src/lib/modules/display/screen/deal.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/display/screen/footer-row.svelte": {
     "raw-spacing": 1
   },
   "platforms/web/app/src/lib/modules/display/screen/grid.svelte": {
-    "border": 3,
     "focus-ring": 1
   },
   "platforms/web/app/src/lib/modules/display/screen/heading-row.svelte": {
@@ -118,9 +98,6 @@
     "raw-size": 1,
     "raw-spacing": 2
   },
-  "platforms/web/app/src/lib/modules/display/screen/results-screen.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/display/screen/showcase-screen.svelte": {
     "raw-spacing": 3
   },
@@ -128,13 +105,9 @@
     "raw-spacing": 2
   },
   "platforms/web/app/src/lib/modules/display/screens/host-bar.svelte": {
-    "border": 3,
     "focus-ring": 1,
     "raw-size": 2,
     "raw-spacing": 2
-  },
-  "platforms/web/app/src/lib/modules/display/screens/lobby-stage.svelte": {
-    "border": 1
   },
   "platforms/web/app/src/lib/modules/display/screens/pairing-screen.svelte": {
     "raw-spacing": 5
@@ -231,34 +204,10 @@
     "border": 2
   },
   "platforms/web/app/src/lib/modules/landing/cards/faq-card.svelte": {
-    "border": 1,
-    "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/cards/feature-card.svelte": {
-    "border": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/landing/cards/live-room-chip.svelte": {
     "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/cards/mode-card.svelte": {
-    "border": 2
-  },
-  "platforms/web/app/src/lib/modules/landing/cta-band.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/faq-section.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/how-it-plays-section.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/made-for-section.svelte": {
-    "border": 3,
-    "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/proof-strip.svelte": {
-    "border": 2
   },
   "platforms/web/app/src/lib/modules/library/ai-guide.svelte": {
     "raw-size": 1

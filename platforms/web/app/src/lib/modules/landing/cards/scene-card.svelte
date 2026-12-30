@@ -58,7 +58,7 @@
   .scene-card {
     position: relative;
     --scene-card-ratio: 1.07;
-    --scene-card-radius: var(--radius-2xl);
+    --scene-card-radius: var(--card-radius-hero);
     width: 100%;
     aspect-ratio: var(--scene-card-ratio);
     overflow: hidden;

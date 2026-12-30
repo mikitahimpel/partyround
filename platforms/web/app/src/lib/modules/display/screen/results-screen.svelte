@@ -10,6 +10,7 @@
   import Prop from "../kit/prop.svelte";
   import StageText from "../kit/stage-text.svelte";
   import StandingPill from "../kit/standing-pill.svelte";
+  import { materialCss } from "../kit/material";
 
   const PROP_BOX = { width: 240, height: 240 };
   const STANDING_ROWS = 5;
@@ -40,7 +41,7 @@
       {#each screen.rows as row (row.number)}
         <div
           class="row"
-          style="border-color: {stageColors.cardBorder}; background: {stageColors.card}"
+          style="box-shadow: {materialCss('surface')}; background: {stageColors.card}"
         >
           <StageText role="label" color={stageColors.gold} style="width: 40px; font-weight: 900">
             {row.number}
@@ -99,7 +100,6 @@
     align-items: center;
     gap: 24px;
     padding: 24px 32px;
-    border: 2px solid;
     border-radius: 28px;
   }
 

@@ -3,6 +3,7 @@ import { stageColors } from "@partyround/display-model";
 import { StyleSheet, View } from "react-native";
 
 import { StageText } from "../stage/stage-text.tsx";
+import { materialShadow } from "../stage/material.tsx";
 
 // The same three columns and gutter as the word pills underneath (choices.tsx).
 const CARD_BASIS = "31%";
@@ -66,8 +67,7 @@ const styles = StyleSheet.create({
   dealt: { backgroundColor: stageColors.cream },
   pending: {
     backgroundColor: stageColors.card,
-    borderWidth: 2,
-    borderColor: stageColors.cardBorder,
+    boxShadow: materialShadow("surface"),
   },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   badge: {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reveal } from "@partyround/ui/motion";
+
   type ProofPoint = {
     readonly value: string;
     readonly label: string;
@@ -12,9 +14,9 @@
   let { label, points }: Props = $props();
 </script>
 
-<section class="proof-strip" aria-label={label}>
+<section class="proof-strip" aria-label={label} {@attach reveal()}>
   {#each points as point (point.value)}
-    <article>
+    <article data-reveal>
       <strong>{point.value}</strong>
       <span>{point.label}</span>
     </article>
@@ -22,8 +24,10 @@
 </section>
 
 <style>
+  /* Three facts set apart by space alone: no rule above or between them. */
   .proof-strip {
     display: grid;
+    gap: var(--space-6);
     width: min(100%, var(--public-content-width));
     margin: 0 auto var(--space-24);
     padding-inline: var(--public-gutter);
@@ -32,25 +36,14 @@
   @media (min-width: 720px) {
     .proof-strip {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-8);
     }
   }
 
   article {
     display: grid;
+    align-content: start;
     gap: var(--space-1);
-    padding: var(--space-5) 0;
-    border-top: 1px solid var(--color-border);
-  }
-
-  @media (min-width: 720px) {
-    article + article {
-      padding-left: var(--space-6);
-      border-left: 1px solid var(--color-border);
-    }
-
-    article {
-      padding-right: var(--space-6);
-    }
   }
 
   strong {

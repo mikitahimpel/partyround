@@ -254,6 +254,41 @@ describe("server hooks", { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
     expect(hooks.cookieLocaleRedirect(new URL("https://partyround.test/app/x"))).toBeUndefined();
   });
 
+  it("opens a public page in the language a guest chose before", async () => {
+    const hooks = await loadHooks(false);
+    const russian = "PARAGLIDE_LOCALE=ru";
+    expect(
+      hooks
+        .rememberedLocaleRedirect(new URL("https://partyround.test/"), russian)
+        ?.headers.get("location"),
+    ).toBe("/ru");
+    expect(
+      hooks
+        .rememberedLocaleRedirect(new URL("https://partyround.test/login?x=1"), russian)
+        ?.headers.get("location"),
+    ).toBe("/ru/login?x=1");
+  });
+
+  it("leaves addresses alone when nothing calls for another language", async () => {
+    const hooks = await loadHooks(false);
+    const at = (path: string) => new URL(`https://partyround.test${path}`);
+    expect(hooks.rememberedLocaleRedirect(at("/"), null)).toBeUndefined();
+    expect(hooks.rememberedLocaleRedirect(at("/"), "PARAGLIDE_LOCALE=en")).toBeUndefined();
+    expect(hooks.rememberedLocaleRedirect(at("/ru/login"), "PARAGLIDE_LOCALE=en")).toBeUndefined();
+    expect(
+      hooks.rememberedLocaleRedirect(at("/app/dashboard"), "PARAGLIDE_LOCALE=ru"),
+    ).toBeUndefined();
+    expect(hooks.rememberedLocaleRedirect(at("/join/ABC"), "PARAGLIDE_LOCALE=ru")).toBeUndefined();
+  });
+
+  it("keeps the language of a first visit to a prefixed page, never over a choice", async () => {
+    const hooks = await loadHooks(false);
+    const at = (path: string) => new URL(`https://partyround.test${path}`);
+    expect(hooks.firstVisitLocaleCookie(at("/ru"), null)).toMatch(/^PARAGLIDE_LOCALE=ru;/);
+    expect(hooks.firstVisitLocaleCookie(at("/ru"), "PARAGLIDE_LOCALE=en")).toBeUndefined();
+    expect(hooks.firstVisitLocaleCookie(at("/"), null)).toBeUndefined();
+  });
+
   it("sends a host who chose Russian in the app to the Russian login page", async () => {
     const hooks = await loadHooks(false);
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { PODIUM_LAST_RANK } from "@partyround/game-sdk";
   import { stageColors, totalPoints, type RankedRow } from "@partyround/display-model";
+  import AccentDot from "./accent-dot.svelte";
   import FacePill, { inkOn, type PillFace } from "./face-pill.svelte";
   import StageText from "./stage-text.svelte";
 
@@ -15,9 +16,8 @@
   const isWinner = $derived(row.rank === 1);
 </script>
 
-<!-- One player's place: rank, name and score on a pill edged in their colour. -->
+<!-- One player's place: rank, their colour, name and score on a pill. -->
 <FacePill
-  edge={row.color}
   {face}
   radius={height / 2}
   style="display: flex; align-items: center; gap: 18px; padding: 0 28px; height: {height}px"
@@ -29,6 +29,7 @@
   >
     {row.rank}
   </StageText>
+  <AccentDot color={row.color} />
   <StageText role="label" color={ink} lines={1} style="flex: 1">{row.name}</StageText>
   <StageText role="label" color={ink} style="font-weight: 900">
     {totalPoints(row.score)}

@@ -37,15 +37,11 @@
     margin-bottom: var(--space-24);
   }
 
-  @media (min-width: 1024px) {
-    :global(.faq-section) {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      align-items: start;
-      gap: var(--space-16);
-    }
-  }
-
+  /* One column under the heading, at a reading width: beside the heading, the list left an
+     empty column under it. */
   .faq-section__list {
-    border-top: 1px solid var(--color-border);
+    display: grid;
+    max-width: var(--page-width-narrow);
+    gap: var(--space-3);
   }
 </style>

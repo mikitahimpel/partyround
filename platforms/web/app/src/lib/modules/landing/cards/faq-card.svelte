@@ -9,7 +9,7 @@
   let { question, children }: Props = $props();
 </script>
 
-<details class="faq-card">
+<details data-reveal class="faq-card">
   <summary>
     <span>{question}</span>
     <ChevronDown class="faq-card__chevron" aria-hidden="true" />
@@ -20,8 +20,12 @@
 </details>
 
 <style>
+  /* Each question is a row of its own, apart from the next by space, not by a rule. */
   .faq-card {
-    border-bottom: 1px solid var(--color-border);
+    padding-inline: var(--card-padding);
+    background: var(--color-surface);
+    border-radius: var(--card-nested-radius);
+    box-shadow: var(--card-elevation);
   }
 
   summary {
@@ -55,7 +59,7 @@
   }
 
   .faq-card__answer {
-    padding-bottom: var(--space-5);
+    padding-bottom: var(--space-6);
     color: var(--color-foreground-muted);
     font-size: var(--text-body-lg);
     line-height: var(--leading-relaxed);

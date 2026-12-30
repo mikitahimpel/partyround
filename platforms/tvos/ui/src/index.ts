@@ -5,7 +5,8 @@ export { GridPicksContext, type GridPick, type GridPicks } from "./screen/grid-p
 export * from "./theme/index.ts";
 export { Arrive } from "./stage/arrive.tsx";
 export { Eyebrow } from "./stage/eyebrow.tsx";
-export { FacePill, inkOn, type PillFace } from "./stage/face-pill.tsx";
+export { AccentDot, FacePill, inkOn, type PillFace } from "./stage/face-pill.tsx";
+export { Material, materialShadow } from "./stage/material.tsx";
 export {
   celebrateEnter,
   itemEnter,

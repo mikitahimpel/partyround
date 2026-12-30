@@ -17,7 +17,7 @@
 </script>
 
 <PublicSection class="cta-band" labelledby="cta-band-title">
-  <div class="cta-band__card">
+  <div class="cta-band__card" data-reveal>
     <div class="cta-band__copy">
       <PublicKicker>{kicker}</PublicKicker>
       <h2 id="cta-band-title">{title}</h2>
@@ -49,6 +49,7 @@
 </PublicSection>
 
 <style>
+  /* The corner grows with the padding, so text never sits closer to the curve than its radius. */
   .cta-band__card {
     display: grid;
     align-items: center;
@@ -56,9 +57,8 @@
     overflow: hidden;
     padding: clamp(var(--card-padding), 5vw, var(--space-12));
     background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-radius);
-    box-shadow: var(--shadow-edge), var(--shadow-sm);
+    border-radius: clamp(var(--card-radius), 5vw, var(--card-radius-hero));
+    box-shadow: var(--card-elevation-hero);
   }
 
   @media (min-width: 900px) {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Person } from "@partyround/game-sdk/screen";
   import { playerColor, seatName, stageColors, type Seats } from "@partyround/display-model";
+  import AccentDot from "../kit/accent-dot.svelte";
   import FacePill, { inkOn, type PillFace } from "../kit/face-pill.svelte";
   import StageText from "../kit/stage-text.svelte";
 
@@ -11,10 +12,10 @@
 
 <!-- A player and a note about them, cream once they are done. -->
 <FacePill
-  edge={playerColor(seats, person.playerId)}
   {face}
   style="display: flex; align-items: center; gap: 16px; height: 84px; padding: 0 28px"
 >
+  <AccentDot color={playerColor(seats, person.playerId)} />
   <StageText role="chip" color={inkOn(face)} lines={1} style="flex-shrink: 1">
     {seatName(seats, person.playerId)}
   </StageText>
