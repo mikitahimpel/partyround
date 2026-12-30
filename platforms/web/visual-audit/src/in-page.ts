@@ -7,6 +7,7 @@
 export type AuditRule =
   | "page-error"
   | "horizontal-scroll"
+  | "long-word-overflow"
   | "row-height"
   | "text-inset"
   | "capsule-multiline"
@@ -71,7 +72,6 @@ export const measurePage = (): Measured => {
   const ALIGNMENT_TOLERANCE = 2;
 
   const findings: Array<PageFinding> = [];
-  const root = document.documentElement;
   const viewportWidth = window.innerWidth;
 
   const boxOf = (element: Element): Box => {
@@ -158,34 +158,6 @@ export const measurePage = (): Measured => {
     while (outer !== null && !isSurface(outer)) outer = outer.parentElement;
     return outer;
   };
-
-  // Horizontal scroll, or content cut off at the window's right edge.
-  if (root.scrollWidth > viewportWidth + TOLERANCE) {
-    push("horizontal-scroll", root, `page is ${root.scrollWidth}px wide in ${viewportWidth}px`);
-  }
-  const scrolls = (element: Element): boolean => {
-    for (
-      let node = element.parentElement;
-      node !== null && node !== root;
-      node = node.parentElement
-    ) {
-      const overflow = getComputedStyle(node).overflowX;
-      if (overflow === "auto" || overflow === "scroll" || overflow === "hidden") return true;
-    }
-    return false;
-  };
-  const hasOwnContent = (element: Element): boolean =>
-    [...element.childNodes].some(
-      (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
-    ) || ["IMG", "SVG", "INPUT", "BUTTON", "TEXTAREA", "SELECT"].includes(element.tagName);
-  const cut = all.filter((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.right > viewportWidth + TOLERANCE && hasOwnContent(element) && !scrolls(element);
-  });
-  for (const element of cut.filter((e) => !cut.includes(e.parentElement as Element)).slice(0, 5)) {
-    const right = Math.round(element.getBoundingClientRect().right);
-    push("horizontal-scroll", element, `content reaches ${right}px in ${viewportWidth}px`);
-  }
 
   // Controls side by side share one height.
   const CONTROL =
@@ -606,4 +578,74 @@ export const inspectFocus = (): FocusStop | null => {
     }
   }
   return stop(null);
+};
+
+/**
+ * Content past the window's right edge. `html` clips horizontal overflow, so the page's
+ * scrollWidth never shows it, yet the content is cut off (and iOS lets a finger pan to it):
+ * every element in `main` is measured against the window instead. An element inside a clipping
+ * or scrolling ancestor that itself ends inside the window is fine.
+ */
+export const measureOverflow = (rule: AuditRule): ReadonlyArray<PageFinding> => {
+  const TOLERANCE = 1;
+  // Overflow is reported at its outermost elements; this many are enough to find the cause.
+  const MAX_REPORTED = 5;
+  const width = document.documentElement.clientWidth;
+  const scope = document.querySelector("main") ?? document.body;
+  const describe = (target: Element): string => {
+    const parts: Array<string> = [];
+    let current: Element | null = target;
+    for (let depth = 0; current !== null && current !== document.body && depth < 4; depth++) {
+      const slot = current.getAttribute("data-slot");
+      const classes = [...current.classList]
+        .filter((name) => !name.startsWith("svelte-") && !/\d{3,}/.test(name))
+        .slice(0, 2);
+      const tag = current.tagName.toLowerCase();
+      parts.unshift(`${tag}${slot ? `[${slot}]` : ""}${classes.map((n) => `.${n}`).join("")}`);
+      current = current.parentElement;
+    }
+    return parts.join(" > ");
+  };
+  const isVisible = (element: Element): boolean => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden";
+  };
+  const clippedInside = (element: Element): boolean => {
+    for (let node = element.parentElement; node !== null; node = node.parentElement) {
+      if (node === document.documentElement || node === document.body) return false;
+      const clips = getComputedStyle(node).overflowX !== "visible";
+      if (clips && node.getBoundingClientRect().right <= width + TOLERANCE) return true;
+    }
+    return false;
+  };
+  const over = [...scope.querySelectorAll("*")].filter(
+    (element) =>
+      isVisible(element) &&
+      element.getBoundingClientRect().right > width + TOLERANCE &&
+      !clippedInside(element),
+  );
+  const outermost = over.filter((element) => !over.includes(element.parentElement as Element));
+  return outermost.slice(0, MAX_REPORTED).map((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      rule,
+      element: describe(element),
+      detail: `reaches ${Math.round(rect.right)}px in a ${width}px window`,
+      box: {
+        x: Math.round(rect.x + window.scrollX),
+        y: Math.round(rect.y + window.scrollY),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      },
+    };
+  });
+};
+
+/** Appends one unbreakable word of `length` letters to every heading and paragraph in `main`. */
+export const appendLongWords = (length: number): number => {
+  const word = "W".repeat(length);
+  const targets = document.querySelectorAll("main h1, main h2, main h3, main p");
+  targets.forEach((element) => element.append(` ${word}`));
+  return targets.length;
 };

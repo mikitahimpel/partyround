@@ -1,6 +1,14 @@
 import { Effect, Schema } from "effect";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
-import { inspectFocus, measurePage, type Box, type Layout, type PageFinding } from "./in-page.ts";
+import {
+  appendLongWords,
+  inspectFocus,
+  measureOverflow,
+  measurePage,
+  type Box,
+  type Layout,
+  type PageFinding,
+} from "./in-page.ts";
 import { signatureOf, type Finding } from "./report.ts";
 import {
   DESKTOP_HEIGHT,
@@ -35,6 +43,9 @@ const NAVIGATION_TIMEOUT_MS = 60_000;
 // The width the focus walk runs at: the phone most people hold.
 const FOCUS_WIDTH = 390;
 const REFERENCE_WIDTH = 390;
+// The long-word stress runs on the narrowest phone with a word no column can hold.
+const STRESS_WIDTH = 360;
+const STRESS_WORD_LENGTH = 50;
 // The family `--font-sans` names first; every page is set in it.
 const APP_FONT = "Inter Variable";
 // JPEG at this quality keeps a full page readable at a fraction of a PNG's size.
@@ -296,7 +307,11 @@ const auditOnDevice = (
             const measured = yield* attempt(`measure ${route.id}`, () =>
               page.evaluate(measurePage),
             );
-            const findings = measured.findings.map((found: PageFinding): Finding => ({
+            const overflow = yield* attempt(`measure overflow on ${route.id}`, () =>
+              page.evaluate(measureOverflow, "horizontal-scroll" as const),
+            );
+            const pageFindings = [...measured.findings, ...overflow];
+            const findings = pageFindings.map((found: PageFinding): Finding => ({
               ...found,
               route: route.id,
               locale,
@@ -327,6 +342,29 @@ const auditOnDevice = (
           const focus = yield* walkFocus(page, route.id, locale);
           result.findings.push(...focus.found);
           result.focusStops.set(route.id, focus.stops);
+        }
+        // Last, because it changes the page: a long unbreakable word in every heading and
+        // paragraph, as a long name or a translation brings, must wrap, not widen the page.
+        if (widths.includes(STRESS_WIDTH)) {
+          yield* attempt("resize", () =>
+            page.setViewportSize({ width: STRESS_WIDTH, height: PHONE_HEIGHT }),
+          );
+          yield* setTheme(page, "light");
+          yield* attempt("append long words", () =>
+            page.evaluate(appendLongWords, STRESS_WORD_LENGTH),
+          );
+          yield* settle(page, RESETTLE_MS);
+          const stressed = yield* attempt(`measure ${route.id} with long words`, () =>
+            page.evaluate(measureOverflow, "long-word-overflow" as const),
+          );
+          const toFinding = (found: PageFinding): Finding => ({
+            ...found,
+            route: route.id,
+            locale,
+            width: STRESS_WIDTH,
+            theme: "light",
+          });
+          result.findings.push(...stressed.map(toFinding));
         }
         result.findings.push(...errors.map((message) => pageError(message.slice(0, 200))));
       }),

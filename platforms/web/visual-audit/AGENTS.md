@@ -11,7 +11,9 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | Rule                    | Fails when                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------- |
 | `page-error`            | the page answers 4xx/5xx, throws, logs a console error or renders blank           |
-| `horizontal-scroll`     | the page is wider than the window, or text/images run past its right edge         |
+| `horizontal-scroll`     | an element in `main` ends past the window's right edge, outside any clipping      |
+|                         | ancestor that itself ends inside the window (`html` clips, so scrollWidth can't)  |
+| `long-word-overflow`    | the same at 360px after a 50-letter word is appended to every h1–h3 and p         |
 | `row-height`            | two controls (buttons, inputs, badges, capsules) side by side differ in height    |
 | `text-inset`            | in a capsule, text is inside the curve at its own height,                         |
 |                         | r − √(r² − (r − d)²); in any other rounded block it is closer to the side than    |
