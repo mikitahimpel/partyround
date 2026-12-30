@@ -19,6 +19,7 @@
     RoomFrame,
     RoomLoadError,
     RoomLoadingState,
+    roomCapacityLabel,
     roomKeyOf,
     signalOf,
     type RoomSignal,
@@ -77,7 +78,7 @@
 
   const meta = $derived(
     room && !inLobby
-      ? [modeLabel, m.room_layout_players_max({ count: room.maxPlayers })]
+      ? [modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]
       : [modeLabel],
   );
 

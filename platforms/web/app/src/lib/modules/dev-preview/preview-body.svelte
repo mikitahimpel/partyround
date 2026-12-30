@@ -37,7 +37,7 @@
       seats: lobbySeats,
       viewerId: isHost ? PREVIEW_VIEWER : "dan",
       maxPlayers: PREVIEW_MAX_PLAYERS,
-      minPlayers: PREVIEW_MIN_PLAYERS,
+      lineup: { minPlayers: PREVIEW_MIN_PLAYERS, host: "plays" },
       starting,
     });
 

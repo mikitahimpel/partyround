@@ -72,13 +72,15 @@ Packs Claude saves are marked with the source `mcp` and show a "Claude" badge in
 ### Games
 
 Every tool names a game by its id. `list_games` returns each one with its rules, its
-`authoringGuide` and the JSON Schema of a pack's `content`.
+`authoringGuide` and the JSON Schema of a pack's `content`. Its `players` gives `min` and `max`
+and the host's part: `plays` (the host is one of them) or `presents` (the host leads and judges,
+on top of them).
 
-| Id         | Players          | A pack's `content`                                                         |
-| ---------- | ---------------- | -------------------------------------------------------------------------- |
-| `who-am-i` | 2–20             | `{ theme?, roles: [{ name, hint?, image? }] }`                             |
-| `quiz`     | 2–20             | `{ questions: [{ id, question, controlType, options, correctAnswers… }] }` |
-| `board`    | 2–8 and the host | `{ set: { id, title, locale, rounds: [round, round], final } }`            |
+| Id         | Players        | A pack's `content`                                                         |
+| ---------- | -------------- | -------------------------------------------------------------------------- |
+| `who-am-i` | 2–20           | `{ theme?, roles: [{ name, hint?, image? }] }`                             |
+| `quiz`     | 2–20           | `{ questions: [{ id, question, controlType, options, correctAnswers… }] }` |
+| `board`    | 2–8 and a host | `{ set: { id, title, locale, rounds: [round, round], final } }`            |
 
 Board (in Russian «Табло») is a quiz on a board of themes. A set's shape:
 

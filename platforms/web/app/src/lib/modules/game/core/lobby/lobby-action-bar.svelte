@@ -26,19 +26,21 @@
       <span class="lobby-bar__note">{line.note}</span>
     </div>
   {/snippet}
-  <Button
-    variant={view.isReady ? "outline" : "default"}
-    size="lg"
-    disabled={busy || starting}
-    aria-pressed={view.isReady}
-    onclick={onReady}
-  >
-    {view.isReady ? m.game_lobby_status_you_not_ready() : m.game_lobby_ready_button()}
-  </Button>
+  {#if view.needsReady}
+    <Button
+      variant={view.isReady ? "outline" : "default"}
+      size="lg"
+      disabled={busy || starting}
+      aria-pressed={view.isReady}
+      onclick={onReady}
+    >
+      {view.isReady ? m.game_lobby_status_you_not_ready() : m.game_lobby_ready_button()}
+    </Button>
+  {/if}
   {#if view.isHost}
     <Button
       size="lg"
-      variant={view.isReady ? "default" : "outline"}
+      variant={view.isReady || !view.needsReady ? "default" : "outline"}
       disabled={busy || !view.canStart}
       onclick={onStart}
     >

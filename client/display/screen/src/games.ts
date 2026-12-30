@@ -51,7 +51,7 @@ const displayedGame = (entry: (typeof bigScreens)[keyof typeof bigScreens]): Dis
         return roomHostControls({
           room: session.screen.view.room,
           plan,
-          minPlayers: game.minPlayers,
+          lineup: game,
           game: bigScreen.host,
           gameTitle: titleOfGame,
         });

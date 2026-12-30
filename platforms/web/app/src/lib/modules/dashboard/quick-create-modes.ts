@@ -1,5 +1,6 @@
 import type { GameModeId } from "@partyround/schema";
 import { gameCatalog } from "$lib/modules/game-catalog";
+import { boardPlayers } from "$lib/modules/game/board/name";
 import * as m from "$lib/paraglide/messages";
 
 export interface QuickCreateMode {
@@ -12,7 +13,7 @@ export interface QuickCreateMode {
 const META: { readonly [Id in GameModeId]: () => string } = {
   "who-am-i": m.dashboard_quick_mode_whoami_meta,
   quiz: m.dashboard_quick_mode_quiz_meta,
-  board: m.dashboard_quick_mode_board_meta,
+  board: () => m.dashboard_quick_mode_board_meta(boardPlayers),
 };
 
 /** The games the dashboard's quick create offers, in the current language. */

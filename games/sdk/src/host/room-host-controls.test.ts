@@ -52,7 +52,7 @@ const controlsOf = (room: RoomState<View>, plan?: RoomPlan) =>
   roomHostControls({
     room,
     plan,
-    minPlayers: 2,
+    lineup: { minPlayers: 2, host: "plays" },
     game: gameControls,
     gameTitle: (id) => ({ en: id, ru: id }),
   });

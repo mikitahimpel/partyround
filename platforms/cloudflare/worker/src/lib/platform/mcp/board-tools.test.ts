@@ -1,7 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import type { McpTest } from "effect/ai";
-import { builtInSet, MAX_SPECIALS_PER_ROUND, type QuestionSet } from "@partyround/game-board";
+import {
+  builtInSet,
+  MAX_CONTESTANTS,
+  MAX_SPECIALS_PER_ROUND,
+  MIN_CONTESTANTS,
+  type QuestionSet,
+} from "@partyround/game-board";
 import { gameIds } from "@partyround/games";
 import { boardPack, fridayNight, quizPack } from "@partyround/server-library/testing";
 import { mcpClientFor, mcpLibrary, principal, TEST_WEB } from "../../../test-support/mcp-harness";
@@ -88,7 +94,7 @@ describe("Board over MCP", () => {
         const board = data.games.find((game: { id: string }) => game.id === "board");
         expect(board).toMatchObject({
           title: "Board",
-          players: { min: 3, max: 9 },
+          players: { min: MIN_CONTESTANTS, max: MAX_CONTESTANTS, host: "presents" },
           rulesResource: "partyround://games/board/rules",
           link: `${TEST_WEB}/category-quiz-game`,
         });

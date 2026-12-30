@@ -1,6 +1,6 @@
 import type { GameDefinition } from "../game-definition";
 import { reject } from "../rejection";
-import { findSeat, onlineSeats, type Seat } from "../seat";
+import { findSeat, onlineSeats, playingSeats, type Lineup, type Seat } from "../seat";
 import { cancel, schedule } from "../timer";
 import type { RoomEvent } from "./room-event";
 import type { RoomState } from "./room-state";
@@ -24,15 +24,17 @@ export const cancelCountdown = <Game, Action, Event>(
 export const start = <Game, Action, Event>(
   state: RoomState<Game>,
   playerId: string,
-  minPlayers: number,
+  lineup: Lineup,
   now: number,
 ): RoomTransition<Game, Action, Event> => {
   if (state._tag !== "Lobby") return reject("WrongPhase", "The game has already started");
   if (findSeat(state.seats, playerId)?.role !== "host") {
     return reject("NotHost", "Only the host can start the game");
   }
-  const players = onlineSeats(state.seats);
-  if (players.length < minPlayers) return reject("NotEnoughPlayers", "Not enough players");
+  const players = playingSeats(state.seats, lineup.host);
+  if (players.length < lineup.minPlayers) {
+    return reject("NotEnoughPlayers", "Not enough players");
+  }
   if (!allReady(players)) return reject("PlayersNotReady", "Not every player is ready");
   const startsAt = now + START_COUNTDOWN_MS;
   return roomStep(
@@ -48,12 +50,14 @@ export const beginGame = <Config, Game, Action, Event>(
   context: RoomContext<Config>,
 ): RoomTransition<Game, Action, Event> => {
   if (state._tag !== "Starting") return reject("WrongPhase", "No countdown is running");
-  const players = onlineSeats(state.seats);
-  if (players.length < definition.minPlayers) return cancelCountdown(state.seats, []);
+  if (playingSeats(state.seats, definition.host).length < definition.minPlayers) {
+    return cancelCountdown(state.seats, []);
+  }
+  // The game gets everyone online, a presenting host too, and gives each their part.
   const game = definition.initial(context.config, {
     now: context.now,
     seed: context.seed,
-    players: players.map((seat) => seat.playerId),
+    players: onlineSeats(state.seats).map((seat) => seat.playerId),
   });
   return roomStep({ _tag: "Playing", seats: state.seats, game }, [{ _tag: "GameStarted" }]);
 };

@@ -37,6 +37,7 @@ const bump = (
 export const Counter = defineGame({
   id: "counter",
   minPlayers: 2,
+  host: "plays",
   schemas: {
     config: Schema.Struct({}),
     state: CounterState,

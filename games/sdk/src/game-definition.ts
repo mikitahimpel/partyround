@@ -1,6 +1,6 @@
 import { Result, type Schema } from "effect";
 import type { Rejected } from "./rejection";
-import type { Actor, PlayerId } from "./seat";
+import type { Actor, HostRole, PlayerId } from "./seat";
 import type { TimerCommand } from "./timer";
 
 export interface GameContext {
@@ -41,7 +41,9 @@ export interface GameDefinition<
   DisplayView,
 > {
   readonly id: Id;
+  /** Players needed to start, not counting a host who only presents. */
   readonly minPlayers: number;
+  readonly host: HostRole;
   readonly schemas: GameSchemas<Config, State, Action, Event, PlayerView, DisplayView>;
   readonly initial: (config: Config, context: GameContext) => State;
   readonly transition: (
@@ -75,7 +77,9 @@ export const defineGame = <
   DisplayView,
 >(definition: {
   readonly id: Id;
+  /** Players needed to start, not counting a host who only presents. */
   readonly minPlayers: number;
+  readonly host: HostRole;
   readonly schemas: GameSchemas<Config, State, Action, Event, PlayerView, DisplayView>;
   readonly initial: (config: NoInfer<Config>, context: GameContext) => NoInfer<State>;
   readonly transition: (

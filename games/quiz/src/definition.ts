@@ -8,6 +8,7 @@ const FIRST_ROUND = 1;
 export const Quiz = defineGame({
   id: "quiz",
   minPlayers: MIN_PLAYERS,
+  host: "plays",
   schemas: {
     config: QuizGameConfig,
     state: QuizState,
