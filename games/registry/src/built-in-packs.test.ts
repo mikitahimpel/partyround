@@ -4,10 +4,10 @@ import { builtInPack, builtInPacks, isBuiltInPackId } from "./built-in-packs";
 import { PackBody } from "./content";
 
 const LOCALES = ["en", "ru"] as const;
-const GAMES_WITH_PACKS = ["quiz", "board"] as const;
+const GAMES_WITH_PACKS = ["quiz", "board", "who-am-i"] as const;
 
 describe("built-in packs", () => {
-  it("ship one pack per language for Quiz and Board", () => {
+  it("ship one pack per language for every game", () => {
     for (const gameId of GAMES_WITH_PACKS) {
       const languages = builtInPacks
         .filter((pack) => pack.gameId === gameId)

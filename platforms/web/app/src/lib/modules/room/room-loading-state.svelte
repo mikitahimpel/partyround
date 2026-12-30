@@ -48,17 +48,20 @@
     </div>
   </div>
 
-  <div class="room-loading__setup" aria-hidden="true">
-    <Skeleton width="var(--space-11)" height="var(--space-11)" radius="var(--control-radius)" />
-    <div class="room-loading__setup-text">
-      <span class="room-loading__line room-loading__line--setup-title">
-        <Skeleton width="9rem" height="var(--space-3_5)" />
-      </span>
-      <span class="room-loading__line room-loading__line--setup-summary">
-        <Skeleton width="14rem" height="var(--space-3)" />
-      </span>
+  <!-- The game setup row, then the "How to play" row under it. -->
+  {#each ["setup", "guide"] as row (row)}
+    <div class="room-loading__setup" aria-hidden="true">
+      <Skeleton width="var(--space-11)" height="var(--space-11)" radius="var(--control-radius)" />
+      <div class="room-loading__setup-text">
+        <span class="room-loading__line room-loading__line--setup-title">
+          <Skeleton width="9rem" height="var(--space-3_5)" />
+        </span>
+        <span class="room-loading__line room-loading__line--setup-summary">
+          <Skeleton width="14rem" height="var(--space-3)" />
+        </span>
+      </div>
     </div>
-  </div>
+  {/each}
 
   <ActionBar class="room-loading__bar">
     {#snippet secondary()}
@@ -83,7 +86,7 @@
     --loading-code-height: var(--space-12);
     display: grid;
     flex: 1;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     gap: var(--space-3_5);
     width: min(100%, var(--page-width-stage));
     margin-inline: auto;

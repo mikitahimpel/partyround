@@ -12,3 +12,4 @@ export {
 } from "./content";
 export { whoAmIBigScreen } from "./big-screen";
 export { whoAmIHostControls } from "./host-controls";
+export { WHO_AM_I_BUILT_IN_PACKS, type WhoAmIBuiltInPack } from "./packs";

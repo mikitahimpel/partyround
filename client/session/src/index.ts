@@ -31,6 +31,7 @@ export * from "./atoms/display-runtime";
 export * from "./atoms/display-session-atoms";
 export * from "./atoms/host-press-atoms";
 export * from "./atoms/library-atoms";
+export * from "./atoms/first-run-atoms";
 export * from "./images/image-atoms";
 export * from "./images/image-upload";
 export * from "./images/image-upload-machine";

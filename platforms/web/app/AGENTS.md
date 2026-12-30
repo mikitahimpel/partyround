@@ -25,6 +25,8 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
   their names and public pages. Every list of games (quick create, create-room tiles, ⌘K, the
   library, public nav, landing cards, sitemap) maps over it and keeps only its own per-game copy
   in a table keyed by `GameModeId`; `game-lists.test.ts` checks each list against the registry
+- `$lib/modules/game/guide` — a game's rules from its rulebook: `GameGuideRow` (the lobby's
+  "How to play"), `GameRulesDialog`, `GuideRoles` and `RuleSections`
 - `$lib/modules/room` — room components, `roomKeyOf` and `signalOf`
 - `$lib/modules/display` — the `/display` TV dashboard (`DisplayScreen`, `DisplayShell`, the
   `screen/` renderer of every screen primitive, board projections) and the host's
@@ -47,6 +49,8 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
   `PaletteTrigger` (the header entry) and `JoinRoomTrigger`
 - `$lib/modules/theme` — theme preference machine, `ThemeSwitcher`, and the server hook that
   renders `data-theme` on every route
+- `$lib/modules/claude` — connecting Claude over MCP: `ClaudeOffer` (the quiet card on the
+  Library and game night pages), `ClaudeChatScene`, `CopyField` and the `/claude` page's content
 - `$lib/modules/landing` — public page sections (`PageHero`, `FeatureGrid`, `FaqSection`,
   `CtaBand`, …) and JSON-LD builders
 - `$lib/modules/design-catalog` — the `/dev/design` sections

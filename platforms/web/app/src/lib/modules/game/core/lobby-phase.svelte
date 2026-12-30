@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { GameSetup, LobbyView } from "@partyround/client-session";
+  import { GameGuideRow } from "$lib/modules/game/guide";
   import GameSetupRow from "./lobby/game-setup-row.svelte";
   import LobbyActionBar from "./lobby/lobby-action-bar.svelte";
   import LobbyHero from "./lobby/lobby-hero.svelte";
@@ -34,24 +35,27 @@
   }: Props = $props();
 </script>
 
-<!-- One stage: the code on its cream face, the table on a card, the game ahead in one row, and
-     what to do next in the bar along the bottom. -->
+<!-- One stage: the code on its cream face, the table on a card, the game ahead in one row with
+     how it is played under it, and what to do next in the bar along the bottom. -->
 <div class="lobby">
   <LobbyHero {roomCode} {site} {view} actions={inviteActions} />
   {#if setup}
     <GameSetupRow {setup} isHost={view.isHost} action={setupAction} />
+    <GameGuideRow gameId={setup.gameId} />
   {:else}
+    <div class="lobby__setup-slot" aria-hidden="true"></div>
     <div class="lobby__setup-slot" aria-hidden="true"></div>
   {/if}
   <LobbyActionBar {view} {busy} {onReady} {onStart} />
 </div>
 
 <style>
-  /* The bar takes the last row, so it rests on the window's bottom edge (see RoomFrame). */
+  /* The invite, the table, the setup row and "How to play" take a row each; the bar takes the
+     last one, so it rests on the window's bottom edge (see RoomFrame). */
   .lobby {
     display: grid;
     flex: 1;
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     gap: var(--space-3_5);
     width: min(100%, var(--page-width-stage));
     margin-inline: auto;

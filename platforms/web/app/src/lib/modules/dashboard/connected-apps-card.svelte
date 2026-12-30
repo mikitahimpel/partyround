@@ -1,6 +1,6 @@
 <script lang="ts">
   import { AsyncResult } from "effect/reactivity";
-  import { Plug } from "@lucide/svelte";
+  import { ArrowRight, Plug } from "@lucide/svelte";
   import { fromAtom, useAtomAction } from "@partyround/atom-svelte";
   import {
     CONNECTED_APPS_KEY,
@@ -9,15 +9,13 @@
   } from "@partyround/client-session";
   import { Button } from "@partyround/ui/button";
   import { Section } from "@partyround/ui/section";
+  import { CLAUDE_PAGE_PATH, mcpUrlFor } from "$lib/modules/claude";
   import * as m from "$lib/paraglide/messages";
-
-  // Claude and other MCP clients connect here; the web app proxies `/api` to the API Worker.
-  const MCP_PATH = "/api/mcp";
 
   const apps = fromAtom(connectedAppsAtom);
   const connected = $derived(AsyncResult.getOrElse(apps.current, () => []));
   const revoke = useAtomAction(revokeConnectedAppAtom);
-  const mcpUrl = $derived(`${globalThis.location?.origin ?? ""}${MCP_PATH}`);
+  const mcpUrl = $derived(mcpUrlFor(globalThis.location?.origin ?? ""));
 
   const connectedOn = (at: number) =>
     new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -57,6 +55,10 @@
     <div class="connected__empty">
       <p>{m.dashboard_connected_apps_empty()}</p>
       <code>{mcpUrl}</code>
+      <Button href={CLAUDE_PAGE_PATH} variant="secondary" size="sm">
+        {m.dashboard_connected_apps_how()}
+        <ArrowRight aria-hidden="true" />
+      </Button>
     </div>
   {/if}
 </Section>
@@ -108,7 +110,12 @@
 
   .connected__empty {
     display: grid;
+    justify-items: start;
     gap: var(--space-2);
+  }
+
+  .connected__empty code {
+    justify-self: stretch;
   }
 
   .connected__empty code {

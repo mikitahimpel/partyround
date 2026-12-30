@@ -162,7 +162,8 @@ describe("create_pack", () => {
         expect(result.isError).toBe(false);
         expect(result.data.pack).toMatchObject({ title: "Villains", source: "mcp" });
         expect(result.data.link).toBe(`${TEST_WEB}/app/library/${result.data.pack.id}`);
-        expect((yield* asOwner("list_packs", { gameId: "who-am-i" })).data.packs).toHaveLength(2);
+        const roles = (yield* asOwner("list_packs", { gameId: "who-am-i" })).data.packs;
+        expect(ownedOnly(roles)).toHaveLength(2);
       }),
     ),
   );
