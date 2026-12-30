@@ -17,8 +17,11 @@ import { SessionConfig } from "./session-config";
 const key = new RoomKey({ roomCode: "ABC", mode: "who-am-i", playerId: "ana", token: "t0k" });
 const lobby: RoomState<WhoAmIView> = { _tag: "Lobby", seats: [] };
 const snapshot = JSON.stringify({ _tag: "Snapshot", room: lobby });
-const rejected = JSON.stringify({ _tag: "Rejected", reason: "NotHost", message: "Host only" });
+const rejectedFor = (requestId?: string) =>
+  JSON.stringify({ _tag: "Rejected", reason: "NotHost", message: "Host only", requestId });
+const acceptedFor = (requestId: string) => JSON.stringify({ _tag: "Accepted", requestId });
 const ready = { _tag: "Room", command: { _tag: "Ready" } } as const;
+const sentWith = (requestId: string) => JSON.stringify({ ...ready, requestId });
 // Long enough for any jittered, capped backoff step to elapse.
 const PAST_ANY_BACKOFF_MS = RECONNECT_MAX_DELAY_MS * 2;
 // Past the jittered second backoff step, yet short of the open timeout of the next dial.
@@ -134,15 +137,54 @@ describe("RoomSocket", () => {
       yield* settle;
       const accepted = yield* Effect.forkChild(link.request(ready));
       yield* settle;
-      expect(fakes.latest().sent).toEqual([JSON.stringify(ready)]);
+      expect(fakes.latest().sent).toEqual([sentWith("1")]);
       fakes.latest().receive(snapshot);
+      fakes.latest().receive(acceptedFor("1"));
       expect(yield* Fiber.join(accepted)).toBeUndefined();
       const refused = yield* Effect.forkChild(Effect.exit(link.request(ready)));
       yield* settle;
-      fakes.latest().receive(rejected);
+      expect(fakes.latest().sent).toEqual([sentWith("1"), sentWith("2")]);
+      fakes.latest().receive(rejectedFor("2"));
       expect(yield* Fiber.join(refused)).toEqual(
         Exit.fail(new ActionRejected({ reason: "NotHost", message: "Host only" })),
       );
+    }).pipe(Effect.scoped, Effect.provide(layer));
+  });
+
+  // Another player's move reaches every phone as a snapshot, often before the room answers this
+  // one; settling on it reported refused moves as taken.
+  it.effect("waits for its own answer past other players' snapshots and replies", () => {
+    const { fakes, layer, session } = setup();
+    return Effect.gen(function* () {
+      const { link } = yield* session;
+      fakes.latest().open();
+      yield* settle;
+      const first = yield* Effect.forkChild(Effect.exit(link.request(ready)));
+      yield* settle;
+      const second = yield* Effect.forkChild(Effect.exit(link.request(ready)));
+      yield* settle;
+      fakes.latest().receive(snapshot);
+      fakes.latest().receive(acceptedFor("2"));
+      yield* settle;
+      expect(first.pollUnsafe()).toBeUndefined();
+      fakes.latest().receive(rejectedFor("1"));
+      expect(yield* Fiber.join(first)).toEqual(
+        Exit.fail(new ActionRejected({ reason: "NotHost", message: "Host only" })),
+      );
+      expect(yield* Fiber.join(second)).toEqual(Exit.void);
+    }).pipe(Effect.scoped, Effect.provide(layer));
+  });
+
+  it.effect("takes a refusal without an id as the answer: the room could not read it", () => {
+    const { fakes, layer, session } = setup();
+    return Effect.gen(function* () {
+      const { link } = yield* session;
+      fakes.latest().open();
+      yield* settle;
+      const unread = yield* Effect.forkChild(Effect.exit(link.request(ready)));
+      yield* settle;
+      fakes.latest().receive(rejectedFor());
+      expect(Exit.isFailure(yield* Fiber.join(unread))).toBe(true);
     }).pipe(Effect.scoped, Effect.provide(layer));
   });
 

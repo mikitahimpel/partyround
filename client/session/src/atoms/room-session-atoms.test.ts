@@ -70,8 +70,12 @@ describe("room session atoms", () => {
     registry.set(action, { _tag: "WriteRole", name: "Frida" });
     await flush();
     expect(registry.get(action).waiting).toBe(true);
-    expect(fakes.latest().sent.at(-1)).toContain("WriteRole");
+    const sent = JSON.parse(fakes.latest().sent.at(-1) ?? "{}");
+    expect(sent.action._tag).toBe("WriteRole");
     fakes.latest().receive(JSON.stringify({ _tag: "Snapshot", room: writing }));
+    await flush();
+    expect(registry.get(action).waiting).toBe(true);
+    fakes.latest().receive(JSON.stringify({ _tag: "Accepted", requestId: sent.requestId }));
     await flush();
     expect(AsyncResult.isSuccess(registry.get(action))).toBe(true);
     expect(registry.get(action).waiting).toBe(false);

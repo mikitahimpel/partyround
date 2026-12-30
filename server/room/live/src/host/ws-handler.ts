@@ -16,7 +16,7 @@ import {
 import { gameFor } from "@partyround/games";
 import type { GameModeId, RoomSettings } from "@partyround/schema";
 import { codecsFor } from "./game-codecs";
-import { applyInput, encodeRejection } from "./room-apply";
+import { applyInput, encodeAcceptance, encodeRejection } from "./room-apply";
 import { AdmissionDenied, RoomNotOpened } from "./room-errors";
 import { RoomStore, type StoredRoom } from "./room-store";
 
@@ -73,22 +73,36 @@ export const connect = Effect.fn("connect")(function* (opening: RoomOpening, arr
   yield* applyInput(stored, input);
 });
 
+// The sender hears how its message went, after the snapshot every player gets. A message that
+// named itself is answered either way; one that did not hears only a refusal, as before ids.
+const acceptance = (stored: StoredRoom, message: ClientMessage<unknown>) =>
+  message.requestId === undefined
+    ? Option.none<string>()
+    : Option.some(encodeAcceptance(stored, message.requestId));
+
 const handleMessage = Effect.fn("handleMessage")(function* (
   stored: StoredRoom,
   playerId: string,
-  raw: string,
+  message: ClientMessage<unknown>,
 ) {
-  const message = yield* decodeMessage(codecsFor(stored.definition).clientMessage)(raw);
-  yield* applyInput(stored, toInput(stored.record.room, playerId, message));
+  const refuse = (error: Rejected) =>
+    Effect.succeed(Option.some(encodeRejection(stored, error, message.requestId)));
+  return yield* applyInput(stored, toInput(stored.record.room, playerId, message)).pipe(
+    Effect.as(acceptance(stored, message)),
+    Effect.catchTag("Rejected", refuse),
+  );
 });
 
 export const receive = Effect.fn("receive")(function* (playerId: string, raw: string) {
   const stored = yield* loadRoom();
-  const replyWith = (error: Rejected | ProtocolError) =>
+  // A message that does not decode has no id to answer to.
+  const unreadable = (error: ProtocolError) =>
     Effect.succeed(Option.some(encodeRejection(stored, error)));
-  return yield* handleMessage(stored, playerId, raw).pipe(
-    Effect.as(Option.none<string>()),
-    Effect.catchTags({ Rejected: replyWith, ProtocolError: replyWith }),
+  return yield* decodeMessage(codecsFor(stored.definition).clientMessage)(raw).pipe(
+    Effect.matchEffect({
+      onFailure: unreadable,
+      onSuccess: (message) => handleMessage(stored, playerId, message),
+    }),
   );
 });
 
