@@ -1,10 +1,21 @@
 <script lang="ts">
   import { Toaster as SonnerToaster, type ToasterProps } from "svelte-sonner";
 
-  let { position = "bottom-right", ...restProps }: ToasterProps = $props();
+  type Props = Omit<ToasterProps, "containerAriaLabel"> & {
+    /** The region's name for screen readers, in the page's language. */
+    label: string;
+  };
+
+  let { position = "bottom-right", label, ...restProps }: Props = $props();
 </script>
 
-<SonnerToaster {position} closeButton={false} toastOptions={{ class: "ui-toast" }} {...restProps} />
+<SonnerToaster
+  {position}
+  containerAriaLabel={label}
+  closeButton={false}
+  toastOptions={{ class: "ui-toast" }}
+  {...restProps}
+/>
 
 <style>
   /* Sonner themes itself per data-sonner-theme; the extra type selector outranks it. */

@@ -26,21 +26,27 @@
   });
 </script>
 
-{#if buzzer._tag !== "Off"}
+<!-- A buzzer the player can no longer press says where they stand: a status, not a dead button. -->
+{#if pressable}
   <button
     type="button"
     class={["buzzer", `is-${buzzer._tag.toLowerCase()}`, isLocked && "is-locked"]}
-    disabled={!pressable || disabled || isLocked}
+    disabled={disabled || isLocked}
     onclick={onBuzz}
   >
     {label}
   </button>
+{:else if buzzer._tag !== "Off"}
+  <p class={["buzzer", `is-${buzzer._tag.toLowerCase()}`]} role="status">{label}</p>
 {/if}
 
 <style>
   /* The phone is a buzzer: one large target under the thumb. */
   .buzzer {
+    display: grid;
+    place-items: center;
     width: 100%;
+    margin: 0;
     min-height: 9rem;
     padding: var(--space-4);
     color: var(--color-accent-foreground);

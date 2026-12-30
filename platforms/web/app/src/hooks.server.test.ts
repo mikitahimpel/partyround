@@ -228,6 +228,32 @@ describe("server hooks", { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
     },
   );
 
+  it.each([
+    ["/ru/app/room/ABC123", "/app/room/ABC123"],
+    ["/ru/app/dashboard?tab=1", "/app/dashboard?tab=1"],
+    ["/ru/join/ABC123", "/join/ABC123"],
+  ])("opens %s at its plain address with Russian kept in the cookie", async (path, location) => {
+    const hooks = await loadHooks(false);
+    const resolve = createResolve();
+
+    const response = await hooks.handle({
+      event: createEvent(path, "session-token"),
+      resolve,
+    });
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(location);
+    expect(response.headers.get("set-cookie")).toMatch(/^PARAGLIDE_LOCALE=ru; Path=\//);
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it("leaves Russian public pages at their /ru address", async () => {
+    const hooks = await loadHooks(false);
+    expect(hooks.cookieLocaleRedirect(new URL("https://partyround.test/ru/login"))).toBeUndefined();
+    expect(hooks.cookieLocaleRedirect(new URL("https://partyround.test/ru"))).toBeUndefined();
+    expect(hooks.cookieLocaleRedirect(new URL("https://partyround.test/app/x"))).toBeUndefined();
+  });
+
   it("sends a host who chose Russian in the app to the Russian login page", async () => {
     const hooks = await loadHooks(false);
 
@@ -241,9 +267,7 @@ describe("server hooks", { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
 
   it.each([
     ["/app/dashboard", "/login?redirectTo=%2Fapp%2Fdashboard"],
-    ["/ru/app/dashboard", "/ru/login?redirectTo=%2Fapp%2Fdashboard"],
     ["/app/room/create?mode=quiz", "/login?redirectTo=%2Fapp%2Froom%2Fcreate%3Fmode%3Dquiz"],
-    ["/ru/app/room/create?mode=quiz", "/ru/login?redirectTo=%2Fapp%2Froom%2Fcreate%3Fmode%3Dquiz"],
   ])("preserves auth intent when redirecting unauthenticated %s", async (path, location) => {
     const hooks = await loadHooks(false);
 
@@ -257,9 +281,7 @@ describe("server hooks", { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
 
   it.each([
     ["/app/dashboard", "/login?redirectTo=%2Fapp%2Fdashboard"],
-    ["/ru/app/dashboard", "/ru/login?redirectTo=%2Fapp%2Fdashboard"],
     ["/app/room/create?mode=quiz", "/login?redirectTo=%2Fapp%2Froom%2Fcreate%3Fmode%3Dquiz"],
-    ["/ru/app/room/create?mode=quiz", "/ru/login?redirectTo=%2Fapp%2Froom%2Fcreate%3Fmode%3Dquiz"],
   ])("preserves auth intent when redirecting invalid-session %s", async (path, location) => {
     const hooks = await loadHooks(false);
     const { fetchApi } = await import("$lib/server/api-proxy");

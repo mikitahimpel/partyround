@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import { JoinRoomTrigger } from "$lib/modules/command-palette";
   import { ThemeSwitcher } from "$lib/modules/theme";
   import * as m from "$lib/paraglide/messages";
@@ -32,7 +33,7 @@
       <h2>{m.public_footer_games()}</h2>
       <ul>
         {#each gameLinks as link (link.href)}
-          <li><a href={link.href}>{link.label}</a></li>
+          <li><a href={localeHref(link.href)}>{link.label}</a></li>
         {/each}
       </ul>
     </nav>
@@ -41,7 +42,7 @@
       <h2>{m.public_footer_account()}</h2>
       <ul>
         {#each accountLinks as link (link.href)}
-          <li><a href={link.href} rel="nofollow">{link.label}</a></li>
+          <li><a href={localeHref(link.href)} rel="nofollow">{link.label}</a></li>
         {/each}
         <li>
           <JoinRoomTrigger class="public-footer__join">{m.public_footer_join()}</JoinRoomTrigger>

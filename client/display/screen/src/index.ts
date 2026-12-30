@@ -15,6 +15,7 @@ export * from "./room/lobby-seats.ts";
 export * from "./room/room-header-model.ts";
 export * from "./room/stage-key.ts";
 export * from "./room/standings-split.ts";
+export * from "./self-pair.ts";
 export * from "./status-looks.ts";
 export * from "./tv-screen.ts";
 export * from "./url-host.ts";

@@ -4,7 +4,7 @@
   import { goto } from "$app/navigation";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import { credentialsAtom } from "@partyround/client-session";
-  import { clearCredentials, forgetGuest, isGuest, signOutAtom } from "$lib/core";
+  import { clearCredentials, forgetGuest, isGuest, signOutAtom, localeHref } from "$lib/core";
   import { PaletteTrigger } from "$lib/modules/command-palette";
   import LanguageSwitcher from "./language-switcher.svelte";
   import * as m from "$lib/paraglide/messages";
@@ -19,25 +19,25 @@
     if (signOut.isRunning) return;
     await signOut.trigger();
     clearCredentials(registry);
-    await goto("/");
+    await goto(localeHref("/"));
   }
 
   // A guest has no server session to end: forgetting the token on this device is leaving.
   async function handleLeave() {
     forgetGuest(registry);
-    await goto("/");
+    await goto(localeHref("/"));
   }
 </script>
 
-<header class="app-topbar">
+<header class={["app-topbar", guest && "is-guest"]}>
   <div class="app-topbar__inner">
-    <a href={guest ? "/" : "/app/dashboard"} class="app-topbar__brand">
+    <a href={guest ? localeHref("/") : "/app/dashboard"} class="app-topbar__brand">
       <span class="app-topbar__brand-mark" aria-hidden="true"></span>
       <span class="app-topbar__wordmark">PartyRound</span>
     </a>
     {#if guest}
       <nav class="app-topbar__nav">
-        <Button variant="ghost" size="sm" href="/signup" class="app-topbar__btn">
+        <Button variant="ghost" size="sm" href={localeHref("/signup")} class="app-topbar__btn">
           {m.nav_create_account()}
         </Button>
         <LanguageSwitcher />
@@ -171,6 +171,19 @@
     font-size: var(--text-title-3);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--text-title-3--letter-spacing);
+  }
+
+  /* A guest's bar carries a text button (Create account) as well as the icons: on a phone the
+     mark alone names the brand, the wordmark stays for screen readers. */
+  @media (max-width: 30rem) {
+    .app-topbar.is-guest .app-topbar__wordmark {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .app-topbar__nav {

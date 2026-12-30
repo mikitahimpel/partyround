@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Gamepad2 from "@lucide/svelte/icons/gamepad-2";
   import Sparkles from "@lucide/svelte/icons/sparkles";
@@ -40,11 +41,11 @@
     </DisplayTitle>
     <p>{m.landing_home_made_for_body()}</p>
     <div class="made-for__actions">
-      <Button href="/signup" size="lg" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_home_made_for_create()}
         <ArrowRight />
       </Button>
-      <Button href="/online-party-games" size="lg" variant="outline">
+      <Button href={localeHref("/online-party-games")} size="lg" variant="outline">
         {m.landing_home_made_for_browse()}
       </Button>
     </div>

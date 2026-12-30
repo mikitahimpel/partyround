@@ -6,6 +6,7 @@ import {
   type HandleServerError,
 } from "@sveltejs/kit/hooks";
 import { getBetterAuthSessionCookie } from "$lib/core/auth-cookie";
+import { isCookieLocalePath } from "$lib/core/locale-href";
 import { fetchApi } from "$lib/server/api-proxy";
 import { canonicalUrlOf } from "$lib/server/canonical-host";
 import { paraglideMiddleware } from "$lib/paraglide/server";
@@ -13,6 +14,8 @@ import { buildAuthPageHref } from "$lib/modules/auth/intent";
 import { handleTheme } from "$lib/modules/theme/theme-hook";
 import {
   baseLocale,
+  cookieMaxAge,
+  cookieName,
   deLocalizeUrl,
   extractLocaleFromRequest,
   extractLocaleFromUrl,
@@ -175,6 +178,27 @@ const handleAuth: Handle = async ({ event, resolve }) => {
   return resolve(event);
 };
 
+// The app and the screens a room link opens read their language from the cookie, and their own
+// links carry no prefix. A prefixed address such as /ru/app/room/ABC would leave the user on a
+// path the app does not recognise as its own, so it becomes the plain address with the language
+// kept in the cookie.
+const TEMPORARY_REDIRECT = 302;
+
+export const cookieLocaleRedirect = (url: URL): Response | undefined => {
+  const locale = extractLocaleFromUrl(url);
+  if (locale === undefined || locale === baseLocale) return undefined;
+  const canonical = deLocalizeUrl(url);
+  if (!isCookieLocalePath(canonical.pathname)) return undefined;
+  const headers = new Headers({
+    location: `${canonical.pathname}${canonical.search}${canonical.hash}`,
+    "set-cookie": `${cookieName}=${locale}; Path=/; Max-Age=${cookieMaxAge}; SameSite=Lax`,
+  });
+  return new Response(null, { status: TEMPORARY_REDIRECT, headers });
+};
+
+const handleCookieLocalePaths: Handle = ({ event, resolve }) =>
+  cookieLocaleRedirect(event.url) ?? resolve(event);
+
 const PERMANENT_REDIRECT = 301;
 
 const handleCanonicalHost: Handle = ({ event, resolve }) => {
@@ -190,6 +214,7 @@ export const handle: Handle = sequence(
   handleCanonicalHost,
   handleSecurityHeaders,
   handleDevPreviewRoutes,
+  handleCookieLocalePaths,
   handleParaglide,
   handleTheme,
   handleAuth,

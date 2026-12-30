@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import { page } from "$app/state";
   import Seo from "$lib/components/seo.svelte";
   import { PublicStage } from "$lib/components/layout";
@@ -68,7 +69,7 @@
     {#snippet footer()}
       <AuthHeroSwitch>
         {m.auth_login_switch_prompt()}
-        <a href={signupHref}>{m.auth_login_switch_cta()}</a>
+        <a href={localeHref(signupHref)}>{m.auth_login_switch_cta()}</a>
       </AuthHeroSwitch>
     {/snippet}
   </AuthHero>
