@@ -17,7 +17,8 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 |                         | r − √(r² − (r − d)²); in any other rounded block it is closer to the side than    |
 |                         | max(radius, `--card-padding`). A short glyph in a circle (initials) is exempt     |
 | `capsule-multiline`     | a block taller than one line keeps the capsule radius                             |
-| `radius-not-concentric` | a rounded block inside another has a radius over the outer radius minus the gap   |
+| `radius-not-concentric` | a rounded block set inside the outer curve (gap < outer radius) has a radius over |
+|                         | the outer radius minus the gap                                                    |
 | `row-text-misaligned`   | a card row's text (header with a mark) or leading edge (without) is off the title |
 | `row-plate`             | a row (list item, `Row`, or a row-tall line of text) in a surface draws a plate   |
 | `bare-text-action`      | a link or button is bare text (no fill, shadow, edge, underline or icon); nav,    |

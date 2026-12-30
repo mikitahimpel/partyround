@@ -198,7 +198,9 @@ export const measurePage = (): Measured => {
   const controls = all.filter(
     (element) =>
       element.matches(CONTROL) &&
-      (element.matches(COMPOSITE) || element.parentElement?.closest(COMPOSITE) == null),
+      (element.matches(COMPOSITE) || element.parentElement?.closest(COMPOSITE) == null) &&
+      // The design catalog sets the sm, md and lg sizes side by side on purpose.
+      element.closest(".specimen__body") === null,
   );
   const reported = new Set<string>();
   for (const a of controls) {
@@ -230,16 +232,41 @@ export const measurePage = (): Measured => {
     return null;
   };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const textByBox = new Map<Element, Array<DOMRect>>();
+  const textByBox = new Map<Element, Array<{ rect: DOMRect; text: string }>>();
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if ((node.textContent ?? "").trim() === "") continue;
     const parent = node.parentElement;
     if (parent === null || !isVisible(parent)) continue;
     const box = nearestBox(node);
     if (box === null) continue;
+    // Only the visible characters: a template's leading or trailing space collapses at the line's
+    // end, and Chromium on Linux still gives it width where macOS doesn't.
+    const content = node.textContent ?? "";
+    const start = content.length - content.trimStart().length;
+    const end = content.trimEnd().length;
     const range = document.createRange();
-    range.selectNodeContents(node);
-    const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+    range.setStart(node, start);
+    range.setEnd(node, end);
+    const text = content.trim().slice(0, 30);
+    // Text cut off by an ellipsis or a clipping ancestor is measured where it shows.
+    let clipLeft = -Infinity;
+    let clipRight = Infinity;
+    for (let element: Element | null = parent; element !== null; element = element.parentElement) {
+      if (getComputedStyle(element).overflowX !== "visible") {
+        const bounds = element.getBoundingClientRect();
+        clipLeft = Math.max(clipLeft, bounds.left);
+        clipRight = Math.min(clipRight, bounds.right);
+      }
+      if (element === box) break;
+    }
+    const rects = [...range.getClientRects()]
+      .map((line) => {
+        const left = Math.max(line.left, clipLeft);
+        const right = Math.min(line.right, clipRight);
+        return new DOMRect(left, line.top, right - left, line.height);
+      })
+      .filter((rect) => rect.width > 0)
+      .map((rect) => ({ rect, text }));
     textByBox.set(box, [...(textByBox.get(box) ?? []), ...rects]);
   }
   for (const [box, rects] of textByBox) {
@@ -253,23 +280,27 @@ export const measurePage = (): Measured => {
     const circle = Math.abs(rect.width - rect.height) <= TOLERANCE && capsule;
     if (circle && (box.textContent ?? "").trim().length <= GLYPH_LENGTH) continue;
     // The tightest text line: its clearance from the side and the clearance it needs there.
-    const lines = rects.map((text) => {
-      const edgeDistance = Math.min(text.top - rect.top, rect.bottom - text.bottom);
+    const lines = rects.map(({ rect: line, text }) => {
+      const edgeDistance = Math.min(line.top - rect.top, rect.bottom - line.bottom);
+      const left = line.left - rect.left;
+      const right = rect.right - line.right;
       return {
-        inset: Math.min(text.left - rect.left, rect.right - text.right),
+        text,
+        side: left <= right ? "left" : "right",
+        inset: Math.min(left, right),
         required: capsule ? curveInset(radius, edgeDistance) : blockInset(radius, cardPadding),
       };
     });
     if (lines.length === 0) continue;
     const tightest = lines.reduce((a, b) => (b.inset - b.required < a.inset - a.required ? b : a));
-    const { inset, required } = tightest;
+    const { inset, required, text, side } = tightest;
     if (inset < required - TOLERANCE) {
       push(
         "text-inset",
         box,
         [
-          `text ${Math.round(inset)}px from a ${Math.round(radius)}px curve,`,
-          `needs ${Math.round(required)}px`,
+          `text ${inset.toFixed(1)}px from a ${Math.round(radius)}px curve,`,
+          `needs ${Math.round(required)}px ("${text}", ${side})`,
         ].join(" "),
       );
     }
@@ -296,6 +327,8 @@ export const measurePage = (): Measured => {
     );
     const innerRadius = Math.min(radiusOf(getComputedStyle(inner)), a.height / 2, a.width / 2);
     const outerRadius = Math.min(radiusOf(getComputedStyle(outer)), b.height / 2, b.width / 2);
+    // A block set in by the outer radius or more clears the curve; its corner is its own.
+    if (gap >= outerRadius) continue;
     const allowed = Math.max(0, outerRadius - gap);
     if (innerRadius > allowed + ALIGNMENT_TOLERANCE) {
       push(
@@ -313,9 +346,11 @@ export const measurePage = (): Measured => {
   const firstTextLeft = (element: Element): number | null => {
     const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
-      if ((node.textContent ?? "").trim() === "") continue;
+      const content = node.textContent ?? "";
+      if (content.trim() === "") continue;
       const range = document.createRange();
-      range.selectNodeContents(node);
+      range.setStart(node, content.length - content.trimStart().length);
+      range.setEnd(node, content.trimEnd().length);
       const rect = range.getBoundingClientRect();
       if (rect.width > 0) return rect.left;
     }

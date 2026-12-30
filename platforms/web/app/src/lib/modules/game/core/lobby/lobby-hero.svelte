@@ -106,6 +106,9 @@
 
   .players {
     display: grid;
+    /* The column never grows past the card: a long name in a seat shrinks to its ellipsis
+       instead of pushing every row, the header included, into the padding. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     padding: var(--card-padding);
     background: var(--color-surface);
@@ -113,11 +116,14 @@
     box-shadow: var(--card-elevation);
   }
 
+  /* On a narrow phone the count wraps under the title rather than run into the padding. */
   .players__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
   }
 
   .players__title {
