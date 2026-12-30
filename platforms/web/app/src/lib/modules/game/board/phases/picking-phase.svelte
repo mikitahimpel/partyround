@@ -1,9 +1,14 @@
 <script lang="ts">
-  import { boardActions, type BoardAction, type BoardModel, type Cell } from "@partyround/game-board";
+  import {
+    boardActions,
+    type BoardAction,
+    type BoardModel,
+    type Cell,
+    type GridTheme,
+  } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
-  import { haptic } from "$lib/modules/game/core";
+  import { haptic, TopicGrid, type TopicGridColumn } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
-  import BoardGrid from "../parts/board-grid.svelte";
   import PhaseFrame from "../parts/phase-frame.svelte";
 
   type Props = {
@@ -20,9 +25,35 @@
     return m.game_board_picking_other({ name: model.chooser.name });
   });
 
-  function pick(cell: Cell) {
+  const columns = $derived(model.grid.themes.map(columnOf));
+
+  function keyOf(cell: Cell) {
+    return `${cell.theme}:${cell.row}`;
+  }
+
+  function columnOf(theme: GridTheme, themeIndex: number): TopicGridColumn {
+    return {
+      key: String(themeIndex),
+      title: theme.title,
+      cells: theme.cells.map(({ cell, value, played }) => {
+        const values = { theme: theme.title, value };
+        return {
+          key: keyOf(cell),
+          value,
+          played,
+          label: played ? m.game_board_cell_played_label(values) : m.game_board_cell_label(values),
+        };
+      }),
+    };
+  }
+
+  function pick(key: string) {
+    const picked = model.grid.themes
+      .flatMap((theme) => theme.cells)
+      .find(({ cell }) => keyOf(cell) === key);
+    if (picked === undefined) return;
     haptic("select");
-    onAction(boardActions.pick(cell));
+    onAction(boardActions.pick(picked.cell));
   }
 
   function endRound() {
@@ -37,7 +68,7 @@
   isHost={model.role === "host"}
   scores={model.scores}
 >
-  <BoardGrid grid={model.grid} canPick={model.canPick} disabled={isSending} onPick={pick} />
+  <TopicGrid {columns} disabled={!model.canPick || isSending} onPick={(cell) => pick(cell.key)} />
   {#snippet actions()}
     {#if model.canEndRound}
       <Button variant="outline" disabled={isSending} onclick={endRound}>

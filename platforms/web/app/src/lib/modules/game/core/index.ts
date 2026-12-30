@@ -13,3 +13,5 @@ export { preloadImages } from "./pack-image/preload";
 export { default as Countdown } from "./timing/countdown.svelte";
 export { Clock, msLeft, secondsLeft } from "./timing/clock.svelte";
 export { haptic, type HapticKind } from "./timing/haptic";
+export { default as TopicGrid } from "./topic-grid/topic-grid.svelte";
+export type { TopicGridCell, TopicGridColumn } from "./topic-grid/topic-grid";

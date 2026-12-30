@@ -1339,6 +1339,7 @@
   "game_board_picking_host": "Выбирает {name}. Можно выбрать вместо игрока.",
   "game_board_end_round": "Закончить раунд",
   "game_board_cell_label": "{theme} за {value}",
+  "game_board_cell_played_label": "{theme} за {value}, сыграно",
   "game_board_gift_title": "{gift}: {name} отдаёт вопрос",
   "game_board_gift_you": "{gift}: отдайте вопрос другому игроку",
   "game_board_gift_copy": "{theme} за {value}. Отвечает только тот, кто его получит.",

@@ -1295,6 +1295,7 @@
   "game_board_picking_host": "{name} picks. You can pick for them.",
   "game_board_end_round": "End round",
   "game_board_cell_label": "{theme} for {value}",
+  "game_board_cell_played_label": "{theme} for {value}, played",
   "game_board_gift_title": "{gift}: {name} hands this question on",
   "game_board_gift_you": "{gift}: hand this question to another player",
   "game_board_gift_copy": "{theme} for {value}. Whoever gets it answers alone.",
