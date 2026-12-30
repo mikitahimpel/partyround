@@ -142,7 +142,10 @@ export const measurePage = (): Measured => {
     );
   };
 
-  const probe = (css: string, property: "boxShadow" | "paddingLeft"): string => {
+  const probe = (
+    css: string,
+    property: "boxShadow" | "paddingLeft" | "borderTopLeftRadius",
+  ): string => {
     const element = document.createElement("div");
     element.setAttribute("style", css);
     document.body.append(element);
@@ -481,12 +484,35 @@ export const measurePage = (): Measured => {
   const FIELD =
     'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], ' +
     '[role="searchbox"], [role="spinbutton"]';
-  if (well !== "none") {
-    for (const element of all) {
-      if (getComputedStyle(element).boxShadow !== well) continue;
-      if (element.matches(FIELD) || element.querySelector(FIELD) !== null) continue;
-      push("field-lookalike", element, "draws the field well but takes no input");
+  const fieldRadius = parseFloat(
+    probe("border-radius: var(--radius-field)", "borderTopLeftRadius"),
+  );
+  // Things that may carry a fill at the field radius: controls, list rows and named parts.
+  const NOT_A_VALUE =
+    'button, a, label, summary, [role], [data-slot="badge"], [data-slot="capsule"], ' +
+    '[data-slot="avatar"], [data-slot="row"], [data-slot="value"]';
+  const RADIUS_TOLERANCE = 0.5;
+  const isFieldPlate = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const filled = !isTransparent(style.backgroundColor) || style.boxShadow === well;
+    const fieldShaped = Math.abs(radiusOf(style) - fieldRadius) <= RADIUS_TOLERANCE;
+    return filled && fieldShaped && !isSurface(element);
+  };
+  const hasOwnText = (element: Element): boolean =>
+    [...element.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
+    ) || [...element.children].some((child) => !isBox(child) && child.textContent?.trim());
+  for (const element of all) {
+    if (element.matches(FIELD) || element.querySelector(FIELD) !== null) continue;
+    if (element.closest(FIELD) !== null) continue;
+    const style = getComputedStyle(element);
+    if (well !== "none" && style.boxShadow === well) {
+      push("field-lookalike", element, "draws the field well but takes no input: use Value");
+      continue;
     }
+    if (Number.isNaN(fieldRadius) || element.closest(NOT_A_VALUE) !== null) continue;
+    if (!isFieldPlate(element) || !hasOwnText(element)) continue;
+    push("field-lookalike", element, "a filled block at the field radius shows a value: use Value");
   }
 
   // One surface per level.

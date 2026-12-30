@@ -27,7 +27,8 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 |                         | footer, menus, the logo and the parts of a segmented control are left alone       |
 | `bare-status-in-bar`    | status text ("waiting for 1 more") beside actions is not part of one material     |
 |                         | bar, leading the buttons on their line; bare status next to buttons on the page   |
-| `field-lookalike`       | something that takes no input draws the field well                                |
+| `field-lookalike`       | something that takes no input draws the field well, or shows text on a fill at    |
+|                         | the field radius; a value with a label is a `Value` (`@partyround/ui/value`)      |
 | `surface-in-surface`    | a card-elevated element sits inside another                                       |
 | `skeleton-shift`        | a skeleton differs from the page it turns into (`SKELETON_PAIRS` in routes.ts):   |
 |                         | `main`'s columns (count, x, width), the room band (x, width), the first row or    |
