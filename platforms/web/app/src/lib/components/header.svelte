@@ -194,10 +194,10 @@
     letter-spacing: var(--text-title-3--letter-spacing);
   }
 
-  /* A guest's bar carries a text button (Create account) as well as the icons: on a phone the
-     mark alone names the brand, the wordmark stays for screen readers. */
+  /* On a phone the bar holds the mark and five controls (a guest's: a text button and two icons),
+     so the mark alone names the brand; the wordmark stays for screen readers. */
   @media (max-width: 30rem) {
-    .app-topbar.is-guest .app-topbar__wordmark {
+    .app-topbar__wordmark {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -218,5 +218,11 @@
     height: 1.125rem;
     margin: 0 var(--space-1_5);
     background: var(--color-border);
+  }
+
+  @media (max-width: 30rem) {
+    .app-topbar__divider {
+      display: none;
+    }
   }
 </style>
