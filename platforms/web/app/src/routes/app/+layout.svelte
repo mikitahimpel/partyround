@@ -98,6 +98,8 @@
 <style>
   /* The header and the pages share the --page-* column; the create page narrows both. */
   .app-shell {
+    /* The sticky header's height; the room's own header docks right under it. */
+    --app-header-height: var(--space-14);
     display: grid;
     min-height: 100svh;
     grid-template-rows: auto 1fr;

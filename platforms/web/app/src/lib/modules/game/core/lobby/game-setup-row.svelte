@@ -45,11 +45,10 @@
     align-items: center;
     gap: var(--space-3);
     min-height: var(--row-height);
-    padding: var(--space-3) var(--space-3_5);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
   }
 
   .setup__text {
@@ -96,7 +95,7 @@
   @media (min-width: 768px) {
     .setup {
       gap: var(--space-4);
-      padding: var(--space-4) var(--space-5);
+      padding: var(--space-5) var(--space-6) var(--space-5) var(--space-5);
     }
   }
 </style>

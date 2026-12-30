@@ -55,9 +55,12 @@
   --page-width-narrow: 48rem;
   /* One centred stage, wide enough for eight seats in a row (the lobby). */
   --page-width-stage: 55rem;
-  --action-bar-padding: var(--space-3);
-  /* Floating chrome (the action bar) is a translucent material that content fades under, not a
-     strip with a hairline. */
+  --action-bar-padding: var(--space-2);
+  --action-bar-padding-leading: var(--space-5);
+  --action-bar-inset: var(--space-4);
+  --action-bar-radius: var(--card-radius);
+  /* Floating chrome (the action bar, the room's header) is a translucent material that content
+     passes under, never a strip with a hairline. */
   --material-bar: color-mix(in oklch, var(--color-background) 72%, transparent);
   --material-blur: blur(20px) saturate(140%);
 
