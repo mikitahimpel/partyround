@@ -22,7 +22,7 @@ export const toConfigure = (content: BoardPackContent): ReadonlyArray<BoardActio
 
 const QUESTIONS_PER_ROUND = THEMES_PER_ROUND * QUESTIONS_PER_THEME;
 
-export const authoringGuide = `A quiz on a board of themes, led by a host. Players pick a cell
+export const authoringGuide = `A game on a board of themes, led by a host. Players pick a cell
 (a theme and a value), the question appears for everyone, and the first to buzz answers aloud;
 the host judges. Right adds the value, wrong takes it off. Two rounds, then a final question that
 players with points wager on.

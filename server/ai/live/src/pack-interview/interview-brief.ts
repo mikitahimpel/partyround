@@ -73,6 +73,13 @@ const entryFor = (topic: BriefTopic, raw: RawEntry | undefined): BriefEntry => {
   return open;
 };
 
+// A game that fixes its pack's size decides the length itself, whatever the model wrote.
+const fixedLength = (count: number): BriefEntry =>
+  BriefEntry.cases.Decided.make({
+    topic: "length",
+    value: BriefValue.cases.Size.make({ count }),
+  });
+
 const askedTopic = (
   asking: string | null | undefined,
   entries: ReadonlyArray<BriefEntry>,
@@ -88,12 +95,18 @@ const askedTopic = (
  * length and language as data, the asked topic only when it is still open, and a handed-over
  * plan always ready to write.
  */
-export const briefOf = (spec: BriefSpec, withPlan: boolean): InterviewBrief => {
+export const briefOf = (
+  spec: BriefSpec,
+  withPlan: boolean,
+  fixedCount?: number,
+): InterviewBrief => {
   const entries = BRIEF_TOPICS.map((topic) =>
-    entryFor(
-      topic,
-      spec.entries.find((raw) => normalize(raw.topic) === topic),
-    ),
+    topic === "length" && fixedCount !== undefined
+      ? fixedLength(fixedCount)
+      : entryFor(
+          topic,
+          spec.entries.find((raw) => normalize(raw.topic) === topic),
+        ),
   );
   const asking = withPlan ? undefined : askedTopic(spec.asking, entries);
   return {

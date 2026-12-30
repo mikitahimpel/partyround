@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 import {
+  BOARD_NAME,
   BoardPackContent,
   MAX_SPECIALS_PER_ROUND,
   QUESTIONS_PER_THEME,
@@ -9,11 +10,16 @@ import {
   type QuestionSet,
 } from "@partyround/game-board";
 import { foldText, type PlanFrame, type PlanGame } from "./plan-game";
+import { describeProblems } from "./question-checks";
 
 const ROUNDS = 2;
 const SET_TITLE_MAX_LENGTH = 60;
 const SET_ID_MAX_LENGTH = 64;
 const FALLBACK_SET_ID = "board";
+// Every board has both rounds full and a final: the host cannot ask for a smaller one.
+const BOARD_QUESTIONS = ROUNDS * THEMES_PER_ROUND * QUESTIONS_PER_THEME + 1;
+// The name of another kind of game in a board's title, which the host would read as a quiz.
+const QUIZ_WORDS = /quiz|trivia|виктори|квиз/iu;
 
 const QuestionSpec = Schema.Struct({
   question: Schema.String,
@@ -126,6 +132,39 @@ const describe = (content: BoardPackContent): BoardPlanSpec => ({
   },
 });
 
+const writtenQuestions = (spec: BoardPlanSpec) => [
+  ...spec.rounds.flatMap((round, roundIndex) =>
+    round.themes.flatMap((theme) =>
+      theme.questions.map((question, row) => ({
+        label: `Round ${roundIndex + 1}, theme "${theme.title.trim()}", question ${row + 1}`,
+        question: question.question,
+      })),
+    ),
+  ),
+  { label: "The final", question: spec.final.question },
+];
+
+const answersOf = (spec: BoardPlanSpec) => [
+  ...spec.rounds.flatMap((round) =>
+    round.themes.flatMap((theme) => theme.questions.map((question) => question.answer)),
+  ),
+  spec.final.answer,
+];
+
+const problemsOf = (spec: BoardPlanSpec, frame: PlanFrame) => {
+  const labelled = writtenQuestions(spec);
+  const answers = answersOf(spec);
+  const questions = labelled.map((item, index) => ({
+    question: item.question,
+    answers: [answers[index] ?? ""],
+    options: [],
+  }));
+  const title = QUIZ_WORDS.test(frame.title)
+    ? [`The title "${frame.title}" calls the board a quiz; name its themes or the party.`]
+    : [];
+  return [...title, ...describeProblems(questions, (index) => labelled[index]?.label ?? "")];
+};
+
 export const boardPlan: PlanGame<BoardPlanSpec, BoardPackContent> = {
   spec: BoardPlanSpec,
   content: BoardPackContent,
@@ -143,7 +182,14 @@ export const boardPlan: PlanGame<BoardPlanSpec, BoardPackContent> = {
   ].join("\n"),
   size:
     `Always write the whole board: ${ROUNDS} rounds of ${THEMES_PER_ROUND} themes of ` +
-    `${QUESTIONS_PER_THEME} questions, and the final. Answers must be facts that will not change.`,
+    `${QUESTIONS_PER_THEME} questions, and the final (${BOARD_QUESTIONS} questions). The game ` +
+    "fixes this size. Answers must be facts that will not change.",
+  fixedCount: BOARD_QUESTIONS,
+  naming:
+    `The game is "${BOARD_NAME.en}", in Russian «${BOARD_NAME.ru}». Call the pack a set for ` +
+    `${BOARD_NAME.en} («набор для «${BOARD_NAME.ru}»»), never a quiz or «викторина», and never ` +
+    "by a TV show's name. Its title names its themes or the party, not the word quiz.",
   describe,
+  problems: problemsOf,
   assemble: (spec, frame, previous) => ({ set: setOf(spec, frame, previous) }),
 };

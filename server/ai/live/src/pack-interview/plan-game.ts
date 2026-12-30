@@ -19,6 +19,14 @@ export interface PlanGame<Spec, Content> {
   // The fields of `content` for the prompt, and how big a pack to make.
   readonly fields: string;
   readonly size: string;
+  // How many items every pack of this game holds, when the game fixes it: the brief then shows
+  // that count, and the model never offers another size.
+  readonly fixedCount?: number;
+  // How to name the game to the host, when its kind could be mistaken for another game's.
+  readonly naming?: string;
+  // Mistakes a reader would spot in the model's answer, one line each; the model gets one try to
+  // repair them before the plan goes to the host as it is.
+  readonly problems: (spec: Spec, frame: PlanFrame) => ReadonlyArray<string>;
   readonly describe: (content: Content) => Spec;
   // `previous` is the plan being revised; pictures carry over to the items that stay.
   readonly assemble: (spec: Spec, frame: PlanFrame, previous: Content | undefined) => unknown;
