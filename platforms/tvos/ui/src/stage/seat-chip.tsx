@@ -4,10 +4,10 @@ import Animated from "react-native-reanimated";
 import { stageColors } from "@partyround/display-model";
 import { itemEnter } from "./motion.ts";
 import { StageText } from "./stage-text.tsx";
+import { materialShadow } from "./material.tsx";
 
 const CHIP_HEIGHT = 84;
 const DOT_SIZE = 36;
-const BORDER_WIDTH = 2;
 const AWAY_OPACITY = 0.45;
 
 type SeatChipProps = {
@@ -34,7 +34,7 @@ export function SeatChip({ name, color, away = false }: SeatChipProps) {
 export function OpenSeatChip({ label }: { readonly label: string }) {
   return (
     <View style={[styles.chip, styles.open]}>
-      <View style={[styles.dot, { backgroundColor: stageColors.cardBorder }]} />
+      <View style={[styles.dot, { backgroundColor: stageColors.textFaint }]} />
       <StageText role="chip" color={stageColors.textFaint} numberOfLines={1}>
         {label}
       </StageText>
@@ -51,11 +51,11 @@ const styles = StyleSheet.create({
     paddingLeft: 24,
     paddingRight: 32,
     borderRadius: CHIP_HEIGHT / 2,
-    borderWidth: BORDER_WIDTH,
-    borderColor: stageColors.cardBorder,
-    backgroundColor: stageColors.card,
+    backgroundColor: stageColors.cardRaised,
+    boxShadow: materialShadow("surface"),
   },
-  open: { borderColor: stageColors.openSeat },
+  /* A free seat is a quiet hollow in the row, not a piece standing on it. */
+  open: { backgroundColor: stageColors.openSeat, boxShadow: [] },
   away: { opacity: AWAY_OPACITY },
   dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
 });

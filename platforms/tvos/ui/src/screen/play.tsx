@@ -18,6 +18,7 @@ import { FooterRow } from "./footer.tsx";
 import { Grid } from "./grid.tsx";
 import { HeadingRow, playGap } from "./heading.tsx";
 import { People } from "./people.tsx";
+import { materialShadow } from "../stage/material.tsx";
 
 type Play = Extract<StageScreen, { readonly _tag: "Play" }>;
 type Results = Extract<StageScreen, { readonly _tag: "Results" }>;
@@ -126,9 +127,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     paddingVertical: 24,
     borderRadius: 28,
-    borderWidth: 2,
-    borderColor: stageColors.cardBorder,
     backgroundColor: stageColors.card,
+    boxShadow: materialShadow("surface"),
   },
   number: { width: 40, fontWeight: "900" },
   standings: { width: 520, gap: 16 },

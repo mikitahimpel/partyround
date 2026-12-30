@@ -4,7 +4,7 @@ import Animated from "react-native-reanimated";
 
 import type { RankedRow } from "@partyround/display-model";
 import { stageColors, totalPoints } from "@partyround/display-model";
-import { FacePill, inkOn, type PillFace } from "./face-pill.tsx";
+import { AccentDot, FacePill, inkOn, type PillFace } from "./face-pill.tsx";
 import { reorder } from "./motion.ts";
 import { StageText } from "./stage-text.tsx";
 
@@ -14,7 +14,7 @@ const OTHER_RANK_OPACITY = 0.6;
 
 const faceOf = (row: RankedRow): PillFace => (row.rank <= PODIUM_LAST_RANK ? "cream" : "dark");
 
-/** One player's place: rank, name and score on a pill edged in their colour. */
+/** One player's place: rank, their colour, name and score on a pill. */
 export function StandingPill({
   row,
   height = DEFAULT_PILL_HEIGHT,
@@ -27,7 +27,7 @@ export function StandingPill({
   const isWinner = row.rank === 1;
   return (
     <Animated.View layout={reorder}>
-      <FacePill edge={row.color} face={face} radius={height / 2} style={[styles.pill, { height }]}>
+      <FacePill face={face} radius={height / 2} style={[styles.pill, { height }]}>
         <StageText
           role="label"
           color={isWinner ? stageColors.gold : ink}
@@ -35,6 +35,7 @@ export function StandingPill({
         >
           {row.rank}
         </StageText>
+        <AccentDot color={row.color} />
         <StageText role="label" color={ink} numberOfLines={1} style={styles.name}>
           {row.name}
         </StageText>

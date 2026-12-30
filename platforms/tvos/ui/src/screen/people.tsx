@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { StagePicture } from "../pictures/stage-picture.tsx";
 import { Arrive } from "../stage/arrive.tsx";
-import { FacePill, inkOn, type PillFace } from "../stage/face-pill.tsx";
+import { AccentDot, FacePill, inkOn, type PillFace } from "../stage/face-pill.tsx";
 import { StageText } from "../stage/stage-text.tsx";
 
 const DOT_SIZE = 24;
@@ -41,7 +41,7 @@ function PersonCard({ person, seats }: PersonProps) {
   const color = playerColor(seats, person.playerId);
   return (
     <View style={[styles.ring, person.highlight && styles.turn]}>
-      <FacePill edge={color} face={face} radius={CARD_RADIUS} style={styles.card}>
+      <FacePill face={face} radius={CARD_RADIUS} style={styles.card}>
         {person.picture !== undefined && (
           <StagePicture image={person.picture} style={[styles.portrait, PORTRAIT]} />
         )}
@@ -60,7 +60,8 @@ function PersonCard({ person, seats }: PersonProps) {
 function PersonPill({ person, seats }: PersonProps) {
   const face: PillFace = person.highlight ? "cream" : "dark";
   return (
-    <FacePill edge={playerColor(seats, person.playerId)} face={face} style={styles.pill}>
+    <FacePill face={face} style={styles.pill}>
+      <AccentDot color={playerColor(seats, person.playerId)} />
       <StageText role="chip" color={inkOn(face)} numberOfLines={1} style={styles.name}>
         {seatName(seats, person.playerId)}
       </StageText>
