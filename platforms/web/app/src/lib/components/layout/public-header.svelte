@@ -56,9 +56,8 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: color-mix(in oklch, var(--color-background) 82%, transparent);
-    border-bottom: 1px solid var(--color-border);
-    backdrop-filter: blur(16px) saturate(160%);
+    background: var(--material-bar);
+    backdrop-filter: var(--material-blur);
   }
 
   @media (prefers-reduced-transparency: reduce) {

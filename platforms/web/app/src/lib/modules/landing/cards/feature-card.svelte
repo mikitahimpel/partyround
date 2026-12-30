@@ -1,46 +1,74 @@
 <script lang="ts">
-  import type { Component, Snippet } from "svelte";
+  import type { Snippet } from "svelte";
 
   type Props = {
-    icon: Component;
+    /** A prop cut out on a transparent ground, so it stands on the card itself. */
+    image: string;
+    webpImage?: string;
     title: string;
+    /** `row` (the default) puts the picture beside the text on a phone, so a prop never takes a
+     whole screen; `stack` keeps a detailed scene full width. */
+    layout?: "stack" | "row";
     children: Snippet;
   };
 
-  let { icon: Icon, title, children }: Props = $props();
+  let { image, webpImage, title, layout = "row", children }: Props = $props();
 </script>
 
-<article class="feature-card">
-  <span class="feature-card__icon" aria-hidden="true"><Icon /></span>
-  <h3>{title}</h3>
-  <p>{@render children()}</p>
+<article class={["feature-card", `feature-card--${layout}`]}>
+  <picture class="feature-card__art" aria-hidden="true">
+    {#if webpImage}
+      <source srcset={webpImage} type="image/webp" />
+    {/if}
+    <img src={image} alt="" loading="lazy" decoding="async" width="1024" height="1024" />
+  </picture>
+  <div class="feature-card__text">
+    <h3>{title}</h3>
+    <p>{@render children()}</p>
+  </div>
 </article>
 
 <style>
   .feature-card {
     display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--card-gap);
+    padding: var(--card-padding);
+    background: var(--color-surface);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-elevation);
+  }
+
+  /* The props are square renders with air around them; 16:10 crops that air, not the prop. */
+  .feature-card__art {
+    display: block;
+    aspect-ratio: 16 / 10;
+  }
+
+  .feature-card__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .feature-card__text {
+    display: grid;
     align-content: start;
     gap: var(--space-2);
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-radius);
   }
 
-  .feature-card__icon {
-    display: inline-grid;
-    place-items: center;
-    width: var(--space-9);
-    height: var(--space-9);
-    margin-bottom: var(--space-3);
-    color: var(--color-accent-text);
-    background: var(--color-accent-soft);
-    border-radius: var(--control-radius);
-  }
+  /* On a phone a short card reads as a row: the prop at the start, the text beside it. */
+  @media (max-width: 639px) {
+    .feature-card--row {
+      grid-template-columns: var(--space-24) minmax(0, 1fr);
+      grid-template-rows: none;
+      align-items: center;
+    }
 
-  .feature-card__icon :global(svg) {
-    width: 1.125rem;
-    height: 1.125rem;
+    .feature-card--row .feature-card__art {
+      aspect-ratio: 1;
+    }
   }
 
   h3 {
@@ -48,6 +76,8 @@
     font-size: var(--text-title-3);
     font-weight: var(--text-title-3--font-weight);
     letter-spacing: var(--text-title-3--letter-spacing);
+    line-height: var(--text-title-3--line-height);
+    text-wrap: balance;
   }
 
   p {
@@ -55,6 +85,7 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-body);
     line-height: var(--leading-relaxed);
+    text-wrap: pretty;
   }
 
   p :global(a) {

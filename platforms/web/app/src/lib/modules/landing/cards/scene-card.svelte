@@ -62,9 +62,8 @@
     aspect-ratio: var(--scene-card-ratio);
     overflow: hidden;
     background: var(--color-stage);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-lg);
+    border-radius: var(--card-radius-hero);
+    box-shadow: var(--card-elevation-hero);
   }
 
   .scene-card__picture {

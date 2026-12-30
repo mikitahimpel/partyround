@@ -70,7 +70,6 @@
     );
     margin: var(--space-24) auto 0;
     padding: var(--space-10) 0 var(--space-8);
-    border-top: 1px solid var(--color-border);
   }
 
   .public-footer__inner {

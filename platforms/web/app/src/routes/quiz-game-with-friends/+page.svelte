@@ -114,7 +114,7 @@
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_home_cta_band_open_room()}
       </Button>
-      <Button href={localeHref("/login")} size="lg" variant="ghost" rel="nofollow">
+      <Button href={localeHref("/login")} size="lg" variant="outline" rel="nofollow">
         {m.landing_home_cta_band_sign_in()}
         <ArrowRight />
       </Button>

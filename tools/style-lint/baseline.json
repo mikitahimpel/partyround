@@ -8,12 +8,6 @@
   "platforms/web/app/src/lib/components/layout/brand-lockup.svelte": {
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/components/layout/public-footer.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/components/layout/public-header.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/components/layout/public-kicker.svelte": {
     "raw-size": 1
   },
@@ -32,20 +26,14 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/claude/claude-chat-scene.svelte": {
-    "surface-in-surface": 3
+    "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
     "border": 1,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/dashboard/dashboard-rooms.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/dashboard/dashboard-stats.svelte": {
     "border": 2
-  },
-  "platforms/web/app/src/lib/modules/dashboard/prepare-card.svelte": {
-    "border": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/catalog-section.svelte": {
     "border": 1
@@ -248,39 +236,10 @@
     "border": 2
   },
   "platforms/web/app/src/lib/modules/landing/cards/faq-card.svelte": {
-    "border": 1,
-    "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/cards/feature-card.svelte": {
-    "border": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/landing/cards/live-room-chip.svelte": {
-    "border": 1,
     "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/cards/mode-card.svelte": {
-    "border": 2
-  },
-  "platforms/web/app/src/lib/modules/landing/cards/scene-card.svelte": {
-    "border": 1,
-    "primitive-radius": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/cta-band.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/faq-section.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/how-it-plays-section.svelte": {
-    "border": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/made-for-section.svelte": {
-    "border": 3,
-    "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/landing/proof-strip.svelte": {
-    "border": 2
   },
   "platforms/web/app/src/lib/modules/library/ai-guide.svelte": {
     "raw-size": 1
@@ -324,27 +283,14 @@
     "border": 3,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/library/nights/night-card.svelte": {
-    "border": 2
-  },
-  "platforms/web/app/src/lib/modules/library/pack-card.svelte": {
-    "border": 2
-  },
   "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
     "border": 3,
     "raw-size": 2
   },
-  "platforms/web/app/src/lib/modules/library/tile-grid.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/room/room-frame/room-load-error.svelte": {
     "border": 1
   },
-  "platforms/web/app/src/lib/modules/room/room-loading-state.svelte": {
-    "border": 3
-  },
   "platforms/web/app/src/lib/modules/room/room-row/room-row.svelte": {
-    "border": 2,
     "raw-size": 1
   },
   "platforms/web/app/src/routes/app/library/new/+page.svelte": {

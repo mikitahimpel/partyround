@@ -57,10 +57,9 @@
     padding: var(--space-3_5);
     color: var(--color-foreground);
     background: color-mix(in oklch, var(--color-surface-overlay) 82%, transparent);
-    border: 1px solid var(--color-border-strong);
     border-radius: var(--card-nested-radius);
-    box-shadow: var(--shadow-edge), var(--shadow-lg);
-    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: var(--card-elevation-hero);
+    backdrop-filter: var(--material-blur);
   }
 
   .chip__meta {
@@ -74,10 +73,6 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
-
-
-
-
 
   .chip__code {
     font-family: var(--font-mono);
@@ -106,16 +101,27 @@
     font-style: normal;
   }
 
+  /* On a phone the scene is small, so the chip keeps only the status and the code, in one
+     line along the bottom edge, and leaves the room in view. */
   @media (max-width: 479px) {
     .chip {
       right: var(--space-3);
       bottom: var(--space-3);
+      grid-auto-flow: column;
+      align-items: center;
       min-width: 0;
-      padding: var(--space-2_5) var(--space-3);
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--badge-radius);
+    }
+
+    .chip__meta span,
+    .chip__players {
+      display: none;
     }
 
     .chip__code {
-      font-size: var(--text-2xl);
+      font-size: var(--text-body-lg);
     }
   }
 </style>

@@ -43,11 +43,11 @@
 </section>
 
 <style>
-  /* The hero is the first screen: it fills the viewport under the sticky header (3.5rem and a
-     1px border) and the scene shrinks to the space the copy leaves. On a screen too short for
-     the copy alone, the hero grows with it instead of clipping. */
+  /* The hero is the first screen: it fills the viewport under the sticky header and the scene
+     shrinks to the space the copy leaves. On a screen too short for the copy alone, the hero
+     grows with it instead of clipping. */
   .page-hero {
-    --page-hero-height: calc(100svh - var(--public-header-height) - 1px);
+    --page-hero-height: calc(100svh - var(--public-header-height));
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     gap: var(--space-8);

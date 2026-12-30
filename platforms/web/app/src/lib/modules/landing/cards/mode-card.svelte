@@ -43,55 +43,52 @@
 </a>
 
 <style>
+  /* A link card: it lifts under the pointer (the shadow grows) and shrinks on press with a
+     tighter shadow, then springs back. */
   .mode-card {
     display: grid;
     align-content: start;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-3) var(--space-6);
+    padding: var(--card-padding);
+    color: inherit;
+    text-decoration: none;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    transition:
-      border-color var(--duration-fast) var(--ease-standard),
-      background-color var(--duration-fast) var(--ease-standard),
-      transform var(--duration-fast) var(--ease-out);
-  }
-
-  .mode-card:active {
-    transform: scale(0.99);
+    box-shadow: var(--card-elevation);
+    transition: var(--press-release);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .mode-card:hover {
-      background: var(--color-surface-raised);
-      border-color: var(--color-border-strong);
+      box-shadow: var(--card-elevation-hero);
+      transform: translateY(calc(-1 * var(--space-1)));
     }
   }
 
+  .mode-card:active {
+    box-shadow: var(--face-elevation-pressed);
+    transform: scale(var(--press-scale));
+    transition:
+      transform var(--duration-press) var(--ease-out),
+      box-shadow var(--duration-press) var(--ease-out);
+  }
+
+  /* The prop stands on the card itself; a box of its own would be a card inside the card. */
   .mode-card__media {
-    position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     margin-bottom: var(--space-2);
-    overflow: hidden;
-    background: var(--color-stage);
-    border-radius: var(--card-nested-radius);
   }
 
   .mode-card__media picture {
-    position: absolute;
-    inset: var(--space-4);
+    display: block;
+    height: 100%;
   }
 
   .mode-card__media img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
-  }
-
-  .mode-card__row,
-  p,
-  .mode-card__meta {
-    padding-inline: var(--space-3);
   }
 
   .mode-card__row {
