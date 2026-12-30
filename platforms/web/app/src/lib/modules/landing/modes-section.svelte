@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import { PublicSection } from "$lib/components/layout";
   import * as m from "$lib/paraglide/messages";
   import ModeCard from "./cards/mode-card.svelte";
@@ -14,7 +15,7 @@
     {#each games as game (game.id)}
       <ModeCard
         mark={game.id}
-        href={game.href}
+        href={localeHref(game.href)}
         title={game.title}
         body={game.body}
         players={game.players}

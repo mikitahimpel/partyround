@@ -81,6 +81,21 @@ describe("room machine", () => {
     expect(rejection(unready, { _tag: "Start", playerId: "host" })).toBe("PlayersNotReady");
   });
 
+  it("keeps a player ready when they reconnect, as a reload does", () => {
+    const back = applyAll([
+      ...readyLobby,
+      { _tag: "Leave", playerId: "guest" },
+      { _tag: "Join", playerId: "guest", name: "Guest", role: "guest" },
+    ]);
+    expect(back.seats.find((seat) => seat.playerId === "guest")).toMatchObject({
+      presence: "online",
+      readiness: "ready",
+    });
+    expect(Result.getOrThrow(apply(back, { _tag: "Start", playerId: "host" })).state._tag).toBe(
+      "Starting",
+    );
+  });
+
   it("ignores a disconnected player's readiness when starting", () => {
     const withGhost = applyAll([
       ...hostAndGuest,

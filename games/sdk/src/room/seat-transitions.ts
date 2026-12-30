@@ -33,12 +33,8 @@ export const join = <Game, Action, Event>(
   };
   const existing = findSeat(state.seats, request.playerId);
   if (existing) {
-    const rejoined: Seat = {
-      ...existing,
-      name: request.name,
-      presence: "online",
-      readiness: "waiting",
-    };
+    // A reload or a language switch reconnects the player: they come back as ready as they left.
+    const rejoined: Seat = { ...existing, name: request.name, presence: "online" };
     return roomStep(withSeats(state, replaceSeat(state.seats, rejoined)), [joined]);
   }
   if (state._tag !== "Lobby") return reject("WrongPhase", "New players can only join the lobby");

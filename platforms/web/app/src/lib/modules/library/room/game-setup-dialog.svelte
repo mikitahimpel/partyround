@@ -45,7 +45,7 @@
       </Button>
     {/snippet}
   </Dialog.Trigger>
-  <Dialog.Content size="md" closeLabel={m.lobby_setup_close()}>
+  <Dialog.Content size="md" closeLabel={m.ui_close()}>
     <Dialog.Header>
       <Dialog.Title>{m.lobby_setup_title()}</Dialog.Title>
       <Dialog.Description>{m.lobby_setup_description()}</Dialog.Description>

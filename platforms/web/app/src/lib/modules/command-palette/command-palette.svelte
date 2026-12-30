@@ -106,7 +106,7 @@
         <Badge>{m.command_palette_join_room()}</Badge>
       {/snippet}
     </CommandInput>
-    <CommandList>
+    <CommandList label={m.command_palette_results()}>
       {#if isCompleteRoomCode(code)}
         <CommandItem value="join-{code}" onSelect={() => navigate(`/join/${code}`)}>
           {#snippet icon()}<DoorOpen />{/snippet}
@@ -122,7 +122,7 @@
       placeholder={m.command_palette_placeholder()}
       oninput={(event) => dispatch(PaletteEvent.QueryChanged({ query: event.currentTarget.value }))}
     />
-    <CommandList>
+    <CommandList label={m.command_palette_results()}>
       <CommandEmpty>{m.command_palette_empty()}</CommandEmpty>
       {#each sections as section (section.heading)}
         <CommandGroup heading={section.heading}>

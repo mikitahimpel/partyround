@@ -44,7 +44,7 @@
           <Button {...props} variant="secondary">End round</Button>
         {/snippet}
       </Dialog.Trigger>
-      <Dialog.Content size="sm">
+      <Dialog.Content size="sm" closeLabel="Close">
         <Dialog.Header>
           <Dialog.Title>End this round?</Dialog.Title>
           <Dialog.Description>Scores so far are kept. Players return to the lobby.</Dialog.Description>

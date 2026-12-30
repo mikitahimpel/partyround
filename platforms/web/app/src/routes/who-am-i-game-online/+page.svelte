@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import { page } from "$app/state";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Seo from "$lib/components/seo.svelte";
@@ -62,11 +63,11 @@
     copy={m.landing_whoami_hero_copy()}
   >
     {#snippet actions()}
-      <Button href="/signup" size="lg" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_whoami_cta_create()}
         <ArrowRight />
       </Button>
-      <Button href="/online-party-games" size="lg" variant="outline">
+      <Button href={localeHref("/online-party-games")} size="lg" variant="outline">
         {m.landing_whoami_nav_all_games()}
       </Button>
     {/snippet}
@@ -97,8 +98,8 @@
   <FaqSection kicker={m.landing_whoami_questions_kicker()} items={faqItems}>
     {#snippet copy()}
       {m.landing_whoami_questions_copy_before()}
-      <a href="/online-party-games">{m.landing_whoami_questions_hub_link()}</a>
-      {m.landing_whoami_questions_copy_after()}
+      <a href={localeHref("/online-party-games")}>{m.landing_whoami_questions_hub_link()}</a
+      >{m.landing_whoami_questions_copy_after()}
     {/snippet}
   </FaqSection>
 
@@ -111,10 +112,10 @@
     artHeight="680"
   >
     {#snippet actions()}
-      <Button href="/signup" size="lg" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_home_cta_band_open_room()}
       </Button>
-      <Button href="/login" size="lg" variant="ghost" rel="nofollow">
+      <Button href={localeHref("/login")} size="lg" variant="ghost" rel="nofollow">
         {m.landing_home_cta_band_sign_in()}
         <ArrowRight />
       </Button>
