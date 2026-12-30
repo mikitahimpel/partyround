@@ -130,6 +130,18 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* A long word (a name, a link, a compound in a question) breaks rather than widening its
+   column: `anywhere`, unlike `break-word`, also lowers the text's minimum width, so a grid
+   or flex column sized by its content cannot grow past the window. Running text hyphenates
+   first where the language allows; headings only break, since a hyphenated headline reads
+   badly. */
+:where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption, label, legend) {
+  overflow-wrap: anywhere;
+}
+:where(p, li, dd, blockquote, figcaption) {
+  hyphens: auto;
+}
+
 /* The one focus ring. An outline follows the element's own radius, so a capsule gets a capsule
    ring; a control packed into a track or card row sets `--focus-ring-offset` to
    `var(--focus-ring-inset)` and draws it inside. */
