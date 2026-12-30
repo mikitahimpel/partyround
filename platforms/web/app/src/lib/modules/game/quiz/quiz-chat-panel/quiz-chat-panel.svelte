@@ -3,7 +3,7 @@
   import { useAtomAction } from "@partyround/atom-svelte";
   import { quizChatAtom } from "@partyround/client-session";
   import { tick } from "svelte";
-  import { Button } from "@partyround/ui/button";
+  import { Composer } from "@partyround/ui/composer";
   import type { QuizConfig, QuizQuestion } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import ChatEmpty from "./chat-empty.svelte";
@@ -24,6 +24,7 @@
   let transcript = $state<ChatTurn[]>([]);
   let draft = $state("");
   let scrollEl = $state<HTMLDivElement | null>(null);
+  const empty = $derived(transcript.length === 0);
 
   const examples = [m.game_quiz_chat_example_one(), m.game_quiz_chat_example_two()];
 
@@ -64,17 +65,7 @@
     void ask(next);
   }
 
-  function handleSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    send(draft);
-  }
 
-  function handleKeydown(event: KeyboardEvent) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      send(draft);
-    }
-  }
 
   function pickExample(text: string) {
     draft = text;
@@ -82,44 +73,35 @@
   }
 </script>
 
-<section class="chat" aria-label={m.game_quiz_chat_kicker()}>
-  <div class="chat__transcript" bind:this={scrollEl} aria-live="polite">
-    {#if transcript.length === 0}
+<section class="chat" aria-label={m.game_quiz_chat_tab_chat()}>
+  <div class={["chat__transcript", empty && "is-empty"]} bind:this={scrollEl} aria-live="polite">
+    {#if empty}
       <ChatEmpty {examples} disabled={chat.isRunning} onPick={pickExample} />
     {:else}
       <ChatTranscript turns={transcript} isThinking={chat.isRunning} />
     {/if}
   </div>
 
-  <form class="chat__compose" onsubmit={handleSubmit}>
-    <textarea
-      class="chat__input"
-      bind:value={draft}
-      onkeydown={handleKeydown}
-      placeholder={m.game_quiz_chat_input_placeholder()}
-      rows="2"
-      disabled={chat.isRunning}
-      aria-label={m.game_quiz_chat_input_placeholder()}
-    ></textarea>
-    <Button
-      type="submit"
-      disabled={chat.isRunning || draft.trim().length === 0}
-      class="chat__send"
-    >
-      {chat.isRunning ? m.game_quiz_chat_send_loading() : m.game_quiz_chat_send()}
-    </Button>
-  </form>
+  <Composer
+    bind:value={draft}
+    placeholder={m.game_quiz_chat_input_placeholder()}
+    sendLabel={m.game_quiz_chat_send()}
+    busy={chat.isRunning}
+    onSend={send}
+  />
 </section>
 
 <style>
   .chat {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--card-gap);
     min-height: 0;
     height: 100%;
   }
 
+  /* A conversation gets room to scroll; before the first message the invitation takes only its
+     own height, so no gap opens between it and the field. */
   .chat__transcript {
     flex: 1 1 auto;
     min-height: 12rem;
@@ -128,54 +110,8 @@
     overscroll-behavior: contain;
   }
 
-  .chat__compose {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .chat__input {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: var(--space-9);
-    max-height: 9rem;
-    padding: var(--space-2) var(--space-3);
-    color: var(--color-foreground);
-    font: inherit;
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
-    resize: none;
-    background: var(--color-fill);
-    border: 1px solid var(--color-border);
-    border-radius: var(--control-radius);
-    transition:
-      border-color var(--duration-fast) ease,
-      box-shadow var(--duration-fast) ease;
-  }
-
-  .chat__input::placeholder {
-    color: var(--color-foreground-subtle);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .chat__input:hover:not(:disabled) {
-      border-color: var(--color-border-strong);
-    }
-  }
-
-  .chat__input:disabled {
-    opacity: 0.5;
-  }
-
-  .chat__compose :global(.chat__send) {
-    flex-shrink: 0;
-  }
-
-  @media (pointer: coarse) {
-    .chat__input {
-      font-size: var(--text-body-lg);
-    }
+  .chat__transcript.is-empty {
+    flex: 0 0 auto;
+    min-height: 0;
   }
 </style>

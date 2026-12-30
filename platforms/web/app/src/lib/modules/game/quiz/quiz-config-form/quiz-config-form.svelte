@@ -3,7 +3,7 @@
   import { AsyncResult } from "effect/reactivity";
   import { useAtomAction } from "@partyround/atom-svelte";
   import { generateQuizAtom } from "@partyround/client-session";
-  import * as Card from "@partyround/ui/card";
+  import { Section } from "@partyround/ui/section";
   import { SegmentedControl } from "@partyround/ui/segmented-control";
   import type { QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
@@ -107,19 +107,14 @@
   </div>
 
   <div class="quiz-setup__chat">
-    <Card.Root class="quiz-setup__chat-card">
-      <Card.Header>
-        <Card.Title>{m.game_quiz_chat_tab_chat()}</Card.Title>
-      </Card.Header>
-      <Card.Content class="quiz-setup__chat-content">
-        <QuizChatPanel
-          {roomCode}
-          config={chatConfigOf(draft)}
-          currentQuestions={previewQuestions}
-          onQuestions={handleChatQuestions}
-        />
-      </Card.Content>
-    </Card.Root>
+    <Section title={m.game_quiz_chat_tab_chat()} class="quiz-setup__chat-card">
+      <QuizChatPanel
+        {roomCode}
+        config={chatConfigOf(draft)}
+        currentQuestions={previewQuestions}
+        onQuestions={handleChatQuestions}
+      />
+    </Section>
   </div>
 </div>
 
@@ -143,16 +138,10 @@
 
   .quiz-setup :global(.quiz-setup__chat-card) {
     height: 100%;
-    box-shadow: var(--shadow-xs);
-  }
-
-  .quiz-setup :global(.quiz-setup__chat-content) {
-    display: grid;
-    flex: 1;
   }
 
   @media (max-width: 1023px) {
-    .quiz-setup:not(.has-preview) :global(.quiz-setup__chat-card [data-slot="card-header"]) {
+    .quiz-setup:not(.has-preview) :global(.quiz-setup__chat-card > .section__header) {
       display: none;
     }
 
