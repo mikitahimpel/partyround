@@ -16,6 +16,9 @@
     variant?: "card" | "dashed" | "plain";
     /** `list` drops the side padding so full-width rows run to the card's edges. */
     body?: "stack" | "list";
+    /** The form's actions, closing the card: the main one on the trailing edge with the quieter
+        ones before it, and on a phone each a full row with the main one last. */
+    footer?: Snippet;
     class?: string;
     children: Snippet;
   };
@@ -28,6 +31,7 @@
     actions,
     variant = "card",
     body = "stack",
+    footer,
     class: className,
     children,
   }: Props = $props();
@@ -47,6 +51,7 @@
     </header>
   {/if}
   <div class="section__body" data-body={body}>{@render children()}</div>
+  {#if footer}<footer class="section__footer">{@render footer()}</footer>{/if}
 </section>
 
 <style>
@@ -130,5 +135,19 @@
   .section__body[data-body="list"] {
     gap: 0;
     margin-inline: calc(-1 * var(--card-padding));
+  }
+  .section__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+  @media (max-width: 479px) {
+    .section__footer {
+      flex-direction: column;
+    }
+    .section__footer > :global(*) {
+      width: 100%;
+    }
   }
 </style>

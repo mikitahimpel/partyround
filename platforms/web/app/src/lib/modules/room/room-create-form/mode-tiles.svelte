@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { GameModeId } from "@partyround/schema";
+  import { Check } from "@lucide/svelte";
+  import { enter } from "@partyround/ui/motion";
   import { Mark } from "$lib/components/mark";
   import { createModes } from "./create-modes";
 
@@ -14,6 +16,8 @@
   const modes = createModes();
 </script>
 
+<!-- Each game is a tile set into the card. The chosen one rises out of it (the raised material)
+     and takes a check in its colour; no outline marks it. -->
 <div class="mode-tiles" role="group" aria-labelledby={labelledBy} style:--mode-count={modes.length}>
   {#each modes as option (option.id)}
     <button
@@ -23,61 +27,66 @@
       style:--mode-color="var(--color-game-{option.id})"
       onclick={() => onModeChange(option.id)}
     >
-      <Mark name={option.id} size="var(--space-12)" />
+      <Mark name={option.id} size="var(--mode-mark-size)" />
       <span class="mode-tile__text">
         <span class="mode-tile__title">{option.title}</span>
         <span class="mode-tile__description">{option.description}</span>
       </span>
-      <span class="mode-tile__radio" aria-hidden="true"></span>
+      <span class="mode-tile__check" aria-hidden="true">
+        {#if mode === option.id}
+          <span class="mode-tile__check-mark" in:enter={{ spring: "snappy" }}>
+            <Check strokeWidth={3} />
+          </span>
+        {/if}
+      </span>
     </button>
   {/each}
 </div>
 
 <style>
   .mode-tiles {
+    --mode-mark-size: var(--space-14);
     display: grid;
     grid-template-columns: repeat(var(--mode-count), minmax(0, 1fr));
-    gap: var(--space-2);
+    gap: var(--space-3);
   }
 
   .mode-tile {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "thumb radio"
+      "thumb check"
       "text text";
     gap: var(--space-3);
     align-items: start;
-    min-height: var(--space-16);
-    padding: var(--space-3);
+    padding: var(--space-4);
     color: var(--color-foreground);
     text-align: left;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface-sunken);
+    border: 0;
     border-radius: var(--card-nested-radius);
+    box-shadow: none;
     font: inherit;
     cursor: pointer;
     transition:
+      var(--press-release),
       background-color var(--duration-fast) ease,
-      border-color var(--duration-fast) ease,
-      box-shadow var(--duration-fast) ease,
-      transform var(--duration-fast) var(--ease-out);
+      box-shadow var(--duration-fast) ease;
   }
 
   .mode-tile:active {
-    transform: scale(0.98);
+    transform: scale(var(--press-scale));
+    transition-duration: var(--duration-press);
   }
 
-
-  /* The chosen game answers in its own colour. */
   .mode-tile[aria-pressed="true"] {
-    border-color: var(--mode-color);
-    box-shadow: inset 0 0 0 1px var(--mode-color);
+    background: var(--color-surface-raised);
+    box-shadow: var(--elevation-raised);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .mode-tile:hover {
-      background: var(--color-fill);
+    .mode-tile:not([aria-pressed="true"]):hover {
+      background: var(--color-fill-hover);
     }
   }
 
@@ -88,6 +97,7 @@
   .mode-tile__text {
     grid-area: text;
     display: grid;
+    gap: var(--space-0_5);
     min-width: 0;
   }
 
@@ -103,30 +113,47 @@
     line-height: var(--text-caption--line-height);
   }
 
-  .mode-tile__radio {
-    grid-area: radio;
-    width: var(--space-4);
-    height: var(--space-4);
-    border: 1px solid var(--color-border-strong);
+  /* An empty socket until the tile is chosen, then the game's colour with a check. */
+  .mode-tile__check {
+    grid-area: check;
+    display: grid;
+    width: var(--space-6);
+    height: var(--space-6);
     border-radius: var(--pill-radius);
-    transition:
-      border-color var(--duration-fast) ease,
-      border-width var(--duration-fast) var(--ease-out);
+    background: var(--color-fill-active);
   }
 
-  .mode-tile[aria-pressed="true"] .mode-tile__radio {
-    border: 5px solid var(--mode-color);
+  .mode-tile__check-mark {
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background: var(--mode-color);
+    color: var(--color-face);
+  }
+
+  .mode-tile__check-mark :global(svg) {
+    width: var(--space-3_5);
+    height: var(--space-3_5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mode-tile:active {
+      transform: none;
+    }
   }
 
   @media (max-width: 639px) {
     .mode-tiles {
+      --mode-mark-size: var(--space-12);
       grid-template-columns: 1fr;
+      gap: var(--space-2);
     }
 
     .mode-tile {
       grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-areas: "thumb text radio";
+      grid-template-areas: "thumb text check";
       align-items: center;
+      padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
     }
   }
 </style>

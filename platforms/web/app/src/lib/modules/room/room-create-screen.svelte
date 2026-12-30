@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ActionBar } from "@partyround/ui/action-bar";
   import { Section } from "@partyround/ui/section";
   import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { untrack } from "svelte";
@@ -70,7 +69,6 @@
   }
 </script>
 
-
 <AppPage width="narrow" class="create-page">
   <AppPageHeader
     title={m.room_create_meta_kicker()}
@@ -105,30 +103,22 @@
       {#if AsyncResult.isFailure(createRoom.result)}
         <Alert variant="error">{m.room_create_form_submit_error()}</Alert>
       {/if}
+
+      {#snippet footer()}
+        <Button href="/app/dashboard" variant="ghost">
+          {m.room_create_actions_cancel()}
+        </Button>
+        <Button type="submit" class="create-launch" disabled={launching || !name} aria-busy={launching}>
+          {launchLabel}
+          {#if launching}
+            <LoaderCircle class="create-launch__spinner" aria-hidden="true" />
+          {:else}
+            <ArrowRight aria-hidden="true" />
+          {/if}
+        </Button>
+      {/snippet}
     </Section>
   </form>
-
-  <ActionBar>
-    {#snippet secondary()}
-      <Button href="/app/dashboard" variant="outline">
-        {m.room_create_actions_cancel()}
-      </Button>
-    {/snippet}
-    <Button
-      type="submit"
-      form="create-room"
-      class="create-launch"
-      disabled={launching || !name}
-      aria-busy={launching}
-    >
-      {launchLabel}
-      {#if launching}
-        <LoaderCircle class="create-launch__spinner" aria-hidden="true" />
-      {:else}
-        <ArrowRight aria-hidden="true" />
-      {/if}
-    </Button>
-  </ActionBar>
 </AppPage>
 
 <style>
