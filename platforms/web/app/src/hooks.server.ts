@@ -19,6 +19,7 @@ import {
   deLocalizeUrl,
   extractLocaleFromRequest,
   extractLocaleFromUrl,
+  isLocale,
   localizeHref,
 } from "$lib/paraglide/runtime";
 
@@ -199,6 +200,53 @@ export const cookieLocaleRedirect = (url: URL): Response | undefined => {
 const handleCookieLocalePaths: Handle = ({ event, resolve }) =>
   cookieLocaleRedirect(event.url) ?? resolve(event);
 
+/** The language a visitor chose before, from the cookie the language menu writes. */
+const chosenLocale = (cookies: string | null): string | undefined => {
+  const match = (cookies ?? "").match(new RegExp(`(?:^|;\\s*)${cookieName}=([^;]+)`));
+  return match?.[1];
+};
+
+// A guest keeps the language they chose: a public page asked for without a prefix opens at its
+// prefixed address when the cookie names another language (`/` becomes `/ru`). A prefixed
+// address always wins, and a first visit with no cookie is left alone. Browsers send the
+// cookie; crawlers don't, so indexed addresses stay as they are.
+export const rememberedLocaleRedirect = (
+  url: URL,
+  cookies: string | null,
+): Response | undefined => {
+  const chosen = chosenLocale(cookies);
+  if (chosen === undefined || chosen === baseLocale) return undefined;
+  if (!isLocale(chosen)) return undefined;
+  if (isCookieLocalePath(url.pathname)) return undefined;
+  if (extractLocaleFromUrl(url) !== baseLocale) return undefined;
+  if (url.pathname.startsWith("/api") || url.pathname.startsWith("/dev")) return undefined;
+  const localized = localizeHref(`${url.pathname}${url.search}${url.hash}`, { locale: chosen });
+  // The Russian home page is `/ru`, not `/ru/`.
+  const location = localized.replace(/^(\/[^/?#]+)\/(?=$|[?#])/, "$1");
+  return new Response(null, { status: TEMPORARY_REDIRECT, headers: { location } });
+};
+
+/**
+ * A first visit that lands on a prefixed page (`/ru/...`) with no language chosen yet keeps that
+ * language, so the room and join screens it leads to, which read the cookie, speak it too.
+ */
+export const firstVisitLocaleCookie = (url: URL, cookies: string | null): string | undefined => {
+  if (chosenLocale(cookies) !== undefined) return undefined;
+  const locale = extractLocaleFromUrl(url);
+  if (locale === undefined || locale === baseLocale) return undefined;
+  return `${cookieName}=${locale}; Path=/; Max-Age=${cookieMaxAge}; SameSite=Lax`;
+};
+
+const handleRememberedLocale: Handle = async ({ event, resolve }) => {
+  const cookies = event.request.headers.get("cookie");
+  const redirect = rememberedLocaleRedirect(event.url, cookies);
+  if (redirect !== undefined) return redirect;
+  const response = await resolve(event);
+  const firstVisit = firstVisitLocaleCookie(event.url, cookies);
+  if (firstVisit !== undefined) response.headers.append("set-cookie", firstVisit);
+  return response;
+};
+
 const PERMANENT_REDIRECT = 301;
 
 const handleCanonicalHost: Handle = ({ event, resolve }) => {
@@ -215,6 +263,7 @@ export const handle: Handle = sequence(
   handleSecurityHeaders,
   handleDevPreviewRoutes,
   handleCookieLocalePaths,
+  handleRememberedLocale,
   handleParaglide,
   handleTheme,
   handleAuth,
