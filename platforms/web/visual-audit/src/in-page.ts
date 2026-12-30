@@ -422,7 +422,7 @@ export const measurePage = (): Measured => {
   }
   // A status beside actions ("waiting for 1 more player") belongs to one bar: allowed only when
   // the bar is a single material surface and the status is part of it, leading the buttons and
-  // centred on their line. Status text with no backing, next to buttons on the page, fails.
+  // centred on their line (or, stacked on a phone, above them). Status text with no backing, next to buttons on the page, fails.
   const statusText = (element: Element): string => (element.textContent ?? "").trim();
   const isStatus = (element: Element): boolean =>
     element.children.length === 0 &&
@@ -438,21 +438,44 @@ export const measurePage = (): Measured => {
     const backdrop = style.backdropFilter !== "none" && style.backdropFilter !== "";
     return isBox(element) || backdrop;
   };
+  // The status as one block: the nearest ancestor holding every status line of the bar (a title
+  // and its note), unless that ancestor also holds the buttons.
+  const statusBlock = (bar: Element, leaves: ReadonlyArray<Element>): Element | null => {
+    const first = leaves[0];
+    if (first === undefined) return null;
+    let block: Element = first;
+    while (!leaves.every((leaf) => block.contains(leaf))) {
+      if (block.parentElement === null || block.parentElement === bar) return null;
+      block = block.parentElement;
+    }
+    const holdsButtons = controls.some((control) => block.contains(control));
+    return holdsButtons ? null : block;
+  };
+  const statusFinding = (bar: Element, block: Element, buttons: ReadonlyArray<Element>) => {
+    if (!isMaterial(bar)) return "the bar has no surface";
+    const rect = block.getBoundingClientRect();
+    const firstButtonLeft = Math.min(...buttons.map((b) => b.getBoundingClientRect().left));
+    const topButton = Math.min(...buttons.map((b) => b.getBoundingClientRect().top));
+    // On a phone the bar stacks the status over full-width buttons: above them, it still leads.
+    const above = rect.bottom <= topButton + TOLERANCE;
+    if (above) return null;
+    const leads = rect.right <= firstButtonLeft + TOLERANCE;
+    if (!leads) return "not leading the buttons";
+    const onLine = buttons.some(
+      (button) => Math.abs(centreY(button) - centreY(block)) <= ALIGNMENT_TOLERANCE,
+    );
+    return onLine ? null : "off the buttons' line";
+  };
   const bars = all.filter((e) => e.matches('[data-slot="action-bar"]'));
   for (const bar of bars) {
     const buttons = controls.filter((control) => bar.contains(control));
-    const firstButtonLeft = Math.min(...buttons.map((b) => b.getBoundingClientRect().left));
-    for (const element of [...bar.querySelectorAll("*")].filter(isStatus)) {
-      const leads = element.getBoundingClientRect().right <= firstButtonLeft + TOLERANCE;
-      const onLine = buttons.some(
-        (button) => Math.abs(centreY(button) - centreY(element)) <= ALIGNMENT_TOLERANCE,
-      );
-      if (isMaterial(bar) && leads && onLine) continue;
-      const why = !isMaterial(bar)
-        ? "the bar has no surface"
-        : !leads
-          ? "not leading the buttons"
-          : "off the buttons' line";
+    if (buttons.length === 0) continue;
+    const leaves = [...bar.querySelectorAll("*")].filter(isStatus);
+    const block = statusBlock(bar, leaves);
+    const blocks = block === null ? leaves : [block];
+    for (const element of blocks) {
+      const why = statusFinding(bar, element, buttons);
+      if (why === null) continue;
       push("bare-status-in-bar", element, `"${statusText(element).slice(0, 40)}": ${why}`);
     }
   }
