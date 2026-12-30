@@ -29,7 +29,13 @@ const bodyOf = (pack: Pack): PackBody => pack;
 
 const roomPackOf = (pack: Pack): RoomPack => {
   const summary = contentFor(pack.gameId).summarize(pack.content);
-  return { packId: pack.id, title: pack.title, count: summary.count, unit: summary.unit };
+  return {
+    packId: pack.id,
+    title: pack.title,
+    count: summary.count,
+    unit: summary.unit,
+    language: pack.language,
+  };
 };
 
 const advancePlan = (plan: RoomPlan, event: PlanEvent) =>

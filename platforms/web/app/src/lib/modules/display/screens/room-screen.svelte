@@ -24,8 +24,9 @@
   };
   let { room, connection, stage, now, looks }: Props = $props();
 
-  // A game on screen speaks the language of its questions; the page's language waits for it.
-  const locale = $derived(screenLocaleOf(stage, getLocale()));
+  // A game on screen speaks the language of its questions, a room before it its own; the
+  // page's language is the last resort.
+  const locale = $derived(screenLocaleOf(stage, room.language, getLocale()));
   const roomHeader = $derived(roomHeaderOf(room, connection, stage, gameEyebrowOf, locale));
 </script>
 

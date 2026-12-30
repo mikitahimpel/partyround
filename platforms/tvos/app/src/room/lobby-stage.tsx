@@ -12,7 +12,13 @@ import {
 } from "@partyround/tvos-ui";
 import { StyleSheet, View } from "react-native";
 
-import { type RoomCard, hostOf, SeatSlot, seatSlotsOf } from "@partyround/client-display";
+import {
+  type RoomCard,
+  hostOf,
+  playerSeatsOf,
+  SeatSlot,
+  seatSlotsOf,
+} from "@partyround/client-display";
 import type { TvCopy } from "../i18n/tv-copy.ts";
 import { useTvCopy } from "../i18n/use-tv-copy.ts";
 import { HeroCard } from "../ui/hero-card.tsx";
@@ -78,7 +84,7 @@ function SeatRow({ room, seats }: { readonly room: RoomCard; readonly seats: Sea
   const render = renderSlot(seats, copy);
   return (
     <View style={styles.seats}>
-      {seatSlotsOf(seats, room.seatLimit).map((slot, index) => (
+      {seatSlotsOf(playerSeatsOf(seats, room.hostPresents), room.seatLimit).map((slot, index) => (
         <View key={slot._tag === "Taken" ? slot.seat.playerId : `slot-${index}`}>
           {render(slot)}
         </View>
@@ -92,7 +98,8 @@ function SeatRow({ room, seats }: { readonly room: RoomCard; readonly seats: Sea
 
 /** Before the game the whole screen is an invitation: the code, a QR code and who is in. */
 export function LobbyStage({ room, seats }: { readonly room: RoomCard; readonly seats: Seats }) {
-  const badge = <SeatsTaken taken={seats.length} limit={room.seatLimit} />;
+  const players = playerSeatsOf(seats, room.hostPresents);
+  const badge = <SeatsTaken taken={players.length} limit={room.seatLimit} />;
   return (
     <View style={styles.stage}>
       <View style={styles.top}>

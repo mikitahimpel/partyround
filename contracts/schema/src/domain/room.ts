@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { UiLocale } from "../locale/ui-locale";
 import { RoomPlan } from "./game-night";
 import { GameModeId } from "./game-state";
 import { QuizConfig, QuizTeamMode } from "./quiz";
@@ -13,11 +14,15 @@ export const RoomPack = Schema.Struct({
   title: Schema.String,
   count: Schema.Number,
   unit: Schema.String,
+  // The language the pack is written in; the room's screens speak it once it is loaded.
+  language: Schema.optional(UiLocale),
 });
 export type RoomPack = typeof RoomPack.Type;
 
 export const RoomSettings = Schema.Struct({
   pack: Schema.optional(RoomPack),
+  // The host's language when the room was made: the TV speaks it before any pack says otherwise.
+  language: Schema.optional(UiLocale),
   maxPlayers: Schema.Number,
   rounds: Schema.optional(Schema.Number),
   timerSeconds: Schema.optional(Schema.Number),

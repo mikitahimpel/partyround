@@ -537,6 +537,7 @@
   "display_lobby_ready": "{count} of {total} ready",
   "display_lobby_title": "Waiting for players",
   "display_lobby_live": "Lobby live",
+  "display_lobby_host_starts": "The host starts when everyone is in",
   "display_lobby_headline": "Grab your phone\nand join the room.",
   "display_lobby_code_at": "{host} · code",
   "display_lobby_seats_taken": "SEATS TAKEN",
@@ -947,6 +948,7 @@
   "lobby_players_count": "{joined} of {capacity} · {ready} ready",
   "lobby_seat_you": "You",
   "lobby_seat_host": "Host",
+  "lobby_seat_host_aria": "{name}, host",
   "lobby_seat_ready_aria": "{name}, ready",
   "lobby_seat_waiting_aria": "{name}, not ready",
   "lobby_open_seats": [

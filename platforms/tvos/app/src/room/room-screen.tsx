@@ -28,7 +28,7 @@ type RoomScreenProps = {
 export function RoomScreen({ room, connection, stage }: RoomScreenProps) {
   const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
   // A game on screen speaks the language of its questions; the TV's setting waits for it.
-  const locale = screenLocaleOf(stage, useDeviceLocale());
+  const locale = screenLocaleOf(stage, room.language, useDeviceLocale());
   const header = roomHeaderOf(room, connection, stage, gameEyebrowOf, locale);
   return (
     <RoomLocaleProvider value={locale}>
