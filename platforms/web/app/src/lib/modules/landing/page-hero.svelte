@@ -25,7 +25,7 @@
   const titleWords = $derived(title.split(" "));
 </script>
 
-<section class="page-hero">
+<section class={["page-hero", sceneHeight === "content" && "page-hero--content"]}>
   <div class="page-hero__copy">
     {#if mark}
       <Mark name={mark} size="var(--space-16)" />
@@ -86,6 +86,12 @@
 
   /* A size container takes no height from its content, so a scene that is laid out by its own
      text (the chat) only measures its width. */
+  /* A scene with its own height sets the hero's: filling the screen would only leave a gap
+     under it. */
+  .page-hero--content {
+    min-height: 0;
+  }
+
   .page-hero__scene--content {
     align-self: center;
     container-type: inline-size;

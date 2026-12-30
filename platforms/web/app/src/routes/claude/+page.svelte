@@ -138,12 +138,14 @@
   @media (min-width: 1024px) {
     .claude-connect__ways {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
+      align-items: stretch;
     }
   }
 
+  /* The steps sit at the top of a card stretched to its neighbour's height. */
   :global(.claude-connect__way) {
     display: grid;
+    align-content: start;
     gap: var(--space-4);
     min-width: 0;
     padding: var(--card-padding);
