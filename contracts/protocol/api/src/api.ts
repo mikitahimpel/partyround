@@ -1,5 +1,10 @@
 import { HttpApi, type HttpApiClient } from "effect/http-api";
-import { ConnectedAppsApi, DiagnosticsApi, SessionApi } from "@partyround/protocol-auth";
+import {
+  AccountApi,
+  ConnectedAppsApi,
+  DiagnosticsApi,
+  SessionApi,
+} from "@partyround/protocol-auth";
 import { DisplaysApi } from "@partyround/protocol-display";
 import { ImagesApi } from "@partyround/protocol-images";
 import { LibraryApi } from "@partyround/protocol-library";
@@ -15,6 +20,7 @@ export const PartyRoundApi = HttpApi.make("partyround")
     ImagesApi,
     DiagnosticsApi,
     ConnectedAppsApi,
+    AccountApi,
   )
   .annotate(HttpApi.HeadersParseOptions, {});
 

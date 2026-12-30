@@ -5,14 +5,22 @@ import { httpTransportAtom, sessionConfigAtom, type Credentials } from "@partyro
 
 export class AuthFailed extends Schema.TaggedError<AuthFailed>()("AuthFailed", {
   message: Schema.String,
+  /** better-auth's error code, such as `SESSION_NOT_FRESH`, when it gave one. */
+  code: Schema.optional(Schema.String),
 }) {}
+
+/** better-auth refused because the session is older than the window for sensitive changes. */
+export const SESSION_NOT_FRESH = "SESSION_NOT_FRESH";
 
 const AuthResponse = Schema.Struct({
   user: Schema.Struct({ id: Schema.String }),
   token: Schema.optional(Schema.String),
 });
 
-const AuthFailure = Schema.Struct({ message: Schema.String });
+const AuthFailure = Schema.Struct({
+  message: Schema.String,
+  code: Schema.optional(Schema.String),
+});
 
 // better-auth answers a sign-in that carries an OAuth authorization request with where to go
 // next (the consent page or the client's redirect URI) instead of the session.
@@ -29,10 +37,10 @@ const FALLBACK_MESSAGE = "Authentication failed";
 
 const authRuntime = Atom.runtime((get) => get(httpTransportAtom));
 
-const failureMessage = (body: unknown) =>
+const failureOf = (body: unknown) =>
   Option.match(Schema.decodeUnknownOption(AuthFailure)(body), {
-    onNone: () => FALLBACK_MESSAGE,
-    onSome: (failure) => failure.message,
+    onNone: () => new AuthFailed({ message: FALLBACK_MESSAGE }),
+    onSome: (failure) => new AuthFailed(failure),
   });
 
 const postAuth = Effect.fn("postAuth")(
@@ -41,7 +49,7 @@ const postAuth = Effect.fn("postAuth")(
     const request = HttpClientRequest.post(url).pipe(HttpClientRequest.bodyJsonUnsafe(body));
     const response = yield* client.execute(request);
     const json = yield* response.json.pipe(Effect.orElseSucceed(() => null));
-    if (response.status >= 400) return yield* new AuthFailed({ message: failureMessage(json) });
+    if (response.status >= 400) return yield* failureOf(json);
     return json;
   },
   Effect.catchTag("HttpClientError", (error) =>
@@ -134,6 +142,44 @@ export const googleSignInAtom = authRuntime.fn((input: GoogleSignInInput, get) =
     Effect.map(({ url }) => url),
     Effect.mapError(() => new AuthFailed({ message: FALLBACK_MESSAGE })),
   ),
+);
+
+type LinkGoogleInput = {
+  /** The account screen, where Google sends the browser back after linking. */
+  readonly callbackURL: string;
+  readonly errorCallbackURL: string;
+};
+
+/**
+ * Starts linking Google to the signed-in account and answers with Google's consent URL. It
+ * fails with `SESSION_NOT_FRESH` when the user signed in too long ago.
+ */
+export const linkGoogleAtom = authRuntime.fn((input: LinkGoogleInput, get) =>
+  postAuth(authUrl(get, "/auth/link-social"), { provider: "google", ...input }).pipe(
+    Effect.flatMap((body) =>
+      Schema.decodeUnknownEffect(SocialRedirect)(body).pipe(
+        Effect.mapError(() => new AuthFailed({ message: FALLBACK_MESSAGE })),
+      ),
+    ),
+    Effect.map(({ url }) => url),
+  ),
+);
+
+type PasswordResetRequest = {
+  readonly email: string;
+  /** The page the emailed link opens, which receives `?token=`. */
+  readonly redirectTo: string;
+};
+
+/** Emails a reset link; the answer is the same whether or not the address has an account. */
+export const requestPasswordResetAtom = authRuntime.fn((input: PasswordResetRequest, get) =>
+  postAuth(authUrl(get, "/auth/request-password-reset"), input).pipe(Effect.asVoid),
+);
+
+type PasswordReset = { readonly token: string; readonly newPassword: string };
+
+export const resetPasswordAtom = authRuntime.fn((input: PasswordReset, get) =>
+  postAuth(authUrl(get, "/auth/reset-password"), input).pipe(Effect.asVoid),
 );
 
 /** The session a redirect sign-in left in the browser's cookie, as the app's credentials. */

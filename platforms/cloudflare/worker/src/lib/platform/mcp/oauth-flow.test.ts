@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { Effect, Layer, Option, Redacted } from "effect";
 import { memoryDatabase } from "@partyround/server-db/testing";
 import { AuthAdapter, AuthAdapterLive } from "../auth/auth-adapter";
+import { mailerUnavailable } from "../email/mailer";
 import { ConnectedAppsService, OAuthGrantRepository } from "@partyround/server-auth";
 import { AuthConfig } from "../../runtime/config";
 import { PublicUrls } from "../../runtime/public-urls";
@@ -29,6 +30,7 @@ const services = McpGate.layer.pipe(
   Layer.provideMerge(PublicUrls.layer),
   Layer.provide(config),
   Layer.provide(Layer.suspend(memoryDatabase)),
+  Layer.provide(mailerUnavailable),
 );
 
 const sessionCookie = (response: Response) =>
