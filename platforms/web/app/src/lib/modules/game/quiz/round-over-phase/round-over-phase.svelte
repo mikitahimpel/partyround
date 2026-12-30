@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import type { QuizTeamMode } from "@partyround/schema";
   import type { TeamStanding } from "@partyround/game-quiz";
@@ -19,6 +20,8 @@
   const showTeams = $derived(teamMode === "teams" && teams.length > 0);
 </script>
 
+<!-- Between rounds: what happened, the standings, and the host's one step in the bar along the
+     bottom, as on every other screen of the game. A guest sees who they're waiting for instead. -->
 <div class="round-over">
   <header class="round-over__summary">
     <span class="round-over__eyebrow">{m.game_quiz_ended_kicker()}</span>
@@ -26,6 +29,7 @@
     <p class="round-over__copy">{m.game_quiz_ended_copy()}</p>
   </header>
 
+  <div class="round-over__column">
   <div class="round-over__board">
     {#if showTeams}
       <TeamScoreboard {teams} />
@@ -34,41 +38,34 @@
     {/if}
   </div>
 
-  <div class="round-over__action">
-    {#if isAdmin}
-      <Button size="lg" class="round-over__next" onclick={onNextRound}>
-        {m.game_next_round_button()}
-      </Button>
-    {:else}
-      <p class="round-over__waiting">{m.game_quiz_ended_waiting_host()}</p>
-    {/if}
+  {#if isAdmin}
+    <ActionBar label={m.game_next_round_button()}>
+      <Button size="lg" onclick={onNextRound}>{m.game_next_round_button()}</Button>
+    </ActionBar>
+  {:else}
+    <p class="round-over__waiting">{m.game_quiz_ended_waiting_host()}</p>
+  {/if}
   </div>
 </div>
 
 <style>
   .round-over {
     display: grid;
-    grid-template-areas:
-      "summary"
-      "board"
-      "action";
     gap: var(--page-gap);
     min-width: 0;
     animation: round-over-in var(--duration-enter) var(--ease-out) both;
   }
 
   .round-over__summary {
-    grid-area: summary;
     display: grid;
     gap: var(--space-1_5);
-    padding-block: var(--space-2);
   }
 
   .round-over__eyebrow {
     color: var(--color-foreground-muted);
-    font-size: var(--text-micro);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--text-micro--line-height);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-caption--line-height);
   }
 
   .round-over__title {
@@ -81,24 +78,25 @@
   }
 
   .round-over__copy {
-    max-width: 40ch;
+    max-width: 48ch;
     margin: 0;
     color: var(--color-foreground-muted);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
   }
 
-  .round-over__board {
-    grid-area: board;
+  /* The standings and the host's step keep a reading width, so a score stays near its name
+     and the bar ends where the card does. */
+  .round-over__column {
+    display: grid;
+    gap: var(--page-gap);
+    width: 100%;
+    max-width: var(--page-width-narrow);
     min-width: 0;
   }
 
-  .round-over__action {
-    grid-area: action;
-  }
-
-  .round-over__action :global(.round-over__next) {
-    width: 100%;
+  .round-over__board {
+    min-width: 0;
   }
 
   .round-over__waiting {
@@ -106,28 +104,19 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-callout);
     line-height: var(--text-callout--line-height);
-  }
-
-  @media (min-width: 1024px) {
-    .round-over {
-      grid-template-columns: minmax(0, 1fr) var(--rail-width);
-      grid-template-rows: auto 1fr;
-      grid-template-areas:
-        "board summary"
-        "board action";
-      align-items: start;
-      column-gap: var(--page-gap);
-    }
-
-    .round-over__summary {
-      padding-block: 0;
-    }
+    text-align: center;
   }
 
   @keyframes round-over-in {
     from {
       opacity: 0;
       transform: translateY(8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .round-over {
+      animation-duration: 1ms;
     }
   }
 </style>

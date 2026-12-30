@@ -131,7 +131,7 @@
 
   @media (max-width: 639px) {
     .team-scoreboard__team {
-      padding-inline: var(--space-4);
+      padding-inline: var(--card-radius);
     }
 
     .team-scoreboard__members {

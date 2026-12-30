@@ -16,8 +16,11 @@
 </div>
 
 <style>
+  /* One column as wide as the stage: a child's min-content (two buttons side by side, a long
+     name) never widens it past the window. */
   .game-phase {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     gap: var(--page-gap);
   }

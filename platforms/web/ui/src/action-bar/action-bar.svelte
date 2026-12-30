@@ -68,8 +68,10 @@
     flex-wrap: wrap;
     gap: var(--space-2);
   }
+  /* Main buttons that don't fit one row take a row each, rather than widening the bar. */
   .action-bar__primary {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin-left: auto;
   }

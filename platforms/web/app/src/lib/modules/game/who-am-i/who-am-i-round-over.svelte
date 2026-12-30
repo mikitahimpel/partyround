@@ -1,9 +1,9 @@
 <script lang="ts">
   import { ArrowRight } from "@lucide/svelte";
+  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import { PresenceRail } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
-  import ActionCard from "./action-card.svelte";
   import RoleGrid from "./role-tile/role-grid.svelte";
   import WhoAmIHeader from "./who-am-i-header.svelte";
   import WhoAmILayout from "./who-am-i-layout.svelte";
@@ -41,21 +41,22 @@
     detail={m.game_whoami_finished_cast_copy()}
   />
 
-  <ActionCard>
-    <div class="round-over__next">
-      {#if isAdmin}
-        <p class="round-over__text">{m.game_whoami_ended_reveal_copy()}</p>
-        <Button size="lg" disabled={isSending} onclick={onNextRound}>
-          {m.game_whoami_next_round()}
-          <ArrowRight aria-hidden="true" />
-        </Button>
-      {:else}
-        <p class="round-over__text" role="status">{m.game_whoami_round_over_waiting()}</p>
-      {/if}
-    </div>
-  </ActionCard>
-
+  {#if !isAdmin}
+    <p class="round-over__text" role="status">{m.game_whoami_round_over_waiting()}</p>
+  {/if}
   <RoleGrid {table} settled={true} />
+  <!-- The host's step waits in the bar along the bottom, as on every screen of the game. -->
+  {#if isAdmin}
+    <ActionBar label={m.game_whoami_next_round()}>
+      {#snippet secondary()}
+        <p class="round-over__text">{m.game_whoami_ended_reveal_copy()}</p>
+      {/snippet}
+      <Button size="lg" disabled={isSending} onclick={onNextRound}>
+        {m.game_whoami_next_round()}
+        <ArrowRight aria-hidden="true" />
+      </Button>
+    </ActionBar>
+  {/if}
 
   {#snippet aside()}
     <PresenceRail mode="revealed" layout="rail" items={railItems} />
@@ -63,24 +64,10 @@
 </WhoAmILayout>
 
 <style>
-  .round-over__next {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
   .round-over__text {
     margin: 0;
     color: var(--color-foreground-muted);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
-  }
-
-  @media (max-width: 639px) {
-    .round-over__next {
-      flex-direction: column;
-      align-items: stretch;
-    }
   }
 </style>
