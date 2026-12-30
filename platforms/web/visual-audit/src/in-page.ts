@@ -573,31 +573,20 @@ export const measurePage = (): Measured => {
     // Half a line of slack for padding and rounding; two lines are never this short.
     return rect.height <= lineHeight * 1.5;
   };
-  // The line a chip lines up with: a one-line text child itself, or the title of a text block
-  // (a header's title above its description): its first one-line descendant, at its top edge.
-  const titleLineOf = (child: Element): Element | null => {
-    if (isOneLineText(child)) return child;
-    if (holdsControl(child)) return null;
-    const first = [...child.querySelectorAll("*")].find(
-      (inner) => isVisible(inner) && isOneLineText(inner),
-    );
-    if (first === undefined) return null;
-    const gap = first.getBoundingClientRect().top - child.getBoundingClientRect().top;
-    return Math.abs(gap) <= ALIGNMENT_TOLERANCE ? first : null;
-  };
   const overlapsVertically = (a: DOMRect, b: DOMRect): boolean =>
     a.top < b.bottom && b.top < a.bottom;
   for (const row of all.filter(isFlexRow)) {
     if (row.matches(COMPOSITE) || row.closest(".specimen__body") !== null) continue;
     const children = [...row.children].filter(isVisible);
     const chips = children.map(controlIn).filter((chip): chip is Element => chip !== null);
-    const block = children.find((child) => titleLineOf(child) !== null);
-    if (block === undefined) continue;
-    const text = titleLineOf(block)!;
-    const blockRect = block.getBoundingClientRect();
+    // Beside a two-line block (a title and its meta) a chip centres on the block, so only a
+    // one-line text sets the line.
+    const text = children.find(isOneLineText);
+    if (text === undefined) continue;
+    const textRect = text.getBoundingClientRect();
     for (const chip of chips) {
       // A wrapped row puts them on separate lines; that is not a misalignment.
-      if (!overlapsVertically(chip.getBoundingClientRect(), blockRect)) continue;
+      if (!overlapsVertically(chip.getBoundingClientRect(), textRect)) continue;
       const offset = centreY(chip) - centreY(text);
       if (Math.abs(offset) <= ROW_CENTRE_TOLERANCE) continue;
       const side = offset < 0 ? "above" : "below";
