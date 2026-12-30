@@ -28,7 +28,7 @@
   {/snippet}
   {#if view.needsReady}
     <Button
-      variant={view.isReady ? "outline" : "default"}
+      variant={view.isReady ? "secondary" : "default"}
       size="lg"
       disabled={busy || starting}
       aria-pressed={view.isReady}
@@ -40,7 +40,7 @@
   {#if view.isHost}
     <Button
       size="lg"
-      variant={view.isReady || !view.needsReady ? "default" : "outline"}
+      variant={view.isReady || !view.needsReady ? "default" : "secondary"}
       disabled={busy || !view.canStart}
       onclick={onStart}
     >

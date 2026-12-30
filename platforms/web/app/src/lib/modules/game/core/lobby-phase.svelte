@@ -34,8 +34,8 @@
   }: Props = $props();
 </script>
 
-<!-- One stage: the code and the table in one card, the game ahead in one row, and what to do
-     next in the bar along the bottom. -->
+<!-- One stage: the code on its cream face, the table on a card, the game ahead in one row, and
+     what to do next in the bar along the bottom. -->
 <div class="lobby">
   <LobbyHero {roomCode} {site} {view} actions={inviteActions} />
   {#if setup}
@@ -51,7 +51,7 @@
   .lobby {
     display: grid;
     flex: 1;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     gap: var(--space-3_5);
     width: min(100%, var(--page-width-stage));
     margin-inline: auto;

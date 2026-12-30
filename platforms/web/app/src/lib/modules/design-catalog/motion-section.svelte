@@ -21,8 +21,7 @@
       <div class="track">
         <span class="track__label">{name}</span>
         <span
-          class="track__dot"
-          class:moved
+          class={["track__dot", { moved }]}
           style:transition-duration="var(--duration-spring-{name})"
           style:transition-timing-function="var(--ease-spring-{name})"
         ></span>
