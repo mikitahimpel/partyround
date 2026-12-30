@@ -22,8 +22,7 @@
     align-items: center;
     gap: var(--space-1);
     height: var(--space-5);
-    padding: 0 var(--space-1_5);
-    border: 1px solid transparent;
+    padding: 0 var(--space-2);
     border-radius: var(--badge-radius);
     font-size: var(--text-caption);
     font-weight: var(--text-caption--font-weight);
@@ -55,8 +54,9 @@
     background: var(--color-danger-soft);
     color: var(--color-danger-text);
   }
+  /* The quietest badge: a faint fill, no outline. */
   .variant-outline {
-    border-color: var(--color-border-strong);
+    background: var(--color-fill);
     color: var(--color-foreground-muted);
   }
 </style>

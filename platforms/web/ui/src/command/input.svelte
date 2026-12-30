@@ -37,7 +37,6 @@
     gap: var(--space-2_5);
     height: var(--space-12);
     padding: 0 var(--space-4);
-    border-bottom: 1px solid var(--color-border);
   }
   :global(.ui-command-input-icon) {
     flex-shrink: 0;

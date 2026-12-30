@@ -1,7 +1,7 @@
 import { toCss } from "../color/oklch.ts";
 import { playerColors, themes, type ThemeName } from "../color/themes.ts";
 import { elevation } from "../elevation.ts";
-import { materials, type Material, type ShadowLayer } from "../material.ts";
+import { materials, wells, type Material, type ShadowLayer } from "../material.ts";
 import { px, type Declaration } from "./declaration.ts";
 
 function colorDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
@@ -44,10 +44,11 @@ export function materialCss(material: Material): string {
 }
 
 function materialDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
-  return Object.entries(materials[theme]).map(([name, material]): Declaration => [
+  const raised = Object.entries(materials[theme]).map(([name, material]): Declaration => [
     `elevation-${name}`,
     materialCss(material),
   ]);
+  return [...raised, ["elevation-well", `inset ${shadowCss(wells[theme])}`]];
 }
 
 export function themeDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {

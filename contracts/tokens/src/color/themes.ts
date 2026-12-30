@@ -1,5 +1,6 @@
 import type { Oklch } from "./oklch.ts";
 import { palette, playerColors } from "./palette.ts";
+import { stage } from "./stage.ts";
 
 export type ColorRole =
   | "background"
@@ -40,27 +41,32 @@ export type ThemeColors = Readonly<Record<ColorRole, Oklch>>;
 
 const { neutral, coral, red, green, amber, translucent } = palette;
 
+// Surfaces part by tone and elevation, never by a line: the line roles draw nothing in either
+// theme. They stay defined so an older style that still names them paints no stray edge.
+const noLine = translucent.white(0);
+
 const dark: ThemeColors = {
-  background: neutral[950],
-  surface: neutral[900],
-  "surface-raised": neutral[850],
-  "surface-overlay": neutral[800],
-  "surface-sunken": neutral[975],
+  background: stage.ground,
+  surface: stage.card,
+  "surface-raised": stage.cardRaised,
+  "surface-overlay": stage.cardRaised,
+  "surface-sunken": stage.well,
   // A well sunk into the card: equal to `surface`, the props' set would vanish into the card.
-  stage: neutral[975],
+  stage: stage.well,
   fill: translucent.white(0.06),
   "fill-hover": translucent.white(0.09),
   "fill-active": translucent.white(0.13),
   // The selected segment sits on a `fill` track, so it must be lighter than fill plus surface.
   "control-thumb": translucent.white(0.14),
-  foreground: neutral[50],
-  "foreground-muted": neutral[400],
-  "foreground-subtle": neutral[500],
-  border: translucent.white(0.08),
+  foreground: stage.text,
+  "foreground-muted": stage.textMuted,
+  "foreground-subtle": stage.textFaint,
+  border: noLine,
   "border-strong": translucent.white(0.15),
-  primary: neutral[50],
-  "primary-hover": neutral[200],
-  "primary-foreground": neutral[925],
+  // The primary action is a cream face with teal ink, like the pieces on the TV.
+  primary: stage.cream,
+  "primary-hover": neutral[50],
+  "primary-foreground": stage.ink,
   accent: coral[500],
   "accent-hover": coral[400],
   "accent-foreground": neutral[975],
@@ -92,7 +98,7 @@ const light: ThemeColors = {
   foreground: neutral[925],
   "foreground-muted": neutral[600],
   "foreground-subtle": neutral[500],
-  border: translucent.black(0.09),
+  border: noLine,
   "border-strong": translucent.black(0.16),
   primary: neutral[925],
   "primary-hover": neutral[750],

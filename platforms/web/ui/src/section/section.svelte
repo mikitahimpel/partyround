@@ -60,13 +60,12 @@
     border-radius: var(--card-radius);
   }
   .section[data-variant="card"] {
-    border: 1px solid var(--color-border);
     background: var(--color-surface);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
   }
+  /* A place for something not made yet: a quiet well, not a dashed outline. */
   .section[data-variant="dashed"] {
-    border: 1px dashed var(--color-border-strong);
-    background: var(--color-surface);
+    background: var(--color-fill);
   }
   .section[data-variant="plain"] {
     padding: 0;

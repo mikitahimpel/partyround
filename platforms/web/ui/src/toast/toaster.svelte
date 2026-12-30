@@ -29,12 +29,13 @@
     --error-bg: var(--color-surface-overlay);
     --error-border: var(--color-border);
     --error-text: var(--color-foreground);
-    --border-radius: var(--radius-lg);
+    --border-radius: var(--card-nested-radius);
     font-family: var(--font-sans);
   }
   :global(html [data-sonner-toast].ui-toast) {
     padding: var(--space-3) var(--space-3_5);
-    box-shadow: var(--shadow-popover);
+    border: 0;
+    box-shadow: var(--card-elevation-hero);
     font-size: var(--text-body);
     letter-spacing: var(--text-body--letter-spacing);
   }

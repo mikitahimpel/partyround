@@ -86,7 +86,7 @@
     width: calc((100% - 2 * var(--control-inset)) / var(--segment-count));
     border-radius: var(--control-inner-radius);
     background: var(--color-control-thumb);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
     transform: translateX(calc(100% * var(--segment-index)));
   }
   @media (prefers-reduced-motion: no-preference) {

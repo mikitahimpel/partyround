@@ -16,9 +16,8 @@
 />
 
 <style>
+  /* Groups part by space, not by a line. */
   :global(.ui-dropdown-separator) {
-    height: 1px;
-    margin: var(--space-1) calc(-1 * var(--space-1));
-    background: var(--color-border);
+    height: var(--space-2);
   }
 </style>

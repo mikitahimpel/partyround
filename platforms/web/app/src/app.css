@@ -38,6 +38,31 @@ a {
   font-family: "ClashDisplay-Variable", sans-serif;
 }
 
+/* Navigating between pages: the old page dissolves (a little blur hides the crossfade) while
+   the new one settles in on the default spring. */
+::view-transition-old(root) {
+  animation: page-out var(--duration-exit) var(--ease-out) both;
+}
+::view-transition-new(root) {
+  animation: page-in var(--duration-spring-default) var(--ease-spring-default) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.985);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(1.01);
+  }
+}
+
+/* Reduce Motion: nothing travels, scales or springs. State changes still read, as short
+   crossfades; animations jump to their end. Components drop their press scale themselves. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -45,7 +70,20 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 150ms !important;
+    transition-timing-function: ease !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: page-fade 150ms ease both !important;
+  }
+  ::view-transition-old(root) {
+    animation-direction: reverse !important;
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
   }
 }
 

@@ -47,7 +47,7 @@
     background: var(--color-scrim);
   }
   :global(.ui-dialog) {
-    --dialog-padding: var(--space-5);
+    --dialog-padding: var(--space-6);
     position: fixed;
     z-index: 50;
     top: 50%;
@@ -59,11 +59,10 @@
     max-height: calc(100dvh - var(--space-16));
     overflow-y: auto;
     padding: var(--dialog-padding);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-radius);
+    border-radius: var(--card-radius-hero);
     background: var(--color-surface-overlay);
     color: var(--color-foreground);
-    box-shadow: var(--shadow-dialog);
+    box-shadow: var(--card-elevation-hero);
     transform: translate(-50%, -50%);
     outline: none;
   }

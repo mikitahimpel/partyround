@@ -82,6 +82,15 @@ export const materials: Readonly<Record<ThemeName, Readonly<Record<MaterialName,
   light,
 };
 
+/**
+ * A field is a well cut into its card: a soft shadow inside its top edge. On paper it stays
+ * faint, or the well reads as an outline.
+ */
+export const wells: Readonly<Record<ThemeName, ShadowLayer>> = {
+  dark: layer(0, 1, 2, 0, black(0.5)),
+  light: layer(0, 1, 2, 0, warm(0.08)),
+};
+
 /** Corner radii by role, in px. Rows sit 8px inside a surface, so 28 − 8 keeps them concentric. */
 export const shapes = {
   surface: 28,
