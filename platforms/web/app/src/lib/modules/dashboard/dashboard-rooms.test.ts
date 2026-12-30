@@ -58,10 +58,12 @@ describe("DashboardRooms", () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  test("the empty state points to room creation", () => {
+  test("the empty state walks a first-time host from a pack to a room", () => {
     render(DashboardRooms, { props: { view: RoomsView.Empty(), onRetry: () => {} } });
 
-    expect(screen.getByText("No rooms yet")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Your first game night" })).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByRole("link", { name: "Open the Library" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Create room" })).toBeTruthy();
   });
 

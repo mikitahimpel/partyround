@@ -45,6 +45,8 @@ export const transitionRoomSession = <View, Event>(
     Rejected: ({ reason, message: text }) =>
       withRejection(state, new ActionRejected({ reason, message: text })),
     Switched: ({ mode }) => RoomSessionState.Switched({ mode }),
+    // Settles the sender's request in RoomSocket; the room itself arrived in the snapshot.
+    Accepted: () => state,
     PackLoaded: () => state,
   });
 };

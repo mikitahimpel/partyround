@@ -4,6 +4,7 @@
   import GameProp from "./game-prop.svelte";
   import { gameLabel } from "./game-art";
   import { summaryOf } from "./pack-draft";
+  import { packSizeLabel } from "./pack-size";
 
   type Props = { pack: Pack };
 
@@ -26,7 +27,7 @@
     <span class="pack-card__eyebrow">{gameLabel(pack.gameId)}</span>
     <span class="pack-card__title">{pack.title}</span>
     <span class="pack-card__meta">
-      <span>{m.library_item_count({ count: summary.count, unit: summary.unit })}</span>
+      <span>{packSizeLabel(summary.count, summary.unit)}</span>
       <span aria-hidden="true">·</span>
       <span>{pack.language.toUpperCase()}</span>
       {#if sourceLabel}

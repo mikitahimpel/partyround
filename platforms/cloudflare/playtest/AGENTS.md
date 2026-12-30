@@ -31,7 +31,8 @@ does, through `RoomSocket` and `DisplaySocket` from `@partyround/client-session`
 
 - Wait for state with `seat.until` / `screen.until`, never with sleeps: every move crosses the
   Durable Object and comes back as a snapshot.
-- `play` settles on the first snapshot after sending, which may be another player's broadcast,
-  so it does not prove the move was taken: assert the state that follows. Check refusals with
-  `playRefused`, which reads the rejection itself.
+- `play` settles when the room answers that very move (`Accepted`/`Rejected` with its request
+  id), but other phones may not have the snapshot yet: wait for the state that follows on each.
+  Check refusals with `playRefused`. `request-replies.test.ts` keeps that answer honest on a busy
+  table.
 - A dropped seat is gone; use the seat `sit` returns after reconnecting.

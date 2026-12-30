@@ -55,7 +55,7 @@ describe("library over HTTP", () => {
       const theirs = yield* send({ path: `/packs/${id}`, userId: otherUser.id });
       expect(theirs.status).toBe(404);
       const listed = yield* send({ path: "/packs?gameId=who-am-i", userId: owner.id });
-      expect(listed.body).toHaveLength(1);
+      expect(ownedOnly(listed.body as ReadonlyArray<Stored>)).toHaveLength(1);
     }),
   );
 

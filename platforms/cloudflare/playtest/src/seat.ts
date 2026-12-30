@@ -4,6 +4,7 @@ import {
   RoomSocket,
   transitionSession,
   type RoomKey,
+  type ActionError,
   type SessionState,
 } from "@partyround/client-session";
 import type {
@@ -38,6 +39,8 @@ export interface Seat<G extends AnyGameDefinition> {
   readonly playRefused: (action: GameAction<G>) => Effect.Effect<string, PlaytestFailed>;
   /** Sends a room command (Ready, Start, End); the server must accept it. */
   readonly command: (command: RoomCommand) => Effect.Effect<void, PlaytestFailed>;
+  /** Sends a message and reports the room's answer exactly as the web's `sendGame` gets it. */
+  readonly send: (message: ClientMessage<GameAction<G>>) => Effect.Effect<void, ActionError>;
   /** Closes the phone's socket, as a dropped connection or a closed tab does. */
   readonly drop: Effect.Effect<void>;
 }
@@ -59,14 +62,7 @@ export const sit = Effect.fn("Playtest.sit")(function* <G extends AnyGameDefinit
   const sockets = yield* RoomSocket;
   const link = yield* sockets.connect(game, key).pipe(Scope.provide(scope));
   const state = yield* SubscriptionRef.make(initialSession<View, Event>());
-  const rejections = yield* SubscriptionRef.make<ReadonlyArray<string>>([]);
   yield* link.inputs.pipe(
-    Stream.tap((input) => {
-      if (input._tag !== "Server") return Effect.void;
-      const message = input.message;
-      if (message._tag !== "Rejected") return Effect.void;
-      return SubscriptionRef.update(rejections, (seen) => [...seen, message.reason]);
-    }),
     Stream.scan(initialSession<View, Event>, transitionSession),
     Stream.runForEach((next) => SubscriptionRef.set(state, next)),
     Effect.forkIn(scope),
@@ -105,24 +101,17 @@ export const sit = Effect.fn("Playtest.sit")(function* <G extends AnyGameDefinit
   const play = (action: GameAction<G>) =>
     send({ _tag: "Game", action }).pipe(during(`${name} playing ${tagOf(action)}`));
 
-  // The request's own outcome cannot be trusted here: it settles on the first snapshot after
-  // sending, and another player's move can broadcast one before the room answers this one. The
-  // rejection itself always reaches the sender, so the session's record of them is read instead.
   const playRefused = (action: GameAction<G>) =>
-    Effect.gen(function* () {
-      const before = (yield* SubscriptionRef.get(rejections)).length;
-      yield* Effect.exit(send({ _tag: "Game", action }));
-      const seen = yield* SubscriptionRef.changes(rejections).pipe(
-        Stream.filter((all) => all.length > before),
-        Stream.runHead,
-        Effect.flatMap(Effect.fromOption),
-        Effect.timeoutOrElse({
-          duration: SETTLE_TIMEOUT,
-          orElse: () => failWith(`${name}'s ${tagOf(action)} was accepted`),
-        }),
-      );
-      return seen[before] ?? "";
-    }).pipe(during(`${name} trying ${tagOf(action)}`));
+    send({ _tag: "Game", action }).pipe(
+      Effect.matchEffect({
+        onSuccess: () => failWith(`${name}'s ${tagOf(action)} was accepted`),
+        onFailure: (error) =>
+          error._tag === "ActionRejected"
+            ? Effect.succeed<string>(error.reason)
+            : failWith(`${name}'s ${tagOf(action)}: ${error.message}`),
+      }),
+      during(`${name} trying ${tagOf(action)}`),
+    );
 
   const command = (roomCommand: RoomCommand) =>
     send({ _tag: "Room", command: roomCommand }).pipe(
@@ -137,6 +126,7 @@ export const sit = Effect.fn("Playtest.sit")(function* <G extends AnyGameDefinit
     play,
     playRefused,
     command,
+    send,
     drop: Scope.close(scope, Exit.void),
   };
   yield* until("the room", () => true);

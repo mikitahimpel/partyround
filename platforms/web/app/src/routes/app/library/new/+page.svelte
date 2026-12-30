@@ -3,7 +3,9 @@
   import { page } from "$app/state";
   import { getLocale } from "$lib/paraglide/runtime";
   import { offeredGame } from "$lib/modules/game-catalog";
+  import { ClaudeOffer } from "$lib/modules/claude";
   import {
+    AiGuide,
     gameLabel,
     GameProp,
     libraryStarters,
@@ -33,6 +35,9 @@
         backLabel={m.library_back()}
       />
     {/key}
+    <!-- One closed row under the chat and brief: the stage keeps its height, and a newcomer
+         can still ask what the helper does. -->
+    <AiGuide />
   {:else}
     <AppPageHeader
       eyebrow={m.library_eyebrow()}
@@ -51,6 +56,7 @@
         </a>
       {/each}
     </div>
+    <ClaudeOffer />
   {/if}
 </AppPage>
 

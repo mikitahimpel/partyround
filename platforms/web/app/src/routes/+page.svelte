@@ -6,6 +6,7 @@
   import { PublicStage } from "$lib/components/layout";
   import { JoinRoomTrigger } from "$lib/modules/command-palette";
   import {
+    ClaudeSection,
     CtaBand,
     gameListSchema,
     HowItPlaysSection,
@@ -126,6 +127,8 @@
   <MadeForSection />
 
   <ModesSection />
+
+  <ClaudeSection />
 
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}

@@ -9,8 +9,10 @@
   import type { GameNight } from "@partyround/protocol-library";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
   import { rememberCount, skeletonPlan } from "$lib/core";
+  import { ClaudeOffer } from "$lib/modules/claude";
   import * as m from "$lib/paraglide/messages";
   import TileGrid from "../tile-grid.svelte";
+  import ExampleNightButton from "./example-night-button.svelte";
   import NightCard from "./night-card.svelte";
 
   type Props = {
@@ -74,10 +76,13 @@
     {/snippet}
     {#snippet empty()}
       <Section>
-        <EmptyState title={m.nights_empty_title()} description={m.nights_empty_body()}>
+        <EmptyState title={m.nights_example_title()} description={m.nights_example_body()}>
           {#snippet media()}<CalendarPlus />{/snippet}
           {#snippet action()}
-            <Button href="/app/nights/new" variant="secondary">{m.nights_new()}</Button>
+            <div class="nights__empty-actions">
+              <ExampleNightButton />
+              <Button href="/app/nights/new" variant="secondary">{m.nights_new()}</Button>
+            </div>
           {/snippet}
         </EmptyState>
       </Section>
@@ -88,4 +93,15 @@
       {/each}
     </TileGrid>
   </StateFrame>
+
+  <ClaudeOffer />
 </AppPage>
+
+<style>
+  .nights__empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+  }
+</style>

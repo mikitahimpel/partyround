@@ -1,5 +1,6 @@
 import { BUILT_IN_SETS } from "@partyround/game-board";
 import { QUIZ_BUILT_IN_PACKS } from "@partyround/game-quiz";
+import { WHO_AM_I_BUILT_IN_PACKS } from "@partyround/game-who-am-i";
 import type { PackBody } from "./content";
 
 const BUILT_IN_PREFIX = "built-in-";
@@ -29,7 +30,19 @@ const quizPacks = QUIZ_BUILT_IN_PACKS.map((pack): BuiltInPack => ({
   content: pack.content,
 }));
 
-export const builtInPacks: ReadonlyArray<BuiltInPack> = [...boardPacks, ...quizPacks];
+const whoAmIPacks = WHO_AM_I_BUILT_IN_PACKS.map((pack): BuiltInPack => ({
+  id: `${BUILT_IN_PREFIX}who-am-i-${pack.locale}`,
+  gameId: "who-am-i",
+  title: pack.title,
+  language: pack.locale,
+  content: pack.content,
+}));
+
+export const builtInPacks: ReadonlyArray<BuiltInPack> = [
+  ...boardPacks,
+  ...quizPacks,
+  ...whoAmIPacks,
+];
 
 export const isBuiltInPackId = (id: string) => id.startsWith(BUILT_IN_PREFIX);
 

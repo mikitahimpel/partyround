@@ -12,6 +12,7 @@
   const gameLinks = $derived([
     { href: "/online-party-games", label: m.public_footer_all_games() },
     ...publicGameLinks(),
+    { href: "/claude", label: m.public_footer_claude() },
   ]);
 
   const accountLinks = $derived([
