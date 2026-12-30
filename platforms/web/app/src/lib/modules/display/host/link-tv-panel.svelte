@@ -10,7 +10,7 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
-  import { isGuest } from "$lib/core";
+  import { isGuest, localeHref } from "$lib/core";
   import { buildAuthPageHref } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
   import { linkOutcomeOf } from "./link-outcome";
@@ -44,8 +44,8 @@
   {#if guest}
     <p>{m.display_link_guest()}</p>
     <div class="link-tv__actions">
-      <Button href={buildAuthPageHref("/signup", returnTo)}>{m.display_link_guest_signup()}</Button>
-      <Button variant="ghost" href={buildAuthPageHref("/login", returnTo)}>
+      <Button href={localeHref(buildAuthPageHref("/signup", returnTo))}>{m.display_link_guest_signup()}</Button>
+      <Button variant="ghost" href={localeHref(buildAuthPageHref("/login", returnTo))}>
         {m.display_link_guest_login()}
       </Button>
     </div>

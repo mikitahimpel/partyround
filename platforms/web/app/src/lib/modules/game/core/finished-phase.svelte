@@ -5,6 +5,7 @@
   import FinishedRankedList from "./finished/finished-ranked-list.svelte";
   import GamePhase from "./scaffold/game-phase.svelte";
   import Podium from "./podium.svelte";
+  import { getRoomExit } from "./room-exit";
   import { splitPodium } from "@partyround/game-sdk";
   import type { RankedStanding } from "./podium/standings";
   import * as m from "$lib/paraglide/messages";
@@ -30,6 +31,12 @@
   }: Props = $props();
 
   const split = $derived(splitPodium(standings));
+  // A guest has no dashboard: the room sends them home instead.
+  const roomExit = getRoomExit({
+    href: "/app/dashboard",
+    label: m.game_finished_back_to_dashboard(),
+  });
+  const exit = $derived(roomExit());
 </script>
 
 <GamePhase status="finished" class="finished-phase">
@@ -56,8 +63,8 @@
   {/if}
 
   <footer class="finished-phase__actions">
-    <Button href="/app/dashboard" size="lg" variant={actions ? "outline" : "default"}>
-      {m.game_finished_back_to_dashboard()}
+    <Button href={exit.href} size="lg" variant={actions ? "outline" : "default"}>
+      {exit.label}
     </Button>
     {@render actions?.()}
   </footer>
