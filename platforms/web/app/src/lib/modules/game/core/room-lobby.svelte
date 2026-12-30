@@ -14,7 +14,7 @@
     lobbyView,
     roomViewAtom,
   } from "@partyround/client-session";
-  import { RoomCommand, type Seat } from "@partyround/game-sdk";
+  import { RoomCommand, type Lineup, type Seat } from "@partyround/game-sdk";
   import { gameFor } from "@partyround/games";
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display/host";
@@ -35,7 +35,7 @@
   let { seats, isStarting, userId, roomCode, maxPlayers, roomAction }: Props = $props();
 
   // Every game needs at least two; the room's own game says more once its record is here.
-  const FEWEST_PLAYERS = 2;
+  const FALLBACK_LINEUP: Lineup = { minPlayers: 2, host: "plays" };
 
   // The room page remounts the lobby for another room, so the code is fixed for its life.
   const code = untrack(() => roomCode);
@@ -54,7 +54,7 @@
       seats,
       viewerId: userId,
       maxPlayers,
-      minPlayers: room ? gameFor(room.mode).minPlayers : FEWEST_PLAYERS,
+      lineup: room ? gameFor(room.mode) : FALLBACK_LINEUP,
       starting: isStarting,
     }),
   );

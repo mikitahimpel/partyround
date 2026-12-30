@@ -17,7 +17,7 @@ const input = (seats: ReadonlyArray<Seat>, overrides: Partial<LobbyInput> = {}):
   seats,
   viewerId: "mikita",
   maxPlayers: 8,
-  minPlayers: 2,
+  lineup: { minPlayers: 2, host: "plays" },
   starting: false,
   ...overrides,
 });
@@ -42,7 +42,7 @@ describe("lobbyView", () => {
   });
 
   it("asks for more players before anything else", () => {
-    const view = lobbyView(input([host], { minPlayers: 3 }));
+    const view = lobbyView(input([host], { lineup: { minPlayers: 3, host: "plays" } }));
     expect(view.status).toEqual({ _tag: "NeedPlayers", missing: 2 });
     expect(view.canStart).toBe(false);
   });
@@ -76,6 +76,23 @@ describe("lobbyView", () => {
     const starting = lobbyView(input(seats, { starting: true }));
     expect(starting.status._tag).toBe("Starting");
     expect(starting.canStart).toBe(false);
+  });
+
+  it("seats a host who only presents without counting them or asking them to get ready", () => {
+    const presents = { lineup: { minPlayers: 2, host: "presents" as const }, maxPlayers: 9 };
+    const waiting = { ...host, readiness: "waiting" as const };
+    const alone = lobbyView(input([waiting], presents));
+    expect(alone).toMatchObject({ joined: 0, ready: 0, capacity: 8, open: 8, needsReady: false });
+    expect(alone.status).toEqual({ _tag: "NeedPlayers", missing: 2 });
+    const seats = [waiting, seat("anya", { readiness: "ready" }), seat("oleg")];
+    const view = lobbyView(input(seats, presents));
+    expect(view.seats[0]).toMatchObject({ _tag: "Player", isHost: true });
+    expect(view.status).toEqual({ _tag: "WaitingForOne", name: "Oleg" });
+    const readySeats = [waiting, seat("anya", { readiness: "ready" })];
+    const twoReady = [...readySeats, seat("oleg", { readiness: "ready" })];
+    expect(lobbyView(input(twoReady, presents))).toMatchObject({ canStart: true, joined: 2 });
+    const guest = lobbyView(input(seats, { ...presents, viewerId: "oleg" }));
+    expect(guest).toMatchObject({ needsReady: true, isHost: false });
   });
 
   it("grows past a full room rather than showing negative open seats", () => {

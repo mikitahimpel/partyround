@@ -1,5 +1,6 @@
 import type { GameModeId } from "@partyround/schema";
 import { gameCatalog, gameName } from "$lib/modules/game-catalog";
+import { boardPlayers } from "$lib/modules/game/board/name";
 import * as m from "$lib/paraglide/messages";
 import type { GamePageEntry } from "./landing-schema";
 
@@ -49,7 +50,7 @@ const COPY: { readonly [Id in GameModeId]: () => LandingCopy } = {
   board: () => ({
     title: gameName("board"),
     body: m.landing_home_modes_board_body(),
-    players: m.landing_home_modes_board_players(),
+    players: m.landing_home_modes_board_players(boardPlayers),
     duration: m.landing_home_modes_board_duration(),
     image: "/images/props/board-card.svg",
     listing: {

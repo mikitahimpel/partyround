@@ -14,10 +14,8 @@
   <ol class="scores">
     {#each scores as line (line.player.id)}
       <li class={["score", line.player.isYou && "is-you"]}>
-        <span class="score__name">
-          {line.player.name}
-          {#if line.player.isYou}<span class="score__you">({m.game_board_you()})</span>{/if}
-        </span>
+        <span class="score__name">{line.player.name}</span>
+        {#if line.player.isYou}<Badge variant="neutral">{m.game_player_list_you()}</Badge>{/if}
         {#if line.inControl}<Badge variant="accent">{m.game_board_in_control()}</Badge>{/if}
         <span class={["score__points", line.points < 0 && "is-negative"]}>{totalPoints(line.points)}</span>
       </li>
@@ -55,12 +53,6 @@
 
   .score.is-you .score__name {
     font-weight: var(--font-weight-semibold);
-  }
-
-  .score__you {
-    margin-left: var(--space-1);
-    color: var(--color-foreground-muted);
-    font-weight: var(--font-weight-regular);
   }
 
   .score__points {

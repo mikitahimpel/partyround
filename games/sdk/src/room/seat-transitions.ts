@@ -1,5 +1,5 @@
 import { reject } from "../rejection";
-import { findSeat, onlineSeats, type Seat, type SeatRole } from "../seat";
+import { findSeat, playingSeats, type Lineup, type Seat, type SeatRole } from "../seat";
 import type { RoomEvent } from "./room-event";
 import { withSeats, type RoomState } from "./room-state";
 import { roomStep, type RoomTransition } from "./room-step";
@@ -44,13 +44,14 @@ export const join = <Game, Action, Event>(
 export const leave = <Game, Action, Event>(
   state: RoomState<Game>,
   playerId: string,
-  minPlayers: number,
+  lineup: Lineup,
 ): RoomTransition<Game, Action, Event> => {
   const seat = findSeat(state.seats, playerId);
   if (!seat) return reject("NotSeated", "Player has no seat in this room");
   const seats = replaceSeat(state.seats, { ...seat, presence: "offline" });
   const left: RoomEvent<Event> = { _tag: "PlayerLeft", playerId };
-  const tooFewToStart = state._tag === "Starting" && onlineSeats(seats).length < minPlayers;
+  const tooFewToStart =
+    state._tag === "Starting" && playingSeats(seats, lineup.host).length < lineup.minPlayers;
   if (tooFewToStart) return cancelCountdown(seats, [left]);
   return roomStep(withSeats(state, seats), [left]);
 };

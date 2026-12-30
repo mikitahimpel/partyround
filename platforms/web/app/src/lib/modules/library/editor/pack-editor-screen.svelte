@@ -11,7 +11,7 @@
     PACKS_KEY,
     updatePackAtom,
   } from "@partyround/client-session";
-  import type { Pack, PackSource } from "@partyround/protocol-library";
+  import type { AuthoredPackSource, Pack } from "@partyround/protocol-library";
   import { toast } from "@partyround/ui/toast";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
@@ -22,7 +22,7 @@
     initial: EditorDraft;
     pack?: Pack;
     // A new pack written with the AI is saved as such, and the chat replaces the topic box.
-    source?: PackSource;
+    source?: AuthoredPackSource;
     onDraftChange?: (draft: EditorDraft) => void;
     onSaved?: () => void;
   };
@@ -42,6 +42,8 @@
   $effect(() => onDraftChange?.($state.snapshot(draft) as EditorDraft));
 
   const saving = $derived(createPack.isRunning || updatePack.isRunning);
+  // A built-in pack stays as the game ships it: saving makes the account's own copy instead.
+  const owned = $derived(pack !== undefined && pack.source !== "built-in" ? pack : undefined);
   const reactivityKeys = [PACKS_KEY];
 
   function replaceContent(next: EditorDraft) {
@@ -61,13 +63,13 @@
       return;
     }
     issues = [];
-    const exit = pack
-      ? await updatePack.trigger({ params: { id: pack.id }, payload: checked.success, reactivityKeys })
+    const exit = owned
+      ? await updatePack.trigger({ params: { id: owned.id }, payload: checked.success, reactivityKeys })
       : await createPack.trigger({ payload: { ...checked.success, ...(source ? { source } : {}) }, reactivityKeys });
     if (Exit.isFailure(exit)) return failWith(exit.cause);
-    toast.success(m.library_saved());
+    toast.success(pack && !owned ? m.library_saved_copy() : m.library_saved());
     onSaved?.();
-    if (!pack) await goto(`/app/library/${exit.value.id}`, { replaceState: true });
+    if (!owned) await goto(`/app/library/${exit.value.id}`, { replaceState: !pack });
   }
 
   async function generate(topic: string, size: number | undefined) {
@@ -134,5 +136,5 @@
   onImport={importText}
   onExport={exportJson}
   onDuplicate={pack ? duplicate : undefined}
-  onDelete={pack ? remove : undefined}
+  onDelete={owned ? remove : undefined}
 />

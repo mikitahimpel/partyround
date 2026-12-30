@@ -49,6 +49,45 @@ const InvalidLanguageModelLayer = Layer.effect(
   }),
 );
 
+// The first question is the inside-out kind a model once wrote; the second is sound.
+const BrokenQuestionModelLayer = Layer.effect(
+  LanguageModel.LanguageModel,
+  LanguageModel.make({
+    generateText: () =>
+      Effect.succeed(
+        textResponseParts(
+          JSON.stringify({
+            questions: [
+              {
+                id: "inside-out",
+                question: "Какая страна является столицей Оттава?",
+                controlType: "single-select",
+                options: [
+                  { id: "ca", label: "Канада" },
+                  { id: "us", label: "США" },
+                ],
+                correctAnswers: ["ca"],
+                difficulty: "easy",
+              },
+              {
+                id: "sound",
+                question: "Столицей какой страны является Оттава?",
+                controlType: "single-select",
+                options: [
+                  { id: "ca", label: "Канада" },
+                  { id: "us", label: "США" },
+                ],
+                correctAnswers: ["ca"],
+                difficulty: "easy",
+              },
+            ],
+          }),
+        ),
+      ),
+    streamText: () => Stream.empty,
+  }),
+);
+
 describe("quiz-generator pure functions", () => {
   describe("hashQuestion", () => {
     it("returns a string", () => {
@@ -97,6 +136,27 @@ describe("quiz-generator pure functions", () => {
       expect(result.coverImagePrompt).toBe("Victorian computing machine");
     }).pipe(
       Effect.provide(QuizGeneratorService.layer.pipe(Layer.provide(MockLanguageModelLayer))),
+      Effect.runPromise,
+    ));
+
+  it("leaves out a question a reader would find broken", () =>
+    Effect.gen(function* () {
+      const service = yield* QuizGeneratorService;
+      const result = yield* service.generate({
+        config: {
+          primaryTheme: "Столицы",
+          category: "geography",
+          difficulty: "easy",
+          teamMode: "ffa",
+          questionCount: 2,
+        },
+        excludeHashes: [],
+        locale: "ru",
+      });
+
+      expect(result.questions.map((question) => question.id)).toEqual(["sound"]);
+    }).pipe(
+      Effect.provide(QuizGeneratorService.layer.pipe(Layer.provide(BrokenQuestionModelLayer))),
       Effect.runPromise,
     ));
 

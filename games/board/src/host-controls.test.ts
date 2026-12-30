@@ -42,7 +42,10 @@ describe("Board host controls", () => {
       action: BoardAction.cases.PickCell.make(PLAIN),
     });
     const endRound = controls.actions.find((control) => control.id === "end-round");
-    expect(endRound?.confirm).not.toBeNull();
+    expect(endRound?.confirm?.message).toEqual({
+      en: "25 questions left on the board will be skipped.",
+      ru: "Несыгранные вопросы пропадут: 25.",
+    });
     expect(playPauseControl(controls)).toBeUndefined();
   });
 

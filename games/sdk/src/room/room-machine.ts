@@ -22,11 +22,10 @@ export const transitionRoom = <Config, Game, Action, Event>(
 ): RoomTransition<Game, Action, Event> =>
   Match.valueTags(input, {
     Join: (request) => join<Game, Action, Event>(state, request),
-    Leave: ({ playerId }) => leave<Game, Action, Event>(state, playerId, definition.minPlayers),
+    Leave: ({ playerId }) => leave<Game, Action, Event>(state, playerId, definition),
     Ready: ({ playerId }) => markReady<Game, Action, Event>(state, playerId),
     Unready: ({ playerId }) => markWaiting<Game, Action, Event>(state, playerId),
-    Start: ({ playerId }) =>
-      start<Game, Action, Event>(state, playerId, definition.minPlayers, context.now),
+    Start: ({ playerId }) => start<Game, Action, Event>(state, playerId, definition, context.now),
     End: ({ playerId }) => finish<Game, Action, Event>(state, playerId),
     Countdown: () => beginGame(definition, state, context),
     Play: ({ actor, action }) => play(definition, state, { actor, action }, context),

@@ -12,6 +12,10 @@ import { otherUser, owner } from "../../../test-support/fixtures";
 import { boardPack, fridayNight, quizPack, rolesPack } from "@partyround/server-library/testing";
 import { LIBRARY_READ_SCOPE } from "@partyround/protocol-auth";
 
+// The games' built-in packs are listed for everyone; these checks are about an account's own.
+const ownedOnly = (packs: ReadonlyArray<{ readonly source: string }>) =>
+  packs.filter((pack) => pack.source !== "built-in");
+
 const OWNER = principal(owner.id);
 const OTHER = principal(otherUser.id);
 const TOO_LONG_TITLE = "x".repeat(81);
@@ -82,8 +86,8 @@ describe("list_packs", () => {
         const all = yield* asOwner("list_packs", {});
         const quiz = yield* asOwner("list_packs", { gameId: "quiz" });
 
-        expect(all.data.packs).toHaveLength(3);
-        expect(quiz.data.packs).toEqual([
+        expect(ownedOnly(all.data.packs)).toHaveLength(3);
+        expect(ownedOnly(quiz.data.packs)).toEqual([
           {
             id: quizPack.id,
             gameId: "quiz",
@@ -112,7 +116,7 @@ describe("list_packs", () => {
     asUsers((_asOwner, asOther) =>
       Effect.gen(function* () {
         const result = yield* asOther("list_packs", {});
-        expect(result.data.packs).toEqual([]);
+        expect(ownedOnly(result.data.packs)).toEqual([]);
       }),
     ),
   );
@@ -179,8 +183,8 @@ describe("create_pack", () => {
     asUsers((asOwner, asOther) =>
       Effect.gen(function* () {
         yield* asOther("create_pack", { pack: villains });
-        expect((yield* asOther("list_packs", {})).data.packs).toHaveLength(1);
-        expect((yield* asOwner("list_packs", {})).data.packs).toHaveLength(3);
+        expect(ownedOnly((yield* asOther("list_packs", {})).data.packs)).toHaveLength(1);
+        expect(ownedOnly((yield* asOwner("list_packs", {})).data.packs)).toHaveLength(3);
       }),
     ),
   );
@@ -470,7 +474,7 @@ describe("update_game_night", () => {
         });
         expect(result.isError).toBe(true);
         expect(result.text).toContain("No game night");
-        expect((yield* asOther("list_packs", {})).data.packs).toEqual([]);
+        expect(ownedOnly((yield* asOther("list_packs", {})).data.packs)).toEqual([]);
       }),
     ),
   );
@@ -483,7 +487,7 @@ describe("delete_game_night", () => {
         const result = yield* asOwner("delete_game_night", { id: fridayNight.id });
         expect(result.data).toEqual({ deleted: fridayNight.id, link: `${TEST_WEB}/app/nights` });
         expect((yield* asOwner("list_game_nights", {})).data.nights).toEqual([]);
-        expect((yield* asOwner("list_packs", {})).data.packs).toHaveLength(3);
+        expect(ownedOnly((yield* asOwner("list_packs", {})).data.packs)).toHaveLength(3);
       }),
     ),
   );

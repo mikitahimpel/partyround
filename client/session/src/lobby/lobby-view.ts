@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { onlineSeats, type Seat } from "@partyround/game-sdk";
+import { onlineSeats, type Lineup, type Seat } from "@partyround/game-sdk";
 
 /** A place at the table: someone who joined, or a seat still open to the code. */
 export const LobbySeat = Schema.TaggedUnion({
@@ -33,21 +33,25 @@ export type LobbyStatus = typeof LobbyStatus.Type;
 export interface LobbyInput {
   readonly seats: ReadonlyArray<Seat>;
   readonly viewerId: string;
+  // The room's seats, the host's included.
   readonly maxPlayers: number | null;
-  // The game's own minimum; the room refuses to start with fewer.
-  readonly minPlayers: number;
+  // The game's own minimum and the host's part; the room refuses to start with fewer.
+  readonly lineup: Lineup;
   readonly starting: boolean;
 }
 
 export interface LobbyView {
-  // The players who are here, in the order they sat down, then every open seat.
+  // Everyone here, in the order they sat down, then every open seat.
   readonly seats: ReadonlyArray<LobbySeat>;
+  // The counts are of players: a host who only presents is seated but never counted.
   readonly joined: number;
   readonly ready: number;
   readonly capacity: number;
   readonly open: number;
   readonly isHost: boolean;
   readonly isReady: boolean;
+  // Whether the viewer gets ready at all: a host who only presents does not.
+  readonly needsReady: boolean;
   readonly status: LobbyStatus;
   // Only the host starts, and only once everyone here is ready.
   readonly canStart: boolean;
@@ -81,29 +85,40 @@ const statusOf = (
   viewer: LobbyPlayer | undefined,
 ): LobbyStatus => {
   if (input.starting) return statusCase.Starting.make({});
-  const missing = input.minPlayers - players.length;
+  const missing = input.lineup.minPlayers - players.length;
   if (missing > 0) return statusCase.NeedPlayers.make({ missing });
   if (viewer !== undefined && !viewer.isReady) return statusCase.YouNotReady.make({});
   return waitingFor(players.filter((player) => !player.isReady));
 };
 
+// A host who only presents takes one of the room's seats but none of the players'.
+const playerCap = (input: LobbyInput) => {
+  if (input.maxPlayers === null) return null;
+  return input.lineup.host === "presents" ? input.maxPlayers - 1 : input.maxPlayers;
+};
+
+const isPlaying = (lineup: Lineup) => (seat: LobbyPlayer) =>
+  lineup.host === "plays" || !seat.isHost;
+
 export const lobbyView = (input: LobbyInput): LobbyView => {
-  const players = onlineSeats(input.seats).map((seat) => playerOf(seat, input.viewerId));
+  const seated = onlineSeats(input.seats).map((seat) => playerOf(seat, input.viewerId));
+  const players = seated.filter(isPlaying(input.lineup));
   const viewer = players.find((player) => player.isYou);
   // A room without a cap still shows the players who came.
-  const capacity = Math.max(input.maxPlayers ?? players.length, players.length);
+  const capacity = Math.max(playerCap(input) ?? players.length, players.length);
   const open = capacity - players.length;
   const openSeats = Array.from({ length: open }, (_, index) => Open.make({ index }));
   const status = statusOf(players, input, viewer);
-  const isHost = viewer?.isHost === true;
+  const isHost = seated.some((seat) => seat.isYou && seat.isHost);
   return {
-    seats: [...players, ...openSeats],
+    seats: [...seated, ...openSeats],
     joined: players.length,
     ready: players.filter((player) => player.isReady).length,
     capacity,
     open,
     isHost,
     isReady: viewer?.isReady === true,
+    needsReady: viewer !== undefined,
     status,
     canStart: isHost && status._tag === "AllReady",
   };

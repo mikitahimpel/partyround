@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PODIUM_LAST_RANK } from "@partyround/game-sdk";
-  import { stageColors, type RankedRow } from "@partyround/display-model";
+  import { stageColors, totalPoints, type RankedRow } from "@partyround/display-model";
   import FacePill, { inkOn, type PillFace } from "./face-pill.svelte";
   import StageText from "./stage-text.svelte";
 
@@ -30,5 +30,7 @@
     {row.rank}
   </StageText>
   <StageText role="label" color={ink} lines={1} style="flex: 1">{row.name}</StageText>
-  <StageText role="label" color={ink} style="font-weight: 900">{row.score}</StageText>
+  <StageText role="label" color={ink} style="font-weight: 900">
+    {totalPoints(row.score)}
+  </StageText>
 </FacePill>

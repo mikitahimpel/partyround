@@ -64,6 +64,8 @@ export const rolesPlan: PlanGame<RolesPlanSpec, WhoAmIPackContent> = {
       role.hint === undefined ? { name: role.name } : { name: role.name, hint: role.hint },
     ),
   }),
+  // A role is a name, not a question; repeats and blanks are already dropped when assembled.
+  problems: () => [],
   assemble: (spec, _frame, previous) => ({
     ...themeOf(spec.theme),
     roles: distinctRoles(spec.roles, previous),

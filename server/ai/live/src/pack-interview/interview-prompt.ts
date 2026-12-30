@@ -11,6 +11,9 @@ export interface InterviewPromptInput {
   readonly guide: string;
   readonly fields: string;
   readonly size: string;
+  // Set when every pack of the game has this many items; the host cannot choose a length.
+  readonly fixedCount: number | undefined;
+  readonly naming: string | undefined;
   readonly messages: ReadonlyArray<InterviewMessage>;
   // The plan on the host's screen, in the shape the model writes, as JSON.
   readonly currentPlan: string | undefined;
@@ -20,15 +23,37 @@ export interface InterviewPromptInput {
   readonly feedback: string | undefined;
 }
 
-const conversationRules = (locale: Locale) => {
-  const language = LANGUAGE_NAMES[locale];
+// A game that fixes its pack's size leaves the host nothing to choose about length.
+const topicsToAsk = (fixedCount: number | undefined) =>
+  fixedCount === undefined
+    ? [
+        "  know each other), the theme, the pack's language (English or Russian), how hard it",
+        "  should be and how long the game should be.",
+      ]
+    : [
+        "  know each other), the theme, the pack's language (English or Russian) and how hard it",
+        "  should be; never how long the game should be.",
+      ];
+
+const fixedSizeRules = (fixedCount: number | undefined) =>
+  fixedCount === undefined
+    ? []
+    : [
+        `- Every pack of this game has exactly ${fixedCount} items. When the host asks for`,
+        '  another size, say so plainly in "message" before writing anything, and do not offer',
+        "  a smaller pack.",
+      ];
+
+const conversationRules = (input: InterviewPromptInput) => {
+  const language = LANGUAGE_NAMES[input.locale];
   return [
     "How the conversation works:",
     `- Write "message" and "choices" in ${language}, in one or two short, friendly sentences.`,
+    ...(input.naming === undefined ? [] : [`- ${input.naming}`]),
     "- Interview first. Ask ONE question at a time about who is playing (ages, how well they",
-    "  know each other), the theme, the pack's language (English or Russian), how hard it",
-    `  should be and how long the game should be. Skip what the host already told you; ask at`,
-    `  most ${MAX_INTERVIEW_ANSWERS} questions in all.`,
+    ...topicsToAsk(input.fixedCount),
+    `  Skip what the host already told you; ask at most ${MAX_INTERVIEW_ANSWERS} questions in all.`,
+    ...fixedSizeRules(input.fixedCount),
     `- With each question put 2-${MAX_CHOICES} suggested answers in "choices", at most five words`,
     "  each. The host taps one or writes their own.",
     '- As soon as you know enough, or the host asks you to go ahead, write the whole pack in "plan".',
@@ -65,6 +90,8 @@ const planRules = (input: InterviewPromptInput) => [
   input.fields,
   `- ${input.size}`,
   "- No pictures.",
+  "- Before you answer, reread every question as a player would: it is one grammatical",
+  "  sentence, it asks exactly what its answer answers, and it does not contain its answer.",
 ];
 
 const OPENING =
@@ -104,7 +131,7 @@ export const buildInterviewPrompt = (input: InterviewPromptInput): string =>
     "The game:",
     input.guide,
     "",
-    ...conversationRules(input.locale),
+    ...conversationRules(input),
     "",
     ...briefRules(input.locale),
     "",

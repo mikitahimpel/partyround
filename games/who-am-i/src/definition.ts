@@ -8,6 +8,7 @@ const FIRST_ROUND = 1;
 export const WhoAmI = defineGame({
   id: "who-am-i",
   minPlayers: MIN_PLAYERS,
+  host: "plays",
   schemas: {
     config: WhoAmIConfig,
     state: WhoAmIState,

@@ -13,7 +13,7 @@ export type HeaderSide = Data.TaggedEnum<{
   Label: { readonly label: string; readonly dot: DotTone };
   /** A label led by the game's own token. */
   Game: { readonly label: string; readonly mode: GameModeId };
-  Join: { readonly code: string };
+  Join: { readonly label: string; readonly code: string };
   Note: { readonly text: string };
 }>;
 export const HeaderSide = Data.taggedEnum<HeaderSide>();
@@ -30,6 +30,7 @@ const copy = {
   offline: { en: "Offline", ru: "Нет связи" },
   getReady: { en: "Get ready", ru: "Приготовьтесь" },
   finalStandings: { en: "Final standings", ru: "Итоги" },
+  joinWith: { en: "Join with", ru: "Вход по коду" },
 } satisfies Record<string, Localized>;
 
 const troubleOf = (connection: ConnectionState, locale: UiLocale): HeaderSide | null =>
@@ -59,14 +60,17 @@ const leftOf = (
     Finished: () => gameLabel(room, copy.finalStandings[locale], locale),
   });
 
+const joinOf = (room: RoomCard, locale: UiLocale) =>
+  HeaderSide.Join({ label: copy.joinWith[locale], code: room.code });
+
 // The join code stays in reach on every game screen, so late arrivals can still get in.
 const rightOf = (room: RoomCard, stage: RoomStage, locale: UiLocale): HeaderSide =>
   RoomStage.$match(stage, {
     Waiting: () => gameLabel(room, room.name, locale),
     SwitchingGame: () => HeaderSide.Note({ text: room.name }),
     Lobby: () => gameLabel(room, room.name, locale),
-    Starting: () => HeaderSide.Join({ code: room.code }),
-    Playing: () => HeaderSide.Join({ code: room.code }),
+    Starting: () => joinOf(room, locale),
+    Playing: () => joinOf(room, locale),
     Finished: () => HeaderSide.Note({ text: room.name }),
   });
 

@@ -1,11 +1,21 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import type { McpTest } from "effect/ai";
-import { builtInSet, MAX_SPECIALS_PER_ROUND, type QuestionSet } from "@partyround/game-board";
+import {
+  builtInSet,
+  MAX_CONTESTANTS,
+  MAX_SPECIALS_PER_ROUND,
+  MIN_CONTESTANTS,
+  type QuestionSet,
+} from "@partyround/game-board";
 import { gameIds } from "@partyround/games";
 import { boardPack, fridayNight, quizPack } from "@partyround/server-library/testing";
 import { mcpClientFor, mcpLibrary, principal, TEST_WEB } from "../../../test-support/mcp-harness";
 import { owner } from "../../../test-support/fixtures";
+
+// The games' built-in packs are listed for everyone; these checks are about an account's own.
+const ownedOnly = (packs: ReadonlyArray<{ readonly source: string }>) =>
+  packs.filter((pack) => pack.source !== "built-in");
 
 // Board end to end through MCP: an assistant learns the game, writes a pack, edits it and plans
 // a night with it, and never sees Signal, which Board replaced.
@@ -84,7 +94,7 @@ describe("Board over MCP", () => {
         const board = data.games.find((game: { id: string }) => game.id === "board");
         expect(board).toMatchObject({
           title: "Board",
-          players: { min: 3, max: 9 },
+          players: { min: MIN_CONTESTANTS, max: MAX_CONTESTANTS, host: "presents" },
           rulesResource: "partyround://games/board/rules",
           link: `${TEST_WEB}/category-quiz-game`,
         });
@@ -124,7 +134,7 @@ describe("Board over MCP", () => {
         expect(created.isError).toBe(false);
         expect(created.data.pack).toMatchObject({ gameId: "board", source: "mcp" });
         const listed = yield* callTool(client, "list_packs", { gameId: "board" });
-        expect(listed.data.packs).toHaveLength(2);
+        expect(ownedOnly(listed.data.packs)).toHaveLength(2);
       }),
     ),
   );

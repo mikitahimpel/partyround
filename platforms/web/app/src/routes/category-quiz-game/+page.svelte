@@ -4,7 +4,7 @@
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Seo from "$lib/components/seo.svelte";
   import { PublicStage } from "$lib/components/layout";
-  import { bidName, boardName, giftName } from "$lib/modules/game/board/name";
+  import { bidName, boardName, boardPlayers, giftName } from "$lib/modules/game/board/name";
   import {
     CtaBand,
     FaqSection,
@@ -22,10 +22,10 @@
 
   const name = $derived(boardName());
   const title = $derived(m.landing_board_seo_title({ name }));
-  const description = $derived(m.landing_board_seo_description());
+  const description = $derived(m.landing_board_seo_description(boardPlayers));
 
   const faqItems = $derived([
-    { question: m.landing_board_faq_q1(), answer: m.landing_board_faq_a1() },
+    { question: m.landing_board_faq_q1(), answer: m.landing_board_faq_a1(boardPlayers) },
     { question: m.landing_board_faq_q2(), answer: m.landing_board_faq_a2() },
     {
       question: m.landing_board_faq_q3(),
@@ -62,7 +62,7 @@
 <PublicStage variant="landing">
   <PageHero
     mark="board"
-    kicker={m.landing_board_kicker()}
+    kicker={m.landing_board_kicker(boardPlayers)}
     title={m.landing_board_hero_title()}
     copy={m.landing_board_hero_copy()}
   >

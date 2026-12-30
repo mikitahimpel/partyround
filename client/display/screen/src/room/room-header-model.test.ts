@@ -28,7 +28,12 @@ describe("roomHeaderOf", () => {
   it("labels a game stage with the game's eyebrow and keeps the join code", () => {
     const header = roomHeaderOf(room, open, playing, eyebrowOf, "en");
     expect(header.left).toEqual(HeaderSide.Game({ label: "Quiz · Round 1", mode: "quiz" }));
-    expect(header.right).toEqual(HeaderSide.Join({ code: "ABCD" }));
+    expect(header.right).toEqual(HeaderSide.Join({ label: "Join with", code: "ABCD" }));
+  });
+
+  it("asks late arrivals to join in the screen's language", () => {
+    const header = roomHeaderOf(room, open, playing, eyebrowOf, "ru");
+    expect(header.right).toEqual(HeaderSide.Join({ label: "Вход по коду", code: "ABCD" }));
   });
 
   it("shows a dropped connection in place of the join code", () => {

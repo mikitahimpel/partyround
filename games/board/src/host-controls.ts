@@ -9,6 +9,7 @@ import {
   waitingOn,
 } from "@partyround/game-sdk";
 import type { Localized } from "@partyround/schema";
+import { END_ROUND, endRoundConfirm, unplayedCount } from "./end-round";
 import { BoardAction } from "./schema/action";
 import type { BoardView, PublicBoard } from "./view/view-schema";
 
@@ -16,15 +17,6 @@ import type { BoardView, PublicBoard } from "./view/view-schema";
 // leaves the answer itself to the host's phone; the buttons only send the verdict.
 
 const START = { en: "Start the game", ru: "Начать игру" };
-const END_ROUND = { en: "End the round", ru: "Закончить раунд" };
-const END_ROUND_CONFIRM = {
-  title: { en: "End this round?", ru: "Закончить раунд?" },
-  message: {
-    en: "The questions left on the board are skipped.",
-    ru: "Оставшиеся на табло вопросы пропадут.",
-  },
-  action: END_ROUND,
-};
 const REVEAL = { en: "Show the answer", ru: "Показать ответ" };
 const CORRECT = { en: "Correct", ru: "Верно" };
 const WRONG = { en: "Wrong", ru: "Неверно" };
@@ -99,7 +91,7 @@ export const boardHostControls = (view: BoardView): HostControls<BoardAction> =>
             "end-round",
             END_ROUND,
             step(BoardAction.cases.EndRound.make({})),
-            END_ROUND_CONFIRM,
+            endRoundConfirm(unplayedCount(view.board)),
           ),
         ],
         picks: cellPicks(view.board),

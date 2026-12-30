@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
     boardActions,
+    endRoundConfirm,
+    unplayedCount,
     type BoardAction,
     type BoardModel,
     type Cell,
@@ -9,6 +11,7 @@
   import { Button } from "@partyround/ui/button";
   import { haptic, TopicGrid, type TopicGridColumn } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
   import PhaseFrame from "../parts/phase-frame.svelte";
 
   type Props = {
@@ -56,7 +59,12 @@
     onAction(boardActions.pick(picked.cell));
   }
 
+  // The questions left are lost for good, so the host confirms in the system dialog, with the
+  // same words the TV remote uses.
   function endRound() {
+    const ask = endRoundConfirm(unplayedCount(model.grid));
+    const locale = getLocale();
+    if (!window.confirm(`${ask.title[locale]}\n${ask.message[locale]}`)) return;
     haptic("commit");
     onAction(boardActions.endRound());
   }

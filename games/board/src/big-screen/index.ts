@@ -6,6 +6,10 @@ import { boardDemo } from "./demo";
 import { boardEyebrow, boardScreen } from "./screen";
 import { boardStandings } from "./standings";
 
+// Setup and the end name their set; every other moment carries its language.
+const languageOf = (view: BoardView) =>
+  view._tag === "Setup" || view._tag === "GameOver" ? view.set.locale : view.language;
+
 const picturesAhead = (view: BoardView) => {
   if ("prompt" in view && view.prompt.image !== undefined) return [view.prompt.image];
   return [];
@@ -19,4 +23,5 @@ export const boardBigScreen = defineBigScreen<BoardView>({
   picturesAhead,
   demo: boardDemo,
   host: boardHostControls,
+  language: languageOf,
 });
