@@ -60,7 +60,6 @@
     color: var(--color-foreground);
     background: color-mix(in oklch, var(--color-surface-overlay) 82%, transparent);
     border-radius: calc(var(--scene-card-radius, var(--card-radius)) - var(--chip-inset));
-    box-shadow: var(--card-elevation-hero);
     backdrop-filter: var(--material-blur);
   }
 

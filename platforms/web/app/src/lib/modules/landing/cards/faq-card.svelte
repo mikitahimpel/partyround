@@ -22,7 +22,7 @@
 <style>
   /* Each question is a row of its own, apart from the next by space, not by a rule. */
   .faq-card {
-    padding-inline: var(--space-6);
+    padding-inline: var(--card-padding);
     background: var(--color-surface);
     border-radius: var(--card-nested-radius);
     box-shadow: var(--card-elevation);
