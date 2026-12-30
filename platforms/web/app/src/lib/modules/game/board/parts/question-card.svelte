@@ -2,6 +2,7 @@
   import type { FinalPrompt, Prompt } from "@partyround/game-board";
   import { Badge } from "@partyround/ui/badge";
   import { Section } from "@partyround/ui/section";
+  import { Value } from "@partyround/ui/value";
   import { PackImage } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import { bidName, giftName } from "../name";
@@ -16,48 +17,49 @@
     return prompt.special === "gift" ? giftName() : bidName();
   });
 
-  const heading = $derived("value" in prompt ? `${prompt.theme} · ${prompt.value}` : prompt.theme);
+  const where = $derived("value" in prompt ? `${prompt.theme} · ${prompt.value}` : prompt.theme);
 </script>
 
-<Section title={heading} level={2}>
-  {#snippet actions()}
+<!-- The question is what the room reads: it leads, under a quiet line naming its theme and
+     price. The answer, once the host may see it, is a value shown, not a field. -->
+<Section>
+  <div class="question-card__where">
+    <span class="question-card__theme">{where}</span>
     {#if special}<Badge variant="accent">{special}</Badge>{/if}
-  {/snippet}
+  </div>
   {#if prompt.image}
     <PackImage image={prompt.image} />
   {/if}
-  <p class="question">{prompt.question}</p>
+  <h2 class="question-card__question">{prompt.question}</h2>
   {#if answer !== null}
-    <div class="answer" aria-live="polite">
-      <span class="answer__label">{m.game_board_answer()}</span>
-      <span class="answer__text">{answer}</span>
+    <div aria-live="polite">
+      <Value label={m.game_board_answer()} size="lg">{answer}</Value>
     </div>
   {/if}
 </Section>
 
 <style>
-  .question {
-    margin: 0;
-    font-size: var(--text-title-3);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--text-title-3--line-height);
+  .question-card__where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
   }
 
-  .answer {
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-3);
-    background: var(--color-fill);
-    border-radius: var(--control-radius);
-  }
-
-  .answer__label {
+  .question-card__theme {
     color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-callout--line-height);
   }
 
-  .answer__text {
-    font-size: var(--text-title-3);
-    font-weight: var(--font-weight-semibold);
+  .question-card__question {
+    margin: 0;
+    font-size: var(--text-title-2);
+    font-weight: var(--text-title-2--font-weight);
+    line-height: var(--text-title-2--line-height);
+    letter-spacing: var(--text-title-2--letter-spacing);
+    text-wrap: pretty;
   }
 </style>
