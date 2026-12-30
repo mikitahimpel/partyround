@@ -44,7 +44,12 @@
 <Seo {title} {description} path={PATH} jsonLd={pageSchema} />
 
 <PublicStage variant="landing">
-  <PageHero kicker={m.claude_kicker()} title={m.claude_hero_title()} copy={m.claude_hero_copy()}>
+  <PageHero
+    kicker={m.claude_kicker()}
+    title={m.claude_hero_title()}
+    copy={m.claude_hero_copy()}
+    sceneHeight="content"
+  >
     {#snippet actions()}
       <Button href="#{CONNECT_ID}" size="lg">
         {m.claude_hero_connect()}
