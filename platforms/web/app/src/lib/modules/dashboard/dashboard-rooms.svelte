@@ -2,12 +2,12 @@
   import { RotateCw, TriangleAlert } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { EmptyState } from "@partyround/ui/empty-state";
-  import { RowList } from "@partyround/ui/row";
+  import { RowList, RowSkeleton } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
   import { StateFrame, type FrameStatus } from "@partyround/ui/state-frame";
   import { LOADING_REVEAL_DELAY_MS } from "$lib/components/delayed-loading";
   import { rememberCount, skeletonPlan } from "$lib/core";
-  import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
+  import { RoomRow } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
   import FirstSteps from "./first-steps.svelte";
   import type { RoomsView } from "./rooms-view";
@@ -54,9 +54,11 @@
   >
     {#snippet loading()}
       <div class="dashboard-rooms__rows">
-        {#each { length: skeleton.count }, index (index)}
-          <RoomRowSkeleton />
-        {/each}
+        <RowList>
+          {#each { length: skeleton.count }, index (index)}
+            <RowSkeleton />
+          {/each}
+        </RowList>
       </div>
     {/snippet}
     {#snippet empty()}
