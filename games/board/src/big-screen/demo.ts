@@ -26,7 +26,8 @@ const scores = [
   { playerId: dev, points: -200 },
 ];
 
-const onBoard = { board, scores, hostId: HOST, chooserId: ben };
+// The demo plays in English, as its themes are.
+const onBoard = { language: "en" as const, board, scores, hostId: HOST, chooserId: ben };
 
 const prompt: Prompt = {
   cell: { theme: 2, row: 3 },

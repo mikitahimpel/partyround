@@ -1078,7 +1078,6 @@
   "game_board_setup_copy_guest": "Your phone is your buzzer. Press it the moment you know the answer.",
   "game_board_scores": "Scores",
   "game_board_in_control": "Picks",
-  "game_board_you": "you",
   "game_board_picking_you": "Your pick: a theme and a value",
   "game_board_picking_other": "{name} picks a question",
   "game_board_picking_host": "{name} picks. You can pick for them.",

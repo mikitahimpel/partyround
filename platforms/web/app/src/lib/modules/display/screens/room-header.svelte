@@ -27,7 +27,7 @@
     <Eyebrow label={model.label} mark={model.mode} />
   {:else if model._tag === "Join"}
     <StageText role="caption" color={stageColors.textMuted}>
-      Join with
+      {model.label}
       <StageText role="caption" mono inline color={stageColors.text} style="font-weight: 700">
         {model.code}
       </StageText>

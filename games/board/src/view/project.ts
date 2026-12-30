@@ -43,6 +43,7 @@ const publicBoard = (table: Table): PublicBoard => ({
 });
 
 const onBoard = (table: Table) => ({
+  language: table.set.locale,
   board: publicBoard(table),
   scores: table.scores,
   hostId: table.hostId,
@@ -162,6 +163,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
       }),
     FinalWagers: (wagers) =>
       BoardView.cases.FinalWagers.make({
+        language: wagers.table.set.locale,
         scores: wagers.table.scores,
         hostId: wagers.table.hostId,
         intro: { theme: wagers.table.set.final.theme },
@@ -172,6 +174,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
       }),
     FinalAnswers: (answers) =>
       BoardView.cases.FinalAnswers.make({
+        language: answers.table.set.locale,
         scores: answers.table.scores,
         hostId: answers.table.hostId,
         prompt: finalPrompt(answers.table),
@@ -183,6 +186,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
       }),
     FinalJudging: (judging) =>
       BoardView.cases.FinalJudging.make({
+        language: judging.table.set.locale,
         scores: judging.table.scores,
         hostId: judging.table.hostId,
         prompt: finalPrompt(judging.table),

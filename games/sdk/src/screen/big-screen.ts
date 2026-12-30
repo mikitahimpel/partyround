@@ -11,7 +11,10 @@ export interface Scene {
   readonly seats: Seats;
   /** The room's timer for this moment, when the game set one. */
   readonly timerEndsAt: number | null;
-  /** The language the screen speaks: the TV's setting, the web page's locale. */
+  /**
+   * The language the screen speaks: the game's own content language when it has one (see
+   * `BigScreen.language`), otherwise the TV's setting or the web page's locale.
+   */
   readonly locale: UiLocale;
 }
 
@@ -37,6 +40,11 @@ export interface BigScreen<View extends TaggedView> {
   readonly demo: ReadonlyArray<DemoBeat<View>>;
   /** What the host can do in this moment, from a TV linked to them or their phone. */
   readonly host: (view: View) => HostControls<unknown>;
+  /**
+   * The language the game's questions are written in, when the view knows it. The TV then
+   * speaks it too, so a Russian board never sits under an English frame.
+   */
+  readonly language?: (view: View) => UiLocale | undefined;
 }
 
 export const defineBigScreen = <View extends TaggedView>(bigScreen: BigScreen<View>) => bigScreen;

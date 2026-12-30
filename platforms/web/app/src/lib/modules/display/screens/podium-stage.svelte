@@ -12,7 +12,7 @@
   import Prop from "../kit/prop.svelte";
   import StageText from "../kit/stage-text.svelte";
   import StandingPill from "../kit/standing-pill.svelte";
-  import { getLocale } from "$lib/paraglide/runtime";
+  import type { UiLocale } from "@partyround/schema";
 
   const COLUMN_WIDTH = 380;
   const PODIUM_BOX = { width: 620, height: 620 };
@@ -20,7 +20,7 @@
   const LAND_STAGGER_MS = 120;
   const WINNERS_DELAY_MS = 500;
 
-  let { rows }: { rows: ReadonlyArray<BoardRow> } = $props();
+  let { rows, locale }: { rows: ReadonlyArray<BoardRow>; locale: UiLocale } = $props();
 
   const ranked = $derived(rankedRows(rows));
   const split = $derived(splitStandings(ranked));
@@ -40,9 +40,9 @@
 <div class="stage">
   <div class="heading">
     <StageText role="hero" lines={1} style="text-align: center">
-      {winnerHeadline(ranked, getLocale())}
+      {winnerHeadline(ranked, locale)}
     </StageText>
-    <StageText role="lead" color={stageColors.textMuted}>{winnerDetail(ranked, getLocale())}</StageText>
+    <StageText role="lead" color={stageColors.textMuted}>{winnerDetail(ranked, locale)}</StageText>
   </div>
   <div class="podium">
     {@render column(split.winners, WINNERS_DELAY_MS)}

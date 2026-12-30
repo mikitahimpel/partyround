@@ -85,6 +85,12 @@ export interface ResultRow {
   readonly note: string;
 }
 
+/** An unnumbered line over a summary's rows: what they answer, and its answer. */
+export interface ResultLead {
+  readonly text: string;
+  readonly note: string;
+}
+
 /** `picked` is the cell in play; `played` cells are spent and shown empty. */
 export type GridCellState = "open" | "picked" | "played";
 

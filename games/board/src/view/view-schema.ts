@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { PlayerId } from "@partyround/game-sdk";
 import { ImageRef } from "@partyround/schema";
-import { SetSummary, Special } from "../schema/question-set";
+import { SetLocale, SetSummary, Special } from "../schema/question-set";
 import {
   Attempt,
   Cell,
@@ -67,8 +67,12 @@ const Attempts = Schema.Array(Attempt);
 const Lockouts = Schema.Array(Lockout);
 const Finalists = Schema.Array(PlayerId);
 
+// The set's language, so the big screen speaks the language its questions are written in.
+const spoken = { language: SetLocale };
+
 // What every moment on the board shares.
 const onBoard = {
+  ...spoken,
   board: PublicBoard,
   scores: Scores,
   hostId: PlayerId,
@@ -116,6 +120,7 @@ export const BoardView = Schema.TaggedUnion({
   Unanswered: { ...onBoard, prompt: Prompt, attempts: Attempts, ...hostAnswer },
   Revealed: { ...onBoard, prompt: Prompt, answer: Schema.String, attempts: Attempts },
   FinalWagers: {
+    ...spoken,
     scores: Scores,
     hostId: PlayerId,
     intro: FinalIntro,
@@ -125,6 +130,7 @@ export const BoardView = Schema.TaggedUnion({
     closesAt: Schema.Number,
   },
   FinalAnswers: {
+    ...spoken,
     scores: Scores,
     hostId: PlayerId,
     prompt: FinalPrompt,
@@ -135,6 +141,7 @@ export const BoardView = Schema.TaggedUnion({
     ...hostAnswer,
   },
   FinalJudging: {
+    ...spoken,
     scores: Scores,
     hostId: PlayerId,
     prompt: FinalPrompt,

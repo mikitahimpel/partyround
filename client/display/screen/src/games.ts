@@ -12,7 +12,13 @@ import { standingsBoard, type Board, type Seats } from "@partyround/display-mode
 import type { GameModeId, ImageRef, Localized, RoomPlan, UiLocale } from "@partyround/schema";
 
 import { screenOfSession } from "./project-screen.ts";
-import { gameStageOf, type GameStage, type RoomCard, type TvScreen } from "./tv-screen.ts";
+import {
+  gameStageOf,
+  RoomStage,
+  type GameStage,
+  type RoomCard,
+  type TvScreen,
+} from "./tv-screen.ts";
 
 /** What a display does with one registered game: open its socket and show its views. */
 export interface DisplayedGame {
@@ -80,3 +86,23 @@ export const stageScreenOf = (stage: GameStage, scene: Scene): StageScreen =>
 
 export const picturesAheadOf = (stage: GameStage): ReadonlyArray<ImageRef> =>
   stage.show((bigScreen, view) => bigScreen.picturesAhead(view));
+
+/** The language a game's content is written in, when its view tells. */
+export const gameLanguageOf = (stage: GameStage): UiLocale | undefined =>
+  stage.show((bigScreen, view) => bigScreen.language?.(view));
+
+/**
+ * The language a room's screens speak: its game's content language once a game is on screen,
+ * the device's own language before that.
+ */
+export const screenLocaleOf = (stage: RoomStage, device: UiLocale): UiLocale => {
+  const game = RoomStage.$match(stage, {
+    Waiting: () => undefined,
+    SwitchingGame: () => undefined,
+    Lobby: () => undefined,
+    Starting: () => undefined,
+    Playing: ({ game }) => game,
+    Finished: ({ game }) => game,
+  });
+  return (game === undefined ? undefined : gameLanguageOf(game)) ?? device;
+};

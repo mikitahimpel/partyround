@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 import Animated from "react-native-reanimated";
 
 import type { RankedRow } from "@partyround/display-model";
-import { stageColors } from "@partyround/display-model";
+import { stageColors, totalPoints } from "@partyround/display-model";
 import { FacePill, inkOn, type PillFace } from "./face-pill.tsx";
 import { reorder } from "./motion.ts";
 import { StageText } from "./stage-text.tsx";
@@ -39,7 +39,7 @@ export function StandingPill({
           {row.name}
         </StageText>
         <StageText role="label" color={ink} style={styles.score}>
-          {row.score}
+          {totalPoints(row.score)}
         </StageText>
       </FacePill>
     </Animated.View>

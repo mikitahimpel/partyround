@@ -33,7 +33,7 @@
   {:else if part._tag === "Deal"}
     <Deal cards={part.cards} />
   {:else if part._tag === "Grid"}
-    <Grid columns={part.columns} />
+    <Grid columns={part.columns} standings={part.standings} {seats} />
   {:else}
     <People look={part.look} entries={part.entries} {seats} />
   {/if}
