@@ -372,7 +372,7 @@
   "game_whoami_guess_submit": "Угадать",
   "game_whoami_suggestions_loading": "Загружаем подсказки...",
   "game_quiz_planning_title": "Настройка викторины",
-  "game_quiz_planning_copy": "Выбери тему — и комната наполнится вопросами.",
+  "game_quiz_planning_copy": "Сыграй готовый набор или попроси ИИ написать вопросы.",
   "game_quiz_planning_waiting": "Ждём, пока ведущий настроит викторину...",
   "game_quiz_planning_attendee_title": "Ведущий собирает викторину.",
   "game_quiz_planning_attendee_copy": "Генерация вопросов может занять пару секунд. Оставайся на этом экране — раунд начнётся автоматически, когда ведущий стартует.",
@@ -1439,5 +1439,13 @@
   "dashboard_first_steps_2_body": "В наборе нажми «Играть этот набор»: откроется комната с ним.",
   "dashboard_first_steps_3_title": "Позови и играй",
   "dashboard_first_steps_3_body": "Друзья входят по коду со своих телефонов; если есть телевизор, покажи комнату на нём.",
-  "dashboard_first_steps_action": "Открыть библиотеку"
+  "dashboard_first_steps_action": "Открыть библиотеку",
+  "ready_packs_title": "Сыграть готовый набор",
+  "ready_packs_description": "Готовые наборы и наборы из твоей библиотеки. Можно заглянуть внутрь: ответы скрыты, пока их не откроешь.",
+  "ready_packs_empty": "Для этой игры пока нет наборов.",
+  "ready_packs_preview": "Посмотреть",
+  "ready_packs_play": "Играть",
+  "ready_packs_play_this": "Играть этот набор",
+  "game_quiz_planning_ai_title": "Или собери с ИИ",
+  "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате."
 }

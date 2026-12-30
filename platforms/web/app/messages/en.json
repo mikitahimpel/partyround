@@ -372,7 +372,7 @@
   "game_whoami_guess_submit": "Guess",
   "game_whoami_suggestions_loading": "Loading suggestions...",
   "game_quiz_planning_title": "Quiz setup",
-  "game_quiz_planning_copy": "Choose a theme and let the room fill with questions.",
+  "game_quiz_planning_copy": "Play a ready pack, or let AI write the questions.",
   "game_quiz_planning_waiting": "Waiting for the host to configure the quiz...",
   "game_quiz_planning_attendee_title": "The host is building the quiz.",
   "game_quiz_planning_attendee_copy": "Generating questions can take a few seconds. Stay on this screen — the game will start automatically once the host kicks off the round.",
@@ -1407,5 +1407,13 @@
   "dashboard_first_steps_2_body": "On a pack, “Play this pack” opens a room with it loaded.",
   "dashboard_first_steps_3_title": "Invite and play",
   "dashboard_first_steps_3_body": "Friends join with the code on their phones; show the room on a TV if you have one.",
-  "dashboard_first_steps_action": "Open the Library"
+  "dashboard_first_steps_action": "Open the Library",
+  "ready_packs_title": "Play a ready pack",
+  "ready_packs_description": "Built-in packs and the ones in your Library. Look inside first: answers stay hidden until you open them.",
+  "ready_packs_empty": "No packs for this game yet.",
+  "ready_packs_preview": "Look inside",
+  "ready_packs_play": "Play",
+  "ready_packs_play_this": "Play this pack",
+  "game_quiz_planning_ai_title": "Or make one with AI",
+  "game_quiz_planning_ai_description": "Name a theme for quick questions, or talk it through in the chat."
 }
