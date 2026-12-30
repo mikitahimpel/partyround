@@ -30,10 +30,10 @@
 </div>
 
 <style>
+  /* It stands in the rooms card's body, which already holds the card's padding. */
   .first-steps {
     display: grid;
     gap: var(--space-4);
-    padding: var(--card-padding);
   }
 
   .first-steps__title {
