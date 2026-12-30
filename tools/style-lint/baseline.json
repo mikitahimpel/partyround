@@ -1,6 +1,6 @@
 {
   "platforms/web/app/src/lib/components/header.svelte": {
-    "raw-size": 4
+    "raw-size": 3
   },
   "platforms/web/app/src/lib/components/language-switcher.svelte": {
     "raw-size": 1
@@ -29,9 +29,6 @@
     "raw-size": 2
   },
   "platforms/web/app/src/lib/modules/auth/guest-join-form/guest-join-form.svelte": {
-    "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/claude/claude-chat-scene.svelte": {
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
@@ -66,9 +63,6 @@
   "platforms/web/app/src/lib/modules/display/browser/display-chrome.svelte": {
     "border": 2,
     "focus-ring": 1
-  },
-  "platforms/web/app/src/lib/modules/display/host/pair-display-dialog.svelte": {
-    "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/display/host/pair-room-picker.svelte": {
     "border": 1
@@ -219,14 +213,10 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/scoreboard/scoreboard.svelte": {
-    "raw-shadow": 1,
-    "raw-size": 1
+    "raw-shadow": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/team-scoreboard/team-scoreboard.svelte": {
     "border": 1
-  },
-  "platforms/web/app/src/lib/modules/game/quiz/text-input-control/text-input-control.svelte": {
-    "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/game/who-am-i/action-card.svelte": {
     "border": 1
@@ -235,8 +225,7 @@
     "border": 1
   },
   "platforms/web/app/src/lib/modules/game/who-am-i/role-suggestions/role-suggestions.svelte": {
-    "border": 2,
-    "raw-size": 1
+    "border": 2
   },
   "platforms/web/app/src/lib/modules/game/who-am-i/role-tile/role-tile.svelte": {
     "border": 2
@@ -299,8 +288,7 @@
     "raw-spacing": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/pack-interview-screen.svelte": {
-    "border": 3,
-    "raw-size": 1
+    "border": 3
   },
   "platforms/web/app/src/lib/modules/library/interview/plan-view.svelte": {
     "border": 2
@@ -324,9 +312,6 @@
   },
   "platforms/web/app/src/lib/modules/room/room-frame/room-load-error.svelte": {
     "border": 1
-  },
-  "platforms/web/app/src/lib/modules/room/room-row/room-row.svelte": {
-    "raw-size": 1
   },
   "platforms/web/app/src/routes/app/library/new/+page.svelte": {
     "border": 2

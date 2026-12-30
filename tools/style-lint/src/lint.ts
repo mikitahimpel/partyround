@@ -50,16 +50,21 @@ export interface Violation extends Finding {
 
 const isApp = (path: string): boolean => path.startsWith(`${APP_SOURCE}/`);
 
+const HIDDEN_SIZES: ReadonlySet<RuleId> = new Set(["raw-size", "raw-spacing"]);
+
 const declarationFindings = (
   source: string,
   declarations: ReadonlyArray<Declaration>,
   app: boolean,
 ): Array<Finding> =>
   declarations.flatMap((declaration) =>
-    checkDeclaration(declaration.property, declaration.value, { isApp: app }).map((found) => ({
-      ...found,
-      line: lineAt(source, declaration.start),
-    })),
+    checkDeclaration(declaration.property, declaration.value, { isApp: app })
+      // A visually-hidden box is 1px with a -1px margin by design; it is never seen.
+      .filter((found) => !(declaration.visuallyHidden && HIDDEN_SIZES.has(found.rule)))
+      .map((found) => ({
+        ...found,
+        line: lineAt(source, declaration.start),
+      })),
   );
 
 /** Every rule broken in the web app and the design system, before the baseline. */

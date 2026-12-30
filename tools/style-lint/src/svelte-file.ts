@@ -5,7 +5,19 @@ export interface Declaration {
   readonly property: string;
   readonly value: string;
   readonly start: number;
+  /** Declared in a rule that hides its element visually (kept for screen readers). */
+  readonly visuallyHidden?: boolean;
 }
+
+// The visually-hidden pattern: a 1px box clipped to nothing.
+const HIDING_CLIP = /^(?:inset\(50%\)|rect\(0(?:px)?,?\s*0(?:px)?,?\s*0(?:px)?,?\s*0(?:px)?\))$/;
+
+const hidesVisually = (declarations: ReadonlyArray<Declaration>): boolean =>
+  declarations.some(
+    (declaration) =>
+      (declaration.property === "clip-path" || declaration.property === "clip") &&
+      HIDING_CLIP.test(declaration.value.trim()),
+  );
 
 export interface ClassUse {
   readonly name: string;
@@ -194,7 +206,9 @@ interface StyleScan {
 const scanStyle = (node: AstNode, scan: StyleScan): void => {
   const block = node["block"];
   if (node.type === "Rule") {
-    const declarations = declarationsIn(block);
+    const found = declarationsIn(block);
+    const visuallyHidden = hidesVisually(found);
+    const declarations = found.map((declaration) => ({ ...declaration, visuallyHidden }));
     scan.styles.push(...declarations);
     scan.classRules.push({ classes: subjectClasses(node["prelude"]), declarations });
   }

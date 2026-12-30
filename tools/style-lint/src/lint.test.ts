@@ -54,6 +54,15 @@ describe("declarations", () => {
   });
 });
 
+describe("visually hidden", () => {
+  it("lets a box clipped to nothing keep its 1px size", () => {
+    const hidden = ".sr { position: absolute; height: 1px; margin: -1px; clip-path: inset(50%); }";
+    const shown = ".box { height: 1px; }";
+    const found = lint({ [`${APP}/a.svelte`]: `<style>${hidden} ${shown}</style>` });
+    expect(found.map((v) => v.detail)).toEqual(["height: 1px"]);
+  });
+});
+
 describe("utility classes", () => {
   it("flag size, colour, edge and shadow utilities", () => {
     for (const name of ["p-4", "md:px-2", "rounded-lg", "h-10", "size-4", "border", "shadow-md"]) {
