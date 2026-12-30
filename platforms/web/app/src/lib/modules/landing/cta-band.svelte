@@ -49,6 +49,7 @@
 </PublicSection>
 
 <style>
+  /* The corner grows with the padding, so text never sits closer to the curve than its radius. */
   .cta-band__card {
     display: grid;
     align-items: center;
@@ -56,7 +57,7 @@
     overflow: hidden;
     padding: clamp(var(--card-padding), 5vw, var(--space-12));
     background: var(--color-surface-raised);
-    border-radius: var(--card-radius-hero);
+    border-radius: clamp(var(--card-radius), 5vw, var(--card-radius-hero));
     box-shadow: var(--card-elevation-hero);
   }
 
