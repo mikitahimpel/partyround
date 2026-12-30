@@ -8,6 +8,7 @@
     stageColors,
     type Seats,
   } from "@partyround/display-model";
+  import AccentDot from "../kit/accent-dot.svelte";
   import FacePill from "../kit/face-pill.svelte";
   import { itemIn } from "../kit/motion";
   import PlayerTokens from "../kit/player-tokens.svelte";
@@ -39,11 +40,11 @@
     {#each footer.awards as award, index (award.playerId)}
       <div in:itemIn={index * AWARD_STAGGER_MS}>
         <FacePill
-          edge={playerColor(seats, award.playerId)}
           radius={AWARD_HEIGHT / 2}
           style="display: flex; align-items: center; gap: 14px; height: {AWARD_HEIGHT}px;
             padding: 0 30px"
         >
+          <AccentDot color={playerColor(seats, award.playerId)} />
           <StageText role="chip" color={stageColors.ink}>
             {seatName(seats, award.playerId)}
           </StageText>

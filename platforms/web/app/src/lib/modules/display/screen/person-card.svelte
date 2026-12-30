@@ -25,7 +25,6 @@
     padding: {TURN_RING}px"
 >
   <FacePill
-    edge={color}
     {face}
     radius={CARD_RADIUS}
     style="display: flex; align-items: center; gap: 20px; padding: 22px 28px"

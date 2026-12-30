@@ -16,34 +16,27 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { nativeTokens } from "@partyround/tokens";
+  import { materialCss } from "./material";
 
-  const DEFAULT_EDGE_WIDTH = 10;
-  const DEFAULT_RADIUS = 48;
+  const DEFAULT_RADIUS = nativeTokens.radius.hero;
 
   type Props = {
-    /** The thick bottom edge, in the answer's or player's colour, like a game piece's base. */
-    edge: string;
     face?: PillFace;
-    edgeWidth?: number;
     radius?: number;
     style?: string;
     children: Snippet;
   };
-  let {
-    edge,
-    face = "cream",
-    edgeWidth = DEFAULT_EDGE_WIDTH,
-    radius = DEFAULT_RADIUS,
-    style = "",
-    children,
-  }: Props = $props();
+  let { face = "cream", radius = DEFAULT_RADIUS, style = "", children }: Props = $props();
+
+  const shadow = $derived(materialCss(face === "cream" ? "face" : "surface"));
 </script>
 
-<!-- A cream (or dark) face with a coloured base: answers, standings, roles and words. -->
+<!-- A cream (or dark) piece on the shared material: answers, standings, roles and words. It
+     has no coloured edge; an answer's colour rides on its key, a player's on an AccentDot. -->
 <div
   class="pill"
-  style="background: {faceColors[face]}; border-bottom: {edgeWidth}px solid {edge};
-    border-radius: {radius}px; {style}"
+  style="background: {faceColors[face]}; box-shadow: {shadow}; border-radius: {radius}px; {style}"
 >
   {@render children()}
 </div>

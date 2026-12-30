@@ -1,6 +1,7 @@
 <script lang="ts">
   import { stageColors } from "@partyround/display-model";
   import StageText from "./stage-text.svelte";
+  import { materialCss } from "./material";
 
   type Props = {
     label: string;
@@ -13,13 +14,14 @@
   const open = $derived(color === undefined);
 </script>
 
-<!-- A seat in the lobby: a taken one shows the player's colour and name. -->
+<!-- A seat in the lobby: a taken one is a piece on the surface material with the player's
+     colour and name; a free one is a quiet hollow in the row. -->
 <div
   class={["chip", { away }]}
-  style="background: {stageColors.card};
-    border-color: {open ? stageColors.openSeat : stageColors.cardBorder}"
+  style="background: {open ? stageColors.openSeat : stageColors.cardRaised};
+    box-shadow: {open ? 'none' : materialCss('surface')}"
 >
-  <span class="dot" style="background: {color ?? stageColors.cardBorder}"></span>
+  <span class="dot" style="background: {color ?? stageColors.textFaint}"></span>
   <StageText role="chip" color={open ? stageColors.textFaint : stageColors.text} lines={1}>
     {label}
   </StageText>
@@ -33,7 +35,6 @@
     box-sizing: border-box;
     height: 84px;
     padding: 0 32px 0 24px;
-    border: 2px solid;
     border-radius: 42px;
   }
 

@@ -11,6 +11,7 @@
   import { useGridPicks } from "../kit/grid-picks";
   import StageText from "../kit/stage-text.svelte";
   import StandingPill from "../kit/standing-pill.svelte";
+  import { materialCss } from "../kit/material";
 
   // Compact pills, so a full table of contestants fits beside the board at 1080p.
   const STANDING_HEIGHT = 64;
@@ -41,12 +42,15 @@
 
   const backgroundOf = (cell: GridCell) => {
     if (cell.state === "picked") return stageColors.cream;
-    if (cell.state === "played") return "transparent";
+    if (cell.state === "played") return stageColors.cardSunken;
     return stageColors.card;
   };
 
-  const borderOf = (cell: GridCell) =>
-    cell.state === "picked" ? stageColors.gold : stageColors.cardBorder;
+  const shadowOf = (cell: GridCell) => {
+    if (cell.state === "picked") return materialCss("face");
+    if (cell.state === "played") return "none";
+    return materialCss("surface");
+  };
 </script>
 
 <!-- Columns of cells under their titles; spent cells stay as empty slots and the one in play
@@ -62,7 +66,7 @@
           {#if pick === null}
             <div
               class="cell"
-              style="background: {backgroundOf(cell)}; border-color: {borderOf(cell)}"
+              style="background: {backgroundOf(cell)}; box-shadow: {shadowOf(cell)}"
             >
               {#if cell.state !== "played"}
                 <StageText
@@ -80,7 +84,8 @@
               class="cell pick"
               data-remote
               aria-label={pick.label}
-              style="--cell-bg: {backgroundOf(cell)}; --cell-border: {borderOf(cell)};
+              style="--cell-bg: {backgroundOf(cell)}; --cell-shadow: {shadowOf(cell)};
+                --cell-lift: {materialCss('face')};
                 --cell-focus: {stageColors.text}; --cell-ink: {stageColors.ink};
                 --cell-gold: {stageColors.gold}"
               onclick={pick.onPick}
@@ -138,7 +143,7 @@
     align-items: center;
     justify-content: center;
     min-height: 0;
-    border: 2px solid;
+    border: 0;
     border-radius: 24px;
   }
 
@@ -146,7 +151,7 @@
     color: var(--cell-gold);
     font: 700 56px/1 -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif;
     background: var(--cell-bg);
-    border-color: var(--cell-border);
+    box-shadow: var(--cell-shadow);
     cursor: pointer;
     transition: transform 160ms ease;
   }
@@ -155,7 +160,7 @@
   .pick:focus-visible {
     color: var(--cell-ink);
     background: var(--cell-focus);
-    border-color: var(--cell-focus);
+    box-shadow: var(--cell-lift);
     outline: none;
     transform: scale(1.06);
   }

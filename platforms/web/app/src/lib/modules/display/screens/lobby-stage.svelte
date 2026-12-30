@@ -49,7 +49,7 @@
 {#snippet seatsTaken()}
   <div
     class="badge"
-    style="border-color: {stageColors.cardBorder}; background: {stageColors.cardSunken}"
+    style="background: {stageColors.cardSunken}"
   >
     <StageText role="eyebrow" color={stageColors.textMuted}>
       {m.display_lobby_seats_taken({}, inRoom)}
@@ -155,7 +155,6 @@
     flex-direction: column;
     gap: 6px;
     padding: 22px 28px;
-    border: 2px solid;
     border-radius: 24px;
   }
 

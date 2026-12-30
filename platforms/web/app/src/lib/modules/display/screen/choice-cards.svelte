@@ -7,7 +7,6 @@
   import StageText from "../kit/stage-text.svelte";
 
   const KEY_SIZE = 72;
-  const EDGE_WIDTH = 14;
   const CARD_RADIUS = 36;
   // Four answers stand side by side like the mockup; five or six wrap into rows of three.
   const FOUR_ACROSS = 4;
@@ -38,7 +37,7 @@
   </span>
 {/snippet}
 
-<!-- The answers as cream game-show cards, each keyed and edged in its own colour; once one is
+<!-- The answers as cream game-show cards, each keyed in its own colour; once one is
      chosen or revealed, the rest fade. -->
 <div class="grid">
   {#each items as choice, position (choice.id)}
@@ -49,8 +48,6 @@
     >
       {#if pictures}
         <FacePill
-          edge={answerColor(choice.tone)}
-          edgeWidth={EDGE_WIDTH}
           radius={CARD_RADIUS}
           style={PICTURE_CARD_STYLE}
         >
@@ -66,8 +63,6 @@
         </FacePill>
       {:else}
         <FacePill
-          edge={answerColor(choice.tone)}
-          edgeWidth={EDGE_WIDTH}
           radius={CARD_RADIUS}
           style={CARD_STYLE}
         >
