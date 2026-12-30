@@ -21,6 +21,7 @@ import {
   pathIn,
   type AuditRoute,
   type Locale,
+  type SkeletonPart,
   type StageData,
   type Theme,
 } from "./routes.ts";
@@ -371,6 +372,56 @@ const auditOnDevice = (
     (page) => Effect.promise(() => page.close()),
   );
 
+// Pixels a skeleton's box may differ from the loaded one's.
+const SKELETON_TOLERANCE = 1;
+
+const differs = (a: Box, b: Box, withHeight: boolean): boolean =>
+  Math.abs(a.x - b.x) > SKELETON_TOLERANCE ||
+  Math.abs(a.width - b.width) > SKELETON_TOLERANCE ||
+  (withHeight && Math.abs(a.height - b.height) > SKELETON_TOLERANCE);
+
+const describeBox = (box: Box, withHeight: boolean): string =>
+  `x ${box.x}/w ${box.width}${withHeight ? `/h ${box.height}` : ""}`;
+
+/** Where a skeleton's part leaves the shape of the loaded page, as element and detail. */
+const partShift = (
+  part: SkeletonPart,
+  skeleton: Layout,
+  loaded: Layout,
+): { readonly element: string; readonly detail: string; readonly box: Box } | null => {
+  if (part === "columns") {
+    if (skeleton.columns.length !== loaded.columns.length) {
+      const counts = `${skeleton.columns.length - 1} columns, loaded ${loaded.columns.length - 1}`;
+      return { element: "main", detail: counts, box: skeleton.columns[0] ?? EMPTY_BOX };
+    }
+    const index = skeleton.columns.findIndex((box, i) => differs(box, loaded.columns[i]!, false));
+    if (index === -1) return null;
+    const element = index === 0 ? "main" : `main > :nth-child(${index})`;
+    const mine = skeleton.columns[index]!;
+    const theirs = loaded.columns[index]!;
+    const detail = `${describeBox(mine, false)}, loaded ${describeBox(theirs, false)}`;
+    return { element, detail, box: mine };
+  }
+  const selectors = {
+    band: ".room-band",
+    firstRow: "[data-slot=row]",
+    firstTile: ".tile-grid > li",
+  };
+  const withHeight = part !== "band";
+  const mine = skeleton[part];
+  const theirs = loaded[part];
+  if (mine === null && theirs === null) return null;
+  if (mine === null || theirs === null) {
+    const missing = mine === null ? "the skeleton has none" : "the loaded page has none";
+    return { element: selectors[part], detail: missing, box: mine ?? EMPTY_BOX };
+  }
+  if (!differs(mine, theirs, withHeight)) return null;
+  const detail = `${describeBox(mine, withHeight)}, loaded ${describeBox(theirs, withHeight)}`;
+  return { element: selectors[part], detail, box: mine };
+};
+
+const EMPTY_BOX: Box = { x: 0, y: 0, width: 0, height: 0 };
+
 const skeletonFindings = (layouts: ReadonlyMap<string, Layout>): Array<Finding> =>
   SKELETON_PAIRS.flatMap((pair) =>
     LOCALES.flatMap((locale) =>
@@ -378,30 +429,22 @@ const skeletonFindings = (layouts: ReadonlyMap<string, Layout>): Array<Finding> 
         const skeleton = layouts.get(layoutKey(pair.skeleton, locale, width));
         const loaded = layouts.get(layoutKey(pair.loaded, locale, width));
         if (skeleton === undefined || loaded === undefined) return [];
-        const shifted = skeleton.columns.findIndex((column, index) => {
-          const other = loaded.columns[index];
-          if (other === undefined) return false;
-          return Math.abs(column.x - other.x) > 1 || Math.abs(column.width - other.width) > 1;
+        return pair.parts.flatMap((part): Array<Finding> => {
+          const shift = partShift(part, skeleton, loaded);
+          if (shift === null) return [];
+          return [
+            {
+              route: pair.skeleton,
+              rule: "skeleton-shift",
+              element: shift.element,
+              detail: `${shift.detail} (${pair.loaded})`,
+              locale,
+              width,
+              theme: "light",
+              box: shift.box,
+            },
+          ];
         });
-        if (shifted === -1) return [];
-        const column = skeleton.columns[shifted]!;
-        const other = loaded.columns[shifted]!;
-        const element = shifted === 0 ? "main" : `main > :nth-child(${shifted})`;
-        return [
-          {
-            route: pair.skeleton,
-            rule: "skeleton-shift",
-            element,
-            detail: [
-              `x ${column.x}/w ${column.width},`,
-              `loaded x ${other.x}/w ${other.width} (${pair.loaded})`,
-            ].join(" "),
-            locale,
-            width,
-            theme: "light",
-            box: column,
-          },
-        ];
       }),
     ),
   );

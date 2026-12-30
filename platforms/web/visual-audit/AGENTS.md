@@ -29,7 +29,9 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 |                         | bar, leading the buttons on their line; bare status next to buttons on the page   |
 | `field-lookalike`       | something that takes no input draws the field well                                |
 | `surface-in-surface`    | a card-elevated element sits inside another                                       |
-| `skeleton-shift`        | a skeleton's `main` columns differ in x or width from the page it stands in for   |
+| `skeleton-shift`        | a skeleton differs from the page it turns into (`SKELETON_PAIRS` in routes.ts):   |
+|                         | `main`'s columns (count, x, width), the room band (x, width), the first row or    |
+|                         | library tile (x, width, height)                                                   |
 | `focus-ring-missing`    | Tab reaches an element with no outline or ring (390px, English, light)            |
 | `focus-ring-clipped`    | the ring is cut by an ancestor's overflow or the window                           |
 | `focus-ring-square`     | a square ring around a rounded control                                            |

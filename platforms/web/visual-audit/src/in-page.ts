@@ -38,9 +38,16 @@ export interface PageFinding {
   readonly box: Box;
 }
 
+/** The boxes a skeleton is compared on with the page it stands in for. */
 export interface Layout {
-  /** `main` and its direct children, for comparing a skeleton with the page it stands in for. */
+  /** `main` and its direct children. */
   readonly columns: ReadonlyArray<Box>;
+  /** The room's header band. */
+  readonly band: Box | null;
+  /** The first list row. */
+  readonly firstRow: Box | null;
+  /** The first library tile. */
+  readonly firstTile: Box | null;
 }
 
 export interface Measured {
@@ -483,7 +490,17 @@ export const measurePage = (): Measured => {
   }
   const main = document.querySelector("main");
   const columns = main === null ? [] : [main, ...main.children].filter(isVisible).map(boxOf);
-  return { findings, layout: { columns } };
+  const firstBox = (selector: string): Box | null => {
+    const found = [...document.querySelectorAll(selector)].find(isVisible);
+    return found === undefined ? null : boxOf(found);
+  };
+  const layout = {
+    columns,
+    band: firstBox(".room-band"),
+    firstRow: firstBox('[data-slot="row"]'),
+    firstTile: firstBox(".tile-grid > li"),
+  };
+  return { findings, layout };
 };
 
 export interface FocusStop {
