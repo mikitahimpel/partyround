@@ -12,7 +12,7 @@
   let { id, kicker, title, copy }: Props = $props();
 </script>
 
-<header class="section-heading">
+<header class="section-heading" data-reveal>
   <PublicKicker>{kicker}</PublicKicker>
   {#if title}
     <DisplayTitle as="h2" size="section">

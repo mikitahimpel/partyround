@@ -17,7 +17,7 @@
 </script>
 
 <PublicSection class="cta-band" labelledby="cta-band-title">
-  <div class="cta-band__card">
+  <div class="cta-band__card" data-reveal>
     <div class="cta-band__copy">
       <PublicKicker>{kicker}</PublicKicker>
       <h2 id="cta-band-title">{title}</h2>

@@ -33,7 +33,7 @@
 </script>
 
 <PublicSection class="made-for" labelledby="made-for-title">
-  <div class="made-for__copy">
+  <div class="made-for__copy" data-reveal>
     <PublicKicker>{m.landing_home_made_for_kicker()}</PublicKicker>
     <DisplayTitle as="h2" size="section">
       <span id="made-for-title">{m.landing_home_made_for_title()}</span>

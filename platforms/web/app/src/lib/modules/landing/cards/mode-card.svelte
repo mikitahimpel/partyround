@@ -2,6 +2,7 @@
   import { LiveBadge } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
   import { Mark } from "$lib/components/mark";
+  import { pointerParallax } from "@partyround/ui/motion";
 
   type Props = {
     mark: MarkName;
@@ -18,7 +19,7 @@
   let { mark, href, title, body, players, duration, pill, image, webpImage }: Props = $props();
 </script>
 
-<a {href} class="mode-card">
+<a {href} class="mode-card" data-reveal {@attach pointerParallax({ target: "img" })}>
   <div class="mode-card__media" aria-hidden="true">
     <picture>
       {#if webpImage}
