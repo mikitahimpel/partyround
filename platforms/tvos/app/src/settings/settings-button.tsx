@@ -1,5 +1,5 @@
 import { useAtom } from "@effect/atom-react";
-import { stageColors, useSpringTo } from "@partyround/tvos-ui";
+import { materialShadow, stageColors, useSpringTo } from "@partyround/tvos-ui";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
@@ -49,10 +49,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     justifyContent: "center",
     backgroundColor: stageColors.pillDark,
-    borderWidth: 2,
-    borderColor: stageColors.cardBorder,
+    boxShadow: materialShadow("surface"),
   },
-  focused: { backgroundColor: stageColors.text, borderColor: stageColors.text },
+  focused: { backgroundColor: stageColors.text, boxShadow: materialShadow("face") },
   label: { fontSize: LABEL_FONT_SIZE, fontWeight: "600", color: stageColors.textMuted },
   labelFocused: { color: stageColors.ink },
 });

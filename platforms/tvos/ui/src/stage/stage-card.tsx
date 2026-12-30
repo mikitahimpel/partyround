@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
+import { type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 
 import { stageColors } from "@partyround/display-model";
+import { nativeTokens } from "@partyround/tokens";
 
-const CARD_RADIUS = 40;
-const CARD_BORDER = 2;
+import { Material } from "./material.tsx";
 
-/** The warm card a hero prop stands in, as on the website's showcase panels. */
+/** The warm card a hero prop stands in, on the raised material, as the web's hero card. */
 export function StageCard({
   style,
   children,
@@ -14,17 +14,19 @@ export function StageCard({
   readonly style?: StyleProp<ViewStyle>;
   readonly children: ReactNode;
 }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  return (
+    <Material
+      name="raised"
+      radius={nativeTokens.radius.hero}
+      fill={stageColors.card}
+      style={style}
+      contentStyle={styles.content}
+    >
+      {children}
+    </Material>
+  );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: CARD_RADIUS,
-    borderWidth: CARD_BORDER,
-    borderColor: stageColors.cardBorder,
-    backgroundColor: stageColors.card,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  content: { alignItems: "center", justifyContent: "center" },
 });

@@ -10,7 +10,7 @@ import {
 import { StyleSheet, View } from "react-native";
 
 import { Arrive } from "../stage/arrive.tsx";
-import { FacePill } from "../stage/face-pill.tsx";
+import { AccentDot, FacePill } from "../stage/face-pill.tsx";
 import { PlayerTokens } from "../stage/player-tokens.tsx";
 import { StageText } from "../stage/stage-text.tsx";
 
@@ -50,11 +50,8 @@ function AwardRow({ part, seats }: Props<Awards>) {
     <View style={styles.awards}>
       {part.awards.map((award, index) => (
         <Arrive key={award.playerId} delayMs={index * AWARD_STAGGER_MS}>
-          <FacePill
-            edge={playerColor(seats, award.playerId)}
-            radius={AWARD_HEIGHT / 2}
-            style={styles.award}
-          >
+          <FacePill radius={AWARD_HEIGHT / 2} style={styles.award}>
+            <AccentDot color={playerColor(seats, award.playerId)} />
             <StageText role="chip" color={stageColors.ink}>
               {seatName(seats, award.playerId)}
             </StageText>

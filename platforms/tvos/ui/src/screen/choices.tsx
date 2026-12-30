@@ -4,11 +4,10 @@ import { StyleSheet, View } from "react-native";
 
 import { StagePicture } from "../pictures/stage-picture.tsx";
 import { Arrive } from "../stage/arrive.tsx";
-import { FacePill, inkOn, type PillFace } from "../stage/face-pill.tsx";
+import { AccentDot, FacePill, inkOn, type PillFace } from "../stage/face-pill.tsx";
 import { StageText } from "../stage/stage-text.tsx";
 
 const KEY_SIZE = 72;
-const EDGE_WIDTH = 14;
 const CARD_RADIUS = 36;
 // Four answers stand side by side like the mockup; five or six wrap into rows of three.
 const FOUR_ACROSS = 4;
@@ -43,12 +42,7 @@ function Key({ choice, size }: { readonly choice: Choice; readonly size: number 
 
 function TextCard({ choice }: { readonly choice: Choice }) {
   return (
-    <FacePill
-      edge={answerColor(choice.tone)}
-      edgeWidth={EDGE_WIDTH}
-      radius={CARD_RADIUS}
-      style={styles.card}
-    >
+    <FacePill radius={CARD_RADIUS} style={styles.card}>
       <Key choice={choice} size={KEY_SIZE} />
       <StageText role="title" color={stageColors.ink} numberOfLines={2} shrinkTo={LABEL_SHRINK}>
         {choice.label}
@@ -60,12 +54,7 @@ function TextCard({ choice }: { readonly choice: Choice }) {
 /** A picture answer: the picture fills the card and the key and label sit under it. */
 function PictureCard({ choice }: { readonly choice: Choice }) {
   return (
-    <FacePill
-      edge={answerColor(choice.tone)}
-      edgeWidth={EDGE_WIDTH}
-      radius={CARD_RADIUS}
-      style={styles.pictureCard}
-    >
+    <FacePill radius={CARD_RADIUS} style={styles.pictureCard}>
       {choice.picture !== undefined && (
         <StagePicture image={choice.picture} style={styles.picture} />
       )}
@@ -117,11 +106,8 @@ export function ChoicePills({ items }: Items) {
         const face = pillFace(choice);
         return (
           <Arrive key={choice.id} delayMs={position * ARRIVE_STAGGER_MS} style={styles.pillCell}>
-            <FacePill
-              edge={answerColor(choice.tone)}
-              face={face}
-              style={[styles.pill, choice.state === "faded" && styles.faded]}
-            >
+            <FacePill face={face} style={[styles.pill, choice.state === "faded" && styles.faded]}>
+              <AccentDot color={answerColor(choice.tone)} />
               <StageText role="title" color={inkOn(face)} numberOfLines={1} shrinkTo={PILL_SHRINK}>
                 {choice.label}
               </StageText>
@@ -136,12 +122,7 @@ export function ChoicePills({ items }: Items) {
 /** One wide card in place of answers, like "Type your answer on your phone". */
 export function Placard({ text }: { readonly text: string }) {
   return (
-    <FacePill
-      edge={stageColors.gold}
-      edgeWidth={EDGE_WIDTH}
-      radius={CARD_RADIUS}
-      style={styles.placard}
-    >
+    <FacePill radius={CARD_RADIUS} style={styles.placard}>
       <StageText role="title" color={stageColors.ink}>
         {text}
       </StageText>

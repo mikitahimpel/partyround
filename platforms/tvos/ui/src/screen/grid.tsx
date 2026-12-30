@@ -15,6 +15,7 @@ import { useSpringTo } from "../stage/motion.ts";
 import { StageText } from "../stage/stage-text.tsx";
 import { StandingPill } from "../stage/standing-pill.tsx";
 import { type GridPick, useGridPicks } from "./grid-picks.tsx";
+import { materialShadow } from "../stage/material.tsx";
 
 const COLUMN_GAP = 16;
 const CELL_GAP = 12;
@@ -135,11 +136,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: CELL_RADIUS,
-    borderWidth: 2,
   },
   pressable: { flex: 1 },
-  open: { backgroundColor: stageColors.card, borderColor: stageColors.cardBorder },
-  focused: { backgroundColor: stageColors.text, borderColor: stageColors.text },
-  picked: { backgroundColor: stageColors.cream, borderColor: stageColors.gold },
-  played: { backgroundColor: "transparent", borderColor: stageColors.cardBorder },
+  // A cell is a piece on the board: open on the surface material, lifted to a cream face when
+  // focused or picked, and a quiet hollow once played. No borders.
+  open: { backgroundColor: stageColors.card, boxShadow: materialShadow("surface") },
+  focused: { backgroundColor: stageColors.text, boxShadow: materialShadow("face") },
+  picked: { backgroundColor: stageColors.cream, boxShadow: materialShadow("face") },
+  played: { backgroundColor: stageColors.cardSunken, boxShadow: [] },
 });
