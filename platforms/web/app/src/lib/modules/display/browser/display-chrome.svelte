@@ -11,6 +11,7 @@
     type ChromeState,
   } from "./chrome-machine";
   import { keepScreenAwake, toggleFullscreen } from "./screen-services";
+  import { materialCss } from "../kit/material";
 
   // How often a still pointer is checked; well under the idle time, so the cursor leaves on cue.
   const IDLE_CHECK_MS = 500;
@@ -79,7 +80,7 @@
 >
   <div class="stage">{@render children()}</div>
   <div class="controls" style="--control-bg: {stageColors.card}; --control-ink: {stageColors.text};
-    --control-border: {stageColors.cardBorder}">
+    --control-surface: {materialCss('surface')}; --control-kbd: {stageColors.cardRaised}">
     {#if exit !== undefined}
       <a class="control" href={exit.href}>{exit.label}</a>
     {/if}
@@ -130,8 +131,9 @@
       sans-serif;
     text-decoration: none;
     background: var(--control-bg);
-    border: 1px solid var(--control-border);
+    border: 0;
     border-radius: 999px;
+    box-shadow: var(--control-surface);
     cursor: pointer;
   }
 
@@ -143,7 +145,8 @@
     padding: 1px 7px;
     font: inherit;
     font-size: 13px;
-    border: 1px solid var(--control-border);
+    border: 0;
     border-radius: 6px;
+    background: var(--control-kbd);
   }
 </style>

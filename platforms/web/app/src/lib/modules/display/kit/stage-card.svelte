@@ -1,14 +1,17 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { stageColors } from "@partyround/display-model";
+  import { nativeTokens } from "@partyround/tokens";
+  import { materialCss } from "./material";
 
   let { style = "", children }: { style?: string; children: Snippet } = $props();
 </script>
 
-<!-- The warm card a hero prop stands in, as on the website's showcase panels. -->
+<!-- The warm card a hero prop stands in, on the raised material, as the TV's. -->
 <div
   class="stage-card"
-  style="background: {stageColors.card}; border-color: {stageColors.cardBorder}; {style}"
+  style="background: {stageColors.card}; box-shadow: {materialCss('raised')};
+    border-radius: {nativeTokens.radius.hero}px; {style}"
 >
   {@render children()}
 </div>
@@ -20,7 +23,5 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 2px solid;
-    border-radius: 40px;
   }
 </style>

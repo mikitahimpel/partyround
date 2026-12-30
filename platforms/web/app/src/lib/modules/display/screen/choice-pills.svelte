@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Choice } from "@partyround/game-sdk/screen";
   import { answerColor } from "@partyround/display-model";
+  import AccentDot from "../kit/accent-dot.svelte";
   import FacePill, { inkOn, type PillFace } from "../kit/face-pill.svelte";
   import { itemIn } from "../kit/motion";
   import StageText from "../kit/stage-text.svelte";
@@ -23,11 +24,11 @@
       in:itemIn={position * ARRIVE_STAGGER_MS}
     >
       <FacePill
-        edge={answerColor(choice.tone)}
         face={faceOf(choice)}
         style="display: flex; align-items: center; justify-content: center;
           height: {PILL_HEIGHT}px; padding: 0 32px"
       >
+        <AccentDot color={answerColor(choice.tone)} />
         <StageText role="title" color={inkOn(faceOf(choice))} lines={1}>{choice.label}</StageText>
       </FacePill>
     </div>

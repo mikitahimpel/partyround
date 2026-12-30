@@ -2,6 +2,7 @@
   import type { DealCard } from "@partyround/game-sdk/screen";
   import { stageColors } from "@partyround/display-model";
   import StageText from "../kit/stage-text.svelte";
+  import { materialCss } from "../kit/material";
 
   const CARD_HEIGHT = 170;
   const FACE_DOWN = "···";
@@ -18,7 +19,7 @@
       class="card"
       style="height: {CARD_HEIGHT}px;
         background: {dealt ? stageColors.cream : stageColors.card};
-        border-color: {dealt ? 'transparent' : stageColors.cardBorder}"
+        box-shadow: {dealt ? materialCss('face') : materialCss('surface')}"
     >
       <div class="top">
         <StageText role="body" color={dealt ? stageColors.inkMuted : stageColors.textFaint}>
@@ -54,7 +55,6 @@
     justify-content: space-between;
     box-sizing: border-box;
     padding: 20px 28px;
-    border: 2px solid;
     border-radius: 36px;
   }
 

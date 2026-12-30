@@ -11,6 +11,7 @@
   import { moveFocus, type Direction } from "../kit/remote-focus";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
+  import { materialCss } from "../kit/material";
 
   // Keys a TV browser's remote sends besides the arrows and OK (Enter): Play/Pause, and Space
   // on a keyboard. Back and Escape belong to the browser's own dialogs, which cancel on them.
@@ -81,7 +82,8 @@
   class="host-bar"
   role="toolbar"
   aria-label={m.display_host_controls()}
-  style="--bar-pill: {stageColors.pillDark}; --bar-border: {stageColors.cardBorder};
+  style="--bar-pill: {stageColors.pillDark}; --bar-surface: {materialCss('surface')};
+    --bar-face: {materialCss('face')};
     --bar-text: {stageColors.text}; --bar-muted: {stageColors.textMuted};
     --bar-primary: {stageColors.coral}; --bar-ink: {stageColors.ink}"
 >
@@ -116,7 +118,8 @@
     color: var(--bar-muted);
     font: 600 26px/1 -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif;
     background: var(--bar-pill);
-    border: 2px solid var(--bar-border);
+    border: 0;
+    box-shadow: var(--bar-surface);
     border-radius: var(--pill-radius);
     cursor: pointer;
     transition: transform 160ms ease;
@@ -125,7 +128,7 @@
   .primary {
     color: var(--bar-text);
     background: var(--bar-primary);
-    border-color: var(--bar-primary);
+    box-shadow: var(--bar-face);
   }
 
   .waiting {
@@ -136,7 +139,7 @@
   .control:focus {
     color: var(--bar-ink);
     background: var(--bar-text);
-    border-color: var(--bar-text);
+    box-shadow: var(--bar-face);
     outline: none;
     opacity: 1;
     transform: scale(1.08);
