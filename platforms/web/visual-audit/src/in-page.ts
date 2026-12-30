@@ -14,6 +14,9 @@ export type AuditRule =
   | "radius-not-concentric"
   | "row-plate"
   | "bare-status-in-bar"
+  | "row-items-not-centred"
+  | "empty-bar"
+  | "header-slot-budget"
   | "row-text-misaligned"
   | "bare-text-action"
   | "field-lookalike"
@@ -536,6 +539,124 @@ export const measurePage = (): Measured => {
     if (Number.isNaN(fieldRadius) || element.closest(NOT_A_VALUE) !== null) continue;
     if (!isFieldPlate(element) || !hasOwnText(element)) continue;
     push("field-lookalike", element, "a filled block at the field radius shows a value: use Value");
+  }
+
+  // A chip, badge or button beside a one-line text in a flex row sits on the text's centre
+  // line (a card header: the title and its trailing chip).
+  const ROW_CENTRE_TOLERANCE = 2;
+  const isFlexRow = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const flex = style.display === "flex" || style.display === "inline-flex";
+    return flex && style.flexDirection.startsWith("row");
+  };
+  // The control a row child is: itself, or the one control a wrapper holds and nothing else.
+  const controlIn = (child: Element): Element | null => {
+    if (child.matches(CONTROL)) return child;
+    const inner = [...child.querySelectorAll(CONTROL)].filter(isVisible);
+    if (inner.length !== 1) return null;
+    const own = (child.textContent ?? "").trim() === (inner[0]!.textContent ?? "").trim();
+    return own ? inner[0]! : null;
+  };
+  const isOneLineText = (child: Element): boolean => {
+    if (child.querySelector(CONTROL) !== null || child.matches(CONTROL)) return false;
+    if ((child.textContent ?? "").trim() === "") return false;
+    const style = getComputedStyle(child);
+    const fontSize = parseFloat(style.fontSize) || 16;
+    const lineHeight = parseFloat(style.lineHeight) || fontSize * 1.2;
+    // Half a line of slack for padding and rounding; two lines are never this short.
+    return child.getBoundingClientRect().height <= lineHeight * 1.5;
+  };
+  const overlapsVertically = (a: DOMRect, b: DOMRect): boolean =>
+    a.top < b.bottom && b.top < a.bottom;
+  for (const row of all.filter(isFlexRow)) {
+    if (row.matches(COMPOSITE) || row.closest(".specimen__body") !== null) continue;
+    const children = [...row.children].filter(isVisible);
+    const chips = children.map(controlIn).filter((chip): chip is Element => chip !== null);
+    const texts = children.filter(isOneLineText);
+    const text = texts[0];
+    if (text === undefined) continue;
+    const textRect = text.getBoundingClientRect();
+    for (const chip of chips) {
+      const chipRect = chip.getBoundingClientRect();
+      // A wrapped row puts them on separate lines; that is not a misalignment.
+      if (!overlapsVertically(chipRect, textRect)) continue;
+      const offset = centreY(chip) - centreY(text);
+      if (Math.abs(offset) <= ROW_CENTRE_TOLERANCE) continue;
+      const side = offset < 0 ? "above" : "below";
+      const label = (text.textContent ?? "").trim().slice(0, 30);
+      push(
+        "row-items-not-centred",
+        chip,
+        `centre ${Math.round(Math.abs(offset))}px ${side} "${label}"`,
+      );
+    }
+  }
+
+  // A bar earns its material: one control alone in a wide bar leaves it mostly empty (a bottom
+  // bar holding a single small button). The control should stand on the page instead.
+  const EMPTY_BAR_SHARE = 0.25;
+  const isBar = (element: Element): boolean => {
+    if (element.matches('[data-slot="action-bar"]')) return true;
+    const position = getComputedStyle(element).position;
+    const pinned = position === "fixed" || position === "sticky";
+    return pinned && element.closest("header") === null && isMaterial(element);
+  };
+  const contentExtent = (bar: Element): { readonly left: number; readonly right: number } => {
+    let left = Infinity;
+    let right = -Infinity;
+    const take = (rect: DOMRect) => {
+      if (rect.width === 0) return;
+      left = Math.min(left, rect.left);
+      right = Math.max(right, rect.right);
+    };
+    const walker = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if ((node.textContent ?? "").trim() === "") continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      take(range.getBoundingClientRect());
+    }
+    for (const part of bar.querySelectorAll(`${CONTROL}, svg, img`)) {
+      if (isVisible(part)) take(part.getBoundingClientRect());
+    }
+    return { left, right };
+  };
+  for (const bar of all.filter(isBar)) {
+    const inside = controls.filter((control) => bar.contains(control) && control !== bar);
+    if (inside.length !== 1) continue;
+    const width = bar.getBoundingClientRect().width;
+    const extent = contentExtent(bar);
+    const share = (extent.right - extent.left) / width;
+    if (share >= EMPTY_BAR_SHARE) continue;
+    push(
+      "empty-bar",
+      bar,
+      `one control fills ${Math.round(share * 100)}% of a ${Math.round(width)}px bar`,
+    );
+  }
+
+  // A phone header holds the brand and at most this many controls: 360px less two 16px gutters
+  // is 328px; the brand takes about 140px, and three 44px controls with 8px gaps take 156px,
+  // leaving room for a longer word in another language.
+  const PHONE_WIDTH = 600;
+  const HEADER_PHONE_SLOTS = 3;
+  if (viewportWidth < PHONE_WIDTH) {
+    const headers = all.filter(
+      (element) => element.matches("header") && element.closest("main, article, section") === null,
+    );
+    for (const header of headers) {
+      const slots = [...header.querySelectorAll('button, a, [role="button"]')]
+        .filter(isVisible)
+        .filter((slot) => slot.parentElement?.closest('button, a, [role="button"]') == null)
+        .filter((slot) => !/^\/(?:[a-z]{2})?\/?$/.test(slot.getAttribute("href") ?? "-"))
+        .filter((slot) => !slot.matches('[class*="brand"]'));
+      if (slots.length <= HEADER_PHONE_SLOTS) continue;
+      push(
+        "header-slot-budget",
+        header,
+        `${slots.length} controls beside the brand, ${HEADER_PHONE_SLOTS} fit a phone`,
+      );
+    }
   }
 
   // One surface per level.
