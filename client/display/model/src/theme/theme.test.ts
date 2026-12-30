@@ -27,6 +27,18 @@ describe("display theme", () => {
     expect(colors.every((color) => HEX_COLOR.test(color))).toBe(true);
   });
 
+  it("keeps the stage's hex values now that they come from the tokens", () => {
+    expect(stageColors).toMatchObject({
+      ground: "#0f0d0b",
+      card: "#171411",
+      cream: "#f3ecdf",
+      ink: "#1d2a2a",
+      gold: "#c9962e",
+      live: "#5fc98a",
+    });
+    expect(answerColors).toEqual(["#2f8f8f", "#e2643f", "#c9962e", "#3c6f9e"]);
+  });
+
   it("cycles answer colours past the fourth answer", () => {
     expect(answerColor(4)).toBe(answerColors[0]);
   });

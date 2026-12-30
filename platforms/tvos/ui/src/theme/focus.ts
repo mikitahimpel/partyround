@@ -1,19 +1,10 @@
-import { springs, type Spring } from "@partyround/tokens";
+import { nativeSpring, nativeTokens, type NativeSpring } from "@partyround/tokens";
 
-export type TvSpringConfig = {
-  readonly dampingRatio: number;
-  readonly duration: number;
-};
+export type TvSpringConfig = NativeSpring;
 
-const MILLIS_PER_SECOND = 1000;
+/** The token springs in Reanimated's terms; the web runs the same springs as CSS curves. */
+export const reanimatedSpring = nativeSpring;
 
-export function reanimatedSpring(spring: Spring): TvSpringConfig {
-  return {
-    dampingRatio: spring.damping,
-    duration: Math.round(spring.response * MILLIS_PER_SECOND),
-  };
-}
-
-export const focusSpring = reanimatedSpring(springs.snappy);
-export const enterSpring = reanimatedSpring(springs.default);
-export const celebrateSpring = reanimatedSpring(springs.bouncy);
+export const focusSpring = nativeTokens.springs.snappy;
+export const enterSpring = nativeTokens.springs.default;
+export const celebrateSpring = nativeTokens.springs.bouncy;

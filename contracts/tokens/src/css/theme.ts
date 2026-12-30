@@ -1,7 +1,8 @@
 import { toCss } from "../color/oklch.ts";
 import { playerColors, themes, type ThemeName } from "../color/themes.ts";
 import { elevation } from "../elevation.ts";
-import type { Declaration } from "./declaration.ts";
+import { materials, type Material, type ShadowLayer } from "../material.ts";
+import { px, type Declaration } from "./declaration.ts";
 
 function colorDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
   return Object.entries(themes[theme]).map(([role, color]): Declaration => [
@@ -31,6 +32,29 @@ function elevationDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
   ];
 }
 
+function shadowCss(shadow: ShadowLayer): string {
+  const geometry = [shadow.x, shadow.y, shadow.blur, shadow.spread].map(px).join(" ");
+  return `${geometry} ${toCss(shadow.color)}`;
+}
+
+/** The top-edge light as an inset shadow, then the shadows below. */
+export function materialCss(material: Material): string {
+  const edge = `inset 0 1px 0 0 ${toCss(material.edgeLight)}`;
+  return [edge, ...material.shadows.map(shadowCss)].join(", ");
+}
+
+function materialDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
+  return Object.entries(materials[theme]).map(([name, material]): Declaration => [
+    `elevation-${name}`,
+    materialCss(material),
+  ]);
+}
+
 export function themeDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
-  return [...colorDeclarations(theme), ...playerDeclarations(), ...elevationDeclarations(theme)];
+  return [
+    ...colorDeclarations(theme),
+    ...playerDeclarations(),
+    ...elevationDeclarations(theme),
+    ...materialDeclarations(theme),
+  ];
 }
