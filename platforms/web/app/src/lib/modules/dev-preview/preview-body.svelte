@@ -5,7 +5,6 @@
   import { LobbyPhase } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import { QuizGame } from "$lib/modules/game/quiz";
-  import { SignalGame } from "$lib/modules/game/signal";
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
   import { RoomLoadError, RoomLoadingState } from "$lib/modules/room";
   import { lobbySeats, PREVIEW_ROOM_CODE, PREVIEW_VIEWER, seatedPlayers } from "./preview-players";
@@ -17,7 +16,7 @@
 
   const PREVIEW_MAX_PLAYERS = 8;
   // A host and three players, enough for every game the previews show.
-  const SIGNAL_PLAYERS = 4;
+  const PREVIEW_PLAYERS = 4;
 
   const PREVIEW_MIN_PLAYERS = 2;
   const PREVIEW_SITE = "partyround.day";
@@ -78,16 +77,7 @@
     onAction={noop}
   />
 {:else if body._tag === "Board"}
-  <BoardGame model={body.model} playerCount={SIGNAL_PLAYERS} isSending={false} onAction={noop} />
-{:else if body._tag === "Signal"}
-  <SignalGame
-    model={body.model}
-    roomCode={PREVIEW_ROOM_CODE}
-    isHost={body.isHost}
-    playerCount={SIGNAL_PLAYERS}
-    isSending={false}
-    onAction={noop}
-  />
+  <BoardGame model={body.model} playerCount={PREVIEW_PLAYERS} isSending={false} onAction={noop} />
 {:else}
   <QuizGame
     status={body.status}

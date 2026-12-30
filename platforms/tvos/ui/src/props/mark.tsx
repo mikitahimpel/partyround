@@ -6,7 +6,6 @@ import { Image, type ImageSourcePropType } from "react-native";
 import board from "@partyround/display-model/assets/marks/board.webp";
 import partyround from "@partyround/display-model/assets/marks/partyround.webp";
 import quiz from "@partyround/display-model/assets/marks/quiz.webp";
-import signal from "@partyround/display-model/assets/marks/signal.webp";
 import whoAmI from "@partyround/display-model/assets/marks/who-am-i.webp";
 import type { MarkName } from "@partyround/display-model";
 
@@ -14,7 +13,6 @@ import type { MarkName } from "@partyround/display-model";
 const markImages: Readonly<Record<MarkName, ImageSourcePropType>> = {
   "who-am-i": whoAmI,
   quiz,
-  signal,
   board,
   partyround,
 };

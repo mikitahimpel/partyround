@@ -10,13 +10,7 @@ import { enamel, gameColors, type GameColorKey, type GameColors, toHex } from "@
 
 export type MarkName = GameColorKey | "partyround";
 
-export const markNames: ReadonlyArray<MarkName> = [
-  "who-am-i",
-  "quiz",
-  "signal",
-  "board",
-  "partyround",
-];
+export const markNames: ReadonlyArray<MarkName> = ["who-am-i", "quiz", "board", "partyround"];
 
 const VIEW_BOX = "0 0 128 128";
 
@@ -47,10 +41,6 @@ const glyphs: Readonly<Record<GameColorKey, Glyph>> = {
     <ellipse cx="64" cy="80" rx="29" ry="9.5" fill="${socket}"/>
     <path d="M39 76c0-17 11-29 25-29s25 12 25 29c0 4.6-11.2 8-25 8s-25-3.4-25-8z"
       fill="${paint}"/>`,
-  // A target: the secret word the room locks in, as on the Signal board.
-  signal: (paint) => `
-    <circle cx="64" cy="60" r="27" fill="none" stroke="${paint}" stroke-width="10"/>
-    <circle cx="64" cy="60" r="10.5" fill="${paint}"/>`,
   // A board of tiles: themes across, values down, as the TV shows it.
   board: (paint) => `
     <rect x="35" y="45" width="16" height="13" rx="3" fill="${paint}"/>

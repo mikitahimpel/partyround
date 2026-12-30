@@ -94,19 +94,6 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
       } satisfies GeneratedPack;
     });
 
-    const deck = Effect.fn("PackGenerator.deck")(function* (
-      operations: AiOperations,
-      userId: string,
-      payload: GeneratePackPayload,
-    ) {
-      yield* quota.consume(userId, "signal-deck");
-      const generated = yield* operations.generateSignalDeck({
-        theme: payload.topic,
-        locale: payload.language,
-      });
-      return { gameId: "signal", content: { deck: generated } } satisfies GeneratedPack;
-    });
-
     // A board is too big for one generator call to fill reliably, so it is drawn up the way the
     // interview draws one: a single turn that asks for the whole plan at once.
     const board = Effect.fn("PackGenerator.board")(function* (
@@ -140,7 +127,6 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
       return yield* Match.value(payload.gameId).pipe(
         Match.when("quiz", () => quiz(operations, userId, payload)),
         Match.when("who-am-i", () => roles(operations, userId, payload)),
-        Match.when("signal", () => deck(operations, userId, payload)),
         Match.when("board", () => board(operations, userId, payload)),
         Match.exhaustive,
       );

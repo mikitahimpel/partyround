@@ -11,7 +11,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@partyround/game-signal": "workspace:*",
     "@partyround/protocol-library": "workspace:*",
     "@partyround/schema": "workspace:*",
     "@partyround/server-db": "workspace:*",

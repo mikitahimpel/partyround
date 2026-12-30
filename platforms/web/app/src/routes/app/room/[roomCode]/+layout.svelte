@@ -92,7 +92,6 @@
     if (mode === "board") return boardName();
     if (mode === "quiz") return m.room_layout_mode_quiz();
     if (mode === "who-am-i") return m.room_layout_mode_whoami();
-    if (mode === "signal") return m.room_layout_mode_signal();
     return m.room_layout_mode_loading();
   }
 </script>

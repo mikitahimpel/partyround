@@ -102,17 +102,6 @@
                 <span>{m.nights_topic_grid_label()}</span>
               </label>
             {/if}
-            {#if round.gameId === "signal"}
-              <label class="round__cycles">
-                <span>{m.nights_cycles_label()}</span>
-                <Select size="sm" bind:value={round.cycles}>
-                  <option value={undefined}>{m.nights_cycles_default()}</option>
-                  <option value={1}>1</option>
-                  <option value={2}>2</option>
-                  <option value={3}>3</option>
-                </Select>
-              </label>
-            {/if}
           </div>
           <div class="round__tools">
             <Button
@@ -279,15 +268,6 @@
     margin: 0;
     accent-color: var(--color-accent);
   }
-
-  .round__cycles {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    color: var(--color-foreground-muted);
-    font-size: var(--text-callout);
-  }
-
 
   .round__tools {
     display: flex;

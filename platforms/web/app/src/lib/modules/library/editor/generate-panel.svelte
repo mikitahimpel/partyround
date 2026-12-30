@@ -18,7 +18,6 @@
   const DEFAULT_SIZES: Record<GameModeId, number | undefined> = {
     quiz: 12,
     "who-am-i": 20,
-    signal: undefined,
     board: undefined,
   };
 

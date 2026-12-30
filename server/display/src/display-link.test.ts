@@ -6,13 +6,13 @@ import { DisplayService, LINK_CODE_TTL_MS, PAIRING_CODE_TTL_MS } from "./display
 
 const HOST = "host-1";
 const QUIZ_NIGHT = { code: "QUIZ1", name: "Quiz night", mode: "quiz" } as const;
-const SIGNAL = { code: "SIG22", name: "Signal", mode: "signal" } as const;
+const BOARD = { code: "BRD22", name: "Board night", mode: "board" } as const;
 // The scripted secrets hand out these codes in turn: the pairing code, then the link code.
 const LINK_CODE = "P4RT9Z";
 
 const service = () =>
   memoryDisplayService(["K7M2QX", LINK_CODE], {
-    [HOST]: { name: "Mikita", rooms: [QUIZ_NIGHT, SIGNAL] },
+    [HOST]: { name: "Mikita", rooms: [QUIZ_NIGHT, BOARD] },
   });
 
 // A registered TV, linked to HOST through the code it showed.
@@ -57,7 +57,7 @@ describe("DisplayService linking", () => {
       expect(yield* displays.pairing(tv.displayId, tv.token)).toEqual({
         _tag: "Linked",
         owner: { name: "Mikita" },
-        rooms: [QUIZ_NIGHT, SIGNAL],
+        rooms: [QUIZ_NIGHT, BOARD],
       });
     }).pipe(Effect.provide(service())),
   );
@@ -70,10 +70,10 @@ describe("DisplayService linking", () => {
       const first = yield* displays.pairing(tv.displayId, tv.token);
       expect(first).toEqual({ _tag: "Paired", roomCode: "QUIZ1", owner: { name: "Mikita" } });
       yield* displays.authorize("QUIZ1", tv.displayId, tv.token);
-      yield* displays.hostOpened(HOST, SIGNAL.code);
+      yield* displays.hostOpened(HOST, BOARD.code);
       const next = yield* displays.pairing(tv.displayId, tv.token);
-      expect(next).toMatchObject({ _tag: "Paired", roomCode: "SIG22" });
-      yield* displays.authorize("SIG22", tv.displayId, tv.token);
+      expect(next).toMatchObject({ _tag: "Paired", roomCode: "BRD22" });
+      yield* displays.authorize("BRD22", tv.displayId, tv.token);
       const old = yield* Effect.flip(displays.authorize("QUIZ1", tv.displayId, tv.token));
       expect(old).toMatchObject({ reason: "NotPaired" });
     }).pipe(Effect.provide(service())),
@@ -92,10 +92,10 @@ describe("DisplayService linking", () => {
     Effect.gen(function* () {
       const displays = yield* DisplayService;
       const tv = yield* linkedTv;
-      const chosen = yield* displays.chooseRoom(tv.displayId, tv.token, SIGNAL.code);
-      expect(chosen).toMatchObject({ _tag: "Paired", roomCode: "SIG22" });
+      const chosen = yield* displays.chooseRoom(tv.displayId, tv.token, BOARD.code);
+      expect(chosen).toMatchObject({ _tag: "Paired", roomCode: "BRD22" });
       expect(yield* displays.pairing(tv.displayId, tv.token)).toMatchObject({
-        roomCode: "SIG22",
+        roomCode: "BRD22",
       });
       const foreign = yield* Effect.flip(displays.chooseRoom(tv.displayId, tv.token, "OTHER"));
       expect(foreign).toMatchObject({ reason: "NotYourRoom" });

@@ -35,14 +35,12 @@ describe("library payloads", () => {
     expect(Result.isFailure(decode({ ...rolesDraft, extra: 1 }, STRICT_PARSE_OPTIONS))).toBe(true);
   });
 
-  it("plans 1–12 rounds with each game's own settings", () => {
+  it("plans 1–12 rounds", () => {
     const decode = Schema.decodeUnknownResult(GameNightDraft);
-    const round = { gameId: "signal", packId: "p1", settings: { cycles: 2 } };
+    const round = { gameId: "board", packId: "p1", settings: {} };
     expect(Result.isSuccess(decode({ title: "Friday", rounds: [round] }))).toBe(true);
     expect(Result.isFailure(decode({ title: "Friday", rounds: [] }))).toBe(true);
     const tooMany = Array.from({ length: 13 }, () => round);
     expect(Result.isFailure(decode({ title: "Friday", rounds: tooMany }))).toBe(true);
-    const badCycles = { ...round, settings: { cycles: 9 } };
-    expect(Result.isFailure(decode({ title: "Friday", rounds: [badCycles] }))).toBe(true);
   });
 });

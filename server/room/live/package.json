@@ -21,7 +21,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
     "@effect/sql-sqlite-do": "catalog:",
-    "@partyround/game-signal": "workspace:*",
+    "@partyround/game-board": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

@@ -12,7 +12,6 @@
   import { Alert } from "@partyround/ui/alert";
   import { BoardRoom } from "$lib/modules/game/board";
   import { QuizRoom } from "$lib/modules/game/quiz";
-  import { SignalRoom } from "$lib/modules/game/signal";
   import { WhoAmIRoom } from "$lib/modules/game/who-am-i";
   import { RoomGameSwitch, RoomHostTools } from "$lib/modules/library";
   import { roomKeyOf } from "$lib/modules/room";
@@ -46,8 +45,6 @@
       <WhoAmIRoom {roomKey} maxPlayers={room.maxPlayers} />
     {:else if room.mode === "board"}
       <BoardRoom {roomKey} maxPlayers={room.maxPlayers} />
-    {:else if room.mode === "signal"}
-      <SignalRoom {roomKey} maxPlayers={room.maxPlayers} />
     {:else}
       <Alert>{m.room_mode_unavailable()}</Alert>
     {/if}

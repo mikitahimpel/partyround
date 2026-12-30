@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { imageServices } from "@partyround/server-images/testing";
 import { memoryGameNightRepository, memoryPackRepository } from "./testing/library-fakes";
-import { deckPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
+import { boardPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
 import { otherUser, owner } from "@partyround/server-room-contract/testing";
 import { GameNightService } from "@partyround/server-library-contract";
 import { GameNightServiceLive } from "./game-night-service";
@@ -11,7 +11,7 @@ import { PackServiceLive } from "./pack-service";
 const service = () =>
   GameNightServiceLive.pipe(
     Layer.provide(PackServiceLive),
-    Layer.provide(memoryPackRepository([rolesPack, quizPack, deckPack])),
+    Layer.provide(memoryPackRepository([rolesPack, quizPack, boardPack])),
     Layer.provide(memoryGameNightRepository()),
     Layer.provide(imageServices()),
   );
@@ -23,7 +23,7 @@ describe("GameNightService", () => {
     Effect.gen(function* () {
       const nights = yield* GameNightService;
       const night = yield* nights.create(owner.id, draft);
-      expect(night.rounds.map((round) => round.gameId)).toEqual(["quiz", "signal", "who-am-i"]);
+      expect(night.rounds.map((round) => round.gameId)).toEqual(["quiz", "board", "who-am-i"]);
       expect(yield* nights.get(owner.id, night.id)).toEqual(night);
       expect(yield* nights.list(owner.id)).toHaveLength(1);
     }).pipe(Effect.provide(service())),
@@ -38,9 +38,9 @@ describe("GameNightService", () => {
         _tag: "LibraryRejectedError",
         message: "Round 1: pack not found",
       });
-      const wrong = { ...draft, rounds: [{ gameId: "signal", packId: quizPack.id }] } as const;
+      const wrong = { ...draft, rounds: [{ gameId: "board", packId: quizPack.id }] } as const;
       const mismatch = yield* Effect.flip(nights.create(owner.id, wrong));
-      expect(mismatch.message).toContain("is a quiz pack, not signal");
+      expect(mismatch.message).toContain("is a quiz pack, not board");
     }).pipe(Effect.provide(service())),
   );
 
@@ -65,7 +65,7 @@ describe("GameNightService", () => {
       const night = yield* nights.create(owner.id, draft);
       const reordered = { ...draft, rounds: [...draft.rounds].reverse() };
       const updated = yield* nights.update(owner.id, night.id, reordered);
-      expect(updated.rounds.map((round) => round.gameId)).toEqual(["who-am-i", "signal", "quiz"]);
+      expect(updated.rounds.map((round) => round.gameId)).toEqual(["who-am-i", "board", "quiz"]);
       expect(updated.createdAt).toBe(night.createdAt);
     }).pipe(Effect.provide(service())),
   );

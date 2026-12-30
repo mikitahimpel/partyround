@@ -8,8 +8,8 @@ const ROOM = "ROOM1";
 
 const HOST = "host-1";
 const QUIZ_NIGHT = { code: "QUIZ1", name: "Quiz night", mode: "quiz" } as const;
-const SIGNAL = { code: "SIG22", name: "Signal", mode: "signal" } as const;
-const hosts = { [HOST]: { name: "Mikita", rooms: [QUIZ_NIGHT, SIGNAL] } };
+const BOARD = { code: "BRD22", name: "Board night", mode: "board" } as const;
+const hosts = { [HOST]: { name: "Mikita", rooms: [QUIZ_NIGHT, BOARD] } };
 
 const serviceWith = (codes: ReadonlyArray<string>) => memoryDisplayService(codes, hosts);
 

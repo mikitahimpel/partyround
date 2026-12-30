@@ -265,12 +265,12 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../../../games/board
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../games/quiz
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../../games/who-am-i
@@ -292,9 +292,6 @@ importers:
       '@partyround/game-sdk':
         specifier: workspace:*
         version: link:../../games/sdk
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../games/signal
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../games/who-am-i
@@ -464,9 +461,6 @@ importers:
 
   contracts/protocol/room:
     dependencies:
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
       '@partyround/protocol-auth':
         specifier: workspace:*
         version: link:../auth
@@ -546,9 +540,6 @@ importers:
       '@partyround/game-sdk':
         specifier: workspace:*
         version: link:../sdk
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../signal
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../who-am-i
@@ -568,19 +559,6 @@ importers:
       '@partyround/schema':
         specifier: workspace:*
         version: link:../../contracts/schema
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.2
-    devDependencies:
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-
-  games/signal:
-    dependencies:
-      '@partyround/game-sdk':
-        specifier: workspace:*
-        version: link:../sdk
       effect:
         specifier: 'catalog:'
         version: 4.2.2
@@ -659,9 +637,6 @@ importers:
       '@partyround/game-sdk':
         specifier: workspace:*
         version: link:../../../games/sdk
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
       '@partyround/games':
         specifier: workspace:*
         version: link:../../../games/registry
@@ -881,9 +856,6 @@ importers:
       '@partyround/game-sdk':
         specifier: workspace:*
         version: link:../../../games/sdk
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../../games/who-am-i
@@ -1085,9 +1057,6 @@ importers:
 
   server/ai/contract:
     dependencies:
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
       '@partyround/protocol-library':
         specifier: workspace:*
         version: link:../../../contracts/protocol/library
@@ -1113,9 +1082,6 @@ importers:
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../games/quiz
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../../games/who-am-i
@@ -1297,6 +1263,9 @@ importers:
 
   server/library/live:
     dependencies:
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../../../games/board
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../games/quiz
@@ -1340,9 +1309,6 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
-      '@partyround/game-signal':
-        specifier: workspace:*
-        version: link:../../../games/signal
       '@partyround/server-images':
         specifier: workspace:*
         version: link:../../images/live
@@ -1448,9 +1414,9 @@ importers:
       '@effect/sql-sqlite-do':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)
-      '@partyround/game-signal':
+      '@partyround/game-board':
         specifier: workspace:*
-        version: link:../../../games/signal
+        version: link:../../../games/board
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

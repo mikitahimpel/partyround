@@ -16,7 +16,7 @@ const night: NightPlan = {
   title: "Friday",
   games: [
     { gameId: "quiz", packId: "p1", packTitle: "Pub quiz" },
-    { gameId: "signal", packId: "p2", packTitle: "Kitchen deck" },
+    { gameId: "board", packId: "p2", packTitle: "Pub board" },
     { gameId: "who-am-i", packId: "p3", packTitle: "Heroes" },
   ],
 };
@@ -37,7 +37,7 @@ describe("game night plan machine", () => {
     const state = run([BEGIN]);
     expect(state).toMatchObject({ _tag: "Playing", index: 0 });
     expect(Option.getOrThrow(currentGame(state)).packTitle).toBe("Pub quiz");
-    expect(Option.getOrThrow(upcomingGame(state)).gameId).toBe("signal");
+    expect(Option.getOrThrow(upcomingGame(state)).gameId).toBe("board");
   });
 
   it("advances game by game and finishes after the last", () => {

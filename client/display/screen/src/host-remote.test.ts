@@ -8,7 +8,7 @@ import {
   PairingState,
   roomAtom,
 } from "@partyround/client-session";
-import type { SignalView } from "@partyround/game-signal";
+import type { BoardView } from "@partyround/game-board";
 import type { Room } from "@partyround/schema";
 import { demoSeats } from "@partyround/display-model";
 
@@ -22,19 +22,19 @@ const room = {
   id: "r-1",
   code: "ABCD",
   name: "Friday night",
-  mode: "signal",
+  mode: "board",
   status: "active",
   maxPlayers: 8,
   createdBy: "u-1",
   coverImageUrl: null,
   settings: {},
 } as unknown as Room;
-const roundOver = {
-  _tag: "RoundOver",
-  round: { number: 1 },
-} as unknown as SignalView;
+const revealed = {
+  _tag: "Revealed",
+  answer: "A fridge",
+} as unknown as BoardView;
 
-const showing = (game: SignalView) => ({
+const showing = (game: BoardView) => ({
   connection: ConnectionState.Open(),
   screen: SessionScreen.Showing({
     view: { room: { _tag: "Playing", seats: demoSeats, game }, timerEndsAt: null },
@@ -46,7 +46,7 @@ const remoteWith = (pairing: PairingState) => {
     initialValues: [
       [displayPairingAtom as never, pairing],
       [roomAtom("ABCD") as never, AsyncResult.success(room)],
-      [displayedGames.signal.session(key) as never, showing(roundOver)],
+      [displayedGames.board.session(key) as never, showing(revealed)],
     ],
   });
   const release = registry.mount(hostRemoteAtom);
@@ -61,8 +61,8 @@ describe("the host's remote on a TV", () => {
     const remote = remoteWith(PairingState.Paired({ display, roomCode: "ABCD", owner }));
     expect(remote?.roomCode).toBe("ABCD");
     const ids = remote?.controls.actions.map((control) => control.id);
-    expect(ids).toEqual(["next-round", "end-game"]);
-    expect(remote && preferredControlId(remote.controls)).toBe("next-round");
+    expect(ids).toEqual(["continue", "end-game"]);
+    expect(remote && preferredControlId(remote.controls)).toBe("continue");
   });
 
   it("has no remote on a guest TV paired with a code", () => {
@@ -74,7 +74,7 @@ describe("the host's remote on a TV", () => {
     if (remote === null) throw new Error("expected a remote");
     expect(playPausePress(remote.controls)).toEqual({
       _tag: "Send",
-      step: { _tag: "Game", action: { _tag: "NextRound" } },
+      step: { _tag: "Game", action: { _tag: "Continue" } },
     });
     const end = remote.controls.actions.find((control) => control.id === "end-game");
     if (end === undefined) throw new Error("expected End game");

@@ -13,7 +13,6 @@ export const GAME_ART: Record<GameModeId, GameArt> = {
     label: m.room_layout_mode_whoami,
   },
   quiz: { image: "/images/props/quiz-podium-stage-cutout.png", label: m.room_layout_mode_quiz },
-  signal: { image: "/images/props/signal-board.svg", label: m.room_layout_mode_signal },
   board: { image: "/images/props/board-grid.svg", label: boardName },
 };
 

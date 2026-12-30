@@ -179,7 +179,7 @@
   "landing_home_proof_1_value": "No player accounts",
   "landing_home_proof_1_label": "Guests join with a room code",
   "landing_home_proof_2_value": "3 games",
-  "landing_home_proof_2_label": "Who Am I, quiz rounds and Signal",
+  "landing_home_proof_2_label": "Who Am I, quiz rounds and {name}",
   "landing_home_proof_3_value": "No install for players",
   "landing_home_proof_3_label": "Browser on phones, app on Apple TV",
   "landing_home_how_title": "Open a room, send the code, play in minutes.",
@@ -255,7 +255,6 @@
   "room_layout_signal_syncing": "Syncing",
   "room_layout_mode_quiz": "Quiz",
   "room_layout_mode_whoami": "Who Am I",
-  "room_layout_mode_signal": "Signal",
   "room_mode_unavailable": "This game is not playable on the web yet.",
   "room_action_failed": "That did not go through. Try again.",
   "room_layout_mode_loading": "Loading",
@@ -579,173 +578,12 @@
   "display_quiz_question": "Question {index} of {total}",
   "display_quiz_questions_played": "{count} questions played",
   "display_round": "Round {round}",
-  "display_signal_answer": "The word was {word}",
-  "display_signal_choosing": "Deck: {deck}",
-  "display_signal_locked": "{count} locked in",
-  "display_signal_revealing": "Clue {shown} of {total}",
-  "display_signal_round": "Round {round} of {total}",
-  "display_signal_sending": "{name} is choosing clues",
   "display_starting_title": "Get ready",
   "display_timer_label": "Time left",
   "display_whoami_guessed_count": "{count} of {total} guessed",
   "display_whoami_round_over": "The roles were",
   "display_whoami_turn": "{name}'s turn to guess",
   "display_whoami_writing_title": "Writing secret roles",
-  "room_create_form_mode_signal_title": "Signal",
-  "room_create_form_mode_signal_description": "Three clues, one secret word",
-  "game_signal_you": "you",
-  "game_signal_phase_setup": "Signal setup",
-  "game_signal_phase_sending": "Sender picks clues",
-  "game_signal_phase_revealing": "Clues revealed",
-  "game_signal_phase_round_over": "Round results",
-  "game_signal_phase_finished": "Final standings",
-  "game_signal_setup_kicker": "Signal",
-  "game_signal_setup_host_title": "Pick a deck and start",
-  "game_signal_setup_guest_title": "The host is setting up",
-  "game_signal_setup_rules": "Each round one player is the Sender. They see the secret word among six and pick three clues from a grid of sixteen. The earlier you lock the right word, the more you score.",
-  "game_signal_setup_decks_title": "Deck",
-  "game_signal_setup_language_label": "Deck language",
-  "game_signal_setup_deck_size": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} words",
-        "countPlural=*": "{count} words"
-      }
-    }
-  ],
-  "game_signal_setup_deck_label": "Deck",
-  "game_signal_setup_cycles_title": "Rounds",
-  "game_signal_setup_cycles_option": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "Once each",
-        "countPlural=*": "{count}× each"
-      }
-    }
-  ],
-  "game_signal_setup_rounds_total": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} round in total",
-        "countPlural=*": "{count} rounds in total"
-      }
-    }
-  ],
-  "game_signal_setup_need_players": "Signal needs at least {count} players",
-  "game_signal_setup_begin_button": "Start Signal",
-  "game_signal_setup_waiting": "Waiting for the host to start",
-  "game_signal_deck_home": "At home",
-  "game_signal_deck_nature": "Into the wild",
-  "game_signal_deck_city": "City life",
-  "game_signal_deck_language_en": "English",
-  "game_signal_deck_language_ru": "Русский",
-  "game_signal_ai_label": "Or make a deck from a theme",
-  "game_signal_ai_placeholder": "Space travel, 90s cartoons, cooking…",
-  "game_signal_ai_button": "Make deck",
-  "game_signal_ai_generating": "Making deck…",
-  "game_signal_ai_failed": "Could not make a deck. Try another theme.",
-  "game_signal_ai_fallback": "AI is not available right now, so a built-in deck is used.",
-  "game_signal_round_of": "Round {number} of {total}",
-  "game_signal_sender_you": "You are the Sender",
-  "game_signal_sender_named": "{name} is the Sender",
-  "game_signal_sending_sender_title": "Signal “{word}”",
-  "game_signal_sending_sender_copy": "Pick three clues in the order they will be shown. The first one is worth the most, so make it count.",
-  "game_signal_sending_guesser_title": "{name} is choosing clues",
-  "game_signal_sending_guesser_copy": "One of these six words is the target. Study the grid: the clues will come from it.",
-  "game_signal_time_to_send": "Time left to send clues",
-  "game_signal_time_to_next_clue": "Time until the next clue",
-  "game_signal_candidates_label": "Candidate words",
-  "game_signal_candidate_target": "Target",
-  "game_signal_candidate_locked": "Your lock",
-  "game_signal_candidate_missed": "Wrong",
-  "game_signal_grid_label": "Clue words",
-  "game_signal_grid_heading": "Clue grid",
-  "game_signal_grid_pick_heading": "Picked {count} of 3",
-  "game_signal_send_button": "Send clues",
-  "game_signal_clues_label": "Clues",
-  "game_signal_clue_number": "Clue {number}",
-  "game_signal_clue_hidden": "Not revealed yet",
-  "game_signal_points_short": "+{points}",
-  "game_signal_revealing_sender_title": "Your clues are going out",
-  "game_signal_revealing_guesser_title": "Lock in when you are sure",
-  "game_signal_revealing_locked_title": "Locked after clue {number}",
-  "game_signal_revealing_watcher_title": "Clues are going out",
-  "game_signal_lock_pick_first": "Pick a word",
-  "game_signal_lock_button": "Lock “{word}” · +{points}",
-  "game_signal_lock_cancel": "Cancel",
-  "game_signal_locked_after": "after clue {number}",
-  "game_signal_still_thinking": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} still thinking",
-        "countPlural=*": "{count} still thinking"
-      }
-    }
-  ],
-  "game_signal_scores_title": "Scores",
-  "game_signal_round_over_title": "The word was “{word}”",
-  "game_signal_round_over_found": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} player found it.",
-        "countPlural=*": "{count} players found it."
-      }
-    }
-  ],
-  "game_signal_round_over_nobody": "Nobody found it this time.",
-  "game_signal_round_over_missed": "{name} ran out of time, so no clues went out.",
-  "game_signal_lock_results_label": "Who locked what",
-  "game_signal_waiting_for_host": "Waiting for the host to continue",
-  "game_signal_see_results_button": "See final results",
-  "game_signal_finished_kicker": "Game over",
-  "game_signal_finished_winner": "{name} wins",
-  "game_signal_finished_tie": "{names} share the win",
-  "game_signal_finished_copy": "Deck: {deck}",
-  "game_signal_play_again_button": "Play again",
-  "landing_home_modes_signal_title": "Signal",
-  "landing_home_modes_signal_body": "One player sees the secret word and sends three clues from a shared grid. Lock in early for more points, or wait for the next clue.",
-  "landing_home_modes_signal_players": "3–12 players",
-  "landing_home_modes_signal_duration": "~2 min/round",
-  "landing_home_game_signal_name": "Signal word game",
-  "landing_home_game_signal_description": "A clue-giving word game: one Sender, six candidate words, three clues, and points for locking in early.",
-  "public_footer_signal": "Signal",
-  "landing_partygames_feature2_copy_signal": ", send clues in a",
-  "landing_partygames_feature2_link_signal": "Signal word round",
-  "landing_signal_seo_title": "Signal – Online Word Clue Game for Groups | PartyRound",
-  "landing_signal_seo_description": "Play Signal, a free online word clue game for 3–12 players. One Sender picks three clues, everyone else races to lock the secret word. No app download needed.",
-  "landing_signal_schema_name": "Signal Word Clue Game Online",
-  "landing_signal_kicker": "Word game",
-  "landing_signal_hero_title": "Three clues. One secret word. Who reads the signal first?",
-  "landing_signal_hero_copy": "Each round one player is the Sender. They see the target among six words and pick three clues from a shared grid. The rest of the room locks in on their phones, and the earlier you lock the right word, the more you score.",
-  "landing_signal_cta_create": "Start a Signal room",
-  "landing_signal_nav_all_games": "All party games",
-  "landing_signal_questions_title": "How a round of Signal plays",
-  "landing_signal_feature1_title": "The Sender sees the target",
-  "landing_signal_feature1_copy": "Everyone sees six candidate words and a grid of sixteen clues. Only the Sender knows which word is the target, and they have 45 seconds to choose three clues in order.",
-  "landing_signal_feature2_title": "Clues land one by one",
-  "landing_signal_feature2_copy": "Clues appear every eight seconds. Lock in after the first for 3 points, after the second for 2, after the third for 1. A wrong lock scores nothing and ends your round.",
-  "landing_signal_feature3_title": "The reveal shows who read it",
-  "landing_signal_feature3_copy": "The target is revealed with who locked what and when. The Sender scores for every correct guesser, with a bonus when someone gets it from the first clue.",
-  "landing_signal_questions_kicker": "Questions",
-  "landing_signal_questions_copy_before": "Answers about playing Signal online. Looking for something else? Browse the",
-  "landing_signal_questions_hub_link": "online party games",
-  "landing_signal_questions_copy_after": "hub.",
-  "landing_signal_faq_q1": "How many players does Signal need?",
-  "landing_signal_faq_a1": "Signal plays with 3 to 12 people. Every player is the Sender once per cycle, and the host can set one to three cycles.",
-  "landing_signal_faq_q2": "Can players cheat by typing clues?",
-  "landing_signal_faq_a2": "No. The Sender only picks words from the shared grid, so there is no free text to hint with, and guessers never see the target until the reveal.",
-  "landing_signal_faq_q3": "Is Signal available in other languages?",
-  "landing_signal_faq_a3": "Signal ships with built-in decks in English and Russian, and the host can make a new deck from any theme with AI.",
   "room_layout_players_max": "Up to {count} players",
   "dashboard_title": "Rooms",
   "dashboard_subtitle": "Start a round or reopen a saved one.",
@@ -788,7 +626,7 @@
   "room_load_error_title": "This room didn't load",
   "room_load_error_retry": "Try again",
   "dashboard_prepare_heading": "Prepare ahead",
-  "dashboard_prepare_library_body": "Quiz questions, role lists and Signal decks, ready to load.",
+  "dashboard_prepare_library_body": "Quiz questions, role lists and {name} question sets, ready to load.",
   "dashboard_prepare_nights_body": "Line up several games for one evening.",
   "library_title": "Library",
   "library_eyebrow": "Prepared content",
@@ -863,15 +701,6 @@
   "library_roles_bulk_label": "Add many at once",
   "library_roles_bulk_placeholder": "One role per line, or separated by commas",
   "library_roles_bulk_add": "Add to the list",
-  "library_deck_title_label": "Deck name",
-  "library_deck_title_placeholder": "Kitchen deck",
-  "library_deck_candidates_label": "Candidates",
-  "library_deck_candidates_hint": "Concrete nouns the clues point to. One per line.",
-  "library_deck_clues_label": "Clues",
-  "library_deck_clues_hint": "Evocative words that can hint at many candidates. One per line.",
-  "library_deck_pictures_label": "Pictures",
-  "library_deck_pictures_hint": "Optional. The TV shows a word's picture when a round reveals it.",
-  "library_deck_count": "{count} (at least {minimum})",
   "nights_title": "Game nights",
   "nights_eyebrow": "Plan an evening",
   "nights_subtitle": "Arrange games and packs in order, then press Start on the night.",
@@ -894,8 +723,6 @@
   "nights_pack_label": "Pack",
   "nights_pack_placeholder": "Choose a pack",
   "nights_create_pack": "Create a {game} pack first",
-  "nights_cycles_label": "Turns each",
-  "nights_cycles_default": "Default",
   "nights_topic_grid_label": "Play as a topic grid",
   "nights_move_up": "Move up",
   "nights_move_down": "Move down",
@@ -983,7 +810,6 @@
   "library_section_details": "Pack details",
   "library_section_content_quiz": "Questions",
   "library_section_content_who_am_i": "Roles",
-  "library_section_content_signal": "Deck",
   "library_generate_topic_required": "Enter a topic to generate from.",
   "library_actions_label": "Pack actions",
   "library_roles_name_label": "Role {number}",
@@ -999,14 +825,11 @@
   "library_issue_title_missing": "Give the pack a title",
   "library_issue_not_json": "The file is not JSON",
   "library_field_title": "Title",
-  "library_field_deck_title": "Deck name",
   "library_field_question": "Question",
   "library_field_question_text": "Question text",
   "library_field_role": "Role",
   "library_field_option": "Option",
   "library_field_correct_answer": "Correct answer",
-  "library_field_candidate": "Candidate",
-  "library_field_clue": "Clue",
   "library_field_name": "Name",
   "library_field_label": "Label",
   "library_field_hint": "Hint",
@@ -1036,30 +859,8 @@
   "library_plan_correct": "Correct",
   "library_plan_typed": "Players type the answer: {answers}",
   "library_plan_roles_hint": "Each player gets one of these. Everyone can see it except them.",
-  "library_plan_candidates_hint": "Each round shows six of these; the sender secretly gets one.",
-  "library_plan_clues_hint": "The sender points at the secret word with three of these.",
   "library_plan_quiz_hint": "Questions play in this order on every phone and the TV.",
   "library_quiz_difficulty_mixed": "Mixed",
-  "library_noun_candidate": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "candidate",
-        "countPlural=*": "candidates"
-      }
-    }
-  ],
-  "library_noun_clue": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "clue",
-        "countPlural=*": "clues"
-      }
-    }
-  ],
   "library_noun_role": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1126,9 +927,6 @@
   "library_interview_step_who_am_i_1": "Picking characters…",
   "library_interview_step_who_am_i_2": "Writing hints…",
   "library_interview_step_who_am_i_3": "Checking the list…",
-  "library_interview_step_signal_1": "Choosing candidate words…",
-  "library_interview_step_signal_2": "Writing clues…",
-  "library_interview_step_signal_3": "Checking the deck…",
   "library_interview_step_assemble": "Putting the pack together…",
   "library_interview_progress_label": "Progress",
   "lobby_join_at": "Players join at {site} with this code",
@@ -1203,16 +1001,6 @@
       "match": {
         "countPlural=one": "{count} role",
         "countPlural=*": "{count} roles"
-      }
-    }
-  ],
-  "pack_size_words": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} word",
-        "countPlural=*": "{count} words"
       }
     }
   ],
@@ -1374,5 +1162,7 @@
   "landing_home_modes_board_body": "Pick questions from a board of themes, buzz in first and wager it all in the final.",
   "landing_home_modes_board_players": "2–8 players and a host",
   "landing_home_modes_board_duration": "30–45 min",
-  "landing_home_game_board_description": "A buzzer quiz on a board of themes, led by a host."
+  "landing_home_game_board_description": "A buzzer quiz on a board of themes, led by a host.",
+  "landing_partygames_feature2_copy_board": ", pick questions on the",
+  "landing_partygames_feature2_link_board": "{name}"
 }

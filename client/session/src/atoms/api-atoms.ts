@@ -46,4 +46,3 @@ export const renewGuestTokenAtom = ApiClient.mutation("session", "renewGuestToke
 export const generateQuizAtom = ApiClient.mutation("ai", "generateQuiz");
 export const quizChatAtom = ApiClient.mutation("ai", "quizChat");
 export const suggestRolesAtom = ApiClient.mutation("ai", "suggestRoles");
-export const signalDeckAtom = ApiClient.mutation("ai", "signalDeck");
