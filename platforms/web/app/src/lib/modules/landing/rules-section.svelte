@@ -29,7 +29,7 @@
       {m.game_guide_player_range({ min: players.min, max: players.max })}.
     {/snippet}
   </SectionHeading>
-  <div class="rules-section__body">
+  <div class="rules-section__body" data-reveal>
     <GuideRoles {guide} />
     <RuleSections sections={[...guide.rules, guide.authoring]} />
   </div>
