@@ -1,4 +1,5 @@
 import { Layer } from "effect";
+import { AccountHandlersLive } from "./account-handlers";
 import { AiHandlersLive } from "./ai-handlers";
 import { ConnectedAppsHandlersLive } from "./connected-apps-handlers";
 import { DiagnosticsHandlersLive } from "./diagnostics-handlers";
@@ -17,4 +18,5 @@ export const ApiHandlersLive = Layer.mergeAll(
   ImagesHandlersLive,
   DiagnosticsHandlersLive,
   ConnectedAppsHandlersLive,
+  AccountHandlersLive,
 );

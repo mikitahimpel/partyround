@@ -31,6 +31,10 @@ Each field is a hidden custom field named exactly like the variable:
   `BETTER_AUTH_SECRET`, `DIAGNOSTIC_TOKEN`, `GOOGLE_CLIENT_SECRET`; optional `ANTHROPIC_API_KEY`
   (text; without it Gemini writes) and `GOOGLE_AI_API_KEY` (pictures).
 
+Account email needs no secret: it goes through a Cloudflare `send_email` binding, and its
+settings (`EMAIL_FROM`, `EMAIL_SENDING_ZONE_ID`) are public values in the templates
+(docs/email.md).
+
 Text generation uses Claude Haiku 5.5 (`ANTHROPIC_API_KEY`); pictures use Gemini
 (`GOOGLE_AI_API_KEY`), so without that key only picture generation is off.
 

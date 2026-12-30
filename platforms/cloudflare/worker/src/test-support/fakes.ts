@@ -3,6 +3,7 @@ import { AuthConfig } from "../lib/runtime/config";
 
 export { fakeAiGateway, fakeAiOperations } from "@partyround/server-ai-contract/testing";
 export {
+  fakeAccountService,
   fakeAuthService,
   fakeConnectedApps,
   fakeUserService,

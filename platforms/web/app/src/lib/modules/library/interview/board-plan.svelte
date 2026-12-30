@@ -17,7 +17,7 @@
       <h3 class="board-plan__label">
         {m.library_board_round_title({
           number: roundIndex + 1,
-          values: valueRange(roundIndex),
+          values: valueRange(roundIndex, round.themes[0]?.questions.length ?? 0),
         })}
       </h3>
       {#each round.themes as theme, themeIndex (themeIndex)}
@@ -41,13 +41,15 @@
       {/each}
     </section>
   {/each}
-  <section class="board-plan__round">
-    <h3 class="board-plan__label">{m.library_plan_board_final()} · {content.set.final.theme}</h3>
-    <p class="board-plan__final">
-      {content.set.final.question}
-      <span class="board-plan__answer">{content.set.final.answer}</span>
-    </p>
-  </section>
+  {#if content.set.final}
+    <section class="board-plan__round">
+      <h3 class="board-plan__label">{m.library_plan_board_final()} · {content.set.final.theme}</h3>
+      <p class="board-plan__final">
+        {content.set.final.question}
+        <span class="board-plan__answer">{content.set.final.answer}</span>
+      </p>
+    </section>
+  {/if}
 </div>
 
 <style>

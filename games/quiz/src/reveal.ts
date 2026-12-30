@@ -6,7 +6,7 @@ import {
   type GameContext,
   type Transition,
 } from "@partyround/game-sdk";
-import type { ClosedBy, QuizAction, QuizEvent, QuizState } from "./schema";
+import { QuizAction, QuizEvent, QuizState, type ClosedBy } from "./schema";
 
 type QuizTransition = Transition<QuizState, QuizEvent, QuizAction>;
 type Answering = Extract<QuizState, { _tag: "Answering" }>;
@@ -27,10 +27,11 @@ export const openQuestion = (
   const question = questionAt(state);
   const seconds = question?.timeLimit;
   if (question === undefined || seconds === undefined) return step(state, events);
-  const deadline = schedule<QuizAction>(DEADLINE_TIMER_ID, context.now + seconds * MS_PER_SECOND, {
-    _tag: "TimeUp",
-    questionId: question.id,
-  });
+  const deadline = schedule<QuizAction>(
+    DEADLINE_TIMER_ID,
+    context.now + seconds * MS_PER_SECOND,
+    QuizAction.cases.TimeUp.make({ questionId: question.id }),
+  );
   return step(state, events, [deadline]);
 };
 
@@ -40,11 +41,12 @@ export const revealQuestion = (
   events: ReadonlyArray<QuizEvent>,
   closedBy: ClosedBy,
 ): QuizTransition => {
-  const revealed: Revealed = { ...state, _tag: "Revealed" };
+  const { _tag: _open, ...question } = state;
+  const revealed = QuizState.cases.Revealed.make(question);
   const questionId = questionAt(state)?.id ?? "";
   return step(
     revealed,
-    [...events, { _tag: "QuestionRevealed", questionId, closedBy }],
+    [...events, QuizEvent.cases.QuestionRevealed.make({ questionId, closedBy })],
     [cancel(DEADLINE_TIMER_ID)],
   );
 };
@@ -58,4 +60,7 @@ export const timeUp = (state: QuizState, questionId: string): QuizTransition => 
 };
 
 /** The revealed question as it was while open, for the step that follows it. */
-export const closedQuestion = (state: Revealed): Answering => ({ ...state, _tag: "Answering" });
+export const closedQuestion = (state: Revealed): Answering => {
+  const { _tag: _revealed, ...question } = state;
+  return QuizState.cases.Answering.make(question);
+};

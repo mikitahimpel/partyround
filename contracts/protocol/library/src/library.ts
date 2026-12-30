@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { contents } from "@partyround/games";
+import { contents, RoundSettingsBody } from "@partyround/games";
 import { GameModeId, MAX_NIGHT_GAMES, MIN_NIGHT_GAMES } from "@partyround/schema";
 import { boundedInt, boundedText, Locale } from "@partyround/protocol-http";
 
@@ -88,11 +88,27 @@ export type Pack = typeof Pack.Type;
 
 export const PackFilter = Schema.Struct({ gameId: Schema.optional(GameModeId) });
 
+// Past any board's rounds, themes or questions; the game's own schema holds the real limits.
+const BOARD_SHAPE_MAX = 12;
+
+const boardShapeFields = {
+  rounds: boundedInt(1, BOARD_SHAPE_MAX),
+  themes: boundedInt(1, BOARD_SHAPE_MAX),
+  questions: boundedInt(1, BOARD_SHAPE_MAX),
+  final: Schema.Boolean,
+};
+
+/** A board's rounds, themes a round, questions a theme, and whether it ends on a final. */
+export const BoardShape = Schema.Struct(boardShapeFields);
+export type BoardShape = typeof BoardShape.Type;
+
 export const GeneratePackPayload = Schema.Struct({
   gameId: GameModeId,
   topic: boundedText(1, TOPIC_MAX),
   language: Locale,
   size: Schema.optional(boundedInt(MIN_GENERATED_ITEMS, MAX_GENERATED_ITEMS)),
+  // A board is measured by its shape: the editor sends the one it holds.
+  board: Schema.optional(BoardShape),
 });
 export type GeneratePackPayload = typeof GeneratePackPayload.Type;
 
@@ -137,12 +153,6 @@ export const BriefTopic = Schema.Literals(["players", "theme", "language", "diff
 export type BriefTopic = typeof BriefTopic.Type;
 export const BRIEF_TOPICS = BriefTopic.literals;
 
-/** The topics an interview settles for a game: a game of one fixed size has no length to ask. */
-export const briefTopicsFor = (gameId: GameModeId): ReadonlyArray<BriefTopic> =>
-  contents[gameId].fixedSize === undefined
-    ? BRIEF_TOPICS
-    : BRIEF_TOPICS.filter((topic) => topic !== "length");
-
 const BRIEF_WORDS_MAX = 80;
 // The largest pack a host may ask for in the interview, past any game's own limit.
 const BRIEF_SIZE_MAX = 200;
@@ -150,12 +160,14 @@ const BRIEF_SIZE_MAX = 200;
 /**
  * A settled answer as typed data, so each screen says it in its own language: the host's words
  * (written in the language the host talks in), the pack's language, or how many items it has
- * (the screen names them in the game's unit, "12 questions", "12 вопросов").
+ * (the screen names them in the game's unit, "12 questions", "12 вопросов"), or a board's shape.
  */
 export const BriefValue = Schema.TaggedUnion({
   Words: { text: boundedText(1, BRIEF_WORDS_MAX) },
   Language: { language: Locale },
   Size: { count: boundedInt(1, BRIEF_SIZE_MAX) },
+  // A board's length is its shape: "2 rounds of 5 themes × 5 questions, with a final".
+  BoardSize: boardShapeFields,
 });
 export type BriefValue = typeof BriefValue.Type;
 
@@ -228,5 +240,9 @@ export type GameNight = typeof GameNight.Type;
 export const StartedNight = Schema.Struct({ code: Schema.String });
 export type StartedNight = typeof StartedNight.Type;
 
-export const LoadPackPayload = Schema.Struct({ packId: PackId });
+// `round` plays the pack with its game's round settings, such as a quiz as a topic grid.
+export const LoadPackPayload = Schema.Struct({
+  packId: PackId,
+  round: Schema.optional(RoundSettingsBody),
+});
 export type LoadPackPayload = typeof LoadPackPayload.Type;

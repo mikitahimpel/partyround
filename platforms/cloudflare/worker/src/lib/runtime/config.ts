@@ -43,6 +43,18 @@ export const socialProviders = (config: AuthConfigShape) =>
 export const authSecret = (config: AuthConfigShape): string | undefined =>
   Option.getOrUndefined(Option.map(config.secret, Redacted.value));
 
+const emailConfig = Config.all({
+  // The sender of confirmation and reset mail, on a domain onboarded to Cloudflare Email Sending.
+  // Without it no mail is sent and the web app hides what would need it.
+  from: Config.option(Config.String("EMAIL_FROM")),
+});
+
+export class EmailConfig extends Context.Service<EmailConfig, Config.Success<typeof emailConfig>>()(
+  "EmailConfig",
+) {
+  static readonly layer = Layer.effect(EmailConfig, emailConfig);
+}
+
 const aiModel = Config.all({
   google: Config.option(Config.Redacted("GOOGLE_AI_API_KEY")),
   anthropic: Config.option(Config.Redacted("ANTHROPIC_API_KEY")),

@@ -1,13 +1,19 @@
 import { Schema } from "effect";
 import { defineContent } from "@partyround/game-sdk";
 import {
+  MAX_QUESTIONS_PER_THEME,
+  MAX_ROUNDS,
   MAX_SPECIALS_PER_ROUND,
+  MAX_THEMES_PER_ROUND,
+  MIN_QUESTIONS_PER_THEME,
+  MIN_THEMES_PER_ROUND,
   QUESTIONS_PER_THEME,
-  ROUND_VALUES,
+  ROUNDS,
   THEMES_PER_ROUND,
+  questionCountOf,
 } from "./rules";
 import { BoardAction } from "./schema/action";
-import { QuestionSet, QuestionSetInput } from "./schema/question-set";
+import { QuestionSet, QuestionSetInput, sizeOfSet } from "./schema/question-set";
 
 export const BoardPackContent = Schema.Struct({ set: QuestionSet });
 export const BoardPackInput = Schema.Struct({ set: QuestionSetInput });
@@ -20,33 +26,37 @@ export const toConfigure = (content: BoardPackContent): ReadonlyArray<BoardActio
   BoardAction.cases.PickSet.make({ set: content.set }),
 ];
 
-const QUESTIONS_PER_ROUND = THEMES_PER_ROUND * QUESTIONS_PER_THEME;
-const ROUNDS = 2;
-const FINAL_QUESTIONS = 1;
-// Every set fills both boards and the final, so its size never varies.
-const BOARD_SET_SIZE = {
-  count: QUESTIONS_PER_ROUND * ROUNDS + FINAL_QUESTIONS,
+/** How many questions a pack holds, the final included. */
+const summarize = (content: BoardPackContent) => ({
+  count: questionCountOf(sizeOfSet(content.set)),
   unit: "questions",
-} as const;
+});
+
+const DEFAULT_SHAPE = `${ROUNDS} rounds of ${THEMES_PER_ROUND} themes of ${QUESTIONS_PER_THEME} questions`;
+const SIZE_RANGE =
+  `1 to ${MAX_ROUNDS} rounds, ${MIN_THEMES_PER_ROUND} to ${MAX_THEMES_PER_ROUND} themes a ` +
+  `round, ${MIN_QUESTIONS_PER_THEME} to ${MAX_QUESTIONS_PER_THEME} questions a theme`;
 
 export const authoringGuide = `A game on a board of themes, led by a host. Players pick a cell
 (a theme and a value), the question appears for everyone, and the first to buzz answers aloud;
-the host judges. Right adds the value, wrong takes it off. Two rounds, then a final question that
-players with points wager on.
+the host judges. Right adds the value, wrong takes it off. Rounds of boards, then usually a final
+question that players with points wager on.
 
 A pack is one question set:
 - id: a short slug such as "movies"; title: the set's name, at most 60 characters.
 - locale: "en" or "ru", the language of every word.
-- rounds: exactly 2 rounds, each of exactly ${THEMES_PER_ROUND} themes with a title (at most 40
-  characters, distinct within the round) and exactly ${QUESTIONS_PER_THEME} questions.
-- A question's value comes from its position: ${ROUND_VALUES[1].join(", ")} in round one and
-  ${ROUND_VALUES[2].join(", ")} in round two, so order each theme from easiest to hardest.
+- rounds: ${DEFAULT_SHAPE}, unless the host asks for another size: ${SIZE_RANGE}.
+  Every round has the same number of themes and every theme the same number of questions.
+  A theme has a title (at most 40 characters, distinct within the round).
+- A question's value comes from its position: 100, 200, 300… in round one, 200, 400, 600… in
+  round two and 300, 600, 900… in round three, so order each theme from easiest to hardest.
 - Each question: question (one sentence, at most 300 characters), answer (the short answer the
   host judges against, at most 120 characters), optional image ({ imageId, alt } from
   upload_image or { generate: "<prompt>", alt }), optional special: "gift" (the player in control
   hands it to another player) or "bid" (players bid for it). At most ${MAX_SPECIALS_PER_ROUND}
   specials a round; 1 or 2 is usual.
-- final: { theme, question, answer, image? }, a harder question everyone can attempt.
+- final (optional, present unless the host asks for no final): { theme, question, answer,
+  image? }, a harder question everyone can attempt after the last round.
 Answers must be facts that will not change. Avoid trick questions.`;
 
 export const BoardContent = defineContent({
@@ -56,6 +66,5 @@ export const BoardContent = defineContent({
   settings: BoardRoundSettings,
   authoringGuide,
   toConfigure,
-  summarize: () => BOARD_SET_SIZE,
-  fixedSize: BOARD_SET_SIZE,
+  summarize,
 });

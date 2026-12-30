@@ -15,7 +15,7 @@ import {
   type RoomContext,
   type RoomInput,
   type RoomStep,
-  type ServerMessage,
+  ServerMessage,
 } from "@partyround/game-sdk";
 import { codecsFor, type RoomRecord } from "./game-codecs";
 import { RoomAlarm, RoomConnections, Viewer } from "./room-connections";
@@ -31,10 +31,10 @@ const encodeFor = (stored: StoredRoom) =>
 const encodeDisplayFor = (stored: StoredRoom) =>
   Schema.encodeSync(Schema.fromJsonString(codecsFor(stored.definition).displayEvent));
 
-const snapshotFor = (stored: StoredRoom, playerId: string): ServerMessage<unknown, unknown> => ({
-  _tag: "Snapshot",
-  room: projectRoomForPlayer(stored.definition, stored.record.room, playerId),
-});
+const snapshotFor = (stored: StoredRoom, playerId: string): ServerMessage<unknown, unknown> =>
+  ServerMessage.Snapshot({
+    room: projectRoomForPlayer(stored.definition, stored.record.room, playerId),
+  });
 
 // Displays get the public projection only, and no game events: an event is written for players
 // and may name what a player just did before the reveal.
@@ -50,7 +50,7 @@ export const broadcast = Effect.fn("broadcast")(function* (
 ) {
   const connections = yield* RoomConnections;
   const encode = encodeFor(stored);
-  const eventMessages = events.map((event) => encode({ _tag: "Event", event }));
+  const eventMessages = events.map((event) => encode(ServerMessage.Event({ event })));
   const displayMessage = encodeDisplaySnapshot(stored);
   const sendPlayer = (playerId: string, send: (message: string) => void) => {
     send(encode(snapshotFor(stored, playerId)));
@@ -65,7 +65,7 @@ export const broadcast = Effect.fn("broadcast")(function* (
 });
 
 export const encodeRejection = (stored: StoredRoom, error: Rejected | ProtocolError) =>
-  encodeFor(stored)({ _tag: "Rejected", reason: error.reason, message: error.message });
+  encodeFor(stored)(ServerMessage.Rejected({ reason: error.reason, message: error.message }));
 
 export const scheduleAlarm = Effect.fn("scheduleAlarm")(function* (stored: StoredRoom) {
   const alarm = yield* RoomAlarm;

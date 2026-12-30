@@ -37,6 +37,9 @@ const STRICT_ENDPOINTS = [
   "images.generate",
   "images.remove",
   "connectedApps.revoke",
+  "account.setPassword",
+  "account.unlink",
+  "account.sendVerification",
   "session.renewGuestToken",
 ];
 

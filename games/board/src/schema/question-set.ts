@@ -1,6 +1,15 @@
 import { Schema } from "effect";
 import { ImageInput, ImageRef } from "@partyround/schema";
-import { MAX_SPECIALS_PER_ROUND, QUESTIONS_PER_THEME, THEMES_PER_ROUND } from "../rules";
+import {
+  MAX_QUESTIONS_PER_THEME,
+  MAX_ROUNDS,
+  MAX_SPECIALS_PER_ROUND,
+  MAX_THEMES_PER_ROUND,
+  MIN_QUESTIONS_PER_THEME,
+  MIN_ROUNDS,
+  MIN_THEMES_PER_ROUND,
+  type BoardSize,
+} from "../rules";
 
 const SET_ID_MAX_LENGTH = 64;
 const SET_TITLE_MAX_LENGTH = 60;
@@ -47,6 +56,45 @@ const roundIssues = (round: RoundShape): ReadonlyArray<Schema.FilterIssue> => {
   return issues;
 };
 
+type SetShape = { readonly rounds: ReadonlyArray<RoundShape> };
+
+/** The count most of the list shares; the earliest one on a tie. */
+const usualCount = (counts: ReadonlyArray<number>): number => {
+  const timesOf = (count: number) => counts.filter((other) => other === count).length;
+  return counts.reduce((usual, count) => (timesOf(count) > timesOf(usual) ? count : usual), 0);
+};
+
+// The board keeps one grid for the whole game, so every round has as many themes and every theme
+// as many questions as most of the others; each one that differs is named where it is.
+const shapeIssues = (set: SetShape): ReadonlyArray<Schema.FilterIssue> => {
+  const themes = usualCount(set.rounds.map((round) => round.themes.length));
+  const questions = usualCount(
+    set.rounds.flatMap((round) => round.themes.map((theme) => theme.questions.length)),
+  );
+  return set.rounds.flatMap((round, roundIndex) => {
+    const roundIssue: ReadonlyArray<Schema.FilterIssue> =
+      round.themes.length === themes
+        ? []
+        : [
+            {
+              path: ["rounds", roundIndex, "themes"],
+              issue: `Every round needs ${themes} themes, as most do`,
+            },
+          ];
+    const themeIssues = round.themes.flatMap((theme, themeIndex) =>
+      theme.questions.length === questions
+        ? []
+        : [
+            {
+              path: ["rounds", roundIndex, "themes", themeIndex, "questions"],
+              issue: `Every theme needs ${questions} questions, as most do`,
+            },
+          ],
+    );
+    return [...roundIssue, ...themeIssues];
+  });
+};
+
 // Stored sets hold `ImageRef`s; authored ones may still ask for a `{ generate }` picture.
 const makeSetSchemas = <Image extends Schema.Top>(image: Image) => {
   const question = Schema.Struct({
@@ -58,11 +106,13 @@ const makeSetSchemas = <Image extends Schema.Top>(image: Image) => {
   const theme = Schema.Struct({
     title: ThemeTitle,
     questions: Schema.Array(question).check(
-      Schema.isBetweenLength(QUESTIONS_PER_THEME, QUESTIONS_PER_THEME),
+      Schema.isBetweenLength(MIN_QUESTIONS_PER_THEME, MAX_QUESTIONS_PER_THEME),
     ),
   });
   const round = Schema.Struct({
-    themes: Schema.Array(theme).check(Schema.isBetweenLength(THEMES_PER_ROUND, THEMES_PER_ROUND)),
+    themes: Schema.Array(theme).check(
+      Schema.isBetweenLength(MIN_THEMES_PER_ROUND, MAX_THEMES_PER_ROUND),
+    ),
   }).check(Schema.makeFilter(roundIssues));
   const final = Schema.Struct({
     theme: ThemeTitle,
@@ -74,9 +124,10 @@ const makeSetSchemas = <Image extends Schema.Top>(image: Image) => {
     id: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(SET_ID_MAX_LENGTH)),
     title: text(SET_TITLE_MAX_LENGTH),
     locale: SetLocale,
-    rounds: Schema.Tuple([round, round]),
-    final,
-  });
+    rounds: Schema.Array(round).check(Schema.isBetweenLength(MIN_ROUNDS, MAX_ROUNDS)),
+    // A pack may end on its last board instead of a final question.
+    final: Schema.optional(final),
+  }).check(Schema.makeFilter(shapeIssues));
   return { question, theme, round, final, set };
 };
 
@@ -94,7 +145,7 @@ export type BoardRound = typeof BoardRound.Type;
 export const FinalQuestion = stored.final;
 export type FinalQuestion = typeof FinalQuestion.Type;
 
-/** Two rounds of five themes of five questions, and a final question. */
+/** One to three rounds of one grid of themes and questions, and maybe a final question. */
 export const QuestionSet = stored.set;
 export type QuestionSet = typeof QuestionSet.Type;
 
@@ -109,3 +160,14 @@ export type SetSummary = typeof SetSummary.Type;
 
 export const summarizeSet = (set: QuestionSet): SetSummary =>
   SetSummary.make({ id: set.id, title: set.title, locale: set.locale });
+
+/** A set's shape, read from its first round: the schema keeps every round alike. */
+export const sizeOfSet = (set: SetShape & { readonly final?: unknown }): BoardSize => {
+  const themes = set.rounds[0]?.themes ?? [];
+  return {
+    rounds: set.rounds.length,
+    themes: themes.length,
+    questions: themes[0]?.questions.length ?? 0,
+    final: set.final !== undefined,
+  };
+};

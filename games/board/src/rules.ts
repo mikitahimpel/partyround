@@ -4,14 +4,42 @@ export const MAX_CONTESTANTS = 8;
 export const MIN_PLAYERS = MIN_CONTESTANTS + 1;
 export const MAX_PLAYERS = MAX_CONTESTANTS + 1;
 
+// A board's shape is the pack's choice; the defaults are the classic two rounds of five by five
+// and a final. Fewer than two themes or questions is no longer a board, and past six of either the
+// grid stops fitting a phone; a third round is as long as a party wants to sit.
+export const MIN_THEMES_PER_ROUND = 2;
+export const MAX_THEMES_PER_ROUND = 6;
+export const MIN_QUESTIONS_PER_THEME = 2;
+export const MAX_QUESTIONS_PER_THEME = 6;
+export const MIN_ROUNDS = 1;
+export const MAX_ROUNDS = 3;
+
 export const THEMES_PER_ROUND = 5;
 export const QUESTIONS_PER_THEME = 5;
+export const ROUNDS = 2;
 
-// A question's value comes from its row; the second round is worth double.
-export const ROUND_VALUES = {
-  1: [100, 200, 300, 400, 500],
-  2: [200, 400, 600, 800, 1000],
-} as const;
+/** How many rounds, themes a round and questions a theme a pack has, and whether it ends on a
+ * final question. */
+export interface BoardSize {
+  readonly rounds: number;
+  readonly themes: number;
+  readonly questions: number;
+  readonly final: boolean;
+}
+
+export const DEFAULT_BOARD_SIZE: BoardSize = {
+  rounds: ROUNDS,
+  themes: THEMES_PER_ROUND,
+  questions: QUESTIONS_PER_THEME,
+  final: true,
+};
+
+/** Every question a pack of this size holds, the final included. */
+export const questionCountOf = (size: BoardSize): number =>
+  size.rounds * size.themes * size.questions + (size.final ? 1 : 0);
+
+// A question's value comes from its row, a hundred a step; each round is worth more than the last.
+const VALUE_STEP = 100;
 
 // Special cells surprise; with more than a few a round the board stops being a race.
 export const MAX_SPECIALS_PER_ROUND = 3;
@@ -42,14 +70,18 @@ export const FINAL_ANSWER_TIMER_ID = "board:final-answer";
 export const readingTimeFor = (question: string) =>
   Math.min(READING_MAX_MS, READING_BASE_MS + question.length * READING_MS_PER_CHARACTER);
 
-/** What the cell in this row is worth in this round. */
-export const valueOf = (round: 1 | 2, row: number): number => ROUND_VALUES[round][row] ?? 0;
+/** What the cell in this row is worth in this round: 100…500, then 200…1000. */
+export const valueOf = (round: number, row: number): number => VALUE_STEP * round * (row + 1);
+
+/** The values of a round's rows, from the cheapest up. */
+export const roundValues = (round: number, questions: number): ReadonlyArray<number> =>
+  Array.from({ length: questions }, (_value, row) => valueOf(round, row));
 
 /** The round a set's `rounds[index]` is played as. */
-export const roundAt = (index: number): 1 | 2 => (index === 0 ? 1 : 2);
+export const roundAt = (index: number): number => index + 1;
 
-/** The cheapest and the dearest cell of a round: 100 and 500, then 200 and 1000. */
-export const valueRange = (round: 1 | 2) => ({
+/** The cheapest and the dearest cell of a round of this many questions a theme. */
+export const valueRange = (round: number, questions: number) => ({
   low: valueOf(round, 0),
-  high: valueOf(round, QUESTIONS_PER_THEME - 1),
+  high: valueOf(round, questions - 1),
 });

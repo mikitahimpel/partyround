@@ -16,8 +16,6 @@ export interface GameContent<Id extends string, Content, Settings, Action> {
   readonly authoringGuide: string;
   readonly toConfigure: (content: Content, settings: Settings) => ReadonlyArray<Action>;
   readonly summarize: (content: Content) => ContentSummary;
-  // Set when every pack of the game has this size, so an author never chooses one.
-  readonly fixedSize?: ContentSummary;
 }
 
 // `any` is the existential here, as in `AnyGameDefinition`.

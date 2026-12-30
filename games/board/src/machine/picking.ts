@@ -3,18 +3,17 @@ import { BID_TIMER_ID, BID_WINDOW_MS } from "../rules";
 import { BoardAction } from "../schema/action";
 import { BoardEvent } from "../schema/event";
 import { BoardState, type Cell, type Picking, type Revealed, type Table } from "../schema/state";
-import { startFinal } from "./final";
+import { endGame, startFinal } from "./final";
 import { startReading } from "./question";
 import {
   fewestPointsFirst,
   isBoardCleared,
+  isLastRound,
   isPlayed,
   questionAt,
   valueAt,
   type BoardTransition,
 } from "./table";
-
-const SECOND_ROUND = 2;
 
 /** The player in control picks; the host may pick for them, say when they drop out. */
 export const mayPick = (table: { readonly chooserId: string }, playerId: string, isHost: boolean) =>
@@ -46,13 +45,17 @@ export const pickCell = (state: Picking, cell: Cell, context: GameContext): Boar
 const lowestScorer = (table: Table) =>
   fewestPointsFirst(table.scores)[0]?.playerId ?? table.chooserId;
 
-// The second round opens with the player furthest behind in control.
+const afterLastRound = (table: Table, context: GameContext): BoardTransition =>
+  table.set.final === undefined ? endGame(table, null, []) : startFinal(table, context);
+
+// Each later round opens with the player furthest behind in control.
 const nextRound = (table: Table, context: GameContext): BoardTransition => {
-  if (table.round === SECOND_ROUND) return startFinal(table, context);
+  if (isLastRound(table)) return afterLastRound(table, context);
   const chooserId = lowestScorer(table);
-  const next: Table = { ...table, round: SECOND_ROUND, played: [], chooserId };
+  const round = table.round + 1;
+  const next: Table = { ...table, round, played: [], chooserId };
   return step(BoardState.cases.Picking.make({ table: next }), [
-    BoardEvent.cases.RoundStarted.make({ round: SECOND_ROUND, chooserId }),
+    BoardEvent.cases.RoundStarted.make({ round, chooserId }),
   ]);
 };
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DoorOpen, LayoutDashboard, LogOut } from "@lucide/svelte";
+  import { DoorOpen, LayoutDashboard, LogOut, UserRound } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { goto } from "$app/navigation";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
@@ -65,6 +65,16 @@
         >
           <LayoutDashboard class="app-topbar__icon" strokeWidth={1.75} />
           <span class="app-topbar__label">{m.nav_rooms()}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          href="/app/account"
+          aria-label={m.nav_account()}
+          class="app-topbar__btn"
+        >
+          <UserRound class="app-topbar__icon" strokeWidth={1.75} />
+          <span class="app-topbar__label">{m.nav_account()}</span>
         </Button>
         <LanguageSwitcher />
         <span class="app-topbar__divider" aria-hidden="true"></span>

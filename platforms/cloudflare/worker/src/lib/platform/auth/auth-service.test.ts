@@ -14,24 +14,36 @@ const signUpEmail = vi.fn(async () => ({
 const MockAuthAdapter = Layer.succeed(AuthAdapter, {
   handler: async (_request: Request) => new Response("ok"),
   guardMcpRequest: () => async () => new Response(null, { status: 401 }),
+  emailAvailable: false,
+  googleAvailable: false,
   api: {
     getSession: async ({ headers }: { headers: Headers }) => {
       const cookie = headers.get("cookie") ?? "";
+      const session = { createdAt: new Date() };
       if (cookie.includes("legacy-guest-session")) {
         return {
           user: {
             id: "legacy-guest-1",
             name: "Legacy Guest",
             email: "guest-old-id@partyround.local",
+            emailVerified: false,
           },
+          session,
         };
       }
       if (cookie.includes("valid-session")) {
-        return { user: { id: "user-1", name: "Test User", email: "test@example.com" } };
+        return {
+          user: { id: "user-1", name: "Test User", email: "test@example.com", emailVerified: true },
+          session,
+        };
       }
       return null;
     },
     signUpEmail,
+    listUserAccounts: async () => [],
+    setPassword: async () => ({}),
+    unlinkAccount: async () => ({}),
+    sendVerificationEmail: async () => ({}),
   },
 });
 

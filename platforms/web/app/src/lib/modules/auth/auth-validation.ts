@@ -16,6 +16,11 @@ export const AuthFieldSchemas = {
     Schema.isNonEmpty({ message: "Password is required" }),
     Schema.isMinLength(6, { message: "Password must be at least 6 characters" }),
   ),
+  // better-auth's own minimum, which a reset or a new password must meet.
+  newPassword: Schema.String.check(
+    Schema.isNonEmpty({ message: "Password is required" }),
+    Schema.isMinLength(8, { message: "Password must be at least 8 characters" }),
+  ),
 } as const;
 
 export const LoginFormSchema = Schema.Struct({

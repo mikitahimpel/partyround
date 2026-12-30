@@ -94,6 +94,13 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
       } satisfies GeneratedPack;
     });
 
+    // The size the editor holds, as the host would ask for it; no size leaves the default.
+    const shapeWords = (board: GeneratePackPayload["board"]) =>
+      board === undefined
+        ? ""
+        : `of ${board.rounds} round(s) of ${board.themes} themes × ${board.questions} ` +
+          `questions, ${board.final ? "with" : "with no"} final, `;
+
     // A board is too big for one generator call to fill reliably, so it is drawn up the way the
     // interview draws one: a single turn that asks for the whole plan at once.
     const board = Effect.fn("PackGenerator.board")(function* (
@@ -103,7 +110,8 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
     ) {
       yield* quota.consume(userId, "pack-interview");
       const language = LANGUAGE_NAMES[payload.language];
-      const request = `Make a board about ${payload.topic}, written in ${language}.`;
+      const shape = shapeWords(payload.board);
+      const request = `Make a board ${shape}about ${payload.topic}, written in ${language}.`;
       const reply = yield* operations.interviewPack({
         gameId: "board",
         locale: payload.language,

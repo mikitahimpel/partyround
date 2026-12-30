@@ -3,6 +3,7 @@ import type {
   CreatePackPayload,
   GameNight,
   GameNightDraft,
+  LoadPackPayload,
   Pack,
   PackDraft,
   PackDraftInput,
@@ -109,6 +110,7 @@ export type RoomPlanServiceShape = {
     ownerId: string,
     room: Room,
     packId: string,
+    round?: LoadPackPayload["round"],
   ) => Effect.Effect<
     void,
     PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored

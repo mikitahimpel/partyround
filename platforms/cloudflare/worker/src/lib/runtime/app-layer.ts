@@ -1,6 +1,7 @@
 import { Layer, Option } from "effect";
 import { QuizRepository } from "@partyround/server-ai";
 import {
+  AccountService,
   ConnectedAppsService,
   OAuthGrantRepository,
   UserRepository,
@@ -28,7 +29,9 @@ import {
   RoomPlanServiceLive,
 } from "@partyround/server-library";
 import { RoomRepository, RoomServiceLive } from "@partyround/server-room";
+import { AccountStoreLive } from "../platform/auth/account-store-live";
 import { AuthAdapterLive } from "../platform/auth/auth-adapter";
+import { MailerLive } from "../platform/email/mailer";
 import { AuthServiceLive } from "../platform/auth/auth-service-live";
 import { databaseFromD1 } from "../platform/database";
 import { imageBucketFromR2, imageFetcherLive, imageGeneratorGeminiLive } from "../platform/images";
@@ -52,7 +55,9 @@ const RepositoriesLive = Layer.mergeAll(
   OAuthGrantRepository.layer,
   ImageRepository.layer,
   AuthAdapterLive,
-).pipe(Layer.provide(DatabaseLive));
+).pipe(Layer.provide(Layer.mergeAll(DatabaseLive, MailerLive)));
+
+const AccountServiceLive = AccountService.layer.pipe(Layer.provide(AccountStoreLive));
 
 const ImageBucketLive = Layer.unwrap(WorkerEnv.useSync((env) => imageBucketFromR2(env.IMAGES)));
 
@@ -84,6 +89,7 @@ export const CoreServicesLive = Layer.mergeAll(
   DisplayServiceLive,
   LibraryServicesLive,
   ConnectedAppsService.layer,
+  AccountServiceLive,
 ).pipe(
   Layer.provideMerge(ImagesLive),
   Layer.provideMerge(RepositoriesLive),

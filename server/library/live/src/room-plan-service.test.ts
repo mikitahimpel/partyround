@@ -156,4 +156,15 @@ describe("RoomPlanService", () => {
       }),
     ),
   );
+
+  it.effect("loads a quiz pack into a plain room as a topic grid when the host asks", () =>
+    withPlans((plans, calls) =>
+      Effect.gen(function* () {
+        const round = { gameId: "quiz" as const, settings: { topicGrid: true } };
+        yield* plans.loadPack(owner.id, lobbyRoom, quizPack.id, round);
+        const [call] = yield* Ref.get(calls);
+        expect(call).toMatchObject({ action: "load", request: { round } });
+      }),
+    ),
+  );
 });
