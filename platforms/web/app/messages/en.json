@@ -964,7 +964,7 @@
   "lobby_setup_title": "Game setup",
   "lobby_setup_description": "Choose the pack this game plays.",
   "lobby_setup_round_mode": "How the quiz plays",
-  "lobby_round_mode_questions": "Question by question",
+  "lobby_round_mode_questions": "Classic",
   "lobby_round_mode_grid": "Topic grid",
   "lobby_round_mode_grid_hint": "Teams take turns picking a theme and a price. Applies when you load a pack.",
   "lobby_round_mode_questions_hint": "Everyone answers the same question at once. Applies when you load a pack.",

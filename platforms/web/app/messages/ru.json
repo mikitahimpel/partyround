@@ -980,7 +980,7 @@
   "lobby_setup_title": "Настройки игры",
   "lobby_setup_description": "Выберите набор для этой игры.",
   "lobby_setup_round_mode": "Как играть викторину",
-  "lobby_round_mode_questions": "Вопрос за вопросом",
+  "lobby_round_mode_questions": "Обычная",
   "lobby_round_mode_grid": "Сетка тем",
   "lobby_round_mode_grid_hint": "Команды по очереди выбирают тему и цену. Режим включится, когда вы загрузите набор.",
   "lobby_round_mode_questions_hint": "Все отвечают на один вопрос одновременно. Режим включится, когда вы загрузите набор.",
