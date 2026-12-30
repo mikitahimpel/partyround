@@ -198,7 +198,9 @@ export const measurePage = (): Measured => {
   const controls = all.filter(
     (element) =>
       element.matches(CONTROL) &&
-      (element.matches(COMPOSITE) || element.parentElement?.closest(COMPOSITE) == null),
+      (element.matches(COMPOSITE) || element.parentElement?.closest(COMPOSITE) == null) &&
+      // The design catalog sets the sm, md and lg sizes side by side on purpose.
+      element.closest(".specimen__body") === null,
   );
   const reported = new Set<string>();
   for (const a of controls) {
@@ -237,9 +239,15 @@ export const measurePage = (): Measured => {
     if (parent === null || !isVisible(parent)) continue;
     const box = nearestBox(node);
     if (box === null) continue;
+    // Only the visible characters: a template's leading or trailing space collapses at the line's
+    // end, and Chromium on Linux still gives it width where macOS doesn't.
+    const content = node.textContent ?? "";
+    const start = content.length - content.trimStart().length;
+    const end = content.trimEnd().length;
     const range = document.createRange();
-    range.selectNodeContents(node);
-    const text = (node.textContent ?? "").trim().slice(0, 30);
+    range.setStart(node, start);
+    range.setEnd(node, end);
+    const text = content.trim().slice(0, 30);
     // Text cut off by an ellipsis or a clipping ancestor is measured where it shows.
     let clipLeft = -Infinity;
     let clipRight = Infinity;
@@ -319,6 +327,8 @@ export const measurePage = (): Measured => {
     );
     const innerRadius = Math.min(radiusOf(getComputedStyle(inner)), a.height / 2, a.width / 2);
     const outerRadius = Math.min(radiusOf(getComputedStyle(outer)), b.height / 2, b.width / 2);
+    // A block set in by the outer radius or more clears the curve; its corner is its own.
+    if (gap >= outerRadius) continue;
     const allowed = Math.max(0, outerRadius - gap);
     if (innerRadius > allowed + ALIGNMENT_TOLERANCE) {
       push(
@@ -336,9 +346,11 @@ export const measurePage = (): Measured => {
   const firstTextLeft = (element: Element): number | null => {
     const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
-      if ((node.textContent ?? "").trim() === "") continue;
+      const content = node.textContent ?? "";
+      if (content.trim() === "") continue;
       const range = document.createRange();
-      range.selectNodeContents(node);
+      range.setStart(node, content.length - content.trimStart().length);
+      range.setEnd(node, content.trimEnd().length);
       const rect = range.getBoundingClientRect();
       if (rect.width > 0) return rect.left;
     }
