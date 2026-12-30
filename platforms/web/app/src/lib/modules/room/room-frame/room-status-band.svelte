@@ -108,6 +108,13 @@
     visibility: hidden;
   }
 
+  /* A phone needs the room's name more than a still TV button: the badge takes its own width. */
+  @media (max-width: 479px) {
+    .room-band__signal-slot > :global(.room-band__signal-ghost) {
+      display: none;
+    }
+  }
+
   .room-band {
     --room-band-mark: var(--space-8);
     display: flex;

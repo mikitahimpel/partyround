@@ -193,15 +193,8 @@
     "border": 2,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/game/quiz/quiz-chat-panel/chat-empty.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/game/quiz/quiz-chat-panel/quiz-chat-panel.svelte": {
-    "border": 3,
-    "raw-size": 3
-  },
-  "platforms/web/app/src/lib/modules/game/quiz/quiz-config-form/config-fields.svelte": {
-    "border": 2
+    "raw-size": 2
   },
   "platforms/web/app/src/lib/modules/game/quiz/quiz-preview/quiz-preview.svelte": {
     "border": 4
@@ -246,15 +239,10 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/landing/cards/live-room-chip.svelte": {
-    "border": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/landing/cards/mode-card.svelte": {
     "border": 2
-  },
-  "platforms/web/app/src/lib/modules/landing/cards/scene-card.svelte": {
-    "border": 1,
-    "primitive-radius": 1
   },
   "platforms/web/app/src/lib/modules/landing/cta-band.svelte": {
     "border": 1
@@ -274,9 +262,6 @@
   },
   "platforms/web/app/src/lib/modules/library/ai-guide.svelte": {
     "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/library/editor/board-fields.svelte": {
-    "border": 1
   },
   "platforms/web/app/src/lib/modules/library/editor/image-slot.svelte": {
     "border": 1,

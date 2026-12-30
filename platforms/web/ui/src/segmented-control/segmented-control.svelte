@@ -13,7 +13,7 @@
     options: ReadonlyArray<SegmentedOption>;
     value?: string;
     label: string;
-    size?: "sm" | "md";
+    size?: "sm" | "md" | "chrome";
     /** `fill` stretches the track to its container and splits it evenly. */
     width?: "fit" | "fill";
     class?: string;
@@ -71,6 +71,9 @@
     border-radius: var(--control-radius);
     background: var(--color-fill);
     isolation: isolate;
+  }
+  :global(.segmented[data-size="chrome"]) {
+    --segment-height: var(--chrome-control-height);
   }
   :global(.segmented[data-size="sm"]) {
     --segment-height: var(--control-height-sm);

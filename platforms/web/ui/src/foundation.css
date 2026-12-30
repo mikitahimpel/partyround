@@ -32,6 +32,10 @@
   --card-padding: var(--card-radius);
   --card-gap: var(--space-4);
   --card-nested-radius: calc(var(--card-radius) - var(--space-2));
+  /* A picture or icon tile set near a card's corner, `--card-media-inset` from its edges, keeps
+     the corner concentric: the card's radius less that inset. */
+  --card-media-inset: var(--space-3);
+  --card-media-radius: calc(var(--card-radius) - var(--card-media-inset));
   /* A cream face (a primary button, an answer tile) and the same face held down. */
   --face-elevation: var(--elevation-face);
   --face-elevation-pressed: var(--elevation-pressed);
@@ -41,6 +45,13 @@
   --field-focus-fill: color-mix(in oklch, var(--color-surface-sunken), var(--color-foreground) 6%);
   --pill-radius: var(--radius-full);
   --badge-radius: var(--radius-capsule);
+  /* Menus, lists and palettes: an item sits `--menu-inset` from every edge of its menu, its
+     highlight's corner is the menu's less that inset (concentric), and every item is one
+     row tall. A selected item's mark is its own glyph, apart from the highlight. */
+  --menu-radius: var(--card-nested-radius);
+  --menu-inset: var(--space-1_5);
+  --menu-item-radius: calc(var(--menu-radius) - var(--menu-inset));
+  --menu-item-height: var(--space-9);
   /* A game's enamel token is a rounded square; its placeholder takes the same corner. */
   --mark-radius: 24%;
 
@@ -102,6 +113,7 @@
 @media (pointer: coarse) {
   :root {
     --control-height-md: var(--space-11);
+    --menu-item-height: var(--control-height-md);
     --chrome-control-height: var(--control-height-md);
   }
 }
@@ -128,6 +140,18 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* A long word (a name, a link, a compound in a question) breaks rather than widening its
+   column: `anywhere`, unlike `break-word`, also lowers the text's minimum width, so a grid
+   or flex column sized by its content cannot grow past the window. Running text hyphenates
+   first where the language allows; headings only break, since a hyphenated headline reads
+   badly. */
+:where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption, label, legend) {
+  overflow-wrap: anywhere;
+}
+:where(p, li, dd, blockquote, figcaption) {
+  hyphens: auto;
 }
 
 /* The one focus ring. An outline follows the element's own radius, so a capsule gets a capsule

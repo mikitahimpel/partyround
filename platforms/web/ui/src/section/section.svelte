@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { getContext, setContext, untrack, type Snippet } from "svelte";
 
   type Props = {
     title?: string;
@@ -35,9 +35,16 @@
     class: className,
     children,
   }: Props = $props();
+
+  // A card inside a card is never drawn: the inner one becomes a part of the outer surface.
+  const SURFACE_KEY = "partyround:section-surface";
+  const insideSurface = getContext<boolean>(SURFACE_KEY) ?? false;
+  const drawnVariant = $derived(insideSurface && variant !== "plain" ? "part" : variant);
+  // A section keeps its variant for its life; its children read it once.
+  setContext(SURFACE_KEY, untrack(() => insideSurface || variant !== "plain"));
 </script>
 
-<section class="section {className ?? ''}" data-slot="section" data-variant={variant}>
+<section class="section {className ?? ''}" data-slot="section" data-variant={drawnVariant}>
   {#if title || actions}
     <header class="section__header">
       {#if media}<span class="section__media">{@render media()}</span>{/if}
@@ -73,6 +80,11 @@
     background: var(--color-fill);
   }
   .section[data-variant="plain"] {
+    padding: 0;
+  }
+  /* A section inside a card: no surface, no padding; its heading and the card's rhythm set it
+     apart. */
+  .section[data-variant="part"] {
     padding: 0;
   }
   .section:has(.section__body[data-body="list"]) {

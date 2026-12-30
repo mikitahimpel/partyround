@@ -19,4 +19,4 @@
   }
 </script>
 
-<SegmentedControl {options} {value} size="sm" label={m.theme_label()} onValueChange={choose} />
+<SegmentedControl {options} {value} size="chrome" label={m.theme_label()} onValueChange={choose} />

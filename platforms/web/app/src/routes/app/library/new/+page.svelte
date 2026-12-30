@@ -72,10 +72,15 @@
     gap: var(--space-3);
   }
 
+  /* The game's picture sits the media inset from the tile's corner, concentric with it. */
+  .game :global(.game-prop) {
+    border-radius: var(--card-media-radius);
+  }
+
   .game {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-3) var(--space-4);
+    padding: var(--card-media-inset) var(--card-media-inset) var(--space-4);
     color: var(--color-foreground);
     font-size: var(--text-title-3);
     font-weight: var(--text-title-3--font-weight);

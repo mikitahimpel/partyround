@@ -1,9 +1,16 @@
 <script lang="ts">
-  import { Copy, Download, Trash2, Upload } from "@lucide/svelte";
+  import { Copy, Download, Ellipsis, Trash2, Upload } from "@lucide/svelte";
   import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import { Field } from "@partyround/ui/field";
   import { Input } from "@partyround/ui/input";
+  import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+  } from "@partyround/ui/menu";
   import { Section } from "@partyround/ui/section";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
   import type { GameModeId } from "@partyround/schema";
@@ -129,28 +136,41 @@
 
   <IssueList {issues} />
 
+  <!-- Save is the editor's one main step; the file and copy actions wait in "…" beside it. -->
   <ActionBar label={m.library_actions_label()}>
     {#snippet secondary()}
-      <Button variant="outline" onclick={() => fileInput?.click()}>
-        <Upload aria-hidden="true" />
-        {m.library_import_json()}
-      </Button>
-      <Button variant="outline" onclick={onExport}>
-        <Download aria-hidden="true" />
-        {m.library_export_json()}
-      </Button>
-      {#if onDuplicate}
-        <Button variant="outline" onclick={onDuplicate}>
-          <Copy aria-hidden="true" />
-          {m.library_duplicate()}
-        </Button>
-      {/if}
-      {#if onDelete}
-        <Button variant="destructive" onclick={onDelete}>
-          <Trash2 aria-hidden="true" />
-          {m.library_delete()}
-        </Button>
-      {/if}
+      <DropdownMenu>
+        <DropdownMenuTrigger>
+          {#snippet child({ props })}
+            <Button {...props} variant="secondary" aria-label={m.library_actions_label()}>
+              <Ellipsis aria-hidden="true" />
+            </Button>
+          {/snippet}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" side="top">
+          <DropdownMenuItem onSelect={() => fileInput?.click()}>
+            <Upload aria-hidden="true" />
+            {m.library_import_json()}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onExport}>
+            <Download aria-hidden="true" />
+            {m.library_export_json()}
+          </DropdownMenuItem>
+          {#if onDuplicate}
+            <DropdownMenuItem onSelect={onDuplicate}>
+              <Copy aria-hidden="true" />
+              {m.library_duplicate()}
+            </DropdownMenuItem>
+          {/if}
+          {#if onDelete}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+              <Trash2 aria-hidden="true" />
+              {m.library_delete()}
+            </DropdownMenuItem>
+          {/if}
+        </DropdownMenuContent>
+      </DropdownMenu>
       <input
         bind:this={fileInput}
         type="file"

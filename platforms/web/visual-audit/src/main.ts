@@ -124,6 +124,14 @@ const program = Effect.gen(function* () {
   yield* fs
     .writeFileString(path.join(reportDir, "report.json"), `${JSON.stringify(report, null, 2)}\n`)
     .pipe(Effect.mapError(fail("write the report")));
+  // The baseline this run would write. Text is a pixel or two wider in Chromium on Linux than on
+  // macOS, so the baseline CI holds the code to is the one CI measured: take it from here.
+  yield* fs
+    .writeFileString(
+      path.join(reportDir, "baseline.json"),
+      formatBaseline(findings, baseline, audited),
+    )
+    .pipe(Effect.mapError(fail("write the baseline candidate")));
 
   if (process.argv.includes("--update-baseline")) {
     yield* fs
