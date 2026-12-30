@@ -38,6 +38,8 @@
   --field-focus-fill: color-mix(in oklch, var(--color-surface-sunken), var(--color-foreground) 6%);
   --pill-radius: var(--radius-full);
   --badge-radius: var(--radius-capsule);
+  /* A game's enamel token is a rounded square; its placeholder takes the same corner. */
+  --mark-radius: 24%;
 
   /* Fields: label, control and help text. */
   --field-gap: var(--space-2);

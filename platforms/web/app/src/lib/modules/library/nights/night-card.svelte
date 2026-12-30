@@ -42,22 +42,27 @@
     padding: var(--card-padding);
     color: var(--color-foreground);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
+    box-shadow: var(--card-elevation);
     transition:
-      border-color var(--duration-fast) var(--ease-standard),
-      background-color var(--duration-fast) var(--ease-standard),
-      transform var(--duration-fast) var(--ease-out);
+      var(--press-release),
+      background-color var(--duration-fast) var(--ease-standard);
   }
 
   .night-card:active {
-    transform: scale(0.99);
+    transform: scale(var(--press-scale-row));
+    transition-duration: var(--duration-press);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .night-card:hover {
       background: var(--color-surface-raised);
-      border-color: var(--color-border-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .night-card:active {
+      transform: none;
     }
   }
 
