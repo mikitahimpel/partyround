@@ -2,6 +2,7 @@ export { everyoneReady, isHostOf, isReadyIn, playersOf } from "./room-players";
 export { default as RoomLobby } from "./room-lobby.svelte";
 export { default as LobbyPhase } from "./lobby-phase.svelte";
 export { default as FinishedPhase } from "./finished-phase.svelte";
+export { getRoomExit, setRoomExit, type RoomExit } from "./room-exit";
 export { default as Podium } from "./podium.svelte";
 export { default as GamePhase } from "./scaffold/game-phase.svelte";
 export { default as GamePhaseHeader } from "./scaffold/game-phase-header.svelte";

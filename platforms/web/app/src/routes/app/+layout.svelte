@@ -4,7 +4,8 @@
   import { page } from "$app/state";
   import Seo from "$lib/components/seo.svelte";
   import { Option } from "effect";
-  import { useAtomAction } from "@partyround/atom-svelte";
+  import { fromAtom, useAtomAction } from "@partyround/atom-svelte";
+  import { credentialsAtom } from "@partyround/client-session";
   import {
     currentCredentials,
     forgetGuest,
@@ -27,8 +28,19 @@
   );
   // A guest who scans a TV's link code is told why it needs an account, not sent away.
   const isLinkTvPath = $derived(page.url.pathname === "/app/link-tv");
-  const canRenderApp = $derived(Boolean(userId) || isGuestRoomPath);
+  const credentials = fromAtom(credentialsAtom);
+  // Guests have rooms to play in, nothing else under /app.
+  const guestOutsideRoom = $derived(
+    isGuest(credentials.current) && !isGuestRoomPath && !isLinkTvPath,
+  );
+  const canRenderApp = $derived(!guestOutsideRoom && (Boolean(userId) || isGuestRoomPath));
   const readSession = useAtomAction(sessionCredentialsAtom);
+
+  // A link inside the app does not mount this layout again, so the guest rule is kept on every
+  // page a guest reaches (a results screen's way out, the browser's back), not only on arrival.
+  $effect(() => {
+    if (userId !== null && guestOutsideRoom) goto(localeHref("/"), { replaceState: true });
+  });
 
   onMount(async () => {
     // An expired guest token would only earn 401s; drop it so the guest can rejoin by name.

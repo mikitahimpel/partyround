@@ -4,7 +4,7 @@
   import { page } from "$app/state";
   import { ArrowRight, CircleAlert } from "@lucide/svelte";
   import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
-  import { causeMessage, signInAtom } from "$lib/core";
+  import { causeMessage, localeHref, signInAtom } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { buildAuthPageHref, normalizeAuthRedirect } from "../auth-intent";
   import { authPageWithQuery, finishAuth } from "../oauth-authorization";
@@ -119,7 +119,7 @@
   {#snippet meta()}
     <span>
       {m.auth_login_signup_prompt()}
-      <a href={signupHref}>{m.auth_login_signup_cta()}</a>
+      <a href={localeHref(signupHref)}>{m.auth_login_signup_cta()}</a>
     </span>
   {/snippet}
 </AuthPanel>
