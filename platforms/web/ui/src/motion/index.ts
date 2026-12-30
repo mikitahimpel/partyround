@@ -1,9 +1,4 @@
-import {
-  springProgress,
-  springs,
-  springSettleMs,
-  type SpringName,
-} from "@partyround/tokens";
+import { springProgress, springs, springSettleMs, type SpringName } from "@partyround/tokens";
 import { prefersReducedMotion } from "svelte/motion";
 import type { TransitionConfig } from "svelte/transition";
 
