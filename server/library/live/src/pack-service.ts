@@ -7,11 +7,15 @@ import {
 } from "@partyround/server-library-contract";
 import { Pack, type CreatePackPayload, type PackDraft } from "@partyround/protocol-library";
 import { imageIdsIn } from "@partyround/game-sdk";
+import { builtInPacks, isBuiltInPackId } from "@partyround/games";
 import type { GameModeId } from "@partyround/schema";
 import { ImageStore } from "@partyround/server-images-contract";
 import { PackRepository } from "./pack-repository";
 
 const TITLE_MAX_LENGTH = 80;
+// Built-in packs belong to no account; this stands in for the owner field every pack has.
+const BUILT_IN_OWNER = "partyround";
+const BUILT_IN_DATE = 0;
 const COPY_SUFFIX = " (copy)";
 
 const copyTitle = (title: string) =>
@@ -29,6 +33,29 @@ export const PackServiceLive = Layer.effect(
     const repository = yield* PackRepository;
     const images = yield* ImageStore;
 
+    // The packs the games ship with, checked once as stored packs; a broken one is a bug.
+    const shipped = yield* Effect.forEach(builtInPacks, (pack) =>
+      assemble({
+        ...pack,
+        ownerId: BUILT_IN_OWNER,
+        source: "built-in",
+        createdAt: BUILT_IN_DATE,
+        updatedAt: BUILT_IN_DATE,
+      }),
+    ).pipe(Effect.orDie);
+
+    const shippedFor = (gameId: GameModeId | undefined) =>
+      shipped.filter((pack) => gameId === undefined || pack.gameId === gameId);
+
+    const refuseBuiltIn = (id: string) =>
+      isBuiltInPackId(id)
+        ? Effect.fail(
+            new LibraryRejectedError({
+              message: "A built-in pack can't be changed; duplicate it to make your own",
+            }),
+          )
+        : Effect.void;
+
     // A pack names only pictures its owner stored, so nobody plays with another user's ids.
     const checkPictures = (ownerId: string, content: unknown) =>
       images.requireOwned(ownerId, imageIdsIn(content)).pipe(
@@ -39,6 +66,8 @@ export const PackServiceLive = Layer.effect(
       );
 
     const get = Effect.fn("PackService.get")(function* (ownerId: string, id: string) {
+      const builtIn = shipped.find((pack) => pack.id === id);
+      if (builtIn !== undefined) return builtIn;
       const pack = yield* repository.findOwned(id, ownerId);
       if (pack === undefined) return yield* new PackNotFoundError({ id });
       return pack;
@@ -48,7 +77,8 @@ export const PackServiceLive = Layer.effect(
       ownerId: string,
       gameId: GameModeId | undefined,
     ) {
-      return yield* repository.listOwned(ownerId, gameId);
+      const owned = yield* repository.listOwned(ownerId, gameId);
+      return [...owned, ...shippedFor(gameId)];
     });
 
     const create = Effect.fn("PackService.create")(function* (
@@ -68,6 +98,7 @@ export const PackServiceLive = Layer.effect(
       id: string,
       draft: PackDraft,
     ) {
+      yield* refuseBuiltIn(id);
       const current = yield* get(ownerId, id);
       if (current.gameId !== draft.gameId) {
         return yield* new LibraryRejectedError({
@@ -83,8 +114,10 @@ export const PackServiceLive = Layer.effect(
       return stored;
     });
 
-    // A pack a game night plays cannot vanish from under it.
+    // A pack a game night plays cannot vanish from under it. A built-in pack is in no account's
+    // library, so there is nothing of the caller's to delete.
     const remove = Effect.fn("PackService.remove")(function* (ownerId: string, id: string) {
+      if (isBuiltInPackId(id)) return yield* new PackNotFoundError({ id });
       yield* get(ownerId, id);
       if (yield* repository.isPlanned(id)) return yield* new PackInUseError({ id });
       yield* repository.remove(id, ownerId);
@@ -93,13 +126,17 @@ export const PackServiceLive = Layer.effect(
     const duplicate = Effect.fn("PackService.duplicate")(function* (ownerId: string, id: string) {
       const original = yield* get(ownerId, id);
       const now = yield* Clock.currentTimeMillis;
+      // A built-in pack becomes the account's own under its name; nothing else bears it there.
+      const builtIn = original.source === "built-in";
       const copy = {
         ...original,
         id: crypto.randomUUID(),
-        title: copyTitle(original.title),
+        ownerId,
+        title: builtIn ? original.title : copyTitle(original.title),
+        source: builtIn ? "manual" : original.source,
         createdAt: now,
         updatedAt: now,
-      };
+      } satisfies Pack;
       return yield* repository.insert(copy);
     });
 

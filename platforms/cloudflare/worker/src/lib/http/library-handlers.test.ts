@@ -6,6 +6,10 @@ import { makeTestApi } from "../../test-support/api-harness";
 import { fakeAiGateway, fakeAiOperations, fakeRoomService } from "../../test-support/fakes";
 import { guestUser, lobbyRoom, otherUser, owner } from "../../test-support/fixtures";
 
+// The games' built-in packs are listed for everyone; these checks are about an account's own.
+const ownedOnly = (packs: ReadonlyArray<{ readonly source: string }>) =>
+  packs.filter((pack) => pack.source !== "built-in");
+
 // The fake room service hands every new room this code.
 const CREATED_CODE = "NEW123";
 
@@ -93,7 +97,7 @@ describe("library over HTTP", () => {
       expect(answer.status).toBe(200);
       expect(answer.body).toMatchObject({ gameId: "quiz", content: { questions: [{ id: "q1" }] } });
       const listed = yield* send({ path: "/packs", userId: owner.id });
-      expect(listed.body).toEqual([]);
+      expect(ownedOnly(listed.body as ReadonlyArray<{ readonly source: string }>)).toEqual([]);
     }),
   );
 

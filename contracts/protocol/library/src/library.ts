@@ -15,8 +15,11 @@ export const PackId = boundedText(1, ID_MAX);
 export const GameNightId = boundedText(1, ID_MAX);
 export const LibraryTitle = boundedText(1, TITLE_MAX);
 
-export const PackSource = Schema.Literals(["manual", "ai", "mcp"]);
+// `built-in` marks a pack a game ships with; an author's pack never claims it.
+export const PackSource = Schema.Literals(["manual", "ai", "mcp", "built-in"]);
 export type PackSource = typeof PackSource.Type;
+export const AuthoredPackSource = PackSource.pick(["manual", "ai", "mcp"]);
+export type AuthoredPackSource = typeof AuthoredPackSource.Type;
 
 const contentOf = <Id extends GameModeId>(gameId: Id) => ({
   gameId: Schema.Literal(gameId),
@@ -43,7 +46,11 @@ const draftFor = <Id extends GameModeId>(gameId: Id) =>
   Schema.Struct({ ...draftFields, ...contentOf(gameId) });
 
 const createFor = <Id extends GameModeId>(gameId: Id) =>
-  Schema.Struct({ ...draftFields, ...contentOf(gameId), source: Schema.optional(PackSource) });
+  Schema.Struct({
+    ...draftFields,
+    ...contentOf(gameId),
+    source: Schema.optional(AuthoredPackSource),
+  });
 
 const packFor = <Id extends GameModeId>(gameId: Id) =>
   Schema.Struct({ ...storedFields, ...draftFields, ...contentOf(gameId) });
