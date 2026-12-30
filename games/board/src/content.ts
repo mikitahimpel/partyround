@@ -21,6 +21,13 @@ export const toConfigure = (content: BoardPackContent): ReadonlyArray<BoardActio
 ];
 
 const QUESTIONS_PER_ROUND = THEMES_PER_ROUND * QUESTIONS_PER_THEME;
+const ROUNDS = 2;
+const FINAL_QUESTIONS = 1;
+// Every set fills both boards and the final, so its size never varies.
+const BOARD_SET_SIZE = {
+  count: QUESTIONS_PER_ROUND * ROUNDS + FINAL_QUESTIONS,
+  unit: "questions",
+} as const;
 
 export const authoringGuide = `A game on a board of themes, led by a host. Players pick a cell
 (a theme and a value), the question appears for everyone, and the first to buzz answers aloud;
@@ -49,5 +56,6 @@ export const BoardContent = defineContent({
   settings: BoardRoundSettings,
   authoringGuide,
   toConfigure,
-  summarize: () => ({ count: QUESTIONS_PER_ROUND * 2 + 1, unit: "questions" }),
+  summarize: () => BOARD_SET_SIZE,
+  fixedSize: BOARD_SET_SIZE,
 });

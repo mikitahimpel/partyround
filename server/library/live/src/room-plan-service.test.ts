@@ -106,6 +106,7 @@ describe("RoomPlanService", () => {
           title: "Pub quiz",
           count: 1,
           unit: "questions",
+          language: "en",
         });
       }),
     ),

@@ -28,6 +28,7 @@
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import { currentCredentials, isGuest, localeHref, renewGuestSession } from "$lib/core";
   import { boardName } from "$lib/modules/game/board/name";
+  import { setRoomExit } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
@@ -59,6 +60,11 @@
   );
   const guest = $derived(isGuest(credentials.current));
   const backHref = $derived(guest ? localeHref("/") : "/app/dashboard");
+  const backLabel = $derived(
+    guest ? m.room_layout_back_home() : m.room_layout_back_to_dashboard(),
+  );
+  // The results screen leaves the room the same way as the back button.
+  setRoomExit(() => ({ href: backHref, label: backLabel }));
   const modeLabel = $derived(roomModeLabel(room?.mode));
 
   const renewGuestToken = useAtomAction(renewGuestTokenAtom);
@@ -105,7 +111,7 @@
   {signal}
   signalLabel={statusLabel}
   {backHref}
-  backLabel={guest ? m.room_layout_back_home() : m.room_layout_back_to_dashboard()}
+  {backLabel}
   statusLabel={m.room_layout_status_aria()}
 >
   {#snippet actions()}

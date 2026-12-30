@@ -93,9 +93,13 @@ export const gameLanguageOf = (stage: GameStage): UiLocale | undefined =>
 
 /**
  * The language a room's screens speak: its game's content language once a game is on screen,
- * the device's own language before that.
+ * the room's own language before that, and the device's when the room does not say.
  */
-export const screenLocaleOf = (stage: RoomStage, device: UiLocale): UiLocale => {
+export const screenLocaleOf = (
+  stage: RoomStage,
+  room: UiLocale | undefined,
+  device: UiLocale,
+): UiLocale => {
   const game = RoomStage.$match(stage, {
     Waiting: () => undefined,
     SwitchingGame: () => undefined,
@@ -104,5 +108,9 @@ export const screenLocaleOf = (stage: RoomStage, device: UiLocale): UiLocale => 
     Playing: ({ game }) => game,
     Finished: ({ game }) => game,
   });
-  return (game === undefined ? undefined : gameLanguageOf(game)) ?? device;
+  return (game === undefined ? undefined : gameLanguageOf(game)) ?? room ?? device;
 };
+
+/** The language of everything on the TV, its own controls included: a room's, else the device's. */
+export const tvLocaleOf = (screen: TvScreen, device: UiLocale): UiLocale =>
+  screen._tag === "InRoom" ? screenLocaleOf(screen.stage, screen.room.language, device) : device;

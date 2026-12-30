@@ -12,6 +12,7 @@ const room = {
   gameTitle: { en: "Quiz", ru: "Викторина" },
   mode: "quiz" as const,
   seatLimit: 8,
+  hostPresents: false,
 };
 const open = ConnectionState.Open();
 const game = gameStageOf("quiz", quizBigScreen, { _tag: "Planning", round: 1, teams: [] });

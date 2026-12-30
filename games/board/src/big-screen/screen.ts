@@ -350,6 +350,7 @@ const gameOverScreen = (view: View<"GameOver">, scene: Scene) => {
       number: index + 1,
       text: `${name}: ${verdictText(verdict.response, scene.locale)}`,
       note: text.verdictNote(verdict.correct, verdict.wager),
+      tone: verdict.correct ? "right" : "wrong",
     };
   });
   return StageScreen.Results({

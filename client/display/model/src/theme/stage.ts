@@ -24,6 +24,10 @@ export const stageColors = {
   danger: tvColors.danger,
 } as const;
 
+/** A result's note: green for a right answer, red for a wrong one. */
+export const resultNoteColor = (tone: "right" | "wrong" | undefined): string =>
+  tone === "wrong" ? stageColors.danger : stageColors.live;
+
 /** Answer faces take the props' own enamel colours, in the order the keys are read out. */
 export const answerColors: ReadonlyArray<string> = ["#2f8f8f", "#e2643f", "#c9962e", "#3c6f9e"];
 

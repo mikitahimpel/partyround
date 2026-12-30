@@ -3,6 +3,7 @@ import { LanguageModel } from "effect/ai";
 import { contents } from "@partyround/games";
 import { Locale } from "@partyround/protocol-http";
 import {
+  briefTopicsFor,
   PackDraft,
   PackInterviewReply,
   type PackInterviewTurn,
@@ -106,7 +107,7 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
     const message = answer.message.trim();
     const choices = cleanChoices(answer.choices);
     if (answer.plan === undefined) {
-      const brief = briefOf(answer.brief, false, game.fixedCount);
+      const brief = briefOf(answer.brief, false, briefTopicsFor(turn.gameId));
       return PackInterviewReply.cases.Reply.make({ message, choices, brief });
     }
     const title = answer.plan.title.trim().slice(0, TITLE_MAX_LENGTH).trim();
@@ -114,7 +115,7 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
     yield* reviewed(game.problems(answer.plan.content, frame), lastTry);
     const content = game.assemble(answer.plan.content, frame, Option.getOrUndefined(previous));
     const plan = yield* checkedDraft({ gameId: turn.gameId, ...frame, content });
-    const brief = briefOf(answer.brief, true, game.fixedCount);
+    const brief = briefOf(answer.brief, true, briefTopicsFor(turn.gameId));
     return PackInterviewReply.cases.Plan.make({ message, choices, brief, plan });
   });
 

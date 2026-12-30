@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import { Effect, Fiber } from "effect";
   import { stageColors } from "@partyround/display-model";
+  import type { UiLocale } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import {
     ChromeEvent,
@@ -18,9 +19,11 @@
   type Props = {
     /** A link shown beside Fullscreen, such as the way out of the demo. */
     exit?: { href: string; label: string };
+    /** The language on the screen, which follows the room rather than the page. */
+    locale: UiLocale;
     children: Snippet;
   };
-  let { exit, children }: Props = $props();
+  let { exit, locale, children }: Props = $props();
 
   let root: HTMLDivElement | undefined = $state();
   let chrome: ChromeState = $state(initialChrome(Date.now()));
@@ -81,7 +84,7 @@
       <a class="control" href={exit.href}>{exit.label}</a>
     {/if}
     <button class="control" type="button" onclick={toggle}>
-      {fullscreen ? m.display_fullscreen_exit() : m.display_fullscreen_enter()}
+      {fullscreen ? m.display_fullscreen_exit({}, { locale }) : m.display_fullscreen_enter({}, { locale })}
       <kbd>F</kbd>
     </button>
   </div>

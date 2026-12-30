@@ -6,6 +6,7 @@ import {
   type DisplayScreen as SessionScreen,
 } from "@partyround/client-session";
 import type { RoomState } from "@partyround/game-sdk";
+import { gameFor } from "@partyround/games";
 import type { Localized, Room } from "@partyround/schema";
 
 import type { DisplayLinks } from "./links.ts";
@@ -30,13 +31,28 @@ export const screenOfPairing = (pairing: PairingState, screens: PairingScreens):
     Revoked: () => TvScreen.Revoked(),
   });
 
+// A host who only presents sits in the room but not in a player's seat.
+const HOST_SEAT = 1;
+
+const seatsOf = (room: Room) => {
+  const hostPresents = gameFor(room.mode).host === "presents";
+  const seatLimit = hostPresents ? room.maxPlayers - HOST_SEAT : room.maxPlayers;
+  return { seatLimit, hostPresents };
+};
+
+const languageOf = (room: Room) => {
+  const language = room.settings.pack?.language ?? room.settings.language;
+  return language === undefined ? {} : { language };
+};
+
 export const roomCardOf = (links: DisplayLinks, room: Room, gameTitle: Localized): RoomCard => ({
   name: room.name,
   code: room.code,
   joinUrl: links.joinUrlOf(room.code),
   gameTitle,
   mode: room.mode,
-  seatLimit: room.maxPlayers,
+  ...seatsOf(room),
+  ...languageOf(room),
 });
 
 export const stageOfRoom = <View>(

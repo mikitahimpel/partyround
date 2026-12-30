@@ -6,7 +6,14 @@
     stageColors,
     type Seats,
   } from "@partyround/display-model";
-  import { hostOf, SeatSlot, seatSlotsOf, type RoomCard } from "@partyround/client-display";
+  import {
+    hostOf,
+    playerSeatsOf,
+    SeatSlot,
+    seatSlotsOf,
+    type RoomCard,
+  } from "@partyround/client-display";
+  import type { UiLocale } from "@partyround/schema";
   import Eyebrow from "../kit/eyebrow.svelte";
   import HeroCard from "../kit/hero-card.svelte";
   import { itemIn } from "../kit/motion";
@@ -20,9 +27,12 @@
   const CODE_TRACKING = 6;
   const BADGE_COUNT_SIZE = 56;
 
-  let { room, seats }: { room: RoomCard; seats: Seats } = $props();
+  let { room, seats, locale }: { room: RoomCard; seats: Seats; locale: UiLocale } = $props();
 
-  const slots = $derived(seatSlotsOf(seats, room.seatLimit));
+  // The screen speaks the room's language, which may differ from the page's.
+  const inRoom = $derived({ locale });
+  const players = $derived(playerSeatsOf(seats, room.hostPresents));
+  const slots = $derived(seatSlotsOf(players, room.seatLimit));
   // A six-letter room code shrinks to stay on one line beside the QR code.
   const codeSize = $derived(
     fitCodeSize({
@@ -42,13 +52,13 @@
     style="border-color: {stageColors.cardBorder}; background: {stageColors.cardSunken}"
   >
     <StageText role="eyebrow" color={stageColors.textMuted}>
-      {m.display_lobby_seats_taken()}
+      {m.display_lobby_seats_taken({}, inRoom)}
     </StageText>
     <StageText
       role="title"
       style="font-size: {BADGE_COUNT_SIZE}px; line-height: {BADGE_COUNT_SIZE * 1.1}px"
     >
-      {seats.length}
+      {players.length}
       <StageText role="title" inline color={stageColors.textFaint}>/ {room.seatLimit}</StageText>
     </StageText>
   </div>
@@ -58,12 +68,12 @@
 <div class="stage">
   <div class="top">
     <div class="copy">
-      <Eyebrow label={m.display_lobby_live()} dot={stageColors.live} />
-      <StageText role="headline" style="white-space: pre-line">{m.display_lobby_headline()}</StageText>
+      <Eyebrow label={m.display_lobby_live({}, inRoom)} dot={stageColors.live} />
+      <StageText role="headline" style="white-space: pre-line">{m.display_lobby_headline({}, inRoom)}</StageText>
       <div class="join">
         <div class="code-column">
           <StageText role="body" color={stageColors.textMuted}>
-            {m.display_lobby_code_at({ host: hostOf(room.joinUrl) })}
+            {m.display_lobby_code_at({ host: hostOf(room.joinUrl) }, inRoom)}
           </StageText>
           <StageText
             role="hero"
@@ -75,7 +85,7 @@
             {room.code}
           </StageText>
         </div>
-        <QrPlate value={room.joinUrl} size={QR_SIZE} label={m.display_lobby_qr_label({ code: room.code })} />
+        <QrPlate value={room.joinUrl} size={QR_SIZE} label={m.display_lobby_qr_label({ code: room.code }, inRoom)} />
       </div>
     </div>
     <HeroCard prop="game-room-hero" badge={seatsTaken} />
@@ -90,14 +100,14 @@
             away={slot.seat.presence === "offline"}
           />
         {:else if slot._tag === "Open"}
-          <SeatChip label={m.display_lobby_open_seat()} />
+          <SeatChip label={m.display_lobby_open_seat({}, inRoom)} />
         {:else}
-          <SeatChip label={m.display_lobby_more({ count: slot.count })} />
+          <SeatChip label={m.display_lobby_more({ count: slot.count }, inRoom)} />
         {/if}
       </div>
     {/each}
     <StageText role="body" color={stageColors.textMuted} style="margin-left: auto">
-      The host starts when everyone is in
+      {m.display_lobby_host_starts({}, inRoom)}
     </StageText>
   </div>
 </div>

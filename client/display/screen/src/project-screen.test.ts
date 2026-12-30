@@ -8,7 +8,9 @@ import {
 import type { QuizView } from "@partyround/game-quiz";
 import { demoSeats } from "@partyround/display-model";
 
-import { screenOfPairing, screenOfSession, stageOfRoom } from "./project-screen.ts";
+import type { Room } from "@partyround/schema";
+import { linksOf } from "./links.ts";
+import { roomCardOf, screenOfPairing, screenOfSession, stageOfRoom } from "./project-screen.ts";
 import { quizBigScreen } from "@partyround/game-quiz";
 import { gameStageOf, RoomStage, TvScreen } from "./tv-screen.ts";
 
@@ -20,6 +22,7 @@ const room = {
   gameTitle: { en: "Quiz", ru: "Викторина" },
   mode: "quiz" as const,
   seatLimit: 8,
+  hostPresents: false,
 };
 const planning: QuizView = { _tag: "Planning", round: 1, teams: [] };
 const toGame = (view: QuizView) => gameStageOf("quiz", quizBigScreen, view);
@@ -100,5 +103,42 @@ describe("screen projection", () => {
     };
     const screen = screenOfSession(room, switched, toGame);
     expect(screen._tag === "InRoom" && screen.stage._tag).toBe("SwitchingGame");
+  });
+});
+
+describe("roomCardOf", () => {
+  const links = linksOf("https://p.test");
+  const title = { en: "Board", ru: "Табло" };
+  const stored: Room = {
+    id: "r1",
+    code: "ABCD",
+    name: "Friday",
+    mode: "board",
+    status: "open",
+    maxPlayers: 9,
+    createdBy: "u1",
+    coverImageUrl: null,
+    settings: { maxPlayers: 9, language: "ru" },
+  };
+  const pack = { packId: "p1", title: "Pub", count: 51, unit: "questions" };
+
+  it("counts a presenting host out of the players' seats", () => {
+    expect(roomCardOf(links, stored, title)).toMatchObject({
+      seatLimit: 8,
+      hostPresents: true,
+    });
+    const quiz = roomCardOf(links, { ...stored, mode: "quiz" }, title);
+    expect(quiz).toMatchObject({ seatLimit: 9, hostPresents: false });
+  });
+
+  it("speaks the loaded pack's language, else the host's", () => {
+    expect(roomCardOf(links, stored, title).language).toBe("ru");
+    const withPack = {
+      ...stored,
+      settings: { ...stored.settings, pack: { ...pack, language: "en" as const } },
+    };
+    expect(roomCardOf(links, withPack, title).language).toBe("en");
+    const unnamed = { ...stored, settings: { maxPlayers: 9 } };
+    expect(roomCardOf(links, unnamed, title).language).toBeUndefined();
   });
 });

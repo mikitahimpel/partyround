@@ -3,7 +3,7 @@
   import {
     boardRows,
     rankedRows,
-    stageColors,
+    resultNoteColor,    stageColors,
     standingsBoard,
     type Seats,
   } from "@partyround/display-model";
@@ -46,7 +46,7 @@
             {row.number}
           </StageText>
           <StageText role="body" lines={1} style="flex: 1">{row.text}</StageText>
-          <StageText role="body" color={stageColors.live}>{row.note}</StageText>
+          <StageText role="body" color={resultNoteColor(row.tone)}>{row.note}</StageText>
         </div>
       {/each}
     </div>

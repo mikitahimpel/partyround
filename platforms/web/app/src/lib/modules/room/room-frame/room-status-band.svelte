@@ -48,9 +48,11 @@
     <h1 class="room-band__name" title={name}>{name}</h1>
     <p class="room-band__meta">
       {#each meta as item, index (index)}
-        {#if index > 0}<span class="room-band__sep" aria-hidden="true">·</span
-          ><span class="room-band__spoken-sep">, </span>{/if}
-        <span>{item}</span>
+        <span class="room-band__item"
+          >{#if index > 0}<span class="room-band__sep">, </span>{/if}<span
+            class="room-band__item-text">{item}</span
+          ></span
+        >
       {/each}
     </p>
   </div>
@@ -111,19 +113,46 @@
     white-space: nowrap;
   }
 
-  .room-band__sep {
-    margin-inline: var(--space-1_5);
-    color: var(--color-foreground-subtle);
+  /* Items too wide for one line move to the next one whole; a single item still too wide ends in
+     an ellipsis. Each item after the first draws its dot in the gap before it, so the dot of an
+     item that starts a line falls outside the box and is clipped. */
+  .room-band__meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--room-band-sep-gap);
+    /* rem, not em: the separator that reads it has no font size of its own. */
+    --room-band-sep-gap: calc(var(--space-1_5) * 2 + 0.25rem);
   }
 
-  /* Read aloud in place of the dot, so the items do not run together. */
-  .room-band__spoken-sep {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+  .room-band__item {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .room-band__item-text {
+    display: block;
     overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* A comma for screen readers and copied text, drawn as a silent dot that takes no room. */
+  .room-band__sep {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    width: var(--room-band-sep-gap);
+    font-size: 0;
+    line-height: 0;
+    text-align: center;
+  }
+
+  .room-band__sep::before {
+    content: "·" / "";
+    display: block;
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-callout);
+    line-height: var(--text-callout--line-height);
   }
 
   .room-band__actions {

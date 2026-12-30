@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { demoSeats } from "@partyround/display-model";
 
-import { seatSlotsOf } from "./lobby-seats.ts";
+import { playerSeatsOf, seatSlotsOf } from "./lobby-seats.ts";
 
 const tags = (count: number, limit: number) =>
   seatSlotsOf(demoSeats.slice(0, count), limit).map((slot) =>
@@ -26,5 +26,15 @@ describe("seatSlotsOf", () => {
     expect(slots).toEqual(["Taken", "Taken", "Taken", "Taken", "More"]);
     const more = seatSlotsOf(crowd, 12).at(-1);
     expect(more?._tag === "More" && more.count).toBe(6);
+  });
+});
+
+describe("playerSeatsOf", () => {
+  const host = { ...demoSeats[0]!, role: "host" as const };
+  const seats = [host, ...demoSeats.slice(1, 3)];
+
+  it("leaves out a host who only presents, and keeps one who plays", () => {
+    expect(playerSeatsOf(seats, true).map((seat) => seat.role)).toEqual(["guest", "guest"]);
+    expect(playerSeatsOf(seats, false)).toHaveLength(3);
   });
 });

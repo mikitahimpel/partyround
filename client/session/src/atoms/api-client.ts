@@ -12,8 +12,21 @@ const withToken = (credentials: Option.Option<Credentials>) => {
 };
 
 // A request that never answers (a stalled connection) would leave its action running forever.
-// Drawing a picture is the slowest call and takes up to about 20 seconds.
+// Drawing a picture takes up to about 20 seconds.
 export const REQUEST_TIMEOUT_MS = 30_000;
+// Writing a pack is the slowest call: a full Board set takes the model about 30 seconds, and a
+// plan the server rejects is written a second time. Cloudflare drops a request at 100 seconds.
+export const PACK_WRITING_TIMEOUT_MS = 90_000;
+const PACK_WRITING_PATHS = ["/packs/interview", "/packs/generate"];
+
+const urlOf = (input: RequestInfo | URL) => (input instanceof Request ? input.url : String(input));
+
+/** How long a request may take: pack writing gets longer than every other call. */
+export const timeoutFor = (input: RequestInfo | URL) => {
+  const path = new URL(urlOf(input), "http://local.invalid").pathname;
+  const writesPack = PACK_WRITING_PATHS.some((suffix) => path.endsWith(suffix));
+  return writesPack ? PACK_WRITING_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+};
 
 /** `fetch` that gives up after `timeoutMs`, alongside the caller's own abort signal. */
 export const fetchWithTimeout =
@@ -27,7 +40,9 @@ export const fetchWithTimeout =
 const fetchTransport = Layer.mergeAll(
   FetchHttpClient.layer,
   Layer.succeed(FetchHttpClient.RequestInit, { credentials: "include" }),
-  Layer.succeed(FetchHttpClient.Fetch, fetchWithTimeout(REQUEST_TIMEOUT_MS)),
+  Layer.succeed(FetchHttpClient.Fetch, (input, init) =>
+    fetchWithTimeout(timeoutFor(input))(input, init),
+  ),
 );
 
 // The transport is an atom so a host or a test can swap the fetch it runs on.

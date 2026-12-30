@@ -38,6 +38,8 @@ const room = ({ title, mode }: DisplayedGame): RoomCard => ({
   gameTitle: title,
   mode,
   seatLimit: DEMO_SEAT_LIMIT,
+  // The demo seats only players.
+  hostPresents: false,
 });
 
 const open = ConnectionState.Open();

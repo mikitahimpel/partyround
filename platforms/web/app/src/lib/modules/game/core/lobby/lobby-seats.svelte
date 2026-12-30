@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Check } from "@lucide/svelte";
-  import type { LobbySeat } from "@partyround/client-session";
+  import type { LobbyPlayer, LobbySeat } from "@partyround/client-session";
   import { PlayerAvatar } from "@partyround/ui/avatar";
   import * as m from "$lib/paraglide/messages";
 
@@ -11,6 +11,13 @@
   };
 
   let { seats, open }: Props = $props();
+
+  // A host who only presents is never ready or waiting, so a screen reader names their role.
+  function seatLabel(seat: LobbyPlayer) {
+    const name = { name: seat.name };
+    if (seat.presents) return m.lobby_seat_host_aria(name);
+    return seat.isReady ? m.lobby_seat_ready_aria(name) : m.lobby_seat_waiting_aria(name);
+  }
 </script>
 
 <!-- One grid: the players, then a dashed circle per open seat. On a phone the open seats give
@@ -20,9 +27,7 @@
     {#if seat._tag === "Player"}
       <li
         class="seat"
-        aria-label={seat.isReady
-          ? m.lobby_seat_ready_aria({ name: seat.name })
-          : m.lobby_seat_waiting_aria({ name: seat.name })}
+        aria-label={seatLabel(seat)}
       >
         <span class="seat__avatar" aria-hidden="true">
           <PlayerAvatar name={seat.name} size="lg" />

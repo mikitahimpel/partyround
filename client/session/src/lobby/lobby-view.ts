@@ -9,6 +9,8 @@ export const LobbySeat = Schema.TaggedUnion({
     isYou: Schema.Boolean,
     isHost: Schema.Boolean,
     isReady: Schema.Boolean,
+    // A host who only presents: seated, but never ready or waiting like a player.
+    presents: Schema.Boolean,
   },
   Open: { index: Schema.Number },
 });
@@ -60,13 +62,14 @@ export interface LobbyView {
 const { Player, Open } = LobbySeat.cases;
 const statusCase = LobbyStatus.cases;
 
-const playerOf = (seat: Seat, viewerId: string): LobbyPlayer =>
+const playerOf = (seat: Seat, viewerId: string, lineup: Lineup): LobbyPlayer =>
   Player.make({
     playerId: seat.playerId,
     name: seat.name,
     isYou: seat.playerId === viewerId,
     isHost: seat.role === "host",
     isReady: seat.readiness === "ready",
+    presents: seat.role === "host" && lineup.host === "presents",
   });
 
 const waitingFor = (others: ReadonlyArray<LobbyPlayer>): LobbyStatus => {
@@ -101,7 +104,9 @@ const isPlaying = (lineup: Lineup) => (seat: LobbyPlayer) =>
   lineup.host === "plays" || !seat.isHost;
 
 export const lobbyView = (input: LobbyInput): LobbyView => {
-  const seated = onlineSeats(input.seats).map((seat) => playerOf(seat, input.viewerId));
+  const seated = onlineSeats(input.seats).map((seat) =>
+    playerOf(seat, input.viewerId, input.lineup),
+  );
   const players = seated.filter(isPlaying(input.lineup));
   const viewer = players.find((player) => player.isYou);
   // A room without a cap still shows the players who came.
