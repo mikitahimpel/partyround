@@ -25,7 +25,7 @@
     display: flex;
     align-items: center;
     min-height: var(--space-7);
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-3);
     color: var(--color-foreground-subtle);
     font-size: var(--text-caption);
     font-weight: var(--text-caption--font-weight);

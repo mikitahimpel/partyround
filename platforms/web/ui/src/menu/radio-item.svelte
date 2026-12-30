@@ -35,8 +35,9 @@
     user-select: none;
     align-items: center;
     gap: var(--space-2);
-    border-radius: calc(var(--radius-lg) - var(--space-1));
-    padding: var(--space-1_5) var(--space-2) var(--space-1_5) var(--space-8);
+    border-radius: var(--menu-item-radius);
+    min-height: var(--menu-item-height);
+    padding: 0 var(--space-3) 0 var(--space-9);
     font-size: var(--text-callout);
     outline: none;
   }
@@ -59,7 +60,7 @@
   :global(.ui-dropdown-radio-icon) {
     pointer-events: none;
     position: absolute;
-    left: var(--space-2);
+    left: var(--space-3);
     display: flex;
     width: var(--space-3_5);
     height: var(--space-3_5);

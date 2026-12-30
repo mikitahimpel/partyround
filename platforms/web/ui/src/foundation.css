@@ -45,6 +45,13 @@
   --field-focus-fill: color-mix(in oklch, var(--color-surface-sunken), var(--color-foreground) 6%);
   --pill-radius: var(--radius-full);
   --badge-radius: var(--radius-capsule);
+  /* Menus, lists and palettes: an item sits `--menu-inset` from every edge of its menu, its
+     highlight's corner is the menu's less that inset (concentric), and every item is one
+     row tall. A selected item's mark is its own glyph, apart from the highlight. */
+  --menu-radius: var(--card-nested-radius);
+  --menu-inset: var(--space-1_5);
+  --menu-item-radius: calc(var(--menu-radius) - var(--menu-inset));
+  --menu-item-height: var(--space-9);
   /* A game's enamel token is a rounded square; its placeholder takes the same corner. */
   --mark-radius: 24%;
 
@@ -106,6 +113,7 @@
 @media (pointer: coarse) {
   :root {
     --control-height-md: var(--space-11);
+    --menu-item-height: var(--control-height-md);
     --chrome-control-height: var(--control-height-md);
   }
 }

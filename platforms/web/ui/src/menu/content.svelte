@@ -29,8 +29,8 @@
     min-width: 12rem;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: var(--space-1);
-    border-radius: var(--card-nested-radius);
+    padding: var(--menu-inset);
+    border-radius: var(--menu-radius);
     background: var(--color-surface-raised);
     color: var(--color-foreground);
     box-shadow: var(--card-elevation-hero);

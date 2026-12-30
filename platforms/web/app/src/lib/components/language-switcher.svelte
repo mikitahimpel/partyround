@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Languages } from "@lucide/svelte";
+  import { Check, Languages } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import {
     DropdownMenu,
@@ -55,6 +55,9 @@
       >
         <span class="lang-switcher__code">{codes[locale]}</span>
         <span>{labels[locale]}</span>
+        {#if locale === current}
+          <Check class="lang-switcher__check" aria-hidden="true" />
+        {/if}
       </DropdownMenuItem>
     {/each}
   </DropdownMenuContent>
@@ -76,8 +79,10 @@
   :global(.lang-switcher__menu) {
     min-width: 10rem;
   }
-  :global(.lang-switcher__option[aria-current="true"]) {
-    font-weight: var(--font-semibold);
+  /* The chosen language carries a check on the trailing edge, apart from the highlight. */
+  :global(.lang-switcher__check) {
+    margin-left: auto;
+    color: var(--color-foreground) !important;
   }
   .lang-switcher__code {
     font-size: var(--text-xs);

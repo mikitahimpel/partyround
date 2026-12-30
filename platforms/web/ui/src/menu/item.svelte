@@ -30,9 +30,9 @@
     user-select: none;
     align-items: center;
     gap: var(--space-2);
-    border-radius: calc(var(--radius-lg) - var(--space-1));
-    min-height: var(--space-8);
-    padding: 0 var(--space-2);
+    border-radius: var(--menu-item-radius);
+    min-height: var(--menu-item-height);
+    padding: 0 var(--space-3);
     font-size: var(--text-callout);
     outline: none;
   }
