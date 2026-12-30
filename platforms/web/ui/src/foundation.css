@@ -8,6 +8,9 @@
   /* Controls (buttons, inputs, selects, segmented tracks). Every control is a capsule at every
      size, so controls side by side always match; a multi-line field takes `--field-radius`. */
   --control-height-sm: var(--space-7);
+  /* Every control and badge in a header bar (the app's, a page's, a room's) stands this
+     tall, so neighbours line up; a finger gets the full control height. */
+  --chrome-control-height: var(--space-8);
   --control-height-md: var(--space-9);
   --control-height-lg: var(--space-11);
   --control-radius: var(--radius-capsule);
@@ -99,6 +102,7 @@
 @media (pointer: coarse) {
   :root {
     --control-height-md: var(--space-11);
+    --chrome-control-height: var(--control-height-md);
   }
 }
 

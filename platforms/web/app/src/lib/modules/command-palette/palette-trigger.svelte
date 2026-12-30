@@ -35,9 +35,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    height: var(--space-8);
-    padding: 0 var(--space-1_5) 0 var(--space-2_5);
-    border: 1px solid var(--color-border);
+    height: var(--chrome-control-height);
+    padding: 0 var(--space-1_5) 0 var(--space-3);
     border-radius: var(--control-radius);
     background: var(--color-fill);
     color: var(--color-foreground-muted);
@@ -56,7 +55,7 @@
   }
 
   .palette-trigger:active {
-    transform: scale(0.97);
+    transform: scale(var(--press-scale));
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -69,12 +68,6 @@
   .palette-trigger__label {
     min-width: 7rem;
     text-align: left;
-  }
-
-  @media (pointer: coarse) {
-    .palette-trigger {
-      height: var(--control-height-md);
-    }
   }
 
   @media (max-width: 767px) {
