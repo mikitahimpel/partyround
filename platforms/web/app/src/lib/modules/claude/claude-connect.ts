@@ -20,6 +20,7 @@ export const webConnectSteps = (): ReadonlyArray<string> => [
 
 export const examplePrompts = (): ReadonlyArray<string> => [
   m.claude_ask_1(),
+  m.claude_ask_topic_grid(),
   m.claude_ask_2(),
   m.claude_ask_3(),
   m.claude_ask_4(),

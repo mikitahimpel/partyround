@@ -3,7 +3,7 @@ import { gameCatalog } from "$lib/modules/game-catalog";
 export interface SitemapRoute {
   readonly path: string;
   readonly priority: string;
-  readonly changefreq: "weekly" | "yearly";
+  readonly changefreq: "weekly" | "monthly" | "yearly";
 }
 
 const GAME_PAGE_PRIORITY = "0.8";
