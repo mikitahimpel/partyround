@@ -10,6 +10,7 @@
   import { Mark } from "$lib/components/mark";
   import * as m from "$lib/paraglide/messages";
   import type { EditorDraft, FieldIssue } from "../pack-draft";
+  import BoardFields from "./board-fields.svelte";
   import DeckFields from "./deck-fields.svelte";
   import GeneratePanel from "./generate-panel.svelte";
   import IssueList from "./issue-list.svelte";
@@ -58,6 +59,7 @@
     quiz: m.library_section_content_quiz,
     "who-am-i": m.library_section_content_who_am_i,
     signal: m.library_section_content_signal,
+    board: m.library_section_content_board,
   };
 
   let fileInput: HTMLInputElement | undefined = $state();
@@ -119,6 +121,8 @@
         <Section title={CONTENT_TITLES[draft.gameId]()}>
           {#if draft.gameId === "who-am-i"}
             <RolesFields bind:content={draft.content as never} />
+          {:else if draft.gameId === "board"}
+            <BoardFields bind:content={draft.content as never} />
           {:else}
             <DeckFields bind:content={draft.content as never} language={draft.language} />
           {/if}

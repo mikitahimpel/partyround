@@ -19,6 +19,7 @@
     quiz: 12,
     "who-am-i": 20,
     signal: undefined,
+    board: undefined,
   };
 
   let topic = $state("");
@@ -66,7 +67,7 @@
           />
         {/snippet}
       </Field>
-      {#if gameId !== "signal"}
+      {#if DEFAULT_SIZES[gameId] !== undefined}
         <Field id="generate-size" label={m.library_generate_size_label()} class="generate__size">
           {#snippet children(attributes)}
             <Input

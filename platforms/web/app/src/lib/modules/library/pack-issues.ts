@@ -26,6 +26,8 @@ const LIST_NOUNS: Record<string, Noun> = {
   options: m.library_noun_option,
   correctAnswers: m.library_noun_answer,
   pictures: m.library_noun_picture,
+  themes: m.library_noun_theme,
+  rounds: m.library_noun_round,
 };
 
 const nounFor = (path: IssuePath, count: number) => {
@@ -153,6 +155,9 @@ const SEGMENT_LABELS: Record<string, Label> = {
   theme: m.library_field_theme,
   explanation: m.library_field_explanation,
   image: m.library_field_picture,
+  answer: m.library_field_answer,
+  final: m.library_field_final,
+  special: m.library_field_special,
 };
 
 // A list's label goes with an item's number ("Question 3"); a list as a whole is named by the
@@ -165,10 +170,12 @@ const ITEM_LABELS: Record<string, Label> = {
   candidates: m.library_field_candidate,
   clues: m.library_field_clue,
   pictures: m.library_field_picture,
+  rounds: m.library_field_round,
+  themes: m.library_field_theme,
 };
 
 // Wrappers every pack has; naming them would only add noise.
-const SILENT_SEGMENTS = new Set(["content", "deck"]);
+const SILENT_SEGMENTS = new Set(["content", "deck", "set"]);
 
 const labelAt = (path: IssuePath, index: number): string | undefined => {
   const segment = path[index];

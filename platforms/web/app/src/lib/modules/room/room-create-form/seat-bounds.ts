@@ -1,3 +1,4 @@
+import { MAX_PLAYERS as BOARD_MAX, MIN_PLAYERS as BOARD_MIN } from "@partyround/game-board";
 import { MAX_PLAYERS as SIGNAL_MAX, MIN_PLAYERS as SIGNAL_MIN } from "@partyround/game-signal";
 import type { GameModeId } from "@partyround/schema";
 
@@ -12,6 +13,7 @@ const BOUNDS: Readonly<Record<GameModeId, SeatBounds>> = {
   "who-am-i": DEFAULT_BOUNDS,
   quiz: DEFAULT_BOUNDS,
   signal: { min: SIGNAL_MIN, max: SIGNAL_MAX },
+  board: { min: BOARD_MIN, max: BOARD_MAX },
 };
 
 export const seatBoundsFor = (mode: GameModeId) => BOUNDS[mode];

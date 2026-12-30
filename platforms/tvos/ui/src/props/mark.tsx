@@ -3,6 +3,7 @@
 /// <reference path="./assets.d.ts" />
 import { Image, type ImageSourcePropType } from "react-native";
 
+import board from "@partyround/display-model/assets/marks/board.webp";
 import partyround from "@partyround/display-model/assets/marks/partyround.webp";
 import quiz from "@partyround/display-model/assets/marks/quiz.webp";
 import signal from "@partyround/display-model/assets/marks/signal.webp";
@@ -14,6 +15,7 @@ const markImages: Readonly<Record<MarkName, ImageSourcePropType>> = {
   "who-am-i": whoAmI,
   quiz,
   signal,
+  board,
   partyround,
 };
 

@@ -52,7 +52,7 @@ client/                         frontend logic, no UI framework
 games/                          pure game packages: no I/O, no UI framework
   sdk                           GameDefinition, room lifecycle, protocol builders, pack content,
                                 screen primitives, demo seats
-  quiz  who-am-i  signal        rules, packs, rulebook, player views, big screen
+  quiz  who-am-i  signal  board rules, packs, rulebook, player views, big screen
   registry                      the one table of games                          @partyround/games
 
 platforms/                      everything that touches a platform

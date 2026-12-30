@@ -1,5 +1,6 @@
 import type { GameDefinition } from "@partyround/game-sdk";
 import type { BigScreen, TaggedView } from "@partyround/game-sdk/screen";
+import { boardBigScreen } from "@partyround/game-board";
 import { quizBigScreen } from "@partyround/game-quiz";
 import { signalBigScreen } from "@partyround/game-signal";
 import { whoAmIBigScreen } from "@partyround/game-who-am-i";
@@ -39,4 +40,5 @@ export const bigScreens: { readonly [Id in GameModeId]: BigScreenEntry } = {
   quiz: entry("quiz", games.quiz, quizBigScreen),
   "who-am-i": entry("who-am-i", games["who-am-i"], whoAmIBigScreen),
   signal: entry("signal", games.signal, signalBigScreen),
+  board: entry("board", games.board, boardBigScreen),
 };

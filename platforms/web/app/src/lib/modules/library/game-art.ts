@@ -1,4 +1,5 @@
 import type { GameModeId } from "@partyround/schema";
+import { boardName } from "$lib/modules/game/board";
 import * as m from "$lib/paraglide/messages";
 
 export interface GameArt {
@@ -13,6 +14,7 @@ export const GAME_ART: Record<GameModeId, GameArt> = {
   },
   quiz: { image: "/images/props/quiz-podium-stage-cutout.png", label: m.room_layout_mode_quiz },
   signal: { image: "/images/props/signal-board.svg", label: m.room_layout_mode_signal },
+  board: { image: "/images/props/board-grid.svg", label: boardName },
 };
 
 export const gameLabel = (gameId: GameModeId) => GAME_ART[gameId].label();

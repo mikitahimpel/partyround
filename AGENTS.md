@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-"PartyRound" — a multiplayer party game platform (currently "Who Am I" and Quiz modes). Full-stack TypeScript monorepo deployed on Cloudflare.
+"PartyRound" — a multiplayer party game platform (Who Am I, Quiz, Signal and Board). Full-stack TypeScript monorepo deployed on Cloudflare.
 
 ## Tech Stack
 
@@ -25,7 +25,7 @@ package or an import across packages. `tools/dependency-rules` enforces the rule
 contracts/   schema, tokens, protocol/<feature> (HttpApi groups), protocol/api (PartyRoundApi)
 server/      db, <feature>/contract + <feature>/live (room, library, images, ai), display, auth, mcp
 client/      session (atoms, RoomSocket), display/{model,screen,games/<id>}
-games/       sdk, quiz, who-am-i, signal, registry
+games/       sdk, quiz, who-am-i, signal, board, registry
 platforms/   cloudflare/{worker,deploy}, web/{app,ui,atom-svelte}, tvos/{app,ui,games,release}
 tools/       dependency-rules
 ```

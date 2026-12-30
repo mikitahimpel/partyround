@@ -51,9 +51,11 @@ export const RoundInput = Schema.Union([
   savedRoundFor("who-am-i"),
   savedRoundFor("quiz"),
   savedRoundFor("signal"),
+  savedRoundFor("board"),
   newPackRoundFor("who-am-i"),
   newPackRoundFor("quiz"),
   newPackRoundFor("signal"),
+  newPackRoundFor("board"),
 ]).annotate({ description: "A saved pack by packId, or a new pack inline under newPack" });
 export type RoundInput = typeof RoundInput.Type;
 

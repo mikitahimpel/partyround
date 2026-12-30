@@ -70,4 +70,22 @@ describe("pack issues in the author's words", () => {
     expect(describePath(["content", "deck", "title"])).toBe("Deck name");
     expect(describePath(["content", "deck", "candidates"])).toBe("");
   });
+
+  it("names the round, theme and question of a board cell left blank", () => {
+    const draft = { ...emptyDraft("board", "en"), title: "Pub night" };
+    const set = draft.content.set as {
+      rounds: Array<{ themes: Array<{ title: string; questions: Array<object> }> }>;
+      final: object;
+    };
+    set.rounds.forEach((round, roundIndex) =>
+      round.themes.forEach((theme, themeIndex) => {
+        theme.title = `T${roundIndex}${themeIndex}`;
+        theme.questions = theme.questions.map(() => ({ question: "Q?", answer: "A" }));
+      }),
+    );
+    set.final = { theme: "F", question: "Q?", answer: "A" };
+    const first = set.rounds[0]?.themes[2]?.questions as Array<{ answer: string }>;
+    first[3] = { ...first[3], answer: "" } as { answer: string };
+    expect(shown(draft)).toEqual([["Round 1 · Theme 3 · Question 4 · Answer", "Fill this in"]]);
+  });
 });

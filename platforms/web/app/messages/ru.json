@@ -1274,5 +1274,53 @@
   "lobby_setup_close": "Закрыть",
   "pack_language_en": "Английский",
   "pack_language_ru": "Русский",
-  "library_plan_see_all": "Показать все ({count})"
+  "library_plan_see_all": "Показать все ({count})",
+  "library_section_content_board": "Вопросы",
+  "library_interview_step_board_1": "Выбираю темы…",
+  "library_interview_step_board_2": "Пишу вопросы от простых к сложным…",
+  "library_interview_step_board_3": "Проверяю ответы…",
+  "library_plan_board_hint": "Темы каждого раунда, вопросы от самых дешёвых. Игроки ответов не видят.",
+  "library_plan_board_final": "Финал",
+  "library_board_hint": "В каждой теме пять вопросов, от простого к сложному. Ответы видит только ведущий.",
+  "library_board_round_title": "Раунд {number} · {values}",
+  "library_board_theme_label": "Тема {number}",
+  "library_board_theme_placeholder": "Планеты",
+  "library_board_question_label": "Тема {theme}, вопрос за {value}",
+  "library_board_answer_label": "Тема {theme}, ответ за {value}",
+  "library_board_question_placeholder": "Вопрос, как его прочитает ведущий",
+  "library_board_answer_placeholder": "Ответ",
+  "library_board_special_label": "Особая клетка",
+  "library_board_special_none": "Обычный вопрос",
+  "library_board_final_title": "Финал",
+  "library_board_final_theme_label": "Тема",
+  "library_board_final_question_label": "Вопрос",
+  "library_board_final_answer_label": "Ответ",
+  "library_field_round": "Раунд",
+  "library_field_answer": "Ответ",
+  "library_field_final": "Финал",
+  "library_field_special": "Особая клетка",
+  "library_noun_theme": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "тема",
+        "countPlural=few": "темы",
+        "countPlural=many": "тем",
+        "countPlural=*": "тем"
+      }
+    }
+  ],
+  "library_noun_round": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "раунд",
+        "countPlural=few": "раунда",
+        "countPlural=many": "раундов",
+        "countPlural=*": "раундов"
+      }
+    }
+  ]
 }

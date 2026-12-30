@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer, Schema, Stream } from "effect";
 import { LanguageModel, type Prompt } from "effect/ai";
+import { BoardPackContent } from "@partyround/game-board";
 import { QuizPackContent } from "@partyround/game-quiz";
 import { SignalPackContent } from "@partyround/game-signal";
 import { WhoAmIPackContent } from "@partyround/game-who-am-i";
@@ -70,6 +71,31 @@ const deckAnswer = (candidates: ReadonlyArray<string>, clues: ReadonlyArray<stri
   choices: ["Make it harder"],
   plan: { title: "Kitchen", language: "en", content: { candidates, clues } },
 });
+
+// Six themes of six questions, every one marked special: more than a board holds.
+const boardTheme = (round: number, theme: number) => ({
+  title: ` Theme ${round}.${theme} `,
+  questions: Array.from({ length: 6 }, (_, row) => ({
+    question: ` Question ${round}.${theme}.${row}? `,
+    answer: ` Answer ${row} `,
+    special: row % 2 === 0 ? "gift" : "bid",
+  })),
+});
+
+const boardAnswer = {
+  message: "Here is your board.",
+  choices: [],
+  plan: {
+    title: "Pub night",
+    language: "en",
+    content: {
+      rounds: [1, 2, 3].map((round) => ({
+        themes: Array.from({ length: 6 }, (_, theme) => boardTheme(round, theme)),
+      })),
+      final: { theme: "Space", question: "Which planet is largest?", answer: "Jupiter" },
+    },
+  },
+};
 
 describe("PackInterviewService", () => {
   it.effect("asks a question with tidy suggested answers", () => {
@@ -323,6 +349,23 @@ describe("PackInterviewService", () => {
       expect(reply._tag).toBe("Plan");
       expect(reply.brief).toMatchObject({ readyToWrite: true });
       expect(reply.brief.asking).toBeUndefined();
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("hands over a Board trimmed to two rounds of five by five with a few specials", () => {
+    const model = modelAnswering(boardAnswer);
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "board" }));
+      const { set } = contentOf(reply, "board", BoardPackContent);
+      expect(set).toMatchObject({ id: "pub-night", title: "Pub night", locale: "en" });
+      expect(set.rounds.map((round) => round.themes.length)).toEqual([5, 5]);
+      expect(set.rounds[0].themes[0]?.questions).toHaveLength(5);
+      expect(set.rounds[0].themes[0]?.title).toBe("Theme 1.0");
+      const specials = set.rounds[1].themes.flatMap((theme) =>
+        theme.questions.filter((question) => question.special !== undefined),
+      );
+      expect(specials).toHaveLength(3);
+      expect(model.prompts[0]).toContain("exactly 5 questions");
     }).pipe(Effect.provide(model.layer));
   });
 });
