@@ -11,16 +11,28 @@
   import { hostControlsFor } from "@partyround/client-display";
   import type { HostControl } from "@partyround/game-sdk";
   import type { Room } from "@partyround/schema";
+  import { Ellipsis } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
+  import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+  } from "@partyround/ui/menu";
   import { toast } from "@partyround/ui/toast";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
   import { barControls, confirmText } from "./host-bar";
 
-  type Props = { room: Room; roomKey: RoomKey };
+  type Props = {
+    room: Room;
+    roomKey: RoomKey;
+    /** `bar`: the main step, a button by the game. `menu`: the quiet ones, in the header's "…". */
+    placement?: "bar" | "menu";
+  };
 
-  let { room, roomKey }: Props = $props();
+  let { room, roomKey, placement = "bar" }: Props = $props();
 
   // The page remounts the bar for another room or game, so both are fixed for its life.
   const key = untrack(() => roomKey);
@@ -30,8 +42,11 @@
   const hostPress = useAtomAction(hostPressAtom, registry);
 
   const locale = getLocale();
-  const controls = $derived(
+  const allControls = $derived(
     live.current === null ? [] : barControls(hostControlsFor(room.mode, live.current, room.plan)),
+  );
+  const controls = $derived(
+    allControls.filter((control) => (control.emphasis === "primary") === (placement === "bar")),
   );
   let busy = $state(false);
 
@@ -55,14 +70,34 @@
   }
 </script>
 
-{#if controls.length > 0}
+{#if controls.length > 0 && placement === "menu"}
+  <DropdownMenu>
+    <DropdownMenuTrigger>
+      {#snippet child({ props })}
+        <Button
+          {...props}
+          variant="secondary"
+          size="chrome"
+          class="host-menu__trigger"
+          aria-label={m.room_host_controls_label()}
+          disabled={busy}
+        >
+          <Ellipsis aria-hidden="true" />
+        </Button>
+      {/snippet}
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      {#each controls as control (control.id)}
+        <DropdownMenuItem onSelect={() => press(control)}>
+          {control.label[locale]}
+        </DropdownMenuItem>
+      {/each}
+    </DropdownMenuContent>
+  </DropdownMenu>
+{:else if controls.length > 0}
   <div class="host-bar" role="group" aria-label={m.room_host_controls_label()}>
     {#each controls as control (control.id)}
-      <Button
-        variant={control.emphasis === "primary" ? "default" : "outline"}
-        disabled={busy}
-        onclick={() => press(control)}
-      >
+      <Button disabled={busy} onclick={() => press(control)}>
         {control.label[locale]}
       </Button>
     {/each}
@@ -70,6 +105,12 @@
 {/if}
 
 <style>
+  /* The menu's trigger is a square capsule, as tall as the header's other controls. */
+  :global(.host-menu__trigger) {
+    width: var(--chrome-control-height);
+    padding: 0;
+  }
+
   .host-bar {
     display: flex;
     flex-wrap: wrap;
