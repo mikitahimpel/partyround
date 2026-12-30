@@ -732,6 +732,7 @@
   "nights_title_placeholder": "Пятница с командой",
   "nights_when_label": "Когда (необязательно)",
   "nights_notes_label": "Заметки (необязательно)",
+  "nights_details_heading": "О вечере",
   "nights_games_heading": "Игры",
   "nights_games_empty": "Игр пока нет. Добавьте первую ниже.",
   "nights_pack_label": "Набор",

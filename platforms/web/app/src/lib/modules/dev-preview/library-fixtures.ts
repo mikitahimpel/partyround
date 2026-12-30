@@ -81,16 +81,20 @@ const FILLED_PACKS: Readonly<Record<GameModeId, Pack>> = {
 
 const decodeNight = Schema.decodeUnknownSync(GameNight);
 
+/** A saved night with a quiz and a who-am-i game, for the night builder's preview. */
+export const FIXTURE_NIGHT: GameNight = decodeNight({
+  ...stored("n1"),
+  title: "Friday warm-up",
+  scheduledFor: FIXTURE_TIME,
+  notes: "Snacks at seven; the quiz first while people arrive.",
+  rounds: [
+    { gameId: "quiz", packId: "p-quiz" },
+    { gameId: "who-am-i", packId: "p-whoami" },
+  ],
+});
+
 const FIXTURE_NIGHTS: ReadonlyArray<GameNight> = [
-  decodeNight({
-    ...stored("n1"),
-    title: "Friday warm-up",
-    scheduledFor: FIXTURE_TIME,
-    rounds: [
-      { gameId: "quiz", packId: "p-quiz" },
-      { gameId: "who-am-i", packId: "p-whoami" },
-    ],
-  }),
+  FIXTURE_NIGHT,
   decodeNight({
     ...stored("n2"),
     title: "Word night",
@@ -110,6 +114,8 @@ export const NIGHT_LIST_STATES: Readonly<Record<string, NightsResult>> = {
   empty: AsyncResult.success([]),
   filled: AsyncResult.success(FIXTURE_NIGHTS),
 };
+
+export const FIXTURE_PACK_LIST = FIXTURE_PACKS;
 
 export const editorDraft = (gameId: GameModeId, filled: boolean): EditorDraft =>
   filled ? draftOf(FILLED_PACKS[gameId]) : emptyDraft(gameId, "en");
