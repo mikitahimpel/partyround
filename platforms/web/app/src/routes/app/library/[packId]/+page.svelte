@@ -9,7 +9,7 @@
   import { Alert, LoadingState } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
   import { DelayedLoading } from "$lib/components/delayed-loading";
-  import { PackScreen, type PackView } from "$lib/modules/library";
+  import { PackScreen, type PackView, PlayPackButton } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 
   const registry = getAtomRegistry();
@@ -39,7 +39,11 @@
     title={pack?.title ?? m.library_title()}
     backHref="/app/library"
     backLabel={m.library_back()}
-  />
+  >
+    {#snippet actions()}
+      {#if pack}<PlayPackButton {pack} />{/if}
+    {/snippet}
+  </AppPageHeader>
   {#if pack}
     {#key pack.id}
       <PackScreen {pack} {view} onViewChange={showView} />
