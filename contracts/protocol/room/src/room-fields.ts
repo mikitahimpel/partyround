@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { boundedInt, boundedText } from "@partyround/protocol-http";
-import { QuizCategory, QuizDifficulty, QuizTeamMode } from "@partyround/schema";
+import { QuizCategory, QuizDifficulty, QuizTeamMode, UiLocale } from "@partyround/schema";
 
 const ROOM_NAME_MAX = 80;
 const THEME_MAX = 120;
@@ -32,5 +32,6 @@ export const RoomSettingsInput = Schema.Struct({
   timerSeconds: Schema.optional(boundedInt(MIN_TIMER_SECONDS, MAX_ROOM_TIMER_SECONDS)),
   teamMode: Schema.optional(QuizTeamMode),
   quizConfig: Schema.optional(QuizConfigInput),
+  language: Schema.optional(UiLocale),
 });
 export type RoomSettingsInput = typeof RoomSettingsInput.Type;

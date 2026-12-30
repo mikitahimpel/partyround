@@ -539,6 +539,7 @@
   "display_lobby_ready": "Готовы {count} из {total}",
   "display_lobby_title": "Ждём игроков",
   "display_lobby_live": "Лобби открыто",
+  "display_lobby_host_starts": "Ведущий начнёт, когда все соберутся",
   "display_lobby_headline": "Берите телефон\nи заходите в комнату.",
   "display_lobby_code_at": "{host} · код",
   "display_lobby_seats_taken": "МЕСТА ЗАНЯТЫ",
@@ -961,6 +962,7 @@
   "lobby_players_count": "{joined} из {capacity} · готовы: {ready}",
   "lobby_seat_you": "Вы",
   "lobby_seat_host": "Ведущий",
+  "lobby_seat_host_aria": "{name}, ведущий",
   "lobby_seat_ready_aria": "{name}, готов",
   "lobby_seat_waiting_aria": "{name}, не готов",
   "lobby_open_seats": [

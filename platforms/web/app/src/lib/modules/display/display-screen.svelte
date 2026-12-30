@@ -15,6 +15,7 @@
     nowAtom,
     picturesFor,
     statusLooksFor,
+    tvLocaleOf,
     type DisplayMode,
   } from "@partyround/client-display";
   import * as m from "$lib/paraglide/messages";
@@ -54,6 +55,7 @@
   const stillAt = Date.now();
   const screen = $derived(beat === null ? playing.current : demoStillAt(beat, stillAt));
   const now = $derived(beat === null ? ticking : stillAt);
+  const locale = $derived(tvLocaleOf(screen, getLocale()));
 
   // The live display keeps its pairing across reloads and follows the host's Next game.
   $effect(() => {
@@ -85,7 +87,7 @@
   <SelfPair roomCode={pairRoom} onPaired={onSelfPaired} />
 {/if}
 
-<DisplayChrome {exit}>
+<DisplayChrome {exit} {locale}>
   <DisplayCanvas>
     <DisplayView
       {screen}

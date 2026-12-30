@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fetchWithTimeout } from "./api-client";
+import {
+  fetchWithTimeout,
+  PACK_WRITING_TIMEOUT_MS,
+  REQUEST_TIMEOUT_MS,
+  timeoutFor,
+} from "./api-client";
 
 const SHORT_TIMEOUT_MS = 20;
 
@@ -23,5 +28,16 @@ describe("fetchWithTimeout", () => {
     controller.abort();
 
     await expect(request).rejects.toMatchObject({ name: "AbortError" });
+  });
+});
+
+describe("timeoutFor", () => {
+  it("waits longer for the AI to write a pack than for any other call", () => {
+    expect(timeoutFor("https://partyround.day/packs/interview")).toBe(PACK_WRITING_TIMEOUT_MS);
+    expect(timeoutFor(new URL("https://partyround.day/api/packs/generate"))).toBe(
+      PACK_WRITING_TIMEOUT_MS,
+    );
+    expect(timeoutFor("https://partyround.day/packs")).toBe(REQUEST_TIMEOUT_MS);
+    expect(timeoutFor(new Request("https://partyround.day/rooms"))).toBe(REQUEST_TIMEOUT_MS);
   });
 });

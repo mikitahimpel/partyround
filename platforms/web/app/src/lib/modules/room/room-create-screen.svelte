@@ -16,6 +16,7 @@
   import RoomCreateForm from "./room-create-form/room-create-form.svelte";
   import type { GameModeId, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
 
   const DEFAULT_SEATS = 8;
   const DEFAULT_MODE: GameModeId = "who-am-i";
@@ -50,7 +51,11 @@
       payload: {
         name,
         mode,
-        settings: mode === "quiz" ? { maxPlayers, teamMode } : { maxPlayers },
+        settings: {
+          maxPlayers,
+          language: getLocale(),
+          ...(mode === "quiz" ? { teamMode } : {}),
+        },
       },
       reactivityKeys: [ROOMS_KEY],
     });

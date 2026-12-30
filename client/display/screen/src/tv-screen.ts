@@ -3,7 +3,7 @@ import type { ConnectionState } from "@partyround/client-session";
 import type { Seat } from "@partyround/game-sdk";
 import type { BigScreen, TaggedView } from "@partyround/game-sdk/screen";
 import type { LinkedOwner, OwnedRoom } from "@partyround/protocol-display";
-import type { GameModeId, Localized } from "@partyround/schema";
+import type { GameModeId, Localized, UiLocale } from "@partyround/schema";
 
 type Seats = ReadonlyArray<Seat>;
 
@@ -45,8 +45,12 @@ export interface RoomCard {
   readonly gameTitle: Localized;
   /** The game the room plays, for its colours and token. */
   readonly mode: GameModeId;
-  /** How many players the room takes, host included. */
+  /** How many players the room takes: the host too, unless they only present. */
   readonly seatLimit: number;
+  /** The host leads the game from their phone and takes no player's seat (Board). */
+  readonly hostPresents: boolean;
+  /** The language the room is played in, when it says: its pack's, or else its host's. */
+  readonly language?: UiLocale;
 }
 
 /** Everything the TV can show, from asking for a pairing code to the podium. */

@@ -16,6 +16,12 @@ const MAX_OPEN_SLOTS = 2;
 
 const openSlots = (count: number) => Array.from({ length: count }, () => SeatSlot.Open());
 
+/** The seats the lobby counts: everyone but a host who only presents. */
+export const playerSeatsOf = (
+  seats: ReadonlyArray<Seat>,
+  hostPresents: boolean,
+): ReadonlyArray<Seat> => (hostPresents ? seats.filter((seat) => seat.role !== "host") : seats);
+
 /** Who is in, then a few open seats, within one row: a crowd ends in a "+3" chip. */
 export const seatSlotsOf = (
   seats: ReadonlyArray<Seat>,

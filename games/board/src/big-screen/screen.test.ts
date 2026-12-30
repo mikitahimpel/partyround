@@ -122,6 +122,15 @@ describe("Board big screen", () => {
     expect(screen.rows.some((row) => row.text === final?.question)).toBe(false);
   });
 
+  it("tones each finalist's note by whether they were right", () => {
+    const state = gameOver();
+    const screen = screenOf(state);
+    if (screen._tag !== "Results") throw new Error(`expected Results, got ${screen._tag}`);
+    const verdicts = state.final?.verdicts ?? [];
+    const tones = verdicts.map((verdict) => (verdict.correct ? "right" : "wrong"));
+    expect(screen.rows.map((row) => row.tone)).toEqual(tones);
+  });
+
   it("speaks the language its set is written in", () => {
     const english = Board.initial({ locale: "en" }, context());
     const russian = Board.initial({ locale: "ru" }, context());
