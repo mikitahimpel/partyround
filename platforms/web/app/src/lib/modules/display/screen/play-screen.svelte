@@ -5,6 +5,7 @@
   import ChoicePills from "./choice-pills.svelte";
   import Deal from "./deal.svelte";
   import FooterRow from "./footer-row.svelte";
+  import Grid from "./grid.svelte";
   import HeadingRow from "./heading-row.svelte";
   import People from "./people.svelte";
   import Placard from "./placard.svelte";
@@ -31,6 +32,8 @@
     <Placard text={part.text} />
   {:else if part._tag === "Deal"}
     <Deal cards={part.cards} />
+  {:else if part._tag === "Grid"}
+    <Grid columns={part.columns} />
   {:else}
     <People look={part.look} entries={part.entries} {seats} />
   {/if}

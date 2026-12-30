@@ -64,6 +64,18 @@
     else target.image = image;
   }
 
+  function setCategory(question: EditableQuestion, value: string) {
+    const category = value.trim();
+    if (category === "") delete question.category;
+    else question.category = category;
+  }
+
+  function setPoints(question: EditableQuestion, value: string) {
+    const points = Number.parseInt(value, 10);
+    if (Number.isNaN(points)) delete question.points;
+    else question.points = points;
+  }
+
   function setRound(question: EditableQuestion, value: string) {
     const round = Number.parseInt(value, 10);
     if (Number.isNaN(round)) delete question.round;
@@ -131,6 +143,38 @@
                 max="20"
                 value={question.round ?? ""}
                 oninput={(event) => setRound(question, event.currentTarget.value)}
+              />
+            {/snippet}
+          </Field>
+        </div>
+
+        <div class="question__board">
+          <Field
+            id="{question.id}-category"
+            label={m.library_quiz_category_label()}
+            help={m.library_quiz_category_hint()}
+          >
+            {#snippet children(attributes)}
+              <Input
+                {...attributes}
+                maxlength={40}
+                placeholder={m.library_quiz_category_placeholder()}
+                value={question.category ?? ""}
+                oninput={(event) => setCategory(question, event.currentTarget.value)}
+              />
+            {/snippet}
+          </Field>
+          <Field id="{question.id}-points" label={m.library_quiz_points_label()}>
+            {#snippet children(attributes)}
+              <Input
+                {...attributes}
+                type="number"
+                min="0"
+                max="1000"
+                step="100"
+                placeholder="10"
+                value={question.points ?? ""}
+                oninput={(event) => setPoints(question, event.currentTarget.value)}
               />
             {/snippet}
           </Field>
@@ -231,6 +275,13 @@
     .question__settings > :global(:first-child) {
       grid-column: 1 / -1;
     }
+  }
+
+  .question__board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    gap: var(--space-3);
+    align-items: start;
   }
 
   .options {

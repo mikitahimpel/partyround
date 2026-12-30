@@ -4,6 +4,7 @@ import type { QuizAction, QuizState } from "./schema";
 import {
   answering,
   answerAll,
+  choosing,
   apply,
   applyOk,
   HOST,
@@ -16,6 +17,7 @@ import {
 
 const phases: Record<QuizState["_tag"], () => QuizState> = {
   Planning: planning,
+  Choosing: choosing,
   Answering: answering,
   RoundOver: roundOver,
 };
@@ -23,6 +25,7 @@ const phases: Record<QuizState["_tag"], () => QuizState> = {
 const actions: Record<QuizAction["_tag"], QuizAction> = {
   CreateTeams: { _tag: "CreateTeams", teams: [{ id: "t1", name: "Owls", playerIds: [HOST] }] },
   Configure: { _tag: "Configure", questions: QUESTIONS },
+  PickCell: { _tag: "PickCell", questionId: "q1" },
   SubmitAnswer: { _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["b"] },
   NextRound: { _tag: "NextRound" },
 };
@@ -32,18 +35,28 @@ const expectedOutcome: Record<QuizState["_tag"], Record<QuizAction["_tag"], stri
   Planning: {
     CreateTeams: "Accepted",
     Configure: "Accepted",
+    PickCell: "WrongPhase",
+    SubmitAnswer: "WrongPhase",
+    NextRound: "WrongPhase",
+  },
+  Choosing: {
+    CreateTeams: "WrongPhase",
+    Configure: "WrongPhase",
+    PickCell: "Accepted",
     SubmitAnswer: "WrongPhase",
     NextRound: "WrongPhase",
   },
   Answering: {
     CreateTeams: "WrongPhase",
     Configure: "WrongPhase",
+    PickCell: "WrongPhase",
     SubmitAnswer: "Accepted",
     NextRound: "WrongPhase",
   },
   RoundOver: {
     CreateTeams: "WrongPhase",
     Configure: "WrongPhase",
+    PickCell: "WrongPhase",
     SubmitAnswer: "WrongPhase",
     NextRound: "Accepted",
   },

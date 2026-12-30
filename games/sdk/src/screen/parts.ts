@@ -84,3 +84,17 @@ export interface ResultRow {
   readonly text: string;
   readonly note: string;
 }
+
+/** `picked` is the cell in play; `played` cells are spent and shown empty. */
+export type GridCellState = "open" | "picked" | "played";
+
+export interface GridCell {
+  readonly label: string;
+  readonly state: GridCellState;
+}
+
+/** A column of a grid: a heading over cells read top to bottom, like a theme over its values. */
+export interface GridColumn {
+  readonly title: string;
+  readonly cells: ReadonlyArray<GridCell>;
+}

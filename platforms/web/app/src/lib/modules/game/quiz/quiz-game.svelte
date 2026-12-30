@@ -6,21 +6,23 @@
   import { upcomingPictures, type QuizAction, type QuizModel } from "@partyround/game-quiz";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
+  import BoardPhase from "./board-phase/board-phase.svelte";
   import PlanningPhase from "./planning-phase/planning-phase.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
   import RoundOverPhase from "./round-over-phase/round-over-phase.svelte";
   import StageLayout from "./stage-layout/stage-layout.svelte";
+  import Scoreboard from "./scoreboard/scoreboard.svelte";
   import TeamScoreboard from "./team-scoreboard/team-scoreboard.svelte";
 
   type Props = {
-    status: "planning" | "playing" | "round-ended" | "finished";
+    status: "planning" | "choosing" | "playing" | "round-ended" | "finished";
     model: QuizModel;
     players: ReadonlyArray<Player>;
     roomCode: string;
     isAdmin: boolean;
     currentUserId: string;
     teamMode: QuizTeamMode;
-    onAction: (action: QuizAction) => void;
+    onAction: (action: QuizAction) => void | Promise<void>;
   };
 
   let { status, model, players, roomCode, isAdmin, currentUserId, teamMode, onAction }: Props =
@@ -55,6 +57,13 @@
     ),
   );
   const showTeams = $derived(teamMode === "teams" && model.teamStandings.length > 0);
+  // A board is played by teams whenever the room has them, so its rail ranks the teams.
+  const boardHasTeams = $derived(model.teamStandings.length > 0);
+  const boardCells = $derived(model.board?.columns.flatMap((column) => column.cells) ?? []);
+  const questionNumber = $derived(
+    model.board ? boardCells.filter((cell) => cell.played).length : model.questionIndex + 1,
+  );
+  const totalQuestions = $derived(model.board ? boardCells.length : model.questions.length);
   const draftTeams = $derived(model.teams.length > 0 ? model.teams : buildBalancedTeams(players));
 
   const answeredRailItems = $derived(
@@ -99,14 +108,33 @@
         onGenerated={configureQuiz}
       />
     </GamePhase>
+  {:else if status === "choosing" && model.board}
+    <GamePhase {status}>
+      <StageLayout>
+        <BoardPhase
+          board={model.board}
+          round={model.round}
+          isHost={isAdmin}
+          onPick={async (questionId) => onAction({ _tag: "PickCell", questionId })}
+        />
+        {#snippet rail()}
+          {#if boardHasTeams}
+            <TeamScoreboard teams={model.teamStandings} />
+          {:else}
+            <Scoreboard entries={scoreEntries} viewerId={currentUserId} />
+          {/if}
+        {/snippet}
+      </StageLayout>
+    </GamePhase>
   {:else if status === "playing"}
     <GamePhase {status}>
       <StageLayout>
         {#key model.currentQuestion?.id}
           <QuizPlayingPhase
             currentQuestion={model.currentQuestion}
-            questionIndex={model.questionIndex}
-            totalQuestions={model.questions.length}
+            {questionNumber}
+            {totalQuestions}
+            answeredBy={model.answeredForMe}
             submittedAnswer={model.myAnswer}
             answeredCount={model.answeredPlayerIds.length}
             totalPlayers={players.length}
