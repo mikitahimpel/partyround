@@ -34,6 +34,8 @@
   --face-elevation-pressed: var(--elevation-pressed);
   /* A field is a well cut into its card: darker, lit from inside at the top. */
   --field-well: var(--elevation-well);
+  /* A focused well lifts a shade, so focus shows where the ring is left out (in a sheet). */
+  --field-focus-fill: color-mix(in oklch, var(--color-surface-sunken), var(--color-foreground) 6%);
   --pill-radius: var(--radius-full);
   --badge-radius: var(--radius-capsule);
 
@@ -53,9 +55,12 @@
   --page-width-narrow: 48rem;
   /* One centred stage, wide enough for eight seats in a row (the lobby). */
   --page-width-stage: 55rem;
-  --action-bar-padding: var(--space-3);
-  /* Floating chrome (the action bar) is a translucent material that content fades under, not a
-     strip with a hairline. */
+  --action-bar-padding: var(--space-2);
+  --action-bar-padding-leading: var(--space-5);
+  --action-bar-inset: var(--space-4);
+  --action-bar-radius: var(--card-radius);
+  /* Floating chrome (the action bar, the room's header) is a translucent material that content
+     passes under, never a strip with a hairline. */
   --material-bar: color-mix(in oklch, var(--color-background) 72%, transparent);
   --material-blur: blur(20px) saturate(140%);
 
@@ -103,9 +108,20 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* The one focus ring. An outline follows the element's own radius, so a capsule gets a capsule
+   ring; a control packed into a track or card row sets `--focus-ring-offset` to
+   `var(--focus-ring-inset)` and draws it inside. */
+:root {
+  --focus-ring-inset: calc(-1 * var(--focus-ring-width));
+}
 :focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--color-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+/* A field in a palette or sheet is where typing goes the moment it opens: a ring there would
+   run into the sheet's own edge. Its caret, and the fill it takes, show the focus instead. */
+:where([role="dialog"]) :where(input, textarea):focus-visible {
+  outline: none;
 }
 
 ::selection {

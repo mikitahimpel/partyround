@@ -89,8 +89,8 @@
     appearance: none;
   }
 
-  .seat-stepper__input:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 0;
+  /* The count sits between the two buttons, so its ring hugs the field. */
+  .seat-stepper__input {
+    --focus-ring-offset: 0px;
   }
 </style>

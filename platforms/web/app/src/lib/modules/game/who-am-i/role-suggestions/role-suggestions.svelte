@@ -75,10 +75,6 @@
     transform: scale(0.97);
   }
 
-  .role-suggestions__chip:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
 
   .role-suggestions__chip[aria-pressed="true"] {
     color: var(--color-accent-text);

@@ -1,12 +1,23 @@
 <script lang="ts">
-  import { TvScreen, type StatusLooks, type StatusLook } from "@partyround/client-display";
+  import {
+    TvScreen,
+    type HostRemote,
+    type StatusLooks,
+    type StatusLook,
+  } from "@partyround/client-display";
   import ScreenFrame from "../kit/screen-frame.svelte";
   import PairingScreen from "./pairing-screen.svelte";
   import RoomScreen from "./room-screen.svelte";
   import StatusStage from "./status-stage.svelte";
 
-  type Props = { screen: TvScreen; now: number; looks: StatusLooks; demoUrl: string | null };
-  let { screen, now, looks, demoUrl }: Props = $props();
+  type Props = {
+    screen: TvScreen;
+    now: number;
+    looks: StatusLooks;
+    demoUrl: string | null;
+    remote?: HostRemote | null;
+  };
+  let { screen, now, looks, demoUrl, remote = null }: Props = $props();
 
   // Pairing and the room draw their own screens; every other moment is a status look.
   const statusOf: (screen: TvScreen) => StatusLook | null = TvScreen.$match({
@@ -39,6 +50,7 @@
     stage={screen.stage}
     {now}
     {looks}
+    {remote}
   />
 {:else if status !== null}
   {#key screen._tag}

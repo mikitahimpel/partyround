@@ -60,6 +60,8 @@ platforms/                      everything that touches a platform
                                 AI providers; HTTP handlers; the one place server Layers compose
   cloudflare/deploy             Alchemy stack (it applies the D1 migrations), deploy checks, smoke,
                                 the image sweep (docs/operations.md)
+  cloudflare/playtest           every game played end to end on the Worker in workerd, and the
+                                production playtest
   web/app                       SvelteKit app, the screen renderer, browser Layers
   web/ui                        Svelte design-system components                 @partyround/ui
   web/atom-svelte               Svelte 5 adapter for atoms

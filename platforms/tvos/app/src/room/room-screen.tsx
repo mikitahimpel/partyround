@@ -15,6 +15,7 @@ import {
   stageKeyOf,
 } from "@partyround/client-display";
 import { RoomLocaleProvider, useDeviceLocale } from "../i18n/use-tv-copy.ts";
+import { HostBar } from "../remote/host-bar.tsx";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
 import { RoomHeader } from "./room-header.tsx";
 import { StageView } from "./stage-view.tsx";
@@ -32,7 +33,7 @@ export function RoomScreen({ room, connection, stage }: RoomScreenProps) {
   const header = roomHeaderOf(room, connection, stage, gameEyebrowOf, locale);
   return (
     <RoomLocaleProvider value={locale}>
-      <ScreenFrame header={<RoomHeader header={header} />}>
+      <ScreenFrame header={<RoomHeader header={header} />} footer={<HostBar />}>
         <Animated.View
           key={stageKeyOf(stage)}
           entering={stageEnter}

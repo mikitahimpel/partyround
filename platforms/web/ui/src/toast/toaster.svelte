@@ -6,11 +6,18 @@
     label: string;
   };
 
-  let { position = "bottom-right", label, ...restProps }: Props = $props();
+  let { position = "bottom-center", label, ...restProps }: Props = $props();
+
+  // A toast clears the headers at the top and the action bar at the foot: it rises from the
+  // bottom centre over the bar's height (two paddings round a large control, and its inset).
+  const ABOVE_ACTION_BAR =
+    "calc(var(--control-height-lg) + 2 * var(--action-bar-padding) + 2 * var(--action-bar-inset))";
 </script>
 
 <SonnerToaster
   {position}
+  offset={{ bottom: ABOVE_ACTION_BAR }}
+  mobileOffset={{ bottom: ABOVE_ACTION_BAR }}
   containerAriaLabel={label}
   closeButton={false}
   toastOptions={{ class: "ui-toast" }}

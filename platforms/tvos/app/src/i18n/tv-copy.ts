@@ -53,6 +53,8 @@ export interface TvCopy {
     readonly pairAgainConfirmMessage: string;
     readonly pairAgainConfirm: string;
     readonly cancel: string;
+    /** The one button of an alert that only informs. */
+    readonly ok: string;
     readonly about: string;
     readonly version: string;
     readonly website: string;
@@ -121,6 +123,7 @@ const en: TvCopy = {
     pairAgainConfirmMessage: "This TV leaves the room it shows and gets a new pairing code.",
     pairAgainConfirm: "Pair Again",
     cancel: "Cancel",
+    ok: "OK",
     about: "About",
     version: "Version",
     website: "Website",
@@ -192,6 +195,7 @@ const ru: TvCopy = {
     pairAgainConfirmMessage: "Телевизор покинет текущую комнату и получит новый код подключения.",
     pairAgainConfirm: "Подключить заново",
     cancel: "Отменить",
+    ok: "Понятно",
     about: "О приложении",
     version: "Версия",
     website: "Сайт",

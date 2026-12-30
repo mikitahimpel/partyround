@@ -13,7 +13,6 @@ import {
   playPauseControl,
   pressOf,
 } from "@partyround/game-sdk";
-import type { Localized } from "@partyround/schema";
 
 import { displayedGames } from "./games.ts";
 
@@ -53,12 +52,6 @@ export const playPausePress = (controls: HostControls<unknown>): HostPress | nul
 export const preferredControlId = (controls: HostControls<unknown>): string | null =>
   firstFocusedControl(controls)?.id ?? null;
 
-/** Words the remote's own alerts use; the controls bring theirs. */
-export const remoteCopy = {
-  cancel: { en: "Cancel", ru: "Отмена" },
-  ok: { en: "OK", ru: "Понятно" },
-  notYet: { en: "Not yet", ru: "Пока нельзя" },
-  refused: { en: "That didn't work", ru: "Не получилось" },
-} satisfies Record<string, Localized>;
-
 export type { HostControl, HostControls, HostStep } from "@partyround/game-sdk";
+export { HostPress, pressOf } from "@partyround/game-sdk";
+export type { HostDialogShape } from "@partyround/client-session";

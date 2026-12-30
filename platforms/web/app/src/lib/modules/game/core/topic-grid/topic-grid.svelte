@@ -92,10 +92,6 @@
     transform: scale(0.96);
   }
 
-  .grid__cell:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
 
   .grid__cell:disabled {
     cursor: default;

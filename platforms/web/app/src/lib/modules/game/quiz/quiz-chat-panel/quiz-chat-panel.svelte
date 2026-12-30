@@ -150,7 +150,6 @@
     background: var(--color-fill);
     border: 1px solid var(--color-border);
     border-radius: var(--control-radius);
-    outline: none;
     transition:
       border-color var(--duration-fast) ease,
       box-shadow var(--duration-fast) ease;
@@ -164,11 +163,6 @@
     .chat__input:hover:not(:disabled) {
       border-color: var(--color-border-strong);
     }
-  }
-
-  .chat__input:focus-visible {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
   }
 
   .chat__input:disabled {

@@ -1,14 +1,20 @@
 <script lang="ts">
   import { Option } from "effect";
-  import { AsyncResult } from "effect/reactivity";
-  import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
-  import { displayPairingAtom, sessionConfigAtom } from "@partyround/client-session";
+  import { AsyncResult, Atom } from "effect/reactivity";
+  import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import {
+    displayPairingAtom,
+    sessionConfigAtom,
+  } from "@partyround/client-session";
   import {
     browserSurface,
     demoScreenAtom,
     demoStillAt,
     followSwitch,
     gameSwitchAtom,
+    hostRemoteAtom,
+    pressDisplayHostAtom,
+    type HostRemote,
     keepDisplay,
     linksOf,
     makeLiveScreenAtom,
@@ -24,6 +30,8 @@
   import SelfPair from "./browser/self-pair.svelte";
   import DisplayCanvas from "./kit/display-canvas.svelte";
   import { setPictures } from "./kit/pictures";
+  import { setGridPicks } from "./kit/grid-picks";
+  import { browserDialogs, gridPicksOf, setHostPress, type PressHost } from "./kit/host-press";
   import { browserStore } from "./display-storage";
   import DisplayView from "./screens/display-view.svelte";
 
@@ -48,6 +56,22 @@
   const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));
   const screenAtom = $derived(mode._tag === "Demo" ? demoScreenAtom : liveScreenAtom);
   const playing = $derived(fromAtom(screenAtom, registry));
+  // The demo never pairs, so it never reads the pairing the host's remote depends on.
+  const noRemoteAtom = Atom.make<HostRemote | null>(null);
+  const remote = $derived(
+    fromAtom(mode._tag === "Demo" || beat !== null ? noRemoteAtom : hostRemoteAtom, registry),
+  );
+
+  // The host's steps from this display: the bar under the stage and the board's cells.
+  const pressOnDisplay = useAtomAction(pressDisplayHostAtom);
+  const dialogs = browserDialogs(getLocale());
+  const press: PressHost = (hostPress) => {
+    const current = remote.current;
+    if (current === null || pressOnDisplay.isRunning) return;
+    void pressOnDisplay.trigger({ remote: current, press: hostPress, dialogs });
+  };
+  setHostPress(press);
+  setGridPicks(() => gridPicksOf(remote.current, press, getLocale()));
   const clock = fromAtom(nowAtom, registry);
   const ticking = $derived(Option.getOrElse(AsyncResult.value(clock.current), () => Date.now()));
 
@@ -94,6 +118,7 @@
       {now}
       {looks}
       demoUrl={mode._tag === "Demo" ? null : demoUrl}
+      remote={remote.current}
     />
   </DisplayCanvas>
 </DisplayChrome>

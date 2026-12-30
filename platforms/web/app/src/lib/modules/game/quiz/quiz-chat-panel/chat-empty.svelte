@@ -78,10 +78,6 @@
     transform: scale(0.97);
   }
 
-  .chat-empty__example:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
 
   .chat-empty__example:disabled {
     cursor: default;

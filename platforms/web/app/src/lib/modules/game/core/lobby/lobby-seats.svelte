@@ -2,6 +2,7 @@
   import { Check } from "@lucide/svelte";
   import type { LobbyPlayer, LobbySeat } from "@partyround/client-session";
   import { PlayerAvatar } from "@partyround/ui/avatar";
+  import { enter } from "@partyround/ui/motion";
   import * as m from "$lib/paraglide/messages";
 
   type Props = {
@@ -12,6 +13,21 @@
 
   let { seats, open }: Props = $props();
 
+  /** A desk fits four capsules in a row, a phone two. */
+  const WIDE_ROW = 4;
+  const PHONE_ROW = 2;
+
+  // Rows as even as the count allows: nine seats stand three by three, not four, four and one;
+  // a row that still comes out short is centred.
+  function evenColumns(count: number, most: number) {
+    const rows = Math.max(1, Math.ceil(count / most));
+    return Math.max(1, Math.ceil(count / rows));
+  }
+
+  const players = $derived(seats.filter((seat) => seat._tag === "Player").length);
+  const wideColumns = $derived(evenColumns(seats.length, WIDE_ROW));
+  const phoneColumns = $derived(evenColumns(players, PHONE_ROW));
+
   // A host who only presents is never ready or waiting, so a screen reader names their role.
   function seatLabel(seat: LobbyPlayer) {
     const name = { name: seat.name };
@@ -20,19 +36,19 @@
   }
 </script>
 
-<!-- One grid: the players, then a dashed circle per open seat. On a phone the open seats give
-     way to a line, so four players fit a row without a second row of empty circles. -->
-<ul class="seats">
+<!-- The TV's seat pills: a player's token and name on a raised capsule, an open seat a dim
+     capsule waiting for someone. On a phone the open seats give way to a line, so the table
+     stays two rows. -->
+<ul class="seats" style:--wide-columns={wideColumns} style:--phone-columns={phoneColumns}>
   {#each seats as seat (seat._tag === "Player" ? seat.playerId : `open-${seat.index}`)}
     {#if seat._tag === "Player"}
-      <li
-        class="seat"
-        aria-label={seatLabel(seat)}
-      >
+      <li class="seat" aria-label={seatLabel(seat)} in:enter>
         <span class="seat__avatar" aria-hidden="true">
-          <PlayerAvatar name={seat.name} size="lg" />
+          <PlayerAvatar name={seat.name} size="md" />
           {#if seat.isReady}
-            <span class="seat__check"><Check strokeWidth={3} /></span>
+            <span class="seat__check" in:enter={{ spring: "snappy" }}>
+              <Check strokeWidth={3.5} />
+            </span>
           {/if}
         </span>
         <span class="seat__name" title={seat.name}>
@@ -59,10 +75,12 @@
 
 <style>
   .seats {
-    --seat-size: var(--space-14);
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-2);
+    --seat-columns: var(--phone-columns);
+    --seat-gap: var(--space-2_5);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--seat-gap);
     width: 100%;
     margin: 0;
     padding: 0;
@@ -70,43 +88,56 @@
   }
 
   .seat {
-    display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: var(--space-1_5);
+    flex: 0 0
+      calc((100% - (var(--seat-columns) - 1) * var(--seat-gap)) / var(--seat-columns));
+    display: flex;
+    align-items: center;
+    gap: var(--space-2_5);
     min-width: 0;
+    height: var(--space-12);
+    padding: 0 var(--space-4) 0 var(--space-2);
+    background: var(--color-surface-raised);
+    border-radius: var(--pill-radius);
+    box-shadow: var(--card-elevation);
   }
 
   .seat__avatar {
     position: relative;
-    width: var(--seat-size);
-    height: var(--seat-size);
+    flex-shrink: 0;
+    width: var(--space-9);
+    height: var(--space-9);
   }
 
-  /* The lobby's seats are its picture, so the avatar grows past its largest size. */
   .seat__avatar :global(.player-avatar) {
     width: 100%;
     height: 100%;
-    font-size: var(--text-body);
+  }
+
+  /* An open seat: the capsule without its player, a quiet ring rather than a dashed outline. */
+  .seat--open {
+    display: none;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-fill-hover);
   }
 
   .seat__avatar--open {
-    border: 1.5px dashed var(--color-border-strong);
+    background: var(--color-fill);
     border-radius: var(--pill-radius);
   }
 
+  /* A badge on the token's corner, cut out of the capsule by a ring of its colour. */
   .seat__check {
     position: absolute;
-    right: calc(-1 * var(--space-0_5));
-    bottom: calc(-1 * var(--space-0_5));
+    right: calc(-1 * var(--space-1));
+    bottom: calc(-1 * var(--space-1));
     display: grid;
     place-items: center;
-    width: var(--space-5);
-    height: var(--space-5);
-    color: var(--color-primary-foreground);
-    background: var(--color-success);
-    border: 2px solid var(--color-surface);
+    width: var(--space-4);
+    height: var(--space-4);
+    color: var(--color-background);
+    background: var(--color-live);
     border-radius: var(--pill-radius);
+    box-shadow: 0 0 0 2.5px var(--color-surface-raised);
   }
 
   .seat__check :global(svg) {
@@ -115,26 +146,23 @@
   }
 
   .seat__name {
-    max-width: 100%;
+    min-width: 0;
     overflow: hidden;
-    font-size: var(--text-caption);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--text-caption--line-height);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-body--line-height);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* Holds its line when empty, so a player getting ready never moves the row below. */
+  /* A phone's capsule only has room for the name; the tick already says who is ready. */
   .seat__note {
-    min-height: var(--text-micro--line-height);
-    margin-top: calc(-1 * var(--space-1));
-    color: var(--color-foreground-subtle);
-    font-size: var(--text-micro);
-    line-height: var(--text-micro--line-height);
-  }
-
-  .seat--open {
     display: none;
+    flex-shrink: 0;
+    color: var(--color-foreground-subtle);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    white-space: nowrap;
   }
 
   .seats__open-line {
@@ -147,21 +175,16 @@
 
   @media (min-width: 768px) {
     .seats {
-      --seat-size: var(--space-16);
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: var(--space-4) var(--space-3);
-    }
-
-    .seat__name {
-      font-size: var(--text-callout);
-    }
-
-    .seat__note {
-      font-size: var(--text-caption);
+      --seat-columns: var(--wide-columns);
+      --seat-gap: var(--space-3);
     }
 
     .seat--open {
-      display: grid;
+      display: flex;
+    }
+
+    .seat__note {
+      display: inline;
     }
 
     .seats__open-line {

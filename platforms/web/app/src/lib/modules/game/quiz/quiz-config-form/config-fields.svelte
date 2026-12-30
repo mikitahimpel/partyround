@@ -157,7 +157,6 @@
     background: var(--color-fill);
     border: 1px solid var(--color-border);
     border-radius: var(--control-radius);
-    outline: none;
     cursor: pointer;
     transition: border-color var(--duration-fast) ease;
   }
@@ -166,11 +165,6 @@
     .config-fields__select:hover {
       border-color: var(--color-border-strong);
     }
-  }
-
-  .config-fields__select:focus-visible {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
   }
 
   .config-fields__form :global(.config-fields__difficulty) {

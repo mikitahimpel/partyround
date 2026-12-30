@@ -2,6 +2,33 @@
 
 Secrets, the vaults and the CI token: [secrets.md](secrets.md).
 
+## Production playtest
+
+After a deploy, `platforms/cloudflare/playtest/src/production.test.ts` plays the Quiz
+playthrough on the live site: the smoke host signs in, opens a room, creates a three-question
+pack and pairs a TV; three throwaway guests join by the code, one drops out and comes back, and
+everyone's final scores are checked. Whatever happens, the pack is deleted and the room archived
+(rooms are never deleted). Guests are tokens only, so nothing else is left behind.
+
+It needs a host account that exists only for this:
+
+1. The owner signs up on https://partyround.day as **Release Smoke** with the address
+   `release-smoke@partyround.day` (not `@example.com`: those QA accounts are swept) and a long
+   random password.
+2. The owner adds two hidden fields to `PartyRound Release/Deploy Production`:
+   `SMOKE_HOST_EMAIL` and `SMOKE_HOST_PASSWORD`.
+3. The Deploy workflow gets a **Playtest production** step after the smoke test, which loads
+   `platforms/cloudflare/playtest/.env.playtest.pass` through `.github/actions/proton-pass-env`
+   and runs `pnpm --filter @partyround/cloudflare-playtest prod` with a timeout. A failure turns
+   the run red; nothing is rolled back.
+
+By hand, from a checkout:
+
+```sh
+pp run --env-file platforms/cloudflare/playtest/.env.playtest.pass -- \
+  pnpm --filter @partyround/cloudflare-playtest prod
+```
+
 ## Image sweep
 
 Pack pictures live as an `images` row in D1 plus their bytes in the `partyround-images` R2

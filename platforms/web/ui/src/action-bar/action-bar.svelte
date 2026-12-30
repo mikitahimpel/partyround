@@ -13,43 +13,37 @@
   let { secondary, children, label, class: className }: Props = $props();
 </script>
 
-<!-- Sticks to the bottom of the page column. Its buttons are outlined, not ghost, so their
-     visible edge sits on the same line as the fields above. -->
+<!-- Sticks to the bottom of the page column as a floating panel. -->
 <div class="action-bar {className ?? ''}" data-slot="action-bar" role="group" aria-label={label}>
   {#if secondary}<div class="action-bar__secondary">{@render secondary()}</div>{/if}
   <div class="action-bar__primary">{@render children()}</div>
 </div>
 
 <style>
+  /* A panel of the bar's material floating over the column's foot: whatever the page says
+     about the action (a status, a count) sits in it on the leading edge, the buttons on the
+     trailing one. It stays inside the column, so it never reaches past the window. */
   .action-bar {
     position: sticky;
     z-index: 10;
-    bottom: 0;
+    bottom: calc(var(--action-bar-inset) + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding-block: var(--action-bar-padding)
-      calc(var(--action-bar-padding) + env(safe-area-inset-bottom, 0px));
-  }
-  /* The bar is a translucent material running to the window edges while its content stays on
-     the column, so the buttons line up with the fields. Content fades in under its top edge
-     instead of meeting a hairline. Inset past the column on both sides, clipped to the window by
-     the page, so it adds no horizontal scroll. */
-  .action-bar::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: calc(-1 * var(--space-6)) -100vmax 0;
+    margin-bottom: var(--action-bar-inset);
+    padding: var(--action-bar-padding) var(--action-bar-padding) var(--action-bar-padding)
+      var(--action-bar-padding-leading);
+    border-radius: var(--action-bar-radius);
     background: var(--material-bar);
     -webkit-backdrop-filter: var(--material-blur);
     backdrop-filter: var(--material-blur);
-    mask-image: linear-gradient(to bottom, transparent, black var(--space-6));
+    box-shadow: var(--card-elevation-hero);
   }
   @media (prefers-reduced-transparency: reduce) {
-    .action-bar::before {
-      background: var(--color-background);
+    .action-bar {
+      background: var(--color-surface-raised);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }

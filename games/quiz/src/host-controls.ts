@@ -1,10 +1,13 @@
 import {
+  gridCellKey,
   hostGameStep,
   type HostControls,
+  type HostPick,
   primaryControl,
   secondaryControl,
   waitingOn,
 } from "@partyround/game-sdk";
+import { boardColumns, currentStage, pointsOf, stageQuestions } from "./board";
 import { QuizAction } from "./schema";
 import type { QuizView } from "./view";
 
@@ -17,9 +20,10 @@ const ANSWERING = {
   ru: "Игроки отвечают на телефонах",
 };
 const PICKING = {
-  en: "A square is being picked on the topic grid",
-  ru: "В сетке тем выбирают вопрос",
+  en: "The team picks from the topic grid on their phones, or pick here with the remote",
+  ru: "Команда выбирает вопрос в сетке тем на телефонах, или выберите его здесь пультом",
 };
+const OTHER_THEME = { en: "Other", ru: "Другое" };
 const NEXT_ROUND = { en: "Next round", ru: "Следующий раунд" };
 const NEXT_QUESTION = { en: "Next question", ru: "Следующий вопрос" };
 const SHOW_RESULTS = { en: "Round results", ru: "Итоги раунда" };
@@ -40,6 +44,28 @@ type HostView =
   | Exclude<QuizView, { _tag: "Revealed" }>
   | Pick<Extract<QuizView, { _tag: "Revealed" }>, "_tag" | "index" | "questions" | "board">;
 
+type Choosing = Extract<HostView, { _tag: "Choosing" }>;
+
+// The host may pick for the side whose turn it is, from the TV the board is on. The keys follow
+// the board's Grid: a column per theme, a row per price, the current pack round only.
+const boardPicks = (view: Choosing): ReadonlyArray<HostPick<QuizAction>> => {
+  const stage = currentStage(view.questions, view.board.played) ?? 1;
+  const columns = boardColumns(stageQuestions(view.questions, stage));
+  return columns.flatMap((column, columnIndex) =>
+    column.questions.flatMap((question, row) => {
+      if (view.board.played.includes(question.id)) return [];
+      const points = pointsOf(question);
+      const theme = column.category === undefined ? OTHER_THEME : null;
+      const label = {
+        en: `${theme?.en ?? column.category} · ${points}`,
+        ru: `${theme?.ru ?? column.category} · ${points}`,
+      };
+      const step = hostGameStep(QuizAction.cases.PickCell.make({ questionId: question.id }));
+      return [{ key: gridCellKey(columnIndex, row), label, step }];
+    }),
+  );
+};
+
 const afterRevealLabel = (view: Extract<HostView, { _tag: "Revealed" }>) => {
   if (view.board !== undefined) return BACK_TO_BOARD;
   return view.index + 1 < view.questions.length ? NEXT_QUESTION : SHOW_RESULTS;
@@ -51,7 +77,7 @@ const afterRevealLabel = (view: Extract<HostView, { _tag: "Revealed" }>) => {
  */
 export const quizHostControls = (view: HostView): HostControls<QuizAction> => {
   if (view._tag === "Planning") return waitingOn(CHOOSE_PACK);
-  if (view._tag === "Choosing") return waitingOn(PICKING);
+  if (view._tag === "Choosing") return { actions: [], picks: boardPicks(view), note: PICKING };
   if (view._tag === "Answering") {
     const close = secondaryControl(
       "close-question",

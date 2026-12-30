@@ -1,29 +1,11 @@
-/// <reference types="node" />
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { createServer } from "node:net";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { Effect, Exit, Scope } from "effect";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { unstable_startWorker } from "wrangler";
+import { localWorker } from "./test-support/local-worker";
 
 // The API Worker running in workerd, as `wrangler dev --local` runs it: local D1 with the
 // repository's migrations, the real room Durable Object, real WebSockets. It covers what the
 // HTTP harness cannot: the room DO recording the room its host opened.
 
-const WORKER_ENTRY = fileURLToPath(new URL("./worker.ts", import.meta.url));
-const MIGRATIONS = fileURLToPath(
-  new URL("../../../../server/db/src/migrations/d1", import.meta.url),
-);
-// The package exports only its API; its CLI sits next to the API bundle.
-const WRANGLER_CLI = join(
-  dirname(createRequire(import.meta.url).resolve("wrangler")),
-  "..",
-  "bin",
-  "wrangler.js",
-);
 // Booting workerd and bundling the Worker takes a while on a cold machine.
 const BOOT_TIMEOUT_MS = 180_000;
 // The room DO records the host as the socket opens; the TV app polls every 5 s, the test faster.
@@ -33,45 +15,8 @@ const STAY_WINDOW_MS = 2_000;
 const POLL_MS = 250;
 const TEST_TIMEOUT_MS = 20_000;
 
-const freePort = () =>
-  new Promise<number>((resolve, reject) => {
-    const server = createServer();
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      const port = typeof address === "object" && address !== null ? address.port : 0;
-      server.close(() => resolve(port));
-    });
-  });
-
-const configFor = (origin: string) => ({
-  name: "partyround-api-test",
-  main: WORKER_ENTRY,
-  compatibility_date: "2024-09-23",
-  compatibility_flags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
-  d1_databases: [
-    { binding: "DB", database_name: "test", database_id: "test", migrations_dir: MIGRATIONS },
-  ],
-  r2_buckets: [{ binding: "IMAGES", bucket_name: "test-images" }],
-  durable_objects: {
-    bindings: [
-      { name: "ROOM_DO", class_name: "RoomDO" },
-      { name: "MCP_DO", class_name: "McpDO" },
-    ],
-  },
-  migrations: [{ tag: "v1", new_sqlite_classes: ["RoomDO", "McpDO"] }],
-  vars: {
-    BETTER_AUTH_SECRET: "test-secret-that-is-at-least-thirty-two-characters",
-    BETTER_AUTH_URL: origin,
-    BETTER_AUTH_TRUSTED_ORIGINS: origin,
-  },
-});
-
-type Worker = Awaited<ReturnType<typeof unstable_startWorker>>;
-
-let worker: Worker;
+let scope: Scope.Closeable | undefined;
 let origin = "";
-let stateDir = "";
 
 const call = async (path: string, init: { method?: string; body?: unknown; headers?: object }) => {
   const response = await fetch(`${origin}${path}`, {
@@ -139,43 +84,14 @@ const pairingWithin = async (
 };
 
 beforeAll(async () => {
-  const port = await freePort();
-  origin = `http://localhost:${port}`;
-  stateDir = mkdtempSync(join(tmpdir(), "partyround-workerd-"));
-  const configPath = join(stateDir, "wrangler.json");
-  writeFileSync(configPath, JSON.stringify(configFor(origin)));
-  const persist = join(stateDir, "state");
-  execFileSync(
-    process.execPath,
-    [
-      WRANGLER_CLI,
-      "d1",
-      "migrations",
-      "apply",
-      "DB",
-      "--local",
-      "--config",
-      configPath,
-      "--persist-to",
-      persist,
-    ],
-    { stdio: "ignore", env: { ...process.env, CI: "1" } },
-  );
-  worker = await unstable_startWorker({
-    config: configPath,
-    dev: {
-      persist,
-      server: { hostname: "localhost", port },
-      inspector: false,
-      logLevel: "error",
-    },
-  });
-  await worker.ready;
+  const opened = await Effect.runPromise(Scope.make());
+  scope = opened;
+  const worker = await Effect.runPromise(localWorker.pipe(Scope.provide(opened)));
+  origin = worker.origin;
 }, BOOT_TIMEOUT_MS);
 
 afterAll(async () => {
-  await worker?.dispose();
-  if (stateDir) rmSync(stateDir, { recursive: true, force: true });
+  if (scope) await Effect.runPromise(Scope.close(scope, Exit.void));
 });
 
 describe("room Durable Object in workerd", () => {

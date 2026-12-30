@@ -50,5 +50,5 @@
 </script>
 
 {@render children()}
-<Toaster position="top-right" label={m.ui_notifications()} />
+<Toaster position="bottom-center" label={m.ui_notifications()} />
 <CommandPalette />

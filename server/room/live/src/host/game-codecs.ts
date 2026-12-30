@@ -38,25 +38,27 @@ export interface GameCodecs {
   readonly roomView: Schema.Codec<RoomState<unknown>, unknown>;
   readonly displayEvent: Schema.Codec<DisplayEvent<unknown>, unknown>;
   readonly hostStep: Schema.Codec<HostStep<unknown>, unknown>;
+  readonly roomInput: ReturnType<typeof makeRoomInputSchema<Schema.Codec<unknown, unknown>>>;
 }
 
 const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
   const { schemas } = definition;
-  const input = makeRoomInputSchema(schemas.action);
-  const timer = makePendingTimer(input);
+  const roomInput = makeRoomInputSchema(schemas.action);
+  const timer = makePendingTimer(roomInput);
   return {
     record: Schema.Struct({
       config: schemas.config,
       room: makeRoomStateSchema(schemas.state),
       timers: Schema.Array(timer),
       setup: Schema.optional(Schema.Array(schemas.action)),
-      paused: Schema.optional(makePausedTimers(input)),
+      paused: Schema.optional(makePausedTimers(roomInput)),
     }),
     clientMessage: makeClientMessageSchema(schemas.action),
     serverMessage: makeServerMessageSchema({ view: schemas.playerView, event: schemas.event }),
     roomView: makeRoomViewSchema(schemas.playerView),
     displayEvent: makeDisplayEventSchema(schemas.displayView),
     hostStep: makeHostStepSchema(schemas.action),
+    roomInput,
   };
 };
 

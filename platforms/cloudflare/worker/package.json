@@ -7,7 +7,8 @@
     ".": "./src/worker.ts",
     "./room-do": "./src/room-do.ts",
     "./mcp-do": "./src/mcp-do.ts",
-    "./env": "./src/env.ts"
+    "./env": "./src/env.ts",
+    "./local-worker": "./src/test-support/local-worker.ts"
   },
   "scripts": {
     "dev": "pnpm --dir ../../.. dev",
@@ -48,6 +49,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
+    "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",

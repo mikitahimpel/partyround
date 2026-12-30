@@ -84,10 +84,6 @@
       background-color var(--duration-fast) ease,
       color var(--duration-fast) ease;
   }
-  .btn:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
   /* Felt at once on pointer-down; the release springs back. */
   .btn:active {
     transform: scale(var(--press-scale));

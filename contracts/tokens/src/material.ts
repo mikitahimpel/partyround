@@ -112,3 +112,13 @@ export const press = {
   rowScale: 0.985,
   durationMs: 100,
 } as const;
+
+/**
+ * Keyboard focus is one ring for every control: an outline, so it follows the control's own
+ * radius, drawn a little outside its edge. A control packed into a track or a card row draws
+ * it inside instead (a negative offset), and a field inside a palette or sheet draws none.
+ */
+export const focusRing = {
+  widthPx: 2,
+  offsetPx: 2,
+} as const;

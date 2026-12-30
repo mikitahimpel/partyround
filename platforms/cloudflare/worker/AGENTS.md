@@ -20,7 +20,8 @@ implementations of the server's contracts. Backend logic lives in `server/*`
     registrations of `@partyround/server-mcp`'s tools, resources and prompt
 - `src/lib/core` — auth helpers for the room Durable Object
 - `src/test-support` — the HTTP and MCP harnesses; fakes and fixtures re-exported from the
-  server packages' `/testing` exports
+  server packages' `/testing` exports; `local-worker.ts` boots this Worker in workerd with local
+  D1 (exported as `@partyround/cloudflare/local-worker` for `platforms/cloudflare/playtest`)
 
 Import server code through each package's `exports` (`@partyround/server-room`,
 `@partyround/server-library-contract`, ...), never by path.

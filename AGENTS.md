@@ -44,6 +44,8 @@ it with `nix develop -c <command>`.
 - `pnpm dev`: Alchemy dev (API Worker on :1337, web on :5173). Needs a Cloudflare profile
   (`pnpm auth:cloudflare`).
 - `pnpm dev:vite`: the web app alone.
+- `pnpm --filter @partyround/cloudflare-playtest test`: play every game end to end on the
+  Worker in workerd (about 20 s); CI runs it in `playtest.yml` when a change can reach a game.
 - Gate: `pnpm vpr check && pnpm vpr typecheck && pnpm vpr test && pnpm vpr build`, then
   `pnpm audit --prod`.
 

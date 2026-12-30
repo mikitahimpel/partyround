@@ -52,7 +52,6 @@
     font-size: var(--text-body);
     appearance: none;
     cursor: pointer;
-    outline: none;
     transition:
       border-color var(--duration-fast) ease,
       box-shadow var(--duration-fast) ease;
@@ -64,10 +63,6 @@
     .select__control:hover {
       border-color: var(--color-border-strong);
     }
-  }
-  .select__control:focus-visible {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
   }
   .select__control:disabled {
     cursor: not-allowed;
