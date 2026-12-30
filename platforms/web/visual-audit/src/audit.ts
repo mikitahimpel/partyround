@@ -1,6 +1,14 @@
 import { Effect, Schema } from "effect";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
-import { inspectFocus, measurePage, type Box, type Layout, type PageFinding } from "./in-page.ts";
+import {
+  appendLongWords,
+  inspectFocus,
+  measureOverflow,
+  measurePage,
+  type Box,
+  type Layout,
+  type PageFinding,
+} from "./in-page.ts";
 import { signatureOf, type Finding } from "./report.ts";
 import {
   DESKTOP_HEIGHT,
@@ -13,6 +21,7 @@ import {
   pathIn,
   type AuditRoute,
   type Locale,
+  type SkeletonPart,
   type StageData,
   type Theme,
 } from "./routes.ts";
@@ -35,6 +44,9 @@ const NAVIGATION_TIMEOUT_MS = 60_000;
 // The width the focus walk runs at: the phone most people hold.
 const FOCUS_WIDTH = 390;
 const REFERENCE_WIDTH = 390;
+// The long-word stress runs on the narrowest phone with a word no column can hold.
+const STRESS_WIDTH = 360;
+const STRESS_WORD_LENGTH = 50;
 // The family `--font-sans` names first; every page is set in it.
 const APP_FONT = "Inter Variable";
 // JPEG at this quality keeps a full page readable at a fraction of a PNG's size.
@@ -296,7 +308,11 @@ const auditOnDevice = (
             const measured = yield* attempt(`measure ${route.id}`, () =>
               page.evaluate(measurePage),
             );
-            const findings = measured.findings.map((found: PageFinding): Finding => ({
+            const overflow = yield* attempt(`measure overflow on ${route.id}`, () =>
+              page.evaluate(measureOverflow, "horizontal-scroll" as const),
+            );
+            const pageFindings = [...measured.findings, ...overflow];
+            const findings = pageFindings.map((found: PageFinding): Finding => ({
               ...found,
               route: route.id,
               locale,
@@ -328,10 +344,83 @@ const auditOnDevice = (
           result.findings.push(...focus.found);
           result.focusStops.set(route.id, focus.stops);
         }
+        // Last, because it changes the page: a long unbreakable word in every heading and
+        // paragraph, as a long name or a translation brings, must wrap, not widen the page.
+        if (widths.includes(STRESS_WIDTH)) {
+          yield* attempt("resize", () =>
+            page.setViewportSize({ width: STRESS_WIDTH, height: PHONE_HEIGHT }),
+          );
+          yield* setTheme(page, "light");
+          yield* attempt("append long words", () =>
+            page.evaluate(appendLongWords, STRESS_WORD_LENGTH),
+          );
+          yield* settle(page, RESETTLE_MS);
+          const stressed = yield* attempt(`measure ${route.id} with long words`, () =>
+            page.evaluate(measureOverflow, "long-word-overflow" as const),
+          );
+          const toFinding = (found: PageFinding): Finding => ({
+            ...found,
+            route: route.id,
+            locale,
+            width: STRESS_WIDTH,
+            theme: "light",
+          });
+          result.findings.push(...stressed.map(toFinding));
+        }
         result.findings.push(...errors.map((message) => pageError(message.slice(0, 200))));
       }),
     (page) => Effect.promise(() => page.close()),
   );
+
+// Pixels a skeleton's box may differ from the loaded one's.
+const SKELETON_TOLERANCE = 1;
+
+const differs = (a: Box, b: Box, withHeight: boolean): boolean =>
+  Math.abs(a.x - b.x) > SKELETON_TOLERANCE ||
+  Math.abs(a.width - b.width) > SKELETON_TOLERANCE ||
+  (withHeight && Math.abs(a.height - b.height) > SKELETON_TOLERANCE);
+
+const describeBox = (box: Box, withHeight: boolean): string =>
+  `x ${box.x}/w ${box.width}${withHeight ? `/h ${box.height}` : ""}`;
+
+/** Where a skeleton's part leaves the shape of the loaded page, as element and detail. */
+const partShift = (
+  part: SkeletonPart,
+  skeleton: Layout,
+  loaded: Layout,
+): { readonly element: string; readonly detail: string; readonly box: Box } | null => {
+  if (part === "columns") {
+    if (skeleton.columns.length !== loaded.columns.length) {
+      const counts = `${skeleton.columns.length - 1} columns, loaded ${loaded.columns.length - 1}`;
+      return { element: "main", detail: counts, box: skeleton.columns[0] ?? EMPTY_BOX };
+    }
+    const index = skeleton.columns.findIndex((box, i) => differs(box, loaded.columns[i]!, false));
+    if (index === -1) return null;
+    const element = index === 0 ? "main" : `main > :nth-child(${index})`;
+    const mine = skeleton.columns[index]!;
+    const theirs = loaded.columns[index]!;
+    const detail = `${describeBox(mine, false)}, loaded ${describeBox(theirs, false)}`;
+    return { element, detail, box: mine };
+  }
+  const selectors = {
+    band: ".room-band",
+    firstRow: "[data-slot=row]",
+    firstTile: ".tile-grid > li",
+  };
+  const withHeight = part !== "band";
+  const mine = skeleton[part];
+  const theirs = loaded[part];
+  if (mine === null && theirs === null) return null;
+  if (mine === null || theirs === null) {
+    const missing = mine === null ? "the skeleton has none" : "the loaded page has none";
+    return { element: selectors[part], detail: missing, box: mine ?? EMPTY_BOX };
+  }
+  if (!differs(mine, theirs, withHeight)) return null;
+  const detail = `${describeBox(mine, withHeight)}, loaded ${describeBox(theirs, withHeight)}`;
+  return { element: selectors[part], detail, box: mine };
+};
+
+const EMPTY_BOX: Box = { x: 0, y: 0, width: 0, height: 0 };
 
 const skeletonFindings = (layouts: ReadonlyMap<string, Layout>): Array<Finding> =>
   SKELETON_PAIRS.flatMap((pair) =>
@@ -340,30 +429,22 @@ const skeletonFindings = (layouts: ReadonlyMap<string, Layout>): Array<Finding> 
         const skeleton = layouts.get(layoutKey(pair.skeleton, locale, width));
         const loaded = layouts.get(layoutKey(pair.loaded, locale, width));
         if (skeleton === undefined || loaded === undefined) return [];
-        const shifted = skeleton.columns.findIndex((column, index) => {
-          const other = loaded.columns[index];
-          if (other === undefined) return false;
-          return Math.abs(column.x - other.x) > 1 || Math.abs(column.width - other.width) > 1;
+        return pair.parts.flatMap((part): Array<Finding> => {
+          const shift = partShift(part, skeleton, loaded);
+          if (shift === null) return [];
+          return [
+            {
+              route: pair.skeleton,
+              rule: "skeleton-shift",
+              element: shift.element,
+              detail: `${shift.detail} (${pair.loaded})`,
+              locale,
+              width,
+              theme: "light",
+              box: shift.box,
+            },
+          ];
         });
-        if (shifted === -1) return [];
-        const column = skeleton.columns[shifted]!;
-        const other = loaded.columns[shifted]!;
-        const element = shifted === 0 ? "main" : `main > :nth-child(${shifted})`;
-        return [
-          {
-            route: pair.skeleton,
-            rule: "skeleton-shift",
-            element,
-            detail: [
-              `x ${column.x}/w ${column.width},`,
-              `loaded x ${other.x}/w ${other.width} (${pair.loaded})`,
-            ].join(" "),
-            locale,
-            width,
-            theme: "light",
-            box: column,
-          },
-        ];
       }),
     ),
   );

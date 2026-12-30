@@ -24,10 +24,18 @@ export interface AuditRoute {
   readonly cookieLocale: boolean;
 }
 
-/** A skeleton and the page it stands in for: their columns must line up. */
+/**
+ * What of a skeleton must match the page it turns into: `main`'s columns (how many, x and width;
+ * heights may differ where the number of items is unknown), the room's header band (x and
+ * width), and the first list row or library tile (x, width and height).
+ */
+export type SkeletonPart = "columns" | "band" | "firstRow" | "firstTile";
+
+/** A skeleton and the page it stands in for. */
 export interface SkeletonPair {
   readonly skeleton: string;
   readonly loaded: string;
+  readonly parts: ReadonlyArray<SkeletonPart>;
 }
 
 const PUBLIC_PAGES = [
@@ -68,6 +76,7 @@ export const routesFor = (
   ...PUBLIC_PAGES.map((path) => page(path === "/" ? "landing" : path.slice(1), path)),
   page("dev/design", "/dev/design"),
   page("dev/library", "/dev/library"),
+  page("dev/library/loading", "/dev/library?state=loading"),
   page("dev/room/create", "/dev/room/create"),
   ...DASHBOARD_STATES.map((state) =>
     page(`dev/dashboard/${state}`, `/dev/dashboard?state=${state}`),
@@ -90,8 +99,14 @@ export const routesFor = (
 ];
 
 export const SKELETON_PAIRS: ReadonlyArray<SkeletonPair> = [
-  { skeleton: "dev/room/loading", loaded: "dev/room/lobby-host" },
-  { skeleton: "dev/dashboard/loading", loaded: "dev/dashboard/rooms" },
+  { skeleton: "dev/room/loading", loaded: "dev/room/lobby-host", parts: ["columns", "band"] },
+  {
+    skeleton: "dev/room/loading-game",
+    loaded: "dev/room/quiz-single",
+    parts: ["columns", "band"],
+  },
+  { skeleton: "dev/dashboard/loading", loaded: "dev/dashboard/rooms", parts: ["firstRow"] },
+  { skeleton: "dev/library/loading", loaded: "dev/library", parts: ["firstTile"] },
 ];
 
 export const LOCALES = ["en", "ru"] as const;
