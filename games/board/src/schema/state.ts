@@ -1,19 +1,19 @@
 import { Schema } from "effect";
 import { PlayerId } from "@partyround/game-sdk";
-import { QUESTIONS_PER_THEME, THEMES_PER_ROUND } from "../rules";
+import { MAX_QUESTIONS_PER_THEME, MAX_ROUNDS, MAX_THEMES_PER_ROUND } from "../rules";
 import { AnswerText, QuestionSet } from "./question-set";
 
 const Rank = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1));
 const Amount = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 
-export const RoundNumber = Schema.Literals([1, 2]);
+export const RoundNumber = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MAX_ROUNDS }));
 export type RoundNumber = typeof RoundNumber.Type;
 
 export const ThemeIndex = Schema.Int.check(
-  Schema.isBetween({ minimum: 0, maximum: THEMES_PER_ROUND - 1 }),
+  Schema.isBetween({ minimum: 0, maximum: MAX_THEMES_PER_ROUND - 1 }),
 );
 export const RowIndex = Schema.Int.check(
-  Schema.isBetween({ minimum: 0, maximum: QUESTIONS_PER_THEME - 1 }),
+  Schema.isBetween({ minimum: 0, maximum: MAX_QUESTIONS_PER_THEME - 1 }),
 );
 
 /** A place on the board: its theme column and its value row. */

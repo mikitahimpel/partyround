@@ -171,7 +171,7 @@ const lobbyControls = <View>(
   const start = primaryControl(
     "start",
     START,
-    hostRoomStep({ _tag: "Start" }),
+    hostRoomStep(HostRoomCommand.cases.Start.make({})),
     startWaiting(seats, input.lineup),
   );
   const night = [
@@ -181,7 +181,12 @@ const lobbyControls = <View>(
   return { actions: [start, ...night], picks: [], note: null };
 };
 
-const endGame = secondaryControl("end-game", END_GAME, hostRoomStep({ _tag: "End" }), END_CONFIRM);
+const endGame = secondaryControl(
+  "end-game",
+  END_GAME,
+  hostRoomStep(HostRoomCommand.cases.End.make({})),
+  END_CONFIRM,
+);
 
 // Resuming takes back an End, so it is offered beside whatever the room goes on to.
 const resumeGame = secondaryControl(

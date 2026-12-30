@@ -2,7 +2,6 @@ import { Effect, Schedule, Stream } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import type { Locale } from "@partyround/protocol-http";
 import type { GameModeId } from "@partyround/schema";
-import { briefTopicsFor } from "@partyround/protocol-library";
 import { briefView } from "../library/interview-brief";
 import {
   heard,
@@ -25,7 +24,7 @@ export const planExpandedAtom = Atom.family((_gameId: GameModeId) => Atom.make(f
 
 /** "Your pack so far", from the conversation as it stands. */
 export const interviewBriefAtom = Atom.family((gameId: GameModeId) =>
-  Atom.make((get) => briefView(get(packInterviewAtom(gameId)), briefTopicsFor(gameId))),
+  Atom.make((get) => briefView(get(packInterviewAtom(gameId)))),
 );
 
 export interface InterviewTurnInput {

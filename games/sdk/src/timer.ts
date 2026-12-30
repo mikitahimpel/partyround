@@ -1,17 +1,20 @@
-import { Schema } from "effect";
+import { Data, Schema } from "effect";
 
-export type TimerCommand<Input> =
-  | { readonly _tag: "Schedule"; readonly id: string; readonly at: number; readonly input: Input }
-  | { readonly _tag: "Cancel"; readonly id: string };
+export type TimerCommand<Input> = Data.TaggedEnum<{
+  Schedule: { readonly id: string; readonly at: number; readonly input: Input };
+  Cancel: { readonly id: string };
+}>;
 
-export const schedule = <Input>(id: string, at: number, input: Input): TimerCommand<Input> => ({
-  _tag: "Schedule",
-  id,
-  at,
-  input,
-});
+interface TimerCommandDefinition extends Data.TaggedEnum.WithGenerics<1> {
+  readonly taggedEnum: TimerCommand<this["A"]>;
+}
 
-export const cancel = <Input>(id: string): TimerCommand<Input> => ({ _tag: "Cancel", id });
+export const TimerCommand = Data.taggedEnum<TimerCommandDefinition>();
+
+export const schedule = <Input>(id: string, at: number, input: Input): TimerCommand<Input> =>
+  TimerCommand.Schedule({ id, at, input });
+
+export const cancel = <Input>(id: string): TimerCommand<Input> => TimerCommand.Cancel({ id });
 
 export const mapTimerInput = <A, B>(
   command: TimerCommand<A>,

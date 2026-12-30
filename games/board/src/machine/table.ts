@@ -1,15 +1,23 @@
 import { Array as Arr, Order } from "effect";
 import type { Transition } from "@partyround/game-sdk";
-import { QUESTIONS_PER_THEME, THEMES_PER_ROUND, valueOf } from "../rules";
+import { valueOf } from "../rules";
 import type { BoardAction } from "../schema/action";
 import type { BoardEvent } from "../schema/event";
-import type { BoardQuestion, BoardTheme } from "../schema/question-set";
+import type { BoardQuestion, BoardTheme, FinalQuestion } from "../schema/question-set";
 import type { BoardState, Cell, Score, Standing, Table } from "../schema/state";
 
 export type BoardTransition = Transition<BoardState, BoardEvent, BoardAction>;
 
 export const themesOf = (table: Table): ReadonlyArray<BoardTheme> =>
-  table.set.rounds[table.round - 1].themes;
+  table.set.rounds[table.round - 1]?.themes ?? [];
+
+export const isLastRound = (table: Table) => table.round >= table.set.rounds.length;
+
+// The final phases begin only when the set has a final (see `nextRound`), so this blank stands in
+// for a question no screen ever shows.
+const NO_FINAL: FinalQuestion = { theme: "", question: "", answer: "" };
+
+export const finalOf = (table: Table): FinalQuestion => table.set.final ?? NO_FINAL;
 
 export const questionAt = (table: Table, cell: Cell): BoardQuestion | undefined =>
   themesOf(table)[cell.theme]?.questions[cell.row];
@@ -25,9 +33,10 @@ export const sameCell = (left: Cell, right: Cell) =>
 export const isPlayed = (table: Table, cell: Cell) =>
   table.played.some((played) => sameCell(played, cell));
 
-const CELLS_PER_ROUND = THEMES_PER_ROUND * QUESTIONS_PER_THEME;
+const cellsOf = (table: Table) =>
+  themesOf(table).reduce((total, theme) => total + theme.questions.length, 0);
 
-export const isBoardCleared = (table: Table) => table.played.length >= CELLS_PER_ROUND;
+export const isBoardCleared = (table: Table) => table.played.length >= cellsOf(table);
 
 export const isContestant = (table: Table, playerId: string) => table.order.includes(playerId);
 

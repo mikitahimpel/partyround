@@ -7,7 +7,8 @@ import {
   makeServerMessageSchema,
   pauseTimers,
   resumeTimers,
-  type RoomState,
+  RoomState,
+  ServerMessage,
   type Seat,
 } from "@partyround/game-sdk";
 import { gameFor, setupActions } from "@partyround/games";
@@ -55,7 +56,7 @@ const applyNow = Effect.fn("applyNow")(function* (
 const announcePack = Effect.fn("announcePack")(function* (pack: RoomPack | undefined) {
   if (pack === undefined) return;
   const connections = yield* RoomConnections;
-  const message = ROOM_MESSAGE_FOR_PLAYERS({ _tag: "PackLoaded", pack });
+  const message = ROOM_MESSAGE_FOR_PLAYERS(ServerMessage.PackLoaded({ pack }));
   for (const connection of connections.list()) {
     if (!Viewer.$is("Display")(connection.viewer)) connection.send(message);
   }
@@ -78,17 +79,17 @@ export const loadPack = Effect.fn("loadPack")(function* (request: RoomSetupReque
 
 const toLobbySeat = (seat: Seat): Seat => ({ ...seat, readiness: "waiting" });
 
-const lobbyOf = (current: Option.Option<StoredRoom>): RoomState<unknown> => ({
-  _tag: "Lobby",
-  seats: Option.match(current, {
-    onNone: () => [],
-    onSome: (stored) => stored.record.room.seats.map(toLobbySeat),
-  }),
-});
+const lobbyOf = (current: Option.Option<StoredRoom>): RoomState<unknown> =>
+  RoomState.Lobby({
+    seats: Option.match(current, {
+      onNone: () => [],
+      onSome: (stored) => stored.record.room.seats.map(toLobbySeat),
+    }),
+  });
 
 const announceSwitch = Effect.fn("announceSwitch")(function* (mode: string) {
   const connections = yield* RoomConnections;
-  const forPlayers = ROOM_MESSAGE_FOR_PLAYERS({ _tag: "Switched", mode });
+  const forPlayers = ROOM_MESSAGE_FOR_PLAYERS(ServerMessage.Switched({ mode }));
   const forDisplays = SWITCHED_FOR_DISPLAYS(displaySwitched(mode));
   for (const connection of connections.list()) {
     const message = Viewer.$is("Display")(connection.viewer) ? forDisplays : forPlayers;
@@ -115,7 +116,7 @@ const returningRoom = (
   present: ReadonlyArray<Seat>,
 ): RoomState<unknown> => {
   const seats = returningSeats(room.seats, present);
-  if (room._tag === "Starting") return { _tag: "Lobby", seats: seats.map(toLobbySeat) };
+  if (room._tag === "Starting") return RoomState.Lobby({ seats: seats.map(toLobbySeat) });
   return { ...room, seats };
 };
 

@@ -963,6 +963,11 @@
   "lobby_setup_change_short": "Change",
   "lobby_setup_title": "Game setup",
   "lobby_setup_description": "Choose the pack this game plays.",
+  "lobby_setup_round_mode": "How the quiz plays",
+  "lobby_round_mode_questions": "Classic",
+  "lobby_round_mode_grid": "Topic grid",
+  "lobby_round_mode_grid_hint": "Teams take turns picking a theme and a price. Applies when you load a pack.",
+  "lobby_round_mode_questions_hint": "Everyone answers the same question at once. Applies when you load a pack.",
   "lobby_setup_no_pack": "No pack chosen yet",
   "lobby_setup_no_pack_host": "You can pick one later.",
   "lobby_setup_no_pack_guest": "The host chooses what you play.",
@@ -1039,7 +1044,7 @@
   "library_interview_step_board_3": "Checking the answers…",
   "library_plan_board_hint": "Each round's themes, with questions from the cheapest up. Players never see the answers.",
   "library_plan_board_final": "Final",
-  "library_board_hint": "Every theme has five questions, from easiest to hardest. Only the host sees the answers.",
+  "library_board_hint": "Questions in a theme go from easiest to hardest. Only the host sees the answers.",
   "library_board_round_title": "Round {number} · {values}",
   "library_board_theme_label": "Theme {number}",
   "library_board_theme_placeholder": "Planets",
@@ -1053,6 +1058,36 @@
   "library_board_final_theme_label": "Theme",
   "library_board_final_question_label": "Question",
   "library_board_final_answer_label": "Answer",
+  "library_board_size_title": "Board size",
+  "library_board_size_rounds": "Rounds",
+  "library_board_size_themes": "Themes in a round",
+  "library_board_size_questions": "Questions in a theme",
+  "library_board_size_final": "Final question",
+  "library_board_final_on": "With a final",
+  "library_board_final_off": "No final",
+  "library_board_resize_confirm": "The new size drops {count} written questions. Change the size?",
+  "board_size_rounds": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} round",
+        "countPlural=*": "{count} rounds"
+      }
+    }
+  ],
+  "board_size_themes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} theme",
+        "countPlural=*": "{count} themes"
+      }
+    }
+  ],
+  "board_size_with_final": "with a final",
+  "board_size_no_final": "no final",
   "library_field_round": "Round",
   "library_field_answer": "Answer",
   "library_field_final": "Final",

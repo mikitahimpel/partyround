@@ -15,6 +15,7 @@ export {
   QuestionSet,
   QuestionSetInput,
   QuestionText,
+  sizeOfSet,
   SetLocale,
   SetSummary,
   Special,

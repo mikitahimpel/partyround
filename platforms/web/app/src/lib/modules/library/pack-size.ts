@@ -1,3 +1,4 @@
+import type { BoardSize } from "@partyround/game-board";
 import type { Locale } from "@partyround/protocol-http";
 import type { GameModeId } from "@partyround/schema";
 import * as m from "$lib/paraglide/messages";
@@ -30,3 +31,12 @@ export const gameSizeLabel = (gameId: GameModeId, count: number): string =>
 
 /** A pack's language, named in the language of the page: "Russian", "Английский". */
 export const packLanguageLabel = (language: Locale): string => LANGUAGE_NAMES[language]();
+
+/** A board's shape: "3 themes × 3 questions · 1 round · no final", in the page's language. */
+export const boardSizeLabel = (size: BoardSize): string => {
+  const grid = `${m.board_size_themes({ count: size.themes })} × ${m.pack_size_questions({
+    count: size.questions,
+  })}`;
+  const final = size.final ? m.board_size_with_final() : m.board_size_no_final();
+  return [grid, m.board_size_rounds({ count: size.rounds }), final].join(" · ");
+};

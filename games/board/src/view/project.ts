@@ -10,7 +10,7 @@ import {
   type FinalWagers,
   type Table,
 } from "../schema/state";
-import { isPlayed, questionAt, themesOf, themeTitleAt, valueAt } from "../machine/table";
+import { finalOf, isPlayed, questionAt, themesOf, themeTitleAt, valueAt } from "../machine/table";
 import { nextToJudge } from "../machine/final";
 import {
   BoardView,
@@ -75,13 +75,13 @@ const ownBid = (state: Bidding, audience: Audience) => {
 };
 
 const finalPrompt = (table: Table) => {
-  const final = table.set.final;
+  const final = finalOf(table);
   const image = final.image === undefined ? {} : { image: final.image };
   return { theme: final.theme, question: final.question, ...image };
 };
 
 const finalHostAnswer = (table: Table, audience: Audience) =>
-  isHostOf(table, audience) ? { answer: table.set.final.answer } : {};
+  isHostOf(table, audience) ? { answer: finalOf(table).answer } : {};
 
 const submissionOf = (
   state: FinalWagers | FinalAnswers | FinalJudging,
@@ -166,7 +166,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         language: wagers.table.set.locale,
         scores: wagers.table.scores,
         hostId: wagers.table.hostId,
-        intro: { theme: wagers.table.set.final.theme },
+        intro: { theme: finalOf(wagers.table).theme },
         finalists: wagers.finalists,
         wagered: wagers.wagers.map((entry) => entry.playerId),
         ...ownSubmission(wagers, audience),

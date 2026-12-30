@@ -3,15 +3,15 @@ import { LanguageModel } from "effect/ai";
 import { contents } from "@partyround/games";
 import { Locale } from "@partyround/protocol-http";
 import {
-  briefTopicsFor,
   PackDraft,
   PackInterviewReply,
+  type InterviewBrief,
   type PackInterviewTurn,
 } from "@partyround/protocol-library";
 import { AiGenerationError } from "@partyround/server-ai-contract";
 import { toAttemptError } from "../generation-attempts";
 import { boardPlan } from "./board-plan";
-import { briefOf, BriefSpec } from "./interview-brief";
+import { briefOf, BriefSpec, withPlanLength } from "./interview-brief";
 import { buildInterviewPrompt, MAX_CHOICES } from "./interview-prompt";
 import type { PlanGame } from "./plan-game";
 import { quizPlan } from "./quiz-plan";
@@ -88,12 +88,19 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
       guide: contents[turn.gameId].authoringGuide,
       fields: game.fields,
       size: game.size,
-      fixedCount: game.fixedCount,
+      lengthBrief: game.lengthBrief,
       naming: game.naming,
       messages: turn.messages,
       currentPlan: currentPlanOf(game, turn, previous),
       writeNow: turn.writeNow === true,
       feedback,
+    });
+
+  const briefWithPlan = (brief: InterviewBrief, content: unknown) =>
+    Option.match(Schema.decodeUnknownOption(game.content)(content), {
+      onNone: () => brief,
+      onSome: (decoded) =>
+        game.lengthOf === undefined ? brief : withPlanLength(brief, game.lengthOf(decoded)),
     });
 
   // Questions a reader would find broken go back for one repair; a plan that still has them on
@@ -107,7 +114,7 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
     const message = answer.message.trim();
     const choices = cleanChoices(answer.choices);
     if (answer.plan === undefined) {
-      const brief = briefOf(answer.brief, false, briefTopicsFor(turn.gameId));
+      const brief = briefOf(answer.brief, false);
       return PackInterviewReply.cases.Reply.make({ message, choices, brief });
     }
     const title = answer.plan.title.trim().slice(0, TITLE_MAX_LENGTH).trim();
@@ -115,7 +122,7 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
     yield* reviewed(game.problems(answer.plan.content, frame), lastTry);
     const content = game.assemble(answer.plan.content, frame, Option.getOrUndefined(previous));
     const plan = yield* checkedDraft({ gameId: turn.gameId, ...frame, content });
-    const brief = briefOf(answer.brief, true, briefTopicsFor(turn.gameId));
+    const brief = briefWithPlan(briefOf(answer.brief, true), plan.content);
     return PackInterviewReply.cases.Plan.make({ message, choices, brief, plan });
   });
 

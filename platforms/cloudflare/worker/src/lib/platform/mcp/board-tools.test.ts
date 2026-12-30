@@ -100,7 +100,7 @@ describe("Board over MCP", () => {
         });
         expect(board.rules).toContain("Gift");
         expect(board.rules).toContain("Bid");
-        expect(board.authoringGuide).toContain("exactly 2 rounds");
+        expect(board.authoringGuide).toContain("1 to 3 rounds");
         expect(board.contentSchema.properties.set).toBeDefined();
         expect(JSON.stringify(board.contentSchema)).toContain("rounds");
 
@@ -148,8 +148,30 @@ describe("Board over MCP", () => {
 
         const short = yield* callTool(client, "create_pack", { pack: boardDraft(shortSet) });
         expect(short.isError).toBe(true);
-        expect(short.text).toContain("questions");
-        expect(short.text).toContain("5");
+        expect(short.text).toContain("needs 5 questions");
+      }),
+    ),
+  );
+
+  it.effect("saves a Board pack of 3 themes × 3 questions in one round, with no final", () =>
+    withOwner((client) =>
+      Effect.gen(function* () {
+        const { final: _final, ...withoutFinal } = englishSet;
+        const small = {
+          ...withoutFinal,
+          rounds: [
+            {
+              themes: englishSet.rounds[0].themes.slice(0, 3).map((theme) => ({
+                ...theme,
+                questions: theme.questions.slice(0, 3),
+              })),
+            },
+          ],
+        };
+        const created = yield* callTool(client, "create_pack", { pack: boardDraft(small) });
+        expect(created.isError).toBe(false);
+        expect(created.data.pack.content.set.rounds).toHaveLength(1);
+        expect(created.data.pack.content.set.final).toBeUndefined();
       }),
     ),
   );

@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Data, Schema } from "effect";
 import type { Localized } from "@partyround/schema";
 
 /** The room steps a host takes; readiness stays each player's own. */
@@ -18,10 +18,17 @@ export type NightMove = typeof NightMove.Type;
  * phone over its room socket (and the night over HTTP), a TV linked to the host over its own
  * endpoint. The game's codec checks a `Game` action on the server either way.
  */
-export type HostStep<Action> =
-  | { readonly _tag: "Room"; readonly command: HostRoomCommand }
-  | { readonly _tag: "Game"; readonly action: Action }
-  | { readonly _tag: "Night"; readonly move: NightMove };
+export type HostStep<Action> = Data.TaggedEnum<{
+  Room: { readonly command: HostRoomCommand };
+  Game: { readonly action: Action };
+  Night: { readonly move: NightMove };
+}>;
+
+interface HostStepDefinition extends Data.TaggedEnum.WithGenerics<1> {
+  readonly taggedEnum: HostStep<this["A"]>;
+}
+
+export const HostStep = Data.taggedEnum<HostStepDefinition>();
 
 /** A host step on the wire, with the game's action schema (`Schema.Unknown` in transit). */
 export const makeHostStepSchema = <S extends Schema.Top>(action: S) =>
@@ -85,17 +92,12 @@ export const waitingOn = (note: Localized): HostControls<never> => ({
   note,
 });
 
-export const hostGameStep = <Action>(action: Action): HostStep<Action> => ({
-  _tag: "Game",
-  action,
-});
+export const hostGameStep = <Action>(action: Action): HostStep<Action> => HostStep.Game({ action });
 
-export const hostRoomStep = (command: HostRoomCommand): HostStep<never> => ({
-  _tag: "Room",
-  command,
-});
+export const hostRoomStep = (command: HostRoomCommand): HostStep<never> =>
+  HostStep.Room({ command });
 
-export const hostNightStep = (move: NightMove): HostStep<never> => ({ _tag: "Night", move });
+export const hostNightStep = (move: NightMove): HostStep<never> => HostStep.Night({ move });
 
 export const primaryControl = <Action>(
   id: string,

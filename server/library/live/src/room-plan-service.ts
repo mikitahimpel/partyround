@@ -10,9 +10,9 @@ import type { Pack, GameNight } from "@partyround/protocol-library";
 import {
   currentGame,
   noPlan,
+  PlanEvent,
   transitionPlan,
   type NightPlan,
-  type PlanEvent,
   type PlannedGame,
   type Room,
   type RoomPack,
@@ -37,6 +37,9 @@ const roomPackOf = (pack: Pack): RoomPack => {
     language: pack.language,
   };
 };
+
+const ADVANCE = PlanEvent.cases.Advance.make({});
+const BACK = PlanEvent.cases.Back.make({});
 
 const advancePlan = (plan: RoomPlan, event: PlanEvent) =>
   Effect.fromResult(transitionPlan(plan, event)).pipe(
@@ -104,10 +107,8 @@ export const RoomPlanServiceLive = Layer.effect(
 
     const start = Effect.fn("RoomPlanService.start")(function* (ownerId: string, nightId: string) {
       const night = yield* nights.get(ownerId, nightId);
-      const plan = yield* advancePlan(noPlan, {
-        _tag: "Begin",
-        night: yield* planOf(ownerId, night),
-      });
+      const begin = PlanEvent.cases.Begin.make({ night: yield* planOf(ownerId, night) });
+      const plan = yield* advancePlan(noPlan, begin);
       const first = Option.getOrThrow(currentGame(plan));
       const settings = { maxPlayers: NIGHT_MAX_PLAYERS };
       const created = yield* rooms.create({
@@ -143,20 +144,21 @@ export const RoomPlanServiceLive = Layer.effect(
       return yield* loadInto(updated, game.gameId, pack, round, shift);
     });
 
-    const next = (ownerId: string, room: Room) => move(ownerId, room, { _tag: "Advance" });
-    const previous = (ownerId: string, room: Room) => move(ownerId, room, { _tag: "Back" });
+    const next = (ownerId: string, room: Room) => move(ownerId, room, ADVANCE);
+    const previous = (ownerId: string, room: Room) => move(ownerId, room, BACK);
 
     const loadPack = Effect.fn("RoomPlanService.loadPack")(function* (
       ownerId: string,
       room: Room,
       packId: string,
+      round?: RoundSettingsBody,
     ) {
       const pack = yield* packs.get(ownerId, packId);
       if (pack.gameId !== room.mode) {
         const message = `This room plays ${room.mode}; "${pack.title}" is a ${pack.gameId} pack`;
         return yield* new LibraryRejectedError({ message });
       }
-      yield* loadInto(room, room.mode, pack, undefined, undefined);
+      yield* loadInto(room, room.mode, pack, round, undefined);
     });
 
     return RoomPlanService.of({ start, next, previous, loadPack });

@@ -5,15 +5,21 @@ import {
   MAX_CONTESTANTS,
   MAX_SPECIALS_PER_ROUND,
   MIN_CONTESTANTS,
+  MAX_QUESTIONS_PER_THEME,
+  MAX_ROUNDS,
+  MAX_THEMES_PER_ROUND,
+  MIN_QUESTIONS_PER_THEME,
+  MIN_THEMES_PER_ROUND,
   QUESTIONS_PER_THEME,
-  ROUND_VALUES,
+  ROUNDS,
   THEMES_PER_ROUND,
+  roundValues,
 } from "./rules";
 
 const name = BOARD_NAME.en;
 const gift = GIFT_NAME.en;
 const bid = BID_NAME.en;
-const values = (round: 1 | 2) => ROUND_VALUES[round].join(", ");
+const values = (round: number) => roundValues(round, QUESTIONS_PER_THEME).join(", ");
 
 const RULES = `# ${name}
 
@@ -22,8 +28,10 @@ players race to answer on their phones, which work as buzzers. The TV shows the 
 
 ## How a round goes
 
-1. The board has ${THEMES_PER_ROUND} themes of ${QUESTIONS_PER_THEME} questions. Round one is worth
-   ${values(1)}; round two ${values(2)}.
+1. A board has themes of questions, by default ${THEMES_PER_ROUND} themes of ${QUESTIONS_PER_THEME} over
+   ${ROUNDS} rounds and a final. A pack may choose ${MIN_THEMES_PER_ROUND}–${MAX_THEMES_PER_ROUND} themes,
+   ${MIN_QUESTIONS_PER_THEME}–${MAX_QUESTIONS_PER_THEME} questions a theme, 1–${MAX_ROUNDS} rounds, and
+   whether to end on the final. Round one is worth ${values(1)}; round two ${values(2)}.
 2. The player in control picks a cell. The first pick of the game goes to a random player.
 3. The question appears on every screen while the host reads it out. The buzzers open after a
    short pause; pressing before they open locks that player out for
@@ -42,7 +50,7 @@ A round has at most ${MAX_SPECIALS_PER_ROUND} special cells.
 
 ## The final
 
-One theme. Players with points wager any part of their score in secret, then type an answer. The
+When the pack has one: one theme. Players with points wager any part of their score in secret, then type an answer. The
 host judges each answer: right wins the wager, wrong loses it. Scores can go below zero. The
 highest score after the final wins.
 

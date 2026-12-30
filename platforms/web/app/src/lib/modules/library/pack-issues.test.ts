@@ -35,10 +35,12 @@ const filledBoard = () => {
 };
 
 describe("pack issues in the author's words", () => {
-  it("counts the questions a theme still needs, not characters", () => {
+  it("names the theme whose questions differ from the others'", () => {
     const { draft, set } = filledBoard();
     set.rounds[1]?.themes[0]?.questions.pop();
-    expect(shown(draft)).toEqual([["Round 2 · Theme 1", "Add 1 more question (5 needed)"]]);
+    expect(shown(draft)).toEqual([
+      ["Round 2 · Theme 1", "Every theme needs 5 questions, as most do"],
+    ]);
   });
 
   it("says how many to remove from a list that is too long", () => {

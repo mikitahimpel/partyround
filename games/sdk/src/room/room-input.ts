@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Data, Schema } from "effect";
 import { Actor, PlayerId, SeatRole } from "../seat";
 
 export const makeRoomInputSchema = <S extends Schema.Top>(action: S) =>
@@ -14,18 +14,20 @@ export const makeRoomInputSchema = <S extends Schema.Top>(action: S) =>
     Play: { actor: Actor, action },
   });
 
-export type RoomInput<Action> =
-  | {
-      readonly _tag: "Join";
-      readonly playerId: string;
-      readonly name: string;
-      readonly role: SeatRole;
-    }
-  | { readonly _tag: "Leave"; readonly playerId: string }
-  | { readonly _tag: "Ready"; readonly playerId: string }
-  | { readonly _tag: "Unready"; readonly playerId: string }
-  | { readonly _tag: "Start"; readonly playerId: string }
-  | { readonly _tag: "End"; readonly playerId: string }
-  | { readonly _tag: "Resume"; readonly playerId: string }
-  | { readonly _tag: "Countdown" }
-  | { readonly _tag: "Play"; readonly actor: Actor; readonly action: Action };
+export type RoomInput<Action> = Data.TaggedEnum<{
+  Join: { readonly playerId: string; readonly name: string; readonly role: SeatRole };
+  Leave: { readonly playerId: string };
+  Ready: { readonly playerId: string };
+  Unready: { readonly playerId: string };
+  Start: { readonly playerId: string };
+  End: { readonly playerId: string };
+  Resume: { readonly playerId: string };
+  Countdown: {};
+  Play: { readonly actor: Actor; readonly action: Action };
+}>;
+
+interface RoomInputDefinition extends Data.TaggedEnum.WithGenerics<1> {
+  readonly taggedEnum: RoomInput<this["A"]>;
+}
+
+export const RoomInput = Data.taggedEnum<RoomInputDefinition>();

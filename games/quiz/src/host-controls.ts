@@ -72,7 +72,7 @@ export const quizHostControls = (view: HostView): HostControls<QuizAction> => {
   const nextRound = primaryControl(
     "next-round",
     NEXT_ROUND,
-    hostGameStep<QuizAction>({ _tag: "NextRound" }),
+    hostGameStep(QuizAction.cases.NextRound.make({})),
   );
   return { actions: [nextRound], picks: [], note: null };
 };

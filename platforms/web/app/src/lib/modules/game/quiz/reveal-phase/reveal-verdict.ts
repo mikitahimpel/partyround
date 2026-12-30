@@ -1,17 +1,21 @@
+import { Data } from "effect";
 import type { QuizModel, SideOutcome } from "@partyround/game-quiz";
 
 /** How the viewer did, as the reveal's headline says it. */
-export type Verdict =
-  | { readonly _tag: "Right"; readonly points: number; readonly asTeam: boolean }
-  | { readonly _tag: "Wrong"; readonly asTeam: boolean }
-  | { readonly _tag: "NoAnswer" }
-  | { readonly _tag: "Watching" };
+export type Verdict = Data.TaggedEnum<{
+  Right: { readonly points: number; readonly asTeam: boolean };
+  Wrong: { readonly asTeam: boolean };
+  NoAnswer: {};
+  Watching: {};
+}>;
+
+export const Verdict = Data.taggedEnum<Verdict>();
 
 export const verdictOf = (outcome: SideOutcome | undefined): Verdict => {
-  if (outcome === undefined) return { _tag: "Watching" };
-  if (!outcome.answered) return { _tag: "NoAnswer" };
-  if (outcome.isCorrect) return { _tag: "Right", points: outcome.points, asTeam: outcome.isTeam };
-  return { _tag: "Wrong", asTeam: outcome.isTeam };
+  if (outcome === undefined) return Verdict.Watching();
+  if (!outcome.answered) return Verdict.NoAnswer();
+  if (outcome.isCorrect) return Verdict.Right({ points: outcome.points, asTeam: outcome.isTeam });
+  return Verdict.Wrong({ asTeam: outcome.isTeam });
 };
 
 /** Where the host's step leads from a shown answer. */

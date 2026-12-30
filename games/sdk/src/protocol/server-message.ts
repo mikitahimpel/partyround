@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Data, Schema } from "effect";
 import { RoomPack } from "@partyround/schema";
 import { RejectionReason } from "../rejection";
 import { makeRoomEventSchema, type RoomEvent } from "../room/room-event";
@@ -24,15 +24,18 @@ export const makeServerMessageSchema = <
     PackLoaded: { pack: RoomPack },
   });
 
-export type ServerMessage<View, Event> =
-  | { readonly _tag: "Snapshot"; readonly room: RoomState<View> }
-  | { readonly _tag: "Event"; readonly event: RoomEvent<Event> }
-  | {
-      readonly _tag: "Rejected";
-      readonly reason: ServerRejectionReason;
-      readonly message: string;
-    }
+export type ServerMessage<View, Event> = Data.TaggedEnum<{
+  Snapshot: { readonly room: RoomState<View> };
+  Event: { readonly event: RoomEvent<Event> };
+  Rejected: { readonly reason: ServerRejectionReason; readonly message: string };
   // The room moved on to another game: reload the room and reconnect with that game's codecs.
-  | { readonly _tag: "Switched"; readonly mode: string }
+  Switched: { readonly mode: string };
   // The host loaded a pack for the next game: the lobby names it without reloading the room.
-  | { readonly _tag: "PackLoaded"; readonly pack: RoomPack };
+  PackLoaded: { readonly pack: RoomPack };
+}>;
+
+interface ServerMessageDefinition extends Data.TaggedEnum.WithGenerics<2> {
+  readonly taggedEnum: ServerMessage<this["A"], this["B"]>;
+}
+
+export const ServerMessage = Data.taggedEnum<ServerMessageDefinition>();

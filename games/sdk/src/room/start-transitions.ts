@@ -2,8 +2,9 @@ import type { GameDefinition } from "../game-definition";
 import { reject } from "../rejection";
 import { findSeat, onlineSeats, playingSeats, type Lineup, type Seat } from "../seat";
 import { cancel, schedule } from "../timer";
-import type { RoomEvent } from "./room-event";
-import type { RoomState } from "./room-state";
+import { RoomEvent } from "./room-event";
+import { RoomInput } from "./room-input";
+import { RoomState } from "./room-state";
 import { roomStep, type RoomContext, type RoomTransition } from "./room-step";
 
 export const START_COUNTDOWN_MS = 3000;
@@ -16,8 +17,8 @@ export const cancelCountdown = <Game, Action, Event>(
   events: ReadonlyArray<RoomEvent<Event>>,
 ): RoomTransition<Game, Action, Event> =>
   roomStep(
-    { _tag: "Lobby", seats },
-    [...events, { _tag: "CountdownCancelled" }],
+    RoomState.Lobby({ seats }),
+    [...events, RoomEvent.CountdownCancelled()],
     [cancel(COUNTDOWN_TIMER_ID)],
   );
 
@@ -38,9 +39,9 @@ export const start = <Game, Action, Event>(
   if (!allReady(players)) return reject("PlayersNotReady", "Not every player is ready");
   const startsAt = now + START_COUNTDOWN_MS;
   return roomStep(
-    { _tag: "Starting", seats: state.seats, startsAt },
-    [{ _tag: "CountdownStarted", startsAt }],
-    [schedule(COUNTDOWN_TIMER_ID, startsAt, { _tag: "Countdown" })],
+    RoomState.Starting({ seats: state.seats, startsAt }),
+    [RoomEvent.CountdownStarted({ startsAt })],
+    [schedule(COUNTDOWN_TIMER_ID, startsAt, RoomInput.Countdown())],
   );
 };
 
@@ -59,7 +60,7 @@ export const beginGame = <Config, Game, Action, Event>(
     seed: context.seed,
     players: onlineSeats(state.seats).map((seat) => seat.playerId),
   });
-  return roomStep({ _tag: "Playing", seats: state.seats, game }, [{ _tag: "GameStarted" }]);
+  return roomStep(RoomState.Playing({ seats: state.seats, game }), [RoomEvent.GameStarted()]);
 };
 
 export const finish = <Game, Action, Event>(
@@ -70,8 +71,8 @@ export const finish = <Game, Action, Event>(
   if (findSeat(state.seats, playerId)?.role !== "host") {
     return reject("NotHost", "Only the host can end the game");
   }
-  return roomStep({ _tag: "Finished", seats: state.seats, game: state.game }, [
-    { _tag: "GameFinished" },
+  return roomStep(RoomState.Finished({ seats: state.seats, game: state.game }), [
+    RoomEvent.GameFinished(),
   ]);
 };
 
@@ -85,7 +86,7 @@ export const resume = <Game, Action, Event>(
   if (findSeat(state.seats, playerId)?.role !== "host") {
     return reject("NotHost", "Only the host can resume the game");
   }
-  return roomStep({ _tag: "Playing", seats: state.seats, game: state.game }, [
-    { _tag: "GameResumed" },
+  return roomStep(RoomState.Playing({ seats: state.seats, game: state.game }), [
+    RoomEvent.GameResumed(),
   ]);
 };

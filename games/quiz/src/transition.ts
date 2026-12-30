@@ -22,27 +22,25 @@ import {
 } from "./board";
 import { closedQuestion, openQuestion, revealQuestion, timeUp } from "./reveal";
 import { scoreAnswer, teamScores } from "./scoring";
-import type { Board, QuizAction, QuizEvent, QuizState, SubmitAnswer } from "./schema";
+import { QuizEvent, QuizState, type Board, type QuizAction, type SubmitAnswer } from "./schema";
 
 type QuizTransition = Transition<QuizState, QuizEvent, QuizAction>;
 type Answering = Extract<QuizState, { _tag: "Answering" }>;
 type Choosing = Extract<QuizState, { _tag: "Choosing" }>;
-type RoundOver = Extract<QuizState, { _tag: "RoundOver" }>;
 
 export const MIN_PLAYERS = 2;
 
-export const planRound = (round: number, teams: ReadonlyArray<QuizTeam>): QuizState => ({
-  _tag: "Planning",
-  round,
-  teams,
-});
+export const planRound = (round: number, teams: ReadonlyArray<QuizTeam>): QuizState =>
+  QuizState.cases.Planning.make({ round, teams });
 
 const hostOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
   isHost(actor) ? run() : reject("NotHost", "Only the host can do this");
 
 const createTeams = (state: QuizState, teams: ReadonlyArray<QuizTeam>): QuizTransition => {
   if (state._tag !== "Planning") return reject("WrongPhase", "Teams are set while planning");
-  return step({ ...state, teams }, [{ _tag: "TeamsCreated", teamCount: teams.length }]);
+  return step({ ...state, teams }, [
+    QuizEvent.cases.TeamsCreated.make({ teamCount: teams.length }),
+  ]);
 };
 
 const placeQuestions = (questions: ReadonlyArray<QuizQuestion>, round: number) =>
@@ -58,14 +56,13 @@ const startBoard = (
   context: GameContext,
 ): QuizState => {
   const sides = sidesOf(state.teams, context.players);
-  return {
-    _tag: "Choosing",
+  return QuizState.cases.Choosing.make({
     round: state.round,
     teams: state.teams,
     questions: placeOnBoard(questions),
     answers: [],
     board: { chooser: sides[0] ?? "", played: [] },
-  };
+  });
 };
 
 const configure = (
@@ -75,16 +72,15 @@ const configure = (
   context: GameContext,
 ): QuizTransition => {
   if (state._tag !== "Planning") return reject("WrongPhase", "The quiz is already running");
-  const started: QuizEvent = { _tag: "QuizStarted", questionCount: questions.length };
+  const started = QuizEvent.cases.QuizStarted.make({ questionCount: questions.length });
   if (board) return step(startBoard(state, questions, context), [started]);
-  const answering: Answering = {
-    _tag: "Answering",
+  const answering = QuizState.cases.Answering.make({
     round: state.round,
     teams: state.teams,
     questions: placeQuestions(questions, state.round),
     answers: [],
     index: 0,
-  };
+  });
   return openQuestion(answering, [started], context);
 };
 
@@ -109,14 +105,13 @@ const pickCell = (
     return reject("Invalid", "That question is not on the board yet");
   }
   if (!canPickFor(state, actor, playerId)) return reject("NotYourTurn", "It is not your pick");
-  const { board, ...rest } = state;
-  const opened: Answering = {
+  const { _tag: _choosing, board, ...rest } = state;
+  const opened = QuizState.cases.Answering.make({
     ...rest,
-    _tag: "Answering",
     index,
     board: { ...board, played: [...board.played, questionId] },
-  };
-  const picked: QuizEvent = { _tag: "CellPicked", questionId, chooser: board.chooser };
+  });
+  const picked = QuizEvent.cases.CellPicked.make({ questionId, chooser: board.chooser });
   return openQuestion(opened, [picked], context);
 };
 
@@ -125,12 +120,13 @@ const endRound = (
   board: Board | undefined,
   events: ReadonlyArray<QuizEvent>,
 ): QuizTransition => {
-  const { index: _finished, board: _board, ...rest } = state;
-  const over: RoundOver = { ...rest, _tag: "RoundOver", ...(board ? { board } : {}) };
-  return step(over, [
-    ...events,
-    { _tag: "RoundEnded", round: state.round, teamScores: teamScores(state.teams, state.answers) },
-  ]);
+  const { _tag: _answering, index: _finished, board: _board, ...rest } = state;
+  const over = QuizState.cases.RoundOver.make({ ...rest, ...(board ? { board } : {}) });
+  const ended = QuizEvent.cases.RoundEnded.make({
+    round: state.round,
+    teamScores: teamScores(state.teams, state.answers),
+  });
+  return step(over, [...events, ended]);
 };
 
 const advance = (
@@ -140,7 +136,7 @@ const advance = (
 ): QuizTransition => {
   const index = state.index + 1;
   if (index < state.questions.length) {
-    const advanced: QuizEvent = { _tag: "QuestionAdvanced", index };
+    const advanced = QuizEvent.cases.QuestionAdvanced.make({ index });
     return openQuestion({ ...state, index }, [...events, advanced], context);
   }
   return endRound(state, undefined, events);
@@ -159,8 +155,8 @@ const closeCell = (
   if (closed === undefined || !stageHasCells(state.questions, board.played, stageOf(closed))) {
     return endRound(state, passed, events);
   }
-  const { index: _closed, board: _board, ...rest } = state;
-  return step({ ...rest, _tag: "Choosing", board: passed }, events);
+  const { _tag: _answering, index: _closed, board: _board, ...rest } = state;
+  return step(QuizState.cases.Choosing.make({ ...rest, board: passed }), events);
 };
 
 /** Once a question is done: a board goes back to picking, a plain quiz to the next question. */
@@ -213,7 +209,7 @@ const submitAnswer = (
   const value = valueFor(state, question, playerId);
   const answer = scoreAnswer(question, submission, playerId, context.now, value);
   const answered = { ...state, answers: [...state.answers, answer] };
-  const submitted: QuizEvent = { _tag: "AnswerSubmitted", playerId, questionId: question.id };
+  const submitted = QuizEvent.cases.AnswerSubmitted.make({ playerId, questionId: question.id });
   if (!everyoneAnswered(answered, question.id, context.players)) return step(answered, [submitted]);
   return revealQuestion(answered, [submitted], "answered");
 };
@@ -236,10 +232,10 @@ const timerOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
 const nextRound = (state: QuizState): QuizTransition => {
   if (state._tag !== "RoundOver") return reject("WrongPhase", "The round is still running");
   const round = state.round + 1;
-  const started: QuizEvent = { _tag: "RoundStarted", round };
-  const { board, ...rest } = state;
+  const started = QuizEvent.cases.RoundStarted.make({ round });
+  const { _tag: _over, board, ...rest } = state;
   if (board !== undefined && currentStage(state.questions, board.played) !== undefined) {
-    return step({ ...rest, _tag: "Choosing", round, board }, [started]);
+    return step(QuizState.cases.Choosing.make({ ...rest, round, board }), [started]);
   }
   return step(planRound(round, state.teams), [started]);
 };
