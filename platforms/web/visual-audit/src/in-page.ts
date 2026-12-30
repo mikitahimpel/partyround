@@ -1,0 +1,487 @@
+/**
+ * The layout checks, run inside the page. Playwright sends each function to the browser as
+ * source, so every helper lives inside the function that uses it; nothing here may reach a
+ * module-level name.
+ */
+
+export type AuditRule =
+  | "page-error"
+  | "horizontal-scroll"
+  | "row-height"
+  | "text-inset"
+  | "capsule-multiline"
+  | "radius-not-concentric"
+  | "row-plate"
+  | "row-text-misaligned"
+  | "bare-text-action"
+  | "field-lookalike"
+  | "surface-in-surface"
+  | "skeleton-shift"
+  | "focus-ring-missing"
+  | "focus-ring-clipped"
+  | "focus-ring-square";
+
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface PageFinding {
+  readonly rule: AuditRule;
+  /** Where in the page, stable across widths, languages and themes: tags, slots and classes. */
+  readonly element: string;
+  readonly detail: string;
+  readonly box: Box;
+}
+
+export interface Layout {
+  /** `main` and its direct children, for comparing a skeleton with the page it stands in for. */
+  readonly columns: ReadonlyArray<Box>;
+}
+
+export interface Measured {
+  readonly findings: ReadonlyArray<PageFinding>;
+  readonly layout: Layout;
+}
+
+/** Every static check on the page as it is now. */
+export const measurePage = (): Measured => {
+  // Pixels a measurement may be off by from subpixel layout.
+  const TOLERANCE = 1;
+  // A side-by-side pair of controls is at most this far apart.
+  const NEIGHBOUR_GAP = 32;
+  // A block this tall that keeps a capsule's radius holds more than one line.
+  const MULTILINE_HEIGHT = 64;
+  // Text closer than this to a rounded box's side reads as pressed against the curve. A capsule
+  // (a button, a chip) keeps text half its radius in; any other rounded box keeps it its radius
+  // in, and at least the card padding.
+  const capsuleInset = (radius: number) => radius / 2;
+  const blockInset = (radius: number, cardPadding: number) => Math.max(radius, cardPadding);
+  // Slack for concentric corners and aligned text edges.
+  const ALIGNMENT_TOLERANCE = 2;
+
+  const findings: Array<PageFinding> = [];
+  const root = document.documentElement;
+  const viewportWidth = window.innerWidth;
+
+  const boxOf = (element: Element): Box => {
+    const rect = element.getBoundingClientRect();
+    return {
+      x: Math.round(rect.x + window.scrollX),
+      y: Math.round(rect.y + window.scrollY),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+    };
+  };
+
+  const describe = (element: Element): string => {
+    const parts: Array<string> = [];
+    let current: Element | null = element;
+    for (let depth = 0; current !== null && current !== document.body && depth < 4; depth++) {
+      const slot = current.getAttribute("data-slot");
+      const classes = [...current.classList]
+        .filter((name) => !name.startsWith("svelte-") && !/\d{3,}/.test(name))
+        .slice(0, 2);
+      const tag = current.tagName.toLowerCase();
+      parts.unshift(
+        `${tag}${slot ? `[${slot}]` : ""}${classes.map((name) => `.${name}`).join("")}`,
+      );
+      current = current.parentElement;
+    }
+    return parts.join(" > ");
+  };
+
+  const push = (rule: AuditRule, element: Element, detail: string) =>
+    findings.push({ rule, element: describe(element), detail, box: boxOf(element) });
+
+  const isVisible = (element: Element): boolean => {
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return false;
+    const style = getComputedStyle(element);
+    return style.visibility !== "hidden" && style.display !== "none" && style.opacity !== "0";
+  };
+
+  const isTransparent = (colour: string): boolean =>
+    colour === "transparent" || /rgba\(.*,\s*0\)$/.test(colour) || /\/\s*0\)$/.test(colour);
+
+  const radiusOf = (style: CSSStyleDeclaration): number =>
+    Math.max(
+      parseFloat(style.borderTopLeftRadius) || 0,
+      parseFloat(style.borderTopRightRadius) || 0,
+      parseFloat(style.borderBottomLeftRadius) || 0,
+      parseFloat(style.borderBottomRightRadius) || 0,
+    );
+
+  const hasEdge = (style: CSSStyleDeclaration): boolean =>
+    (parseFloat(style.borderTopWidth) || 0) > 0 || (parseFloat(style.borderLeftWidth) || 0) > 0;
+
+  const isBox = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    return (
+      !isTransparent(style.backgroundColor) ||
+      style.backgroundImage !== "none" ||
+      style.boxShadow !== "none" ||
+      hasEdge(style)
+    );
+  };
+
+  const probe = (css: string, property: "boxShadow" | "paddingLeft"): string => {
+    const element = document.createElement("div");
+    element.setAttribute("style", css);
+    document.body.append(element);
+    const value = getComputedStyle(element)[property];
+    element.remove();
+    return value;
+  };
+
+  const all = [...document.body.querySelectorAll("*")].filter(isVisible);
+  const cardPadding = parseFloat(probe("padding-left: var(--card-padding)", "paddingLeft")) || 24;
+  // A raised card: the shadow the card elevation tokens compute to.
+  const surfaceShadows = new Set(
+    ["var(--card-elevation)", "var(--card-elevation-hero)"]
+      .map((token) => probe(`box-shadow: ${token}`, "boxShadow"))
+      .filter((shadow) => shadow !== "none"),
+  );
+  const isSurface = (element: Element) => surfaceShadows.has(getComputedStyle(element).boxShadow);
+  const surfaceAround = (element: Element): Element | null => {
+    let outer = element.parentElement;
+    while (outer !== null && !isSurface(outer)) outer = outer.parentElement;
+    return outer;
+  };
+
+  // Horizontal scroll, or content cut off at the window's right edge.
+  if (root.scrollWidth > viewportWidth + TOLERANCE) {
+    push("horizontal-scroll", root, `page is ${root.scrollWidth}px wide in ${viewportWidth}px`);
+  }
+  const scrolls = (element: Element): boolean => {
+    for (
+      let node = element.parentElement;
+      node !== null && node !== root;
+      node = node.parentElement
+    ) {
+      const overflow = getComputedStyle(node).overflowX;
+      if (overflow === "auto" || overflow === "scroll" || overflow === "hidden") return true;
+    }
+    return false;
+  };
+  const hasOwnContent = (element: Element): boolean =>
+    [...element.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
+    ) || ["IMG", "SVG", "INPUT", "BUTTON", "TEXTAREA", "SELECT"].includes(element.tagName);
+  const cut = all.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.right > viewportWidth + TOLERANCE && hasOwnContent(element) && !scrolls(element);
+  });
+  for (const element of cut.filter((e) => !cut.includes(e.parentElement as Element)).slice(0, 5)) {
+    const right = Math.round(element.getBoundingClientRect().right);
+    push("horizontal-scroll", element, `content reaches ${right}px in ${viewportWidth}px`);
+  }
+
+  // Controls side by side share one height.
+  const CONTROL =
+    'button, a[data-slot="button"], [role="button"], select, [data-slot="badge"], ' +
+    '[data-slot="capsule"], [data-slot="segmented-control"], ' +
+    'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"])';
+  const controls = all.filter((element) => element.matches(CONTROL));
+  const reported = new Set<string>();
+  for (const a of controls) {
+    for (const b of controls) {
+      if (a === b || a.contains(b) || b.contains(a)) continue;
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      const gap = rb.left - ra.right;
+      const sameRow = Math.abs(ra.top + ra.height / 2 - (rb.top + rb.height / 2)) <= 2;
+      const differ = Math.abs(ra.height - rb.height) > TOLERANCE;
+      if (gap < 0 || gap > NEIGHBOUR_GAP || !sameRow || !differ) continue;
+      const key = `${describe(a)}|${describe(b)}`;
+      if (reported.has(key)) continue;
+      reported.add(key);
+      push(
+        "row-height",
+        a,
+        `${Math.round(ra.height)}px beside ${Math.round(rb.height)}px (${describe(b)})`,
+      );
+    }
+  }
+
+  // Text in a rounded box keeps clear of its curve; a multi-line block isn't a capsule.
+  const nearestBox = (node: Node): Element | null => {
+    for (let element = node.parentElement; element !== null; element = element.parentElement) {
+      if (radiusOf(getComputedStyle(element)) > 0 && isBox(element)) return element;
+      if (element === document.body) return null;
+    }
+    return null;
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const textByBox = new Map<Element, Array<DOMRect>>();
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if ((node.textContent ?? "").trim() === "") continue;
+    const parent = node.parentElement;
+    if (parent === null || !isVisible(parent)) continue;
+    const box = nearestBox(node);
+    if (box === null) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+    textByBox.set(box, [...(textByBox.get(box) ?? []), ...rects]);
+  }
+  for (const [box, rects] of textByBox) {
+    const rect = box.getBoundingClientRect();
+    if (rect.width >= viewportWidth * 0.9 && rect.height >= window.innerHeight * 0.9) continue;
+    const radius = Math.min(radiusOf(getComputedStyle(box)), rect.height / 2);
+    const capsule = radius >= rect.height / 2 - TOLERANCE;
+    if (capsule && rect.height > MULTILINE_HEIGHT) {
+      push("capsule-multiline", box, `${Math.round(rect.height)}px tall with a capsule radius`);
+    }
+    const required = capsule ? capsuleInset(radius) : blockInset(radius, cardPadding);
+    const left = Math.min(...rects.map((text) => text.left - rect.left));
+    const right = Math.min(...rects.map((text) => rect.right - text.right));
+    const inset = Math.min(left, right);
+    if (inset < required - TOLERANCE) {
+      push(
+        "text-inset",
+        box,
+        [
+          `text ${Math.round(inset)}px from a ${Math.round(radius)}px curve,`,
+          `needs ${Math.round(required)}px`,
+        ].join(" "),
+      );
+    }
+  }
+
+  // A rounded block inside another keeps its corners concentric: its radius is at most the
+  // outer radius less the space between them.
+  const roundedBoxes = all.filter((e) => radiusOf(getComputedStyle(e)) > 0 && isBox(e));
+  // Controls are capsules sized by their own height; the rule is for blocks (rows, panels).
+  const isBlock = (element: Element): boolean => {
+    const rect = element.getBoundingClientRect();
+    const capsule = radiusOf(getComputedStyle(element)) >= rect.height / 2 - TOLERANCE;
+    return !capsule && !element.matches(CONTROL);
+  };
+  for (const inner of roundedBoxes.filter(isBlock)) {
+    let outer = inner.parentElement;
+    while (outer !== null && !roundedBoxes.includes(outer)) outer = outer.parentElement;
+    if (outer === null) continue;
+    const a = inner.getBoundingClientRect();
+    const b = outer.getBoundingClientRect();
+    const gap = Math.max(
+      0,
+      Math.min(a.left - b.left, b.right - a.right, a.top - b.top, b.bottom - a.bottom),
+    );
+    const innerRadius = Math.min(radiusOf(getComputedStyle(inner)), a.height / 2, a.width / 2);
+    const outerRadius = Math.min(radiusOf(getComputedStyle(outer)), b.height / 2, b.width / 2);
+    const allowed = Math.max(0, outerRadius - gap);
+    if (innerRadius > allowed + ALIGNMENT_TOLERANCE) {
+      push(
+        "radius-not-concentric",
+        inner,
+        [
+          `radius ${Math.round(innerRadius)}px ${Math.round(gap)}px inside`,
+          `a ${Math.round(outerRadius)}px corner, at most ${Math.round(allowed)}px`,
+        ].join(" "),
+      );
+    }
+  }
+
+  // Rows in a card start their text where the card's title starts.
+  const firstTextLeft = (element: Element): number | null => {
+    const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
+      if ((node.textContent ?? "").trim() === "") continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      if (rect.width > 0) return rect.left;
+    }
+    return null;
+  };
+  const CARD =
+    '[data-slot="section"][data-variant="card"], [data-slot="card"], [data-slot="surface"]';
+  const TITLE = '.section__title, [data-slot="card-title"], h2, h3';
+  const ROW = '[data-slot="row"], li, [role="listitem"], [role="option"]';
+  for (const card of all.filter((e) => e.matches(CARD))) {
+    const title = card.querySelector(TITLE);
+    const titleLeft = title === null ? null : firstTextLeft(title);
+    if (titleLeft === null) continue;
+    for (const row of card.querySelectorAll(ROW)) {
+      if (!isVisible(row) || row.closest(CARD) !== card) continue;
+      const rowLeft = firstTextLeft(row);
+      if (rowLeft === null || Math.abs(rowLeft - titleLeft) <= ALIGNMENT_TOLERANCE) continue;
+      push(
+        "row-text-misaligned",
+        row,
+        `text starts ${Math.round(rowLeft - titleLeft)}px from the card title's edge`,
+      );
+    }
+  }
+
+  // Rows in a surface stand on the surface: no plate of their own (use Row from the design
+  // system, whose plate shows only on hover).
+  const LIST_ITEM = 'li, [role="listitem"], [role="option"]';
+  const inSurface = (element: Element) =>
+    element.closest(CARD) !== null || surfaceAround(element) !== null;
+  for (const element of all) {
+    const item = element.matches(LIST_ITEM) || element.parentElement?.matches(LIST_ITEM) === true;
+    if (!item || !inSurface(element)) continue;
+    const style = getComputedStyle(element);
+    if (isTransparent(style.backgroundColor) || radiusOf(style) === 0) continue;
+    push("row-plate", element, "a row in a surface draws its own plate");
+  }
+
+  // An action is a control, not bare text; a status in an action bar too.
+  const ACTION = 'a[href], button, [role="button"], [role="link"]';
+  const isProse = (element: Element): boolean => {
+    const parent = element.parentElement;
+    if (parent === null || getComputedStyle(element).display !== "inline") return false;
+    return [...parent.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
+    );
+  };
+  const looksBare = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    return (
+      !isBox(element) &&
+      !style.textDecorationLine.includes("underline") &&
+      element.querySelector("svg, img, [data-slot]") === null &&
+      (element.textContent ?? "").trim() !== ""
+    );
+  };
+  for (const element of all.filter((e) => e.matches(ACTION))) {
+    const inChrome = element.closest('nav, footer, [role="menu"], [role="listbox"]') !== null;
+    // The logo goes home; it is a brand mark, not an action.
+    const isHome = /^\/(?:[a-z]{2})?\/?$/.test(element.getAttribute("href") ?? "-");
+    if (isHome || element.matches('[class*="brand"]')) continue;
+    if (inChrome || isProse(element) || !looksBare(element)) continue;
+    push("bare-text-action", element, `"${(element.textContent ?? "").trim().slice(0, 40)}"`);
+  }
+  for (const bar of all.filter((e) => e.matches('[data-slot="action-bar"]'))) {
+    for (const element of bar.querySelectorAll("*")) {
+      const leaf = element.children.length === 0 && isVisible(element);
+      if (!leaf || element.closest(ACTION) !== null || !looksBare(element)) continue;
+      if (element.closest("[data-slot]") !== bar) continue;
+      push(
+        "bare-text-action",
+        element,
+        `"${(element.textContent ?? "").trim().slice(0, 40)}" in an action bar`,
+      );
+    }
+  }
+
+  // Only a field looks like a field.
+  const well = probe("box-shadow: var(--field-well)", "boxShadow");
+  const FIELD =
+    'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], ' +
+    '[role="searchbox"], [role="spinbutton"]';
+  if (well !== "none") {
+    for (const element of all) {
+      if (getComputedStyle(element).boxShadow !== well) continue;
+      if (element.matches(FIELD) || element.querySelector(FIELD) !== null) continue;
+      push("field-lookalike", element, "draws the field well but takes no input");
+    }
+  }
+
+  // One surface per level.
+  for (const element of all.filter(isSurface)) {
+    const outer = surfaceAround(element);
+    if (outer !== null) push("surface-in-surface", element, `inside ${describe(outer)}`);
+  }
+  const main = document.querySelector("main");
+  const columns = main === null ? [] : [main, ...main.children].filter(isVisible).map(boxOf);
+  return { findings, layout: { columns } };
+};
+
+export interface FocusStop {
+  readonly element: string;
+  readonly finding: { readonly rule: AuditRule; readonly detail: string } | null;
+  readonly box: Box;
+  /** Repeats the first stop: the walk has come round. */
+  readonly signature: string;
+}
+
+/** The focus ring of whatever holds focus now: there, unclipped and following the shape. */
+export const inspectFocus = (): FocusStop | null => {
+  const element = document.activeElement;
+  if (element === null || element === document.body || element === document.documentElement) {
+    return null;
+  }
+  const describe = (target: Element): string => {
+    const parts: Array<string> = [];
+    let current: Element | null = target;
+    for (let depth = 0; current !== null && current !== document.body && depth < 4; depth++) {
+      const slot = current.getAttribute("data-slot");
+      const classes = [...current.classList]
+        .filter((name) => !name.startsWith("svelte-") && !/\d{3,}/.test(name))
+        .slice(0, 2);
+      const tag = current.tagName.toLowerCase();
+      parts.unshift(`${tag}${slot ? `[${slot}]` : ""}${classes.map((n) => `.${n}`).join("")}`);
+      current = current.parentElement;
+    }
+    return parts.join(" > ");
+  };
+  const style = getComputedStyle(element);
+  const rect = element.getBoundingClientRect();
+  const box = {
+    x: Math.round(rect.x + window.scrollX),
+    y: Math.round(rect.y + window.scrollY),
+    width: Math.round(rect.width),
+    height: Math.round(rect.height),
+  };
+  const signature = `${describe(element)}@${box.x},${box.y}`;
+  const stop = (rule: AuditRule | null, detail = "") => ({
+    element: describe(element),
+    finding: rule === null ? null : { rule, detail },
+    box,
+    signature,
+  });
+
+  const outlineWidth = style.outlineStyle === "none" ? 0 : parseFloat(style.outlineWidth) || 0;
+  // A shadow ring has a spread: the fourth length in `rgb(…) 0px 0px 0px 3px`.
+  const shadowRing = /(?:^|\))\s*-?[\d.]+px\s+-?[\d.]+px\s+-?[\d.]+px\s+[1-9][\d.]*px/.test(
+    style.boxShadow,
+  );
+  // Fields in a dialog show focus by their caret and fill (foundation.css).
+  const dialogField = element.matches("input, textarea") && element.closest('[role="dialog"]');
+  if (outlineWidth === 0 && !shadowRing) {
+    return dialogField ? stop(null) : stop("focus-ring-missing", "no outline or ring");
+  }
+
+  const reach = outlineWidth > 0 ? (parseFloat(style.outlineOffset) || 0) + outlineWidth : 3;
+  const ring = {
+    left: rect.left - reach,
+    right: rect.right + reach,
+    top: rect.top - reach,
+    bottom: rect.bottom + reach,
+  };
+  if (ring.left < -1 || ring.right > window.innerWidth + 1) {
+    return stop("focus-ring-clipped", "past the window's edge");
+  }
+  for (let node = element.parentElement; node !== null; node = node.parentElement) {
+    if (node === document.documentElement) break;
+    const ancestor = getComputedStyle(node);
+    const clipsX = ancestor.overflowX !== "visible";
+    const clipsY = ancestor.overflowY !== "visible";
+    if (!clipsX && !clipsY) continue;
+    const bounds = node.getBoundingClientRect();
+    const cutX = clipsX && (ring.left < bounds.left - 1 || ring.right > bounds.right + 1);
+    const cutY = clipsY && (ring.top < bounds.top - 1 || ring.bottom > bounds.bottom + 1);
+    if (cutX || cutY) {
+      return stop("focus-ring-clipped", `cut by ${describe(node)} (overflow ${ancestor.overflow})`);
+    }
+  }
+
+  const ownRadius = parseFloat(style.borderTopLeftRadius) || 0;
+  if (ownRadius === 0) {
+    const area = rect.width * rect.height;
+    const rounded = [...element.children].find((child) => {
+      const inner = child.getBoundingClientRect();
+      const covers = inner.width * inner.height >= area * 0.9;
+      return covers && (parseFloat(getComputedStyle(child).borderTopLeftRadius) || 0) > 0;
+    });
+    if (rounded !== undefined) {
+      return stop("focus-ring-square", `square ring around rounded ${describe(rounded)}`);
+    }
+  }
+  return stop(null);
+};

@@ -28,7 +28,7 @@ const roundOf = (round: number) => ({
   themes: Array.from({ length: THEMES }, (_, theme) => themeOf(round, theme)),
 });
 
-const BOARD_PACK: CreatePackPayload = {
+export const BOARD_PACK: CreatePackPayload = {
   title: "Playtest board",
   language: "en",
   gameId: "board",

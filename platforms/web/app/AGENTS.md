@@ -122,6 +122,13 @@ Classes passed to a shadcn-style child component (e.g. `<Button class="...">`, `
 
 For descendant selectors that need to reach into a child component's rendered DOM (e.g. `[data-slot="card-header"]`), use the `:global(...)` modifier on the inner selector: `.parent :global([data-slot="card-header"])`.
 
+## Visual audit
+
+`platforms/web/visual-audit` opens every page and `/dev/room` preview at 360/390/430/1440px, in
+both languages and themes, and fails CI on a layout problem not in its baseline (see its
+`AGENTS.md`). A new game phase needs a `/dev/room` preview to be audited. Locally, run it only
+through maitred and only for what a change reaches (`--changed-since origin/next`).
+
 ## Security
 
 SvelteKit's CSRF origin check is off (`csrf.trustedOrigins: ["*"]` in `vite.config.ts`) so OAuth

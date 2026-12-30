@@ -1,0 +1,78 @@
+name: Visual audit
+
+# Opens every web page and game phase at 360, 390, 430 and 1440px, in English and Russian, light
+# and dark, and fails on a layout problem not in platforms/web/visual-audit/baseline.json:
+# horizontal scroll, neighbouring controls of different heights, text against a rounded edge,
+# corners that aren't concentric, card rows out of line with the card title, clipped or square
+# focus rings, a skeleton that doesn't match its page, bare-text actions, read-only blocks that
+# look like fields and cards inside cards. App pages run on the playtest stage (the Worker in
+# workerd with a signed-in host); game phases come from the /dev/room previews.
+on:
+  pull_request:
+    paths:
+      - "platforms/web/app/**"
+      - "platforms/web/ui/**"
+      - "platforms/web/atom-svelte/**"
+      - "platforms/web/visual-audit/**"
+      - "contracts/tokens/**"
+      - "client/**"
+      - "games/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/visual-audit.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "platforms/web/app/**"
+      - "platforms/web/ui/**"
+      - "platforms/web/atom-svelte/**"
+      - "platforms/web/visual-audit/**"
+      - "contracts/tokens/**"
+      - "client/**"
+      - "games/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/visual-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  audit:
+    name: Audit every page
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Node and pnpm from flake.nix, the versions agents and the owner run.
+      - name: Set up Node and pnpm
+        uses: ./.github/actions/nix-toolchain
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter @partyround/web-visual-audit exec playwright install --with-deps chromium
+
+      - name: Audit
+        run: pnpm --filter @partyround/web-visual-audit audit
+
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-audit
+          path: platforms/web/visual-audit/report
+          retention-days: 14
