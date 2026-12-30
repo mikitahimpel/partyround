@@ -78,7 +78,8 @@
     background: var(--color-success);
   }
 
-  .buzzer:disabled {
+  .buzzer:disabled,
+  p.buzzer {
     cursor: default;
   }
 

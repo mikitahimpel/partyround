@@ -946,7 +946,7 @@
   "lobby_join_at": "Игроки заходят на {site} с этим кодом",
   "lobby_copy_invite": "Пригласить",
   "lobby_share_invite": "Пригласить",
-  "lobby_show_on_tv": "Показать на ТВ",
+  "lobby_show_on_tv": "На ТВ",
   "lobby_players_count": "{joined} из {capacity} · готовы: {ready}",
   "lobby_seat_you": "Вы",
   "lobby_seat_host": "Ведущий",
