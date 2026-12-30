@@ -348,10 +348,17 @@ export const measurePage = (): Measured => {
     const headerHasMedia = card.querySelector(".section__media") !== null;
     for (const row of card.querySelectorAll(ROW)) {
       if (!isVisible(row) || row.closest(CARD) !== card) continue;
-      const leading = [...row.querySelectorAll("*")].find(isVisible);
-      const rowLeft = headerHasMedia
-        ? firstTextLeft(row)
-        : (leading?.getBoundingClientRect().left ?? firstTextLeft(row));
+      // The row's content, not its box: a Row's box reaches past the text line for its hover
+      // plate. Leaf elements (a mark, an icon, a text span) and text say where content starts.
+      const leaves = [...row.querySelectorAll("*")].filter(
+        (element) =>
+          isVisible(element) && (element.children.length === 0 || element.matches("svg")),
+      );
+      const leafLefts = leaves.map((element) => element.getBoundingClientRect().left);
+      const textLeft = firstTextLeft(row);
+      const contentLefts = textLeft === null ? leafLefts : [...leafLefts, textLeft];
+      const leadingLeft = contentLefts.length === 0 ? null : Math.min(...contentLefts);
+      const rowLeft = headerHasMedia ? textLeft : leadingLeft;
       if (rowLeft === null || Math.abs(rowLeft - titleLeft) <= ALIGNMENT_TOLERANCE) continue;
       const what = headerHasMedia ? "text" : "leading edge";
       push(
