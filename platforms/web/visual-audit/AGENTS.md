@@ -51,6 +51,12 @@ maitred run partyround -- pnpm --filter @partyround/web-visual-audit run audit -
 maitred run partyround -- pnpm --filter @partyround/web-visual-audit run audit --only dev/room/quiz
 ```
 
+Text runs a pixel or two wider in Chromium on Linux (CI) than on macOS, so a finding on the edge
+of a rule can show in one and not the other. Recount the baseline from CI, not the Mac: every run
+writes the baseline it would produce to `report/baseline.json` in the `visual-audit` artifact;
+copy that over `baseline.json`
+(`gh run download <run> -n visual-audit -D /tmp/va && cp /tmp/va/baseline.json …`).
+
 `--base-url http://localhost:5173` audits a dev server already running (public and `/dev`
 pages only). After fixing problems, rewrite the baseline with
 `pnpm --filter @partyround/web-visual-audit run baseline` (a full run) so fixed entries leave it.
