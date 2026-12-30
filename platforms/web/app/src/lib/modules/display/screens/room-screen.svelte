@@ -3,6 +3,7 @@
   import {
     gameEyebrowOf,
     roomHeaderOf,
+    screenLocaleOf,
     stageKeyOf,
     type RoomCard,
     type RoomStage,
@@ -23,7 +24,9 @@
   };
   let { room, connection, stage, now, looks }: Props = $props();
 
-  const roomHeader = $derived(roomHeaderOf(room, connection, stage, gameEyebrowOf, getLocale()));
+  // A game on screen speaks the language of its questions; the page's language waits for it.
+  const locale = $derived(screenLocaleOf(stage, getLocale()));
+  const roomHeader = $derived(roomHeaderOf(room, connection, stage, gameEyebrowOf, locale));
 </script>
 
 <ScreenFrame>
@@ -34,7 +37,7 @@
     overlap while one leaves and the next arrives, so the change reads as one move. -->
   {#key stageKeyOf(stage)}
     <div class="stage" in:stageIn out:stageOut>
-      <StageView {room} {connection} {stage} {now} {looks} />
+      <StageView {room} {connection} {stage} {now} {looks} {locale} />
     </div>
   {/key}
 </ScreenFrame>

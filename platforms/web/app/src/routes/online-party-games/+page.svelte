@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import { page } from "$app/state";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Gamepad2 from "@lucide/svelte/icons/gamepad-2";
@@ -48,11 +49,11 @@
     copy={m.landing_partygames_hero_copy()}
   >
     {#snippet actions()}
-      <Button href="/signup" size="lg" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_partygames_cta_create()}
         <ArrowRight />
       </Button>
-      <Button href="/who-am-i-game-online" size="lg" variant="outline">
+      <Button href={localeHref("/who-am-i-game-online")} size="lg" variant="outline">
         {m.landing_partygames_cta_explore()}
       </Button>
     {/snippet}
@@ -76,11 +77,11 @@
     </FeatureCard>
     <FeatureCard icon={Gamepad2} title={m.landing_partygames_feature2_title()}>
       {m.landing_partygames_feature2_copy_before()}
-      <a href="/who-am-i-game-online">{m.landing_partygames_feature2_link_whoami()}</a
+      <a href={localeHref("/who-am-i-game-online")}>{m.landing_partygames_feature2_link_whoami()}</a
       >{m.landing_partygames_feature2_copy_middle()}
-      <a href="/quiz-game-with-friends">{m.landing_partygames_feature2_link_quiz()}</a
+      <a href={localeHref("/quiz-game-with-friends")}>{m.landing_partygames_feature2_link_quiz()}</a
       >{m.landing_partygames_feature2_copy_board()}
-      <a href="/category-quiz-game">{m.landing_partygames_feature2_link_board({ name: boardName() })}</a
+      <a href={localeHref("/category-quiz-game")}>{m.landing_partygames_feature2_link_board({ name: boardName() })}</a
       >{m.landing_partygames_feature2_copy_after()}
     </FeatureCard>
     <FeatureCard icon={Users} title={m.landing_partygames_feature3_title()}>
@@ -110,7 +111,7 @@
     artHeight="680"
   >
     {#snippet actions()}
-      <Button href="/signup" size="lg" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_partygames_cta_band_button()}
         <ArrowRight />
       </Button>

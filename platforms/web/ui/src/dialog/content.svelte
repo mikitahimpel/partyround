@@ -4,7 +4,8 @@
   import type { Snippet } from "svelte";
 
   type Props = DialogPrimitive.ContentProps & {
-    closeLabel?: string;
+    /** The close button's name for screen readers, in the page's language. */
+    closeLabel: string;
     showClose?: boolean;
     size?: "sm" | "md" | "lg";
     children?: Snippet;
@@ -12,7 +13,7 @@
 
   let {
     ref = $bindable(null),
-    closeLabel = "Close",
+    closeLabel,
     showClose = true,
     size = "md",
     class: className,

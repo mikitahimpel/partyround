@@ -101,6 +101,30 @@ const boardAnswer = {
   },
 };
 
+// A one-question quiz plan, enough to see what happens to a single question.
+const quizAnswer = (question: string, answer: string, options: ReadonlyArray<string>) => ({
+  message: "Here is your quiz.",
+  choices: [],
+  plan: {
+    title: "Capitals",
+    language: "ru",
+    content: {
+      questions: [
+        {
+          question,
+          controlType: "single-select",
+          options,
+          answers: [answer],
+          difficulty: "easy",
+        },
+      ],
+    },
+  },
+});
+
+const INSIDE_OUT = "Какая страна является столицей Оттава?";
+const REPAIRED = "Столицей какой страны является Оттава?";
+
 describe("PackInterviewService", () => {
   it.effect("asks a question with tidy suggested answers", () => {
     const model = modelAnswering({
@@ -337,6 +361,69 @@ describe("PackInterviewService", () => {
       expect(reply._tag).toBe("Plan");
       expect(reply.brief).toMatchObject({ readyToWrite: true });
       expect(reply.brief.asking).toBeUndefined();
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("sends a broken question back once and keeps the repaired one", () => {
+    const options = ["Канада", "США", "Мексика"];
+    const model = modelAnswering(
+      quizAnswer(INSIDE_OUT, "Канада", options),
+      quizAnswer(REPAIRED, "Канада", options),
+    );
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "quiz", locale: "ru" }));
+      expect(contentOf(reply, "quiz", QuizPackContent).questions[0]?.question).toBe(REPAIRED);
+      expect(model.prompts).toHaveLength(2);
+      expect(model.prompts[0]).toContain("does not contain its answer");
+      expect(model.prompts[1]).toContain(`Question 1 ("${INSIDE_OUT}")`);
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("hands the host a plan whose question is still broken after the repair", () => {
+    const model = modelAnswering(quizAnswer(INSIDE_OUT, "Канада", ["Канада", "США"]));
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "quiz", locale: "ru" }));
+      expect(contentOf(reply, "quiz", QuizPackContent).questions[0]?.question).toBe(INSIDE_OUT);
+      expect(model.prompts).toHaveLength(2);
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("names a Board by its own name and never offers a size the game cannot hold", () => {
+    const model = modelAnswering({
+      message: "Сколько вопросов?",
+      choices: [],
+      brief: {
+        entries: [{ topic: "length", status: "decided", count: 9 }],
+        asking: "length",
+        readyToWrite: false,
+      },
+    });
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "board", locale: "ru" }));
+      expect(reply.brief.entries[4]).toEqual({
+        _tag: "Decided",
+        topic: "length",
+        value: { _tag: "Size", count: 51 },
+      });
+      expect(reply.brief.asking).toBeUndefined();
+      expect(model.prompts[0]).toContain("«Табло»");
+      expect(model.prompts[0]).toContain("never a quiz or «викторина»");
+      expect(model.prompts[0]).toContain("Every pack of this game has exactly 51 items");
+      expect(model.prompts[0]).toContain("never how long the game should be");
+      expect(model.prompts[0]).not.toMatch(/a quiz on a board/i);
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("asks again for a Board titled as a quiz", () => {
+    const quizTitled = {
+      ...boardAnswer,
+      plan: { ...boardAnswer.plan, title: "Викторина для друзей" },
+    };
+    const model = modelAnswering(quizTitled, boardAnswer);
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "board", locale: "ru" }));
+      expect(contentOf(reply, "board", BoardPackContent).set.title).toBe("Pub night");
+      expect(model.prompts[1]).toContain('The title "Викторина для друзей" calls the board a');
     }).pipe(Effect.provide(model.layer));
   });
 

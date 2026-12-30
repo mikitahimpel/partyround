@@ -6,6 +6,7 @@ import {
   PackService,
 } from "@partyround/server-library-contract";
 import type { GameNight, GameNightDraft, NightRound } from "@partyround/protocol-library";
+import { isBuiltInPackId } from "@partyround/games";
 import { GameNightRepository } from "./game-night-repository";
 
 export const GameNightServiceLive = Layer.effect(
@@ -38,6 +39,27 @@ export const GameNightServiceLive = Layer.effect(
         discard: true,
       });
 
+    // A night keeps its packs, so a built-in pack it plays is copied into the owner's library
+    // and the round names the copy.
+    const ownRound = (ownerId: string, round: NightRound) =>
+      isBuiltInPackId(round.packId)
+        ? packs.duplicate(ownerId, round.packId).pipe(
+            Effect.map((copy): NightRound => ({ ...round, packId: copy.id })),
+            Effect.catchTag("PackNotFoundError", ({ id }) =>
+              Effect.fail(new LibraryRejectedError({ message: `Pack "${id}" not found` })),
+            ),
+          )
+        : Effect.succeed(round);
+
+    const ownRounds = Effect.fn("GameNightService.ownRounds")(function* (
+      ownerId: string,
+      draft: GameNightDraft,
+    ) {
+      yield* checkRounds(ownerId, draft);
+      const rounds = yield* Effect.forEach(draft.rounds, (round) => ownRound(ownerId, round));
+      return { ...draft, rounds };
+    });
+
     const get = Effect.fn("GameNightService.get")(function* (ownerId: string, id: string) {
       const night = yield* repository.findOwned(id, ownerId);
       if (night === undefined) return yield* new GameNightNotFoundError({ id });
@@ -52,10 +74,10 @@ export const GameNightServiceLive = Layer.effect(
       ownerId: string,
       draft: GameNightDraft,
     ) {
-      yield* checkRounds(ownerId, draft);
+      const owned = yield* ownRounds(ownerId, draft);
       const now = yield* Clock.currentTimeMillis;
       const night: GameNight = {
-        ...draft,
+        ...owned,
         id: crypto.randomUUID(),
         ownerId,
         createdAt: now,
@@ -70,10 +92,10 @@ export const GameNightServiceLive = Layer.effect(
       draft: GameNightDraft,
     ) {
       const current = yield* get(ownerId, id);
-      yield* checkRounds(ownerId, draft);
+      const owned = yield* ownRounds(ownerId, draft);
       const now = yield* Clock.currentTimeMillis;
       const next: GameNight = {
-        ...draft,
+        ...owned,
         id,
         ownerId,
         createdAt: current.createdAt,

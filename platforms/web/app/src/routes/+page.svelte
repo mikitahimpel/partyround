@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import { page } from "$app/state";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Seo from "$lib/components/seo.svelte";
@@ -79,15 +80,15 @@
 <PublicStage variant="landing">
   <PageHero
     kicker={m.landing_home_hero_kicker()}
-    title={m.landing_home_hero_title()}
+    title={m.landing_home_hero_title({ name: boardName() })}
     copy={m.landing_home_hero_subtitle()}
   >
     {#snippet actions()}
-      <Button href="/signup" size="lg" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_home_cta_create_lobby()}
         <ArrowRight />
       </Button>
-      <Button href="/online-party-games" size="lg" variant="outline">
+      <Button href={localeHref("/online-party-games")} size="lg" variant="outline">
         {m.landing_home_explore_link()}
       </Button>
     {/snippet}
@@ -135,10 +136,10 @@
     artHeight="680"
   >
     {#snippet actions()}
-      <Button href="/signup" size="lg" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" rel="nofollow">
         {m.landing_home_cta_band_open_room()}
       </Button>
-      <Button href="/login" size="lg" variant="ghost" rel="nofollow">
+      <Button href={localeHref("/login")} size="lg" variant="ghost" rel="nofollow">
         {m.landing_home_cta_band_sign_in()}
         <ArrowRight />
       </Button>

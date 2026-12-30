@@ -10,9 +10,14 @@
   let { pack }: Props = $props();
 
   const summary = $derived(summaryOf(pack));
-  const sourceLabel = $derived(
-    pack.source === "manual" ? null : pack.source === "ai" ? m.library_source_ai() : m.library_source_mcp(),
-  );
+  const SOURCE_LABELS = {
+    manual: () => null,
+    ai: m.library_source_ai,
+    mcp: m.library_source_mcp,
+    "built-in": m.library_source_built_in,
+  } as const;
+
+  const sourceLabel = $derived(SOURCE_LABELS[pack.source]());
 </script>
 
 <a class="pack-card" href="/app/library/{pack.id}">

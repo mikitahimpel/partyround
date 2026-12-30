@@ -33,3 +33,4 @@ export {
 } from "./content";
 export { boardBigScreen } from "./big-screen";
 export { boardHostControls } from "./host-controls";
+export { END_ROUND, endRoundConfirm, unplayedCount } from "./end-round";

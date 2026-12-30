@@ -1,10 +1,18 @@
 import { Effect, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
-import { contents, gameIds, rulebooks } from "@partyround/games";
+import { contents, gameIds, games, rulebooks } from "@partyround/games";
 import { GameModeId } from "@partyround/schema";
 import { gameRulesUri, McpLinks } from "./mcp-links";
 
-const PlayerRange = Schema.Struct({ min: Schema.Int, max: Schema.Int });
+const PlayerRange = Schema.Struct({
+  min: Schema.Int,
+  max: Schema.Int,
+  host: Schema.Literals(["plays", "presents"]).annotate({
+    description:
+      "plays: the host is one of the players; presents: the host leads and judges, " +
+      "on top of min–max players",
+  }),
+});
 
 export const GameInfo = Schema.Struct({
   id: GameModeId,
@@ -60,7 +68,7 @@ export const GamesToolkitLive = GamesToolkit.toLayer(
         id,
         title: rulebook.title,
         summary: rulebook.summary,
-        players: rulebook.players,
+        players: { ...rulebook.players, host: games[id].host },
         rules: rulebook.rules,
         authoringGuide: contents[id].authoringGuide,
         contentSchema: contentSchemas[id],

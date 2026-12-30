@@ -31,7 +31,7 @@
 </script>
 
 <section class="setup" aria-label={m.lobby_setup_title()}>
-  <Mark name={setup.gameId} size="var(--space-11)" />
+  <span class="setup__mark"><Mark name={setup.gameId} size="var(--space-11)" /></span>
   <div class="setup__text">
     <span class="setup__title">{title}</span>
     <span class="setup__summary">{summary}</span>
@@ -79,6 +79,18 @@
 
   .setup__action {
     flex-shrink: 0;
+  }
+
+  .setup__mark {
+    display: contents;
+  }
+
+  /* On the narrowest phones the host's row needs the room for its words and its button; the
+     band above already names the game. */
+  @media (max-width: 25rem) {
+    .setup:has(.setup__action) .setup__mark {
+      display: none;
+    }
   }
 
   @media (min-width: 768px) {

@@ -12,7 +12,7 @@
   import LobbyStage from "./lobby-stage.svelte";
   import PodiumStage from "./podium-stage.svelte";
   import StatusStage from "./status-stage.svelte";
-  import { getLocale } from "$lib/paraglide/runtime";
+  import type { UiLocale } from "@partyround/schema";
 
   type Props = {
     room: RoomCard;
@@ -20,8 +20,9 @@
     stage: RoomStage;
     now: number;
     looks: StatusLooks;
+    locale: UiLocale;
   };
-  let { room, connection, stage, now, looks }: Props = $props();
+  let { room, connection, stage, now, looks, locale }: Props = $props();
 </script>
 
 {#if stage._tag === "Waiting"}
@@ -32,7 +33,7 @@
   <LobbyStage {room} seats={stage.seats} />
 {:else if stage._tag === "Starting"}
   <CountdownStage
-    gameTitle={room.gameTitle[getLocale()]}
+    gameTitle={room.gameTitle[locale]}
     mode={room.mode}
     startsAt={stage.startsAt} {now} />
 {:else if stage._tag === "Playing"}
@@ -41,12 +42,13 @@
     seats={stage.seats}
     {now}
     timerEndsAt={stage.timerEndsAt}
+    {locale}
   />
 {:else}
   {const scene = $derived(finishedSceneOf(stage))}
   {#if scene._tag === "Podium"}
-    <PodiumStage rows={scene.rows} />
+    <PodiumStage rows={scene.rows} {locale} />
   {:else}
-    <GameStageView stage={scene.game} seats={stage.seats} {now} timerEndsAt={null} />
+    <GameStageView stage={scene.game} seats={stage.seats} {now} timerEndsAt={null} {locale} />
   {/if}
 {/if}

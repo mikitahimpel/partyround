@@ -5,7 +5,7 @@
   import * as m from "$lib/paraglide/messages";
   import ModeTiles from "./mode-tiles.svelte";
   import SeatStepper from "./seat-stepper.svelte";
-  import { clampSeats, seatBoundsFor } from "./seat-bounds";
+  import { clampSeats, hostPresents, playersIn, seatBoundsFor, seatsFor } from "./seat-bounds";
 
   type Props = {
     mode: GameModeId;
@@ -28,6 +28,11 @@
   const SECTION_REVEAL_MS = 200;
 
   const bounds = $derived(seatBoundsFor(mode));
+  const caption = $derived(
+    hostPresents(mode)
+      ? m.room_create_section_seats_caption_host({ min: bounds.min, max: bounds.max })
+      : m.room_create_section_seats_caption({ min: bounds.min, max: bounds.max }),
+  );
 
   const TEAM_OPTIONS: ReadonlyArray<SegmentedOption> = [
     { value: "ffa", label: m.room_create_form_team_mode_ffa() },
@@ -53,15 +58,14 @@
   <section class="create-form__section create-form__section--row">
     <div class="create-form__text">
       <h2 class="create-form__head">{m.room_create_section_seats_title()}</h2>
-      <span class="create-form__caption">
-        {m.room_create_section_seats_caption({ min: bounds.min, max: bounds.max })}
-      </span>
+      <span class="create-form__caption">{caption}</span>
     </div>
+    <!-- The stepper counts players; the room's seats add the host's when the host presents. -->
     <SeatStepper
-      value={maxPlayers}
+      value={playersIn(mode, maxPlayers)}
       min={bounds.min}
       max={bounds.max}
-      onChange={onMaxPlayersChange}
+      onChange={(players) => onMaxPlayersChange(seatsFor(mode, players))}
     />
   </section>
 

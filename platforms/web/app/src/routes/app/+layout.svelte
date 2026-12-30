@@ -4,12 +4,16 @@
   import { page } from "$app/state";
   import Seo from "$lib/components/seo.svelte";
   import { Option } from "effect";
+  import { useAtomAction } from "@partyround/atom-svelte";
   import {
     currentCredentials,
     forgetGuest,
     isGuest,
     isGuestToken,
     isGuestTokenStale,
+    localeHref,
+    sessionCredentialsAtom,
+    signedInAccount,
   } from "$lib/core";
   import Header from "$lib/components/header.svelte";
   import { buildAuthPageHref } from "$lib/modules/auth";
@@ -24,29 +28,40 @@
   // A guest who scans a TV's link code is told why it needs an account, not sent away.
   const isLinkTvPath = $derived(page.url.pathname === "/app/link-tv");
   const canRenderApp = $derived(Boolean(userId) || isGuestRoomPath);
+  const readSession = useAtomAction(sessionCredentialsAtom);
 
-  onMount(() => {
+  onMount(async () => {
     // An expired guest token would only earn 401s; drop it so the guest can rejoin by name.
     const token = Option.getOrNull(currentCredentials())?.token ?? null;
     if (isGuestToken(token) && isGuestTokenStale(token)) forgetGuest();
 
     const credentials = currentCredentials();
-    if (isGuest(credentials) && !isGuestRoomPath && !isLinkTvPath) {
-      // Guests have rooms to play in, nothing else under /app.
-      goto("/", { replaceState: true });
+    if (isGuest(credentials) && (isGuestRoomPath || isLinkTvPath)) {
+      userId = Option.getOrNull(credentials)?.userId ?? null;
       return;
     }
 
-    userId = Option.getOrNull(credentials)?.userId ?? null;
-    if (userId) return;
+    // A browser still signed in keeps its account, even where storage lost it or held a guest.
+    const account = await signedInAccount(() => readSession.trigger(undefined));
+    if (Option.isSome(account)) {
+      userId = account.value.userId;
+      return;
+    }
+
+    if (isGuest(credentials)) {
+      // Guests have rooms to play in, nothing else under /app.
+      goto(localeHref("/"), { replaceState: true });
+      return;
+    }
 
     if (isGuestRoomPath) {
       const roomCode = page.params.roomCode;
-      goto(roomCode ? `/join/${roomCode}` : "/login", { replaceState: true });
+      goto(roomCode ? `/join/${roomCode}` : localeHref("/login"), { replaceState: true });
       return;
     }
 
-    goto(buildAuthPageHref("/login", `${page.url.pathname}${page.url.search}${page.url.hash}`), {
+    const back = `${page.url.pathname}${page.url.search}${page.url.hash}`;
+    goto(localeHref(buildAuthPageHref("/login", back)), {
       replaceState: true,
     });
   });

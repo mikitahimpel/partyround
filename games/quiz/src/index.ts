@@ -27,3 +27,4 @@ export {
 } from "./content";
 export { quizBigScreen } from "./big-screen";
 export { quizHostControls } from "./host-controls";
+export { QUIZ_BUILT_IN_PACKS, type QuizBuiltInPack } from "./packs";

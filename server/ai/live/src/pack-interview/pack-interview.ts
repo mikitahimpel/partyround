@@ -87,24 +87,34 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
       guide: contents[turn.gameId].authoringGuide,
       fields: game.fields,
       size: game.size,
+      fixedCount: game.fixedCount,
+      naming: game.naming,
       messages: turn.messages,
       currentPlan: currentPlanOf(game, turn, previous),
       writeNow: turn.writeNow === true,
       feedback,
     });
 
-  const replyOf = Effect.fnUntraced(function* (answer: typeof spec.Type) {
+  // Questions a reader would find broken go back for one repair; a plan that still has them on
+  // the last try reaches the host, who can fix a question in the editor.
+  const reviewed = (problems: ReadonlyArray<string>, lastTry: boolean) =>
+    problems.length === 0 || lastTry
+      ? Effect.void
+      : Effect.fail(new PlanRejected({ issues: problems.join("\n") }));
+
+  const replyOf = Effect.fnUntraced(function* (answer: typeof spec.Type, lastTry: boolean) {
     const message = answer.message.trim();
     const choices = cleanChoices(answer.choices);
     if (answer.plan === undefined) {
-      const brief = briefOf(answer.brief, false);
+      const brief = briefOf(answer.brief, false, game.fixedCount);
       return PackInterviewReply.cases.Reply.make({ message, choices, brief });
     }
     const title = answer.plan.title.trim().slice(0, TITLE_MAX_LENGTH).trim();
     const frame = { title, language: answer.plan.language };
+    yield* reviewed(game.problems(answer.plan.content, frame), lastTry);
     const content = game.assemble(answer.plan.content, frame, Option.getOrUndefined(previous));
     const plan = yield* checkedDraft({ gameId: turn.gameId, ...frame, content });
-    const brief = briefOf(answer.brief, true);
+    const brief = briefOf(answer.brief, true, game.fixedCount);
     return PackInterviewReply.cases.Plan.make({ message, choices, brief, plan });
   });
 
@@ -113,7 +123,7 @@ const runInterview = Effect.fnUntraced(function* <Spec, Content>(
       .generateObject({ prompt: promptFor(feedback), schema: spec, objectName: "interviewTurn" })
       .pipe(
         Effect.mapError(toAttemptError(number)),
-        Effect.flatMap((response) => replyOf(response.value)),
+        Effect.flatMap((response) => replyOf(response.value, number >= MAX_ATTEMPTS)),
       );
 
   const attempt = (

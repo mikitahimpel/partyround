@@ -41,4 +41,21 @@ describe("Board picking phase", () => {
     expect((played as HTMLButtonElement).disabled).toBe(true);
     expect((open as HTMLButtonElement).disabled).toBe(true);
   });
+
+  test("ends the round only once the host confirms, naming the questions left", async () => {
+    const onAction = vi.fn();
+    const host = { ...picking(false), role: "host" as const, canEndRound: true };
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false);
+    render(PickingPhase, { props: { model: host, isSending: false, onAction } });
+    const end = screen.getByRole("button", { name: "End round" });
+    await fireEvent.click(end);
+    expect(confirm).toHaveBeenCalledWith(
+      "End this round?\n1 question left on the board will be skipped.",
+    );
+    expect(onAction).not.toHaveBeenCalled();
+    confirm.mockReturnValueOnce(true);
+    await fireEvent.click(end);
+    expect(onAction).toHaveBeenCalledWith(boardActions.endRound());
+    confirm.mockRestore();
+  });
 });

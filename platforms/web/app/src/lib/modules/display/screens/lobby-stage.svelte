@@ -13,6 +13,7 @@
   import QrPlate from "../kit/qr-plate.svelte";
   import SeatChip from "../kit/seat-chip.svelte";
   import StageText from "../kit/stage-text.svelte";
+  import * as m from "$lib/paraglide/messages";
 
   const QR_SIZE = 220;
   const CODE_FONT_SIZE = 168;
@@ -40,7 +41,9 @@
     class="badge"
     style="border-color: {stageColors.cardBorder}; background: {stageColors.cardSunken}"
   >
-    <StageText role="eyebrow" color={stageColors.textMuted}>SEATS TAKEN</StageText>
+    <StageText role="eyebrow" color={stageColors.textMuted}>
+      {m.display_lobby_seats_taken()}
+    </StageText>
     <StageText
       role="title"
       style="font-size: {BADGE_COUNT_SIZE}px; line-height: {BADGE_COUNT_SIZE * 1.1}px"
@@ -55,12 +58,12 @@
 <div class="stage">
   <div class="top">
     <div class="copy">
-      <Eyebrow label="Lobby live" dot={stageColors.live} />
-      <StageText role="headline">Grab your phone<br />and join the room.</StageText>
+      <Eyebrow label={m.display_lobby_live()} dot={stageColors.live} />
+      <StageText role="headline" style="white-space: pre-line">{m.display_lobby_headline()}</StageText>
       <div class="join">
         <div class="code-column">
           <StageText role="body" color={stageColors.textMuted}>
-            {hostOf(room.joinUrl)} · code
+            {m.display_lobby_code_at({ host: hostOf(room.joinUrl) })}
           </StageText>
           <StageText
             role="hero"
@@ -72,7 +75,7 @@
             {room.code}
           </StageText>
         </div>
-        <QrPlate value={room.joinUrl} size={QR_SIZE} label="QR code to join room {room.code}" />
+        <QrPlate value={room.joinUrl} size={QR_SIZE} label={m.display_lobby_qr_label({ code: room.code })} />
       </div>
     </div>
     <HeroCard prop="game-room-hero" badge={seatsTaken} />
@@ -87,9 +90,9 @@
             away={slot.seat.presence === "offline"}
           />
         {:else if slot._tag === "Open"}
-          <SeatChip label="Open seat" />
+          <SeatChip label={m.display_lobby_open_seat()} />
         {:else}
-          <SeatChip label="+{slot.count} more" />
+          <SeatChip label={m.display_lobby_more({ count: slot.count })} />
         {/if}
       </div>
     {/each}

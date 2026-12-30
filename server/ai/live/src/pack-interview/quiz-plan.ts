@@ -7,6 +7,7 @@ import {
 } from "@partyround/game-quiz";
 import { QuizControlType, QuizDifficulty } from "@partyround/schema";
 import { foldText, type PlanGame } from "./plan-game";
+import { describeProblems } from "./question-checks";
 
 // Choice questions hold at most eight options; their ids are letters, as in the editor.
 const OPTION_IDS = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -112,6 +113,14 @@ export const quizPlan: PlanGame<QuizPlanSpec, QuizPackContent> = {
     `Write ${DEFAULT_QUESTIONS} questions unless the host wants another length, never fewer ` +
     `than ${MIN_QUESTIONS} or more than ${MAX_QUESTIONS}. Mostly single-select, easiest first.`,
   describe: (content) => ({ questions: content.questions.map(describeQuestion) }),
+  problems: (spec) =>
+    describeProblems(
+      spec.questions.map((question) => ({
+        question: question.question,
+        answers: question.answers,
+        options: isText(question) ? [] : question.options,
+      })),
+    ),
   assemble: (spec, _frame, previous) => ({
     questions: usableQuestions(spec.questions, previous),
   }),

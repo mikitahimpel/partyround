@@ -23,7 +23,7 @@
   );
 </script>
 
-<!-- Numbered results beside the standings, under a prop and a title. -->
+<!-- Numbered results beside the standings, under a prop, a title and an unnumbered lead. -->
 <div class="results">
   <div class="summary">
     <div class="summary-head">
@@ -31,6 +31,12 @@
       <StageText role="headline" style="flex: 1">{screen.title}</StageText>
     </div>
     <div class="rows">
+      {#if screen.lead !== undefined}
+        <div class="lead">
+          <StageText role="body" lines={2} style="flex: 1">{screen.lead.text}</StageText>
+          <StageText role="body" color={stageColors.live}>{screen.lead.note}</StageText>
+        </div>
+      {/if}
       {#each screen.rows as row (row.number)}
         <div
           class="row"
@@ -79,6 +85,13 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+
+  .lead {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 32px 8px;
   }
 
   .row {

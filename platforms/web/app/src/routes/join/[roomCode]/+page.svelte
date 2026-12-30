@@ -1,12 +1,31 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import { Option } from "effect";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { Clock3, Users } from "@lucide/svelte";
+  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import Seo from "$lib/components/seo.svelte";
   import { PublicStage } from "$lib/components/layout";
+  import { sessionCredentialsAtom, signedInAccount, localeHref } from "$lib/core";
   import { AuthHero, AuthHeroSwitch, GuestJoinForm } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
 
   const roomCode = page.params.roomCode ?? "";
+  const registry = getAtomRegistry();
+  const readSession = useAtomAction(sessionCredentialsAtom);
+  // The guest form waits until the browser is known to hold no account.
+  let guestOnly = $state(false);
+
+  // A signed-in player takes their seat under their own account and name, not as a guest.
+  onMount(async () => {
+    const account = await signedInAccount(() => readSession.trigger(undefined), registry);
+    if (Option.isSome(account)) {
+      await goto(`/app/room/${encodeURIComponent(roomCode)}`, { replaceState: true });
+      return;
+    }
+    guestOnly = true;
+  });
 </script>
 
 <Seo
@@ -16,6 +35,7 @@
   noindex
 />
 
+{#if guestOnly}
 <PublicStage variant="auth">
   <AuthHero
     kicker={m.auth_guest_join_kicker()}
@@ -46,12 +66,13 @@
     {#snippet footer()}
       <AuthHeroSwitch>
         {m.auth_guest_join_signup_prompt()}
-        <a href="/signup">{m.auth_guest_join_signup_cta()}</a>
-        {m.auth_guest_join_signup_suffix()}
+        <a href={localeHref("/signup")}>{m.auth_guest_join_signup_cta()}</a
+        >{m.auth_guest_join_signup_suffix()}
       </AuthHeroSwitch>
     {/snippet}
   </AuthHero>
 </PublicStage>
+{/if}
 
 <style>
   .join-meta {

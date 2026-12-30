@@ -1,7 +1,7 @@
 import { defineGame } from "@partyround/game-sdk";
 import { initialState } from "./machine/setup";
 import { transition } from "./machine/transition";
-import { MIN_PLAYERS } from "./rules";
+import { MIN_CONTESTANTS } from "./rules";
 import { BoardAction } from "./schema/action";
 import { BoardConfig } from "./schema/config";
 import { BoardEvent } from "./schema/event";
@@ -11,7 +11,9 @@ import { BoardView } from "./view/view-schema";
 
 export const Board = defineGame({
   id: "board",
-  minPlayers: MIN_PLAYERS,
+  // The room's host presents and judges; only contestants get ready and count.
+  minPlayers: MIN_CONTESTANTS,
+  host: "presents",
   schemas: {
     config: BoardConfig,
     state: BoardState,

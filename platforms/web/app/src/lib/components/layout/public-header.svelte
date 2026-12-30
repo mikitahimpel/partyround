@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import { page } from "$app/state";
   import { Button } from "@partyround/ui/button";
   import { PaletteTrigger } from "$lib/modules/command-palette";
@@ -27,7 +28,7 @@
       <nav class="public-header__nav" aria-label={m.public_nav_label()}>
         {#each links as link (link.href)}
           <a
-            href={link.href}
+            href={localeHref(link.href)}
             class="public-header__link"
             aria-current={currentPath === link.href ? "page" : undefined}
           >
@@ -39,10 +40,10 @@
     <div class="public-header__actions">
       <PaletteTrigger />
       {#if variant === "full"}
-        <Button variant="ghost" size="sm" href="/login" rel="nofollow">
+        <Button variant="ghost" size="sm" href={localeHref("/login")} rel="nofollow">
           {m.public_nav_sign_in()}
         </Button>
-        <Button size="sm" href="/signup" rel="nofollow">
+        <Button size="sm" href={localeHref("/signup")} rel="nofollow">
           {m.public_nav_create_room()}
         </Button>
       {/if}

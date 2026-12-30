@@ -37,7 +37,9 @@ function BlockView({ block, seats }: { readonly block: Block; readonly seats: Se
     Placard: ({ text }) => <Placard text={text} />,
     Deal: ({ cards }) => <Deal cards={cards} />,
     People: ({ look, entries }) => <People look={look} entries={entries} seats={seats} />,
-    Grid: ({ columns }) => <Grid columns={columns} />,
+    Grid: ({ columns, standings }) => (
+      <Grid columns={columns} standings={standings} seats={seats} />
+    ),
   });
 }
 
@@ -54,7 +56,7 @@ export function PlayScreen({ screen, seats, now }: ScreenProps<Play>) {
   );
 }
 
-/** Numbered results beside the standings, under a prop and a title. */
+/** Numbered results beside the standings, under a prop, a title and an unnumbered lead. */
 export function ResultsScreen({ screen, seats }: ScreenProps<Results>) {
   const board = standingsBoard(screen.standings, seats);
   const standings = rankedRows(boardRows(board)).slice(0, STANDING_ROWS);
@@ -68,6 +70,16 @@ export function ResultsScreen({ screen, seats }: ScreenProps<Results>) {
           </StageText>
         </View>
         <View style={styles.rows}>
+          {screen.lead !== undefined && (
+            <View style={styles.lead}>
+              <StageText role="body" numberOfLines={2} style={styles.grow}>
+                {screen.lead.text}
+              </StageText>
+              <StageText role="body" color={stageColors.live}>
+                {screen.lead.note}
+              </StageText>
+            </View>
+          )}
           {screen.rows.map((row) => (
             <View key={row.number} style={styles.row}>
               <StageText role="label" color={stageColors.gold} style={styles.number}>
@@ -99,6 +111,13 @@ const styles = StyleSheet.create({
   summary: { flex: 1, gap: 40 },
   summaryHead: { flexDirection: "row", alignItems: "center", gap: 32 },
   rows: { gap: 16 },
+  lead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 24,
+    paddingHorizontal: 32,
+    paddingBottom: 8,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",

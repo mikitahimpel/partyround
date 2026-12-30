@@ -1,7 +1,8 @@
 import { Context, Effect, Layer } from "effect";
 import { LanguageModel } from "effect/ai";
-import { QuizGeneratedSpec, type QuizConfig } from "@partyround/schema";
+import { QuizGeneratedSpec, type QuizConfig, type QuizQuestion } from "@partyround/schema";
 import { toAttemptError, withAttempts } from "./generation-attempts";
+import { questionProblems } from "./pack-interview/question-checks";
 
 export type { AiModelConfig, AiProvider } from "./model";
 
@@ -47,6 +48,8 @@ const buildPrompt = (
     "- Points value (easy=5, medium=10, hard=15)",
     "",
     "Mix control types across questions. Use text-input sparingly (1-2 per quiz).",
+    "Reread every question as a player would: one grammatical sentence that asks exactly what",
+    "its answer answers, and never contains its answer.",
     "For multi-select, ensure 2+ correct answers exist.",
     "",
     "Also generate a coverImagePrompt describing a visually appealing image for this quiz theme.",
@@ -83,6 +86,25 @@ const buildPrompt = (
   return parts.filter(Boolean).join("\n");
 };
 
+// The labels of the right options, or the typed answers of a text question.
+const answerLabels = (question: QuizQuestion) =>
+  question.controlType === "text-input"
+    ? question.correctAnswers
+    : question.options
+        .filter((option) => question.correctAnswers.includes(option.id))
+        .map((option) => option.label);
+
+// A question a reader would find broken is left out; the author adds another in the editor.
+const readableQuestions = (questions: ReadonlyArray<QuizQuestion>) =>
+  questions.filter(
+    (question) =>
+      questionProblems({
+        question: question.question,
+        answers: answerLabels(question),
+        options: question.options.map((option) => option.label),
+      }).length === 0,
+  );
+
 const hashQuestion = (q: string): string => {
   let hash = 0;
   for (let i = 0; i < q.length; i++) {
@@ -114,7 +136,7 @@ export class QuizGeneratorService extends Context.Service<QuizGeneratorService>(
             .generateObject({ prompt, schema: QuizGeneratedSpec, objectName: "quiz" })
             .pipe(Effect.mapError(toAttemptError(attempt))),
         );
-        return response.value;
+        return { ...response.value, questions: readableQuestions(response.value.questions) };
       });
 
       return { generate };

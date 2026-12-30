@@ -48,7 +48,8 @@
     <h1 class="room-band__name" title={name}>{name}</h1>
     <p class="room-band__meta">
       {#each meta as item, index (index)}
-        {#if index > 0}<span class="room-band__sep" aria-hidden="true">·</span>{/if}
+        {#if index > 0}<span class="room-band__sep" aria-hidden="true">·</span
+          ><span class="room-band__spoken-sep">, </span>{/if}
         <span>{item}</span>
       {/each}
     </p>
@@ -113,6 +114,16 @@
   .room-band__sep {
     margin-inline: var(--space-1_5);
     color: var(--color-foreground-subtle);
+  }
+
+  /* Read aloud in place of the dot, so the items do not run together. */
+  .room-band__spoken-sep {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .room-band__actions {

@@ -8,6 +8,7 @@ import {
   act,
   bidding,
   buzzing,
+  context,
   finalJudging,
   gameOver,
   gifting,
@@ -102,6 +103,33 @@ describe("Board big screen", () => {
   it("ends on the final and the podium", () => {
     const screen = screenOf(gameOver());
     expect(screen).toMatchObject({ _tag: "Results", title: "Final scores" });
+  });
+
+  it("keeps the scores beside the board while a player picks, the chooser marked", () => {
+    const standings = gridOf(screenOf(picking())).standings;
+    expect(standings?._tag).toBe("Scores");
+    const marks = standings?._tag === "Scores" ? standings.entries.map((entry) => entry.mark) : [];
+    expect(marks.filter((mark) => mark === "turn")).toHaveLength(1);
+  });
+
+  it("heads the results with the final question and numbers only the answers", () => {
+    const state = gameOver();
+    const screen = screenOf(state);
+    if (screen._tag !== "Results") throw new Error(`expected Results, got ${screen._tag}`);
+    const final = state.final;
+    expect(screen.lead).toEqual({ text: final?.question, note: final?.answer });
+    expect(screen.rows.map((row) => row.number)).toEqual([1, 2]);
+    expect(screen.rows.some((row) => row.text === final?.question)).toBe(false);
+  });
+
+  it("speaks the language its set is written in", () => {
+    const english = Board.initial({ locale: "en" }, context());
+    const russian = Board.initial({ locale: "ru" }, context());
+    expect(boardBigScreen.language?.(Board.projectDisplay(english))).toBe("en");
+    expect(boardBigScreen.language?.(Board.projectDisplay(russian))).toBe("ru");
+    expect(boardBigScreen.language?.(Board.projectDisplay(picking()))).toBe("en");
+    expect(boardBigScreen.language?.(Board.projectDisplay(finalJudging()))).toBe("en");
+    expect(boardBigScreen.language?.(Board.projectDisplay(gameOver()))).toBe("en");
   });
 
   it("ranks contestants on the side board and marks who holds the turn", () => {

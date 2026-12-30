@@ -6,7 +6,7 @@ import {
   upcomingGame,
 } from "@partyround/schema";
 import { Option } from "effect";
-import { onlineSeats, type Seat } from "../seat";
+import { playingSeats, type Lineup, type Seat } from "../seat";
 import type { RoomState } from "../room/room-state";
 import {
   type HostConfirm,
@@ -23,7 +23,7 @@ import {
 export interface RoomHostInput<View> {
   readonly room: RoomState<View>;
   readonly plan: RoomPlan | undefined;
-  readonly minPlayers: number;
+  readonly lineup: Lineup;
   /** The game's own controls for its public view. */
   readonly game: (view: View) => HostControls<unknown>;
   /** A game's name, for "Next: Quiz". */
@@ -85,23 +85,23 @@ const waitingForReady = (count: number): Localized => ({
 });
 
 /** Why Start cannot go yet, or null when it can. Mirrors the room's own start rule. */
-export const startWaiting = (seats: ReadonlyArray<Seat>, minPlayers: number): Localized | null => {
-  const online = onlineSeats(seats);
-  if (online.length < minPlayers) return needPlayers(minPlayers - online.length);
-  const notReady = online.filter((seat) => seat.readiness !== "ready").length;
+export const startWaiting = (seats: ReadonlyArray<Seat>, lineup: Lineup): Localized | null => {
+  const players = playingSeats(seats, lineup.host);
+  if (players.length < lineup.minPlayers) return needPlayers(lineup.minPlayers - players.length);
+  const notReady = players.filter((seat) => seat.readiness !== "ready").length;
   if (notReady > 0) return waitingForReady(notReady);
   return null;
 };
 
 const hasHostSeat = (seats: ReadonlyArray<Seat>) => seats.some((seat) => seat.role === "host");
 
-const lobbyControls = (seats: ReadonlyArray<Seat>, minPlayers: number): HostControls<never> => {
+const lobbyControls = (seats: ReadonlyArray<Seat>, lineup: Lineup): HostControls<never> => {
   if (!hasHostSeat(seats)) return waitingOn(NO_HOST_SEAT);
   const start = primaryControl(
     "start",
     START,
     hostRoomStep({ _tag: "Start" }),
-    startWaiting(seats, minPlayers),
+    startWaiting(seats, lineup),
   );
   return { actions: [start], picks: [], note: null };
 };
@@ -155,7 +155,7 @@ const playingControls = <View>(input: RoomHostInput<View>, view: View): HostCont
  */
 export const roomHostControls = <View>(input: RoomHostInput<View>): HostControls<unknown> => {
   const { room } = input;
-  if (room._tag === "Lobby") return lobbyControls(room.seats, input.minPlayers);
+  if (room._tag === "Lobby") return lobbyControls(room.seats, input.lineup);
   if (room._tag === "Starting") return noHostControls;
   if (room._tag === "Playing") return playingControls(input, room.game);
   const actions = nightWhenFinished(input.plan, input.gameTitle);

@@ -62,7 +62,7 @@
       {/if}
     {/snippet}
   </Dialog.Trigger>
-  <Dialog.Content size="sm">
+  <Dialog.Content size="sm" closeLabel={m.ui_close()}>
     <Dialog.Header>
       <Dialog.Title>{m.display_host_title()}</Dialog.Title>
       <Dialog.Description>{m.display_host_body({ url: displayUrl })}</Dialog.Description>

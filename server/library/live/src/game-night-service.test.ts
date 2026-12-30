@@ -4,13 +4,13 @@ import { imageServices } from "@partyround/server-images/testing";
 import { memoryGameNightRepository, memoryPackRepository } from "./testing/library-fakes";
 import { boardPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
 import { otherUser, owner } from "@partyround/server-room-contract/testing";
-import { GameNightService } from "@partyround/server-library-contract";
+import { GameNightService, PackService } from "@partyround/server-library-contract";
 import { GameNightServiceLive } from "./game-night-service";
 import { PackServiceLive } from "./pack-service";
 
 const service = () =>
   GameNightServiceLive.pipe(
-    Layer.provide(PackServiceLive),
+    Layer.provideMerge(PackServiceLive),
     Layer.provide(memoryPackRepository([rolesPack, quizPack, boardPack])),
     Layer.provide(memoryGameNightRepository()),
     Layer.provide(imageServices()),
@@ -26,6 +26,22 @@ describe("GameNightService", () => {
       expect(night.rounds.map((round) => round.gameId)).toEqual(["quiz", "board", "who-am-i"]);
       expect(yield* nights.get(owner.id, night.id)).toEqual(night);
       expect(yield* nights.list(owner.id)).toHaveLength(1);
+    }).pipe(Effect.provide(service())),
+  );
+
+  it.effect("plays a built-in pack through the owner's own copy of it", () =>
+    Effect.gen(function* () {
+      const nights = yield* GameNightService;
+      const packs = yield* PackService;
+      const shipped = (yield* packs.list(owner.id, "board")).find(
+        (pack) => pack.source === "built-in",
+      );
+      const rounds = [{ gameId: "board", packId: shipped!.id }] as const;
+      const night = yield* nights.create(owner.id, { ...draft, rounds });
+      const copy = yield* packs.get(owner.id, night.rounds[0]!.packId);
+      expect(copy).toMatchObject({ ownerId: owner.id, source: "manual", title: shipped!.title });
+      const again = yield* nights.update(owner.id, night.id, { ...draft, rounds: night.rounds });
+      expect(again.rounds[0]!.packId).toBe(copy.id);
     }).pipe(Effect.provide(service())),
   );
 

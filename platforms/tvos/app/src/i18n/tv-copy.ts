@@ -21,7 +21,6 @@ export interface TvCopy {
     readonly openSeat: string;
     readonly more: (count: number) => string;
     readonly hostStarts: string;
-    readonly joinWith: string;
   };
   readonly startsIn: (game: string) => string;
   /** A TV linked to an account, choosing which of its host's rooms to show. */
@@ -92,7 +91,6 @@ const en: TvCopy = {
     openSeat: "Open seat",
     more: (count) => `+${count} more`,
     hostStarts: "The host starts when everyone is in",
-    joinWith: "Join with",
   },
   startsIn: (game) => `${game} starts in`,
   linked: {
@@ -164,7 +162,6 @@ const ru: TvCopy = {
         other: "игрока",
       })}`,
     hostStarts: "Ведущий начнёт, когда все соберутся",
-    joinWith: "Вход по коду",
   },
   startsIn: (game) => `${game}: старт через`,
   linked: {

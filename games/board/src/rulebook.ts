@@ -3,10 +3,8 @@ import { BID_NAME, BOARD_NAME, GIFT_NAME } from "./name";
 import {
   EARLY_PRESS_LOCKOUT_MS,
   MAX_CONTESTANTS,
-  MAX_PLAYERS,
   MAX_SPECIALS_PER_ROUND,
   MIN_CONTESTANTS,
-  MIN_PLAYERS,
   QUESTIONS_PER_THEME,
   ROUND_VALUES,
   THEMES_PER_ROUND,
@@ -60,6 +58,6 @@ export const BoardRulebook: GameRulebook = {
   summary:
     "Players pick questions from a board of themes and buzz in to answer; the host judges, and " +
     "the highest score after the final wins.",
-  players: { min: MIN_PLAYERS, max: MAX_PLAYERS },
+  players: { min: MIN_CONTESTANTS, max: MAX_CONTESTANTS },
   rules: RULES,
 };

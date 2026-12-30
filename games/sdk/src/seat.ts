@@ -38,3 +38,17 @@ export const isHost = (actor: Actor) => actor._tag === "Player" && actor.role ==
 
 export const actingPlayerId = (actor: Actor) =>
   actor._tag === "Player" ? actor.playerId : undefined;
+
+/** Whether the room's host plays like everyone else or only presents and judges. */
+export const HostRole = Schema.Literals(["plays", "presents"]);
+export type HostRole = typeof HostRole.Type;
+
+/** Who a game counts as its players, and how many of them it needs to start. */
+export interface Lineup {
+  readonly minPlayers: number;
+  readonly host: HostRole;
+}
+
+/** The seats that play: everyone online, less a host who only presents. */
+export const playingSeats = (seats: ReadonlyArray<Seat>, host: HostRole) =>
+  onlineSeats(seats).filter((seat) => host === "plays" || seat.role !== "host");

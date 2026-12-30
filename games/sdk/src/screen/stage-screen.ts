@@ -7,6 +7,7 @@ import type {
   Heading,
   Person,
   PlayerToken,
+  ResultLead,
   ResultRow,
 } from "./parts";
 import type { PropName } from "./prop-name";
@@ -18,7 +19,8 @@ export type Block = Data.TaggedEnum<{
   Placard: { readonly text: string };
   Deal: { readonly cards: ReadonlyArray<DealCard> };
   People: { readonly look: "cards" | "pills"; readonly entries: ReadonlyArray<Person> };
-  Grid: { readonly columns: ReadonlyArray<GridColumn> };
+  /** A board of themes; `standings` stand beside it, so the scores stay in sight. */
+  Grid: { readonly columns: ReadonlyArray<GridColumn>; readonly standings?: Standings };
 }>;
 export const Block = Data.taggedEnum<Block>();
 
@@ -47,6 +49,8 @@ export type StageScreen = Data.TaggedEnum<{
   Results: {
     readonly prop: PropName;
     readonly title: string;
+    /** A line over the numbered rows that is not one of them, such as the question. */
+    readonly lead?: ResultLead;
     readonly rows: ReadonlyArray<ResultRow>;
     readonly standings: Standings;
   };

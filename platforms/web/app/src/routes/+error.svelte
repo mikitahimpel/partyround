@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localeHref } from "$lib/core";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import { page } from "$app/state";
   import { DisplayTitle, PublicKicker, PublicStage } from "$lib/components/layout";
@@ -25,7 +26,7 @@
     <DisplayTitle>{title}</DisplayTitle>
     <p class="error-page__copy">{copy}</p>
     <div class="error-page__actions">
-      <Button href="/" size="lg">
+      <Button href={localeHref("/")} size="lg">
         {m.error_page_home_action()}
         <ArrowRight aria-hidden="true" />
       </Button>

@@ -11,6 +11,7 @@ import {
   type PlayerToken,
   type ResultRow,
   type Scene,
+  type Standings,
 } from "@partyround/game-sdk/screen";
 import { BID_NAME, GIFT_NAME } from "../name";
 import type { Special } from "../schema/question-set";
@@ -153,9 +154,13 @@ export const boardEyebrow = (view: BoardView, locale: UiLocale): string => {
 const sameCell = (left: Cell, right: Cell | null) =>
   right !== null && left.theme === right.theme && left.row === right.row;
 
-/** The board: every theme over its values, spent cells empty, the cell in play lit. */
-export const gridOf = (board: PublicBoard, picked: Cell | null): Block =>
+/**
+ * The board: every theme over its values, spent cells empty, the cell in play lit, and the
+ * scores beside it while a player chooses.
+ */
+export const gridOf = (board: PublicBoard, picked: Cell | null, standings?: Standings): Block =>
   Block.Grid({
+    ...(standings === undefined ? {} : { standings }),
     columns: board.themes.map((theme, themeIndex): GridColumn => ({
       title: theme.title,
       cells: theme.cells.map((cell, row) => ({
@@ -202,7 +207,7 @@ const pickingScreen = (view: View<"Picking">, scene: Scene) => {
   const chooser = seatNameOf(scene.seats, view.chooserId, scene.locale);
   return StageScreen.Play({
     heading: { title: text.picks(chooser), scale: "title", detail: text.pickDetail, aside: [] },
-    body: [gridOf(view.board, null)],
+    body: [gridOf(view.board, null, boardStandings(view, scene.seats))],
     footer: undefined,
   });
 };
@@ -212,7 +217,7 @@ const giftingScreen = (view: View<"Gifting">, scene: Scene) => {
   const chooser = seatNameOf(scene.seats, view.chooserId, scene.locale);
   return StageScreen.Play({
     heading: heading(text.giftTitle(chooser), text.giftDetail, []),
-    body: [gridOf(view.board, view.intro.cell)],
+    body: [gridOf(view.board, view.intro.cell, boardStandings(view, scene.seats))],
     footer: undefined,
   });
 };
@@ -331,22 +336,26 @@ const finalJudgingScreen = (view: View<"FinalJudging">, scene: Scene) => {
   });
 };
 
+// The final's question and answer head the summary; only the finalists' answers are numbered.
 const gameOverScreen = (view: View<"GameOver">, scene: Scene) => {
   const text = copy[scene.locale];
-  const rows =
-    view.final === null
-      ? [{ number: 1, text: text.noFinal, note: "" }]
-      : [
-          { number: 1, text: view.final.question, note: view.final.answer },
-          ...view.final.verdicts.map((verdict, index): ResultRow => ({
-            number: index + 2,
-            text: `${seatNameOf(scene.seats, verdict.playerId, scene.locale)}: ${verdictText(verdict.response, scene.locale)}`,
-            note: text.verdictNote(verdict.correct, verdict.wager),
-          })),
-        ];
+  const final = view.final;
+  const lead =
+    final === null
+      ? { text: text.noFinal, note: "" }
+      : { text: final.question, note: final.answer };
+  const rows = (final?.verdicts ?? []).map((verdict, index): ResultRow => {
+    const name = seatNameOf(scene.seats, verdict.playerId, scene.locale);
+    return {
+      number: index + 1,
+      text: `${name}: ${verdictText(verdict.response, scene.locale)}`,
+      note: text.verdictNote(verdict.correct, verdict.wager),
+    };
+  });
   return StageScreen.Results({
     prop: "quiz-podium-stage-cutout",
     title: text.finalScores,
+    lead,
     rows,
     standings: boardStandings(view, scene.seats),
   });

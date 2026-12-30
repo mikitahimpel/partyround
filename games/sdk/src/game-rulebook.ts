@@ -6,6 +6,7 @@ export interface GameRulebook {
   readonly title: string;
   /** One or two sentences: what the players do and how they win. */
   readonly summary: string;
+  /** How many play; a host who only presents (see the game's `host`) comes on top. */
   readonly players: { readonly min: number; readonly max: number };
   readonly rules: string;
 }

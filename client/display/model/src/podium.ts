@@ -1,4 +1,5 @@
 import { type Place, type Ranked, rankByScore, splitPodium } from "@partyround/game-sdk";
+import { totalPoints } from "@partyround/game-sdk/screen";
 import { type Localized, pluralOf, type UiLocale } from "@partyround/schema";
 
 import type { BoardRow } from "./board.ts";
@@ -60,7 +61,7 @@ const POINT_FORMS = {
 } as const;
 
 export const pointsLabel = (points: number, locale: UiLocale): string =>
-  `${points} ${pluralOf(locale, points, POINT_FORMS[locale])}`;
+  `${totalPoints(points)} ${pluralOf(locale, points, POINT_FORMS[locale])}`;
 
 const TIED_AT: Localized = { en: "Tied at", ru: "Поровну:" };
 const WITH: Localized = { en: "With", ru: "Набрано" };

@@ -81,6 +81,21 @@ describe("room machine", () => {
     expect(rejection(unready, { _tag: "Start", playerId: "host" })).toBe("PlayersNotReady");
   });
 
+  it("keeps a player ready when they reconnect, as a reload does", () => {
+    const back = applyAll([
+      ...readyLobby,
+      { _tag: "Leave", playerId: "guest" },
+      { _tag: "Join", playerId: "guest", name: "Guest", role: "guest" },
+    ]);
+    expect(back.seats.find((seat) => seat.playerId === "guest")).toMatchObject({
+      presence: "online",
+      readiness: "ready",
+    });
+    expect(Result.getOrThrow(apply(back, { _tag: "Start", playerId: "host" })).state._tag).toBe(
+      "Starting",
+    );
+  });
+
   it("ignores a disconnected player's readiness when starting", () => {
     const withGhost = applyAll([
       ...hostAndGuest,
@@ -91,6 +106,22 @@ describe("room machine", () => {
     ]);
     const step = Result.getOrThrow(apply(withGhost, { _tag: "Start", playerId: "host" }));
     expect(step.state._tag).toBe("Starting");
+  });
+
+  it("starts without a presenting host getting ready, counting only those who play", () => {
+    const Presented = { ...Counter, host: "presents" as const };
+    const applyTo = (state: CounterRoom, input: CounterInput) =>
+      transitionRoom(Presented, state, input, context);
+    const second: CounterInput = { _tag: "Join", playerId: "anya", name: "Anya", role: "guest" };
+    const oneReady = applyAll([...hostAndGuest, { _tag: "Ready", playerId: "guest" }]);
+    const tooFew = applyTo(oneReady, { _tag: "Start", playerId: "host" });
+    expect(Result.isFailure(tooFew) && tooFew.failure.reason).toBe("NotEnoughPlayers");
+    const twoJoined = Result.getOrThrow(applyTo(oneReady, second)).state;
+    const twoReady = Result.getOrThrow(
+      applyTo(twoJoined, { _tag: "Ready", playerId: "anya" }),
+    ).state;
+    const started = Result.getOrThrow(applyTo(twoReady, { _tag: "Start", playerId: "host" }));
+    expect(started.state._tag).toBe("Starting");
   });
 
   it("refuses a stale start once the room left the lobby", () => {

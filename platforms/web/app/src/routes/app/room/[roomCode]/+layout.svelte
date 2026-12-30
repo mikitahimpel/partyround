@@ -19,13 +19,14 @@
     RoomFrame,
     RoomLoadError,
     RoomLoadingState,
+    roomCapacityLabel,
     roomKeyOf,
     signalOf,
     type RoomSignal,
   } from "$lib/modules/room";
   import { PairDisplayDialog } from "$lib/modules/display";
   import { DelayedLoading } from "$lib/components/delayed-loading";
-  import { currentCredentials, isGuest, renewGuestSession } from "$lib/core";
+  import { currentCredentials, isGuest, localeHref, renewGuestSession } from "$lib/core";
   import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
@@ -57,7 +58,7 @@
     room !== null && Option.getOrNull(credentials.current)?.userId === room.createdBy,
   );
   const guest = $derived(isGuest(credentials.current));
-  const backHref = $derived(guest ? "/" : "/app/dashboard");
+  const backHref = $derived(guest ? localeHref("/") : "/app/dashboard");
   const modeLabel = $derived(roomModeLabel(room?.mode));
 
   const renewGuestToken = useAtomAction(renewGuestTokenAtom);
@@ -77,7 +78,7 @@
 
   const meta = $derived(
     room && !inLobby
-      ? [modeLabel, m.room_layout_players_max({ count: room.maxPlayers })]
+      ? [modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]
       : [modeLabel],
   );
 

@@ -1,15 +1,20 @@
 <script lang="ts">
   import { Command as CommandPrimitive } from "bits-ui";
 
-  let {
-    ref = $bindable(null),
-    class: className,
-    children,
-    ...restProps
-  }: CommandPrimitive.ListProps = $props();
+  type Props = CommandPrimitive.ListProps & {
+    /** The list's name for screen readers, in the page's language. */
+    label: string;
+  };
+
+  let { ref = $bindable(null), label, class: className, children, ...restProps }: Props = $props();
 </script>
 
-<CommandPrimitive.List bind:ref class="ui-command-list {className ?? ''}" {...restProps}>
+<CommandPrimitive.List
+  bind:ref
+  aria-label={label}
+  class="ui-command-list {className ?? ''}"
+  {...restProps}
+>
   <CommandPrimitive.Viewport>
     {@render children?.()}
   </CommandPrimitive.Viewport>
