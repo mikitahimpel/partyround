@@ -38,6 +38,8 @@
   --field-focus-fill: color-mix(in oklch, var(--color-surface-sunken), var(--color-foreground) 6%);
   --pill-radius: var(--radius-full);
   --badge-radius: var(--radius-capsule);
+  /* A game's enamel token is a rounded square; its placeholder takes the same corner. */
+  --mark-radius: 24%;
 
   /* Fields: label, control and help text. */
   --field-gap: var(--space-2);
@@ -73,6 +75,15 @@
   /* Rows in lists (rooms, packs, players): the filled row, its skeleton and the empty row share
      this height so the list never jumps when data arrives. */
   --row-height: var(--space-16);
+  /* A row stands on its card with no plate. A link row's hover plate is inset from the card's
+     edge, its corner concentric with the card's, and the row's text stays on the card's
+     padding edge (so its side padding is at least half its radius). Its media column is as
+     wide as a card header's icon, so the text lines up with the header's title. */
+  --row-gap: var(--space-3);
+  --row-media-size: var(--control-height-md);
+  --row-inset: var(--space-2);
+  --row-padding-x: calc(var(--card-padding) - var(--row-inset));
+  --row-radius: calc(var(--card-radius) - var(--row-inset));
   /* A card tile holding a 64px mark (library packs, game nights) and the skeleton standing in
      for it. */
   --tile-height: calc(var(--space-16) + 2 * var(--card-padding) + 2px);

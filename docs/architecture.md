@@ -70,6 +70,7 @@ platforms/                      everything that touches a platform
   tvos/release/                 TestFlight script, store art
 
 tools/dependency-rules          the lint for the rules below
+tools/style-lint                tokens-only styles and one surface per level in the web app
 docs/
 .github/CODEOWNERS
 ```

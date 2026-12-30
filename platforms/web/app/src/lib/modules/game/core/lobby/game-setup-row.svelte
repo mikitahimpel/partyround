@@ -44,7 +44,9 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: var(--row-height);
+    /* As tall with its mark as without it (a narrow phone hides the host's), so the row never
+       changes height between the skeleton and the room. */
+    min-height: calc(var(--space-11) + 2 * var(--space-3));
     padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
     background: var(--color-surface);
     border-radius: var(--card-radius);

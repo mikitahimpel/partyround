@@ -1,0 +1,357 @@
+{
+  "platforms/web/app/src/lib/components/header.svelte": {
+    "raw-size": 4
+  },
+  "platforms/web/app/src/lib/components/language-switcher.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/components/layout/brand-lockup.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/components/layout/public-footer.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/components/layout/public-header.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/components/layout/public-kicker.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/components/layout/public-panel.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/auth/consent-panel/consent-panel.svelte": {
+    "border": 1,
+    "raw-size": 2,
+    "raw-spacing": 1
+  },
+  "platforms/web/app/src/lib/modules/auth/google-button/google-button.svelte": {
+    "raw-size": 2
+  },
+  "platforms/web/app/src/lib/modules/auth/guest-join-form/guest-join-form.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/claude/claude-chat-scene.svelte": {
+    "surface-in-surface": 3
+  },
+  "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
+    "border": 1,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/dashboard/dashboard-rooms.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/dashboard/dashboard-stats.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/dashboard/prepare-card.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/catalog-section.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/color-section.svelte": {
+    "border": 1,
+    "raw-shadow": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/motion-section.svelte": {
+    "primitive-radius": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/patterns-section.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/shape-section.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/specimen.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/type-section.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/display/browser/display-chrome.svelte": {
+    "border": 2,
+    "focus-ring": 1
+  },
+  "platforms/web/app/src/lib/modules/display/host/pair-display-dialog.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/display/host/pair-room-picker.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/display/host/paired-displays.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/display/kit/busy-dots.svelte": {
+    "border": 2,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/display/kit/eyebrow.svelte": {
+    "raw-size": 1,
+    "raw-spacing": 1
+  },
+  "platforms/web/app/src/lib/modules/display/kit/player-tokens.svelte": {
+    "raw-spacing": 1
+  },
+  "platforms/web/app/src/lib/modules/display/kit/prop-moment.svelte": {
+    "raw-spacing": 3
+  },
+  "platforms/web/app/src/lib/modules/display/kit/seat-chip.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/display/kit/stage-card.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/display/screen/choice-cards.svelte": {
+    "raw-spacing": 3
+  },
+  "platforms/web/app/src/lib/modules/display/screen/choice-pills.svelte": {
+    "raw-spacing": 1
+  },
+  "platforms/web/app/src/lib/modules/display/screen/deal.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/display/screen/footer-row.svelte": {
+    "raw-spacing": 1
+  },
+  "platforms/web/app/src/lib/modules/display/screen/grid.svelte": {
+    "border": 3,
+    "focus-ring": 1
+  },
+  "platforms/web/app/src/lib/modules/display/screen/heading-row.svelte": {
+    "raw-spacing": 6
+  },
+  "platforms/web/app/src/lib/modules/display/screen/person-card.svelte": {
+    "border": 3
+  },
+  "platforms/web/app/src/lib/modules/display/screen/person-pill.svelte": {
+    "raw-size": 1,
+    "raw-spacing": 2
+  },
+  "platforms/web/app/src/lib/modules/display/screen/results-screen.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/display/screen/showcase-screen.svelte": {
+    "raw-spacing": 3
+  },
+  "platforms/web/app/src/lib/modules/display/screens/countdown-stage.svelte": {
+    "raw-spacing": 2
+  },
+  "platforms/web/app/src/lib/modules/display/screens/host-bar.svelte": {
+    "border": 3,
+    "focus-ring": 1,
+    "raw-size": 2,
+    "raw-spacing": 2
+  },
+  "platforms/web/app/src/lib/modules/display/screens/lobby-stage.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/display/screens/pairing-screen.svelte": {
+    "raw-spacing": 5
+  },
+  "platforms/web/app/src/lib/modules/display/screens/podium-stage.svelte": {
+    "raw-spacing": 4
+  },
+  "platforms/web/app/src/lib/modules/display/screens/room-header.svelte": {
+    "raw-spacing": 1
+  },
+  "platforms/web/app/src/lib/modules/game/board/parts/buzzer.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/board/parts/score-list.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/core/finished-phase.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/core/finished/finished-ranked-list.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/game/core/lobby/lobby-hero.svelte": {
+    "raw-spacing": 2
+  },
+  "platforms/web/app/src/lib/modules/game/core/lobby/lobby-seats.svelte": {
+    "raw-shadow": 2
+  },
+  "platforms/web/app/src/lib/modules/game/core/podium/podium-card.svelte": {
+    "border": 3
+  },
+  "platforms/web/app/src/lib/modules/game/core/presence-rail/presence-rail.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/core/presence-rail/presence-row.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/core/scaffold/game-phase-header.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/core/scaffold/game-phase.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/core/topic-grid/topic-grid.svelte": {
+    "border": 3,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/answer-option-button/answer-option-button.svelte": {
+    "border": 11,
+    "raw-shadow": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/planning-phase/planning-waiting.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/question-card/question-card.svelte": {
+    "border": 2,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/quiz-chat-panel/chat-empty.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/quiz-chat-panel/quiz-chat-panel.svelte": {
+    "border": 3,
+    "raw-size": 3
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/quiz-config-form/config-fields.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/quiz-preview/quiz-preview.svelte": {
+    "border": 4
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/quiz-renderer/quiz-renderer.svelte": {
+    "border": 1,
+    "raw-size": 2
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/reveal-phase/reveal-phase.svelte": {
+    "border": 3,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/scoreboard/scoreboard.svelte": {
+    "raw-shadow": 1,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/team-scoreboard/team-scoreboard.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/text-input-control/text-input-control.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/who-am-i/action-card.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/who-am-i/create-role-view/create-role-view.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/game/who-am-i/role-suggestions/role-suggestions.svelte": {
+    "border": 2,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/who-am-i/role-tile/role-tile.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/landing/cards/faq-card.svelte": {
+    "border": 1,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/cards/feature-card.svelte": {
+    "border": 1,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/cards/live-room-chip.svelte": {
+    "border": 1,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/cards/mode-card.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/landing/cards/scene-card.svelte": {
+    "border": 1,
+    "primitive-radius": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/cta-band.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/faq-section.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/how-it-plays-section.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/made-for-section.svelte": {
+    "border": 3,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/landing/proof-strip.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/library/ai-guide.svelte": {
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/library/editor/board-fields.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/library/editor/image-slot.svelte": {
+    "border": 1,
+    "focus-ring": 2,
+    "raw-size": 2
+  },
+  "platforms/web/app/src/lib/modules/library/editor/roles-fields.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/library/interview/brief-panel.svelte": {
+    "border": 3
+  },
+  "platforms/web/app/src/lib/modules/library/interview/interview-chat.svelte": {
+    "border": 5,
+    "raw-size": 1,
+    "raw-spacing": 1
+  },
+  "platforms/web/app/src/lib/modules/library/interview/pack-interview-screen.svelte": {
+    "border": 3,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/library/interview/plan-view.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/library/interview/quiz-plan.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/library/interview/roles-plan.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/library/library-view.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/library/nights/night-builder.svelte": {
+    "border": 3,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/library/nights/night-card.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/library/pack-card.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
+    "border": 3,
+    "raw-size": 2
+  },
+  "platforms/web/app/src/lib/modules/library/tile-grid.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/room/room-frame/room-load-error.svelte": {
+    "border": 1
+  },
+  "platforms/web/app/src/lib/modules/room/room-loading-state.svelte": {
+    "border": 3
+  },
+  "platforms/web/app/src/lib/modules/room/room-row/room-row.svelte": {
+    "border": 2,
+    "raw-size": 1
+  },
+  "platforms/web/app/src/routes/app/library/new/+page.svelte": {
+    "border": 2
+  },
+  "platforms/web/app/src/routes/join/[roomCode]/+page.svelte": {
+    "border": 2,
+    "raw-size": 1
+  }
+}

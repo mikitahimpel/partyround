@@ -97,7 +97,12 @@ primitive: `--control-height-*` and `--control-radius` for anything you tap or t
 pressables shrink by `--press-scale` and release with `--press-release`. Build forms from
 `Field`, cards from `Section`, blocks that load from `StateFrame` with `EmptyState`, page actions
 with `ActionBar`, and a form card's own actions with `Section`'s `footer`.
-`src/style-tokens.test.ts` fails on a raw radius or colour in a `<style>` block.
+`tools/style-lint` (in `pnpm vpr check`) holds every `.svelte` file here to this: padding,
+margin, gap, height, radius, colour and shadow come from tokens; no border, divider or focus-ring
+style outside `@partyround/ui`; no Tailwind size, colour, edge or shadow utility; no surface
+(`Section`, `Card`, a lifted card) inside another surface. Old violations are counted per file in
+`tools/style-lint/baseline.json`; a new one fails, and after a fix run
+`pnpm --filter @partyround/style-lint baseline` so the count goes down with the code.
 
 `app.css` is reserved for:
 

@@ -35,6 +35,7 @@
 <script lang="ts">
   import { ChevronRight } from "@lucide/svelte";
   import { Badge, LiveBadge } from "@partyround/ui/badge";
+  import { Row } from "@partyround/ui/row";
   import { Mark } from "$lib/components/mark";
 
   type Props = {
@@ -47,131 +48,56 @@
   const actionLabel = $derived(room.status === "active" ? m.room_row_rejoin() : m.room_row_open());
 </script>
 
-<svelte:element
-  this={closed ? "div" : "a"}
-  class={["room-row", closed && "is-closed"]}
+<!-- A saved room: a link while it can be entered, a dimmed line once it has ended. -->
+<Row
+  title={room.name}
   href={closed ? undefined : `/app/room/${room.code}`}
+  muted={closed}
 >
-  <Mark name={room.mode} muted={closed} />
-  <span class="room-row__text">
-    <span class="room-row__name">{room.name}</span>
-    <span class="room-row__meta">
-      <span class="room-row__code">{room.code}</span>
-      <span class="room-row__sep" aria-hidden="true">·</span>
-      <span>{MODE_LABEL[room.mode]()}</span>
-      <span class="room-row__sep" aria-hidden="true">·</span>
-      <span>{m.room_row_seats({ count: room.maxPlayers })}</span>
-    </span>
-  </span>
-  {#if badge}
-    {#if room.status === "active"}
-      <LiveBadge>{STATUS_LABEL[room.status]()}</LiveBadge>
-    {:else}
-      <Badge variant={badge}>{STATUS_LABEL[room.status]()}</Badge>
+  {#snippet leading()}<Mark name={room.mode} size="var(--space-10)" muted={closed} />{/snippet}
+  {#snippet detail()}
+    <span class="room-row__code">{room.code}</span>
+    <span class="room-row__sep" aria-hidden="true">·</span>
+    <span>{MODE_LABEL[room.mode]()}</span>
+    <span class="room-row__sep" aria-hidden="true">·</span>
+    <span>{m.room_row_seats({ count: room.maxPlayers })}</span>
+  {/snippet}
+  {#snippet trailing()}
+    {#if badge}
+      {#if room.status === "active"}
+        <LiveBadge>{STATUS_LABEL[room.status]()}</LiveBadge>
+      {:else}
+        <Badge variant={badge}>{STATUS_LABEL[room.status]()}</Badge>
+      {/if}
     {/if}
-  {:else}
-    <span aria-hidden="true"></span>
-  {/if}
-  {#if !closed}
-    <span class="room-row__action">
-      <span class="room-row__action-label">{actionLabel}</span>
-      <ChevronRight aria-hidden="true" />
-    </span>
-  {/if}
-</svelte:element>
+    {#if !closed}
+      <span class="room-row__action">
+        <span class="room-row__action-label">{actionLabel}</span>
+        <ChevronRight aria-hidden="true" />
+      </span>
+    {/if}
+  {/snippet}
+</Row>
 
 <style>
-  .room-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: var(--space-3);
-    align-items: center;
-    min-height: var(--row-height);
-    padding: var(--space-2) var(--card-padding);
-    color: var(--color-foreground);
-    text-decoration: none;
-    transition: background-color var(--duration-fast) ease;
-  }
-
-  a.room-row:active {
-    background: var(--color-fill);
-  }
-
-  /* A row sits flush in its card, so its ring is drawn inside. */
-  a.room-row {
-    --focus-ring-offset: var(--focus-ring-inset);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    a.room-row:hover {
-      background: var(--color-fill);
-    }
-
-    a.room-row:hover .room-row__action {
-      color: var(--color-foreground);
-      background: var(--color-surface);
-      border-color: var(--color-border-strong);
-    }
-  }
-
-  .room-row__text {
-    display: grid;
-    gap: var(--space-0_5);
-    min-width: 0;
-  }
-
-  .room-row__name {
-    overflow: hidden;
-    font-size: var(--text-body);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--text-body--line-height);
-    letter-spacing: var(--text-body--letter-spacing);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .room-row__meta {
-    display: flex;
-    gap: var(--space-1_5);
-    overflow: hidden;
-    white-space: nowrap;
-    color: var(--color-foreground-muted);
-    font-size: var(--text-callout);
-    line-height: var(--text-callout--line-height);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .room-row__meta > :last-child {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   .room-row__code {
     font-family: var(--font-mono);
     letter-spacing: 0.02em;
   }
 
   .room-row__sep {
+    margin-inline: var(--space-1);
     color: var(--color-foreground-subtle);
   }
 
-
+  /* Says what the row does; the whole row is the link. */
   .room-row__action {
     display: inline-flex;
     gap: var(--space-1);
     align-items: center;
-    height: var(--space-8);
-    padding: 0 var(--space-2) 0 var(--space-3);
     color: var(--color-foreground-muted);
-    border: 1px solid var(--color-border);
-    border-radius: var(--control-radius);
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
-    transition:
-      background-color var(--duration-fast) ease,
-      border-color var(--duration-fast) ease,
-      color var(--duration-fast) ease;
   }
 
   .room-row__action :global(svg) {
@@ -179,28 +105,7 @@
     height: var(--space-4);
   }
 
-  .room-row.is-closed {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .room-row.is-closed .room-row__name {
-    color: var(--color-foreground-muted);
-    font-weight: var(--font-weight-medium);
-  }
-
   @media (max-width: 639px) {
-    .room-row {
-      gap: var(--space-3);
-    }
-
-    .room-row__action {
-      width: var(--space-6);
-      height: auto;
-      padding: 0;
-      border: 0;
-      justify-content: flex-end;
-    }
-
     .room-row__action-label {
       position: absolute;
       width: 1px;

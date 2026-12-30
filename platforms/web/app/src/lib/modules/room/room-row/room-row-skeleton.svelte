@@ -3,7 +3,7 @@
 </script>
 
 <div class="room-row-skeleton" aria-hidden="true">
-  <Skeleton width="var(--space-10)" height="var(--space-10)" radius="var(--control-radius)" />
+  <Skeleton width="var(--space-10)" height="var(--space-10)" radius="var(--mark-radius)" />
   <div class="room-row-skeleton__text">
     <Skeleton width="40%" height="var(--space-4)" />
     <Skeleton width="62%" height="var(--space-3)" />
@@ -12,13 +12,14 @@
 </div>
 
 <style>
+  /* A Row's geometry: its media column, its height and its text on the card's padding edge. */
   .room-row-skeleton {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-3);
+    grid-template-columns: var(--row-media-size) minmax(0, 1fr) auto;
+    column-gap: var(--row-gap);
     align-items: center;
     min-height: var(--row-height);
-    padding: var(--space-2) var(--card-padding);
+    padding-block: var(--space-2);
   }
 
   .room-row-skeleton__text {

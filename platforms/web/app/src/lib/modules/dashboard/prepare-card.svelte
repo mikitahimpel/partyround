@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ArrowRight } from "@lucide/svelte";
+  import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
   import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
@@ -26,49 +27,26 @@
   ] as const;
 </script>
 
-<Section title={m.dashboard_prepare_heading()} body="list">
-  {#each LINKS as link (link.href)}
-    <a class="prepare__link" href={link.href}>
-      <span class="prepare__media" aria-hidden="true">
-        <img src={link.image} alt="" loading="lazy" decoding="async" />
-      </span>
-      <span class="prepare__text">
-        <span class="prepare__name">{link.title()}</span>
-        <span class="prepare__body">{link.body()}</span>
-      </span>
-      <ArrowRight class="prepare__arrow" aria-hidden="true" />
-    </a>
-  {/each}
+<Section title={m.dashboard_prepare_heading()}>
+  <RowList>
+    {#each LINKS as link (link.href)}
+      <Row title={link.title()} detail={link.body()} href={link.href} wrapDetail>
+        {#snippet leading()}
+          <span class="prepare__media" aria-hidden="true">
+            <img src={link.image} alt="" loading="lazy" decoding="async" />
+          </span>
+        {/snippet}
+        {#snippet trailing()}<ArrowRight class="prepare__arrow" aria-hidden="true" />{/snippet}
+      </Row>
+    {/each}
+  </RowList>
 </Section>
 
 <style>
-  .prepare__link {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-3);
-    align-items: center;
-    min-height: var(--row-height);
-    padding: var(--space-2) var(--card-padding);
-    color: var(--color-foreground);
-    border-top: 1px solid var(--color-border);
-    transition: background-color var(--duration-fast) var(--ease-standard);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .prepare__link:hover {
-      background: var(--color-fill);
-    }
-  }
-
-  .prepare__link:last-child {
-    border-bottom-left-radius: var(--card-radius);
-    border-bottom-right-radius: var(--card-radius);
-  }
-
   .prepare__media {
     position: relative;
-    width: var(--space-12);
-    height: var(--space-12);
+    width: var(--row-media-size);
+    height: var(--row-media-size);
     overflow: hidden;
     background: var(--color-stage);
     border-radius: var(--control-radius);
@@ -82,25 +60,7 @@
     object-fit: contain;
   }
 
-  .prepare__text {
-    display: grid;
-    gap: var(--space-0_5);
-  }
-
-  /* Rows read below the card's title-3 heading: the body role, not the inherited 16px. */
-  .prepare__name {
-    font-size: var(--text-body);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--text-body--line-height);
-  }
-
-  .prepare__body {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-  }
-
-  .prepare__link :global(.prepare__arrow) {
+  :global(.prepare__arrow) {
     width: var(--space-4);
     height: var(--space-4);
     color: var(--color-foreground-muted);

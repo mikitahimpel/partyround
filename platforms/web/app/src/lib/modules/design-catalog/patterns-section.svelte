@@ -1,11 +1,14 @@
 <script lang="ts">
   import DoorOpen from "@lucide/svelte/icons/door-open";
+  import KeyRound from "@lucide/svelte/icons/key-round";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import { Badge } from "@partyround/ui/badge";
   import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import { EmptyState } from "@partyround/ui/empty-state";
   import { Field } from "@partyround/ui/field";
   import { Input } from "@partyround/ui/input";
+  import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
   import { SegmentedControl } from "@partyround/ui/segmented-control";
   import { Skeleton } from "@partyround/ui/skeleton";
@@ -69,6 +72,38 @@
           <Input aria-label="Topic" placeholder="Space, the 90s, film quotes" />
           <Button variant="secondary">Generate</Button>
         </div>
+      </Section>
+    </div>
+  </Specimen>
+
+  <Specimen label="Rows">
+    <div class="column">
+      <Section title="Sign-in methods" description="Rows line up with the header's title.">
+        {#snippet media()}<KeyRound aria-hidden="true" />{/snippet}
+        <RowList>
+          <Row title="Email and password" indented>
+            {#snippet trailing()}
+              <Badge variant="success">Linked</Badge>
+              <Button variant="secondary" size="sm">Unlink</Button>
+            {/snippet}
+          </Row>
+          <Row title="Google" detail="Not linked yet" indented>
+            {#snippet trailing()}<Button size="sm">Link Google</Button>{/snippet}
+          </Row>
+        </RowList>
+      </Section>
+      <Section title="Your saved rooms">
+        <RowList>
+          <Row title="Friday night" detail="FRI42K · Who Am I · 8 seats" href="#rows">
+            {#snippet leading()}<Mark name="who-am-i" size="var(--space-10)" />{/snippet}
+          </Row>
+          <Row title="Office trivia" detail="QZ7M2P · Quiz · 12 seats" href="#rows">
+            {#snippet leading()}<Mark name="quiz" size="var(--space-10)" />{/snippet}
+          </Row>
+          <Row title="Birthday quiz" detail="OLD3XZ · Quiz · ended" href="#rows" muted>
+            {#snippet leading()}<Mark name="quiz" size="var(--space-10)" muted />{/snippet}
+          </Row>
+        </RowList>
       </Section>
     </div>
   </Specimen>

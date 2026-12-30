@@ -35,10 +35,17 @@
   {#if loading}
     {#each { length: skeletonCount }, index (index)}
       <li class="tile-grid__skeleton">
-        <Skeleton width="var(--space-16)" height="var(--space-16)" radius="var(--control-radius)" />
+        <Skeleton width="var(--space-16)" height="var(--space-16)" radius="var(--mark-radius)" />
         <span class="tile-grid__lines">
-          <Skeleton width="40%" height="var(--space-3)" />
-          <Skeleton width="70%" height="var(--space-5)" />
+          <span class="tile-grid__line tile-grid__line--eyebrow">
+            <Skeleton width="30%" height="var(--space-2_5)" />
+          </span>
+          <span class="tile-grid__line tile-grid__line--title">
+            <Skeleton width="70%" height="var(--space-4)" />
+          </span>
+          <span class="tile-grid__line tile-grid__line--meta">
+            <Skeleton width="45%" height="var(--space-2_5)" />
+          </span>
         </span>
       </li>
     {/each}
@@ -70,13 +77,29 @@
     align-items: center;
     min-height: var(--tile-height);
     padding: var(--card-padding);
-    border: 1px solid var(--color-border);
+    background: var(--color-surface);
     border-radius: var(--card-radius);
+    box-shadow: var(--card-elevation);
   }
 
+  /* The card's own lines: eyebrow, title and meta, each at its text's line box. */
   .tile-grid__lines {
     display: grid;
     flex: 1;
-    gap: var(--space-2);
+    gap: var(--space-0_5);
+  }
+
+  .tile-grid__line {
+    display: flex;
+    align-items: center;
+  }
+
+  .tile-grid__line--eyebrow,
+  .tile-grid__line--meta {
+    height: var(--text-caption--line-height);
+  }
+
+  .tile-grid__line--title {
+    height: var(--text-title-3--line-height);
   }
 </style>

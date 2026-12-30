@@ -7,7 +7,10 @@ const EFFECT_VITEST_INLINE = ["@effect/vitest"];
 export default defineConfig({
   run: {
     tasks: {
-      check: { command: "vp check && node tools/dependency-rules/src/main.ts" },
+      check: {
+        command:
+          "vp check && node tools/dependency-rules/src/main.ts && node tools/style-lint/src/main.ts",
+      },
       typecheck: {
         // Every workspace package with a typecheck script, one at a time.
         command: "pnpm -r --workspace-concurrency=1 run typecheck",
@@ -81,7 +84,7 @@ export default defineConfig({
       },
       {
         test: {
-          name: "dependency-rules",
+          name: "tools",
           include: ["tools/*/src/**/*.test.ts"],
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
