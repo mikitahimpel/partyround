@@ -4,7 +4,7 @@
   import { Button } from "@partyround/ui/button";
   import { FinishedPhase, type RankedStanding } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
-  import { haptic } from "../timing/haptic";
+  import { haptic } from "$lib/modules/game/core";
 
   type Props = {
     model: Extract<SignalModel, { readonly _tag: "Finished" }>;

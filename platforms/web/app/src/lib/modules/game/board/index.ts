@@ -1,1 +1,2 @@
-export { bidName, boardName, giftName } from "./board-name";
+export { default as BoardRoom } from "./board-room.svelte";
+export { default as BoardGame } from "./board-game.svelte";

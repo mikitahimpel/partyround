@@ -11,7 +11,7 @@
   import { RoomLoadingState } from "$lib/modules/room";
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import * as m from "$lib/paraglide/messages";
-  import { haptic } from "./timing/haptic";
+  import { haptic } from "$lib/modules/game/core";
   import SignalGame from "./signal-game.svelte";
 
   type Props = {

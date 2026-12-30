@@ -19,6 +19,8 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
   components
 - `$lib/modules/game/quiz` — quiz components and `QuizRoom` (binds the quiz session atoms)
 - `$lib/modules/game/who-am-i` — who-am-i components and `WhoAmIRoom`
+- `$lib/modules/game/board` — board components and `BoardRoom` (binds the board session atoms);
+  `$lib/modules/game/board/name` holds only the game's names, for pages that print them
 - `$lib/modules/room` — room components, `roomKeyOf` and `signalOf`
 - `$lib/modules/display` — the `/display` TV dashboard (`DisplayScreen`, `DisplayShell`, the
   `screen/` renderer of every screen primitive, board projections) and the host's

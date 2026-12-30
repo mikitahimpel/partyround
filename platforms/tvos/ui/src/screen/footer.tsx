@@ -1,5 +1,12 @@
 import { Footer } from "@partyround/game-sdk/screen";
-import { playerColor, seatName, seatRow, stageColors, type Seats } from "@partyround/display-model";
+import {
+  playerColor,
+  seatName,
+  seatRow,
+  signedPoints,
+  stageColors,
+  type Seats,
+} from "@partyround/display-model";
 import { StyleSheet, View } from "react-native";
 
 import { Arrive } from "../stage/arrive.tsx";
@@ -52,7 +59,7 @@ function AwardRow({ part, seats }: Props<Awards>) {
               {seatName(seats, award.playerId)}
             </StageText>
             <StageText role="chip" color={stageColors.gold} style={styles.points}>
-              +{award.points}
+              {signedPoints(award.points)}
             </StageText>
           </FacePill>
         </Arrive>

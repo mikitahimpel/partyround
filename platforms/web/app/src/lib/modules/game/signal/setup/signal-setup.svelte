@@ -14,7 +14,7 @@
   import { Button } from "@partyround/ui/button";
   import { SegmentedControl } from "@partyround/ui/segmented-control";
   import * as m from "$lib/paraglide/messages";
-  import { haptic } from "../timing/haptic";
+  import { haptic } from "$lib/modules/game/core";
   import PhaseLayout from "../phases/phase-layout.svelte";
   import AiDeckForm from "./ai-deck-form.svelte";
   import DeckPicker from "./deck-picker.svelte";

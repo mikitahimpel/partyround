@@ -1,6 +1,13 @@
 <script lang="ts">
   import type { Footer } from "@partyround/game-sdk/screen";
-  import { playerColor, seatName, seatRow, stageColors, type Seats } from "@partyround/display-model";
+  import {
+    playerColor,
+    seatName,
+    seatRow,
+    signedPoints,
+    stageColors,
+    type Seats,
+  } from "@partyround/display-model";
   import FacePill from "../kit/face-pill.svelte";
   import { itemIn } from "../kit/motion";
   import PlayerTokens from "../kit/player-tokens.svelte";
@@ -41,7 +48,7 @@
             {seatName(seats, award.playerId)}
           </StageText>
           <StageText role="chip" color={stageColors.gold} style="font-weight: 900">
-            +{award.points}
+            {signedPoints(award.points)}
           </StageText>
         </FacePill>
       </div>

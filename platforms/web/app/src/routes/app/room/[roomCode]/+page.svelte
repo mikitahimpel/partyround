@@ -10,6 +10,7 @@
     roomViewAtom,
   } from "@partyround/client-session";
   import { Alert } from "@partyround/ui/alert";
+  import { BoardRoom } from "$lib/modules/game/board";
   import { QuizRoom } from "$lib/modules/game/quiz";
   import { SignalRoom } from "$lib/modules/game/signal";
   import { WhoAmIRoom } from "$lib/modules/game/who-am-i";
@@ -43,6 +44,8 @@
       <QuizRoom {roomKey} maxPlayers={room.maxPlayers} teamMode={room.settings.teamMode ?? "ffa"} />
     {:else if room.mode === "who-am-i"}
       <WhoAmIRoom {roomKey} maxPlayers={room.maxPlayers} />
+    {:else if room.mode === "board"}
+      <BoardRoom {roomKey} maxPlayers={room.maxPlayers} />
     {:else if room.mode === "signal"}
       <SignalRoom {roomKey} maxPlayers={room.maxPlayers} />
     {:else}

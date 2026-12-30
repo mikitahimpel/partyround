@@ -51,6 +51,7 @@ interface BoardCopy {
   readonly finalScores: string;
   readonly noFinal: string;
   readonly verdictNote: (correct: boolean, wager: number) => string;
+  readonly bidCell: (theme: string, value: number) => string;
   readonly emptyResponse: string;
 }
 
@@ -81,7 +82,9 @@ const copy: Localized<BoardCopy> = {
     judging: "The host judges the final answers",
     finalScores: "Final scores",
     noFinal: "Nobody had points for the final",
-    verdictNote: (correct, wager) => signedFor(correct, wager),
+    verdictNote: (correct, wager) =>
+      `${correct ? "Right" : "Wrong"} · ${signedFor(correct, wager)}`,
+    bidCell: (theme, value) => `${theme} · worth ${value}`,
     emptyResponse: "No answer",
   },
   ru: {
@@ -110,7 +113,9 @@ const copy: Localized<BoardCopy> = {
     judging: "Ведущий проверяет ответы финала",
     finalScores: "Итоги",
     noFinal: "До финала никто не дошёл с очками",
-    verdictNote: (correct, wager) => signedFor(correct, wager),
+    verdictNote: (correct, wager) =>
+      `${correct ? "Верно" : "Неверно"} · ${signedFor(correct, wager)}`,
+    bidCell: (theme, value) => `${theme} · стоимость ${value}`,
     emptyResponse: "Без ответа",
   },
 };
@@ -217,7 +222,8 @@ const biddingScreen = (view: View<"Bidding">, scene: Scene) => {
   const contestants = contestantsOf(view);
   return StageScreen.Play({
     heading: heading(text.bidTitle, text.bidDetail, [timer(view.closesAt)]),
-    body: [gridOf(view.board, view.intro.cell)],
+    // The bidders' tokens fill the footer, so the cell stands alone rather than the whole board.
+    body: [Block.Placard({ text: text.bidCell(view.intro.theme, view.intro.value) })],
     footer: Footer.Tokens({
       tokens: tokensOf(contestants, view.bidders),
       note: text.bidCount(view.bidders.length, contestants.length),

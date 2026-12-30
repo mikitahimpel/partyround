@@ -1,5 +1,6 @@
 <script lang="ts" module>
   import type { GameModeId } from "@partyround/schema";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   type CreateMode = GameModeId;
@@ -18,6 +19,11 @@
       id: "quiz",
       title: m.room_create_form_mode_quiz_title,
       description: m.room_create_form_mode_quiz_description,
+    },
+    {
+      id: "board",
+      title: boardName,
+      description: m.room_create_form_mode_board_description,
     },
     {
       id: "signal",

@@ -20,6 +20,7 @@ import {
   revealed,
   setup,
 } from "../fixtures.test-support";
+import { amountWithin } from "./actions";
 import { projectBoard } from "./project";
 import type { BoardModel } from "./model";
 
@@ -141,5 +142,15 @@ describe("BoardClient projection", () => {
       ["cleo", 3],
     ]);
     expect(model.final?.verdicts).toHaveLength(2);
+  });
+});
+
+describe("Board amounts", () => {
+  it("accepts a whole amount within the bounds only", () => {
+    expect(amountWithin(" 300 ", 100, 500)).toBe(300);
+    expect(amountWithin("50", 100, 500)).toBeNull();
+    expect(amountWithin("600", 100, 500)).toBeNull();
+    expect(amountWithin("1.5", 0, 5)).toBeNull();
+    expect(amountWithin("", 0, 5)).toBeNull();
   });
 });
