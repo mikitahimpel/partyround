@@ -2,6 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import type { McpTest } from "effect/ai";
 import { builtInSet, MAX_SPECIALS_PER_ROUND, type QuestionSet } from "@partyround/game-board";
+import { gameIds } from "@partyround/games";
 import { boardPack, fridayNight, quizPack } from "@partyround/server-library/testing";
 import { mcpClientFor, mcpLibrary, principal, TEST_WEB } from "../../../test-support/mcp-harness";
 import { owner } from "../../../test-support/fixtures";
@@ -76,6 +77,8 @@ describe("Board over MCP", () => {
       Effect.gen(function* () {
         const { data } = yield* callTool(client, "list_games", {});
         const ids = data.games.map((game: { id: string }) => game.id);
+        // The same list, in the same order, as every page of the web app shows.
+        expect(ids).toEqual(gameIds);
         expect(ids).toContain("board");
         expect(ids).not.toContain("signal");
         const board = data.games.find((game: { id: string }) => game.id === "board");

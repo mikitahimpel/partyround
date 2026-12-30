@@ -1,6 +1,6 @@
 import { Effect, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
-import { contents, rulebooks } from "@partyround/games";
+import { contents, gameIds, rulebooks } from "@partyround/games";
 import { GameModeId } from "@partyround/schema";
 import { gameRulesUri, McpLinks } from "./mcp-links";
 
@@ -36,7 +36,7 @@ export const ListGames = Tool.make("list_games", {
 
 export const GamesToolkit = Toolkit.make(ListGames);
 
-const GAME_IDS = GameModeId.literals;
+const GAME_IDS = gameIds;
 
 // Referenced definitions travel with the schema, as in a tool's own input schema.
 const jsonSchemaOf = (schema: Schema.Top) => {

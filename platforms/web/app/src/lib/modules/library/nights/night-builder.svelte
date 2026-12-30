@@ -6,7 +6,8 @@
   import { Select } from "@partyround/ui/select";
   import { Textarea } from "@partyround/ui/textarea";
   import type { Pack } from "@partyround/protocol-library";
-  import { GameModeId } from "@partyround/schema";
+  import type { GameModeId } from "@partyround/schema";
+  import { gameCatalog } from "$lib/modules/game-catalog";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
   import { gameLabel } from "../game-art";
@@ -136,10 +137,10 @@
     </ol>
     {#if form.rounds.length < MAX_NIGHT_GAMES}
       <div class="builder__add">
-        {#each GameModeId.literals as gameId (gameId)}
-          <Button variant="outline" size="sm" onclick={() => addGame(gameId)}>
+        {#each gameCatalog as game (game.id)}
+          <Button variant="outline" size="sm" onclick={() => addGame(game.id)}>
             <Plus aria-hidden="true" />
-            {gameLabel(gameId)}
+            {game.name()}
           </Button>
         {/each}
       </div>

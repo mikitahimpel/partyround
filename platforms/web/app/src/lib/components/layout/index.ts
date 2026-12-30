@@ -10,3 +10,4 @@ export { default as PublicPanel } from "./public-panel.svelte";
 export { default as AppPage } from "./app-page.svelte";
 export { default as AppPageHeader } from "./app-page-header.svelte";
 export { default as BackButton } from "./back-button.svelte";
+export { publicGameLinks, type PublicLink } from "./public-game-links";

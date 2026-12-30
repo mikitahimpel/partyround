@@ -2,10 +2,10 @@
   import { page } from "$app/state";
   import { Button } from "@partyround/ui/button";
   import { PaletteTrigger } from "$lib/modules/command-palette";
-  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
   import { deLocalizeHref } from "$lib/paraglide/runtime";
   import BrandLockup from "./brand-lockup.svelte";
+  import { publicGameLinks } from "./public-game-links";
 
   type Props = {
     variant?: "full" | "minimal";
@@ -14,9 +14,7 @@
 
   const links = $derived([
     { href: "/online-party-games", label: m.public_nav_games() },
-    { href: "/who-am-i-game-online", label: m.public_footer_who_am_i() },
-    { href: "/quiz-game-with-friends", label: m.public_footer_quiz() },
-    { href: "/category-quiz-game", label: boardName() },
+    ...publicGameLinks(),
   ]);
 
   const currentPath = $derived(deLocalizeHref(page.url.pathname));
