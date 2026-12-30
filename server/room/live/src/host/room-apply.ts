@@ -11,6 +11,7 @@ import {
   transitionRoom,
   type ProtocolError,
   type Rejected,
+  type RequestId,
   type RoomEvent,
   type RoomContext,
   type RoomInput,
@@ -64,8 +65,24 @@ export const broadcast = Effect.fn("broadcast")(function* (
   }
 });
 
-export const encodeRejection = (stored: StoredRoom, error: Rejected | ProtocolError) =>
-  encodeFor(stored)(ServerMessage.Rejected({ reason: error.reason, message: error.message }));
+const withRequestId = (requestId: RequestId | undefined) =>
+  requestId === undefined ? {} : { requestId };
+
+export const encodeRejection = (
+  stored: StoredRoom,
+  error: Rejected | ProtocolError,
+  requestId?: RequestId,
+) =>
+  encodeFor(stored)(
+    ServerMessage.Rejected({
+      reason: error.reason,
+      message: error.message,
+      ...withRequestId(requestId),
+    }),
+  );
+
+export const encodeAcceptance = (stored: StoredRoom, requestId: RequestId) =>
+  encodeFor(stored)(ServerMessage.Accepted({ requestId }));
 
 export const scheduleAlarm = Effect.fn("scheduleAlarm")(function* (stored: StoredRoom) {
   const alarm = yield* RoomAlarm;

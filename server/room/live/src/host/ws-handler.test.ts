@@ -123,6 +123,31 @@ describe("room host", () => {
     expect(reasons).toEqual(["MalformedMessage", "UnknownMessage", "NotEnoughPlayers"]);
   });
 
+  it("answers a message that names itself with its id, taken or refused", async () => {
+    const host = makeRoomHost(["ana", "ben"]);
+    const replies = await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* arrive("ana");
+        return yield* Effect.all([
+          send("ana", { ...ready, requestId: "r1" }),
+          send("ana", { ...start, requestId: "r2" }),
+          send("ana", ready),
+        ]);
+      }),
+    );
+    expect(replies.map((reply) => Option.map(reply, JSON.parse))).toEqual([
+      Option.some({ _tag: "Accepted", requestId: "r1" }),
+      Option.some({
+        _tag: "Rejected",
+        reason: "NotEnoughPlayers",
+        message: "Not enough players",
+        requestId: "r2",
+      }),
+      Option.none(),
+    ]);
+  });
+
   it("refuses newcomers once the game started and lets players reconnect", async () => {
     const host = makeRoomHost(["ana", "ben", "cleo"]);
     const program = Effect.gen(function* () {
