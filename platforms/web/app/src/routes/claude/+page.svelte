@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { localeHref } from "$lib/core";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import CalendarDays from "@lucide/svelte/icons/calendar-days";
   import DoorOpen from "@lucide/svelte/icons/door-open";
@@ -49,7 +50,7 @@
         {m.claude_hero_connect()}
         <ArrowRight />
       </Button>
-      <Button href="/signup" size="lg" variant="outline" rel="nofollow">
+      <Button href={localeHref("/signup")} size="lg" variant="outline" rel="nofollow">
         {m.claude_hero_signup()}
       </Button>
     {/snippet}
