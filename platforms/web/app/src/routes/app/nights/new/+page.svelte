@@ -1,5 +1,6 @@
 <script lang="ts">
   import { AppPage, AppPageHeader } from "$lib/components/layout";
+  import { ClaudeOffer } from "$lib/modules/claude";
   import { NightScreen } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
 </script>
@@ -17,4 +18,5 @@
     backLabel={m.nights_back()}
   />
   <NightScreen />
+  <ClaudeOffer />
 </AppPage>
