@@ -97,6 +97,13 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     body: PreviewBody.Loading({ inGame: true }),
   },
   {
+    id: "loading-night",
+    title: "Room loading, a game night's game running, host",
+    mode: "Quiz",
+    signal: "syncing",
+    body: PreviewBody.Loading({ inGame: true }),
+  },
+  {
     id: "load-error",
     title: "Room failed to load",
     mode: "Who Am I",
