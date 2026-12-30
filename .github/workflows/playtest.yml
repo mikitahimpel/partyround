@@ -1,0 +1,65 @@
+name: Playtest
+
+# Plays every game end to end on the real Worker in workerd (local D1, the room Durable Object,
+# real WebSockets), with the web's own session code. It runs only when a change can reach a game.
+on:
+  pull_request:
+    paths:
+      - "games/**"
+      - "server/**"
+      - "client/session/**"
+      - "contracts/schema/**"
+      - "contracts/protocol/**"
+      - "platforms/cloudflare/worker/**"
+      - "platforms/cloudflare/playtest/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/playtest.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "games/**"
+      - "server/**"
+      - "client/session/**"
+      - "contracts/schema/**"
+      - "contracts/protocol/**"
+      - "platforms/cloudflare/worker/**"
+      - "platforms/cloudflare/playtest/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/playtest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playtest-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  playtest:
+    name: Play every game
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Node and pnpm from flake.nix, the versions agents and the owner run.
+      - name: Set up Node and pnpm
+        uses: ./.github/actions/nix-toolchain
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck the playtests
+        run: pnpm --filter @partyround/cloudflare-playtest typecheck
+
+      - name: Play Quiz, topic grid, Board and Who Am I
+        run: pnpm --filter @partyround/cloudflare-playtest test

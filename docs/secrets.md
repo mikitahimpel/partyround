@@ -21,6 +21,8 @@ them; production deploys only from CI.
 - `platforms/cloudflare/deploy/.env.deploy.pass`, for the Deploy and Image sweep workflows, and
   `platforms/cloudflare/deploy/.env.production.pass`, for the Deploy workflow (Alchemy sets each
   name as a Worker secret): item `PartyRound Release/Deploy Production`.
+- `platforms/cloudflare/playtest/.env.playtest.pass`, for the production playtest after a deploy
+  (docs/operations.md): the same item.
 
 Each field is a hidden custom field named exactly like the variable:
 
@@ -29,7 +31,8 @@ Each field is a hidden custom field named exactly like the variable:
 - `PartyRound/TestFlight`: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_CONTENT` (the `.p8`, base64).
 - `PartyRound Release/Deploy Production`: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
   `BETTER_AUTH_SECRET`, `DIAGNOSTIC_TOKEN`, `GOOGLE_CLIENT_SECRET`; optional `ANTHROPIC_API_KEY`
-  (text; without it Gemini writes) and `GOOGLE_AI_API_KEY` (pictures).
+  (text; without it Gemini writes) and `GOOGLE_AI_API_KEY` (pictures); for the production
+  playtest, `SMOKE_HOST_EMAIL` and `SMOKE_HOST_PASSWORD`.
 
 Account email needs no secret: it goes through a Cloudflare `send_email` binding, and its
 settings (`EMAIL_FROM`, `EMAIL_SENDING_ZONE_ID`) are public values in the templates

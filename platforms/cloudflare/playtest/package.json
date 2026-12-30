@@ -1,0 +1,30 @@
+{
+  "name": "@partyround/cloudflare-playtest",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "prod": "vitest run --config vitest.production.config.ts"
+  },
+  "dependencies": {
+    "@partyround/client-session": "workspace:*",
+    "@partyround/game-board": "workspace:*",
+    "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-sdk": "workspace:*",
+    "@partyround/game-who-am-i": "workspace:*",
+    "@partyround/protocol": "workspace:*",
+    "@partyround/protocol-library": "workspace:*",
+    "@partyround/protocol-room": "workspace:*",
+    "@partyround/schema": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@partyround/cloudflare": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

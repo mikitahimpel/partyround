@@ -611,6 +611,55 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1))(jsdom@31.3.0(@noble/hashes@2.2.0))
 
+  platforms/cloudflare/playtest:
+    dependencies:
+      '@partyround/client-session':
+        specifier: workspace:*
+        version: link:../../../client/session
+      '@partyround/game-board':
+        specifier: workspace:*
+        version: link:../../../games/board
+      '@partyround/game-quiz':
+        specifier: workspace:*
+        version: link:../../../games/quiz
+      '@partyround/game-sdk':
+        specifier: workspace:*
+        version: link:../../../games/sdk
+      '@partyround/game-who-am-i':
+        specifier: workspace:*
+        version: link:../../../games/who-am-i
+      '@partyround/protocol':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/api
+      '@partyround/protocol-library':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/library
+      '@partyround/protocol-room':
+        specifier: workspace:*
+        version: link:../../../contracts/protocol/room
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../../contracts/schema
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
+      '@partyround/cloudflare':
+        specifier: workspace:*
+        version: link:../worker
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1))(jsdom@31.3.0(@noble/hashes@2.2.0))
+
   platforms/cloudflare/worker:
     dependencies:
       '@better-auth/mcp':
@@ -707,6 +756,9 @@ importers:
         specifier: 'catalog:'
         version: 4.2.2
     devDependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(redis@6.4.0)
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
