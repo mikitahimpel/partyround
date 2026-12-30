@@ -10,16 +10,40 @@ const Teams = Schema.Array(QuizTeam);
 const Questions = Schema.Array(QuizQuestion);
 const Answers = Schema.Array(QuizAnswer);
 
+/**
+ * A board round's progress: whose turn it is to pick (a team id, or a player id when there are
+ * no teams) and the questions already opened, in the order they were picked.
+ */
+export const Board = Schema.Struct({
+  chooser: Schema.String,
+  played: Schema.Array(Schema.String),
+});
+export type Board = typeof Board.Type;
+
 export const QuizState = Schema.TaggedUnion({
   Planning: { round: Schema.Number, teams: Teams },
+  Choosing: {
+    round: Schema.Number,
+    teams: Teams,
+    questions: Questions,
+    answers: Answers,
+    board: Board,
+  },
   Answering: {
     round: Schema.Number,
     teams: Teams,
     questions: Questions,
     answers: Answers,
     index: Schema.Number,
+    board: Schema.optional(Board),
   },
-  RoundOver: { round: Schema.Number, teams: Teams, questions: Questions, answers: Answers },
+  RoundOver: {
+    round: Schema.Number,
+    teams: Teams,
+    questions: Questions,
+    answers: Answers,
+    board: Schema.optional(Board),
+  },
 });
 export type QuizState = typeof QuizState.Type;
 
@@ -27,7 +51,9 @@ export const QuizAction = Schema.TaggedUnion({
   CreateTeams: { teams: Teams.check(Schema.isMaxLength(MAX_TEAMS)) },
   Configure: {
     questions: Questions.check(Schema.isMinLength(1), Schema.isMaxLength(MAX_QUESTIONS_PER_ROUND)),
+    board: Schema.optional(Schema.Boolean),
   },
+  PickCell: { questionId: Schema.String },
   SubmitAnswer: {
     questionId: Schema.String,
     selectedOptionIds: Schema.optional(Schema.Array(Schema.String)),
@@ -46,6 +72,7 @@ export const QuizEvent = Schema.TaggedUnion({
   QuizStarted: { questionCount: Schema.Number },
   AnswerSubmitted: { playerId: PlayerId, questionId: Schema.String },
   QuestionAdvanced: { index: Schema.Number },
+  CellPicked: { questionId: Schema.String, chooser: Schema.String },
   RoundEnded: { round: Schema.Number, teamScores: Schema.Array(TeamScore) },
   RoundStarted: { round: Schema.Number },
 });

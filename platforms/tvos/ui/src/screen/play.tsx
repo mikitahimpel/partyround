@@ -14,6 +14,7 @@ import { StandingPill } from "../stage/standing-pill.tsx";
 import { ChoiceCards, ChoicePills, Placard } from "./choices.tsx";
 import { Deal } from "./deal.tsx";
 import { FooterRow } from "./footer.tsx";
+import { Grid } from "./grid.tsx";
 import { HeadingRow, playGap } from "./heading.tsx";
 import { People } from "./people.tsx";
 
@@ -36,6 +37,7 @@ function BlockView({ block, seats }: { readonly block: Block; readonly seats: Se
     Placard: ({ text }) => <Placard text={text} />,
     Deal: ({ cards }) => <Deal cards={cards} />,
     People: ({ look, entries }) => <People look={look} entries={entries} seats={seats} />,
+    Grid: ({ columns }) => <Grid columns={columns} />,
   });
 }
 

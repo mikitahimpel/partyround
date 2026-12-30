@@ -9,6 +9,8 @@ const ID_MAX_LENGTH = 64;
 const QUESTION_MAX_LENGTH = 300;
 const LABEL_MAX_LENGTH = 120;
 const EXPLANATION_MAX_LENGTH = 500;
+// A theme heads a topic-grid column, so it stays short enough for a TV square.
+const CATEGORY_MAX_LENGTH = 40;
 const MIN_CHOICE_OPTIONS = 2;
 const MAX_OPTIONS = 8;
 const MAX_TEXT_ANSWERS = 8;
@@ -81,6 +83,7 @@ const makePackSchemas = <Image extends Schema.Top>(image: Image) => {
       Schema.isMaxLength(MAX_TEXT_ANSWERS),
     ),
     difficulty: QuizDifficulty,
+    category: Schema.optional(text(CATEGORY_MAX_LENGTH)),
     round: Schema.optional(between(1, MAX_ROUND)),
     explanation: Schema.optional(text(EXPLANATION_MAX_LENGTH)),
     timeLimit: Schema.optional(between(MIN_TIME_LIMIT_SECONDS, MAX_TIME_LIMIT_SECONDS)),
@@ -113,7 +116,13 @@ export type QuizPackContent = typeof QuizPackContent.Type;
 
 export const QuizPackInput = makePackSchemas(ImageInput).content;
 
-export const QuizRoundSettings = Schema.Struct({});
+export const QuizRoundSettings = Schema.Struct({
+  topicGrid: Schema.optional(Schema.Boolean).annotate({
+    description:
+      "Play the round as a topic grid (RU «Сетка тем»): teams take turns picking a theme and " +
+      "a price on their phones",
+  }),
+});
 export type QuizRoundSettings = typeof QuizRoundSettings.Type;
 
 const FIRST_ROUND = 1;
@@ -122,8 +131,15 @@ const roundOf = (question: PackQuestion) => question.round ?? FIRST_ROUND;
 const byRound = Order.mapInput(Order.Number, roundOf);
 
 // Rounds group questions for the author; the room plays them in one run, round by round.
-export const toConfigure = (content: QuizPackContent): ReadonlyArray<QuizAction> => [
-  { _tag: "Configure", questions: Arr.sort(content.questions, byRound) },
+export const toConfigure = (
+  content: QuizPackContent,
+  settings: QuizRoundSettings = {},
+): ReadonlyArray<QuizAction> => [
+  {
+    _tag: "Configure",
+    questions: Arr.sort(content.questions, byRound),
+    ...(settings.topicGrid === true ? { board: true } : {}),
+  },
 ];
 
 export const authoringGuide = `Quiz: players answer questions on their phones; correct answers
@@ -139,12 +155,20 @@ Each question has:
 - correctAnswers: option ids for choice questions, accepted spellings for text questions.
 - difficulty: easy, medium, hard or mixed. Mix them, easiest first.
 - round (optional, 1–${MAX_ROUND}): groups questions into rounds; rounds play in order.
+- category (optional, at most ${CATEGORY_MAX_LENGTH} characters): the question's theme, such as
+  "Cinema". A topic-grid round shows one column per theme; keep the theme out of the question text.
+- points (optional, 0–${MAX_POINTS}): what a correct answer scores, 10 if left out.
 - explanation (optional): one line shown after the answer.
 - image (optional, on a question or on any option of a choice question): a picture shown with
   it on the phones and the TV, as { imageId, alt } from upload_image or { generate: "<prompt>",
   alt } to have one drawn. Picture options suit "which flag / which painting" questions; keep
   the label as the answer text. Pictures are optional: every question still reads without one.
-Write everything in the pack's language. Avoid trick questions and answers that age fast.`;
+Write everything in the pack's language. Avoid trick questions and answers that age fast.
+
+Topic-grid rounds («Сетка тем», round setting topicGrid: true): the questions of one pack
+round lay out as a grid, theme × price, and teams take turns picking a square. For a topic grid,
+give every question a category and points, with the same prices in every theme: for example 4–6 themes × 5 questions at
+100–500, and a second round at 200–1000.`;
 
 export const QuizContent = defineContent({
   id: "quiz",

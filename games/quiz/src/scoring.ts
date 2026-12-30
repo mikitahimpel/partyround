@@ -1,7 +1,6 @@
 import type { QuizAnswer, QuizQuestion, QuizTeam } from "@partyround/schema";
+import { pointsOf as questionPoints } from "./board";
 import type { SubmitAnswer, TeamScore } from "./schema";
-
-const DEFAULT_QUESTION_POINTS = 10;
 
 const normalize = (text: string) => text.trim().toLowerCase();
 
@@ -29,6 +28,7 @@ export const scoreAnswer = (
   submission: SubmitAnswer,
   userId: string,
   answeredAt: number,
+  value: number = questionPoints(question),
 ): QuizAnswer => {
   const selectedOptionIds = submittedSelection(question, submission);
   const isCorrect = isCorrectSelection(question, selectedOptionIds);
@@ -40,7 +40,7 @@ export const scoreAnswer = (
     ...(textAnswer === undefined ? {} : { textAnswer }),
     answeredAt,
     isCorrect,
-    points: isCorrect ? (question.points ?? DEFAULT_QUESTION_POINTS) : 0,
+    points: isCorrect ? value : 0,
   };
 };
 

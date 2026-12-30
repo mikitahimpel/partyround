@@ -4,6 +4,7 @@ import {
   Footer,
   HeadingAside,
   StageScreen,
+  type GridColumn,
   type Choice,
   type Heading,
   type PlayerToken,
@@ -12,11 +13,13 @@ import {
   type Seats,
   type TitleScale,
 } from "@partyround/game-sdk/screen";
-import { picturesOf } from "../client";
+import { picturesOf, type BoardModel, type QuizModel } from "../client";
 import { QuizView } from "../view";
+import { pointsOf } from "../board";
 import { quizStandings, watcherModel } from "./standings";
 
 type Answering = typeof QuizView.cases.Answering.Type;
+type Choosing = typeof QuizView.cases.Choosing.Type;
 type RoundOver = typeof QuizView.cases.RoundOver.Type;
 
 const OPTION_KEYS = ["A", "B", "C", "D", "E", "F"] as const;
@@ -34,6 +37,9 @@ interface QuizCopy {
   readonly typeAnswer: string;
   readonly planningTitle: string;
   readonly planningDetail: string;
+  readonly picks: (name: string) => string;
+  readonly board: (round: number) => string;
+  readonly otherTheme: string;
 }
 
 const copy: Localized<QuizCopy> = {
@@ -46,6 +52,9 @@ const copy: Localized<QuizCopy> = {
     typeAnswer: "Type your answer on your phone",
     planningTitle: "The host is choosing questions",
     planningDetail: "Phones at the ready: the first question lands here.",
+    picks: (name) => `${name} picks a question`,
+    board: (round) => `Round ${round} topic grid`,
+    otherTheme: "Questions",
   },
   ru: {
     round: (round) => `Раунд ${round}`,
@@ -56,6 +65,9 @@ const copy: Localized<QuizCopy> = {
     typeAnswer: "Введи ответ на телефоне",
     planningTitle: "Ведущий выбирает вопросы",
     planningDetail: "Телефоны наготове: первый вопрос появится здесь.",
+    picks: (name) => `Выбирает ${name}`,
+    board: (round) => `Сетка тем · раунд ${round}`,
+    otherTheme: "Вопросы",
   },
 };
 
@@ -66,7 +78,11 @@ export const quizTitle: Localized = { en: "Quiz", ru: "Викторина" };
 export const quizEyebrow = (view: QuizView, locale: UiLocale): string =>
   QuizView.match(view, {
     Planning: ({ round }) => copy[locale].round(round),
-    Answering: ({ index, questions }) => copy[locale].question(index + 1, questions.length),
+    Choosing: ({ round }) => copy[locale].board(round),
+    Answering: ({ index, questions, round, board }) =>
+      board === undefined
+        ? copy[locale].question(index + 1, questions.length)
+        : copy[locale].board(round),
     RoundOver: ({ round }) => copy[locale].roundComplete(round),
   });
 
@@ -108,7 +124,26 @@ export const rightLabel = (
   locale: UiLocale,
 ): string => copy[locale].right(rightCount(view, questionId), players);
 
+/** A topic-grid question's theme and price, "Cinema · 300", read above the question. */
+const boardDetail = (
+  question: PublicQuizQuestion | undefined,
+  model: QuizModel,
+  locale: UiLocale,
+) => {
+  if (question === undefined || model.board === undefined) return undefined;
+  const price = String(question.points ?? pointsOf(question));
+  return `${question.category ?? copy[locale].otherTheme} · ${price}`;
+};
+
+// A topic grid counts the squares of its round played so far; a plain quiz counts its questions.
+const counterOf = (view: Answering, model: QuizModel) => {
+  if (model.board === undefined) return { current: view.index + 1, total: view.questions.length };
+  const cells = model.board.columns.flatMap((column) => column.cells);
+  return { current: cells.filter((cell) => cell.played).length, total: cells.length };
+};
+
 const heading = (view: Answering, question: PublicQuizQuestion | undefined, scene: Scene) => {
+  const model = watcherModel(view, scene.seats);
   const compact = question !== undefined && hasPictureOptions(question);
   const picture =
     question?.image === undefined
@@ -122,11 +157,12 @@ const heading = (view: Answering, question: PublicQuizQuestion | undefined, scen
     prop: {
       name: "question-card-stack",
       size: compact ? "compact" : "large",
-      counter: { current: view.index + 1, total: view.questions.length },
+      counter: counterOf(view, model),
     },
     title: question?.question ?? "",
     scale: questionScale(question),
     lines: 3,
+    detail: boardDetail(question, model, scene.locale),
     aside: [...picture, ...timer],
   } satisfies Heading;
 };
@@ -157,12 +193,60 @@ const answeringScreen = (view: Answering, scene: Scene): StageScreen => {
   });
 };
 
-const resultRows = (view: RoundOver, scene: Scene): ReadonlyArray<ResultRow> =>
-  view.questions.slice(0, SUMMARY_ROWS).map((question, index) => ({
-    number: index + 1,
-    text: question.question,
-    note: rightLabel(view, question.id, scene.seats.length, scene.locale),
+const cellState = (played: boolean, picked: boolean) => {
+  if (picked) return "picked";
+  return played ? "played" : "open";
+};
+
+/** The topic grid as the big screen draws it: a column per theme, a square per price. */
+export const boardColumnsOf = (
+  board: BoardModel,
+  openId: string | undefined,
+  locale: UiLocale,
+): ReadonlyArray<GridColumn> =>
+  board.columns.map((column) => ({
+    title: column.category ?? copy[locale].otherTheme,
+    cells: column.cells.map((cell) => ({
+      label: String(cell.points),
+      state: cellState(cell.played, cell.questionId === openId),
+    })),
   }));
+
+const choosingScreen = (view: Choosing, scene: Scene): StageScreen => {
+  const model = watcherModel(view, scene.seats);
+  const board = model.board;
+  return StageScreen.Play({
+    heading: {
+      title: copy[scene.locale].picks(board?.chooserName ?? ""),
+      scale: "title",
+      aside: [],
+    },
+    body:
+      board === undefined
+        ? []
+        : [Block.Grid({ columns: boardColumnsOf(board, undefined, scene.locale) })],
+    footer: undefined,
+  });
+};
+
+// A topic-grid round sums up its own squares in the order they were picked; a plain quiz its list.
+const roundQuestions = (view: RoundOver): ReadonlyArray<PublicQuizQuestion> => {
+  if (view.board === undefined) return view.questions;
+  const played = view.board.played.flatMap((id) =>
+    view.questions.filter((question) => question.id === id),
+  );
+  const last = played.at(-1);
+  return last === undefined ? [] : played.filter((question) => question.round === last.round);
+};
+
+const resultRows = (view: RoundOver, scene: Scene): ReadonlyArray<ResultRow> =>
+  roundQuestions(view)
+    .slice(0, SUMMARY_ROWS)
+    .map((question, index) => ({
+      number: index + 1,
+      text: question.question,
+      note: rightLabel(view, question.id, scene.seats.length, scene.locale),
+    }));
 
 /** A question, its answers and who has locked in; the round's results once it is over. */
 export const quizScreen = (view: QuizView, scene: Scene): StageScreen =>
@@ -173,6 +257,7 @@ export const quizScreen = (view: QuizView, scene: Scene): StageScreen =>
         title: copy[scene.locale].planningTitle,
         detail: copy[scene.locale].planningDetail,
       }),
+    Choosing: (choosing) => choosingScreen(choosing, scene),
     Answering: (answering) => answeringScreen(answering, scene),
     RoundOver: (over) =>
       StageScreen.Results({

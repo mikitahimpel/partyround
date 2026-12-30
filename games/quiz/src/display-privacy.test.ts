@@ -6,12 +6,17 @@ import { QuizState } from "./schema";
 import { answering, applyOk, HOST, roundOver } from "./fixtures.test-support";
 
 const ALWAYS_SECRET_KEYS = ["correctAnswers"];
-const SECRET_UNTIL_REVEAL_KEYS = ["selectedOptionIds", "textAnswer", "isCorrect"];
+const SECRET_UNTIL_REVEAL_KEYS = ["selectedOptionIds", "textAnswer"];
+// A board keeps its scores live, so a closed question's correctness shows between picks.
+const SECRET_OFF_BOARD_KEYS = ["isCorrect"];
 
-const secretKeysFor = (state: QuizState) =>
-  state._tag === "RoundOver"
-    ? ALWAYS_SECRET_KEYS
-    : [...ALWAYS_SECRET_KEYS, ...SECRET_UNTIL_REVEAL_KEYS];
+const isBoard = (state: QuizState) => state._tag !== "Planning" && state.board !== undefined;
+
+const secretKeysFor = (state: QuizState) => {
+  if (state._tag === "RoundOver") return ALWAYS_SECRET_KEYS;
+  const correctness = isBoard(state) ? [] : SECRET_OFF_BOARD_KEYS;
+  return [...ALWAYS_SECRET_KEYS, ...SECRET_UNTIL_REVEAL_KEYS, ...correctness];
+};
 
 const leaksNothing = (state: QuizState) => {
   const keys = wireKeys(displayWireFor(Quiz, state));

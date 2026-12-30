@@ -32,6 +32,7 @@
 
   const PHASE_STATUS = {
     Planning: "planning",
+    Choosing: "choosing",
     Answering: "playing",
     RoundOver: "round-ended",
   } as const satisfies Record<QuizModel["phase"], string>;

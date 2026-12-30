@@ -11,8 +11,11 @@
 
   type Props = {
     currentQuestion: PublicQuizQuestion | undefined;
-    questionIndex: number;
+    /** The question's number as players count it: its place in the quiz or on the board. */
+    questionNumber: number;
     totalQuestions: number;
+    /** The teammate who already answered for the viewer's team. */
+    answeredBy?: string;
     submittedAnswer?: PublicQuizAnswer;
     answeredCount: number;
     totalPlayers: number;
@@ -25,8 +28,9 @@
 
   let {
     currentQuestion,
-    questionIndex,
+    questionNumber,
     totalQuestions,
+    answeredBy,
     submittedAnswer,
     answeredCount,
     totalPlayers,
@@ -40,6 +44,7 @@
 
   const isSubmitted = $derived(
     Boolean(submittedAnswer) ||
+      answeredBy !== undefined ||
       Boolean(currentQuestion && localSubmittedQuestionId === currentQuestion.id),
   );
   const displaySelectedOption = $derived(
@@ -53,6 +58,9 @@
   const isTyped = $derived(currentQuestion?.controlType === "text-input");
   const submitHint = $derived(
     hasAnswer ? m.game_quiz_playing_submit_ready_hint() : m.game_quiz_playing_progress_waiting(),
+  );
+  const doneTitle = $derived(
+    answeredBy === undefined ? undefined : m.game_quiz_team_answered({ name: answeredBy }),
   );
 
   function answerPresent() {
@@ -98,6 +106,7 @@
 {#snippet submitFooter()}
   <SubmitBar
     submitted={isSubmitted}
+    {doneTitle}
     hint={submitHint}
     {progressLabel}
     canSubmit={hasAnswer}
@@ -108,7 +117,8 @@
 {#if currentQuestion}
   <QuestionCard
     questionText={currentQuestion.question}
-    questionNumber={questionIndex + 1}
+    {questionNumber}
+    category={currentQuestion.category}
     {totalQuestions}
     difficulty={currentQuestion.difficulty}
     points={currentQuestion.points}

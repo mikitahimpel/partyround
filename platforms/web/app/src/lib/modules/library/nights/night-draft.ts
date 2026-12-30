@@ -8,6 +8,8 @@ export interface DraftRound {
   gameId: GameModeId;
   packId: string;
   cycles?: number;
+  /** A quiz round played as a topic grid of themes and prices. */
+  topicGrid?: boolean;
 }
 
 export interface NightForm {
@@ -40,6 +42,11 @@ const cyclesOf = (settings: object | undefined) =>
     ? { cycles: settings.cycles }
     : {};
 
+const topicGridOf = (settings: object | undefined) =>
+  settings !== undefined && "topicGrid" in settings && settings.topicGrid === true
+    ? { topicGrid: true }
+    : {};
+
 export const emptyNight = (): NightForm => ({ title: "", scheduledFor: "", notes: "", rounds: [] });
 
 export const formOf = (night: GameNight): NightForm => ({
@@ -51,15 +58,22 @@ export const formOf = (night: GameNight): NightForm => ({
     gameId: round.gameId,
     packId: round.packId,
     ...cyclesOf(round.settings),
+    ...topicGridOf(round.settings),
   })),
 });
+
+const settingsOf = (round: DraftRound) => {
+  if (round.gameId === "signal" && round.cycles !== undefined) {
+    return { settings: { cycles: round.cycles } };
+  }
+  if (round.gameId === "quiz" && round.topicGrid === true) return { settings: { topicGrid: true } };
+  return {};
+};
 
 const roundPayload = (round: DraftRound) => ({
   gameId: round.gameId,
   packId: round.packId,
-  ...(round.gameId === "signal" && round.cycles !== undefined
-    ? { settings: { cycles: round.cycles } }
-    : {}),
+  ...settingsOf(round),
 });
 
 const missingPacks = (form: NightForm): ReadonlyArray<FieldIssue> =>

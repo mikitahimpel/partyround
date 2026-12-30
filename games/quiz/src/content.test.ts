@@ -88,6 +88,12 @@ describe("QuizPackContent", () => {
       "q1",
     ]);
   });
+
+  it("plays a round set to topicGrid as a board", () => {
+    const pack = Schema.decodeUnknownSync(QuizPackContent)({ questions: [choice] });
+    const [configure] = QuizContent.toConfigure(pack, { topicGrid: true });
+    expect(configure).toMatchObject({ _tag: "Configure", board: true });
+  });
 });
 
 type Fields = typeof PackQuestionFields.Type;

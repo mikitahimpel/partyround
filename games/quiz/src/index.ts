@@ -1,4 +1,7 @@
 export {
+  type BoardCell,
+  type BoardColumn,
+  type BoardModel,
   QuizClient,
   projectQuizClient,
   type PlayerScore,
@@ -9,9 +12,11 @@ export {
 } from "./client";
 export { Quiz } from "./definition";
 export { QuizRulebook } from "./rulebook";
-export { QuizAction, QuizEvent, QuizGameConfig, QuizState, TeamScore } from "./schema";
+export { Board, QuizAction, QuizEvent, QuizGameConfig, QuizState, TeamScore } from "./schema";
+export { afterQuestion } from "./transition";
+export { boardColumns, currentStage, stageQuestions } from "./board";
 export { teamScores } from "./scoring";
-export { QuizView, toPublicQuestion } from "./view";
+export { BoardView, QuizView, toPublicQuestion } from "./view";
 export {
   authoringGuide,
   MAX_PACK_QUESTIONS,
