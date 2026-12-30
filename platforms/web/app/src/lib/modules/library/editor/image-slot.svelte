@@ -221,7 +221,7 @@
   {:else if uploadState._tag === "Failed"}
     <Alert variant="error" class="slot__error">
       <span>{failureText(uploadState.reason)}</span>
-      <Button variant="ghost" size="sm" onclick={() => step(UploadEvent.Dismissed())}>
+      <Button variant="secondary" size="sm" onclick={() => step(UploadEvent.Dismissed())}>
         {m.library_image_dismiss()}
       </Button>
     </Alert>
