@@ -76,30 +76,41 @@ const rolesAnswer = (names: ReadonlyArray<string>) => ({
   },
 });
 
-// Six themes of six questions, every one marked special: more than a board holds.
-const boardTheme = (round: number, theme: number) => ({
+// Every question marked special: more than a round allows.
+const boardTheme = (round: number, theme: number, questions: number) => ({
   title: ` Theme ${round}.${theme} `,
-  questions: Array.from({ length: 6 }, (_, row) => ({
+  questions: Array.from({ length: questions }, (_, row) => ({
     question: ` Question ${round}.${theme}.${row}? `,
     answer: ` Answer ${row} `,
     special: row % 2 === 0 ? "gift" : "bid",
   })),
 });
 
-const boardAnswer = {
+const FINAL_SPEC = { theme: "Space", question: "Which planet is largest?", answer: "Jupiter" };
+
+const boardAnswerOf = (rounds: number, themes: number, questions: number, final: boolean) => ({
   message: "Here is your board.",
   choices: [],
+  brief: {
+    entries: [{ topic: "length", status: "decided", rounds: 2, themes: 5, questions: 5 }],
+    readyToWrite: true,
+  },
   plan: {
     title: "Pub night",
     language: "en",
     content: {
-      rounds: [1, 2, 3].map((round) => ({
-        themes: Array.from({ length: 6 }, (_, theme) => boardTheme(round, theme)),
+      rounds: Array.from({ length: rounds }, (_, round) => ({
+        themes: Array.from({ length: themes }, (_, theme) =>
+          boardTheme(round + 1, theme, questions),
+        ),
       })),
-      final: { theme: "Space", question: "Which planet is largest?", answer: "Jupiter" },
+      ...(final ? { final: FINAL_SPEC } : {}),
     },
   },
-};
+});
+
+// Four rounds of seven themes of seven questions: more than any board holds.
+const boardAnswer = boardAnswerOf(4, 7, 7, true);
 
 // A one-question quiz plan, enough to see what happens to a single question.
 const quizAnswer = (question: string, answer: string, options: ReadonlyArray<string>) => ({
@@ -388,26 +399,46 @@ describe("PackInterviewService", () => {
     }).pipe(Effect.provide(model.layer));
   });
 
-  it.effect("names a Board by its own name and never offers a size the game cannot hold", () => {
+  it.effect("names a Board by its own name and asks for its shape as the length", () => {
     const model = modelAnswering({
-      message: "Сколько вопросов?",
+      message: "Сколько тем и вопросов?",
       choices: [],
       brief: {
-        entries: [{ topic: "length", status: "decided", count: 9 }],
-        asking: "length",
+        entries: [{ topic: "length", status: "decided", rounds: 1, themes: 3, questions: 3 }],
+        asking: "theme",
         readyToWrite: false,
       },
     });
     return Effect.gen(function* () {
       const reply = yield* send(turn({ gameId: "board", locale: "ru" }));
-      // A fixed size is nothing to settle: the brief has no length, whatever the model wrote.
-      expect(reply.brief.entries.map((entry) => entry.topic)).not.toContain("length");
-      expect(reply.brief.asking).toBeUndefined();
+      const length = reply.brief.entries.find((entry) => entry.topic === "length");
+      expect(length).toEqual({
+        _tag: "Decided",
+        topic: "length",
+        value: { _tag: "BoardSize", rounds: 1, themes: 3, questions: 3, final: true },
+      });
       expect(model.prompts[0]).toContain("«Табло»");
       expect(model.prompts[0]).toContain("never a quiz or «викторина»");
-      expect(model.prompts[0]).toContain("Every pack of this game has exactly 51 items");
-      expect(model.prompts[0]).toContain("never how long the game should be");
+      expect(model.prompts[0]).toContain('"rounds", "themes" (a round), "questions" (a theme)');
+      expect(model.prompts[0]).toContain("how long the game should be");
       expect(model.prompts[0]).not.toMatch(/a quiz on a board/i);
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("keeps a Board of 3 themes × 3 questions and shows its real size in the brief", () => {
+    const model = modelAnswering(boardAnswerOf(1, 3, 3, false));
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "board" }));
+      const { set } = contentOf(reply, "board", BoardPackContent);
+      expect(set.rounds).toHaveLength(1);
+      expect(set.rounds[0].themes.map((theme) => theme.questions.length)).toEqual([3, 3, 3]);
+      expect(set.final).toBeUndefined();
+      // The model said 2 rounds of 5 × 5; the brief shows what the plan holds.
+      const length = reply.brief.entries.find((entry) => entry.topic === "length");
+      expect(length).toMatchObject({
+        _tag: "Decided",
+        value: { _tag: "BoardSize", rounds: 1, themes: 3, questions: 3, final: false },
+      });
     }).pipe(Effect.provide(model.layer));
   });
 
@@ -424,20 +455,20 @@ describe("PackInterviewService", () => {
     }).pipe(Effect.provide(model.layer));
   });
 
-  it.effect("hands over a Board trimmed to two rounds of five by five with a few specials", () => {
+  it.effect("hands over a Board trimmed to the largest board with a few specials", () => {
     const model = modelAnswering(boardAnswer);
     return Effect.gen(function* () {
       const reply = yield* send(turn({ gameId: "board" }));
       const { set } = contentOf(reply, "board", BoardPackContent);
       expect(set).toMatchObject({ id: "pub-night", title: "Pub night", locale: "en" });
-      expect(set.rounds.map((round) => round.themes.length)).toEqual([5, 5]);
-      expect(set.rounds[0].themes[0]?.questions).toHaveLength(5);
+      expect(set.rounds.map((round) => round.themes.length)).toEqual([6, 6, 6]);
+      expect(set.rounds[0].themes[0]?.questions).toHaveLength(6);
       expect(set.rounds[0].themes[0]?.title).toBe("Theme 1.0");
       const specials = set.rounds[1].themes.flatMap((theme) =>
         theme.questions.filter((question) => question.special !== undefined),
       );
       expect(specials).toHaveLength(3);
-      expect(model.prompts[0]).toContain("exactly 5 questions");
+      expect(model.prompts[0]).toContain("write exactly that");
     }).pipe(Effect.provide(model.layer));
   });
 });

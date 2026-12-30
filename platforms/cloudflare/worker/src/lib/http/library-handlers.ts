@@ -86,7 +86,7 @@ export const LibraryHandlersLive = HttpApiBuilder.group(PartyRoundApi, "library"
       .handle("loadPack", ({ params, payload }) =>
         asOwner(GuestRefusal.planNights, (owner) =>
           ownedRoom(params.code).pipe(
-            Effect.flatMap((room) => plans.loadPack(owner, room, payload.packId)),
+            Effect.flatMap((room) => plans.loadPack(owner, room, payload.packId, payload.round)),
           ),
         ),
       )

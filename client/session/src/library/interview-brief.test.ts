@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  BriefEntry,
-  briefTopicsFor,
-  BriefValue,
-  type InterviewBrief,
-} from "@partyround/protocol-library";
+import { BriefEntry, BriefValue, type InterviewBrief } from "@partyround/protocol-library";
 import { briefView } from "./interview-brief";
 import { initialInterview, said, type InterviewState } from "./pack-interview";
 
@@ -35,13 +30,6 @@ describe("briefView", () => {
     const view = briefView(initialInterview);
     expect(view.rows.map((row) => row._tag)).toEqual(["Open", "Open", "Open", "Open", "Open"]);
     expect(view).toMatchObject({ answered: 0, total: 5, settled: [], canWriteNow: false });
-  });
-
-  it("asks a game of one fixed size nothing about its length", () => {
-    const board = briefView(initialInterview, briefTopicsFor("board"));
-    expect(board.rows.map((row) => row.topic)).not.toContain("length");
-    expect(board.total).toBe(4);
-    expect(briefView(initialInterview, briefTopicsFor("quiz")).total).toBe(5);
   });
 
   it("marks what is decided, what is asked now and what is assumed", () => {

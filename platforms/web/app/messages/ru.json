@@ -979,6 +979,11 @@
   "lobby_setup_change_short": "Изменить",
   "lobby_setup_title": "Настройки игры",
   "lobby_setup_description": "Выберите набор для этой игры.",
+  "lobby_setup_round_mode": "Как играть викторину",
+  "lobby_round_mode_questions": "Вопрос за вопросом",
+  "lobby_round_mode_grid": "Сетка тем",
+  "lobby_round_mode_grid_hint": "Команды по очереди выбирают тему и цену. Режим включится, когда вы загрузите набор.",
+  "lobby_round_mode_questions_hint": "Все отвечают на один вопрос одновременно. Режим включится, когда вы загрузите набор.",
   "lobby_setup_no_pack": "Набор пока не выбран",
   "lobby_setup_no_pack_host": "Можно выбрать позже.",
   "lobby_setup_no_pack_guest": "Во что играть, выбирает ведущий.",
@@ -1063,7 +1068,7 @@
   "library_interview_step_board_3": "Проверяю ответы…",
   "library_plan_board_hint": "Темы каждого раунда, вопросы от самых дешёвых. Игроки ответов не видят.",
   "library_plan_board_final": "Финал",
-  "library_board_hint": "В каждой теме пять вопросов, от простого к сложному. Ответы видит только ведущий.",
+  "library_board_hint": "Вопросы в теме идут от простого к сложному. Ответы видит только ведущий.",
   "library_board_round_title": "Раунд {number} · {values}",
   "library_board_theme_label": "Тема {number}",
   "library_board_theme_placeholder": "Планеты",
@@ -1077,6 +1082,40 @@
   "library_board_final_theme_label": "Тема",
   "library_board_final_question_label": "Вопрос",
   "library_board_final_answer_label": "Ответ",
+  "library_board_size_title": "Размер табло",
+  "library_board_size_rounds": "Раунды",
+  "library_board_size_themes": "Темы в раунде",
+  "library_board_size_questions": "Вопросы в теме",
+  "library_board_size_final": "Финальный вопрос",
+  "library_board_final_on": "С финалом",
+  "library_board_final_off": "Без финала",
+  "library_board_resize_confirm": "Написанные вопросы пропадут: {count}. Изменить размер?",
+  "board_size_rounds": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} раунд",
+        "countPlural=few": "{count} раунда",
+        "countPlural=many": "{count} раундов",
+        "countPlural=*": "{count} раунда"
+      }
+    }
+  ],
+  "board_size_themes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} тема",
+        "countPlural=few": "{count} темы",
+        "countPlural=many": "{count} тем",
+        "countPlural=*": "{count} темы"
+      }
+    }
+  ],
+  "board_size_with_final": "с финалом",
+  "board_size_no_final": "без финала",
   "library_field_round": "Раунд",
   "library_field_answer": "Ответ",
   "library_field_final": "Финал",

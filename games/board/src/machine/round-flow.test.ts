@@ -1,6 +1,6 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { BID_TIMER_ID, EARLY_PRESS_LOCKOUT_MS, OPEN_TIMER_ID, ROUND_VALUES } from "../rules";
+import { BID_TIMER_ID, EARLY_PRESS_LOCKOUT_MS, OPEN_TIMER_ID, valueOf } from "../rules";
 import { BoardAction } from "../schema/action";
 import type { BoardState } from "../schema/state";
 import {
@@ -41,7 +41,7 @@ const pointsOf = (
   playerId: string,
 ) => state.table.scores.find((score) => score.playerId === playerId)?.points;
 
-const PLAIN_VALUE = ROUND_VALUES[1][PLAIN.row];
+const PLAIN_VALUE = valueOf(1, PLAIN.row);
 
 describe("Starting the board", () => {
   it("seats everyone but the host and gives the first pick to one of them", () => {
@@ -162,12 +162,12 @@ describe("Gift cells", () => {
     const [other = ""] = othersThan(state.table.chooserId);
     const answering = applyOk(state, HOST, act.gift(other));
     const revealed = expectPhase(applyOk(answering, HOST, act.judge(false)), "Revealed");
-    expect(pointsOf(revealed, other)).toBe(-ROUND_VALUES[1][2]);
+    expect(pointsOf(revealed, other)).toBe(-valueOf(1, 2));
   });
 });
 
 describe("Bid cells", () => {
-  const value = ROUND_VALUES[1][4];
+  const value = valueOf(1, 4);
 
   it("takes bids from the value up to the player's score", () => {
     const state = bidding();

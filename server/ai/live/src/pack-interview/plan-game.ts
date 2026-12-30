@@ -1,5 +1,6 @@
 import type { Schema } from "effect";
 import type { Locale } from "@partyround/protocol-http";
+import type { BriefValue } from "@partyround/protocol-library";
 
 // What the model writes for a plan around the game's own content.
 export interface PlanFrame {
@@ -19,9 +20,11 @@ export interface PlanGame<Spec, Content> {
   // The fields of `content` for the prompt, and how big a pack to make.
   readonly fields: string;
   readonly size: string;
-  // How many items every pack of this game holds, when the game fixes it: the brief then shows
-  // that count, and the model never offers another size.
-  readonly fixedCount?: number;
+  // How the brief's "length" entry is written, when the game measures a pack by more than a count.
+  readonly lengthBrief?: string;
+  // The plan's real length, when the game measures it by its shape: the brief then shows what was
+  // written, whatever the model said.
+  readonly lengthOf?: (content: Content) => BriefValue;
   // How to name the game to the host, when its kind could be mistaken for another game's.
   readonly naming?: string;
   // Mistakes a reader would spot in the model's answer, one line each; the model gets one try to

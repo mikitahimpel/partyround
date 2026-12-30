@@ -28,6 +28,7 @@ import {
 import {
   addPoints,
   fewestPointsFirst,
+  finalOf,
   rankStandings,
   scoreOf,
   type BoardTransition,
@@ -187,7 +188,7 @@ export const nextToJudge = (state: FinalJudging): string | undefined =>
   state.finalists[state.verdicts.length];
 
 const finalResultOf = (state: FinalJudging, verdicts: ReadonlyArray<Verdict>): FinalResult => {
-  const final = state.table.set.final;
+  const final = finalOf(state.table);
   return { theme: final.theme, question: final.question, answer: final.answer, verdicts };
 };
 

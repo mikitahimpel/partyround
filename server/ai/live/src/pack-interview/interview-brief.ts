@@ -18,6 +18,11 @@ export const BriefSpec = Schema.Struct({
       value: Schema.optional(Schema.String),
       // "length": how many items, as a number.
       count: Schema.optional(Schema.Number),
+      // "length" of a board: its shape instead of a count.
+      rounds: Schema.optional(Schema.Number),
+      themes: Schema.optional(Schema.Number),
+      questions: Schema.optional(Schema.Number),
+      final: Schema.optional(Schema.Boolean),
       // "language": the pack's language, "en" or "ru".
       language: Schema.optional(Schema.String),
     }),
@@ -32,6 +37,8 @@ type RawEntry = BriefSpec["entries"][number];
 const WORDS_MAX_LENGTH = 80;
 // A pack size the model may name; anything else reads as words or nothing.
 const SIZE_MAX = 200;
+// A board's rounds, themes or questions the model may name; the game's schema checks the rest.
+const SHAPE_MAX = 12;
 
 const topicOf = Schema.decodeUnknownOption(BriefTopic);
 const localeOf = Schema.decodeUnknownOption(Locale);
@@ -43,11 +50,27 @@ const wordsOf = (raw: RawEntry): Option.Option<BriefValue> => {
   return text.length === 0 ? Option.none() : Option.some(BriefValue.cases.Words.make({ text }));
 };
 
-const sizeOf = (raw: RawEntry): Option.Option<BriefValue> => {
+const isCount = (value: number | undefined, maximum: number): value is number =>
+  value !== undefined && Number.isInteger(value) && value >= 1 && value <= maximum;
+
+const countOf = (raw: RawEntry): Option.Option<BriefValue> => {
   const count = raw.count;
-  const valid = count !== undefined && Number.isInteger(count) && count >= 1 && count <= SIZE_MAX;
-  return valid ? Option.some(BriefValue.cases.Size.make({ count })) : Option.none();
+  return isCount(count, SIZE_MAX)
+    ? Option.some(BriefValue.cases.Size.make({ count }))
+    : Option.none();
 };
+
+const boardSizeOf = (raw: RawEntry): Option.Option<BriefValue> => {
+  const { rounds, themes, questions } = raw;
+  const valid =
+    isCount(rounds, SHAPE_MAX) && isCount(themes, SHAPE_MAX) && isCount(questions, SHAPE_MAX);
+  if (!valid) return Option.none();
+  const final = raw.final !== false;
+  return Option.some(BriefValue.cases.BoardSize.make({ rounds, themes, questions, final }));
+};
+
+const sizeOf = (raw: RawEntry): Option.Option<BriefValue> =>
+  boardSizeOf(raw).pipe(Option.orElse(() => countOf(raw)));
 
 const languageOf = (raw: RawEntry): Option.Option<BriefValue> =>
   localeOf(normalize(raw.language ?? "")).pipe(
@@ -85,15 +108,11 @@ const askedTopic = (
 
 /**
  * The model's brief as the client may trust it: every topic the game asks about once, in
- * `BRIEF_TOPICS` order (a game of one fixed size has no length), the length and language as
- * data, the asked topic only when it is still open, and a handed-over plan always ready to write.
+ * `BRIEF_TOPICS` order, the length and language as data, the asked topic only when it is still
+ * open, and a handed-over plan always ready to write.
  */
-export const briefOf = (
-  spec: BriefSpec,
-  withPlan: boolean,
-  topics: ReadonlyArray<BriefTopic> = BRIEF_TOPICS,
-): InterviewBrief => {
-  const entries = topics.map((topic) =>
+export const briefOf = (spec: BriefSpec, withPlan: boolean): InterviewBrief => {
+  const entries = BRIEF_TOPICS.map((topic) =>
     entryFor(
       topic,
       spec.entries.find((raw) => normalize(raw.topic) === topic),
@@ -106,3 +125,17 @@ export const briefOf = (
     readyToWrite: withPlan || spec.readyToWrite,
   };
 };
+
+/**
+ * The brief with its length set to what the plan holds, so the host sees the size that was written
+ * rather than the size the model meant to write. A length the host has not decided stays assumed.
+ */
+export const withPlanLength = (brief: InterviewBrief, length: BriefValue): InterviewBrief => ({
+  ...brief,
+  entries: brief.entries.map((entry) => {
+    if (entry.topic !== "length") return entry;
+    const settled = { topic: entry.topic, value: length };
+    if (entry._tag === "Decided") return BriefEntry.cases.Decided.make(settled);
+    return BriefEntry.cases.Assumed.make(settled);
+  }),
+});

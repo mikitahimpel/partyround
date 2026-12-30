@@ -2,11 +2,9 @@ import { Schema } from "effect";
 import {
   BRIEF_TOPICS,
   BriefTopic,
-  briefTopicsFor,
   BriefValue,
   type BriefEntry,
 } from "@partyround/protocol-library";
-import type { GameModeId } from "@partyround/schema";
 import type { InterviewState } from "./pack-interview";
 
 /** One line of "Your pack so far": settled by the host, assumed, asked right now, or open. */
@@ -19,7 +17,7 @@ export const BriefRow = Schema.TaggedUnion({
 export type BriefRow = typeof BriefRow.Type;
 
 export interface BriefView {
-  // One row per topic the game asks about, in `BRIEF_TOPICS` order.
+  // One row per topic, in `BRIEF_TOPICS` order.
   readonly rows: ReadonlyArray<BriefRow>;
   // The values settled so far, decided or assumed, for the compact strip of chips.
   readonly settled: ReadonlyArray<BriefValue>;
@@ -46,12 +44,9 @@ const settledValue = (row: BriefRow) =>
 const hostHasSpoken = (state: InterviewState) =>
   state.messages.some((message) => message.role === "user");
 
-export const briefView = (
-  state: InterviewState,
-  topics: ReadonlyArray<BriefTopic> = BRIEF_TOPICS,
-): BriefView => {
+export const briefView = (state: InterviewState): BriefView => {
   const entries = state.brief?.entries ?? [];
-  const rows = topics.map((topic) =>
+  const rows = BRIEF_TOPICS.map((topic) =>
     rowOf(
       entries.find((entry) => entry.topic === topic),
       topic,
@@ -62,7 +57,7 @@ export const briefView = (
     rows,
     settled: rows.flatMap(settledValue),
     answered: rows.filter((row) => row._tag === "Decided").length,
-    total: topics.length,
+    total: BRIEF_TOPICS.length,
     readyToWrite: state.brief?.readyToWrite === true,
     canWriteNow: state.plan === undefined && hostHasSpoken(state),
   };

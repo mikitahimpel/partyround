@@ -2,22 +2,27 @@ import { Schema } from "effect";
 import {
   BOARD_NAME,
   BoardPackContent,
+  DEFAULT_BOARD_SIZE,
+  MAX_QUESTIONS_PER_THEME,
+  MAX_ROUNDS,
   MAX_SPECIALS_PER_ROUND,
-  QUESTIONS_PER_THEME,
-  ROUND_VALUES,
+  MAX_THEMES_PER_ROUND,
+  MIN_QUESTIONS_PER_THEME,
+  MIN_THEMES_PER_ROUND,
+  questionCountOf,
+  roundValues,
+  sizeOfSet,
   Special,
-  THEMES_PER_ROUND,
   type QuestionSet,
 } from "@partyround/game-board";
+import { BriefValue } from "@partyround/protocol-library";
 import { foldText, type PlanFrame, type PlanGame } from "./plan-game";
 import { describeProblems } from "./question-checks";
 
-const ROUNDS = 2;
 const SET_TITLE_MAX_LENGTH = 60;
 const SET_ID_MAX_LENGTH = 64;
 const FALLBACK_SET_ID = "board";
-// Every board has both rounds full and a final: the host cannot ask for a smaller one.
-const BOARD_QUESTIONS = ROUNDS * THEMES_PER_ROUND * QUESTIONS_PER_THEME + 1;
+const DEFAULT = DEFAULT_BOARD_SIZE;
 // The name of another kind of game in a board's title, which the host would read as a quiz.
 const QUIZ_WORDS = /quiz|trivia|виктори|квиз/iu;
 
@@ -35,7 +40,10 @@ const ThemeSpec = Schema.Struct({
 
 const BoardPlanSpec = Schema.Struct({
   rounds: Schema.Array(Schema.Struct({ themes: Schema.Array(ThemeSpec) })),
-  final: Schema.Struct({ theme: Schema.String, question: Schema.String, answer: Schema.String }),
+  // Left out when the host asks for a board without a final.
+  final: Schema.optional(
+    Schema.Struct({ theme: Schema.String, question: Schema.String, answer: Schema.String }),
+  ),
 });
 type BoardPlanSpec = typeof BoardPlanSpec.Type;
 
@@ -81,19 +89,21 @@ const roundOf = (
     return true;
   };
   return {
-    themes: round.themes.slice(0, THEMES_PER_ROUND).map((theme) => ({
+    themes: round.themes.slice(0, MAX_THEMES_PER_ROUND).map((theme) => ({
       title: theme.title.trim(),
       questions: theme.questions
-        .slice(0, QUESTIONS_PER_THEME)
+        .slice(0, MAX_QUESTIONS_PER_THEME)
         .map((question) => questionOf(question, keepSpecial(question), previous)),
     })),
   };
 };
 
-const finalOf = (spec: BoardPlanSpec["final"], previous: BoardPackContent | undefined) => {
-  const image = previous?.set.final.image;
-  const same =
-    previous !== undefined && foldText(previous.set.final.question) === foldText(spec.question);
+type FinalSpec = NonNullable<BoardPlanSpec["final"]>;
+
+const finalOf = (spec: FinalSpec, previous: BoardPackContent | undefined) => {
+  const before = previous?.set.final;
+  const image = before?.image;
+  const same = before !== undefined && foldText(before.question) === foldText(spec.question);
   return {
     theme: spec.theme.trim(),
     question: spec.question.trim(),
@@ -109,8 +119,8 @@ const setOf = (spec: BoardPlanSpec, frame: PlanFrame, previous?: BoardPackConten
     id: previous?.set.id ?? slugOf(title),
     title,
     locale: frame.language,
-    rounds: spec.rounds.slice(0, ROUNDS).map((round) => roundOf(round, questions)),
-    final: finalOf(spec.final, previous),
+    rounds: spec.rounds.slice(0, MAX_ROUNDS).map((round) => roundOf(round, questions)),
+    ...(spec.final === undefined ? {} : { final: finalOf(spec.final, previous) }),
   };
 };
 
@@ -125,11 +135,15 @@ const describe = (content: BoardPackContent): BoardPlanSpec => ({
       })),
     })),
   })),
-  final: {
-    theme: content.set.final.theme,
-    question: content.set.final.question,
-    answer: content.set.final.answer,
-  },
+  ...(content.set.final === undefined
+    ? {}
+    : {
+        final: {
+          theme: content.set.final.theme,
+          question: content.set.final.question,
+          answer: content.set.final.answer,
+        },
+      }),
 });
 
 const writtenQuestions = (spec: BoardPlanSpec) => [
@@ -141,14 +155,14 @@ const writtenQuestions = (spec: BoardPlanSpec) => [
       })),
     ),
   ),
-  { label: "The final", question: spec.final.question },
+  ...(spec.final === undefined ? [] : [{ label: "The final", question: spec.final.question }]),
 ];
 
 const answersOf = (spec: BoardPlanSpec) => [
   ...spec.rounds.flatMap((round) =>
     round.themes.flatMap((theme) => theme.questions.map((question) => question.answer)),
   ),
-  spec.final.answer,
+  ...(spec.final === undefined ? [] : [spec.final.answer]),
 ];
 
 const problemsOf = (spec: BoardPlanSpec, frame: PlanFrame) => {
@@ -165,26 +179,40 @@ const problemsOf = (spec: BoardPlanSpec, frame: PlanFrame) => {
   return [...title, ...describeProblems(questions, (index) => labelled[index]?.label ?? "")];
 };
 
+const values = (round: number) => roundValues(round, DEFAULT.questions).join(", ");
+
+const LENGTH_BRIEF =
+  '- For "length" put the board\'s shape: "rounds", "themes" (a round), "questions" (a theme) ' +
+  'as whole numbers, and "final" (true or false). Leave "count" out.';
+
+const lengthOf = (content: BoardPackContent) =>
+  BriefValue.cases.BoardSize.make(sizeOfSet(content.set));
+
 export const boardPlan: PlanGame<BoardPlanSpec, BoardPackContent> = {
   spec: BoardPlanSpec,
   content: BoardPackContent,
   fields: [
-    `content.rounds: exactly ${ROUNDS} rounds, each with exactly ${THEMES_PER_ROUND} themes.`,
+    `content.rounds: 1 to ${MAX_ROUNDS} rounds. Every round has the same number of themes`,
+    `  (${MIN_THEMES_PER_ROUND} to ${MAX_THEMES_PER_ROUND}), and every theme the same number of`,
+    `  questions (${MIN_QUESTIONS_PER_THEME} to ${MAX_QUESTIONS_PER_THEME}).`,
     `  A theme has a short title (at most 40 characters, different from the round's other`,
-    `  themes) and exactly ${QUESTIONS_PER_THEME} questions from easiest to hardest: they are`,
-    `  worth ${ROUND_VALUES[1].join(", ")} in round one`,
-    `  and ${ROUND_VALUES[2].join(", ")} in round two.`,
+    "  themes) and its questions from easiest to hardest: each row is worth 100 more in round",
+    `  one (${values(1)}…), 200 more in round two, 300 more in round three.`,
     "  A question is one sentence (at most 300 characters); answer is the short fact the host",
     "  judges against (at most 120 characters).",
     `  special (optional): "gift" or "bid" on 1 or 2 questions a round, never more than`,
     `  ${MAX_SPECIALS_PER_ROUND}.`,
-    "content.final: { theme, question, answer }, a harder question to end the game.",
+    "content.final (optional): { theme, question, answer }, a harder question to end the game.",
+    "  Leave it out only when the host asks for no final.",
   ].join("\n"),
   size:
-    `Always write the whole board: ${ROUNDS} rounds of ${THEMES_PER_ROUND} themes of ` +
-    `${QUESTIONS_PER_THEME} questions, and the final (${BOARD_QUESTIONS} questions). The game ` +
-    "fixes this size. Answers must be facts that will not change.",
-  fixedCount: BOARD_QUESTIONS,
+    `Unless the host asks for another size, write ${DEFAULT.rounds} rounds of ` +
+    `${DEFAULT.themes} themes of ${DEFAULT.questions} questions and the final ` +
+    `(${questionCountOf(DEFAULT)} questions). When the host names a size, such as "3 themes of 3 ` +
+    'questions", "one round" or "no final", write exactly that and keep the defaults for the ' +
+    "rest. Answers must be facts that will not change.",
+  lengthBrief: LENGTH_BRIEF,
+  lengthOf,
   naming:
     `The game is "${BOARD_NAME.en}", in Russian «${BOARD_NAME.ru}». Call the pack a set for ` +
     `${BOARD_NAME.en} («набор для «${BOARD_NAME.ru}»»), never a quiz or «викторина», and never ` +

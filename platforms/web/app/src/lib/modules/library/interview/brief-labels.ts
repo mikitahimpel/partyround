@@ -2,7 +2,7 @@ import type { BriefTopic, BriefValue } from "@partyround/protocol-library";
 import type { BriefRow } from "@partyround/client-session";
 import type { GameModeId } from "@partyround/schema";
 import * as m from "$lib/paraglide/messages";
-import { gameSizeLabel, packLanguageLabel } from "../pack-size";
+import { boardSizeLabel, gameSizeLabel, packLanguageLabel } from "../pack-size";
 
 const TOPIC_LABELS = {
   players: m.library_brief_topic_players,
@@ -23,6 +23,8 @@ export const valueLabel = (value: BriefValue, gameId: GameModeId): string => {
       return packLanguageLabel(value.language);
     case "Size":
       return gameSizeLabel(gameId, value.count);
+    case "BoardSize":
+      return boardSizeLabel(value);
   }
 };
 

@@ -23,11 +23,13 @@ import {
 } from "../fixtures.test-support";
 
 const SET = builtInSet("en");
+// Every built-in set ends on a final.
+const FINAL_ANSWER = SET.final?.answer ?? "";
 const EVERY_ANSWER = [
   ...SET.rounds.flatMap((round) =>
     round.themes.flatMap((theme) => theme.questions.map((question) => question.answer)),
   ),
-  SET.final.answer,
+  FINAL_ANSWER,
 ];
 const UNPICKED_QUESTION = SET.rounds[0].themes[4].questions[4].question;
 
@@ -111,6 +113,6 @@ describe("Board projections", () => {
 
   it("shows every final answer and the right one when the game is over", () => {
     const view = Board.projectDisplay(gameOver());
-    expect(view).toMatchObject({ _tag: "GameOver", final: { answer: SET.final.answer } });
+    expect(view).toMatchObject({ _tag: "GameOver", final: { answer: FINAL_ANSWER } });
   });
 });
