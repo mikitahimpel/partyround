@@ -54,10 +54,17 @@ export const measurePage = (): Measured => {
   const NEIGHBOUR_GAP = 32;
   // A block this tall that keeps a capsule's radius holds more than one line.
   const MULTILINE_HEIGHT = 64;
-  // Text closer than this to a rounded box's side reads as pressed against the curve. A capsule
-  // (a button, a chip) keeps text half its radius in; any other rounded box keeps it its radius
-  // in, and at least the card padding.
-  const capsuleInset = (radius: number) => radius / 2;
+  // Text closer than this to a rounded box's side reads as pressed against the curve. In a
+  // capsule (a button, a chip) the curve takes room only near the top and bottom edges, so the
+  // text clears the curve at its own height: r - sqrt(r² - (r - d)²), d being the text's distance
+  // from the nearer top or bottom edge. Any other rounded block keeps text its radius in, and
+  // at least the card padding.
+  const curveInset = (radius: number, edgeDistance: number) => {
+    const d = Math.max(0, edgeDistance);
+    return d >= radius ? 0 : radius - Math.sqrt(radius ** 2 - (radius - d) ** 2);
+  };
+  // A circle holding a short glyph (an avatar's initials) is a mark, not text in a box.
+  const GLYPH_LENGTH = 3;
   const blockInset = (radius: number, cardPadding: number) => Math.max(radius, cardPadding);
   // Slack for concentric corners and aligned text edges.
   const ALIGNMENT_TOLERANCE = 2;
@@ -235,10 +242,18 @@ export const measurePage = (): Measured => {
     if (capsule && rect.height > MULTILINE_HEIGHT) {
       push("capsule-multiline", box, `${Math.round(rect.height)}px tall with a capsule radius`);
     }
-    const required = capsule ? capsuleInset(radius) : blockInset(radius, cardPadding);
-    const left = Math.min(...rects.map((text) => text.left - rect.left));
-    const right = Math.min(...rects.map((text) => rect.right - text.right));
-    const inset = Math.min(left, right);
+    const circle = Math.abs(rect.width - rect.height) <= TOLERANCE && capsule;
+    if (circle && (box.textContent ?? "").trim().length <= GLYPH_LENGTH) continue;
+    // The tightest text line: its clearance from the side and the clearance it needs there.
+    const lines = rects.map((text) => {
+      const edgeDistance = Math.min(text.top - rect.top, rect.bottom - text.bottom);
+      return {
+        inset: Math.min(text.left - rect.left, rect.right - text.right),
+        required: capsule ? curveInset(radius, edgeDistance) : blockInset(radius, cardPadding),
+      };
+    });
+    const tightest = lines.reduce((a, b) => (b.inset - b.required < a.inset - a.required ? b : a));
+    const { inset, required } = tightest;
     if (inset < required - TOLERANCE) {
       push(
         "text-inset",
