@@ -8,6 +8,7 @@
     revokeConnectedAppAtom,
   } from "@partyround/client-session";
   import { Button } from "@partyround/ui/button";
+  import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
   import { CLAUDE_PAGE_PATH, mcpUrlFor } from "$lib/modules/claude";
   import * as m from "$lib/paraglide/messages";
@@ -33,24 +34,26 @@
   {#snippet media()}<Plug aria-hidden="true" />{/snippet}
 
   {#if connected.length > 0}
-    <ul class="connected__list">
+    <RowList>
       {#each connected as app (app.clientId)}
-        <li>
-          <div class="connected__app">
-            <strong>{app.name}</strong>
-            <span>{m.dashboard_connected_apps_since({ date: connectedOn(app.connectedAt) })}</span>
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={revoke.isRunning}
-            onclick={() => handleRevoke(app.clientId)}
-          >
-            {m.dashboard_connected_apps_disconnect()}
-          </Button>
-        </li>
+        <Row
+          title={app.name}
+          detail={m.dashboard_connected_apps_since({ date: connectedOn(app.connectedAt) })}
+          indented
+        >
+          {#snippet trailing()}
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={revoke.isRunning}
+              onclick={() => handleRevoke(app.clientId)}
+            >
+              {m.dashboard_connected_apps_disconnect()}
+            </Button>
+          {/snippet}
+        </Row>
       {/each}
-    </ul>
+    </RowList>
   {:else}
     <div class="connected__empty">
       <p>{m.dashboard_connected_apps_empty()}</p>
@@ -71,60 +74,21 @@
     line-height: var(--text-callout--line-height);
   }
 
-  .connected__list {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .connected__list li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3);
-    background: var(--color-surface-sunken);
-    border-radius: var(--card-nested-radius);
-  }
-
-  .connected__app {
-    display: grid;
-    flex: 1;
-    gap: var(--space-0_5);
-    min-width: 0;
-  }
-
-  .connected__app strong {
-    overflow: hidden;
-    color: var(--color-foreground);
-    font-size: var(--text-body);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .connected__app span {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-  }
-
   .connected__empty {
     display: grid;
     justify-items: start;
     gap: var(--space-2);
   }
 
+  /* The address can wrap, so it takes the field radius, never a capsule's. */
   .connected__empty code {
     justify-self: stretch;
-  }
-
-  .connected__empty code {
     overflow-wrap: anywhere;
     padding: var(--space-2) var(--space-3);
     color: var(--color-foreground);
     font-size: var(--text-caption);
     background: var(--color-surface-sunken);
-    border-radius: var(--control-radius);
+    border-radius: var(--field-radius);
     user-select: all;
   }
 </style>
