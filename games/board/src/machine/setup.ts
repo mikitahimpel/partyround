@@ -1,0 +1,58 @@
+import { reject, seededRandom, step, type GameContext } from "@partyround/game-sdk";
+import { MAX_CONTESTANTS, MIN_CONTESTANTS } from "../rules";
+import { builtInSet } from "../sets";
+import type { BoardConfig } from "../schema/config";
+import { BoardEvent } from "../schema/event";
+import { summarizeSet, type QuestionSet } from "../schema/question-set";
+import { BoardState, type GameOver, type Setup, type Table } from "../schema/state";
+import { zeroScores, type BoardTransition } from "./table";
+
+const DEFAULT_LOCALE = "en";
+const FIRST_ROUND = 1;
+
+export const initialState = (config: BoardConfig): BoardState =>
+  BoardState.cases.Setup.make({ set: builtInSet(config.locale ?? DEFAULT_LOCALE) });
+
+export const pickSet = (state: Setup, set: QuestionSet): BoardTransition =>
+  step(BoardState.cases.Setup.make({ ...state, set }), [
+    BoardEvent.cases.SetPicked.make({ set: summarizeSet(set) }),
+  ]);
+
+const rejectContestantCount = (contestants: ReadonlyArray<string>) => {
+  if (contestants.length < MIN_CONTESTANTS) {
+    return reject("NotEnoughPlayers", `The board needs ${MIN_CONTESTANTS} players and a host`);
+  }
+  if (contestants.length > MAX_CONTESTANTS) {
+    return reject("Invalid", `The board takes at most ${MAX_CONTESTANTS} players and a host`);
+  }
+  return undefined;
+};
+
+/** The first pick goes to a contestant drawn from the room's seed. */
+const firstChooser = (contestants: ReadonlyArray<string>, seed: number) => {
+  const index = Math.floor(seededRandom(seed)() * contestants.length);
+  return contestants[index] ?? contestants[0] ?? "";
+};
+
+// The host presents and judges; everyone else online when the host begins plays.
+export const begin = (state: Setup, hostId: string, context: GameContext): BoardTransition => {
+  const contestants = context.players.filter((playerId) => playerId !== hostId);
+  const rejection = rejectContestantCount(contestants);
+  if (rejection !== undefined) return rejection;
+  const chooserId = firstChooser(contestants, context.seed);
+  const table: Table = {
+    set: state.set,
+    hostId,
+    order: contestants,
+    scores: zeroScores(contestants),
+    round: FIRST_ROUND,
+    played: [],
+    chooserId,
+  };
+  return step(BoardState.cases.Picking.make({ table }), [
+    BoardEvent.cases.GameBegan.make({ contestants: contestants.length, chooserId }),
+  ]);
+};
+
+export const playAgain = (state: GameOver): BoardTransition =>
+  step(BoardState.cases.Setup.make({ set: state.set }), [BoardEvent.cases.GameReset.make({})]);
