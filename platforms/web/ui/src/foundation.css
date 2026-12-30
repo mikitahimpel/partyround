@@ -33,9 +33,9 @@
   --face-elevation: var(--elevation-face);
   --face-elevation-pressed: var(--elevation-pressed);
   /* A field is a well cut into its card: darker, lit from inside at the top. */
-  --field-well: inset 0 1px 2px var(--color-scrim);
+  --field-well: var(--elevation-well);
   --pill-radius: var(--radius-full);
-  --badge-radius: var(--radius-xs);
+  --badge-radius: var(--radius-capsule);
 
   /* Fields: label, control and help text. */
   --field-gap: var(--space-2);

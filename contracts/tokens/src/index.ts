@@ -10,6 +10,7 @@ export {
   materials,
   press,
   shapes,
+  wells,
   type Material,
   type MaterialName,
   type ShadowLayer,
