@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DoorOpen, RotateCw, TriangleAlert } from "@lucide/svelte";
+  import { RotateCw, TriangleAlert } from "@lucide/svelte";
   import { Button } from "@partyround/ui/button";
   import { EmptyState } from "@partyround/ui/empty-state";
   import { Section } from "@partyround/ui/section";
@@ -8,6 +8,7 @@
   import { rememberCount, skeletonPlan } from "$lib/core";
   import { RoomRow, RoomRowSkeleton } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
+  import FirstSteps from "./first-steps.svelte";
   import type { RoomsView } from "./rooms-view";
 
   type Props = {
@@ -58,12 +59,7 @@
       </div>
     {/snippet}
     {#snippet empty()}
-      <EmptyState title={m.dashboard_empty_title()} description={m.dashboard_empty_subtitle()}>
-        {#snippet media()}<DoorOpen />{/snippet}
-        {#snippet action()}
-          <Button href="/app/room/create" variant="secondary">{m.dashboard_empty_cta()}</Button>
-        {/snippet}
-      </EmptyState>
+      <FirstSteps />
     {/snippet}
     {#snippet error()}
       <EmptyState tone="danger" title={m.dashboard_rooms_error()}>

@@ -134,6 +134,9 @@ renderer each, so no game has a view of its own on either. See
    it to `games/registry/src/rulebooks.ts`. It is the game's only rules text: the room's "How
    to play" card and its full rules, the game's public page and Claude (MCP) all read it, so
    when a change alters how the game plays, change the rulebook in the same pull request.
+7. Ship one built-in pack per language (`games/<name>/src/packs.ts`, listed in
+   `games/registry/src/built-in-packs.ts`), so a new host can play the game before writing a
+   pack. Every account's Library and the night builder offer it.
 
 The server needs no change.
 
