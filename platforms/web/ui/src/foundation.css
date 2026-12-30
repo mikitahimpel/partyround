@@ -5,25 +5,35 @@
    these names; a raw radius, height or colour outside this file fails the style-token test in
    platforms/web/app. */
 :root {
-  /* Controls (buttons, inputs, selects, textareas, segmented tracks). One radius at every size, so
-     controls side by side always match. */
+  /* Controls (buttons, inputs, selects, segmented tracks). Every control is a capsule at every
+     size, so controls side by side always match; a multi-line field takes `--field-radius`. */
   --control-height-sm: var(--space-7);
   --control-height-md: var(--space-9);
   --control-height-lg: var(--space-11);
-  --control-radius: var(--radius-md);
+  --control-radius: var(--radius-capsule);
+  --field-radius: var(--radius-field);
   /* The gap between a track and the thumb it holds; the thumb's radius is the track's minus this,
      so both curves stay concentric. */
   --control-inset: 3px;
   --control-inner-radius: calc(var(--control-radius) - var(--control-inset));
 
-  /* Surfaces. A card's children sit `--card-padding` from its edge and `--card-gap` apart; a
-     tile nested in a card takes the nested radius so the corners stay concentric. */
-  --card-radius: var(--radius-xl);
+  /* Surfaces. No border or divider draws one: a card floats on `--card-elevation` (light along
+     the top edge, a soft shadow below) and its children sit `--card-padding` from its edge and
+     `--card-gap` apart; a row nested in a card takes the nested radius, 8px less, so the corners
+     stay concentric. */
+  --card-radius: var(--radius-surface);
+  --card-elevation: var(--elevation-surface);
   /* The one large card a page is built around (the lobby's room code and table). */
-  --card-radius-hero: var(--radius-2xl);
-  --card-padding: var(--space-5);
+  --card-radius-hero: var(--radius-hero);
+  --card-elevation-hero: var(--elevation-raised);
+  --card-padding: var(--space-6);
   --card-gap: var(--space-4);
-  --card-nested-radius: var(--radius-lg);
+  --card-nested-radius: var(--radius-row);
+  /* A cream face (a primary button, an answer tile) and the same face held down. */
+  --face-elevation: var(--elevation-face);
+  --face-elevation-pressed: var(--elevation-pressed);
+  /* A field is a well cut into its card: darker, lit from inside at the top. */
+  --field-well: inset 0 1px 2px var(--color-scrim);
   --pill-radius: var(--radius-full);
   --badge-radius: var(--radius-xs);
 
@@ -44,6 +54,16 @@
   /* One centred stage, wide enough for eight seats in a row (the lobby). */
   --page-width-stage: 55rem;
   --action-bar-padding: var(--space-3);
+  /* Floating chrome (the action bar) is a translucent material that content fades under, not a
+     strip with a hairline. */
+  --material-bar: color-mix(in oklch, var(--color-background) 72%, transparent);
+  --material-blur: blur(20px) saturate(140%);
+
+  /* Press: anything pressable shrinks by `--press-scale` on pointer-down in `--duration-press`
+     and springs back with the snappy spring on release. */
+  --press-release:
+    transform var(--duration-spring-snappy) var(--ease-spring-snappy),
+    box-shadow var(--duration-spring-snappy) var(--ease-spring-snappy);
 
   /* Rows in lists (rooms, packs, players): the filled row, its skeleton and the empty row share
      this height so the list never jumps when data arrives. */
@@ -67,6 +87,9 @@
 }
 
 html {
+  /* Floating chrome reaches past the content column to the window edges; clipping (not hiding)
+     keeps that from adding a horizontal scroll, and leaves sticky positioning working. */
+  overflow-x: clip;
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);

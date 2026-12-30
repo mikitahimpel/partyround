@@ -22,11 +22,10 @@
     overflow-x: hidden;
     overflow-y: auto;
     padding: var(--space-1);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-nested-radius);
     background: var(--color-surface-raised);
     color: var(--color-foreground);
-    box-shadow: var(--shadow-popover);
+    box-shadow: var(--card-elevation-hero);
     transform-origin: var(--bits-dropdown-menu-content-transform-origin);
     font-size: var(--text-callout);
     line-height: var(--text-callout--line-height);

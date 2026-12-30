@@ -41,8 +41,7 @@
     min-width: var(--space-5);
     height: var(--space-5);
     padding: 0 var(--space-1);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xs);
+    border-radius: var(--badge-radius);
     background: var(--color-fill);
     color: var(--color-foreground-muted);
     font-family: var(--font-sans);

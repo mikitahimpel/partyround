@@ -68,8 +68,8 @@
     justify-content: center;
     gap: var(--space-2);
     height: var(--btn-height);
-    padding: 0 var(--space-3_5);
-    border: 1px solid transparent;
+    padding: 0 var(--space-4);
+    border: 0;
     border-radius: var(--control-radius);
     background: transparent;
     color: var(--color-foreground);
@@ -80,17 +80,28 @@
     cursor: pointer;
     user-select: none;
     transition:
+      var(--press-release),
       background-color var(--duration-fast) ease,
-      border-color var(--duration-fast) ease,
-      color var(--duration-fast) ease,
-      transform var(--duration-fast) var(--ease-out);
+      color var(--duration-fast) ease;
   }
   .btn:focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
+  /* Felt at once on pointer-down; the release springs back. */
   .btn:active {
-    transform: scale(0.97);
+    transform: scale(var(--press-scale));
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--ease-out);
+  }
+  .variant-default:active,
+  .variant-accent:active {
+    box-shadow: var(--face-elevation-pressed);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn:active {
+      transform: none;
+    }
   }
   .btn[disabled],
   .btn[aria-disabled="true"] {
@@ -103,13 +114,13 @@
       [disabled],
       [aria-disabled="true"]
     ) {
-    border-color: transparent;
     background: var(--color-fill);
     color: var(--color-foreground-subtle);
+    box-shadow: none;
     opacity: 1;
   }
   .btn[aria-invalid="true"] {
-    border-color: var(--color-danger);
+    box-shadow: inset 0 0 0 1.5px var(--color-danger);
   }
   .btn :global(svg) {
     flex-shrink: 0;
@@ -120,24 +131,25 @@
     height: var(--space-4);
   }
 
+  /* The main action is a raised face; the others are quiet fills on the surface. */
   .variant-default {
     background: var(--color-primary);
     color: var(--color-primary-foreground);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: var(--face-elevation);
   }
   .variant-accent {
     background: var(--color-accent);
     color: var(--color-accent-foreground);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: var(--face-elevation);
   }
-  /* Secondary sits beside inputs, which use `fill`; a stronger fill and border keep it from
-     reading as a disabled field. */
-  .variant-secondary {
-    border-color: var(--color-border);
+  /* Secondary sits beside fields, which are dark wells; a lighter fill keeps it reading as a
+     control rather than a disabled field. */
+  .variant-secondary,
+  .variant-outline {
     background: var(--color-fill-hover);
     color: var(--color-foreground);
-  }
-  .variant-outline {
-    border-color: var(--color-border-strong);
-    background: transparent;
   }
   .variant-ghost {
     color: var(--color-foreground-muted);
@@ -181,12 +193,12 @@
   .size-sm {
     --btn-height: var(--control-height-sm);
     gap: var(--space-1_5);
-    padding: 0 var(--space-2_5);
+    padding: 0 var(--space-3);
     font-size: var(--text-callout);
   }
   .size-lg {
     --btn-height: var(--control-height-lg);
-    padding: 0 var(--space-5);
+    padding: 0 var(--space-6);
     font-size: var(--text-body-lg);
   }
   .size-icon,
