@@ -19,7 +19,7 @@ import {
   type RoomPlan,
 } from "@partyround/schema";
 import { MAX_PLAYERS as BOARD_MAX_PLAYERS } from "@partyround/game-board";
-import { RoomGateway, RoomService } from "@partyround/server-room-contract";
+import { RoomGateway, RoomService, type NightMove } from "@partyround/server-room-contract";
 
 // A night can switch to any game, so its room seats no more than the tightest of them: a board
 // game's contestants and its host.
@@ -82,7 +82,7 @@ export const RoomPlanServiceLive = Layer.effect(
       mode: Room["mode"],
       pack: Pack,
       round: RoundSettingsBody | undefined,
-      switching: boolean,
+      move: NightMove | undefined,
     ) {
       // The room keeps the pack's name with its settings, and tells the players in the lobby.
       const settings = { ...room.settings, pack: roomPackOf(pack) };
@@ -90,8 +90,9 @@ export const RoomPlanServiceLive = Layer.effect(
         opening: { mode, settings },
         pack: bodyOf(pack),
         ...(round === undefined ? {} : { round }),
+        ...(move === undefined ? {} : { move }),
       };
-      if (switching) yield* gateway.switchGame(room.code, request);
+      if (move !== undefined) yield* gateway.switchGame(room.code, request);
       else yield* gateway.loadPack(room.code, request);
       return yield* rooms.update(room.code, { settings });
     });
@@ -117,26 +118,33 @@ export const RoomPlanServiceLive = Layer.effect(
       });
       const room = yield* rooms.update(created.code, { plan });
       const pack = yield* packs.get(ownerId, first.packId);
-      return yield* loadInto(room, first.gameId, pack, roundSettings(night, 0, first), false);
+      return yield* loadInto(room, first.gameId, pack, roundSettings(night, 0, first), undefined);
     });
 
     // The room is told which game comes next before the table hears of the switch, so every
-    // client that reloads the room finds the new game.
-    const next = Effect.fn("RoomPlanService.next")(function* (ownerId: string, room: Room) {
-      const plan = yield* advancePlan(room.plan ?? noPlan, { _tag: "Advance" });
-      if (plan._tag !== "Playing") return yield* rooms.update(room.code, { plan });
+    // client that reloads the room finds the new game. Finishing the night switches nothing: the
+    // last game stays on the table, and stepping back from the finished night reopens it.
+    const move = Effect.fn("RoomPlanService.move")(function* (
+      ownerId: string,
+      room: Room,
+      event: PlanEvent,
+    ) {
+      const before = room.plan ?? noPlan;
+      const plan = yield* advancePlan(before, event);
+      if (plan._tag !== "Playing" || before._tag !== "Playing") {
+        return yield* rooms.update(room.code, { plan });
+      }
       const game = Option.getOrThrow(currentGame(plan));
       const pack = yield* packs.get(ownerId, game.packId);
       const night = yield* nightOf(ownerId, plan);
       const updated = yield* rooms.update(room.code, { plan, mode: game.gameId });
-      return yield* loadInto(
-        updated,
-        game.gameId,
-        pack,
-        roundSettings(night, plan.index, game),
-        true,
-      );
+      const round = roundSettings(night, plan.index, game);
+      const shift = { leaving: before.index, entering: plan.index };
+      return yield* loadInto(updated, game.gameId, pack, round, shift);
     });
+
+    const next = (ownerId: string, room: Room) => move(ownerId, room, { _tag: "Advance" });
+    const previous = (ownerId: string, room: Room) => move(ownerId, room, { _tag: "Back" });
 
     const loadPack = Effect.fn("RoomPlanService.loadPack")(function* (
       ownerId: string,
@@ -148,9 +156,9 @@ export const RoomPlanServiceLive = Layer.effect(
         const message = `This room plays ${room.mode}; "${pack.title}" is a ${pack.gameId} pack`;
         return yield* new LibraryRejectedError({ message });
       }
-      yield* loadInto(room, room.mode, pack, undefined, false);
+      yield* loadInto(room, room.mode, pack, undefined, undefined);
     });
 
-    return RoomPlanService.of({ start, next, loadPack });
+    return RoomPlanService.of({ start, next, previous, loadPack });
   }),
 );

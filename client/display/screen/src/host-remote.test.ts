@@ -9,11 +9,12 @@ import {
   roomAtom,
 } from "@partyround/client-session";
 import type { BoardView } from "@partyround/game-board";
+import { pressOf } from "@partyround/game-sdk";
 import type { Room } from "@partyround/schema";
 import { demoSeats } from "@partyround/display-model";
 
 import { displayedGames } from "./games.ts";
-import { hostRemoteAtom, playPausePress, pressOf, preferredControlId } from "./host-remote.ts";
+import { hostRemoteAtom, playPausePress, preferredControlId } from "./host-remote.ts";
 
 const display = { displayId: "d-1", token: "s3cret" };
 const owner = { name: "Mikita" };

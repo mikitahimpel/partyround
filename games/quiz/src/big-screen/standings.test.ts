@@ -4,6 +4,7 @@ import { quizDemo } from "./demo";
 import { quizStandings } from "./standings";
 
 const viewAt = (beat: number) => quizDemo[beat]!(0);
+const ROUND_OVER_BEAT = quizDemo.length - 1;
 
 const entriesOf = (standings: Standings): ReadonlyArray<StandingEntry> =>
   standings._tag === "Empty" ? [] : standings.entries;
@@ -15,7 +16,7 @@ describe("quiz standings", () => {
   });
 
   it("scores players once the round is over; the screen ranks them", () => {
-    const standings = quizStandings(viewAt(4), demoSeats);
+    const standings = quizStandings(viewAt(ROUND_OVER_BEAT), demoSeats);
     expect(standings._tag).toBe("Scores");
     expect(entriesOf(standings).map((entry) => entry.points)).toEqual([20, 0, 20, 0, 20]);
   });
@@ -25,7 +26,7 @@ describe("quiz standings", () => {
       { id: "t-red", name: "Red", playerIds: ["p-ana", "p-ben"] },
       { id: "t-blue", name: "Blue", playerIds: ["p-chloe"] },
     ];
-    const over = viewAt(4);
+    const over = viewAt(ROUND_OVER_BEAT);
     const view = over._tag === "RoundOver" ? { ...over, teams } : over;
     const entries = entriesOf(quizStandings(view, demoSeats));
     expect(entries.map((entry) => [entry.standee, entry.points])).toEqual(

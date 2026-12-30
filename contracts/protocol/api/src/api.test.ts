@@ -32,6 +32,7 @@ const STRICT_ENDPOINTS = [
   "library.startNight",
   "library.loadPack",
   "library.nextGame",
+  "library.previousGame",
   "images.upload",
   "images.generate",
   "images.remove",

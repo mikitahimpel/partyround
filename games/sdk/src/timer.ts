@@ -49,3 +49,26 @@ export const dueTimers = <Input>(pending: ReadonlyArray<PendingTimer<Input>>, no
 
 export const nextTimerAt = <Input>(pending: ReadonlyArray<PendingTimer<Input>>) =>
   pending.length === 0 ? undefined : Math.min(...pending.map((timer) => timer.at));
+
+// Timers set aside while a game is not running (ended, or shelved by a game night). They keep
+// the moment they were set aside, so resuming gives each one back the time it had left.
+export interface PausedTimers<Input> {
+  readonly pausedAt: number;
+  readonly timers: ReadonlyArray<PendingTimer<Input>>;
+}
+
+export const makePausedTimers = <S extends Schema.Top>(input: S) =>
+  Schema.Struct({ pausedAt: Schema.Number, timers: Schema.Array(makePendingTimer(input)) });
+
+export const pauseTimers = <Input>(
+  timers: ReadonlyArray<PendingTimer<Input>>,
+  now: number,
+): PausedTimers<Input> => ({ pausedAt: now, timers });
+
+export const resumeTimers = <Input>(
+  paused: PausedTimers<Input>,
+  now: number,
+): ReadonlyArray<PendingTimer<Input>> => {
+  const pause = Math.max(0, now - paused.pausedAt);
+  return paused.timers.map((timer) => ({ ...timer, at: timer.at + pause }));
+};

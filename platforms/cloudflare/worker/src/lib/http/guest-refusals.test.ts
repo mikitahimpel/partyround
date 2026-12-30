@@ -62,6 +62,7 @@ const guardedCalls = (ids: { packId: string; nightId: string; imageId: string })
       GuestRefusal.planNights,
     ],
     [{ method: "POST", path: `/rooms/${room}/next-game` }, GuestRefusal.planNights],
+    [{ method: "POST", path: `/rooms/${room}/previous-game` }, GuestRefusal.planNights],
     [
       {
         method: "POST",

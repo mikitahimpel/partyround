@@ -10,11 +10,12 @@ export {
   picturesOf,
   upcomingPictures,
 } from "./client";
+export type { RevealModel, SideOutcome } from "./reveal-model";
 export { Quiz } from "./definition";
 export { QuizRulebook } from "./rulebook";
 export { Board, QuizAction, QuizEvent, QuizGameConfig, QuizState, TeamScore } from "./schema";
 export { afterQuestion } from "./transition";
-export { boardColumns, currentStage, stageQuestions } from "./board";
+export { boardColumns, currentStage, pointsOf, stageOf, stageQuestions } from "./board";
 export { teamScores } from "./scoring";
 export { BoardView, QuizView, toPublicQuestion } from "./view";
 export {

@@ -85,7 +85,10 @@ function PictureCard({ choice }: { readonly choice: Choice }) {
   );
 }
 
-/** The answers as cream game-show cards, each keyed and edged in its own colour. */
+/**
+ * The answers as cream game-show cards, each keyed and edged in its own colour; once one is
+ * chosen or revealed, the rest fade.
+ */
 export function ChoiceCards({ items }: Items) {
   const basis = items.length <= FOUR_ACROSS ? 0 : "30%";
   const pictures = items.some((item) => item.picture !== undefined);
@@ -95,7 +98,7 @@ export function ChoiceCards({ items }: Items) {
         <Arrive
           key={choice.id}
           delayMs={position * ARRIVE_STAGGER_MS}
-          style={[styles.cardCell, { flexBasis: basis }]}
+          style={[styles.cardCell, { flexBasis: basis }, choice.state === "faded" && styles.faded]}
         >
           {pictures ? <PictureCard choice={choice} /> : <TextCard choice={choice} />}
         </Arrive>

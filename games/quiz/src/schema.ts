@@ -37,6 +37,15 @@ export const QuizState = Schema.TaggedUnion({
     index: Schema.Number,
     board: Schema.optional(Board),
   },
+  // The question at `index` is closed and its answer shown, until the host moves on.
+  Revealed: {
+    round: Schema.Number,
+    teams: Teams,
+    questions: Questions,
+    answers: Answers,
+    index: Schema.Number,
+    board: Schema.optional(Board),
+  },
   RoundOver: {
     round: Schema.Number,
     teams: Teams,
@@ -59,10 +68,18 @@ export const QuizAction = Schema.TaggedUnion({
     selectedOptionIds: Schema.optional(Schema.Array(Schema.String)),
     textAnswer: Schema.optional(Schema.String.check(Schema.isMaxLength(TEXT_ANSWER_MAX_LENGTH))),
   },
+  CloseQuestion: {},
+  NextQuestion: {},
   NextRound: {},
+  // Sent by the question's clock when its time limit runs out; a player cannot send it.
+  TimeUp: { questionId: Schema.String },
 });
 export type QuizAction = typeof QuizAction.Type;
 export type SubmitAnswer = typeof QuizAction.cases.SubmitAnswer.Type;
+
+/** Why a question closed: every side answered, its time ran out, or the host closed it. */
+export const ClosedBy = Schema.Literals(["answered", "time", "host"]);
+export type ClosedBy = typeof ClosedBy.Type;
 
 export const TeamScore = Schema.Struct({ teamId: Schema.String, score: Schema.Number });
 export type TeamScore = typeof TeamScore.Type;
@@ -72,6 +89,7 @@ export const QuizEvent = Schema.TaggedUnion({
   QuizStarted: { questionCount: Schema.Number },
   AnswerSubmitted: { playerId: PlayerId, questionId: Schema.String },
   QuestionAdvanced: { index: Schema.Number },
+  QuestionRevealed: { questionId: Schema.String, closedBy: ClosedBy },
   CellPicked: { questionId: Schema.String, chooser: Schema.String },
   RoundEnded: { round: Schema.Number, teamScores: Schema.Array(TeamScore) },
   RoundStarted: { round: Schema.Number },

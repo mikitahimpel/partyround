@@ -3,19 +3,15 @@ import { describe, expect, it } from "vitest";
 import { assertProperty, displayWireFor, wireKeys } from "@partyround/game-sdk/testing";
 import { Quiz } from "./definition";
 import { QuizState } from "./schema";
-import { answering, applyOk, HOST, roundOver } from "./fixtures.test-support";
+import { answering, applyOk, HOST, onSecond, revealed, roundOver } from "./fixtures.test-support";
 
 const ALWAYS_SECRET_KEYS = ["correctAnswers"];
+// Closed questions keep their scores on show, but what a player chose is shown only in the reveal.
 const SECRET_UNTIL_REVEAL_KEYS = ["selectedOptionIds", "textAnswer"];
-// A board keeps its scores live, so a closed question's correctness shows between picks.
-const SECRET_OFF_BOARD_KEYS = ["isCorrect"];
-
-const isBoard = (state: QuizState) => state._tag !== "Planning" && state.board !== undefined;
 
 const secretKeysFor = (state: QuizState) => {
-  if (state._tag === "RoundOver") return ALWAYS_SECRET_KEYS;
-  const correctness = isBoard(state) ? [] : SECRET_OFF_BOARD_KEYS;
-  return [...ALWAYS_SECRET_KEYS, ...SECRET_UNTIL_REVEAL_KEYS, ...correctness];
+  if (state._tag === "RoundOver" || state._tag === "Revealed") return ALWAYS_SECRET_KEYS;
+  return [...ALWAYS_SECRET_KEYS, ...SECRET_UNTIL_REVEAL_KEYS];
 };
 
 const leaksNothing = (state: QuizState) => {
@@ -36,11 +32,41 @@ describe("Quiz on a display", () => {
     await assertProperty(Arbitrary.schema(QuizState), leaksNothing);
   });
 
-  it("shows that a player answered without showing what", () => {
+  it("shows that a player answered the open question without showing what, or if it is right", () => {
     const keys = wireKeys(displayWireFor(Quiz, answered()));
     expect(keys).toContain("answeredAt");
     expect(keys).not.toContain("selectedOptionIds");
     expect(keys).not.toContain("textAnswer");
+    expect(keys).not.toContain("isCorrect");
+  });
+
+  it("keeps a closed question's scores on the board while the next one is open", () => {
+    const view = Quiz.projectDisplay(onSecond());
+    if (view._tag !== "Answering") throw new Error("expected Answering");
+    expect(view.answers.map((answer) => [answer.questionId, answer.points])).toEqual([
+      ["q1", 20],
+      ["q1", 20],
+    ]);
+  });
+
+  it("shows the closed question's answer and explanation, and nothing of the next", () => {
+    const view = Quiz.projectDisplay(revealed());
+    if (view._tag !== "Revealed") throw new Error("expected Revealed");
+    expect(view.reveal).toEqual({
+      questionId: "q1",
+      accepted: ["a"],
+      explanation: "A comes first.",
+    });
+    expect(view.answers.every((answer) => answer.isCorrect === true)).toBe(true);
+    expect(JSON.stringify(view.questions)).not.toContain("Paris");
+  });
+
+  it("keeps a question's explanation off the wire until it is shown", () => {
+    const explained = applyOk(answering(), HOST, { _tag: "CloseQuestion" });
+    expect(wireKeys(displayWireFor(Quiz, answering()))).not.toContain("explanation");
+    expect(Quiz.projectDisplay(explained)).toMatchObject({
+      reveal: { questionId: "q1", explanation: "A comes first." },
+    });
   });
 
   it("reveals correctness once the round is over", () => {

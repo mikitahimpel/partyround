@@ -1,4 +1,3 @@
-import { Data } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {
   type DisplayCredentials,
@@ -9,11 +8,10 @@ import {
 } from "@partyround/client-session";
 import {
   firstFocusedControl,
-  type HostConfirm,
-  type HostControl,
   type HostControls,
-  type HostStep,
+  type HostPress,
   playPauseControl,
+  pressOf,
 } from "@partyround/game-sdk";
 import type { Localized } from "@partyround/schema";
 
@@ -44,22 +42,6 @@ export const hostRemoteAtom: Atom.Atom<HostRemote | null> = Atom.make((get) => {
   if (controls === null) return null;
   return { display: pairing.display, roomCode: pairing.roomCode, controls };
 });
-
-/** What pressing a control does: send its step, ask first, or say what it waits for. */
-export type HostPress = Data.TaggedEnum<{
-  Send: { readonly step: HostStep<unknown> };
-  Confirm: { readonly confirm: HostConfirm; readonly step: HostStep<unknown> };
-  Explain: { readonly message: Localized };
-}>;
-export const HostPress = Data.taggedEnum<HostPress>();
-
-export const pressOf = (control: HostControl<unknown>): HostPress => {
-  if (control.waiting !== null) return HostPress.Explain({ message: control.waiting });
-  if (control.confirm !== null) {
-    return HostPress.Confirm({ confirm: control.confirm, step: control.step });
-  }
-  return HostPress.Send({ step: control.step });
-};
 
 /** Play/Pause on the remote, Space in a browser: the moment's primary step, never a risky one. */
 export const playPausePress = (controls: HostControls<unknown>): HostPress | null => {

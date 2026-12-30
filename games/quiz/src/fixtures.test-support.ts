@@ -20,6 +20,7 @@ export const QUESTIONS: ReadonlyArray<QuizQuestion> = [
     correctAnswers: ["a"],
     difficulty: "easy",
     points: 20,
+    explanation: "A comes first.",
   },
   {
     id: "q2",
@@ -70,11 +71,21 @@ export const choosing = (): QuizState =>
 export const answerAll = (state: QuizState, answer: QuizAction) =>
   PLAYERS.reduce((current, player) => applyOk(current, player, answer), state);
 
+/** The host moves on from a shown answer. */
+export const nextQuestion = (state: QuizState) => applyOk(state, HOST, { _tag: "NextQuestion" });
+
+/** Both players answered the first question right; its answer is on show. */
+export const revealed = (): QuizState =>
+  answerAll(answering(), { _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["a"] });
+
+/** The second question is open after the first was shown. */
+export const onSecond = (): QuizState => nextQuestion(revealed());
+
 export const roundOver = (): QuizState => {
-  const first = answerAll(answering(), {
+  const second = answerAll(onSecond(), {
     _tag: "SubmitAnswer",
-    questionId: "q1",
-    selectedOptionIds: ["a"],
+    questionId: "q2",
+    textAnswer: " paris ",
   });
-  return answerAll(first, { _tag: "SubmitAnswer", questionId: "q2", textAnswer: " paris " });
+  return nextQuestion(second);
 };

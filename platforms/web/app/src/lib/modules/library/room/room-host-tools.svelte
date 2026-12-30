@@ -1,40 +1,24 @@
 <script lang="ts">
   import { Option } from "effect";
-  import { Exit } from "effect";
-  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
-  import { nextGameAtom, roomAtom } from "@partyround/client-session";
-  import { Button } from "@partyround/ui/button";
+  import type { RoomKey } from "@partyround/client-session";
   import { Section } from "@partyround/ui/section";
-  import { toast } from "@partyround/ui/toast";
-  import { currentGame, planProgress, upcomingGame, type Room } from "@partyround/schema";
-  import { causeMessage } from "$lib/core";
+  import { currentGame, planProgress, type Room } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
   import { gameLabel } from "../game-art";
+  import RoomHostBar from "./room-host-bar.svelte";
 
-  type Props = { room: Room; isHost: boolean };
+  type Props = { room: Room; roomKey: RoomKey; isHost: boolean };
 
-  let { room, isHost }: Props = $props();
+  let { room, roomKey, isHost }: Props = $props();
 
-  const registry = getAtomRegistry();
   const plan = $derived(room.plan ?? { _tag: "NoPlan" as const });
   const progress = $derived(Option.getOrNull(planProgress(room.plan)));
   const current = $derived(Option.getOrNull(currentGame(plan)));
-  const upcoming = $derived(Option.getOrNull(upcomingGame(plan)));
-
-  const nextGame = useAtomAction(nextGameAtom);
-
-  async function advance() {
-    const exit = await nextGame.trigger({ params: { code: room.code } });
-    if (Exit.isFailure(exit)) {
-      toast.error(causeMessage(exit.cause, m.library_request_failed()));
-      return;
-    }
-    registry.refresh(roomAtom(room.code));
-  }
 </script>
 
-<!-- A game night's progress, above the game. A single pack is chosen in the lobby. -->
+<!-- A game night's progress, and the host's controls, above the game. A single pack is chosen
+     in the lobby. -->
 {#if progress}
   <Section title={m.room_plan_label()} level={2} class="host-tools">
     <div class="host-tools__plan">
@@ -55,21 +39,27 @@
           {/if}
         </span>
       </div>
-      {#if isHost && plan._tag === "Playing"}
-        <Button variant="secondary" disabled={nextGame.isRunning} onclick={advance}>
-          {#if upcoming}
-            {m.room_plan_next({ game: gameLabel(upcoming.gameId) })}
-          {:else}
-            {m.room_plan_finish()}
-          {/if}
-        </Button>
-      {/if}
     </div>
+    {#if isHost}{@render hostBar()}{/if}
   </Section>
+{:else if isHost}
+  <!-- A single game's End game and Resume, with no card of their own. -->
+  <div class="host-tools__solo">{@render hostBar()}</div>
 {/if}
+
+{#snippet hostBar()}
+  <!-- Keyed by game: a night's switch brings another game's session and controls. -->
+  {#key `${room.mode}:${roomKey.roomCode}`}
+    <RoomHostBar {room} {roomKey} />
+  {/key}
+{/snippet}
 
 <style>
   :global(.host-tools) {
+    margin-bottom: var(--space-4);
+  }
+
+  .host-tools__solo:has(> :global(*)) {
     margin-bottom: var(--space-4);
   }
 
