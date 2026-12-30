@@ -74,8 +74,19 @@
     align-items: center;
     gap: var(--space-3);
     min-height: var(--space-14);
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    border-radius: var(--card-radius);
+    background: var(--material-bar);
+    -webkit-backdrop-filter: var(--material-blur);
+    backdrop-filter: var(--material-blur);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .room-band {
+      background: var(--color-background);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   .room-band__text {

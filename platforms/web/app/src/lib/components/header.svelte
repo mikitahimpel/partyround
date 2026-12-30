@@ -139,9 +139,9 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: color-mix(in oklch, var(--color-background) 82%, transparent);
-    border-bottom: 1px solid var(--color-border);
-    backdrop-filter: blur(16px) saturate(160%);
+    background: var(--material-bar);
+    -webkit-backdrop-filter: var(--material-blur);
+    backdrop-filter: var(--material-blur);
   }
 
   @media (prefers-reduced-transparency: reduce) {
@@ -157,7 +157,7 @@
     justify-content: space-between;
     gap: var(--space-4);
     width: min(100%, calc(var(--page-width) + 2 * var(--page-gutter)));
-    height: var(--space-14);
+    height: var(--app-header-height, var(--space-14));
     margin-inline: auto;
     padding-inline: var(--page-gutter);
   }

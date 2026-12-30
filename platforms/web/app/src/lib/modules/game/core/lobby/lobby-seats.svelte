@@ -13,6 +13,21 @@
 
   let { seats, open }: Props = $props();
 
+  /** A desk fits four capsules in a row, a phone two. */
+  const WIDE_ROW = 4;
+  const PHONE_ROW = 2;
+
+  // Rows as even as the count allows: nine seats stand three by three, not four, four and one;
+  // a row that still comes out short is centred.
+  function evenColumns(count: number, most: number) {
+    const rows = Math.max(1, Math.ceil(count / most));
+    return Math.max(1, Math.ceil(count / rows));
+  }
+
+  const players = $derived(seats.filter((seat) => seat._tag === "Player").length);
+  const wideColumns = $derived(evenColumns(seats.length, WIDE_ROW));
+  const phoneColumns = $derived(evenColumns(players, PHONE_ROW));
+
   // A host who only presents is never ready or waiting, so a screen reader names their role.
   function seatLabel(seat: LobbyPlayer) {
     const name = { name: seat.name };
@@ -24,7 +39,7 @@
 <!-- The TV's seat pills: a player's token and name on a raised capsule, an open seat a dim
      capsule waiting for someone. On a phone the open seats give way to a line, so the table
      stays two rows. -->
-<ul class="seats">
+<ul class="seats" style:--wide-columns={wideColumns} style:--phone-columns={phoneColumns}>
   {#each seats as seat (seat._tag === "Player" ? seat.playerId : `open-${seat.index}`)}
     {#if seat._tag === "Player"}
       <li class="seat" aria-label={seatLabel(seat)} in:enter>
@@ -60,9 +75,12 @@
 
 <style>
   .seats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2_5);
+    --seat-columns: var(--phone-columns);
+    --seat-gap: var(--space-2_5);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--seat-gap);
     width: 100%;
     margin: 0;
     padding: 0;
@@ -70,6 +88,8 @@
   }
 
   .seat {
+    flex: 0 0
+      calc((100% - (var(--seat-columns) - 1) * var(--seat-gap)) / var(--seat-columns));
     display: flex;
     align-items: center;
     gap: var(--space-2_5);
@@ -155,8 +175,8 @@
 
   @media (min-width: 768px) {
     .seats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-3);
+      --seat-columns: var(--wide-columns);
+      --seat-gap: var(--space-3);
     }
 
     .seat--open {

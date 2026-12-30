@@ -90,6 +90,7 @@
   @media (max-width: 767px) {
     :global(.lobby-bar) {
       flex-wrap: wrap;
+      padding: var(--space-3);
     }
 
     :global(.lobby-bar .action-bar__secondary) {
