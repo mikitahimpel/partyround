@@ -14,7 +14,7 @@ import { routesFor, selectRoutes, type StageData } from "./routes.ts";
 import { startStage, startWeb } from "./servers.ts";
 
 /**
- * pnpm --filter @partyround/web-visual-audit audit [options]
+ * pnpm --filter @partyround/web-visual-audit run audit [options]
  *
  *   --only <a,b>           routes whose id contains one of these
  *   --changed-since <ref>  routes the files changed since <ref> can reach (local runs)

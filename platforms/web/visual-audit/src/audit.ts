@@ -359,6 +359,21 @@ const skeletonFindings = (layouts: ReadonlyMap<string, Layout>): Array<Finding> 
     ),
   );
 
+// A page the audit could not open or measure fails as that page, not the whole run.
+const recordFailure = (visit: Visit, width: number, result: VisitResult) => (error: AuditFailed) =>
+  Effect.sync(() => {
+    result.findings.push({
+      route: visit.route.id,
+      rule: "page-error",
+      element: "html",
+      detail: error.message.slice(0, 200),
+      locale: visit.locale,
+      width,
+      theme: "light",
+      box: { x: 0, y: 0, width: 0, height: 0 },
+    });
+  });
+
 /** Opens every route in both languages on phones and a desktop, in both themes. */
 export const runAudit = (input: AuditInput) =>
   Effect.acquireUseRelease(
@@ -395,8 +410,12 @@ export const runAudit = (input: AuditInput) =>
             Effect.gen(function* () {
               const phone = yield* contextFor("phone", visit.route.signedIn, visit.locale);
               const desktop = yield* contextFor("desktop", visit.route.signedIn, visit.locale);
-              yield* auditOnDevice(phone, visit, PHONE_WIDTHS, input, result);
-              yield* auditOnDevice(desktop, visit, [DESKTOP_WIDTH], input, result);
+              yield* auditOnDevice(phone, visit, PHONE_WIDTHS, input, result).pipe(
+                Effect.catchTag("AuditFailed", recordFailure(visit, PHONE_WIDTHS[0], result)),
+              );
+              yield* auditOnDevice(desktop, visit, [DESKTOP_WIDTH], input, result).pipe(
+                Effect.catchTag("AuditFailed", recordFailure(visit, DESKTOP_WIDTH, result)),
+              );
             }),
           { concurrency: CONCURRENCY, discard: true },
         );

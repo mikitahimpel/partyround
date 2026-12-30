@@ -252,6 +252,7 @@ export const measurePage = (): Measured => {
         required: capsule ? curveInset(radius, edgeDistance) : blockInset(radius, cardPadding),
       };
     });
+    if (lines.length === 0) continue;
     const tightest = lines.reduce((a, b) => (b.inset - b.required < a.inset - a.required ? b : a));
     const { inset, required } = tightest;
     if (inset < required - TOLERANCE) {

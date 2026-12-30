@@ -67,7 +67,7 @@ jobs:
         run: pnpm --filter @partyround/web-visual-audit exec playwright install --with-deps chromium
 
       - name: Audit
-        run: pnpm --filter @partyround/web-visual-audit audit
+        run: pnpm --filter @partyround/web-visual-audit run audit
 
       - name: Upload screenshots and report
         if: always()

@@ -43,10 +43,10 @@ Heavy (workerd, Vite and Chromium): only through maitred, and only for the pages
 reaches.
 
 ```sh
-maitred run partyround -- pnpm --filter @partyround/web-visual-audit audit --changed-since origin/next
-maitred run partyround -- pnpm --filter @partyround/web-visual-audit audit --only dev/room/quiz
+maitred run partyround -- pnpm --filter @partyround/web-visual-audit run audit --changed-since origin/next
+maitred run partyround -- pnpm --filter @partyround/web-visual-audit run audit --only dev/room/quiz
 ```
 
 `--base-url http://localhost:5173` audits a dev server already running (public and `/dev`
 pages only). After fixing problems, rewrite the baseline with
-`pnpm --filter @partyround/web-visual-audit baseline` (a full run) so fixed entries leave it.
+`pnpm --filter @partyround/web-visual-audit run baseline` (a full run) so fixed entries leave it.
