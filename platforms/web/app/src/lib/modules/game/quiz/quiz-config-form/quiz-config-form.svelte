@@ -5,12 +5,13 @@
   import { generateQuizAtom } from "@partyround/client-session";
   import * as Card from "@partyround/ui/card";
   import { SegmentedControl } from "@partyround/ui/segmented-control";
-  import type { QuizConfig, QuizQuestion, QuizTeamMode } from "@partyround/schema";
+  import type { QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import QuizChatPanel from "../quiz-chat-panel/quiz-chat-panel.svelte";
   import QuizPreview from "../quiz-preview/quiz-preview.svelte";
   import ConfigFields from "./config-fields.svelte";
   import type { QuizCategory, QuizDifficulty } from "./quiz-config-options";
+  import { chatConfigOf, quizConfigOf } from "./quiz-setup-config";
 
   type Props = {
     roomCode: string;
@@ -36,22 +37,14 @@
     { value: "chat", label: m.game_quiz_chat_tab_chat() },
   ];
 
-  function buildConfig(): QuizConfig {
-    return {
-      primaryTheme: primaryTheme.trim(),
-      category,
-      difficulty,
-      teamMode,
-      questionCount,
-    };
-  }
+  const draft = $derived({ primaryTheme, category, difficulty, questionCount, teamMode });
 
   const generate = useAtomAction(generateQuizAtom);
 
   async function generatePreview() {
     const exit = await generate.trigger({
       params: { code: roomCode },
-      payload: { config: buildConfig() },
+      payload: { config: quizConfigOf(draft) },
     });
     if (Exit.isSuccess(exit)) previewQuestions = exit.value.questions;
   }
@@ -121,7 +114,7 @@
       <Card.Content class="quiz-setup__chat-content">
         <QuizChatPanel
           {roomCode}
-          config={buildConfig()}
+          config={chatConfigOf(draft)}
           currentQuestions={previewQuestions}
           onQuestions={handleChatQuestions}
         />

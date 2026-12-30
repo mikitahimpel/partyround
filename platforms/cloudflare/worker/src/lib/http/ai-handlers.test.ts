@@ -109,6 +109,25 @@ describe("POST /rooms/:code/quiz-chat", () => {
     }),
   );
 
+  // The web client encodes the settings it leaves out as null.
+  it.effect("accepts a chat that sends no settings yet", () =>
+    Effect.gen(function* () {
+      const messages = [{ role: "user", content: "Something about American cinema" }];
+      const body = { messages, config: null, currentQuestions: null };
+      const answer = yield* makeTestApi()(post("quiz-chat", body));
+      expect(answer).toEqual({ status: 200, body: { reply: "Done" } });
+    }),
+  );
+
+  it.effect("rejects a chat whose settings have no theme", () =>
+    Effect.gen(function* () {
+      const messages = [{ role: "user", content: "a?" }];
+      const config = { ...quizConfig, primaryTheme: "" };
+      const answer = yield* makeTestApi()(post("quiz-chat", { messages, config }));
+      expect(answer.status).toBe(400);
+    }),
+  );
+
   it.effect("rejects an excessive chat history", () =>
     Effect.gen(function* () {
       const messages = Array.from({ length: 21 }, () => ({ role: "user", content: "hi" }));
