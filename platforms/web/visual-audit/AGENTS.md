@@ -23,7 +23,8 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `row-plate`             | a row (list item, `Row`, or a row-tall line of text) in a surface draws a plate   |
 | `bare-text-action`      | a link or button is bare text (no fill, shadow, edge, underline or icon); nav,    |
 |                         | footer, menus, the logo and the parts of a segmented control are left alone       |
-| `bare-status-in-bar`    | bare status text floats among an action bar's controls ("waiting for 1 more")     |
+| `bare-status-in-bar`    | status text ("waiting for 1 more") beside actions is not part of one material     |
+|                         | bar, leading the buttons on their line; bare status next to buttons on the page   |
 | `field-lookalike`       | something that takes no input draws the field well                                |
 | `surface-in-surface`    | a card-elevated element sits inside another                                       |
 | `skeleton-shift`        | a skeleton's `main` columns differ in x or width from the page it stands in for   |
@@ -49,6 +50,12 @@ reaches.
 maitred run partyround -- pnpm --filter @partyround/web-visual-audit run audit --changed-since origin/next
 maitred run partyround -- pnpm --filter @partyround/web-visual-audit run audit --only dev/room/quiz
 ```
+
+Text runs a pixel or two wider in Chromium on Linux (CI) than on macOS, so a finding on the edge
+of a rule can show in one and not the other. Recount the baseline from CI, not the Mac: every run
+writes the baseline it would produce to `report/baseline.json` in the `visual-audit` artifact;
+copy that over `baseline.json`
+(`gh run download <run> -n visual-audit -D /tmp/va && cp /tmp/va/baseline.json …`).
 
 `--base-url http://localhost:5173` audits a dev server already running (public and `/dev`
 pages only). After fixing problems, rewrite the baseline with

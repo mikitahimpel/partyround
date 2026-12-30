@@ -431,17 +431,61 @@ export const measurePage = (): Measured => {
     if (isProse(element) || !looksBare(element)) continue;
     push("bare-text-action", element, `"${(element.textContent ?? "").trim().slice(0, 40)}"`);
   }
-  for (const bar of all.filter((e) => e.matches('[data-slot="action-bar"]'))) {
-    for (const element of bar.querySelectorAll("*")) {
-      const leaf = element.children.length === 0 && isVisible(element);
-      if (!leaf || element.closest(ACTION) !== null || !looksBare(element)) continue;
-      if (element.closest("[data-slot]") !== bar) continue;
-      // Not an action: a status floating among the bar's controls, which the owner counts as
-      // crooked ("waiting for 1 more player").
+  // A status beside actions ("waiting for 1 more player") belongs to one bar: allowed only when
+  // the bar is a single material surface and the status is part of it, leading the buttons and
+  // centred on their line. Status text with no backing, next to buttons on the page, fails.
+  const statusText = (element: Element): string => (element.textContent ?? "").trim();
+  const isStatus = (element: Element): boolean =>
+    element.children.length === 0 &&
+    isVisible(element) &&
+    element.closest(`${ACTION}, label, h1, h2, h3, h4, h5, h6`) === null &&
+    looksBare(element);
+  const centreY = (element: Element): number => {
+    const rect = element.getBoundingClientRect();
+    return rect.top + rect.height / 2;
+  };
+  const isMaterial = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const backdrop = style.backdropFilter !== "none" && style.backdropFilter !== "";
+    return isBox(element) || backdrop;
+  };
+  const bars = all.filter((e) => e.matches('[data-slot="action-bar"]'));
+  for (const bar of bars) {
+    const buttons = controls.filter((control) => bar.contains(control));
+    const firstButtonLeft = Math.min(...buttons.map((b) => b.getBoundingClientRect().left));
+    for (const element of [...bar.querySelectorAll("*")].filter(isStatus)) {
+      const leads = element.getBoundingClientRect().right <= firstButtonLeft + TOLERANCE;
+      const onLine = buttons.some(
+        (button) => Math.abs(centreY(button) - centreY(element)) <= ALIGNMENT_TOLERANCE,
+      );
+      if (isMaterial(bar) && leads && onLine) continue;
+      const why = !isMaterial(bar)
+        ? "the bar has no surface"
+        : !leads
+          ? "not leading the buttons"
+          : "off the buttons' line";
+      push("bare-status-in-bar", element, `"${statusText(element).slice(0, 40)}": ${why}`);
+    }
+  }
+  for (const element of all.filter(isStatus)) {
+    if (bars.some((bar) => bar.contains(element)) || nearestBox(element) !== null) continue;
+    // A page header's subtitle and a catalog's specimen label describe, they don't report.
+    if (element.closest("header, .specimen") !== null) continue;
+    const rect = element.getBoundingClientRect();
+    // Beside a button in the same row of actions: one parent holds both.
+    const row = element.parentElement;
+    const beside = controls.some((control) => {
+      const other = control.getBoundingClientRect();
+      const gap = Math.max(other.left - rect.right, rect.left - other.right);
+      const sameLine = Math.abs(centreY(control) - centreY(element)) <= other.height / 2;
+      const sameRow = row !== null && control.parentElement === row;
+      return gap >= 0 && gap <= NEIGHBOUR_GAP && sameLine && sameRow;
+    });
+    if (beside) {
       push(
         "bare-status-in-bar",
         element,
-        `"${(element.textContent ?? "").trim().slice(0, 40)}" in an action bar`,
+        `"${statusText(element).slice(0, 40)}": beside buttons with no bar under it`,
       );
     }
   }
