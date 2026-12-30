@@ -45,7 +45,7 @@
     <p>{m.display_link_guest()}</p>
     <div class="link-tv__actions">
       <Button href={localeHref(buildAuthPageHref("/signup", returnTo))}>{m.display_link_guest_signup()}</Button>
-      <Button variant="ghost" href={localeHref(buildAuthPageHref("/login", returnTo))}>
+      <Button variant="secondary" href={localeHref(buildAuthPageHref("/login", returnTo))}>
         {m.display_link_guest_login()}
       </Button>
     </div>
@@ -78,7 +78,7 @@
         <Button type="submit" disabled={code === null || link.isRunning}>
           {m.display_link_confirm()}
         </Button>
-        <Button variant="ghost" href={DASHBOARD}>{m.display_link_cancel()}</Button>
+        <Button variant="secondary" href={DASHBOARD}>{m.display_link_cancel()}</Button>
       </div>
     </form>
   {/if}

@@ -148,6 +148,11 @@
     gap: 0;
     margin-inline: calc(-1 * var(--card-padding));
   }
+  /* A list's rows bring their own side padding; its empty or failed state, a row too, takes the
+     card's, so its icon never lands on the card's edge. */
+  .section__body[data-body="list"] :global([data-slot="empty-state"]) {
+    padding-inline: var(--card-padding);
+  }
   .section__footer {
     display: flex;
     justify-content: flex-end;

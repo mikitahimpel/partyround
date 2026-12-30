@@ -27,7 +27,7 @@
           <Tv class="paired__icon" />
           <span>{m.display_host_screen({ number: index + 1 })}</span>
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             disabled={revoke.isRunning}
             onclick={() => handleRevoke(display.displayId)}
