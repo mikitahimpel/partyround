@@ -10,15 +10,16 @@ import { Option } from "effect";
 import { playingSeats, type Lineup, type Seat } from "../seat";
 import type { RoomState } from "../room/room-state";
 import {
-  HostRoomCommand,
   type HostConfirm,
   type HostControl,
   type HostControls,
+  endStep,
   hostNightStep,
   noHostControls,
   primaryControl,
-  hostRoomStep,
+  resumeStep,
   secondaryControl,
+  startStep,
   waitingOn,
 } from "./host-control";
 
@@ -168,12 +169,7 @@ const lobbyControls = <View>(
   seats: ReadonlyArray<Seat>,
 ): HostControls<never> => {
   if (!hasHostSeat(seats)) return waitingOn(NO_HOST_SEAT);
-  const start = primaryControl(
-    "start",
-    START,
-    hostRoomStep(HostRoomCommand.cases.Start.make({})),
-    startWaiting(seats, input.lineup),
-  );
+  const start = primaryControl("start", START, startStep, startWaiting(seats, input.lineup));
   const night = [
     ...nightWhilePlaying(input.plan, input.gameTitle),
     ...nightBack(input.plan, input.gameTitle),
@@ -181,19 +177,10 @@ const lobbyControls = <View>(
   return { actions: [start, ...night], picks: [], note: null };
 };
 
-const endGame = secondaryControl(
-  "end-game",
-  END_GAME,
-  hostRoomStep(HostRoomCommand.cases.End.make({})),
-  END_CONFIRM,
-);
+const endGame = secondaryControl("end-game", END_GAME, endStep, END_CONFIRM);
 
 // Resuming takes back an End, so it is offered beside whatever the room goes on to.
-const resumeGame = secondaryControl(
-  "resume-game",
-  RESUME_GAME,
-  hostRoomStep(HostRoomCommand.cases.Resume.make({})),
-);
+const resumeGame = secondaryControl("resume-game", RESUME_GAME, resumeStep);
 
 const playingControls = <View>(input: RoomHostInput<View>, view: View): HostControls<unknown> => {
   const game = input.game(view);

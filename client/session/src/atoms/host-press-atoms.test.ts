@@ -1,78 +1,108 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import {
+  endStep,
+  HostPress,
   hostGameStep,
   hostNightStep,
-  hostRoomStep,
-  primaryControl,
-  secondaryControl,
   type HostConfirm,
-  type HostControl,
+  type HostStep,
+  resumeStep,
 } from "@partyround/game-sdk";
-import { HostDialog, pressHostControl, type HostSend } from "./host-press-atoms";
+import type { Localized } from "@partyround/schema";
+import {
+  failureMessage,
+  failureOfRejection,
+  HostDialog,
+  HostSender,
+  HostStepFailure,
+  pressHost,
+} from "./host-press-atoms";
 
-const label = { en: "Label", ru: "Метка" };
-const confirm: HostConfirm = { title: label, message: label, action: label };
-
-const recorder = () => {
-  const sent: Array<string> = [];
-  const send: HostSend<never> = {
-    room: (command) => Effect.sync(() => void sent.push(`room:${command._tag}`)),
-    game: (action) => Effect.sync(() => void sent.push(`game:${String(action)}`)),
-    night: (move) => Effect.sync(() => void sent.push(`night:${move}`)),
-  };
-  return { sent, send };
+const confirm: HostConfirm = {
+  title: { en: "End this game?", ru: "Завершить игру?" },
+  message: { en: "Everyone goes to the results.", ru: "Все перейдут к итогам." },
+  action: { en: "End game", ru: "Завершить игру" },
 };
 
-const dialog = (answer: boolean, asked: Array<string>) =>
-  HostDialog.of({
-    confirm: () =>
-      Effect.sync(() => {
-        asked.push("confirm");
-        return answer;
+// A screen whose dialogs answer from a script and whose sender records every step.
+const screen = (answers: ReadonlyArray<boolean>, failure?: HostStepFailure) => {
+  const sent: Array<HostStep<unknown>> = [];
+  const told: Array<Localized> = [];
+  const asked: Array<HostConfirm> = [];
+  const replies = [...answers];
+  const run = (press: HostPress) =>
+    pressHost(press).pipe(
+      Effect.provideService(HostDialog, {
+        confirm: (question) =>
+          Effect.sync(() => {
+            asked.push(question);
+            return replies.shift() ?? false;
+          }),
+        tell: (_title, message) =>
+          Effect.sync(() => {
+            told.push(message);
+          }),
       }),
-    explain: (message) => Effect.sync(() => void asked.push(`explain:${message.en}`)),
-  });
-
-const press = (control: HostControl<unknown>, send: HostSend<never>, answer = true) => {
-  const asked: Array<string> = [];
-  return pressHostControl(control, send).pipe(
-    Effect.provideService(HostDialog, dialog(answer, asked)),
-    Effect.as(asked),
-  );
+      Effect.provideService(HostSender, {
+        send: (step) =>
+          Effect.suspend(() => {
+            sent.push(step);
+            return failure === undefined ? Effect.void : Effect.fail(failure);
+          }),
+      }),
+    );
+  return { run, sent, told, asked };
 };
 
 describe("pressing a host control", () => {
-  it.effect("sends room and game steps over the socket and the night's moves over HTTP", () =>
+  it.effect("sends room, game and night steps as they are", () =>
     Effect.gen(function* () {
-      const { sent, send } = recorder();
-      yield* press(primaryControl("resume", label, hostRoomStep({ _tag: "Resume" })), send);
-      yield* press(primaryControl("next", label, hostGameStep("NextQuestion")), send);
-      yield* press(primaryControl("back", label, hostNightStep("Previous")), send);
-      expect(sent).toEqual(["room:Resume", "game:NextQuestion", "night:Previous"]);
+      const host = screen([]);
+      const steps = [resumeStep, hostGameStep("NextQuestion"), hostNightStep("Previous")];
+      for (const step of steps) yield* host.run(HostPress.Send({ step }));
+      expect(host.sent).toEqual(steps);
     }),
   );
 
-  it.effect("asks before a risky step and sends nothing when the host cancels", () =>
+  it.effect("sends a risky step only once the system dialog says go ahead", () =>
     Effect.gen(function* () {
-      const { sent, send } = recorder();
-      const end = secondaryControl("end", label, hostRoomStep({ _tag: "End" }), confirm);
-      const cancelled = yield* press(end, send, false);
-      expect(cancelled).toEqual(["confirm"]);
-      expect(sent).toEqual([]);
-      yield* press(end, send, true);
-      expect(sent).toEqual(["room:End"]);
+      const host = screen([false, true]);
+      yield* host.run(HostPress.Confirm({ confirm, step: endStep }));
+      yield* host.run(HostPress.Confirm({ confirm, step: endStep }));
+      expect(host.asked).toEqual([confirm, confirm]);
+      expect(host.sent).toEqual([endStep]);
     }),
   );
 
-  it.effect("explains a waiting step instead of sending it", () =>
+  it.effect("explains a waiting control instead of sending it", () =>
     Effect.gen(function* () {
-      const { sent, send } = recorder();
-      const waiting = { en: "Waiting for 2 players", ru: "Ждём двоих" };
-      const start = primaryControl("start", label, hostRoomStep({ _tag: "Start" }), waiting);
-      const asked = yield* press(start, send);
-      expect(asked).toEqual(["explain:Waiting for 2 players"]);
-      expect(sent).toEqual([]);
+      const host = screen([]);
+      const waiting = { en: "Waiting for 1 player", ru: "Ещё не готовы: 1" };
+      yield* host.run(HostPress.Explain({ message: waiting }));
+      expect(host.sent).toEqual([]);
+      expect(host.told).toEqual([waiting]);
     }),
   );
+
+  it.effect("explains a refusal in the screen's words, not the server's", () =>
+    Effect.gen(function* () {
+      const refused = HostStepFailure.Refused({ reason: "PlayersNotReady" });
+      const host = screen([], refused);
+      yield* host.run(HostPress.Send({ step: endStep }));
+      expect(host.told).toEqual([failureMessage(refused)]);
+      expect(failureMessage(refused).ru).toBe("Ещё не все игроки готовы.");
+      const notHost = failureMessage(HostStepFailure.NotHost({ reason: "NotLinked" }));
+      expect(notHost.ru).toContain("Войдите");
+    }),
+  );
+
+  it("reads a malformed message as a step the game cannot take", () => {
+    expect(failureOfRejection("NotSeated")).toEqual(
+      HostStepFailure.Refused({ reason: "NotSeated" }),
+    );
+    expect(failureOfRejection("MalformedMessage")).toEqual(
+      HostStepFailure.Refused({ reason: "Invalid" }),
+    );
+  });
 });

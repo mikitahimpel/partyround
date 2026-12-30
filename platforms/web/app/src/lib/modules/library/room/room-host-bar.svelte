@@ -35,10 +35,10 @@
   );
   let busy = $state(false);
 
-  // The browser's own alert, Cancel included, and a toast for a step that has to wait.
+  // The browser's own alert, Cancel included, and a toast for a step that waits or was refused.
   const dialog: HostDialogShape = {
     confirm: (confirm) => Effect.sync(() => window.confirm(confirmText(confirm, locale))),
-    explain: (message) => Effect.sync(() => void toast(message[locale])),
+    tell: (_title, message) => Effect.sync(() => void toast(message[locale])),
   };
 
   async function press(control: HostControl<unknown>) {
