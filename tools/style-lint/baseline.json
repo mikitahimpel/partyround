@@ -32,7 +32,6 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
-    "border": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/dashboard/dashboard-stats.svelte": {

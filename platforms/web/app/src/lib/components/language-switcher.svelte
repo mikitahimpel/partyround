@@ -34,7 +34,7 @@
       <Button
         {...props}
         variant="ghost"
-        size="sm"
+        size="chrome"
         aria-label={m.nav_change_language()}
         class="app-topbar__btn"
       >

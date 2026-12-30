@@ -96,8 +96,12 @@
     flex-shrink: 0;
   }
 
+  /* The signal stands as tall as TV beside it: one height for a header bar's controls and
+     badges. */
   .room-band__signal-slot > :global(*) {
     grid-area: 1 / 1;
+    height: var(--chrome-control-height);
+    padding-inline: var(--space-3);
   }
 
   .room-band__signal-slot > :global(.room-band__signal-ghost) {

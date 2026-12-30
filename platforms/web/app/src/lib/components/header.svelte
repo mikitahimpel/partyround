@@ -37,14 +37,14 @@
     </a>
     {#if guest}
       <nav class="app-topbar__nav">
-        <Button variant="ghost" size="sm" href={localeHref("/signup")} class="app-topbar__btn">
+        <Button variant="secondary" size="chrome" href={localeHref("/signup")}>
           {m.nav_create_account()}
         </Button>
         <LanguageSwitcher />
         <span class="app-topbar__divider" aria-hidden="true"></span>
         <Button
           variant="ghost"
-          size="sm"
+          size="chrome"
           onclick={handleLeave}
           aria-label={m.nav_leave_room()}
           class="app-topbar__btn"
@@ -58,7 +58,7 @@
         <PaletteTrigger class="app-topbar__search" />
         <Button
           variant="ghost"
-          size="sm"
+          size="chrome"
           href="/app/dashboard"
           aria-label={m.nav_rooms()}
           class="app-topbar__btn"
@@ -68,7 +68,7 @@
         </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="chrome"
           href="/app/account"
           aria-label={m.nav_account()}
           class="app-topbar__btn"
@@ -80,7 +80,7 @@
         <span class="app-topbar__divider" aria-hidden="true"></span>
         <Button
           variant="ghost"
-          size="sm"
+          size="chrome"
           onclick={handleLogout}
           aria-label={m.nav_sign_out()}
           class="app-topbar__btn"
@@ -94,26 +94,9 @@
 </header>
 
 <style>
-  :global(.app-topbar__btn) {
-    height: var(--space-8) !important;
-    padding-inline: var(--space-2_5) !important;
-    color: var(--color-foreground-muted) !important;
-    font-size: var(--text-callout) !important;
-    gap: var(--space-2) !important;
-  }
-
-  /* A finger needs the 44px every touch control gets (--control-height-md on coarse pointers). */
-  @media (pointer: coarse) {
-    :global(.app-topbar__btn) {
-      height: var(--control-height-md) !important;
-      min-width: var(--control-height-md);
-      justify-content: center;
-    }
-  }
-
-  :global(.app-topbar__btn:hover) {
-    color: var(--color-foreground) !important;
-    background: var(--color-fill) !important;
+  /* Quiet until pointed at: the header's own actions read as tools, not calls to action. */
+  .app-topbar :global(.app-topbar__btn.variant-ghost:not(:hover)) {
+    color: var(--color-foreground-muted);
   }
 
   :global(.app-topbar__icon) {

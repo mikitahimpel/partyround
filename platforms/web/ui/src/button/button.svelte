@@ -10,7 +10,7 @@
     | "ghost"
     | "destructive"
     | "link";
-  export type ButtonSize = "sm" | "default" | "lg" | "icon" | "icon-sm";
+  export type ButtonSize = "sm" | "default" | "lg" | "icon" | "icon-sm" | "chrome";
 
   export type ButtonProps = WithElementRef<HTMLButtonAttributes> &
     WithElementRef<HTMLAnchorAttributes> & {
@@ -189,6 +189,14 @@
   .size-sm {
     --btn-height: var(--control-height-sm);
     gap: var(--space-1_5);
+    padding: 0 var(--space-3);
+    font-size: var(--text-callout);
+  }
+  /* A header bar's control: the chrome height, shared with the triggers and badges beside it. */
+  .size-chrome {
+    --btn-height: var(--chrome-control-height);
+    gap: var(--space-2);
+    min-width: var(--btn-height);
     padding: 0 var(--space-3);
     font-size: var(--text-callout);
   }
