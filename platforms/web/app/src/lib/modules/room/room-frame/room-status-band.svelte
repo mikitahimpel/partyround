@@ -4,6 +4,7 @@
   import { LiveBadge, StatusBadge, type BadgeVariant } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
   import { Mark } from "$lib/components/mark";
+  import { Skeleton } from "@partyround/ui/skeleton";
   import type { RoomSignal } from "../room-session";
 
   type Props = {
@@ -17,6 +18,11 @@
     actions?: Snippet;
     /** The room's game, once the room has loaded. */
     mark?: MarkName;
+    /** The room has not arrived yet: the mark's place is held by a placeholder. */
+    markPending?: boolean;
+    /** Every label the signal can show, so its badge keeps the widest one's width and the
+        actions beside it never move when the room goes from syncing to live. */
+    signalLabels?: ReadonlyArray<string>;
   };
 
   let {
@@ -29,6 +35,8 @@
     statusLabel,
     actions,
     mark,
+    markPending = false,
+    signalLabels = [],
   }: Props = $props();
 
   const SIGNAL_BADGE = {
@@ -42,7 +50,13 @@
 <div class="room-band" aria-label={statusLabel}>
   <BackButton href={backHref} label={backLabel} />
   {#if mark}
-    <Mark name={mark} size="var(--space-8)" />
+    <Mark name={mark} size="var(--room-band-mark)" />
+  {:else if markPending}
+    <Skeleton
+      width="var(--room-band-mark)"
+      height="var(--room-band-mark)"
+      radius="var(--control-radius)"
+    />
   {/if}
   <div class="room-band__text">
     <h1 class="room-band__name" title={name}>{name}</h1>
@@ -59,17 +73,39 @@
   {#if actions}
     <div class="room-band__actions">{@render actions()}</div>
   {/if}
-  {#if signal === "live"}
-    <LiveBadge class="room-band__signal" aria-live="polite">{signalLabel}</LiveBadge>
-  {:else}
-    <StatusBadge variant={SIGNAL_BADGE[signal]} class="room-band__signal" aria-live="polite">
-      {signalLabel}
-    </StatusBadge>
-  {/if}
+  <span class="room-band__signal-slot">
+    {#each signalLabels as label (label)}
+      <StatusBadge class="room-band__signal-ghost" aria-hidden="true">{label}</StatusBadge>
+    {/each}
+    {#if signal === "live"}
+      <LiveBadge class="room-band__signal" aria-live="polite">{signalLabel}</LiveBadge>
+    {:else}
+      <StatusBadge variant={SIGNAL_BADGE[signal]} class="room-band__signal" aria-live="polite">
+        {signalLabel}
+      </StatusBadge>
+    {/if}
+  </span>
 </div>
 
 <style>
+  /* The signal's badges share one cell: the invisible ones hold the widest label's width and
+     the shown one sits at the trailing edge of it. */
+  .room-band__signal-slot {
+    display: grid;
+    justify-items: end;
+    flex-shrink: 0;
+  }
+
+  .room-band__signal-slot > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .room-band__signal-slot > :global(.room-band__signal-ghost) {
+    visibility: hidden;
+  }
+
   .room-band {
+    --room-band-mark: var(--space-8);
     display: flex;
     align-items: center;
     gap: var(--space-3);

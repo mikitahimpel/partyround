@@ -12,7 +12,8 @@ type WhoAmIStatus = "planning" | "playing" | "round-ended" | "finished";
 type QuizStatus = "planning" | "playing" | "round-ended" | "finished";
 
 export type PreviewBody = Data.TaggedEnum<{
-  Loading: {};
+  /** `inGame`: a running room reloading, which loads in the game's layout. */
+  Loading: { readonly inGame: boolean };
   LoadError: {};
   Lobby: { readonly isAdmin: boolean; readonly isStarting: boolean };
   WhoAmI: {
@@ -86,7 +87,14 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     title: "Room loading",
     mode: "Who Am I",
     signal: "syncing",
-    body: PreviewBody.Loading(),
+    body: PreviewBody.Loading({ inGame: false }),
+  },
+  {
+    id: "loading-game",
+    title: "Room loading, game running",
+    mode: "Quiz",
+    signal: "syncing",
+    body: PreviewBody.Loading({ inGame: true }),
   },
   {
     id: "load-error",

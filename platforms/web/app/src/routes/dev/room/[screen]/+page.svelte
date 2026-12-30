@@ -34,7 +34,7 @@
   // The lobby shows the TV in its own card; every other phase keeps it in the band, as the
   // room page does for its host.
   const inLobby = $derived(
-    screen?.body._tag === "Lobby" || screen?.body._tag === "Loading" || false,
+    screen?.body._tag === "Lobby" || (screen?.body._tag === "Loading" && !screen.body.inGame),
   );
 </script>
 
@@ -46,10 +46,11 @@
   {#if screen}
     <RoomFrame
       name="Friday night"
-      mark={inLobby ? undefined : MARKS[screen.mode]}
+      mark={MARKS[screen.mode]}
       meta={[MODE_LABELS[screen.mode](), m.room_layout_players_max({ count: PREVIEW_MAX_PLAYERS })]}
       signal={screen.signal}
       signalLabel={SIGNAL_LABELS[screen.signal]()}
+      signalLabels={Object.values(SIGNAL_LABELS).map((label) => label())}
       stage={inLobby}
       backHref="/dev/room"
       backLabel="All previews"

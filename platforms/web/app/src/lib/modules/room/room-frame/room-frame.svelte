@@ -1,8 +1,9 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { setContext, type Snippet } from "svelte";
   import type { MarkName } from "@partyround/display-model";
   import type { RoomSignal } from "../room-session";
   import RoomStatusBand from "./room-status-band.svelte";
+  import { ROOM_LAYOUT_KEY } from "./room-layout";
 
   type Props = {
     name: string;
@@ -14,12 +15,20 @@
     statusLabel: string;
     actions?: Snippet;
     mark?: MarkName;
+    /** The room has not arrived yet: the mark's place is held by a placeholder. */
+    markPending?: boolean;
+    /** Every label the signal can show, so its badge keeps the widest one's width and the
+        actions beside it never move when the room goes from syncing to live. */
+    signalLabels?: ReadonlyArray<string>;
     /** The lobby's single centred column, which the header lines up with. */
     stage?: boolean;
     children: Snippet;
   };
 
   let { children, stage = false, ...band }: Props = $props();
+
+  // A skeleton anywhere in the room takes the column the loaded phase will have.
+  setContext(ROOM_LAYOUT_KEY, () => (stage ? "stage" : "game"));
 </script>
 
 <div class={["room-page", stage && "is-stage"]}>
