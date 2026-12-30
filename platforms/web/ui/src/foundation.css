@@ -32,6 +32,10 @@
   --card-padding: var(--card-radius);
   --card-gap: var(--space-4);
   --card-nested-radius: calc(var(--card-radius) - var(--space-2));
+  /* A picture or icon tile set near a card's corner, `--card-media-inset` from its edges, keeps
+     the corner concentric: the card's radius less that inset. */
+  --card-media-inset: var(--space-3);
+  --card-media-radius: calc(var(--card-radius) - var(--card-media-inset));
   /* A cream face (a primary button, an answer tile) and the same face held down. */
   --face-elevation: var(--elevation-face);
   --face-elevation-pressed: var(--elevation-pressed);

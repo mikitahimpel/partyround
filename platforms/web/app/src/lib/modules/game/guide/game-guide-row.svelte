@@ -62,7 +62,7 @@
     height: var(--space-11);
     color: var(--color-foreground-muted);
     background: var(--color-fill);
-    border-radius: var(--card-nested-radius);
+    border-radius: var(--card-media-radius);
   }
 
   .guide-row__text {

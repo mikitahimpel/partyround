@@ -47,19 +47,20 @@
 </div>
 
 <style>
+  /* A panel floating in the scene's corner: its own corner concentric with the scene's. */
   .chip {
+    --chip-inset: var(--space-4);
     position: absolute;
-    right: var(--space-4);
-    bottom: var(--space-4);
+    right: var(--chip-inset);
+    bottom: var(--chip-inset);
     display: grid;
     min-width: 12rem;
     gap: var(--space-2);
     padding: var(--space-3_5);
     color: var(--color-foreground);
     background: color-mix(in oklch, var(--color-surface-overlay) 82%, transparent);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--card-nested-radius);
-    box-shadow: var(--shadow-edge), var(--shadow-lg);
+    border-radius: calc(var(--scene-card-radius, var(--card-radius)) - var(--chip-inset));
+    box-shadow: var(--shadow-lg);
     backdrop-filter: blur(20px) saturate(160%);
   }
 
@@ -108,8 +109,7 @@
 
   @media (max-width: 479px) {
     .chip {
-      right: var(--space-3);
-      bottom: var(--space-3);
+      --chip-inset: var(--space-3);
       min-width: 0;
       padding: var(--space-2_5) var(--space-3);
     }
