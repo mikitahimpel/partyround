@@ -104,6 +104,11 @@ style outside `@partyround/ui`; no Tailwind size, colour, edge or shadow utility
 `tools/style-lint/baseline.json`; a new one fails, and after a fix run
 `pnpm --filter @partyround/style-lint baseline` so the count goes down with the code.
 
+One surface per level, by construction: a card `Section` inside another draws no surface of its
+own (it renders as a part, `data-variant="part"`), so groups inside a card are told apart by
+headings and rhythm. Lines in a card are `Row`s; a value shown is a `Value`, never a field
+lookalike; a chat field is a `Composer`; textareas grow with their text, with no resize handle.
+
 `app.css` is reserved for:
 
 - Element resets (`*`, `html`, `body`, form controls, links)

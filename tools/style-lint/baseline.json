@@ -263,9 +263,6 @@
   "platforms/web/app/src/lib/modules/library/ai-guide.svelte": {
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/library/editor/board-fields.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/library/editor/image-slot.svelte": {
     "border": 1,
     "focus-ring": 2,
