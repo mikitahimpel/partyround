@@ -400,11 +400,8 @@ describe("PackInterviewService", () => {
     });
     return Effect.gen(function* () {
       const reply = yield* send(turn({ gameId: "board", locale: "ru" }));
-      expect(reply.brief.entries[4]).toEqual({
-        _tag: "Decided",
-        topic: "length",
-        value: { _tag: "Size", count: 51 },
-      });
+      // A fixed size is nothing to settle: the brief has no length, whatever the model wrote.
+      expect(reply.brief.entries.map((entry) => entry.topic)).not.toContain("length");
       expect(reply.brief.asking).toBeUndefined();
       expect(model.prompts[0]).toContain("«Табло»");
       expect(model.prompts[0]).toContain("never a quiz or «викторина»");

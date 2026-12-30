@@ -137,6 +137,12 @@ export const BriefTopic = Schema.Literals(["players", "theme", "language", "diff
 export type BriefTopic = typeof BriefTopic.Type;
 export const BRIEF_TOPICS = BriefTopic.literals;
 
+/** The topics an interview settles for a game: a game of one fixed size has no length to ask. */
+export const briefTopicsFor = (gameId: GameModeId): ReadonlyArray<BriefTopic> =>
+  contents[gameId].fixedSize === undefined
+    ? BRIEF_TOPICS
+    : BRIEF_TOPICS.filter((topic) => topic !== "length");
+
 const BRIEF_WORDS_MAX = 80;
 // The largest pack a host may ask for in the interview, past any game's own limit.
 const BRIEF_SIZE_MAX = 200;
