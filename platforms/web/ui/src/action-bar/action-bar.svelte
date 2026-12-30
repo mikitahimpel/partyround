@@ -35,13 +35,13 @@
   }
   /* The bar is a translucent material running to the window edges while its content stays on
      the column, so the buttons line up with the fields. Content fades in under its top edge
-     instead of meeting a hairline. Inset past the column on both sides, clipped to the window by
-     the page, so it adds no horizontal scroll. */
+     instead of meeting a hairline. Pages centre their column, so reaching half the window to
+     each side of the bar's centre spans exactly the window: wider would scroll sideways. */
   .action-bar::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: calc(-1 * var(--space-6)) -100vmax 0;
+    inset: calc(-1 * var(--space-6)) calc(50% - 50vw) 0;
     background: var(--material-bar);
     -webkit-backdrop-filter: var(--material-blur);
     backdrop-filter: var(--material-blur);
