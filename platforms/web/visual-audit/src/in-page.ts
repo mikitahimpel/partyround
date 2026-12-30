@@ -230,7 +230,7 @@ export const measurePage = (): Measured => {
     return null;
   };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const textByBox = new Map<Element, Array<DOMRect>>();
+  const textByBox = new Map<Element, Array<{ rect: DOMRect; text: string }>>();
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if ((node.textContent ?? "").trim() === "") continue;
     const parent = node.parentElement;
@@ -239,7 +239,26 @@ export const measurePage = (): Measured => {
     if (box === null) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
-    const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+    const text = (node.textContent ?? "").trim().slice(0, 30);
+    // Text cut off by an ellipsis or a clipping ancestor is measured where it shows.
+    let clipLeft = -Infinity;
+    let clipRight = Infinity;
+    for (let element: Element | null = parent; element !== null; element = element.parentElement) {
+      if (getComputedStyle(element).overflowX !== "visible") {
+        const bounds = element.getBoundingClientRect();
+        clipLeft = Math.max(clipLeft, bounds.left);
+        clipRight = Math.min(clipRight, bounds.right);
+      }
+      if (element === box) break;
+    }
+    const rects = [...range.getClientRects()]
+      .map((line) => {
+        const left = Math.max(line.left, clipLeft);
+        const right = Math.min(line.right, clipRight);
+        return new DOMRect(left, line.top, right - left, line.height);
+      })
+      .filter((rect) => rect.width > 0)
+      .map((rect) => ({ rect, text }));
     textByBox.set(box, [...(textByBox.get(box) ?? []), ...rects]);
   }
   for (const [box, rects] of textByBox) {
@@ -253,23 +272,27 @@ export const measurePage = (): Measured => {
     const circle = Math.abs(rect.width - rect.height) <= TOLERANCE && capsule;
     if (circle && (box.textContent ?? "").trim().length <= GLYPH_LENGTH) continue;
     // The tightest text line: its clearance from the side and the clearance it needs there.
-    const lines = rects.map((text) => {
-      const edgeDistance = Math.min(text.top - rect.top, rect.bottom - text.bottom);
+    const lines = rects.map(({ rect: line, text }) => {
+      const edgeDistance = Math.min(line.top - rect.top, rect.bottom - line.bottom);
+      const left = line.left - rect.left;
+      const right = rect.right - line.right;
       return {
-        inset: Math.min(text.left - rect.left, rect.right - text.right),
+        text,
+        side: left <= right ? "left" : "right",
+        inset: Math.min(left, right),
         required: capsule ? curveInset(radius, edgeDistance) : blockInset(radius, cardPadding),
       };
     });
     if (lines.length === 0) continue;
     const tightest = lines.reduce((a, b) => (b.inset - b.required < a.inset - a.required ? b : a));
-    const { inset, required } = tightest;
+    const { inset, required, text, side } = tightest;
     if (inset < required - TOLERANCE) {
       push(
         "text-inset",
         box,
         [
-          `text ${Math.round(inset)}px from a ${Math.round(radius)}px curve,`,
-          `needs ${Math.round(required)}px`,
+          `text ${inset.toFixed(1)}px from a ${Math.round(radius)}px curve,`,
+          `needs ${Math.round(required)}px ("${text}", ${side})`,
         ].join(" "),
       );
     }

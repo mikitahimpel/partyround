@@ -35,6 +35,8 @@ const NAVIGATION_TIMEOUT_MS = 60_000;
 // The width the focus walk runs at: the phone most people hold.
 const FOCUS_WIDTH = 390;
 const REFERENCE_WIDTH = 390;
+// The family `--font-sans` names first; every page is set in it.
+const APP_FONT = "Inter Variable";
 // JPEG at this quality keeps a full page readable at a fraction of a PNG's size.
 const SCREENSHOT_QUALITY = 70;
 const LOCALE_COOKIE = "PARAGLIDE_LOCALE";
@@ -276,6 +278,13 @@ const auditOnDevice = (
         }
         if ((yield* readText) === "") {
           result.findings.push(pageError(`blank page at ${page.url()}`));
+        }
+        // Measurements in a fallback font differ from the real page's by a pixel or two.
+        const fontLoaded = yield* attempt("check the font", () =>
+          page.evaluate((family) => document.fonts.check(`16px "${family}"`), APP_FONT),
+        );
+        if (!fontLoaded) {
+          result.findings.push(pageError(`${APP_FONT} did not load`));
         }
 
         for (const width of widths) {
