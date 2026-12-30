@@ -142,3 +142,13 @@ html {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Read by screen readers, invisible on screen: a label the layout already says another way. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

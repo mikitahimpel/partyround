@@ -7,11 +7,11 @@
      the reply on the left with the saved pack attached to it. -->
 <figure class="claude-scene" aria-label={m.claude_hero_title()}>
   <div class="claude-scene__bubble is-you">
-    <span class="claude-scene__author">{m.claude_scene_you()}:</span>
+    <span class="visually-hidden">{m.claude_scene_you()}:</span>
     <p>{m.claude_scene_request()}</p>
   </div>
   <div class="claude-scene__bubble is-claude">
-    <span class="claude-scene__author">{m.claude_scene_claude()}:</span>
+    <span class="visually-hidden">{m.claude_scene_claude()}:</span>
     <p>{m.claude_scene_reply()}</p>
     <div class="claude-scene__attachment">
       <Mark name="quiz" size="var(--space-8)" />
@@ -51,15 +51,6 @@
     border-radius: var(--bubble-radius);
   }
 
-  /* The sides already say who speaks; the names stay for screen readers only. */
-  .claude-scene__author {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 
   .claude-scene__bubble p {
     margin: 0;
