@@ -26,8 +26,11 @@
 <style>
   /* The one surface of the scene; the bubbles are fills on it, never cards of their own. */
   .claude-scene {
-    --bubble-padding: var(--space-4);
-    --bubble-radius: var(--radius-field);
+    /* A bubble is a row on the scene's card; its padding is never under its radius. */
+    --bubble-padding: var(--space-5);
+    --bubble-radius: var(--card-nested-radius);
+    /* The attachment's corner follows the bubble's, a step tighter. */
+    --attachment-radius: calc(var(--bubble-radius) - var(--space-2));
     display: grid;
     gap: var(--space-3);
     margin: 0;
@@ -83,7 +86,7 @@
     align-items: center;
     padding: var(--space-3);
     background: var(--color-fill);
-    border-radius: var(--radius-lg);
+    border-radius: var(--attachment-radius);
   }
 
   .claude-scene__attachment-text {
