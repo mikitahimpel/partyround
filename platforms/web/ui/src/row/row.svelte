@@ -177,4 +177,11 @@
     align-items: center;
     gap: var(--space-2);
   }
+
+  /* Badges beside the row's small buttons take their height, so the trailing edge is one line
+     of controls. */
+  .row__trailing > :global([data-slot="badge"]) {
+    height: var(--control-height-sm);
+    padding-inline: var(--space-3);
+  }
 </style>

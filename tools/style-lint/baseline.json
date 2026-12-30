@@ -246,15 +246,10 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/landing/cards/live-room-chip.svelte": {
-    "border": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/landing/cards/mode-card.svelte": {
     "border": 2
-  },
-  "platforms/web/app/src/lib/modules/landing/cards/scene-card.svelte": {
-    "border": 1,
-    "primitive-radius": 1
   },
   "platforms/web/app/src/lib/modules/landing/cta-band.svelte": {
     "border": 1

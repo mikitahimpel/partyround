@@ -70,7 +70,7 @@
     display: grid;
     align-content: start;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-3) var(--space-5);
+    padding: var(--card-media-inset) var(--card-media-inset) var(--space-5);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
@@ -82,7 +82,7 @@
     margin-bottom: var(--space-3);
     overflow: hidden;
     background: var(--color-stage);
-    border-radius: var(--card-nested-radius);
+    border-radius: var(--card-media-radius);
   }
 
   .how-it-plays__media picture {
