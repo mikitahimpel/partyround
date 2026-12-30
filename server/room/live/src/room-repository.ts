@@ -1,8 +1,8 @@
 import { Context, Effect, Layer, Option, Schema } from "effect";
 import { Database } from "@partyround/server-db";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { room } from "@partyround/server-db/schema/room";
-import { RoomPlan, type Room, type GameModeId, type RoomSettings } from "@partyround/schema";
+import { GameModeId, RoomPlan, type Room, type RoomSettings } from "@partyround/schema";
 
 export type RoomInsert = {
   id: string;
@@ -34,7 +34,14 @@ const planOf = (stored: unknown) => Option.getOrUndefined(decodePlan(stored));
 
 const withPlan = (plan: RoomPlan | undefined) => (plan === undefined ? {} : { plan });
 
-const mapRow = (row: typeof room.$inferSelect): Room => ({
+type RoomRow = typeof room.$inferSelect;
+
+const isOfferedGame = Schema.is(GameModeId);
+
+// Rooms of a game the app no longer offers stay in the table untouched and read as missing.
+const isOffered = (row: RoomRow) => isOfferedGame(row.mode);
+
+const mapRow = (row: RoomRow): Room => ({
   id: row.id,
   code: row.code,
   name: row.name,
@@ -65,21 +72,23 @@ export class RoomRepository extends Context.Service<RoomRepository>()("RoomRepos
     const findByCode = Effect.fn("RoomRepository.findByCode")(function* (code: string) {
       return yield* database.use(async (db) => {
         const rows = await db.select().from(room).where(eq(room.code, code));
-        return rows[0] ? mapRow(rows[0]) : undefined;
+        const [found] = rows.filter(isOffered);
+        return found ? mapRow(found) : undefined;
       });
     });
 
     const findByCreatedBy = Effect.fn("RoomRepository.findByCreatedBy")(function* (userId: string) {
       return yield* database.use(async (db) => {
         const rows = await db.select().from(room).where(eq(room.createdBy, userId));
-        return rows.map(mapRow);
+        return rows.filter(isOffered).map(mapRow);
       });
     });
 
     const update = Effect.fn("RoomRepository.update")(function* (code: string, values: RoomUpdate) {
       return yield* database.use(async (db) => {
         const updateData: Record<string, unknown> = { ...values, updatedAt: new Date() };
-        const [row] = await db.update(room).set(updateData).where(eq(room.code, code)).returning();
+        const offered = and(eq(room.code, code), inArray(room.mode, [...GameModeId.literals]));
+        const [row] = await db.update(room).set(updateData).where(offered).returning();
         return row ? mapRow(row) : undefined;
       });
     });

@@ -9,7 +9,7 @@ import {
   TEST_WEB,
 } from "../../../test-support/mcp-harness";
 import { otherUser, owner } from "../../../test-support/fixtures";
-import { deckPack, fridayNight, quizPack, rolesPack } from "@partyround/server-library/testing";
+import { boardPack, fridayNight, quizPack, rolesPack } from "@partyround/server-library/testing";
 import { LIBRARY_READ_SCOPE } from "@partyround/protocol-auth";
 
 const OWNER = principal(owner.id);
@@ -39,7 +39,7 @@ const callerOf =
 // Each test gets a fresh library seeded with the owner's three packs and one night.
 const asUsers = <A, E>(run: (owner: Call, other: Call) => Effect.Effect<A, E>) =>
   Effect.gen(function* () {
-    const library = mcpLibrary([rolesPack, quizPack, deckPack], [fridayNight]);
+    const library = mcpLibrary([rolesPack, quizPack, boardPack], [fridayNight]);
     const ownerClient = yield* mcpClientFor(OWNER, library);
     const otherClient = yield* mcpClientFor(OTHER, library);
     return yield* run(callerOf(ownerClient), callerOf(otherClient));
@@ -317,7 +317,7 @@ describe("list_game_nights", () => {
           {
             id: fridayNight.id,
             title: "Friday",
-            games: ["quiz", "signal", "who-am-i"],
+            games: ["quiz", "board", "who-am-i"],
             link: `${TEST_WEB}/app/nights/${fridayNight.id}`,
           },
         ]);
@@ -350,10 +350,9 @@ describe("get_game_night", () => {
       Effect.gen(function* () {
         const result = yield* asOwner("get_game_night", { id: fridayNight.id });
         expect(result.data.rounds[1]).toEqual({
-          gameId: "signal",
-          packId: deckPack.id,
-          settings: { cycles: 2 },
-          packLink: `${TEST_WEB}/app/library/${deckPack.id}`,
+          gameId: "board",
+          packId: boardPack.id,
+          packLink: `${TEST_WEB}/app/library/${boardPack.id}`,
         });
       }),
     ),

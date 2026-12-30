@@ -8,7 +8,7 @@ import { createdRoomAtom, roomViewAtom } from "./api-atoms";
 import { sessionConfigAtom } from "./session-config";
 
 const CODE = "ABC123";
-const created = { code: CODE, name: "Friday", mode: "signal", createdBy: "ana" } as unknown as Room;
+const created = { code: CODE, name: "Friday", mode: "board", createdBy: "ana" } as unknown as Room;
 
 // A server that has not answered yet: the room's GET stays pending.
 const pendingFetch: typeof fetch = () => new Promise(() => {});

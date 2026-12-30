@@ -1,13 +1,12 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { GameModeId } from "@partyround/schema";
+  import { offeredGame } from "$lib/modules/game-catalog";
   import { RoomCreateScreen } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
 
   // The form takes these once; editing it does not write back to the address.
   const initialName = page.url.searchParams.get("name") ?? undefined;
-  const queriedMode = page.url.searchParams.get("mode");
-  const initialMode = GameModeId.literals.find((mode) => mode === queriedMode);
+  const initialMode = offeredGame(page.url.searchParams.get("mode"));
 </script>
 
 <svelte:head>

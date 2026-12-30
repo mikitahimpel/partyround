@@ -1,13 +1,7 @@
 import { Context } from "effect";
 import type { GameModeId } from "@partyround/schema";
+import { gamePages } from "@partyround/games";
 import { imagePath } from "@partyround/protocol-images";
-
-// The public page that explains each game in the web app.
-const GAME_PAGES: { readonly [Id in GameModeId]: string } = {
-  "who-am-i": "/who-am-i-game-online",
-  quiz: "/quiz-game-with-friends",
-  signal: "/signal-word-game",
-};
 
 const DASHBOARD_PATH = "/app/dashboard";
 const LIBRARY_PATH = "/app/library";
@@ -39,7 +33,7 @@ export interface PublicOrigins {
 }
 
 export const mcpLinksFor = ({ web, api }: PublicOrigins): McpLinksShape => ({
-  game: (gameId) => `${web}${GAME_PAGES[gameId]}`,
+  game: (gameId) => `${web}${gamePages[gameId]}`,
   dashboard: () => `${web}${DASHBOARD_PATH}`,
   library: () => `${web}${LIBRARY_PATH}`,
   pack: (packId) => `${web}${LIBRARY_PATH}/${encodeURIComponent(packId)}`,

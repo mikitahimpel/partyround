@@ -18,7 +18,7 @@ export interface GameColors {
 }
 
 /** The ids of `@partyround/schema`'s GameModeId; tokens depend on no other package. */
-export type GameColorKey = "who-am-i" | "quiz" | "signal";
+export type GameColorKey = "who-am-i" | "quiz" | "board";
 
 // How far each tone steps from the base, in OKLCH lightness and as a share of its chroma.
 const LIGHT_STEP = 0.11;
@@ -60,7 +60,7 @@ function gameColors(base: Oklch, partner: Oklch): GameColors {
 export const games: Readonly<Record<GameColorKey, GameColors>> = {
   "who-am-i": gameColors(oklch(0.6, 0.085, TEAL_HUE), oklch(0.93, 0.045, CREAM_HUE)),
   quiz: gameColors(oklch(0.63, 0.15, CORAL_HUE), oklch(0.93, 0.045, CREAM_HUE)),
-  signal: gameColors(oklch(0.7, 0.12, OCHRE_HUE), oklch(0.5, 0.075, TEAL_HUE)),
+  board: gameColors(oklch(0.7, 0.12, OCHRE_HUE), oklch(0.5, 0.075, TEAL_HUE)),
 };
 
 /** The metal and the base every game token and the logo share, taken from the props. */

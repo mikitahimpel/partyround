@@ -60,23 +60,23 @@ const inputFor = <Id extends GameModeId>(gameId: Id) =>
 export const PackDraftInput = Schema.Union([
   inputFor("who-am-i"),
   inputFor("quiz"),
-  inputFor("signal"),
+  inputFor("board"),
 ]);
 export type PackDraftInput = typeof PackDraftInput.Type;
 
 // What an author writes, and the JSON file a pack exports to and imports from: the game's own
 // `PackContent` under `content`, picked by `gameId`.
-export const PackDraft = Schema.Union([draftFor("who-am-i"), draftFor("quiz"), draftFor("signal")]);
+export const PackDraft = Schema.Union([draftFor("who-am-i"), draftFor("quiz"), draftFor("board")]);
 export type PackDraft = typeof PackDraft.Type;
 
 export const CreatePackPayload = Schema.Union([
   createFor("who-am-i"),
   createFor("quiz"),
-  createFor("signal"),
+  createFor("board"),
 ]);
 export type CreatePackPayload = typeof CreatePackPayload.Type;
 
-export const Pack = Schema.Union([packFor("who-am-i"), packFor("quiz"), packFor("signal")]);
+export const Pack = Schema.Union([packFor("who-am-i"), packFor("quiz"), packFor("board")]);
 export type Pack = typeof Pack.Type;
 
 export const PackFilter = Schema.Struct({ gameId: Schema.optional(GameModeId) });
@@ -94,7 +94,7 @@ const generatedFor = <Id extends GameModeId>(gameId: Id) => Schema.Struct(conten
 export const GeneratedPack = Schema.Union([
   generatedFor("who-am-i"),
   generatedFor("quiz"),
-  generatedFor("signal"),
+  generatedFor("board"),
 ]);
 export type GeneratedPack = typeof GeneratedPack.Type;
 
@@ -190,11 +190,7 @@ export type GameGuide = typeof GameGuide.Type;
 
 const roundFor = <Id extends GameModeId>(gameId: Id) => Schema.Struct(settingsOf(gameId));
 
-export const NightRound = Schema.Union([
-  roundFor("who-am-i"),
-  roundFor("quiz"),
-  roundFor("signal"),
-]);
+export const NightRound = Schema.Union([roundFor("who-am-i"), roundFor("quiz"), roundFor("board")]);
 export type NightRound = typeof NightRound.Type;
 
 const nightFields = {

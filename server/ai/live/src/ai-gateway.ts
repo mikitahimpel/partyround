@@ -6,7 +6,6 @@ import { QuizChatService } from "./quiz-chat";
 import { hashQuestion, QuizGeneratorService } from "./quiz-generator";
 import { QuizRepository } from "./quiz-repository";
 import { RoleSuggesterService } from "./role-suggester";
-import { SignalDeckGeneratorService } from "./signal-deck-generator";
 
 export const AiGatewayUnavailable = Layer.succeed(AiGateway, { operations: Option.none() });
 
@@ -18,7 +17,6 @@ export const AiGatewayLive = Layer.effect(
     const quizChat = yield* QuizChatService;
     const coverImages = yield* CoverImageService;
     const quizRepository = yield* QuizRepository;
-    const signalDecks = yield* SignalDeckGeneratorService;
     const interviews = yield* PackInterviewService;
 
     const coverFor = (ownerId: string, prompt: string | undefined) =>
@@ -48,7 +46,6 @@ export const AiGatewayLive = Layer.effect(
         suggestRoles: roleSuggester.suggest,
         draftQuiz,
         chat: quizChat.chat,
-        generateSignalDeck: signalDecks.generate,
         interviewPack: interviews.turn,
       }),
     });

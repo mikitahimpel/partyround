@@ -96,8 +96,8 @@ describe("room session machine", () => {
   });
 
   it("stops following the room once it switches game", () => {
-    const switched = server({ _tag: "Switched", mode: "signal" });
+    const switched = server({ _tag: "Switched", mode: "board" });
     const state = run([snapshot(lobby), switched, snapshot(playing), joined]);
-    expect(state.room).toEqual(RoomSessionState.Switched({ mode: "signal" }));
+    expect(state.room).toEqual(RoomSessionState.Switched({ mode: "board" }));
   });
 });

@@ -1,15 +1,8 @@
 import type { RequestHandler } from "./$types";
+import { sitemapRoutes } from "$lib/modules/landing";
 import { baseLocale, locales, localizeHref } from "$lib/paraglide/runtime";
 
-const routes = [
-  { path: "/", priority: "1.0", changefreq: "weekly" },
-  { path: "/online-party-games", priority: "0.9", changefreq: "weekly" },
-  { path: "/who-am-i-game-online", priority: "0.8", changefreq: "weekly" },
-  { path: "/quiz-game-with-friends", priority: "0.8", changefreq: "weekly" },
-  { path: "/signal-word-game", priority: "0.8", changefreq: "weekly" },
-  { path: "/privacy", priority: "0.2", changefreq: "yearly" },
-  { path: "/terms", priority: "0.2", changefreq: "yearly" },
-] as const;
+const routes = sitemapRoutes();
 
 const escapeXml = (value: string) =>
   value

@@ -26,6 +26,7 @@
   import { PairDisplayDialog } from "$lib/modules/display";
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import { currentCredentials, isGuest, renewGuestSession } from "$lib/core";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
@@ -88,9 +89,9 @@
   }
 
   function roomModeLabel(mode: GameModeId | undefined) {
+    if (mode === "board") return boardName();
     if (mode === "quiz") return m.room_layout_mode_quiz();
     if (mode === "who-am-i") return m.room_layout_mode_whoami();
-    if (mode === "signal") return m.room_layout_mode_signal();
     return m.room_layout_mode_loading();
   }
 </script>

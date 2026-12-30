@@ -19,13 +19,13 @@ type Noun = (inputs: { count: number }) => string;
 
 // What a list in a pack holds, named by the key the list sits under; plural per locale.
 const LIST_NOUNS: Record<string, Noun> = {
-  candidates: m.library_noun_candidate,
-  clues: m.library_noun_clue,
   roles: m.library_noun_role,
   questions: m.library_noun_question,
   options: m.library_noun_option,
   correctAnswers: m.library_noun_answer,
   pictures: m.library_noun_picture,
+  themes: m.library_noun_theme,
+  rounds: m.library_noun_round,
 };
 
 const nounFor = (path: IssuePath, count: number) => {
@@ -153,6 +153,9 @@ const SEGMENT_LABELS: Record<string, Label> = {
   theme: m.library_field_theme,
   explanation: m.library_field_explanation,
   image: m.library_field_picture,
+  answer: m.library_field_answer,
+  final: m.library_field_final,
+  special: m.library_field_special,
 };
 
 // A list's label goes with an item's number ("Question 3"); a list as a whole is named by the
@@ -162,13 +165,13 @@ const ITEM_LABELS: Record<string, Label> = {
   roles: m.library_field_role,
   options: m.library_field_option,
   correctAnswers: m.library_field_correct_answer,
-  candidates: m.library_field_candidate,
-  clues: m.library_field_clue,
   pictures: m.library_field_picture,
+  rounds: m.library_field_round,
+  themes: m.library_field_theme,
 };
 
 // Wrappers every pack has; naming them would only add noise.
-const SILENT_SEGMENTS = new Set(["content", "deck"]);
+const SILENT_SEGMENTS = new Set(["content", "set"]);
 
 const labelAt = (path: IssuePath, index: number): string | undefined => {
   const segment = path[index];
@@ -178,7 +181,6 @@ const labelAt = (path: IssuePath, index: number): string | undefined => {
   if (segment in ITEM_LABELS) {
     return typeof next === "number" ? `${ITEM_LABELS[segment]?.()} ${next + 1}` : undefined;
   }
-  if (segment === "title" && path[index - 1] === "deck") return m.library_field_deck_title();
   return SEGMENT_LABELS[segment]?.() ?? undefined;
 };
 

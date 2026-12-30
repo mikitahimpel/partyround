@@ -4,7 +4,7 @@ import { checkNight, emptyNight, formOf, moveRound } from "./night-draft";
 
 const rounds = [
   { key: 0, gameId: "quiz" as const, packId: "p1", topicGrid: true },
-  { key: 1, gameId: "signal" as const, packId: "p2", cycles: 2 },
+  { key: 1, gameId: "board" as const, packId: "p2" },
 ];
 
 describe("night draft", () => {
@@ -16,15 +16,15 @@ describe("night draft", () => {
     expect(Result.isFailure(checked) && checked.failure[0]?.path).toEqual(["rounds", 0]);
   });
 
-  it("sends Signal's turns and the quiz topic grid as round settings", () => {
+  it("sends the quiz topic grid as a round setting and Board's pack alone", () => {
     const night = Result.getOrThrow(checkNight({ ...emptyNight(), title: "Friday", rounds }));
     expect(night.rounds).toEqual([
       { gameId: "quiz", packId: "p1", settings: { topicGrid: true } },
-      { gameId: "signal", packId: "p2", settings: { cycles: 2 } },
+      { gameId: "board", packId: "p2" },
     ]);
     const form = formOf({ ...night, id: "n", ownerId: "o", createdAt: 0, updatedAt: 0 });
     expect(form.rounds[0]).toMatchObject({ gameId: "quiz", topicGrid: true });
-    expect(form.rounds[1]).toMatchObject({ gameId: "signal", cycles: 2 });
+    expect(form.rounds[1]).toMatchObject({ gameId: "board", packId: "p2" });
   });
 
   it("reorders within bounds", () => {

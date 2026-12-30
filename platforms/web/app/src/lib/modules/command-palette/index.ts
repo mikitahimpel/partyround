@@ -14,3 +14,9 @@ export {
   PaletteState,
   transition,
 } from "./palette-machine";
+export {
+  paletteSections,
+  gameCommandId,
+  type PaletteCommand,
+  type PaletteSection,
+} from "./commands";

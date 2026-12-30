@@ -8,7 +8,7 @@
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
   import { packLanguageLabel, packSizeLabel } from "../pack-size";
-  import DeckPlan from "./deck-plan.svelte";
+  import BoardPlan from "./board-plan.svelte";
   import { planContent } from "./plan-content";
   import QuizPlan from "./quiz-plan.svelte";
   import RolesPlan from "./roles-plan.svelte";
@@ -64,7 +64,8 @@
       <p class="plan__hint">{m.library_plan_roles_hint()}</p>
       <RolesPlan content={body.content} />
     {:else}
-      <DeckPlan content={body.content} />
+      <p class="plan__hint">{m.library_plan_board_hint()}</p>
+      <BoardPlan content={body.content} />
     {/if}
   </div>
 

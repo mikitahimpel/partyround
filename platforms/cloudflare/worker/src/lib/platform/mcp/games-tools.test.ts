@@ -14,11 +14,11 @@ describe("list_games", () => {
       const { games } = result.structuredContent as {
         games: Array<{ id: string; players: { min: number }; rules: string; link: string }>;
       };
-      expect(games.map((game) => game.id)).toEqual(["who-am-i", "quiz", "signal"]);
-      const signal = games.find((game) => game.id === "signal");
-      expect(signal?.players.min).toBe(3);
-      expect(signal?.rules).toContain("# Signal");
-      expect(signal?.link).toBe(`${TEST_WEB}/signal-word-game`);
+      expect(games.map((game) => game.id)).toEqual(["who-am-i", "quiz", "board"]);
+      const board = games.find((game) => game.id === "board");
+      expect(board?.players.min).toBe(3);
+      expect(board?.rules).toContain("# Board");
+      expect(board?.link).toBe(`${TEST_WEB}/category-quiz-game`);
     }).pipe(Effect.scoped),
   );
 

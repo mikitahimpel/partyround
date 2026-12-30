@@ -1,38 +1,40 @@
+import { Data } from "effect";
+import type { BoardModel } from "@partyround/game-board";
 import type { QuizModel } from "@partyround/game-quiz";
-import type { SignalModel } from "@partyround/game-signal";
 import type { WhoAmIModel } from "@partyround/game-who-am-i";
 import type { QuizTeamMode } from "@partyround/schema";
 import type { RoomSignal } from "$lib/modules/room";
+import * as board from "./board-fixtures";
 import * as quiz from "./quiz-fixtures";
-import * as signal from "./signal-fixtures";
 import * as whoAmI from "./who-am-i-fixtures";
 
 type WhoAmIStatus = "planning" | "playing" | "round-ended" | "finished";
 type QuizStatus = "planning" | "playing" | "round-ended" | "finished";
 
-export type PreviewBody =
-  | { readonly _tag: "Loading" }
-  | { readonly _tag: "LoadError" }
-  | { readonly _tag: "Lobby"; readonly isAdmin: boolean; readonly isStarting: boolean }
-  | {
-      readonly _tag: "WhoAmI";
-      readonly status: WhoAmIStatus;
-      readonly model: WhoAmIModel;
-      readonly isAdmin: boolean;
-    }
-  | {
-      readonly _tag: "Quiz";
-      readonly status: QuizStatus;
-      readonly model: QuizModel;
-      readonly isAdmin: boolean;
-      readonly teamMode: QuizTeamMode;
-    }
-  | { readonly _tag: "Signal"; readonly model: SignalModel; readonly isHost: boolean };
+export type PreviewBody = Data.TaggedEnum<{
+  Loading: {};
+  LoadError: {};
+  Lobby: { readonly isAdmin: boolean; readonly isStarting: boolean };
+  WhoAmI: {
+    readonly status: WhoAmIStatus;
+    readonly model: WhoAmIModel;
+    readonly isAdmin: boolean;
+  };
+  Quiz: {
+    readonly status: QuizStatus;
+    readonly model: QuizModel;
+    readonly isAdmin: boolean;
+    readonly teamMode: QuizTeamMode;
+  };
+  Board: { readonly model: BoardModel };
+}>;
+
+export const PreviewBody = Data.taggedEnum<PreviewBody>();
 
 export interface PreviewScreen {
   readonly id: string;
   readonly title: string;
-  readonly mode: "Who Am I" | "Quiz" | "Signal";
+  readonly mode: "Who Am I" | "Quiz" | "Board";
   readonly signal: RoomSignal;
   readonly body: PreviewBody;
 }
@@ -48,7 +50,7 @@ const whoAmIScreen = (
   title,
   mode: "Who Am I",
   signal: "live",
-  body: { _tag: "WhoAmI", status, model, isAdmin },
+  body: PreviewBody.WhoAmI({ status, model, isAdmin }),
 });
 
 const quizScreen = (
@@ -62,26 +64,20 @@ const quizScreen = (
   title,
   mode: "Quiz",
   signal: "live",
-  body: {
-    _tag: "Quiz",
+  body: PreviewBody.Quiz({
     status,
     model,
     isAdmin: options.isAdmin ?? true,
     teamMode: options.teamMode ?? "ffa",
-  },
+  }),
 });
 
-const signalScreen = (
-  id: string,
-  title: string,
-  model: SignalModel,
-  isHost = true,
-): PreviewScreen => ({
+const boardScreen = (id: string, title: string, model: BoardModel): PreviewScreen => ({
   id,
   title,
-  mode: "Signal",
+  mode: "Board",
   signal: "live",
-  body: { _tag: "Signal", model, isHost },
+  body: PreviewBody.Board({ model }),
 });
 
 export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
@@ -90,28 +86,28 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     title: "Room loading",
     mode: "Who Am I",
     signal: "syncing",
-    body: { _tag: "Loading" },
+    body: PreviewBody.Loading(),
   },
   {
     id: "load-error",
     title: "Room failed to load",
     mode: "Who Am I",
     signal: "offline",
-    body: { _tag: "LoadError" },
+    body: PreviewBody.LoadError(),
   },
   {
     id: "lobby-host",
     title: "Lobby, host",
     mode: "Who Am I",
     signal: "live",
-    body: { _tag: "Lobby", isAdmin: true, isStarting: false },
+    body: PreviewBody.Lobby({ isAdmin: true, isStarting: false }),
   },
   {
     id: "lobby-guest",
     title: "Lobby, guest",
     mode: "Who Am I",
     signal: "reconnecting",
-    body: { _tag: "Lobby", isAdmin: false, isStarting: false },
+    body: PreviewBody.Lobby({ isAdmin: false, isStarting: false }),
   },
   whoAmIScreen("whoami-writing", "Who Am I: write a role", "planning", whoAmI.whoAmIWriting),
   whoAmIScreen("whoami-written", "Who Am I: waiting for roles", "planning", whoAmI.whoAmIWritten),
@@ -132,13 +128,21 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     teamMode: "teams",
   }),
   quizScreen("quiz-finished", "Quiz: podium", "finished", quiz.quizRoundOver),
-  signalScreen("signal-setup-host", "Signal: host picks a deck", signal.signalSetup),
-  signalScreen("signal-setup-guest", "Signal: guest waits", signal.signalSetup, false),
-  signalScreen("signal-sending", "Signal: you send clues", signal.signalSender),
-  signalScreen("signal-waiting", "Signal: waiting for clues", signal.signalWaitingForClues),
-  signalScreen("signal-guessing", "Signal: clues revealing", signal.signalGuessing),
-  signalScreen("signal-round-over", "Signal: round over", signal.signalRoundOver),
-  signalScreen("signal-finished", "Signal: final standings", signal.signalFinished),
+  boardScreen("board-setup-host", "Board: host opens the board", board.boardSetup),
+  boardScreen("board-setup-guest", "Board: player waits", board.boardSetupGuest),
+  boardScreen("board-picking", "Board: your pick", board.boardPicking),
+  boardScreen("board-picking-host", "Board: host watches the pick", board.boardPickingHost),
+  boardScreen("board-reading", "Board: question read out", board.boardReading),
+  boardScreen("board-buzzing", "Board: buzzers open", board.boardBuzzing),
+  boardScreen("board-judging", "Board: host judges", board.boardJudging),
+  boardScreen("board-revealed", "Board: answer shown", board.boardRevealed),
+  boardScreen("board-gift", "Board: a gift", board.boardGifting),
+  boardScreen("board-bid", "Board: a bid", board.boardBidding),
+  boardScreen("board-unanswered", "Board: nobody answered", board.boardUnanswered),
+  boardScreen("board-final-wager", "Board: final wager", board.boardFinalWager),
+  boardScreen("board-final-answer", "Board: final answer", board.boardFinalAnswer),
+  boardScreen("board-final-judging", "Board: host judges the final", board.boardFinalJudging),
+  boardScreen("board-finished", "Board: final scores", board.boardFinished),
 ];
 
 export const previewScreenById = (id: string): PreviewScreen | undefined =>

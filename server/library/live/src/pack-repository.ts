@@ -1,8 +1,8 @@
 import { Context, Effect, Layer, Schema } from "effect";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { Database, gameNightRounds, packs, type DatabaseError } from "@partyround/server-db";
 import { Pack } from "@partyround/protocol-library";
-import type { GameModeId } from "@partyround/schema";
+import { GameModeId } from "@partyround/schema";
 import { StoredItemCorruptError } from "@partyround/server-library-contract";
 
 type Row = typeof packs.$inferSelect;
@@ -15,7 +15,11 @@ const decodeRow = (row: Row) =>
 
 const encodePack = (pack: Pack) => Schema.encodeEffect(Pack)(pack).pipe(Effect.mapError(corrupt));
 
-const ownedBy = (id: string, ownerId: string) => and(eq(packs.id, id), eq(packs.ownerId, ownerId));
+// Packs of a game the app no longer offers stay in the table untouched, and read as missing.
+const ofPlayableGame = inArray(packs.gameId, [...GameModeId.literals]);
+
+const ownedBy = (id: string, ownerId: string) =>
+  and(eq(packs.id, id), eq(packs.ownerId, ownerId), ofPlayableGame);
 
 type PackRepositoryShape = {
   readonly insert: (pack: Pack) => Effect.Effect<Pack, Failure>;
@@ -62,7 +66,7 @@ export class PackRepository extends Context.Service<PackRepository, PackReposito
       ) {
         const filter =
           gameId === undefined
-            ? eq(packs.ownerId, ownerId)
+            ? and(eq(packs.ownerId, ownerId), ofPlayableGame)
             : and(eq(packs.ownerId, ownerId), eq(packs.gameId, gameId));
         const rows = yield* database.use((db) => db.select().from(packs).where(filter));
         return yield* decodeRows(rows.toSorted((a, b) => b.updatedAt - a.updatedAt));

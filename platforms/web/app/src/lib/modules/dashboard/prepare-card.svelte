@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ArrowRight } from "@lucide/svelte";
   import { Section } from "@partyround/ui/section";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   const LINKS = [
@@ -8,7 +9,7 @@
       href: "/app/library",
       image: "/images/props/question-card-stack.png",
       title: m.library_title,
-      body: m.dashboard_prepare_library_body,
+      body: () => m.dashboard_prepare_library_body({ name: boardName() }),
     },
     {
       href: "/app/nights",

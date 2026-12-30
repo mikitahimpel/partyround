@@ -10,6 +10,7 @@
     HowItPlaysSection,
     LiveRoomChip,
     MadeForSection,
+    landingGames,
     ModesSection,
     PageHero,
     ProofStrip,
@@ -18,28 +19,13 @@
     webSiteSchema,
   } from "$lib/modules/landing";
   import { Button } from "@partyround/ui/button";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   const title = $derived(m.landing_home_seo_title());
   const description = $derived(m.landing_home_seo_description());
 
-  const gamePages = $derived([
-    {
-      name: m.landing_home_game_whoami_name(),
-      path: "/who-am-i-game-online",
-      description: m.landing_home_game_whoami_description(),
-    },
-    {
-      name: m.landing_home_game_quiz_name(),
-      path: "/quiz-game-with-friends",
-      description: m.landing_home_game_quiz_description(),
-    },
-    {
-      name: m.landing_home_game_signal_name(),
-      path: "/signal-word-game",
-      description: m.landing_home_game_signal_description(),
-    },
-  ]);
+  const gamePages = $derived(landingGames().map((game) => game.listing));
 
   const homeSchema = $derived([
     webSiteSchema(page.url.origin, description),
@@ -62,7 +48,7 @@
 
   const proofPoints = $derived([
     { value: m.landing_home_proof_1_value(), label: m.landing_home_proof_1_label() },
-    { value: m.landing_home_proof_2_value(), label: m.landing_home_proof_2_label() },
+    { value: m.landing_home_proof_2_value(), label: m.landing_home_proof_2_label({ name: boardName() }) },
     { value: m.landing_home_proof_3_value(), label: m.landing_home_proof_3_label() },
   ]);
 

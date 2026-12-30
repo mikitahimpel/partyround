@@ -1,6 +1,7 @@
 import { Data } from "effect";
 import type { Component } from "svelte";
 import Gamepad from "@lucide/svelte/icons/gamepad-2";
+import Grid from "@lucide/svelte/icons/grid-3x3";
 import Hash from "@lucide/svelte/icons/hash";
 import House from "@lucide/svelte/icons/house";
 import LayoutGrid from "@lucide/svelte/icons/layout-grid";
@@ -9,6 +10,8 @@ import Moon from "@lucide/svelte/icons/moon";
 import Plus from "@lucide/svelte/icons/plus";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import Sun from "@lucide/svelte/icons/sun";
+import type { GameModeId } from "@partyround/schema";
+import { gameCatalog } from "$lib/modules/game-catalog";
 import * as m from "$lib/paraglide/messages";
 import { ThemePreference } from "$lib/modules/theme";
 
@@ -54,23 +57,30 @@ function roomCommands(): ReadonlyArray<PaletteCommand> {
   ];
 }
 
+interface GameCommandLook {
+  readonly icon: Component;
+  readonly keywords: ReadonlyArray<string>;
+}
+
+// Each game's icon and search words; which games are listed comes from the catalog.
+const GAME_COMMANDS: { readonly [Id in GameModeId]: GameCommandLook } = {
+  "who-am-i": { icon: Sparkles, keywords: ["who am i", "guess"] },
+  quiz: { icon: Gamepad, keywords: ["trivia"] },
+  board: { icon: Grid, keywords: ["board", "category", "buzzer"] },
+};
+
+const NEW_GAME_PREFIX = "new-";
+
+export const gameCommandId = (gameId: GameModeId) => `${NEW_GAME_PREFIX}${gameId}`;
+
 function gameCommands(): ReadonlyArray<PaletteCommand> {
-  return [
-    {
-      id: "new-who-am-i",
-      label: m.command_palette_new_game({ game: m.room_layout_mode_whoami() }),
-      keywords: ["game", "switch", "who am i"],
-      icon: Sparkles,
-      action: PaletteAction.Navigate({ href: `${CREATE_ROOM_PATH}?mode=who-am-i` }),
-    },
-    {
-      id: "new-quiz",
-      label: m.command_palette_new_game({ game: m.room_layout_mode_quiz() }),
-      keywords: ["game", "switch", "trivia"],
-      icon: Gamepad,
-      action: PaletteAction.Navigate({ href: `${CREATE_ROOM_PATH}?mode=quiz` }),
-    },
-  ];
+  return gameCatalog.map((game) => ({
+    id: gameCommandId(game.id),
+    label: m.command_palette_new_game({ game: game.name() }),
+    keywords: ["game", "switch", ...GAME_COMMANDS[game.id].keywords],
+    icon: GAME_COMMANDS[game.id].icon,
+    action: PaletteAction.Navigate({ href: `${CREATE_ROOM_PATH}?mode=${game.id}` }),
+  }));
 }
 
 function navigationCommands(): ReadonlyArray<PaletteCommand> {
@@ -119,7 +129,9 @@ function themeCommands(): ReadonlyArray<PaletteCommand> {
 }
 
 // Commands that need an account: a guest can join and play, not create rooms or keep a list.
-const ACCOUNT_ONLY = new Set(["create-room", "new-who-am-i", "new-quiz", "dashboard"]);
+const ACCOUNT_ONLY = new Set(["create-room", "dashboard"]);
+
+const needsAccount = (id: string) => ACCOUNT_ONLY.has(id) || id.startsWith(NEW_GAME_PREFIX);
 
 export function paletteSections(
   { guest }: { readonly guest: boolean } = { guest: false },
@@ -134,7 +146,7 @@ export function paletteSections(
   return sections
     .map((section) => ({
       ...section,
-      commands: section.commands.filter((command) => !ACCOUNT_ONLY.has(command.id)),
+      commands: section.commands.filter((command) => !needsAccount(command.id)),
     }))
     .filter((section) => section.commands.length > 0);
 }

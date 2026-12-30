@@ -9,7 +9,7 @@ import {
 } from "@partyround/protocol-library";
 import { AiGenerationError } from "@partyround/server-ai-contract";
 import { toAttemptError } from "../generation-attempts";
-import { deckPlan } from "./deck-plan";
+import { boardPlan } from "./board-plan";
 import { briefOf, BriefSpec } from "./interview-brief";
 import { buildInterviewPrompt, MAX_CHOICES } from "./interview-prompt";
 import type { PlanGame } from "./plan-game";
@@ -141,7 +141,7 @@ export class PackInterviewService extends Context.Service<PackInterviewService>(
         return yield* Match.value(input.gameId).pipe(
           Match.when("quiz", () => runInterview(languageModel, quizPlan, input)),
           Match.when("who-am-i", () => runInterview(languageModel, rolesPlan, input)),
-          Match.when("signal", () => runInterview(languageModel, deckPlan, input)),
+          Match.when("board", () => runInterview(languageModel, boardPlan, input)),
           Match.exhaustive,
         );
       });

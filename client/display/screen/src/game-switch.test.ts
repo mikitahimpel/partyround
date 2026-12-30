@@ -41,7 +41,7 @@ describe("game switch", () => {
   it("reloads the room when the night moves on to another game", () => {
     const change = switchWith([
       ...pairedRoom(AsyncResult.success(room)),
-      [displayedGames.quiz.session(key) as never, switchedTo("signal")],
+      [displayedGames.quiz.session(key) as never, switchedTo("board")],
     ]);
     expect(change._tag === "Follow" && change.reload).toEqual([roomAtom("ABCD")]);
   });
@@ -57,7 +57,7 @@ describe("game switch", () => {
   it("waits while the room is already reloading", () => {
     const change = switchWith([
       ...pairedRoom(AsyncResult.success(room, { waiting: true })),
-      [displayedGames.quiz.session(key) as never, switchedTo("signal")],
+      [displayedGames.quiz.session(key) as never, switchedTo("board")],
     ]);
     expect(change._tag).toBe("Steady");
   });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer, Schema, Stream } from "effect";
 import { LanguageModel, type Prompt } from "effect/ai";
+import { BoardPackContent } from "@partyround/game-board";
 import { QuizPackContent } from "@partyround/game-quiz";
-import { SignalPackContent } from "@partyround/game-signal";
 import { WhoAmIPackContent } from "@partyround/game-who-am-i";
 import type { PackInterviewReply, PackInterviewTurn } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
@@ -43,7 +43,7 @@ const modelAnswering = (...answers: ReadonlyArray<object>) => {
 };
 
 const turn = (overrides: Partial<PackInterviewTurn> = {}): PackInterviewTurn => ({
-  gameId: "signal",
+  gameId: "quiz",
   locale: "en",
   messages: [{ role: "user", text: "Kitchen things for my family" }],
   ...overrides,
@@ -65,11 +65,41 @@ const contentOf = <Content>(
   return Schema.decodeUnknownSync(content)(reply.plan.content);
 };
 
-const deckAnswer = (candidates: ReadonlyArray<string>, clues: ReadonlyArray<string>) => ({
-  message: "Here is your deck.",
-  choices: ["Make it harder"],
-  plan: { title: "Kitchen", language: "en", content: { candidates, clues } },
+// A Who Am I plan; a pack needs two roles or more.
+const rolesAnswer = (names: ReadonlyArray<string>) => ({
+  message: "Here are your roles.",
+  choices: [],
+  plan: {
+    title: "Heroes",
+    language: "en",
+    content: { theme: "Heroes", roles: names.map((name) => ({ name })) },
+  },
 });
+
+// Six themes of six questions, every one marked special: more than a board holds.
+const boardTheme = (round: number, theme: number) => ({
+  title: ` Theme ${round}.${theme} `,
+  questions: Array.from({ length: 6 }, (_, row) => ({
+    question: ` Question ${round}.${theme}.${row}? `,
+    answer: ` Answer ${row} `,
+    special: row % 2 === 0 ? "gift" : "bid",
+  })),
+});
+
+const boardAnswer = {
+  message: "Here is your board.",
+  choices: [],
+  plan: {
+    title: "Pub night",
+    language: "en",
+    content: {
+      rounds: [1, 2, 3].map((round) => ({
+        themes: Array.from({ length: 6 }, (_, theme) => boardTheme(round, theme)),
+      })),
+      final: { theme: "Space", question: "Which planet is largest?", answer: "Jupiter" },
+    },
+  },
+};
 
 describe("PackInterviewService", () => {
   it.effect("asks a question with tidy suggested answers", () => {
@@ -85,22 +115,6 @@ describe("PackInterviewService", () => {
         choices: ["Kids", "Adults", "Teens", "Grandparents"],
       });
       expect(model.prompts[0]).toContain("Greet them");
-    }).pipe(Effect.provide(model.layer));
-  });
-
-  it.effect("hands over a Signal deck that passes the game's rules", () => {
-    const model = modelAnswering(
-      deckAnswer(
-        [...words("Pan", 8), "pan0", "A word far longer than the limit"],
-        words("Hot", 20),
-      ),
-    );
-    return Effect.gen(function* () {
-      const reply = yield* send(turn());
-      expect(reply).toMatchObject({ plan: { title: "Kitchen", language: "en" } });
-      const { deck } = contentOf(reply, "signal", SignalPackContent);
-      expect(deck).toMatchObject({ id: "kitchen", locale: "en" });
-      expect(deck.candidates).toEqual(words("Pan", 8));
     }).pipe(Effect.provide(model.layer));
   });
 
@@ -149,22 +163,22 @@ describe("PackInterviewService", () => {
 
   it.effect("sends the game's objections back to the model and keeps the repaired plan", () => {
     const model = modelAnswering(
-      deckAnswer(words("Pan", 3), words("Hot", 20)),
-      deckAnswer(words("Pan", 6), words("Hot", 20)),
+      rolesAnswer(["Batman"]),
+      rolesAnswer(["Batman", "Robin", "Alfred"]),
     );
     return Effect.gen(function* () {
-      const reply = yield* send(turn());
+      const reply = yield* send(turn({ gameId: "who-am-i" }));
       expect(reply._tag).toBe("Plan");
       expect(model.prompts).toHaveLength(2);
       expect(model.prompts[1]).toContain("broke these rules");
-      expect(model.prompts[1]).toContain("candidates");
+      expect(model.prompts[1]).toContain("roles");
     }).pipe(Effect.provide(model.layer));
   });
 
   it.effect("fails with AiGenerationError when the repair is refused too", () => {
-    const model = modelAnswering(deckAnswer(["Pan"], ["Hot"]));
+    const model = modelAnswering(rolesAnswer(["Batman"]));
     return Effect.gen(function* () {
-      const error = yield* Effect.flip(send(turn()));
+      const error = yield* Effect.flip(send(turn({ gameId: "who-am-i" })));
       expect(error._tag).toBe("AiGenerationError");
       expect(error.attempt).toBe(2);
       expect(model.prompts).toHaveLength(2);
@@ -316,13 +330,30 @@ describe("PackInterviewService", () => {
   });
 
   it.effect("writes the pack early when the host asks for it, and a plan is ready", () => {
-    const model = modelAnswering(deckAnswer(words("Pan", 8), words("Hot", 20)));
+    const model = modelAnswering(rolesAnswer(words("Hero", 4)));
     return Effect.gen(function* () {
-      const reply = yield* send(turn({ writeNow: true }));
+      const reply = yield* send(turn({ gameId: "who-am-i", writeNow: true }));
       expect(model.prompts[0]).toContain("The host asked for the pack now");
       expect(reply._tag).toBe("Plan");
       expect(reply.brief).toMatchObject({ readyToWrite: true });
       expect(reply.brief.asking).toBeUndefined();
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("hands over a Board trimmed to two rounds of five by five with a few specials", () => {
+    const model = modelAnswering(boardAnswer);
+    return Effect.gen(function* () {
+      const reply = yield* send(turn({ gameId: "board" }));
+      const { set } = contentOf(reply, "board", BoardPackContent);
+      expect(set).toMatchObject({ id: "pub-night", title: "Pub night", locale: "en" });
+      expect(set.rounds.map((round) => round.themes.length)).toEqual([5, 5]);
+      expect(set.rounds[0].themes[0]?.questions).toHaveLength(5);
+      expect(set.rounds[0].themes[0]?.title).toBe("Theme 1.0");
+      const specials = set.rounds[1].themes.flatMap((theme) =>
+        theme.questions.filter((question) => question.special !== undefined),
+      );
+      expect(specials).toHaveLength(3);
+      expect(model.prompts[0]).toContain("exactly 5 questions");
     }).pipe(Effect.provide(model.layer));
   });
 });

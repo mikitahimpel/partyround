@@ -6,7 +6,7 @@ import { DisplayService } from "./display-service";
 const HOST = "host-1";
 const STRANGER = "host-2";
 const QUIZ_NIGHT = { code: "QUIZ1", name: "Quiz night", mode: "quiz" } as const;
-const SIGNAL = { code: "SIG22", name: "Signal", mode: "signal" } as const;
+const BOARD_NIGHT = { code: "BRD22", name: "Board night", mode: "board" } as const;
 const THEIR_ROOM = { code: "THEM1", name: "Their room", mode: "quiz" } as const;
 // The scripted secrets hand out these codes in turn: a pairing code, then a link code.
 const PAIRING_CODE = "K7M2QX";
@@ -14,7 +14,7 @@ const LINK_CODE = "P4RT9Z";
 
 const service = () =>
   memoryDisplayService([PAIRING_CODE, LINK_CODE], {
-    [HOST]: { name: "Mikita", rooms: [QUIZ_NIGHT, SIGNAL] },
+    [HOST]: { name: "Mikita", rooms: [QUIZ_NIGHT, BOARD_NIGHT] },
     [STRANGER]: { name: "Ola", rooms: [THEIR_ROOM] },
   });
 
@@ -67,7 +67,7 @@ describe("DisplayService.hostOf: who may steer a room from a TV", () => {
   it.effect("refuses a room the TV is not showing", () =>
     Effect.gen(function* () {
       const tv = yield* linkedTvShowing(HOST, QUIZ_NIGHT.code);
-      const refused = yield* refusal(tv.displayId, tv.token, SIGNAL.code);
+      const refused = yield* refusal(tv.displayId, tv.token, BOARD_NIGHT.code);
       expect(refused).toMatchObject({ message: "The TV is showing another room" });
     }).pipe(Effect.provide(service())),
   );

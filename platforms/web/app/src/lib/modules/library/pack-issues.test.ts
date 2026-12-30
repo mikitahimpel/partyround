@@ -15,20 +15,30 @@ const issuesOf = (draft: EditorDraft): ReadonlyArray<FieldIssue> => {
 const shown = (draft: EditorDraft) =>
   issuesOf(draft).map((issue) => [describePath(issue.path), issue.message]);
 
-const deckDraft = (candidates: ReadonlyArray<string>, clues: ReadonlyArray<string>) => ({
-  ...emptyDraft("signal", "en"),
-  title: "Kitchen",
-  content: { deck: { id: "kitchen", title: "Kitchen", locale: "en", candidates, clues } },
-});
+type BoardContent = {
+  rounds: Array<{ themes: Array<{ title: string; questions: Array<object> }> }>;
+  final: object;
+};
+
+// A board with every cell written, so a test breaks exactly one thing.
+const filledBoard = () => {
+  const draft = { ...emptyDraft("board", "en"), title: "Pub night" };
+  const set = draft.content.set as BoardContent;
+  set.rounds.forEach((round, roundIndex) =>
+    round.themes.forEach((theme, themeIndex) => {
+      theme.title = `T${roundIndex}${themeIndex}`;
+      theme.questions = theme.questions.map(() => ({ question: "Q?", answer: "A" }));
+    }),
+  );
+  set.final = { theme: "F", question: "Q?", answer: "A" };
+  return { draft, set };
+};
 
 describe("pack issues in the author's words", () => {
-  it("counts the words a deck still needs, not characters", () => {
-    expect(shown(deckDraft(["Pan"], words("Hot", 16)))).toEqual([
-      ["", "Add 5 more candidates (6 needed)"],
-    ]);
-    expect(shown(deckDraft(words("Pan", 6), words("Hot", 15)))).toEqual([
-      ["", "Add 1 more clue (16 needed)"],
-    ]);
+  it("counts the questions a theme still needs, not characters", () => {
+    const { draft, set } = filledBoard();
+    set.rounds[1]?.themes[0]?.questions.pop();
+    expect(shown(draft)).toEqual([["Round 2 · Theme 1", "Add 1 more question (5 needed)"]]);
   });
 
   it("says how many to remove from a list that is too long", () => {
@@ -67,7 +77,14 @@ describe("pack issues in the author's words", () => {
     expect(describePath(["content", "questions", 2, "correctAnswers", 0])).toBe(
       "Question 3 · Correct answer 1",
     );
-    expect(describePath(["content", "deck", "title"])).toBe("Deck name");
-    expect(describePath(["content", "deck", "candidates"])).toBe("");
+    expect(describePath(["content", "set", "final", "answer"])).toBe("Final · Answer");
+    expect(describePath(["content", "set", "rounds"])).toBe("");
+  });
+
+  it("names the round, theme and question of a board cell left blank", () => {
+    const { draft, set } = filledBoard();
+    const first = set.rounds[0]?.themes[2]?.questions as Array<{ answer: string }>;
+    first[3] = { ...first[3], answer: "" } as { answer: string };
+    expect(shown(draft)).toEqual([["Round 1 · Theme 3 · Question 4 · Answer", "Fill this in"]]);
   });
 });

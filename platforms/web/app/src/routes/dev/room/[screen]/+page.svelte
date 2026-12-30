@@ -3,17 +3,22 @@
   import { PreviewBody, previewScreenById } from "$lib/modules/dev-preview";
   import { PairDisplayDialog } from "$lib/modules/display/host";
   import { RoomFrame } from "$lib/modules/room";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   const screen = $derived(previewScreenById(page.params.screen ?? ""));
 
-  const MARKS = { "Who Am I": "who-am-i", Quiz: "quiz", Signal: "signal" } as const;
+  const MARKS = {
+    "Who Am I": "who-am-i",
+    Quiz: "quiz",
+    Board: "board",
+  } as const;
 
   // The band in the words a real room uses, so a preview in Russian is Russian throughout.
   const MODE_LABELS = {
     "Who Am I": m.room_layout_mode_whoami,
     Quiz: m.room_layout_mode_quiz,
-    Signal: m.room_layout_mode_signal,
+    Board: boardName,
   } as const;
 
   const SIGNAL_LABELS = {

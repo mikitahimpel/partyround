@@ -6,7 +6,8 @@
   import { Select } from "@partyround/ui/select";
   import { Textarea } from "@partyround/ui/textarea";
   import type { Pack } from "@partyround/protocol-library";
-  import { GameModeId } from "@partyround/schema";
+  import type { GameModeId } from "@partyround/schema";
+  import { gameCatalog } from "$lib/modules/game-catalog";
   import * as m from "$lib/paraglide/messages";
   import GameProp from "../game-prop.svelte";
   import { gameLabel } from "../game-art";
@@ -102,17 +103,6 @@
                 <span>{m.nights_topic_grid_label()}</span>
               </label>
             {/if}
-            {#if round.gameId === "signal"}
-              <label class="round__cycles">
-                <span>{m.nights_cycles_label()}</span>
-                <Select size="sm" bind:value={round.cycles}>
-                  <option value={undefined}>{m.nights_cycles_default()}</option>
-                  <option value={1}>1</option>
-                  <option value={2}>2</option>
-                  <option value={3}>3</option>
-                </Select>
-              </label>
-            {/if}
           </div>
           <div class="round__tools">
             <Button
@@ -147,10 +137,10 @@
     </ol>
     {#if form.rounds.length < MAX_NIGHT_GAMES}
       <div class="builder__add">
-        {#each GameModeId.literals as gameId (gameId)}
-          <Button variant="outline" size="sm" onclick={() => addGame(gameId)}>
+        {#each gameCatalog as game (game.id)}
+          <Button variant="outline" size="sm" onclick={() => addGame(game.id)}>
             <Plus aria-hidden="true" />
-            {gameLabel(gameId)}
+            {game.name()}
           </Button>
         {/each}
       </div>
@@ -279,15 +269,6 @@
     margin: 0;
     accent-color: var(--color-accent);
   }
-
-  .round__cycles {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    color: var(--color-foreground-muted);
-    font-size: var(--text-callout);
-  }
-
 
   .round__tools {
     display: flex;

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { McpServer } from "effect/ai";
-import { rulebooks } from "@partyround/games";
-import { GameModeId } from "@partyround/schema";
+import { gameIds, rulebooks } from "@partyround/games";
+import type { GameModeId } from "@partyround/schema";
 import { gameRulesUri } from "./mcp-links";
 
 const MARKDOWN = "text/markdown";
@@ -16,4 +16,4 @@ const rulesResource = (id: GameModeId) =>
   });
 
 /** Each game's rules, as a markdown resource Claude can read before writing content. */
-export const gameRulesResources = GameModeId.literals.map(rulesResource);
+export const gameRulesResources = gameIds.map(rulesResource);

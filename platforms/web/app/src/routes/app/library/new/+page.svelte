@@ -1,19 +1,19 @@
 <script lang="ts">
   import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { page } from "$app/state";
-  import { GameModeId } from "@partyround/schema";
   import { getLocale } from "$lib/paraglide/runtime";
+  import { offeredGame } from "$lib/modules/game-catalog";
   import {
     gameLabel,
     GameProp,
+    libraryStarters,
     PackInterviewScreen,
   } from "$lib/modules/library";
   import { Mark } from "$lib/components/mark";
   import * as m from "$lib/paraglide/messages";
 
-  const gameId = $derived(
-    GameModeId.literals.find((candidate) => candidate === page.url.searchParams.get("game")),
-  );
+  const gameId = $derived(offeredGame(page.url.searchParams.get("game")));
+  const starters = libraryStarters();
   const language = getLocale() === "ru" ? "ru" : "en";
 </script>
 
@@ -42,10 +42,12 @@
     />
     <p class="choose">{m.library_choose_game()}</p>
     <div class="games">
-      {#each GameModeId.literals as id (id)}
-        <a class="game" href="?game={id}">
-          <GameProp gameId={id} size="lg" />
-          <span class="game__name"><Mark name={id} size="var(--space-8)" />{gameLabel(id)}</span>
+      {#each starters as starter (starter.id)}
+        <a class="game" href={starter.href}>
+          <GameProp gameId={starter.id} size="lg" />
+          <span class="game__name">
+            <Mark name={starter.id} size="var(--space-8)" />{starter.label}
+          </span>
         </a>
       {/each}
     </div>

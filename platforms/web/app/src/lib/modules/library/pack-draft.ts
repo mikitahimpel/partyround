@@ -4,12 +4,12 @@ import { type Locale } from "@partyround/protocol-http";
 import { PackDraft, type Pack } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
 import * as m from "$lib/paraglide/messages";
+import { emptyBoardSet, slugOf } from "./editor/board-set";
 import { humanIssues, type FieldIssue } from "./pack-issues";
 
 export type { FieldIssue } from "./pack-issues";
 
 const TITLE_MAX_LENGTH = 80;
-const DEFAULT_DECK_ID = "my-deck";
 
 // What the editor's form holds: the game's content in its JSON shape, edited in place.
 export interface EditorDraft {
@@ -36,9 +36,7 @@ export const newQuestion = blankQuestion;
 export const emptyContent = (gameId: GameModeId, language: Locale): Record<string, unknown> => {
   if (gameId === "quiz") return { questions: [blankQuestion(1)] };
   if (gameId === "who-am-i") return { roles: [{ name: "" }, { name: "" }] };
-  return {
-    deck: { id: DEFAULT_DECK_ID, title: "", locale: language, candidates: [], clues: [] },
-  };
+  return { set: emptyBoardSet(language) };
 };
 
 export const emptyDraft = (gameId: GameModeId, language: Locale): EditorDraft => ({
@@ -69,11 +67,21 @@ const titleIssues = (title: string): ReadonlyArray<FieldIssue> => {
   return [];
 };
 
+// A board's set repeats the pack's title and language, and its id follows the title, so the author
+// writes them once on the pack.
+const framedContent = (draft: EditorDraft): Record<string, unknown> => {
+  if (draft.gameId !== "board" || typeof draft.content.set !== "object") return draft.content;
+  const title = draft.title.trim();
+  const set = { ...draft.content.set, title, id: slugOf(title), locale: draft.language };
+  return { ...draft.content, set };
+};
+
 // Checks the form with the game's own `PackContent`, so the editor shows the same field-level
 // reasons the server would answer with.
 export const checkDraft = (
-  draft: EditorDraft,
+  editing: EditorDraft,
 ): Result.Result<PackDraft, ReadonlyArray<FieldIssue>> => {
+  const draft = { ...editing, content: framedContent(editing) };
   const content = Schema.decodeUnknownResult(
     contentFor(draft.gameId).content,
     ALL_ERRORS,

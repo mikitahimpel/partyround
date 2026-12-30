@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { demoSeats, demoPlayerIds } from "@partyround/display-model";
 
-import { signalBigScreen } from "@partyround/game-signal";
+import { boardBigScreen, BoardView, builtInSet, summarizeSet } from "@partyround/game-board";
 import { whoAmIBigScreen } from "@partyround/game-who-am-i";
 import { gameStageOf, type GameStage, RoomStage } from "../tv-screen.ts";
 import { finishedSceneOf } from "./finished-scene.ts";
@@ -11,12 +11,18 @@ const finished = (game: GameStage) =>
 
 describe("finishedSceneOf", () => {
   it("ends a game with points on the podium", () => {
-    const scores = demoPlayerIds.map((playerId, points) => ({ playerId, points }));
-    const game = gameStageOf("signal", signalBigScreen, {
-      _tag: "GameOver",
-      deck: { id: "d", title: "Deck", locale: "en" },
-      standings: scores,
-    } as never);
+    const standings = demoPlayerIds.map((playerId, rank) => ({
+      playerId,
+      points: 100 * (demoPlayerIds.length - rank),
+      rank: rank + 1,
+    }));
+    const over = BoardView.cases.GameOver.make({
+      set: summarizeSet(builtInSet("en")),
+      hostId: "host",
+      standings,
+      final: null,
+    });
+    const game = gameStageOf("board", boardBigScreen, over);
     expect(finishedSceneOf(finished(game))._tag).toBe("Podium");
   });
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { builtInSet } from "@partyround/game-board";
+import { PackInterviewReply } from "@partyround/protocol-library";
 import { makeTestApi } from "../../test-support/api-harness";
-import { fakeRoomService } from "../../test-support/fakes";
+import { fakeAiGateway, fakeAiOperations, fakeRoomService } from "../../test-support/fakes";
 import { guestUser, lobbyRoom, otherUser, owner } from "../../test-support/fixtures";
 
 // The fake room service hands every new room this code.
@@ -23,7 +25,7 @@ describe("library over HTTP", () => {
       const answer = yield* send({ path: "/library/games", userId: owner.id });
       expect(
         (answer.body as ReadonlyArray<{ gameId: string }>).map((guide) => guide.gameId),
-      ).toEqual(["who-am-i", "quiz", "signal"]);
+      ).toEqual(["who-am-i", "quiz", "board"]);
     }),
   );
 
@@ -81,7 +83,7 @@ describe("library over HTTP", () => {
   it.effect("generates a draft pack without saving it", () =>
     Effect.gen(function* () {
       const send = makeTestApi();
-      const body = { gameId: "signal", topic: "Kitchen", language: "en" };
+      const body = { gameId: "quiz", topic: "Kitchen", language: "en" };
       const answer = yield* send({
         method: "POST",
         path: "/packs/generate",
@@ -89,9 +91,33 @@ describe("library over HTTP", () => {
         userId: owner.id,
       });
       expect(answer.status).toBe(200);
-      expect(answer.body).toMatchObject({ gameId: "signal", content: { deck: { id: "ai:test" } } });
+      expect(answer.body).toMatchObject({ gameId: "quiz", content: { questions: [{ id: "q1" }] } });
       const listed = yield* send({ path: "/packs", userId: owner.id });
       expect(listed.body).toEqual([]);
+    }),
+  );
+
+  it.effect("generates a board in one interview turn and refuses a reply without a plan", () =>
+    Effect.gen(function* () {
+      const set = builtInSet("en");
+      const plan = PackInterviewReply.cases.Plan.make({
+        message: "Here it is.",
+        choices: [],
+        brief: { entries: [], readyToWrite: true },
+        plan: { gameId: "board", title: "Mixed", language: "en", content: { set } },
+      });
+      const planning = makeTestApi({
+        ai: fakeAiGateway(
+          Option.some(fakeAiOperations({ interviewPack: () => Effect.succeed(plan) })),
+        ),
+      });
+      const body = { gameId: "board", topic: "Anything", language: "en" };
+      const call = { method: "POST", path: "/packs/generate", body, userId: owner.id } as const;
+      const answer = yield* planning(call);
+      expect(answer.status).toBe(200);
+      expect(answer.body).toMatchObject({ gameId: "board", content: { set: { id: set.id } } });
+      const talking = yield* makeTestApi()(call);
+      expect(talking.status).toBeGreaterThanOrEqual(400);
     }),
   );
 

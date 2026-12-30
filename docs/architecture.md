@@ -52,7 +52,7 @@ client/                         frontend logic, no UI framework
 games/                          pure game packages: no I/O, no UI framework
   sdk                           GameDefinition, room lifecycle, protocol builders, pack content,
                                 screen primitives, demo seats
-  quiz  who-am-i  signal        rules, packs, rulebook, player views, big screen
+  quiz  who-am-i  board         rules, packs, rulebook, player views, big screen
   registry                      the one table of games                          @partyround/games
 
 platforms/                      everything that touches a platform
@@ -163,26 +163,26 @@ the palette. Answer colours are a position (`tone`), resolved by the renderer th
 A `StageScreen` is one of four layouts. Everything on it sits inside the frame the platform
 draws around it (header, safe area).
 
-| Screen     | Holds                                                                | Quiz               | Who Am I         | Signal                     | Drawing (imagined) |
-| ---------- | -------------------------------------------------------------------- | ------------------ | ---------------- | -------------------------- | ------------------ |
-| `Moment`   | a prop, a title and a line, centred                                  | choosing questions |                  | choosing a deck, game over | choosing a word    |
-| `Play`     | a `Heading`, body blocks top to bottom, a footer                     | a question         | guessing, reveal | sending, clues, answer     | drawing            |
-| `Showcase` | a prop on a card beside a title, a line and `People`; a footer       |                    | writing roles    |                            |                    |
-| `Results`  | a prop and title over numbered `ResultRow`s, `Standing` pills beside | round over         |                  |                            | round over         |
+| Screen     | Holds                                                                | Quiz               | Who Am I         | Board                                 | Drawing (imagined) |
+| ---------- | -------------------------------------------------------------------- | ------------------ | ---------------- | ------------------------------------- | ------------------ |
+| `Moment`   | a prop, a title and a line, centred                                  | choosing questions |                  | getting ready                         | choosing a word    |
+| `Play`     | a `Heading`, body blocks top to bottom, a footer                     | a question         | guessing, reveal | the board, a question, a bid, a final | drawing            |
+| `Showcase` | a prop on a card beside a title, a line and `People`; a footer       |                    | writing roles    |                                       |                    |
+| `Results`  | a prop and title over numbered `ResultRow`s, `Standing` pills beside | round over         |                  | the final and the scores              | round over         |
 
 ### Parts
 
 | Part        | What it shows                                                                                                                                                    | Used by                            |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `Heading`   | an optional prop (with a counter on its face), a title at `hero`, `headline` or `title` size, an optional line, and on the right a timer puck or a picture       | every `Play`                       |
-| `Choices`   | answers in a grid: `cards` (tall, keyed A–D, a picture card when any answer has one) or `pills` (short, three a row); each answer is `open`, `chosen` or `faded` | quiz answers, signal words         |
+| `Choices`   | answers in a grid: `cards` (tall, keyed A–D, a picture card when any answer has one) or `pills` (short, three a row); each answer is `open`, `chosen` or `faded` | quiz answers                       |
 | `Placard`   | one wide card with a line, in place of `Choices`                                                                                                                 | quiz typed answer                  |
-| `Deal`      | a row of dealt cards, each a caption, a badge and a value, or face down until dealt                                                                              | signal clues; drawing hints        |
+| `Deal`      | a row of dealt cards, each a caption, a badge and a value, or face down until dealt                                                                              | drawing hints                      |
 | `People`    | players' cards in a grid: `cards` (portrait, name, a secret that is shown or `?`, ringed when it is their turn) or `pills` (name and a note, lit when done)      | who am I roles and pairs           |
-| `Grid`      | columns of cells under titles: each cell `open`, `picked` (lit, in play) or `played` (an empty slot)                                                             | the board of themes and values     |
+| `Grid`      | columns of cells under titles: each cell `open`, `picked` (lit, in play) or `played` (an empty slot)                                                             | board; quiz «Сетка тем»            |
 | `Sketch`    | a drawing as strokes in the drawer's colour, filling the body                                                                                                    | drawing (designed, not built)      |
-| `Tokens`    | every player's token, lit once they have acted, with a note                                                                                                      | quiz, who am I, signal             |
-| `Awards`    | a pill per player who scored, with the points, or a line when nobody did                                                                                         | signal                             |
+| `Tokens`    | every player's token, lit once they have acted, with a note                                                                                                      | quiz, who am I, board              |
+| `Awards`    | a pill per player who scored, with the points, or a line when nobody did                                                                                         | board                              |
 | `ResultRow` | a number, a line and a note in a dark row                                                                                                                        | quiz results                       |
 | `Standing`  | a player or a team with points and a mark (`turn`, `done`); ranked by the renderer                                                                               | every game's podium and side board |
 

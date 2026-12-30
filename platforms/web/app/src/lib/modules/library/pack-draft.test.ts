@@ -33,7 +33,7 @@ describe("pack draft", () => {
   });
 
   it("starts every game with an editable empty draft that still needs filling", () => {
-    for (const gameId of ["quiz", "who-am-i", "signal"] as const) {
+    for (const gameId of ["quiz", "who-am-i", "board"] as const) {
       expect(Result.isFailure(checkDraft({ ...emptyDraft(gameId, "en"), title: "New" }))).toBe(
         true,
       );

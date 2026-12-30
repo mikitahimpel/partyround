@@ -18,10 +18,12 @@ import {
   type RoomPack,
   type RoomPlan,
 } from "@partyround/schema";
+import { MAX_PLAYERS as BOARD_MAX_PLAYERS } from "@partyround/game-board";
 import { RoomGateway, RoomService } from "@partyround/server-room-contract";
 
-// Signal seats at most 12, the smallest cap of the games a night can switch between.
-const NIGHT_MAX_PLAYERS = 12;
+// A night can switch to any game, so its room seats no more than the tightest of them: a board
+// game's contestants and its host.
+const NIGHT_MAX_PLAYERS = BOARD_MAX_PLAYERS;
 
 const bodyOf = (pack: Pack): PackBody => pack;
 
