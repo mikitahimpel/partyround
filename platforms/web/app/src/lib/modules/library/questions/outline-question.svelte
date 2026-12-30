@@ -64,7 +64,7 @@
   {/if}
 
   <Button
-    variant="ghost"
+    variant="secondary"
     size="sm"
     class="outline-question__toggle"
     aria-expanded={open}

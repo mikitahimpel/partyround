@@ -5,6 +5,11 @@ export { canShareInvite, copyInvite, inviteUrl, shareInvite } from "./invite";
 export { default as RoomLoadingState } from "./room-loading-state.svelte";
 export { roomKeyOf, signalOf, type RoomSignal } from "./room-session";
 export { default as RoomFrame } from "./room-frame/room-frame.svelte";
+export {
+  rememberedRoomLayout,
+  rememberRoomLayout,
+  type RoomLayout,
+} from "./room-frame/room-layout";
 export { default as RoomLoadError } from "./room-frame/room-load-error.svelte";
 export { default as RoomCreateScreen } from "./room-create-screen.svelte";
 export { createModes, type CreateMode } from "./room-create-form/create-modes";

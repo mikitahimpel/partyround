@@ -9,7 +9,8 @@
     | "outline"
     | "ghost"
     | "destructive"
-    | "link";
+    | "link"
+    | "quiet-danger";
   export type ButtonSize = "sm" | "default" | "lg" | "icon" | "icon-sm" | "chrome";
 
   export type ButtonProps = WithElementRef<HTMLButtonAttributes> &
@@ -147,6 +148,12 @@
     background: var(--color-fill-hover);
     color: var(--color-foreground);
   }
+  /* A destructive action that isn't the screen's point (Delete beside Save): the quiet capsule,
+     with danger only in its text and icon. */
+  .variant-quiet-danger {
+    background: var(--color-fill-hover);
+    color: var(--color-danger-text);
+  }
   .variant-ghost {
     color: var(--color-foreground-muted);
   }
@@ -172,6 +179,9 @@
     .variant-secondary:hover,
     .variant-outline:hover {
       background: var(--color-fill-active);
+    }
+    .variant-quiet-danger:hover {
+      background: color-mix(in oklch, var(--color-danger-text) 12%, transparent);
     }
     .variant-ghost:hover {
       background: var(--color-fill);

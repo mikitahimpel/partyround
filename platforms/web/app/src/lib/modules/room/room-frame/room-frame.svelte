@@ -3,7 +3,7 @@
   import type { MarkName } from "@partyround/display-model";
   import type { RoomSignal } from "../room-session";
   import RoomStatusBand from "./room-status-band.svelte";
-  import { ROOM_LAYOUT_KEY } from "./room-layout";
+  import { ROOM_LAYOUT_KEY, type RoomShape } from "./room-layout";
 
   type Props = {
     name: string;
@@ -22,13 +22,21 @@
     signalLabels?: ReadonlyArray<string>;
     /** The lobby's single centred column, which the header lines up with. */
     stage?: boolean;
+    /** A game night's room, so a skeleton draws the night's card above the game. */
+    night?: boolean;
+    /** The viewer runs the room. */
+    host?: boolean;
     children: Snippet;
   };
 
-  let { children, stage = false, ...band }: Props = $props();
+  let { children, stage = false, night = false, host = false, ...band }: Props = $props();
 
-  // A skeleton anywhere in the room takes the column the loaded phase will have.
-  setContext(ROOM_LAYOUT_KEY, () => (stage ? "stage" : "game"));
+  // A skeleton anywhere in the room takes the shape the loaded phase will have.
+  setContext(ROOM_LAYOUT_KEY, (): RoomShape => ({
+    layout: stage ? "stage" : "game",
+    night,
+    host,
+  }));
 </script>
 
 <div class={["room-page", stage && "is-stage"]}>

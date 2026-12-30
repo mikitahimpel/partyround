@@ -730,6 +730,7 @@
   "nights_title_placeholder": "Friday with the team",
   "nights_when_label": "When (optional)",
   "nights_notes_label": "Notes (optional)",
+  "nights_details_heading": "About the night",
   "nights_games_heading": "Games",
   "nights_games_empty": "No games yet. Add the first one below.",
   "nights_pack_label": "Pack",

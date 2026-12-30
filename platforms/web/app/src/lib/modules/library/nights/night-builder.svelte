@@ -1,9 +1,12 @@
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Plus, X } from "@lucide/svelte";
+  import { ArrowDown, ArrowUp, Plus, Trash2, X } from "@lucide/svelte";
+  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
+  import { Field } from "@partyround/ui/field";
   import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
+  import { Section } from "@partyround/ui/section";
   import { Select } from "@partyround/ui/select";
+  import { Switch } from "@partyround/ui/switch";
   import { Textarea } from "@partyround/ui/textarea";
   import type { Pack } from "@partyround/protocol-library";
   import type { GameModeId } from "@partyround/schema";
@@ -51,24 +54,32 @@
   }
 </script>
 
-<form class="builder" onsubmit={submit}>
-  <section class="builder__card builder__meta">
-    <div class="builder__field">
-      <Label for="night-title">{m.nights_title_label()}</Label>
-      <Input id="night-title" bind:value={form.title} placeholder={m.nights_title_placeholder()} />
+<!-- A night's plan: its details on one card, its games on another as rows, and the bar along the
+     bottom with Start as the main step, Save quieter beside it, and Delete apart on the left. -->
+<form class="builder" id="night-builder" onsubmit={submit}>
+  <Section title={m.nights_details_heading()}>
+    <div class="builder__meta">
+      <Field id="night-title" label={m.nights_title_label()}>
+        {#snippet children(attributes)}
+          <Input {...attributes} bind:value={form.title} placeholder={m.nights_title_placeholder()} />
+        {/snippet}
+      </Field>
+      <Field id="night-when" label={m.nights_when_label()}>
+        {#snippet children(attributes)}
+          <Input {...attributes} type="datetime-local" bind:value={form.scheduledFor} />
+        {/snippet}
+      </Field>
+      <div class="builder__wide">
+        <Field id="night-notes" label={m.nights_notes_label()}>
+          {#snippet children(attributes)}
+            <Textarea {...attributes} rows={2} bind:value={form.notes} />
+          {/snippet}
+        </Field>
+      </div>
     </div>
-    <div class="builder__field">
-      <Label for="night-when">{m.nights_when_label()}</Label>
-      <Input id="night-when" type="datetime-local" bind:value={form.scheduledFor} />
-    </div>
-    <div class="builder__field builder__field--wide">
-      <Label for="night-notes">{m.nights_notes_label()}</Label>
-      <Textarea id="night-notes" rows={2} bind:value={form.notes} />
-    </div>
-  </section>
+  </Section>
 
-  <section class="builder__rounds">
-    <h2 class="builder__heading">{m.nights_games_heading()}</h2>
+  <Section title={m.nights_games_heading()}>
     {#if form.rounds.length === 0}
       <p class="builder__empty">{m.nights_games_empty()}</p>
     {/if}
@@ -81,7 +92,7 @@
             <span class="round__game">{gameLabel(round.gameId)}</span>
             {#if packsFor(packs, round.gameId).length === 0}
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 href="/app/library/new?game={round.gameId}"
                 class="round__create"
@@ -98,10 +109,7 @@
               </Select>
             {/if}
             {#if round.gameId === "quiz"}
-              <label class="round__topic-grid">
-                <input type="checkbox" bind:checked={round.topicGrid} />
-                <span>{m.nights_topic_grid_label()}</span>
-              </label>
+              <Switch bind:checked={round.topicGrid} label={m.nights_topic_grid_label()} />
             {/if}
           </div>
           <div class="round__tools">
@@ -138,83 +146,67 @@
     {#if form.rounds.length < MAX_NIGHT_GAMES}
       <div class="builder__add">
         {#each gameCatalog as game (game.id)}
-          <Button variant="outline" size="sm" onclick={() => addGame(game.id)}>
+          <Button variant="secondary" onclick={() => addGame(game.id)}>
             <Plus aria-hidden="true" />
             {game.name()}
           </Button>
         {/each}
       </div>
     {/if}
-  </section>
+  </Section>
 
   <IssueList {issues} />
 
-  <footer class="builder__actions">
-    <div>
+  <ActionBar label={m.library_actions_label()}>
+    {#snippet secondary()}
       {#if onDelete}
-        <Button variant="ghost" size="sm" class="builder__delete" onclick={onDelete}>
+        <Button variant="quiet-danger" onclick={onDelete}>
+          <Trash2 aria-hidden="true" />
           {m.library_delete()}
         </Button>
       {/if}
-    </div>
-    <div class="builder__primary">
-      <Button type="submit" variant="secondary" disabled={saving}>
-        {saving ? m.library_saving() : m.library_save()}
-      </Button>
-      <Button disabled={!canStart || starting} onclick={onStart}>
-        {starting ? m.nights_starting() : m.nights_start()}
-      </Button>
-    </div>
-  </footer>
+    {/snippet}
+    <Button type="submit" variant="secondary" disabled={saving}>
+      {saving ? m.library_saving() : m.library_save()}
+    </Button>
+    <Button disabled={!canStart || starting} onclick={onStart}>
+      {starting ? m.nights_starting() : m.nights_start()}
+    </Button>
+  </ActionBar>
 </form>
 
 <style>
   .builder {
     display: grid;
-    gap: var(--space-4);
-  }
-
-  .builder__card {
-    padding: var(--card-padding);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-radius);
+    gap: var(--page-gap);
   }
 
   .builder__meta {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: var(--space-4);
+    gap: var(--form-gap);
   }
 
-  .builder__field {
-    display: grid;
-    gap: var(--space-2);
-  }
+  @media (min-width: 640px) {
+    .builder__meta {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--space-4);
+    }
 
-  .builder__field--wide {
-    grid-column: 1 / -1;
-  }
-
-  .builder__rounds {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .builder__heading {
-    margin: 0;
-    font-size: var(--text-title-3);
-    font-weight: var(--text-title-3--font-weight);
+    .builder__wide {
+      grid-column: 1 / -1;
+    }
   }
 
   .builder__empty {
     margin: 0;
     color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
   }
 
+  /* Each game is a row of the card: no plate of its own, told apart by its number and rhythm. */
   .rounds {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-5);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -222,19 +214,17 @@
 
   .round {
     display: grid;
-    grid-template-columns: var(--space-5) auto minmax(0, 1fr) auto;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: start;
     gap: var(--space-3);
-    align-items: center;
-    padding: var(--space-3);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-radius);
   }
 
   .round__number {
+    min-width: var(--space-5);
     color: var(--color-foreground-muted);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--space-10);
     font-variant-numeric: tabular-nums;
-    text-align: right;
   }
 
   .round__body {
@@ -244,39 +234,22 @@
   }
 
   .round__game {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--space-10);
   }
 
   .round__body :global(.round__create) {
     justify-self: start;
   }
 
-  .round__topic-grid {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--control-height-sm);
-    color: var(--color-foreground-muted);
-    font-size: var(--text-callout);
-    cursor: pointer;
-  }
-
-  .round__topic-grid input {
-    width: 1.125rem;
-    height: 1.125rem;
-    margin: 0;
-    accent-color: var(--color-accent);
-  }
-
   .round__tools {
     display: flex;
+    gap: var(--space-1);
   }
 
   @media (max-width: 639px) {
     .round {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr) auto;
     }
 
     .round__number {
@@ -284,8 +257,7 @@
     }
 
     .round__tools {
-      grid-column: 1 / -1;
-      justify-content: flex-end;
+      grid-column: 2 / -1;
     }
   }
 
@@ -293,27 +265,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-
-  .builder__actions {
-    position: sticky;
-    bottom: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) 0;
-    background: var(--color-background);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .builder__primary {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  .builder :global(.builder__delete) {
-    color: var(--color-destructive);
   }
 </style>

@@ -58,7 +58,7 @@
     <Button type="submit" size="sm" disabled={save.isRunning}>
       {save.isRunning ? m.account_password_saving() : m.account_password_save()}
     </Button>
-    <Button type="button" variant="ghost" size="sm" onclick={onCancel}>
+    <Button type="button" variant="secondary" size="sm" onclick={onCancel}>
       {m.account_password_cancel()}
     </Button>
   </div>
