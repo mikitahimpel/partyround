@@ -3,7 +3,7 @@
 </script>
 
 <div class="room-row-skeleton" aria-hidden="true">
-  <Skeleton width="var(--space-10)" height="var(--space-10)" radius="var(--control-radius)" />
+  <Skeleton width="var(--space-10)" height="var(--space-10)" radius="var(--mark-radius)" />
   <div class="room-row-skeleton__text">
     <Skeleton width="40%" height="var(--space-4)" />
     <Skeleton width="62%" height="var(--space-3)" />
