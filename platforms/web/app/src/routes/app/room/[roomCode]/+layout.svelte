@@ -19,6 +19,8 @@
     RoomFrame,
     RoomLoadError,
     RoomLoadingState,
+    rememberedRoomLayout,
+    rememberRoomLayout,
     roomCapacityLabel,
     roomKeyOf,
     signalOf,
@@ -50,11 +52,27 @@
   );
   const phase = $derived(room && roomKey ? fromAtom(phaseFor(room.mode)(roomKey)) : null);
   // The lobby is one centred stage; its header follows that column and leaves the TV to it.
-  // Before the socket says the phase, the room's status does: a room not yet started opens in
-  // the lobby, a running one in its game. Until the room itself arrives, the lobby is likelier.
-  const inLobby = $derived(
-    phase !== null ? isLobbyPhase(phase.current) : room === null || room.status !== "active",
+  // The socket says the phase once it has synced ("Joining" until then, "Switched" between a
+  // night's games). Before that the page guesses, so its skeleton has the shape that will load:
+  // a running room's status, else the layout this browser last showed for the room, else the
+  // lobby, where most players arrive.
+  const knownPhase = $derived(
+    phase !== null && phase.current !== "Joining" && phase.current !== "Switched"
+      ? phase.current
+      : null,
   );
+  const remembered = $derived(rememberedRoomLayout(roomCode));
+  const inLobby = $derived.by(() => {
+    if (knownPhase !== null) return isLobbyPhase(knownPhase);
+    if (room?.status === "active") return false;
+    return remembered !== "game";
+  });
+
+  $effect(() => {
+    if (knownPhase === null) return;
+    rememberRoomLayout(roomCode, isLobbyPhase(knownPhase) ? "stage" : "game");
+  });
+
   const signal = $derived<RoomSignal>(
     loadFailed ? "offline" : connection ? signalOf(connection.current) : "syncing",
   );
@@ -114,6 +132,8 @@
   mark={room?.mode}
   markPending={room === null}
   stage={inLobby}
+  night={room?.plan !== undefined}
+  host={isOwner}
   {meta}
   {signal}
   signalLabel={statusLabel}

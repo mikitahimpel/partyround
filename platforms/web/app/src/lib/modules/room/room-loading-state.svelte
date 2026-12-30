@@ -4,7 +4,7 @@
   import { ActionBar } from "@partyround/ui/action-bar";
   import { Skeleton } from "@partyround/ui/skeleton";
   import * as m from "$lib/paraglide/messages";
-  import { roomLayout, type RoomLayout } from "./room-frame/room-layout";
+  import { roomShape, type RoomLayout } from "./room-frame/room-layout";
 
   type Props = {
     /** `stage`: the lobby's one centred column. `game`: a game phase, its main column and the
@@ -12,7 +12,8 @@
     layout?: RoomLayout;
   };
 
-  let { layout = roomLayout() }: Props = $props();
+  const shape = roomShape();
+  let { layout = shape.layout }: Props = $props();
 
   /** After this long the copy admits the wait and points at the connection. */
   const SLOW_AFTER_MS = 5000;
@@ -95,6 +96,27 @@
       </span>
     </ActionBar>
   {:else}
+    {#if shape.night}
+      <!-- The night's card: its title, the game under way, and the host's buttons. -->
+      <div class="room-loading__card room-loading__night" aria-hidden="true">
+        <span class="room-loading__line room-loading__line--title">
+          <Skeleton width="7rem" height="var(--space-4)" />
+        </span>
+        <span class="room-loading__night-game">
+          <Skeleton width="var(--space-10)" height="var(--space-10)" radius="var(--mark-radius)" />
+          <span class="room-loading__setup-text">
+            <Skeleton width="12rem" height="var(--space-3)" />
+            <Skeleton width="16rem" height="var(--space-4)" />
+          </span>
+        </span>
+        {#if shape.host}
+          <span class="room-loading__night-actions">
+            <Skeleton width="8rem" height="var(--control-height-md)" radius="var(--control-radius)" />
+            <Skeleton width="6rem" height="var(--control-height-md)" radius="var(--control-radius)" />
+          </span>
+        {/if}
+      </div>
+    {/if}
     <div class="room-loading__main" aria-hidden="true">
       <div class="room-loading__card">
         <span class="room-loading__line room-loading__line--title">
@@ -259,6 +281,21 @@
     align-content: start;
     gap: var(--page-gap);
     min-width: 0;
+  }
+
+  .room-loading__night {
+    grid-column: 1 / -1;
+  }
+
+  .room-loading__night-game,
+  .room-loading__night-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .room-loading__night-actions {
+    gap: var(--space-2);
   }
 
   .room-loading__rail-row {

@@ -52,6 +52,8 @@
       signalLabel={SIGNAL_LABELS[screen.signal]()}
       signalLabels={Object.values(SIGNAL_LABELS).map((label) => label())}
       stage={inLobby}
+      night={screen.id === "loading-night"}
+      host
       backHref="/dev/room"
       backLabel="All previews"
       statusLabel="Room status"
