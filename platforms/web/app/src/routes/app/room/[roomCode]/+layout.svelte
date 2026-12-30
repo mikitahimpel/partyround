@@ -49,8 +49,11 @@
   );
   const phase = $derived(room && roomKey ? fromAtom(phaseFor(room.mode)(roomKey)) : null);
   // The lobby is one centred stage; its header follows that column and leaves the TV to it.
-  // Until the room connects the page keeps that shape, since most players arrive in the lobby.
-  const inLobby = $derived(phase === null || isLobbyPhase(phase.current));
+  // Before the socket says the phase, the room's status does: a room not yet started opens in
+  // the lobby, a running one in its game. Until the room itself arrives, the lobby is likelier.
+  const inLobby = $derived(
+    phase !== null ? isLobbyPhase(phase.current) : room === null || room.status !== "active",
+  );
   const signal = $derived<RoomSignal>(
     loadFailed ? "offline" : connection ? signalOf(connection.current) : "syncing",
   );
@@ -88,6 +91,8 @@
       : [modeLabel],
   );
 
+  const SIGNALS: ReadonlyArray<RoomSignal> = ["live", "syncing", "reconnecting", "offline"];
+
   function signalLabel(value: RoomSignal) {
     if (value === "live") return m.room_layout_signal_live();
     if (value === "reconnecting") return m.room_layout_reconnecting();
@@ -105,11 +110,13 @@
 
 <RoomFrame
   name={room?.name ?? roomCode}
-  mark={inLobby ? undefined : room?.mode}
+  mark={room?.mode}
+  markPending={room === null}
   stage={inLobby}
   {meta}
   {signal}
   signalLabel={statusLabel}
+  signalLabels={SIGNALS.map(signalLabel)}
   {backHref}
   {backLabel}
   statusLabel={m.room_layout_status_aria()}

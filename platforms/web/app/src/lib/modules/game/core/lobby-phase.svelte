@@ -67,7 +67,7 @@
   }
 
   .lobby__setup-slot {
-    min-height: var(--row-height);
+    min-height: calc(var(--space-11) + 2 * var(--space-3));
   }
 
   @media (min-width: 768px) {
