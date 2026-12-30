@@ -1,0 +1,37 @@
+# Playtests
+
+Headless playthroughs of every game against the real API Worker. Nothing here is a fake: the
+Worker runs in workerd with local D1 and the room Durable Object
+(`@partyround/cloudflare/local-worker`), and every phone and the TV connect the way the web app
+does, through `RoomSocket` and `DisplaySocket` from `@partyround/client-session` and
+`PartyRoundApi` over HTTP. No browser, no UI.
+
+## Where things are
+
+- `src/front-desk.ts`: HTTP as the web calls it: sign-up/sign-in (better-auth), rooms, guests,
+  packs, game nights, TV pairing, archiving.
+- `src/seat.ts`: one player's phone: their session, `until` a room state, `play`, `playRefused`,
+  `drop` (a lost connection; `sit` again with the same key to reconnect).
+- `src/screen.ts`: a paired TV's display session.
+- `src/table.ts`: the Layer (sockets, fetch, target), gathering a table, start and end.
+- `src/games/<game>.ts`: one playthrough per game, as an Effect that fails with `PlaytestFailed`
+  naming the step and what each participant last saw. `<game>.test.ts` runs it locally.
+- `src/production.test.ts`: the Quiz playthrough against the live site (docs/operations.md).
+
+## Running
+
+- `pnpm --filter @partyround/cloudflare-playtest test`: boots one Worker
+  (`src/local-worker.setup.ts`) and plays every game, about 20 seconds. The root `vp test` does
+  not run them; `.github/workflows/playtest.yml` does, on changes that can reach a game.
+- `pnpm --filter @partyround/cloudflare-playtest prod`: the production playtest; needs
+  `PRODUCTION_WEB_URL`, `SMOKE_HOST_EMAIL` and `SMOKE_HOST_PASSWORD`
+  (`pp run --env-file platforms/cloudflare/playtest/.env.playtest.pass -- ...`).
+
+## Writing a playthrough
+
+- Wait for state with `seat.until` / `screen.until`, never with sleeps: every move crosses the
+  Durable Object and comes back as a snapshot.
+- `play` settles on the first snapshot after sending, which may be another player's broadcast,
+  so it does not prove the move was taken: assert the state that follows. Check refusals with
+  `playRefused`, which reads the rejection itself.
+- A dropped seat is gone; use the seat `sit` returns after reconnecting.
