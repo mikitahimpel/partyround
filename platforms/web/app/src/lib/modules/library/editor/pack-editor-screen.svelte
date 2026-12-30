@@ -16,6 +16,7 @@
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { checkDraft, exportFile, importFile, type EditorDraft, type FieldIssue } from "../pack-draft";
+  import { boardSizeOf, type EditableBoardSet } from "./board-set";
   import PackEditor from "./pack-editor.svelte";
 
   type Props = {
@@ -72,8 +73,20 @@
     if (!owned) await goto(`/app/library/${exit.value.id}`, { replaceState: !pack });
   }
 
+  // A board generated in the editor keeps the size the author set.
+  const boardShapeOf = (current: EditorDraft) =>
+    current.gameId === "board"
+      ? { board: boardSizeOf((current.content as { set: EditableBoardSet }).set) }
+      : {};
+
   async function generate(topic: string, size: number | undefined) {
-    const payload = { gameId: draft.gameId, topic, language: draft.language, ...(size ? { size } : {}) };
+    const payload = {
+      gameId: draft.gameId,
+      topic,
+      language: draft.language,
+      ...(size ? { size } : {}),
+      ...boardShapeOf(draft),
+    };
     const exit = await generatePack.trigger({ payload });
     if (Exit.isFailure(exit)) return failWith(exit.cause);
     const content = JSON.parse(JSON.stringify(exit.value.content));
