@@ -13,14 +13,16 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `page-error`            | the page answers 4xx/5xx, throws, logs a console error or renders blank           |
 | `horizontal-scroll`     | the page is wider than the window, or text/images run past its right edge         |
 | `row-height`            | two controls (buttons, inputs, badges, capsules) side by side differ in height    |
-| `text-inset`            | text in a rounded box is closer to its side than radius/2 (a capsule) or          |
-|                         | max(radius, `--card-padding`) (any other block)                                   |
+| `text-inset`            | in a capsule, text is inside the curve at its own height,                         |
+|                         | r − √(r² − (r − d)²); in any other rounded block it is closer to the side than    |
+|                         | max(radius, `--card-padding`). A short glyph in a circle (initials) is exempt     |
 | `capsule-multiline`     | a block taller than one line keeps the capsule radius                             |
 | `radius-not-concentric` | a rounded block inside another has a radius over the outer radius minus the gap   |
-| `row-text-misaligned`   | a row's text in a card doesn't start where the card's title starts (±2px)         |
-| `row-plate`             | a list item in a surface draws its own rounded plate (use `Row`)                  |
-| `bare-text-action`      | a link or button is bare text (no fill, shadow, edge, underline or icon), or a    |
-|                         | bare status sits in an action bar; nav, footer, menus and the logo are left alone |
+| `row-text-misaligned`   | a card row's text (header with a mark) or leading edge (without) is off the title |
+| `row-plate`             | a row (list item, `Row`, or a row-tall line of text) in a surface draws a plate   |
+| `bare-text-action`      | a link or button is bare text (no fill, shadow, edge, underline or icon); nav,    |
+|                         | footer, menus, the logo and the parts of a segmented control are left alone       |
+| `bare-status-in-bar`    | bare status text floats among an action bar's controls ("waiting for 1 more")     |
 | `field-lookalike`       | something that takes no input draws the field well                                |
 | `surface-in-surface`    | a card-elevated element sits inside another                                       |
 | `skeleton-shift`        | a skeleton's `main` columns differ in x or width from the page it stands in for   |

@@ -12,6 +12,7 @@ export type AuditRule =
   | "capsule-multiline"
   | "radius-not-concentric"
   | "row-plate"
+  | "bare-status-in-bar"
   | "row-text-misaligned"
   | "bare-text-action"
   | "field-lookalike"
@@ -191,7 +192,14 @@ export const measurePage = (): Measured => {
     'button, a[data-slot="button"], [role="button"], select, [data-slot="badge"], ' +
     '[data-slot="capsule"], [data-slot="segmented-control"], ' +
     'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"])';
-  const controls = all.filter((element) => element.matches(CONTROL));
+  // One control drawn in parts (a segmented track's items and thumb): the parts are not checked
+  // as controls, actions or surfaces of their own.
+  const COMPOSITE = '[data-slot="segmented-control"], [role="radiogroup"], [role="tablist"]';
+  const controls = all.filter(
+    (element) =>
+      element.matches(CONTROL) &&
+      (element.matches(COMPOSITE) || element.parentElement?.closest(COMPOSITE) == null),
+  );
   const reported = new Set<string>();
   for (const a of controls) {
     for (const b of controls) {
@@ -321,26 +329,41 @@ export const measurePage = (): Measured => {
     const title = card.querySelector(TITLE);
     const titleLeft = title === null ? null : firstTextLeft(title);
     if (titleLeft === null) continue;
+    // With a mark before the title, row text lines up with the title text; without one, the
+    // row's leading edge (its own mark, or its text) does.
+    const headerHasMedia = card.querySelector(".section__media") !== null;
     for (const row of card.querySelectorAll(ROW)) {
       if (!isVisible(row) || row.closest(CARD) !== card) continue;
-      const rowLeft = firstTextLeft(row);
+      const leading = [...row.querySelectorAll("*")].find(isVisible);
+      const rowLeft = headerHasMedia
+        ? firstTextLeft(row)
+        : (leading?.getBoundingClientRect().left ?? firstTextLeft(row));
       if (rowLeft === null || Math.abs(rowLeft - titleLeft) <= ALIGNMENT_TOLERANCE) continue;
+      const what = headerHasMedia ? "text" : "leading edge";
       push(
         "row-text-misaligned",
         row,
-        `text starts ${Math.round(rowLeft - titleLeft)}px from the card title's edge`,
+        `${what} starts ${Math.round(rowLeft - titleLeft)}px from the card title's edge`,
       );
     }
   }
 
   // Rows in a surface stand on the surface: no plate of their own (use Row from the design
   // system, whose plate shows only on hover).
-  const LIST_ITEM = 'li, [role="listitem"], [role="option"]';
+  // A row is a list item, a Row, or a line at least a row tall holding text: not a badge or
+  // an avatar inside one.
+  const LIST_ITEM = 'li, [role="listitem"], [role="option"], [data-slot="row"]';
+  const rowHeight = parseFloat(probe("padding-left: var(--row-height)", "paddingLeft")) || 64;
   const inSurface = (element: Element) =>
     element.closest(CARD) !== null || surfaceAround(element) !== null;
+  const isRow = (element: Element): boolean => {
+    if (element.matches(LIST_ITEM)) return true;
+    const tall = element.getBoundingClientRect().height >= rowHeight - TOLERANCE;
+    const hasText = (element.textContent ?? "").trim() !== "";
+    return element.parentElement?.matches(LIST_ITEM) === true && tall && hasText;
+  };
   for (const element of all) {
-    const item = element.matches(LIST_ITEM) || element.parentElement?.matches(LIST_ITEM) === true;
-    if (!item || !inSurface(element)) continue;
+    if (!isRow(element) || !inSurface(element)) continue;
     const style = getComputedStyle(element);
     if (isTransparent(style.backgroundColor) || radiusOf(style) === 0) continue;
     push("row-plate", element, "a row in a surface draws its own plate");
@@ -365,11 +388,12 @@ export const measurePage = (): Measured => {
     );
   };
   for (const element of all.filter((e) => e.matches(ACTION))) {
-    const inChrome = element.closest('nav, footer, [role="menu"], [role="listbox"]') !== null;
+    const inChrome = element.closest(`nav, footer, [role="menu"], [role="listbox"], ${COMPOSITE}`);
+    if (inChrome !== null) continue;
     // The logo goes home; it is a brand mark, not an action.
     const isHome = /^\/(?:[a-z]{2})?\/?$/.test(element.getAttribute("href") ?? "-");
     if (isHome || element.matches('[class*="brand"]')) continue;
-    if (inChrome || isProse(element) || !looksBare(element)) continue;
+    if (isProse(element) || !looksBare(element)) continue;
     push("bare-text-action", element, `"${(element.textContent ?? "").trim().slice(0, 40)}"`);
   }
   for (const bar of all.filter((e) => e.matches('[data-slot="action-bar"]'))) {
@@ -377,8 +401,10 @@ export const measurePage = (): Measured => {
       const leaf = element.children.length === 0 && isVisible(element);
       if (!leaf || element.closest(ACTION) !== null || !looksBare(element)) continue;
       if (element.closest("[data-slot]") !== bar) continue;
+      // Not an action: a status floating among the bar's controls, which the owner counts as
+      // crooked ("waiting for 1 more player").
       push(
-        "bare-text-action",
+        "bare-status-in-bar",
         element,
         `"${(element.textContent ?? "").trim().slice(0, 40)}" in an action bar`,
       );
@@ -400,6 +426,7 @@ export const measurePage = (): Measured => {
 
   // One surface per level.
   for (const element of all.filter(isSurface)) {
+    if (element.closest(COMPOSITE) !== null) continue;
     const outer = surfaceAround(element);
     if (outer !== null) push("surface-in-surface", element, `inside ${describe(outer)}`);
   }
