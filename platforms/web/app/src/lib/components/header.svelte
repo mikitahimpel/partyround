@@ -122,9 +122,37 @@
     position: sticky;
     top: 0;
     z-index: 30;
+    padding-top: var(--safe-top);
     background: var(--material-bar);
+    box-shadow: var(--chrome-shadow);
     -webkit-backdrop-filter: var(--material-blur);
     backdrop-filter: var(--material-blur);
+  }
+
+  /* Clear while the page is at its top; the bar material and a soft shadow once content passes
+     under it, over the first few pixels of scroll. A browser without scroll timelines keeps the
+     material, so the header never loses its backing. */
+  @supports (animation-timeline: scroll()) {
+    .app-topbar {
+      animation: app-topbar-scrolled linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 var(--space-6);
+    }
+
+    @keyframes app-topbar-scrolled {
+      from {
+        background: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      to {
+        background: var(--material-bar);
+        box-shadow: var(--chrome-shadow);
+        -webkit-backdrop-filter: var(--material-blur);
+        backdrop-filter: var(--material-blur);
+      }
+    }
   }
 
   @media (prefers-reduced-transparency: reduce) {
@@ -140,7 +168,7 @@
     justify-content: space-between;
     gap: var(--space-4);
     width: min(100%, calc(var(--page-width) + 2 * var(--page-gutter)));
-    height: var(--app-header-height, var(--space-14));
+    height: var(--space-14);
     margin-inline: auto;
     padding-inline: var(--page-gutter);
   }
