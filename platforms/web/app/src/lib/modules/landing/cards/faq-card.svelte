@@ -9,7 +9,7 @@
   let { question, children }: Props = $props();
 </script>
 
-<details class="faq-card">
+<details data-reveal class="faq-card">
   <summary>
     <span>{question}</span>
     <ChevronDown class="faq-card__chevron" aria-hidden="true" />

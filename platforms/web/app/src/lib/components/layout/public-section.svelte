@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { reveal } from "@partyround/ui/motion";
 
   type Props = {
     class?: string;
@@ -10,7 +11,14 @@
   let { class: className = "", labelledby, label, children }: Props = $props();
 </script>
 
-<section class="public-section {className}" aria-labelledby={labelledby} aria-label={label}>
+<!-- A section arrives as it scrolls into view; its pieces marked `data-reveal` follow one
+     another. -->
+<section
+  class="public-section {className}"
+  aria-labelledby={labelledby}
+  aria-label={label}
+  {@attach reveal()}
+>
   {@render children()}
 </section>
 

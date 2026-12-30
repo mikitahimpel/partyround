@@ -20,6 +20,9 @@
 
   let { kicker, title, copy, actions, scene, footnote, mark, sceneHeight = "fit" }: Props =
     $props();
+
+  // The headline rises a word at a time; the words keep the title's own wrapping.
+  const titleWords = $derived(title.split(" "));
 </script>
 
 <section class="page-hero">
@@ -28,7 +31,11 @@
       <Mark name={mark} size="var(--space-16)" />
     {/if}
     <PublicKicker>{kicker}</PublicKicker>
-    <DisplayTitle>{title}</DisplayTitle>
+    <DisplayTitle>
+      {#each titleWords as word, index (index)}
+        {#if index > 0}{" "}{/if}<span class="page-hero__word" style:--word={index}>{word}</span>
+      {/each}
+    </DisplayTitle>
     <DisplayCopy>{copy}</DisplayCopy>
     <div class="page-hero__actions">
       {@render actions()}
@@ -125,6 +132,89 @@
     text-decoration: underline;
     text-decoration-color: var(--color-border-strong);
     text-underline-offset: 3px;
+  }
+
+  /* The entrance, as CSS animations, so it needs no script and never holds back the first
+     paint: the copy rises in sequence (kicker, the headline word by word, the copy, the actions)
+     while the scene settles on a soft spring. The scene keeps its full opacity throughout, so the
+     picture paints at once. */
+  .page-hero__copy > :global(*),
+  .page-hero__word {
+    --hero-step-delay: 70ms;
+    --hero-word-delay: 28ms;
+    --hero-step: 0;
+    animation:
+      hero-fade var(--duration-spring-default) var(--ease-out) both,
+      hero-rise var(--duration-spring-default) var(--ease-spring-default) both;
+    animation-delay: calc(var(--hero-step) * var(--hero-step-delay));
+  }
+
+  .page-hero__copy > :global(:nth-child(2)) {
+    --hero-step: 1;
+  }
+
+  .page-hero__copy > :global(:nth-child(3)) {
+    --hero-step: 3;
+  }
+
+  .page-hero__copy > :global(:nth-child(4)) {
+    --hero-step: 4;
+  }
+
+  .page-hero__copy > :global(:nth-child(n + 5)) {
+    --hero-step: 5;
+  }
+
+  /* The title itself stays put; its words move, starting one step after the kicker. */
+  .page-hero__copy > :global(h1) {
+    animation: none;
+  }
+
+  .page-hero__word {
+    display: inline-block;
+    animation-delay: calc(var(--hero-step-delay) + var(--word) * var(--hero-word-delay));
+  }
+
+  .page-hero__scene :global(.scene-card) {
+    animation: hero-settle var(--duration-spring-bouncy) var(--ease-spring-bouncy) both;
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      transform: translateY(var(--space-4));
+    }
+  }
+
+  @keyframes hero-settle {
+    from {
+      transform: translateY(var(--space-6)) scale(0.96);
+    }
+  }
+
+  /* Reduce Motion: the copy only fades in, in the same order, and the scene is simply there.
+     The global rule cuts every animation short, so this one has to outrank it. */
+  @media (prefers-reduced-motion: reduce) {
+    .page-hero__copy > :global(*:not(h1)),
+    .page-hero__word {
+      animation: hero-fade var(--duration-enter) ease both !important;
+      animation-delay: calc(var(--hero-step) * var(--hero-step-delay)) !important;
+    }
+
+    .page-hero__word {
+      animation-delay: calc(
+        var(--hero-step-delay) + var(--word) * var(--hero-word-delay)
+      ) !important;
+    }
+
+    .page-hero__scene :global(.scene-card) {
+      animation: none;
+    }
   }
 
   @media (max-width: 479px) {

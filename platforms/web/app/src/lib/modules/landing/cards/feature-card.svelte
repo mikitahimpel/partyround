@@ -15,7 +15,7 @@
   let { image, webpImage, title, layout = "row", children }: Props = $props();
 </script>
 
-<article class={["feature-card", `feature-card--${layout}`]}>
+<article class={["feature-card", `feature-card--${layout}`]} data-reveal>
   <picture class="feature-card__art" aria-hidden="true">
     {#if webpImage}
       <source srcset={webpImage} type="image/webp" />

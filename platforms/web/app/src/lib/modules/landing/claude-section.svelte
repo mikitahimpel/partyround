@@ -8,7 +8,7 @@
 </script>
 
 <PublicSection class="claude-section" labelledby="claude-section-title">
-  <div class="claude-section__text">
+  <div class="claude-section__text" data-reveal>
     <SectionHeading
       id="claude-section-title"
       kicker={m.claude_kicker()}

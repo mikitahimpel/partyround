@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reveal } from "@partyround/ui/motion";
+
   type ProofPoint = {
     readonly value: string;
     readonly label: string;
@@ -12,9 +14,9 @@
   let { label, points }: Props = $props();
 </script>
 
-<section class="proof-strip" aria-label={label}>
+<section class="proof-strip" aria-label={label} {@attach reveal()}>
   {#each points as point (point.value)}
-    <article>
+    <article data-reveal>
       <strong>{point.value}</strong>
       <span>{point.label}</span>
     </article>
