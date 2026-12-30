@@ -25,8 +25,9 @@
     display: block;
     width: 100%;
     min-width: 0;
-    min-height: calc(var(--control-height-md) * 2);
-    padding: var(--space-2) var(--space-3);
+    min-height: var(--textarea-min-height, calc(var(--control-height-md) * 2));
+    max-height: 24rem;
+    padding: calc((var(--control-height-md) - var(--text-body--line-height)) / 2) var(--space-4);
     border: 0;
     border-radius: var(--field-radius);
     background: var(--color-surface-sunken);
@@ -36,7 +37,8 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     letter-spacing: var(--text-body--letter-spacing);
-    resize: vertical;
+    resize: none;
+    field-sizing: content;
     transition:
       box-shadow var(--duration-fast) ease,
       background-color var(--duration-fast) ease;

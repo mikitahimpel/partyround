@@ -69,6 +69,41 @@
     if (content.set.final !== undefined) content.set.final[field] = text;
   };
 
+  type SizeSetting = {
+    readonly label: string;
+    readonly options: ReadonlyArray<SegmentedOption>;
+    readonly value: string;
+    readonly set: (value: string) => void;
+  };
+
+  // The four settings of the board's size, each a small segment in the size row.
+  const sizeSettings: ReadonlyArray<SizeSetting> = $derived([
+    {
+      label: m.library_board_size_rounds(),
+      options: ROUND_OPTIONS,
+      value: String(size.rounds),
+      set: (value) => resize({ rounds: Number(value) }),
+    },
+    {
+      label: m.library_board_size_themes(),
+      options: THEME_OPTIONS,
+      value: String(size.themes),
+      set: (value) => resize({ themes: Number(value) }),
+    },
+    {
+      label: m.library_board_size_questions(),
+      options: QUESTION_OPTIONS,
+      value: String(size.questions),
+      set: (value) => resize({ questions: Number(value) }),
+    },
+    {
+      label: m.library_board_size_final(),
+      options: finalOptions,
+      value: size.final ? FINAL_ON : "off",
+      set: (value) => resize({ final: value === FINAL_ON }),
+    },
+  ]);
+
   const resize = (change: Partial<BoardSize>) => {
     const next = { ...size, ...change };
     const dropped = droppedQuestions(content.set, next);
@@ -84,56 +119,27 @@
 <div class="board-fields">
   <p class="board-fields__hint">{m.library_board_hint()}</p>
 
-  <Section level={3} title={m.library_board_size_title()}>
+  <div class="size" role="group" aria-label={m.library_board_size_title()}>
     {#key sizeControls}
-      <div class="size">
-        <div class="size__row">
-          <span class="size__label">{m.library_board_size_rounds()}</span>
+      {#each sizeSettings as setting (setting.label)}
+        <div class="size__setting">
+          <span class="size__label">{setting.label}</span>
           <SegmentedControl
-            options={ROUND_OPTIONS}
-            value={String(size.rounds)}
-            width="fill"
-            label={m.library_board_size_rounds()}
-            onValueChange={(value) => resize({ rounds: Number(value) })}
+            options={setting.options}
+            value={setting.value}
+            size="sm"
+            label={setting.label}
+            onValueChange={setting.set}
           />
         </div>
-        <div class="size__row">
-          <span class="size__label">{m.library_board_size_themes()}</span>
-          <SegmentedControl
-            options={THEME_OPTIONS}
-            value={String(size.themes)}
-            width="fill"
-            label={m.library_board_size_themes()}
-            onValueChange={(value) => resize({ themes: Number(value) })}
-          />
-        </div>
-        <div class="size__row">
-          <span class="size__label">{m.library_board_size_questions()}</span>
-          <SegmentedControl
-            options={QUESTION_OPTIONS}
-            value={String(size.questions)}
-            width="fill"
-            label={m.library_board_size_questions()}
-            onValueChange={(value) => resize({ questions: Number(value) })}
-          />
-        </div>
-        <div class="size__row">
-          <span class="size__label">{m.library_board_size_final()}</span>
-          <SegmentedControl
-            options={finalOptions}
-            value={size.final ? FINAL_ON : "off"}
-            width="fill"
-            label={m.library_board_size_final()}
-            onValueChange={(value) => resize({ final: value === FINAL_ON })}
-          />
-        </div>
-      </div>
+      {/each}
     {/key}
-  </Section>
+  </div>
 
   {#each content.set.rounds as round, roundIndex (roundIndex)}
     <Section
       level={3}
+      class="board-round"
       title={m.library_board_round_title({
         number: roundIndex + 1,
         values: valueRange(roundIndex, questionsPerTheme),
@@ -160,7 +166,7 @@
                 <span class="cell__value">{valueAt(roundIndex, row)}</span>
                 <Textarea
                   bind:value={question.question}
-                  rows={2}
+                  rows={1}
                   aria-label={m.library_board_question_label({
                     theme: themeIndex + 1,
                     value: valueAt(roundIndex, row),
@@ -225,27 +231,33 @@
     font-size: var(--text-body);
   }
 
+  /* The size: compact settings in a row that wraps, each a quiet label over a small segment. */
   .size {
-    display: grid;
-    gap: var(--field-gap);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
   }
 
-  /* A label over its control on a phone; side by side, labels in one column, on a desktop. */
-  .size__row {
+  .size__setting {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-1_5);
   }
 
   .size__label {
     color: var(--color-foreground-muted);
-    font-size: var(--text-body);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-caption--line-height);
   }
 
-  @media (min-width: 640px) {
-    .size__row {
-      grid-template-columns: 12rem minmax(0, 28rem);
-      align-items: center;
-    }
+  /* A round's heading stays at the top of the card while its themes scroll under it. */
+  .board-fields :global(.board-round > .section__header) {
+    position: sticky;
+    z-index: 2;
+    top: var(--app-header-height, 0px);
+    margin-inline: calc(-1 * var(--card-padding));
+    padding: var(--space-3) var(--card-padding);
+    background: var(--color-surface);
   }
 
   .theme {
@@ -258,24 +270,29 @@
   }
 
   .theme + .theme {
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-6);
   }
 
+  /* On a phone a question's fields stack, so questions stand further apart than their fields. */
   .theme__questions {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-5);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* The value leads each row; on a phone the answer and the special wrap under the question. */
+  /* One row per question on one grid: value, question, answer, type. The question starts a
+     control tall and grows with its text; on a phone the answer and type wrap under it. */
   .cell {
     display: grid;
     grid-template-columns: 3.5rem minmax(0, 1fr);
     gap: var(--space-2);
     align-items: start;
+    --textarea-min-height: var(--control-height-md);
+    /* The question can run to several lines, so the row's fields share the field radius: one
+       corner for neighbours, never a capsule beside a block. */
+    --control-radius: var(--field-radius);
   }
 
   .cell > :global(:nth-child(n + 3)) {
@@ -283,13 +300,17 @@
   }
 
   .cell__value {
-    padding-top: var(--space-2);
     color: var(--color-foreground-muted);
     font-weight: var(--font-weight-semibold);
+    line-height: var(--control-height-md);
     font-variant-numeric: tabular-nums;
   }
 
   @media (min-width: 1024px) {
+    .theme__questions {
+      gap: var(--space-2);
+    }
+
     .cell {
       grid-template-columns: 3.5rem minmax(0, 3fr) minmax(0, 2fr) 11rem;
     }
