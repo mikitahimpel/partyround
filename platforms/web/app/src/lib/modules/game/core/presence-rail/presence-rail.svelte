@@ -70,7 +70,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     min-width: 0;
-    padding: var(--space-4) var(--space-3) var(--space-3);
+    padding: var(--card-padding);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--card-radius);

@@ -21,7 +21,7 @@
     display: grid;
     align-content: start;
     gap: var(--space-2);
-    padding: var(--space-6);
+    padding: var(--card-padding);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--card-radius);

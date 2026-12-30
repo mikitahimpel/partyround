@@ -150,7 +150,7 @@
       "copy"
       "stats";
     gap: var(--space-6);
-    padding: var(--space-6);
+    padding: var(--card-padding);
     color: var(--color-foreground);
     background: var(--color-stage);
     border: 1px solid var(--color-border);

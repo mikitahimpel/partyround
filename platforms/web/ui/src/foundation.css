@@ -19,16 +19,16 @@
 
   /* Surfaces. No border or divider draws one: a card floats on `--card-elevation` (light along
      the top edge, a soft shadow below) and its children sit `--card-padding` from its edge and
-     `--card-gap` apart; a row nested in a card takes the nested radius, 8px less, so the corners
-     stay concentric. */
+     `--card-gap` apart. The padding is the corner's radius, so no text ever runs into the curve;
+     a row nested in a card takes the nested radius, 8px less, so the corners stay concentric. */
   --card-radius: var(--radius-surface);
   --card-elevation: var(--elevation-surface);
   /* The one large card a page is built around (the lobby's room code and table). */
   --card-radius-hero: var(--radius-hero);
   --card-elevation-hero: var(--elevation-raised);
-  --card-padding: var(--space-6);
+  --card-padding: var(--card-radius);
   --card-gap: var(--space-4);
-  --card-nested-radius: var(--radius-row);
+  --card-nested-radius: calc(var(--card-radius) - var(--space-2));
   /* A cream face (a primary button, an answer tile) and the same face held down. */
   --face-elevation: var(--elevation-face);
   --face-elevation-pressed: var(--elevation-pressed);
@@ -99,6 +99,13 @@
 @media (pointer: coarse) {
   :root {
     --control-height-md: var(--space-11);
+  }
+}
+
+/* A phone's cards are tighter: a smaller corner, and with it a smaller padding. */
+@media (max-width: 479px) {
+  :root {
+    --card-radius: var(--radius-row);
   }
 }
 
