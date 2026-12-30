@@ -559,14 +559,31 @@ export const measurePage = (): Measured => {
     const own = (child.textContent ?? "").trim() === (inner[0]!.textContent ?? "").trim();
     return own ? inner[0]! : null;
   };
-  const isOneLineText = (child: Element): boolean => {
-    if (child.querySelector(CONTROL) !== null || child.matches(CONTROL)) return false;
-    if ((child.textContent ?? "").trim() === "") return false;
-    const style = getComputedStyle(child);
+  // Text a screen reader hears but the eye doesn't (a visually hidden label) has no line.
+  const HIDDEN_SIZE = 1;
+  const holdsControl = (element: Element): boolean =>
+    element.matches(CONTROL) || element.querySelector(CONTROL) !== null;
+  const isOneLineText = (element: Element): boolean => {
+    if (holdsControl(element) || (element.textContent ?? "").trim() === "") return false;
+    const rect = element.getBoundingClientRect();
+    if (rect.width <= HIDDEN_SIZE || rect.height <= HIDDEN_SIZE) return false;
+    const style = getComputedStyle(element);
     const fontSize = parseFloat(style.fontSize) || 16;
     const lineHeight = parseFloat(style.lineHeight) || fontSize * 1.2;
     // Half a line of slack for padding and rounding; two lines are never this short.
-    return child.getBoundingClientRect().height <= lineHeight * 1.5;
+    return rect.height <= lineHeight * 1.5;
+  };
+  // The line a chip lines up with: a one-line text child itself, or the title of a text block
+  // (a header's title above its description): its first one-line descendant, at its top edge.
+  const titleLineOf = (child: Element): Element | null => {
+    if (isOneLineText(child)) return child;
+    if (holdsControl(child)) return null;
+    const first = [...child.querySelectorAll("*")].find(
+      (inner) => isVisible(inner) && isOneLineText(inner),
+    );
+    if (first === undefined) return null;
+    const gap = first.getBoundingClientRect().top - child.getBoundingClientRect().top;
+    return Math.abs(gap) <= ALIGNMENT_TOLERANCE ? first : null;
   };
   const overlapsVertically = (a: DOMRect, b: DOMRect): boolean =>
     a.top < b.bottom && b.top < a.bottom;
@@ -574,14 +591,13 @@ export const measurePage = (): Measured => {
     if (row.matches(COMPOSITE) || row.closest(".specimen__body") !== null) continue;
     const children = [...row.children].filter(isVisible);
     const chips = children.map(controlIn).filter((chip): chip is Element => chip !== null);
-    const texts = children.filter(isOneLineText);
-    const text = texts[0];
-    if (text === undefined) continue;
-    const textRect = text.getBoundingClientRect();
+    const block = children.find((child) => titleLineOf(child) !== null);
+    if (block === undefined) continue;
+    const text = titleLineOf(block)!;
+    const blockRect = block.getBoundingClientRect();
     for (const chip of chips) {
-      const chipRect = chip.getBoundingClientRect();
       // A wrapped row puts them on separate lines; that is not a misalignment.
-      if (!overlapsVertically(chipRect, textRect)) continue;
+      if (!overlapsVertically(chip.getBoundingClientRect(), blockRect)) continue;
       const offset = centreY(chip) - centreY(text);
       if (Math.abs(offset) <= ROW_CENTRE_TOLERANCE) continue;
       const side = offset < 0 ? "above" : "below";
