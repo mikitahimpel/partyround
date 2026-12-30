@@ -28,8 +28,8 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `bare-status-in-bar`    | status text ("waiting for 1 more") beside actions is not part of one material     |
 |                         | bar, leading the buttons on their line or stacked above them (the status block,   |
 |                         | all its lines, is measured); bare status next to buttons on the page              |
-| `row-items-not-centred` | a chip, badge or button in a flex row sits more than 2px off the centre line of   |
-|                         | the one-line text beside it (a card title and its trailing chip)                  |
+| `row-items-not-centred` | a chip, badge or button in a row (flex or grid) sits more than 2px off the centre |
+|                         | line of the one-line text beside it (a card title and its trailing chip)          |
 | `empty-bar`             | a bar (action bar, or a pinned material bar) holds one control and its content    |
 |                         | spans under a quarter of the bar's width                                          |
 | `header-slot-budget`    | on a phone the page header holds more than three controls beside the brand        |

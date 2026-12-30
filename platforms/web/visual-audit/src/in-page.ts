@@ -541,13 +541,15 @@ export const measurePage = (): Measured => {
     push("field-lookalike", element, "a filled block at the field radius shows a value: use Value");
   }
 
-  // A chip, badge or button beside a one-line text in a flex row sits on the text's centre
-  // line (a card header: the title and its trailing chip).
+  // A chip, badge or button beside a one-line text in a row (flex or grid) sits on the text's
+  // centre line (a card header: the title and its trailing chip).
   const ROW_CENTRE_TOLERANCE = 2;
+  // A flex row, or a grid: children placed side by side in one grid row are compared too.
   const isFlexRow = (element: Element): boolean => {
     const style = getComputedStyle(element);
     const flex = style.display === "flex" || style.display === "inline-flex";
-    return flex && style.flexDirection.startsWith("row");
+    const grid = style.display === "grid" || style.display === "inline-grid";
+    return grid || (flex && style.flexDirection.startsWith("row"));
   };
   // The control a row child is: itself, or the one control a wrapper holds and nothing else.
   const controlIn = (child: Element): Element | null => {
