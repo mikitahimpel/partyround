@@ -89,6 +89,12 @@ export default defineConfig({
           server: { deps: { inline: EFFECT_VITEST_INLINE } },
         },
       },
+      {
+        test: {
+          name: "visual-audit",
+          include: ["platforms/web/visual-audit/src/**/*.test.ts"],
+        },
+      },
       "platforms/web/app/vitest.config.ts",
       "platforms/web/ui/vitest.config.ts",
       "platforms/web/atom-svelte/vitest.config.ts",

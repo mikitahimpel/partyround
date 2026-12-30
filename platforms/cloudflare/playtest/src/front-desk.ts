@@ -61,10 +61,15 @@ const accountOf = Effect.fn("FrontDesk.accountOf")(function* (token: string) {
 });
 
 /** A fresh host account, as someone signing up on the site makes one. */
-export const signUpHost = (name: string) =>
+export const signUpHost = (
+  name: string,
+  credentials: { readonly email: string; readonly password: string } = {
+    email: `playtest-${crypto.randomUUID()}@example.test`,
+    password: crypto.randomUUID(),
+  },
+) =>
   Effect.gen(function* () {
-    const email = `playtest-${crypto.randomUUID()}@example.test`;
-    const password = crypto.randomUUID();
+    const { email, password } = credentials;
     const token = yield* postAuth("/sign-up/email", { email, password, name });
     return yield* accountOf(token);
   }).pipe(during(`signing up host ${name}`));
