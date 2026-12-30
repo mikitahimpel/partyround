@@ -105,7 +105,7 @@
       {/if}
 
       {#snippet footer()}
-        <Button href="/app/dashboard" variant="ghost">
+        <Button href="/app/dashboard" variant="secondary">
           {m.room_create_actions_cancel()}
         </Button>
         <Button type="submit" class="create-launch" disabled={launching || !name} aria-busy={launching}>
