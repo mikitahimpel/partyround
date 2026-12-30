@@ -1,6 +1,7 @@
 import { Context, Effect } from "effect";
 import type { Atom } from "effect/reactivity";
 import {
+  ClientMessage,
   pressOf,
   type HostConfirm,
   type HostControl,
@@ -82,8 +83,8 @@ export const hostPressAtom = ApiClient.runtime.fn(
       move === "Previous" ? client.library.previousGame(params) : client.library.nextGame(params);
     type SendError = ActionError | Effect.Error<ReturnType<typeof moveNight>>;
     const send: HostSend<SendError> = {
-      room: (command: RoomCommand) => session.send(press.key, { _tag: "Room", command }, get),
-      game: (action: unknown) => session.send(press.key, { _tag: "Game", action }, get),
+      room: (command: RoomCommand) => session.send(press.key, ClientMessage.Room({ command }), get),
+      game: (action: unknown) => session.send(press.key, ClientMessage.Game({ action }), get),
       night: (move: NightMove) =>
         moveNight(move).pipe(
           Effect.andThen(Effect.sync(() => get.refresh(roomAtom(press.roomCode)))),

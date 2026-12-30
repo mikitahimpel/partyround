@@ -1,4 +1,4 @@
-import type { QuizView } from "../view";
+import { QuizView } from "../view";
 import type { PublicQuizAnswer, PublicQuizQuestion } from "@partyround/schema";
 import { type DemoBeat, demoPictureIds, demoPlayerIds } from "@partyround/game-sdk/screen";
 
@@ -55,14 +55,14 @@ const scored = (questionId: string, userId: string, index: number): PublicQuizAn
   points: index % 2 === 0 ? POINTS : 0,
 });
 
-const answering = (index: number, answeredBy: number): QuizView => ({
-  _tag: "Answering",
-  round: ROUND,
-  teams: [],
-  questions,
-  answers: demoPlayerIds.slice(0, answeredBy).map((id) => hidden(questions[index]!.id, id)),
-  index,
-});
+const answering = (index: number, answeredBy: number): QuizView =>
+  QuizView.cases.Answering.make({
+    round: ROUND,
+    teams: [],
+    questions,
+    answers: demoPlayerIds.slice(0, answeredBy).map((id) => hidden(questions[index]!.id, id)),
+    index,
+  });
 
 // Once a question closes, everyone sees its answer and who scored.
 const revealed = (index: number): QuizView => {
@@ -71,8 +71,7 @@ const revealed = (index: number): QuizView => {
     ...scored(question.id, id, position),
     selectedOptionIds: [question.options[position % 2 === 0 ? 1 : 0]!.id],
   }));
-  return {
-    _tag: "Revealed",
+  return QuizView.cases.Revealed.make({
     round: ROUND,
     teams: [],
     questions,
@@ -83,21 +82,20 @@ const revealed = (index: number): QuizView => {
       accepted: [question.options[1]!.id],
       explanation: "Athens hosted the first modern Games in 1896.",
     },
-  };
+  });
 };
 
-const over: QuizView = {
-  _tag: "RoundOver",
+const over = QuizView.cases.RoundOver.make({
   round: ROUND,
   teams: [],
   questions,
   answers: questions.flatMap((question) =>
     demoPlayerIds.map((id, index) => scored(question.id, id, index)),
   ),
-};
+});
 
 export const quizDemo: ReadonlyArray<DemoBeat<QuizView>> = [
-  () => ({ _tag: "Planning", round: ROUND, teams: [] }),
+  () => QuizView.cases.Planning.make({ round: ROUND, teams: [] }),
   () => answering(0, 1),
   () => answering(0, 4),
   () => revealed(0),

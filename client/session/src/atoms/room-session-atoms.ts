@@ -1,9 +1,9 @@
-import { Effect, Match, Stream } from "effect";
+import { Data, Effect, Match, Stream } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {
+  ClientMessage,
   projectRoomForClient,
   type AnyGameDefinition,
-  type ClientMessage,
   type GameAction,
   type GameClient,
   type GameEvent,
@@ -18,10 +18,17 @@ import type { RoomSessionState, SessionState } from "../room/room-session-state"
 import { RoomSocket } from "../socket/room-socket";
 import { sessionRuntime } from "./session-runtime";
 
-export type RoomModel<Model> =
-  | { readonly _tag: "Joining" }
-  | { readonly _tag: "InRoom"; readonly room: RoomState<Model> }
-  | { readonly _tag: "Switched"; readonly mode: string };
+export type RoomModel<Model> = Data.TaggedEnum<{
+  Joining: {};
+  InRoom: { readonly room: RoomState<Model> };
+  Switched: { readonly mode: string };
+}>;
+
+interface RoomModelDefinition extends Data.TaggedEnum.WithGenerics<1> {
+  readonly taggedEnum: RoomModel<this["A"]>;
+}
+
+export const RoomModel = Data.taggedEnum<RoomModelDefinition>();
 
 export type RoomPhaseView = RoomState<unknown>["_tag"] | "Joining" | "Switched";
 
@@ -38,12 +45,10 @@ const modelOf = <G extends AnyGameDefinition, Model>(
   viewer: string,
 ): RoomModel<Model> =>
   Match.valueTags(room, {
-    Joining: (): RoomModel<Model> => ({ _tag: "Joining" }),
-    Live: (live): RoomModel<Model> => ({
-      _tag: "InRoom",
-      room: projectRoomForClient(client, live.room, viewer),
-    }),
-    Switched: ({ mode }): RoomModel<Model> => ({ _tag: "Switched", mode }),
+    Joining: (): RoomModel<Model> => RoomModel.Joining(),
+    Live: (live): RoomModel<Model> =>
+      RoomModel.InRoom({ room: projectRoomForClient(client, live.room, viewer) }),
+    Switched: ({ mode }): RoomModel<Model> => RoomModel.Switched({ mode }),
   });
 
 export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
@@ -112,11 +117,15 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     get.result(link(key)).pipe(Effect.flatMap((opened) => opened.request(message)));
 
   const sendGame = Atom.family((key: RoomKey) =>
-    sessionRuntime.fn((action: GameAction<G>, get) => send(key, { _tag: "Game", action }, get)),
+    sessionRuntime.fn((action: GameAction<G>, get) =>
+      send(key, ClientMessage.Game({ action }), get),
+    ),
   );
 
   const sendRoom = Atom.family((key: RoomKey) =>
-    sessionRuntime.fn((command: RoomCommand, get) => send(key, { _tag: "Room", command }, get)),
+    sessionRuntime.fn((command: RoomCommand, get) =>
+      send(key, ClientMessage.Room({ command }), get),
+    ),
   );
 
   return {

@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Data, Schema } from "effect";
 import type { RoomStatus } from "@partyround/schema";
 import { findSeat, onlineSeats, type Seat } from "../seat";
 import type { RoomState } from "./room-state";
@@ -15,9 +15,12 @@ export const AdmissionCode = Schema.Literals([
 ]);
 export type AdmissionCode = typeof AdmissionCode.Type;
 
-export type Admission =
-  | { readonly _tag: "Admitted" }
-  | { readonly _tag: "Denied"; readonly code: AdmissionCode; readonly message: string };
+export type Admission = Data.TaggedEnum<{
+  Admitted: {};
+  Denied: { readonly code: AdmissionCode; readonly message: string };
+}>;
+
+export const Admission = Data.taggedEnum<Admission>();
 
 export interface AdmissionRequest {
   readonly playerId: string | undefined;
@@ -26,13 +29,10 @@ export interface AdmissionRequest {
   readonly maxPlayers: number;
 }
 
-const admitted: Admission = { _tag: "Admitted" };
+const admitted = Admission.Admitted();
 
-const denied = (code: AdmissionCode, message: string): Admission => ({
-  _tag: "Denied",
-  code,
-  message,
-});
+const denied = (code: AdmissionCode, message: string): Admission =>
+  Admission.Denied({ code, message });
 
 const guestsOnline = (seats: ReadonlyArray<Seat>, ownerId: string) =>
   onlineSeats(seats).filter((seat) => seat.playerId !== ownerId).length;

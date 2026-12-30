@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Data, Schema } from "effect";
 import { PlayerId } from "../seat";
 
 export const makeRoomEventSchema = <S extends Schema.Top>(event: S) =>
@@ -15,14 +15,21 @@ export const makeRoomEventSchema = <S extends Schema.Top>(event: S) =>
     Game: { event },
   });
 
-export type RoomEvent<Event> =
-  | { readonly _tag: "PlayerJoined"; readonly playerId: string; readonly name: string }
-  | { readonly _tag: "PlayerLeft"; readonly playerId: string }
-  | { readonly _tag: "PlayerReady"; readonly playerId: string }
-  | { readonly _tag: "PlayerUnready"; readonly playerId: string }
-  | { readonly _tag: "CountdownStarted"; readonly startsAt: number }
-  | { readonly _tag: "CountdownCancelled" }
-  | { readonly _tag: "GameStarted" }
-  | { readonly _tag: "GameFinished" }
-  | { readonly _tag: "GameResumed" }
-  | { readonly _tag: "Game"; readonly event: Event };
+export type RoomEvent<Event> = Data.TaggedEnum<{
+  PlayerJoined: { readonly playerId: string; readonly name: string };
+  PlayerLeft: { readonly playerId: string };
+  PlayerReady: { readonly playerId: string };
+  PlayerUnready: { readonly playerId: string };
+  CountdownStarted: { readonly startsAt: number };
+  CountdownCancelled: {};
+  GameStarted: {};
+  GameFinished: {};
+  GameResumed: {};
+  Game: { readonly event: Event };
+}>;
+
+interface RoomEventDefinition extends Data.TaggedEnum.WithGenerics<1> {
+  readonly taggedEnum: RoomEvent<this["A"]>;
+}
+
+export const RoomEvent = Data.taggedEnum<RoomEventDefinition>();
