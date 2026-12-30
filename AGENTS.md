@@ -27,7 +27,7 @@ server/      db, <feature>/contract + <feature>/live (room, library, images, ai)
 client/      session (atoms, RoomSocket), display/{model,screen,games/<id>}
 games/       sdk, quiz, who-am-i, board, registry
 platforms/   cloudflare/{worker,deploy}, web/{app,ui,atom-svelte}, tvos/{app,ui,games,release}
-tools/       dependency-rules
+tools/       dependency-rules, style-lint
 ```
 
 ## Commands
