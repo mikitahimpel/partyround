@@ -11,7 +11,8 @@ import { nativeTokens, type NativeShadow } from "./native-tokens.ts";
 const CSS = renderCss();
 const VARIABLE = /--([a-z0-9_-]+):\s*([^;]+);/g;
 const OKLCH = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/;
-const SHADOW = /^(inset )?(-?\d+)(?:px)? (-?\d+)(?:px)? (-?\d+)(?:px)? (-?\d+)(?:px)? (oklch\(.+\))$/;
+const SHADOW =
+  /^(inset )?(-?\d+)(?:px)? (-?\d+)(?:px)? (-?\d+)(?:px)? (-?\d+)(?:px)? (oklch\(.+\))$/;
 const BASE_BLOCK = ":root {";
 const DARK_BLOCK = '[data-theme="dark"] {';
 

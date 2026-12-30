@@ -41,16 +41,14 @@ export function nativeMaterial(material: Material): ReadonlyArray<NativeShadow> 
     color: toHex(material.edgeLight),
     inset: true,
   };
-  const below = material.shadows.map(
-    (shadow): NativeShadow => ({
-      offsetX: shadow.x,
-      offsetY: shadow.y,
-      blurRadius: shadow.blur,
-      spreadDistance: shadow.spread,
-      color: toHex(shadow.color),
-      inset: false,
-    }),
-  );
+  const below = material.shadows.map((shadow): NativeShadow => ({
+    offsetX: shadow.x,
+    offsetY: shadow.y,
+    blurRadius: shadow.blur,
+    spreadDistance: shadow.spread,
+    color: toHex(shadow.color),
+    inset: false,
+  }));
   return [edge, ...below];
 }
 

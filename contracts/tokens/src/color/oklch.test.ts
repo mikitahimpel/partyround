@@ -15,7 +15,15 @@ describe("oklch", () => {
   });
 
   it("reads hex back to the same hex", () => {
-    for (const hex of ["#0f0d0b", "#f3ecdf", "#1d2a2a", "#2f8f8f", "#ffffff", "#000000", "#c9962e80"]) {
+    for (const hex of [
+      "#0f0d0b",
+      "#f3ecdf",
+      "#1d2a2a",
+      "#2f8f8f",
+      "#ffffff",
+      "#000000",
+      "#c9962e80",
+    ]) {
       expect(toHex(fromHex(hex))).toBe(hex);
     }
   });
