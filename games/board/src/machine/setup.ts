@@ -10,8 +10,11 @@ import { zeroScores, type BoardTransition } from "./table";
 const DEFAULT_LOCALE = "en";
 const FIRST_ROUND = 1;
 
+// A Russian room opens on the Russian set: the room's language picks the built-in set.
 export const initialState = (config: BoardConfig): BoardState =>
-  BoardState.cases.Setup.make({ set: builtInSet(config.locale ?? DEFAULT_LOCALE) });
+  BoardState.cases.Setup.make({
+    set: builtInSet(config.locale ?? config.language ?? DEFAULT_LOCALE),
+  });
 
 export const pickSet = (state: Setup, set: QuestionSet): BoardTransition =>
   step(BoardState.cases.Setup.make({ ...state, set }), [

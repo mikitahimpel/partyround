@@ -9,6 +9,7 @@ export { default as PackInterviewScreen } from "./interview/pack-interview-scree
 export { default as NightsView } from "./nights/nights-view.svelte";
 export { default as NightScreen } from "./nights/night-screen.svelte";
 export { default as RoomHostTools } from "./room/room-host-tools.svelte";
+export { default as RoomHostBar } from "./room/room-host-bar.svelte";
 export { default as PackPicker } from "./room/pack-picker.svelte";
 export { default as GameSetupDialog } from "./room/game-setup-dialog.svelte";
 export { packSizeLabel } from "./pack-size";

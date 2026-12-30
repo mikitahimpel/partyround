@@ -25,6 +25,7 @@
     type RoomSignal,
   } from "$lib/modules/room";
   import { PairDisplayDialog } from "$lib/modules/display";
+  import { RoomHostBar } from "$lib/modules/library";
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import { currentCredentials, isGuest, localeHref, renewGuestSession } from "$lib/core";
   import { boardName } from "$lib/modules/game/board/name";
@@ -124,6 +125,11 @@
   {#snippet actions()}
     {#if room && isOwner && !inLobby}
       <PairDisplayDialog roomCode={room.code} />
+      {#if roomKey}
+        {#key `${room.mode}:${roomKey.roomCode}`}
+          <RoomHostBar {room} {roomKey} placement="menu" />
+        {/key}
+      {/if}
     {/if}
   {/snippet}
   {#if loadFailed}
