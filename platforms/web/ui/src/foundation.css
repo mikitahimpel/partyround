@@ -129,6 +129,8 @@ html {
   /* Floating chrome reaches past the content column to the window edges; clipping (not hiding)
      keeps that from adding a horizontal scroll, and leaves sticky positioning working. */
   overflow-x: clip;
+  /* Native controls (a date field's picker, scrollbars) draw in the page's theme. */
+  color-scheme: light dark;
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
@@ -152,6 +154,13 @@ html {
 }
 :where(p, li, dd, blockquote, figcaption) {
   hyphens: auto;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* The one focus ring. An outline follows the element's own radius, so a capsule gets a capsule

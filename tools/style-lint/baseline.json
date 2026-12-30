@@ -295,10 +295,6 @@
   "platforms/web/app/src/lib/modules/library/library-view.svelte": {
     "border": 1
   },
-  "platforms/web/app/src/lib/modules/library/nights/night-builder.svelte": {
-    "border": 3,
-    "raw-size": 1
-  },
   "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
     "border": 3,
     "raw-size": 2
