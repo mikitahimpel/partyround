@@ -13,9 +13,13 @@
     footnote?: Snippet;
     /** A game page leads with the game's token. */
     mark?: MarkName;
+    /** A scene with a height of its own (a chat), laid out at that height instead of being
+        fitted into the space the copy leaves. */
+    sceneHeight?: "fit" | "content";
   };
 
-  let { kicker, title, copy, actions, scene, footnote, mark }: Props = $props();
+  let { kicker, title, copy, actions, scene, footnote, mark, sceneHeight = "fit" }: Props =
+    $props();
 </script>
 
 <section class="page-hero">
@@ -33,7 +37,7 @@
       <p class="page-hero__footnote">{@render footnote()}</p>
     {/if}
   </div>
-  <div class="page-hero__scene">
+  <div class={["page-hero__scene", sceneHeight === "content" && "page-hero__scene--content"]}>
     {@render scene()}
   </div>
 </section>
@@ -71,6 +75,13 @@
     align-self: stretch;
     min-height: 0;
     container-type: size;
+  }
+
+  /* A size container takes no height from its content, so a scene that is laid out by its own
+     text (the chat) only measures its width. */
+  .page-hero__scene--content {
+    align-self: center;
+    container-type: inline-size;
   }
 
   /* Smaller than this the picture stops reading as a room; a short phone shows the copy alone. */
