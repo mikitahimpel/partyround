@@ -27,11 +27,16 @@
   :global(:root) {
     --toast-offset: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   }
-  /* Over the bar's height: two paddings round a large control, and its inset. */
+  /* Just over the bar: its measured height (ActionBar publishes it on the root, one row or two),
+     its inset from the edge and a small gap. Before the first measure, one row of a large
+     control in two paddings stands in. */
   :global(:root:has([data-slot="action-bar"])) {
     --toast-offset: calc(
-      var(--control-height-lg) + 2 * var(--action-bar-padding) + 2 * var(--action-bar-inset) +
-        env(safe-area-inset-bottom, 0px)
+      var(
+          --action-bar-live-height,
+          calc(var(--control-height-lg) + 2 * var(--action-bar-padding))
+        ) +
+        var(--action-bar-inset) + var(--space-3) + env(safe-area-inset-bottom, 0px)
     );
   }
 
