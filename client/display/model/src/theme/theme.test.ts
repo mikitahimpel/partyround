@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 
 import { playerColor, seatColors, tvColors } from "./colors.ts";
-import { answerColor, answerColors, stageColors } from "./stage.ts";
+import { answerColor, answerColors, answerInk, stageColors } from "./stage.ts";
 import { stageType, TV_MIN_FONT_SIZE } from "./stage-type.ts";
 
 const HEX_COLOR = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
@@ -47,5 +47,11 @@ describe("display theme", () => {
     const seats = [{ playerId: "a" }, { playerId: "b" }];
     expect(playerColor(seats, "b")).toBe(seatColors[1]);
     expect(playerColor(seats, "missing")).toBe(seatColors[0]);
+  });
+
+  it("sets a lit answer's text in whichever of cream or ink stands out more", () => {
+    // Gold is light enough that cream text on it would be faint; blue is dark enough for cream.
+    expect(answerInk(2)).toBe(stageColors.ink);
+    expect(answerInk(3)).toBe(stageColors.cream);
   });
 });

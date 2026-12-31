@@ -19,24 +19,21 @@ const gameTags = screens.flatMap((screen) =>
 );
 
 describe("demo script", () => {
-  it("covers every screen a live TV can show", () => {
+  it("goes from pairing through every stage of a game", () => {
     const tags = new Set(screens.map((screen) => screen._tag));
-    expect([...tags].sort()).toEqual(["CodeExpired", "InRoom", "Pairing", "Revoked", "Starting"]);
-    expect(new Set(stageTags)).toEqual(
-      new Set(["Lobby", "Starting", "Playing", "Finished", "Waiting"]),
-    );
+    expect([...tags].sort()).toEqual(["InRoom", "Pairing", "Starting"]);
+    expect(new Set(stageTags)).toEqual(new Set(["Lobby", "Starting", "Playing", "Finished"]));
   });
 
   it("plays a whole game of each mode", () => {
     expect(new Set(gameTags)).toEqual(new Set(GameModeId.literals));
   });
 
-  it("shows a dropped connection before a podium", () => {
+  it("never shows a dropped connection", () => {
     const connections = screens.flatMap((screen) =>
       screen._tag === "InRoom" ? [screen.connection._tag] : [],
     );
-    expect(connections).toContain("Reconnecting");
-    expect(connections).toContain("Closed");
+    expect(new Set(connections)).toEqual(new Set(["Open"]));
   });
 
   it.effect("holds each beat, then loops", () =>

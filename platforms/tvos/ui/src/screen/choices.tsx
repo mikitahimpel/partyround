@@ -1,14 +1,20 @@
 import type { Choice } from "@partyround/game-sdk/screen";
-import { answerColor, stageColors } from "@partyround/display-model";
+import { answerColor, answerInk, stageColors } from "@partyround/display-model";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
 import { StagePicture } from "../pictures/stage-picture.tsx";
 import { Arrive } from "../stage/arrive.tsx";
 import { AccentDot, FacePill, inkOn, type PillFace } from "../stage/face-pill.tsx";
+import { useSpringTo } from "../stage/motion.ts";
 import { StageText } from "../stage/stage-text.tsx";
 
 const KEY_SIZE = 72;
 const CARD_RADIUS = 36;
+// A text answer is as tall as its key over two lines of its label: growing into the space
+// under the question only left the key and the label far apart on an empty face.
+const CARD_HEIGHT = 240;
 // Four answers stand side by side like the mockup; five or six wrap into rows of three.
 const FOUR_ACROSS = 4;
 const LABEL_SHRINK = 0.55;
@@ -21,30 +27,56 @@ const PILL_BASIS = "31%";
 const PILL_HEIGHT = 96;
 const PILL_SHRINK = 0.6;
 const FADED_OPACITY = 0.35;
+const PLACARD_MAX_WIDTH = 1400;
 
 type Items = { readonly items: ReadonlyArray<Choice> };
 
+const isLit = (choice: Choice) => choice.state === "chosen";
+
+/** The answer's letter on a disc of its colour; on a lit answer the colours swap. */
 function Key({ choice, size }: { readonly choice: Choice; readonly size: number }) {
+  const lit = isLit(choice);
   return (
     <View
       style={[
         styles.key,
         { width: size, height: size, borderRadius: size / 2 },
-        { backgroundColor: answerColor(choice.tone) },
+        { backgroundColor: lit ? stageColors.cream : answerColor(choice.tone) },
       ]}
     >
-      <StageText role="label" style={styles.keyLetter}>
+      <StageText
+        role="label"
+        color={lit ? answerColor(choice.tone) : undefined}
+        style={styles.keyLetter}
+      >
         {choice.key ?? ""}
       </StageText>
     </View>
   );
 }
 
+/** A right answer takes its own colour for a face; the rest keep the cream. */
+const faceFill = (choice: Choice): string | undefined =>
+  isLit(choice) ? answerColor(choice.tone) : undefined;
+
+const labelInk = (choice: Choice): string =>
+  isLit(choice) ? answerInk(choice.tone) : stageColors.ink;
+
+/**
+ * Dims an answer that is out. Its own view, not the arriving cell: the cell's entrance owns
+ * that cell's opacity, so a fade set there never showed.
+ */
+function Dimmed({ faded, children }: { readonly faded: boolean; readonly children: ReactNode }) {
+  const opacity = useSpringTo(faded ? FADED_OPACITY : 1);
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return <Animated.View style={[styles.dimmed, style]}>{children}</Animated.View>;
+}
+
 function TextCard({ choice }: { readonly choice: Choice }) {
   return (
-    <FacePill radius={CARD_RADIUS} style={styles.card}>
+    <FacePill radius={CARD_RADIUS} fill={faceFill(choice)} style={styles.card}>
       <Key choice={choice} size={KEY_SIZE} />
-      <StageText role="title" color={stageColors.ink} numberOfLines={2} shrinkTo={LABEL_SHRINK}>
+      <StageText role="title" color={labelInk(choice)} numberOfLines={2} shrinkTo={LABEL_SHRINK}>
         {choice.label}
       </StageText>
     </FacePill>
@@ -54,7 +86,7 @@ function TextCard({ choice }: { readonly choice: Choice }) {
 /** A picture answer: the picture fills the card and the key and label sit under it. */
 function PictureCard({ choice }: { readonly choice: Choice }) {
   return (
-    <FacePill radius={CARD_RADIUS} style={styles.pictureCard}>
+    <FacePill radius={CARD_RADIUS} fill={faceFill(choice)} style={styles.pictureCard}>
       {choice.picture !== undefined && (
         <StagePicture image={choice.picture} style={styles.picture} />
       )}
@@ -62,7 +94,7 @@ function PictureCard({ choice }: { readonly choice: Choice }) {
         <Key choice={choice} size={PICTURE_KEY_SIZE} />
         <StageText
           role="title"
-          color={stageColors.ink}
+          color={labelInk(choice)}
           numberOfLines={1}
           shrinkTo={PICTURE_LABEL_SHRINK}
           style={styles.captionLabel}
@@ -75,21 +107,23 @@ function PictureCard({ choice }: { readonly choice: Choice }) {
 }
 
 /**
- * The answers as cream game-show cards, each keyed and edged in its own colour; once one is
- * chosen or revealed, the rest fade.
+ * The answers as cream game-show cards, each keyed in its own colour. At the reveal the right
+ * one lights up in that colour and the rest fade.
  */
 export function ChoiceCards({ items }: Items) {
   const basis = items.length <= FOUR_ACROSS ? 0 : "30%";
   const pictures = items.some((item) => item.picture !== undefined);
   return (
-    <View style={styles.cards}>
+    <View style={pictures ? styles.pictureCards : styles.cards}>
       {items.map((choice, position) => (
         <Arrive
           key={choice.id}
           delayMs={position * ARRIVE_STAGGER_MS}
-          style={[styles.cardCell, { flexBasis: basis }, choice.state === "faded" && styles.faded]}
+          style={[styles.cardCell, { flexBasis: basis }]}
         >
-          {pictures ? <PictureCard choice={choice} /> : <TextCard choice={choice} />}
+          <Dimmed faded={choice.state === "faded"}>
+            {pictures ? <PictureCard choice={choice} /> : <TextCard choice={choice} />}
+          </Dimmed>
         </Arrive>
       ))}
     </View>
@@ -106,12 +140,19 @@ export function ChoicePills({ items }: Items) {
         const face = pillFace(choice);
         return (
           <Arrive key={choice.id} delayMs={position * ARRIVE_STAGGER_MS} style={styles.pillCell}>
-            <FacePill face={face} style={[styles.pill, choice.state === "faded" && styles.faded]}>
-              <AccentDot color={answerColor(choice.tone)} />
-              <StageText role="title" color={inkOn(face)} numberOfLines={1} shrinkTo={PILL_SHRINK}>
-                {choice.label}
-              </StageText>
-            </FacePill>
+            <Dimmed faded={choice.state === "faded"}>
+              <FacePill face={face} style={styles.pill}>
+                <AccentDot color={answerColor(choice.tone)} />
+                <StageText
+                  role="title"
+                  color={inkOn(face)}
+                  numberOfLines={1}
+                  shrinkTo={PILL_SHRINK}
+                >
+                  {choice.label}
+                </StageText>
+              </FacePill>
+            </Dimmed>
           </Arrive>
         );
       })}
@@ -119,22 +160,30 @@ export function ChoicePills({ items }: Items) {
   );
 }
 
-/** One wide card in place of answers, like "Type your answer on your phone". */
+/**
+ * One line in place of answers, like "Type your answer on your phone": a capsule as tall as
+ * its line, centred under the question, not a slab filling the stage.
+ */
 export function Placard({ text }: { readonly text: string }) {
   return (
-    <FacePill radius={CARD_RADIUS} style={styles.placard}>
-      <StageText role="title" color={stageColors.ink}>
-        {text}
-      </StageText>
-    </FacePill>
+    <View style={styles.placardRow}>
+      <FacePill style={styles.placard}>
+        <StageText role="title" color={stageColors.ink} numberOfLines={2} shrinkTo={LABEL_SHRINK}>
+          {text}
+        </StageText>
+      </FacePill>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  cards: { flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 24 },
+  cards: { flexDirection: "row", flexWrap: "wrap", gap: 24 },
+  pictureCards: { flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 24 },
   cardCell: { flexGrow: 1 },
+  dimmed: { flex: 1 },
   card: {
     flex: 1,
+    minHeight: CARD_HEIGHT,
     justifyContent: "space-between",
     paddingHorizontal: 36,
     paddingVertical: 30,
@@ -145,7 +194,14 @@ const styles = StyleSheet.create({
   picture: { flex: 1, width: "100%", borderRadius: PICTURE_RADIUS },
   caption: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 8 },
   captionLabel: { flex: 1 },
-  placard: { flex: 1, alignItems: "center", justifyContent: "center" },
+  placardRow: { alignItems: "center" },
+  placard: {
+    maxWidth: PLACARD_MAX_WIDTH,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 56,
+    paddingVertical: 32,
+  },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 20 },
   pillCell: { flexBasis: PILL_BASIS, flexGrow: 1 },
   pill: {
@@ -154,5 +210,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 32,
   },
-  faded: { opacity: FADED_OPACITY },
 });

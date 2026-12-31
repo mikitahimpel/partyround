@@ -11,6 +11,8 @@ export type PillFace = "cream" | "dark" | "open";
 type FacePillProps = {
   readonly face?: PillFace;
   readonly radius?: number;
+  /** A colour in place of the face's own, e.g. the right answer lit in its answer colour. */
+  readonly fill?: string;
   /** Layout of the pill's content: direction, padding, gaps, height. */
   readonly style?: StyleProp<ViewStyle>;
   readonly children: ReactNode;
@@ -35,6 +37,7 @@ export const inkOn = (face: PillFace): string =>
 export function FacePill({
   face = "cream",
   radius = DEFAULT_RADIUS,
+  fill,
   style,
   children,
 }: FacePillProps) {
@@ -42,7 +45,7 @@ export function FacePill({
     <Material
       name={face === "cream" ? "face" : "surface"}
       radius={radius}
-      fill={faceColors[face]}
+      fill={fill ?? faceColors[face]}
       style={outerOf(style)}
       contentStyle={style}
     >
