@@ -55,7 +55,7 @@
 </script>
 
 <!-- A night's plan: its details on one card, its games on another as rows, and the bar along the
-     bottom with Start as the main step, Save quieter beside it, and Delete apart on the left. -->
+     bottom with Start as the main step and Save and Delete quieter, before it. -->
 <form class="builder" id="night-builder" onsubmit={submit}>
   <Section title={m.nights_details_heading()}>
     <div class="builder__meta">
@@ -165,10 +165,10 @@
           {m.library_delete()}
         </Button>
       {/if}
+      <Button type="submit" variant="secondary" disabled={saving}>
+        {saving ? m.library_saving() : m.library_save()}
+      </Button>
     {/snippet}
-    <Button type="submit" variant="secondary" disabled={saving}>
-      {saving ? m.library_saving() : m.library_save()}
-    </Button>
     <Button disabled={!canStart || starting} onclick={onStart}>
       {starting ? m.nights_starting() : m.nights_start()}
     </Button>
