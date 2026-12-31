@@ -9,7 +9,8 @@
 
   let { deadline, windowMs, label }: Props = $props();
 
-  // Seconds at or below this read as urgent, so the readout turns to the warning colour.
+  // Seconds at or below this read as urgent, so the readout turns to the warning colour. At
+  // zero the time is over, not urgent: the readout settles back to quiet.
   const URGENT_SECONDS = 5;
 
   const clock = new Clock();
@@ -20,7 +21,7 @@
 </script>
 
 <div
-  class={["countdown", seconds <= URGENT_SECONDS && "is-urgent"]}
+  class={["countdown", seconds > 0 && seconds <= URGENT_SECONDS && "is-urgent"]}
   role="timer"
   aria-label={label}
 >
@@ -37,20 +38,23 @@
 </div>
 
 <style>
+  /* As tall as a badge, so it shares the line with the host's chip. The seconds start the
+     line: under a heading their left edge is the heading's. */
   .countdown {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     min-width: 7.5rem;
+    height: var(--space-5);
     color: var(--color-foreground-muted);
   }
 
   .countdown__seconds {
     min-width: 2ch;
-    font-size: var(--text-title-3);
+    font-size: var(--text-body);
     font-weight: var(--font-weight-semibold);
+    line-height: 1;
     font-variant-numeric: tabular-nums;
-    text-align: right;
     transition: color var(--duration-fast) var(--ease-standard);
   }
 
