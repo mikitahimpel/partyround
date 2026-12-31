@@ -151,8 +151,6 @@
     flex: 1;
     grid-template-rows: auto auto auto auto 1fr;
     gap: var(--space-3_5);
-    width: min(100%, var(--page-width-stage));
-    margin-inline: auto;
   }
 
   .room-loading > :global(.room-loading__bar) {

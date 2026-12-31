@@ -17,7 +17,7 @@
     mark?: MarkName;
     /** The room has not arrived yet: the mark's place is held by a placeholder. */
     markPending?: boolean;
-    /** The lobby's single centred column, which the header lines up with. */
+    /** The lobby: the stage fills the window down to its bar. */
     stage?: boolean;
     /** A game night's room, so a skeleton draws the night's card above the game. */
     night?: boolean;
@@ -63,11 +63,6 @@
 
   .room-stage {
     min-width: 0;
-  }
-
-  .is-stage .room-page__band {
-    width: min(100%, var(--page-width-stage));
-    margin-inline: auto;
   }
 
   /* The lobby fills the window down to its bar, which rests on the bottom edge even when the
