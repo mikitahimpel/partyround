@@ -9,6 +9,8 @@
     ClaudeSection,
     CtaBand,
     gameListSchema,
+    heroRoom,
+    heroRoomLamps,
     HowItPlaysSection,
     type HowItPlaysStep,
     type ProofPoint,
@@ -112,8 +114,9 @@
     {/snippet}
     {#snippet scene()}
       <SceneCard
-        src="/images/props/game-room-hero.png"
-        webpSrc="/images/props/game-room-hero.webp"
+        {...heroRoom}
+        depth
+        lamps={heroRoomLamps}
         loading="eager"
         fetchpriority="high"
       >
