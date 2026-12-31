@@ -33,7 +33,7 @@
   <title>{pack ? `${pack.title} · ${m.library_title()}` : m.library_head_title()}</title>
 </svelte:head>
 
-<AppPage width="narrow">
+<AppPage>
   <AppPageHeader
     eyebrow={m.library_eyebrow()}
     title={pack?.title ?? m.library_title()}

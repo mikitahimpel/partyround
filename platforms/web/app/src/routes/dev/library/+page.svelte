@@ -54,7 +54,7 @@
 
 <div class="preview-shell">
   {#if gameId}
-    <AppPage width="narrow">
+    <AppPage>
       <AppPageHeader
         eyebrow={m.library_eyebrow()}
         title={filled
@@ -93,7 +93,7 @@
       />
     </AppPage>
   {:else if view === "night"}
-    <AppPage width="narrow">
+    <AppPage>
       <AppPageHeader title={FIXTURE_NIGHT.title} backHref="/dev/library" backLabel={m.library_back()} />
       <NightBuilder
         form={formOf(FIXTURE_NIGHT)}

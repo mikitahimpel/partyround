@@ -23,8 +23,8 @@
   <title>{m.library_new_head_title()}</title>
 </svelte:head>
 
-<!-- The conversation and its brief sit side by side, so a chosen game gets the full width. -->
-<AppPage width={gameId === undefined ? "narrow" : "wide"}>
+<!-- The conversation and its brief sit side by side in the page column. -->
+<AppPage>
   {#if gameId}
     {#key gameId}
       <PackInterviewScreen

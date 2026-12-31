@@ -107,6 +107,7 @@
 <!-- The generator is its own form and forms cannot nest, so the pack's form holds only its
      details; the save button joins it through the form id. The content is bound to `draft`. -->
 <div class="editor">
+  <div class="editor__aside">
   <form id={FORM_ID} class="editor__form" onsubmit={submit}>
     <Section title={m.library_section_details()}>
       {#snippet media()}<Mark name={draft.gameId} size="var(--space-8)" />{/snippet}
@@ -136,6 +137,7 @@
   {#if onGenerate}
     <GeneratePanel gameId={draft.gameId} busy={generating} {onGenerate} />
   {/if}
+  </div>
 
   {#key version}
     <div class="editor__content">
@@ -153,7 +155,7 @@
     </div>
   {/key}
 
-  <div bind:this={issueAnchor}><IssueList issues={listedIssues} /></div>
+  <div class="editor__issues" bind:this={issueAnchor}><IssueList issues={listedIssues} /></div>
 
   <!-- Save is the editor's one main step; the file and copy actions wait in "…" beside it. -->
   <ActionBar label={m.library_actions_label()}>
@@ -206,9 +208,32 @@
 
 <style>
   .editor,
+  .editor__aside,
   .editor__form {
     display: grid;
+    align-content: start;
     gap: var(--page-gap);
+    min-width: 0;
+  }
+
+  /* A wide screen puts the pack's details and the generator in a column beside the questions,
+     held in view while the questions scroll; the issues and the bar run under both. */
+  @media (min-width: 1024px) {
+    .editor {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+
+    .editor__aside {
+      position: sticky;
+      top: calc(var(--app-header-height) + var(--page-gap));
+    }
+
+    /* On a wide screen the bar's slot takes no box, so the bar itself is the grid's item. */
+    .editor__issues,
+    .editor :global([data-slot="action-bar"]) {
+      grid-column: 1 / -1;
+    }
   }
 
   .editor__content {

@@ -9,7 +9,7 @@
   <title>{m.nights_new_head_title()}</title>
 </svelte:head>
 
-<AppPage width="narrow">
+<AppPage>
   <AppPageHeader
     eyebrow={m.nights_eyebrow()}
     title={m.nights_new()}

@@ -6,6 +6,9 @@
   import { credentialsAtom, DISPLAYS_KEY, pairDisplayAtom, roomsAtom } from "@partyround/client-session";
   import { Alert } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
+  import { Row, RowList } from "@partyround/ui/row";
+  import { Section } from "@partyround/ui/section";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { toast } from "@partyround/ui/toast";
   import { resultError } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
@@ -34,76 +37,32 @@
   }
 </script>
 
-<section class="picker">
-  <h1>{m.display_pair_title()}</h1>
-  <p>{m.display_pair_body({ code: pairingCode })}</p>
+<!-- An /app page like the others: the header's column, the title and the TV's code under it,
+     and the host's rooms as rows on a card, each with its one step. -->
+<AppPage>
+  <AppPageHeader
+    title={m.display_pair_title()}
+    subtitle={m.display_pair_body({ code: pairingCode })}
+  />
   {#if pairError}
     <Alert variant="error">{pairError}</Alert>
   {/if}
   {#if AsyncResult.isSuccess(rooms.current) && owned.length === 0}
     <Alert>{m.display_pair_empty()}</Alert>
   {/if}
-  <ul>
-    {#each owned as room (room.code)}
-      <li>
-        <span class="picker__name">{room.name}</span>
-        <span class="picker__code">{room.code}</span>
-        <Button size="sm" disabled={pair.isRunning} onclick={() => showRoom(room.code)}>
-          {m.display_pair_choose()}
-        </Button>
-      </li>
-    {/each}
-  </ul>
-</section>
-
-<style>
-  .picker {
-    display: grid;
-    gap: var(--space-4);
-    width: min(100% - 2rem, 32rem);
-    margin: var(--space-10) auto;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: var(--text-title-1);
-    font-weight: var(--text-title-1--font-weight);
-  }
-
-  p {
-    margin: 0;
-    color: var(--color-foreground-muted);
-  }
-
-  ul {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-nested-radius);
-  }
-
-  .picker__name {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .picker__code {
-    color: var(--color-foreground-subtle);
-    font-variant-numeric: tabular-nums;
-  }
-</style>
+  {#if owned.length > 0}
+    <Section>
+      <RowList>
+        {#each owned as room (room.code)}
+          <Row title={room.name} detail={room.code}>
+            {#snippet trailing()}
+              <Button size="sm" disabled={pair.isRunning} onclick={() => showRoom(room.code)}>
+                {m.display_pair_choose()}
+              </Button>
+            {/snippet}
+          </Row>
+        {/each}
+      </RowList>
+    </Section>
+  {/if}
+</AppPage>
