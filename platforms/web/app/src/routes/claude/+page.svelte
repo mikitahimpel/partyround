@@ -61,13 +61,13 @@
   </PageHero>
 
   <FeatureGrid label={m.claude_can_title()}>
-    <FeatureCard prop="question-card-stack" title={m.claude_can_packs_title()}>
+    <FeatureCard prop="pen-card" title={m.claude_can_packs_title()}>
       {m.claude_can_packs_copy({ name: boardName() })}
     </FeatureCard>
-    <FeatureCard prop="timer-puck" title={m.claude_can_nights_title()}>
+    <FeatureCard prop="night-calendar" title={m.claude_can_nights_title()}>
       {m.claude_can_nights_copy()}
     </FeatureCard>
-    <FeatureCard prop="invite-code-tile" title={m.claude_can_start_title()}>
+    <FeatureCard prop="room-key" title={m.claude_can_start_title()}>
       {m.claude_can_start_copy()}
     </FeatureCard>
   </FeatureGrid>

@@ -67,7 +67,21 @@ as style references: `timer-puck.png` and `question-card-stack.png`.
 Budget: about 40 generations, the best per subject kept. Then `scripts/build-props.sh`, a
 contact sheet for the owner, and only after the pick the props are wired into `Prop`.
 
-## Blocked
+## First batch (31 December 2026)
 
-The key is `pass://PartyRound/Local Development/GOOGLE_AI_API_KEY`, run through `pp run`. As of
-31 December 2026 that field does not exist in the item.
+Generated with `gemini-3.1-flash-image` at 1K, 32 calls for 26 subjects. The key is the macOS
+Keychain item `partyround-gemini` (account `agents`), read into the generating process only.
+
+- Gemini returns no alpha channel, so the prompt asks for a "plain flat medium grey background"
+  in place of a transparent one, and macOS Vision's subject lift
+  (`VNGenerateForegroundInstanceMaskRequest`) cuts the object out. A white ground left holes
+  where cream parts met it. The cut-out drops the contact shadow; `Prop` stands it on the floor.
+- In the repo, wired by this batch: guest-pass, game-tray and phone-tv (home facts);
+  remote-headset, party-lights, team-clicker and class-bell (made for); ticket-stub (every CTA
+  band); pen-card, night-calendar and room-key (/claude); board-stage (the Board game card,
+  game tile and first step), buzzer-tiles and bid-paddle (Board steps); guest-pass (Quiz
+  invite step); forehead-card (Who Am I step 2); keypad-door (login family, join, OAuth
+  consent); host-stage (signup).
+- Generated but not yet placed (kept with the contact sheet, outside the repo): gift-box,
+  final-envelope, pack-box, party-calendar, welcome-door, card-holder, name-badge, remote-qr,
+  fallen-cards for the empty states, account, TV pairing and errors.

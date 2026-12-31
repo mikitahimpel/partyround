@@ -55,7 +55,7 @@
     kicker={m.auth_login_kicker()}
     title={heroTitle}
     subtitle={panelSubtitle}
-    sceneSrc="/images/props/lobby-invite-stage.png"
+    sceneSrc="/images/props/keypad-door.png"
   >
     {#snippet panel()}
       <LoginForm {redirectTo} {oauthQuery} subtitle={panelSubtitle} />

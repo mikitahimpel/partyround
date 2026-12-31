@@ -9,7 +9,7 @@ export interface GameArt {
 export const GAME_ART: Record<GameModeId, GameArt> = {
   "who-am-i": { prop: "who-am-i-stage-cutout" },
   quiz: { prop: "quiz-podium-stage-cutout" },
-  board: { prop: "board-grid" },
+  board: { prop: "board-stage" },
 };
 
 export const gameLabel = (gameId: GameModeId) => gameName(gameId);

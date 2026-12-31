@@ -19,7 +19,7 @@
   <AuthHero
     kicker={m.auth_forgot_kicker()}
     title={verified ? m.auth_verified_title() : m.auth_verified_failed_title()}
-    sceneSrc="/images/props/lobby-invite-stage.png"
+    sceneSrc="/images/props/keypad-door.png"
   >
     {#snippet panel()}
       <EmailVerifiedPanel />
