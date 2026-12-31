@@ -1,6 +1,7 @@
 import type { RequestHandler } from "./$types";
 import { sitemapRoutes } from "$lib/modules/landing";
-import { baseLocale, locales, localizeHref } from "$lib/paraglide/runtime";
+import { seoUrls } from "$lib/components/seo-urls";
+import { locales } from "$lib/paraglide/runtime";
 
 const routes = sitemapRoutes();
 
@@ -14,22 +15,16 @@ const escapeXml = (value: string) =>
 export const GET: RequestHandler = ({ url }) => {
   const entries = routes.flatMap((route) =>
     locales.map((locale) => {
-      const localized = localizeHref(route.path, { locale });
-      const loc = new URL(localized, url.origin).toString();
-      const alternates = locales
-        .map((altLocale) => {
-          const altPath = localizeHref(route.path, { locale: altLocale });
-          const altUrl = new URL(altPath, url.origin).toString();
-          return `    <xhtml:link rel="alternate" hreflang="${altLocale}" href="${escapeXml(altUrl)}" />`;
-        })
+      const urls = seoUrls(route.path, locale, url.origin);
+      const alternates = urls.alternates
+        .map(
+          (alt) =>
+            `    <xhtml:link rel="alternate" hreflang="${alt.locale}" href="${escapeXml(alt.href)}" />`,
+        )
         .join("\n");
-      const xDefaultUrl = new URL(
-        localizeHref(route.path, { locale: baseLocale }),
-        url.origin,
-      ).toString();
-      const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(xDefaultUrl)}" />`;
+      const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(urls.xDefault)}" />`;
       return `  <url>
-    <loc>${escapeXml(loc)}</loc>
+    <loc>${escapeXml(urls.canonical)}</loc>
 ${alternates}
 ${xDefault}
     <changefreq>${route.changefreq}</changefreq>
