@@ -25,7 +25,6 @@ export const examplePrompts = (): ReadonlyArray<string> => [
   m.claude_ask_3(),
   m.claude_ask_4(),
   m.claude_ask_5(),
-  m.claude_ask_6(),
 ];
 
 export const claudeFaq = (): ReadonlyArray<{ question: string; answer: string }> => [

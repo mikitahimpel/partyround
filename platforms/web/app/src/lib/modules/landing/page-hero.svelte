@@ -110,6 +110,18 @@
     width: min(100cqw, 100cqh * var(--scene-card-ratio));
   }
 
+  /* A phone is one column: the scene takes its full width, like the cards under it, and the
+     hero grows to hold it instead of shrinking the picture into the space the copy leaves. */
+  @media (max-width: 599px) {
+    .page-hero__scene {
+      container-type: inline-size;
+    }
+
+    .page-hero__scene :global(.scene-card) {
+      width: 100%;
+    }
+  }
+
   .page-hero__copy {
     display: flex;
     flex-direction: column;
@@ -228,7 +240,7 @@
   @media (max-width: 479px) {
     .page-hero {
       gap: var(--space-6);
-      padding-block: var(--space-6);
+      padding-block: var(--space-6) var(--space-12);
     }
 
     .page-hero__actions {
