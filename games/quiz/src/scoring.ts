@@ -1,6 +1,6 @@
 import type { QuizAnswer, QuizQuestion, QuizTeam } from "@partyround/schema";
 import { pointsOf as questionPoints } from "./board";
-import type { SubmitAnswer, TeamScore } from "./schema";
+import type { Earlier, KeptScore, SubmitAnswer, TeamScore } from "./schema";
 
 const normalize = (text: string) => text.trim().toLowerCase();
 
@@ -57,3 +57,31 @@ export const teamScores = (
     teamId: team.id,
     score: team.playerIds.reduce((sum, playerId) => sum + pointsOf(answers, playerId), 0),
   }));
+
+const keptOf = (earlier: Earlier | undefined, playerId: string): KeptScore =>
+  earlier?.scores.find((kept) => kept.playerId === playerId) ?? { playerId, points: 0, correct: 0 };
+
+const playersOf = (earlier: Earlier | undefined, answers: ReadonlyArray<QuizAnswer>) => [
+  ...new Set([
+    ...(earlier?.scores.map((kept) => kept.playerId) ?? []),
+    ...answers.map((answer) => answer.userId),
+  ]),
+];
+
+/** The rounds played so far, with a finished round's questions and answers added in. */
+export const keepRound = (
+  earlier: Earlier | undefined,
+  questions: ReadonlyArray<QuizQuestion>,
+  answers: ReadonlyArray<QuizAnswer>,
+): Earlier => ({
+  questions: (earlier?.questions ?? 0) + questions.length,
+  scores: playersOf(earlier, answers).map((playerId) => {
+    const kept = keptOf(earlier, playerId);
+    const own = answers.filter((answer) => answer.userId === playerId);
+    return {
+      playerId,
+      points: kept.points + pointsOf(answers, playerId),
+      correct: kept.correct + own.filter((answer) => answer.isCorrect).length,
+    };
+  }),
+});

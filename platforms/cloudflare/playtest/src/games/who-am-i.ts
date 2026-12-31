@@ -1,6 +1,12 @@
 import { Effect } from "effect";
 import type { RoomState } from "@partyround/game-sdk";
-import { WhoAmI, type WhoAmIView } from "@partyround/game-who-am-i";
+import {
+  WhoAmI,
+  WhoAmIClient,
+  type GuessOutcome,
+  type LastGuess,
+  type WhoAmIView,
+} from "@partyround/game-who-am-i";
 import { openRoom, type Account } from "../front-desk";
 import { check, during, failWith } from "../playtest-failed";
 import { sit, type Seat } from "../seat";
@@ -54,6 +60,18 @@ const turnHolder = (room: RoomState<WhoAmIView>) => {
   return view.roles.find((role) => role.position === view.turn)?.createdTo;
 };
 
+/** The guess just made, as the phone's guessing screen gets it from the client model. */
+const lastGuessOf = (seat: WhoSeat, room: RoomState<WhoAmIView>) => {
+  const view = viewOf(room);
+  if (view === undefined) return undefined;
+  return WhoAmIClient.project(view, { viewer: seat.key.playerId, seats: room.seats }).lastGuess;
+};
+
+const sameGuess = (outcome: GuessOutcome | undefined, expected: Omit<LastGuess, "number">) =>
+  outcome?.playerId === expected.playerId &&
+  outcome.guess === expected.guess &&
+  outcome.isRight === expected.isRight;
+
 const replace = (seats: ReadonlyArray<WhoSeat>, back: WhoSeat) =>
   seats.map((seat) => (seat.key.playerId === back.key.playerId ? back : seat));
 
@@ -93,6 +111,15 @@ export const playWhoAmI = (host: Account) =>
     yield* check(refusal === "NotYourTurn", `an off-turn guess was refused with ${refusal}`);
     yield* first.play({ _tag: "Guess", guess: "Nobody at all" });
 
+    // A miss passes the turn, and every phone says who guessed what and that it was wrong.
+    const missed = { playerId: firstId, guess: "Nobody at all", isRight: false };
+    for (const seat of seats) {
+      yield* seat.until(`${first.name}'s miss and the turn passed`, (state) => {
+        const outcome = lastGuessOf(seat, state);
+        return turnHolder(state) !== firstId && sameGuess(outcome, missed);
+      });
+    }
+
     // A guest drops and reloads mid-round: still seated, still blind to their own card.
     yield* dropper.drop;
     const back = yield* sit(WhoAmI, dropper.name, dropper.key);
@@ -107,8 +134,12 @@ export const playWhoAmI = (host: Account) =>
       if (holderId === undefined) break;
       const holder = yield* seatOf(seats, holderId);
       yield* holder.play({ _tag: "Guess", guess: roleNameFor(holder) });
-      yield* table.host.until(`${holder.name}'s card guessed`, (state) =>
-        rolesOf(state).some((role) => role.createdTo === holderId && role.isGuessed),
+      const right = { playerId: holderId, guess: roleNameFor(holder), isRight: true };
+      yield* table.host.until(
+        `${holder.name}'s card guessed`,
+        (state) =>
+          rolesOf(state).some((role) => role.createdTo === holderId && role.isGuessed) &&
+          sameGuess(lastGuessOf(table.host, state), right),
       );
     }
 

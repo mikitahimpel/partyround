@@ -1,7 +1,19 @@
 import { Schema } from "effect";
 import { Role } from "@partyround/schema";
-import { isGuessed, isWritten } from "./cards";
-import { WhoAmIState, type Card } from "./schema";
+import { isGuessed, isWritten, normalizeName } from "./cards";
+import { WhoAmIState, type Card, type LastGuess } from "./schema";
+
+/**
+ * The last guess as a viewer may see it. A wrong guess can name a role still hidden from this
+ * viewer (another player's card, or their own), so its words are left out for them.
+ */
+export const SeenGuess = Schema.Struct({
+  number: Schema.Number,
+  playerId: Schema.String,
+  guess: Schema.optional(Schema.String),
+  isRight: Schema.Boolean,
+});
+export type SeenGuess = typeof SeenGuess.Type;
 
 const Roles = Schema.Array(Role);
 
@@ -12,8 +24,13 @@ export type WritingRole = typeof WritingRole.Type;
 
 export const WhoAmIView = Schema.TaggedUnion({
   Writing: { round: Schema.Number, roles: Schema.Array(WritingRole) },
-  Guessing: { round: Schema.Number, roles: Roles, turn: Schema.Number },
-  RoundOver: { round: Schema.Number, roles: Roles },
+  Guessing: {
+    round: Schema.Number,
+    roles: Roles,
+    turn: Schema.Number,
+    lastGuess: Schema.optional(SeenGuess),
+  },
+  RoundOver: { round: Schema.Number, roles: Roles, lastGuess: Schema.optional(SeenGuess) },
 });
 export type WhoAmIView = typeof WhoAmIView.Type;
 
@@ -44,6 +61,26 @@ const toWritingRole = (round: number, card: Card, visible: boolean): WritingRole
   written: isWritten(card),
 });
 
+const namesHiddenFrom = (cards: ReadonlyArray<Card>, isVisible: CardVisibility) =>
+  new Set(
+    cards
+      .filter((card) => !isVisible(card))
+      .map(secretName)
+      .filter((name) => name !== null)
+      .map(normalizeName),
+  );
+
+const seenGuess = (
+  lastGuess: LastGuess | undefined,
+  cards: ReadonlyArray<Card>,
+  isVisible: CardVisibility,
+) => {
+  if (lastGuess === undefined) return {};
+  if (!namesHiddenFrom(cards, isVisible).has(normalizeName(lastGuess.guess))) return { lastGuess };
+  const { guess: _hidden, ...rest } = lastGuess;
+  return { lastGuess: rest };
+};
+
 const project = (state: WhoAmIState, isVisible: CardVisibility): WhoAmIView => {
   const roles = (cards: ReadonlyArray<Card>, round: number) =>
     cards.map((card) => toRole(round, card, isVisible(card)));
@@ -53,16 +90,18 @@ const project = (state: WhoAmIState, isVisible: CardVisibility): WhoAmIView => {
       round,
       roles: cards.map((card) => toWritingRole(round, card, isVisible(card))),
     }),
-    Guessing: ({ round, cards, turn }) => ({
+    Guessing: ({ round, cards, turn, lastGuess }) => ({
       _tag: "Guessing" as const,
       round,
       turn,
       roles: roles(cards, round),
+      ...seenGuess(lastGuess, cards, isVisible),
     }),
-    RoundOver: ({ round, cards }) => ({
+    RoundOver: ({ round, cards, lastGuess }) => ({
       _tag: "RoundOver" as const,
       round,
       roles: cards.map((card) => toRole(round, card, true)),
+      ...seenGuess(lastGuess, cards, isVisible),
     }),
   });
 };

@@ -1,8 +1,16 @@
-export { WhoAmIClient, projectWhoAmIClient, type WhoAmIModel } from "./client";
+export { WhoAmIClient, projectWhoAmIClient, type GuessOutcome, type WhoAmIModel } from "./client";
 export { WhoAmI } from "./definition";
 export { WhoAmIRulebook } from "./rulebook";
-export { WhoAmIAction, WhoAmIConfig, WhoAmIEvent, WhoAmIState, Card, CardSecret } from "./schema";
-export { WhoAmIView, WritingRole } from "./view";
+export {
+  WhoAmIAction,
+  WhoAmIConfig,
+  WhoAmIEvent,
+  WhoAmIState,
+  Card,
+  CardSecret,
+  LastGuess,
+} from "./schema";
+export { SeenGuess, WhoAmIView, WritingRole } from "./view";
 export {
   authoringGuide,
   PackRole,

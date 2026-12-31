@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { Quiz, QuizClient, type QuizView } from "@partyround/game-quiz";
 import type { RoomState } from "@partyround/game-sdk";
+import { NOBODY } from "@partyround/game-sdk/screen";
 import type { CreatePackPayload } from "@partyround/protocol-library";
 import {
   archiveRoom,
@@ -111,6 +112,11 @@ const nextQuestion = (table: QuizTable, seats: ReadonlyArray<QuizSeat>, question
     );
   });
 
+const scoresByName = (view: QuizView, viewer: string, seats: RoomState<QuizView>["seats"]) =>
+  Object.fromEntries(
+    QuizClient.project(view, { viewer, seats }).scores.map((score) => [score.name, score.score]),
+  );
+
 /** Every phone's scoreboard, as the quiz screen draws it from that phone's own view. */
 export const checkScores = (seats: ReadonlyArray<QuizSeat>, expected: Record<string, number>) =>
   Effect.gen(function* () {
@@ -118,13 +124,21 @@ export const checkScores = (seats: ReadonlyArray<QuizSeat>, expected: Record<str
       const room = yield* seat.room;
       const view = viewOf(room);
       if (view === undefined) return yield* failWith(`${seat.name} has no game to score`);
-      const model = QuizClient.project(view, { viewer: seat.key.playerId, seats: room.seats });
-      const scores = Object.fromEntries(model.scores.map((score) => [score.name, score.score]));
+      const scores = scoresByName(view, seat.key.playerId, room.seats);
       yield* check(
         JSON.stringify(scores) === JSON.stringify(expected),
         `${seat.name} sees scores ${JSON.stringify(scores)}, expected ${JSON.stringify(expected)}`,
       );
     }
+  });
+
+/** The TV's standings, as the big screen draws them from the public view. */
+const checkScreenScores = (table: QuizTable, expected: Record<string, number>) =>
+  table.screen.until(`scores ${JSON.stringify(expected)}`, (shown) => {
+    const view = viewOf(shown.room);
+    if (view === undefined) return false;
+    const scores = scoresByName(view, NOBODY, shown.room.seats);
+    return JSON.stringify(scores) === JSON.stringify(expected);
   });
 
 export const isOnline = (name: string, online: boolean) => (room: RoomState<QuizView>) =>
@@ -209,9 +223,17 @@ export const playQuiz = (host: Account) =>
     yield* hana.play({ _tag: "NextQuestion" });
     for (const seat of players) yield* seat.until("the round's end", phaseIs("RoundOver"));
     yield* table.screen.until("the round's end", (shown) => phaseIs("RoundOver")(shown.room));
+    const totals = { [hana.name]: 20, Ari: 30, Bo: 10, Cy: 20 };
+    yield* checkScores(players, totals);
+
+    // The host opens a next round and then ends the game: the points so far are kept.
+    yield* hana.play({ _tag: "NextRound" });
+    for (const seat of players) yield* seat.until("the next round", phaseIs("Planning"));
+    yield* checkScores(players, totals);
 
     const final = { ...table, guests: [ari, bo, cyBack] };
     yield* finishGame(final);
-    yield* checkScores(players, { [hana.name]: 20, Ari: 30, Bo: 10, Cy: 20 });
+    yield* checkScores(players, totals);
+    yield* checkScreenScores(table, totals);
     return { roomCode: room.code };
   }).pipe(during("playing a quiz"));

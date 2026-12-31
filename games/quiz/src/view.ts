@@ -6,7 +6,7 @@ import {
   type QuizAnswer,
   type QuizQuestion,
 } from "@partyround/schema";
-import type { QuizState } from "./schema";
+import { Earlier, type QuizState } from "./schema";
 
 const Teams = Schema.Array(QuizTeam);
 const Questions = Schema.Array(PublicQuizQuestion);
@@ -28,13 +28,14 @@ export const RevealView = Schema.Struct({
 export type RevealView = typeof RevealView.Type;
 
 export const QuizView = Schema.TaggedUnion({
-  Planning: { round: Schema.Number, teams: Teams },
+  Planning: { round: Schema.Number, teams: Teams, earlier: Schema.optional(Earlier) },
   Choosing: {
     round: Schema.Number,
     teams: Teams,
     questions: Questions,
     answers: Answers,
     board: BoardView,
+    earlier: Schema.optional(Earlier),
   },
   Answering: {
     round: Schema.Number,
@@ -43,6 +44,7 @@ export const QuizView = Schema.TaggedUnion({
     answers: Answers,
     index: Schema.Number,
     board: Schema.optional(BoardView),
+    earlier: Schema.optional(Earlier),
   },
   Revealed: {
     round: Schema.Number,
@@ -52,6 +54,7 @@ export const QuizView = Schema.TaggedUnion({
     index: Schema.Number,
     board: Schema.optional(BoardView),
     reveal: RevealView,
+    earlier: Schema.optional(Earlier),
   },
   RoundOver: {
     round: Schema.Number,
@@ -59,6 +62,7 @@ export const QuizView = Schema.TaggedUnion({
     questions: Questions,
     answers: Answers,
     board: Schema.optional(BoardView),
+    earlier: Schema.optional(Earlier),
   },
 });
 export type QuizView = typeof QuizView.Type;

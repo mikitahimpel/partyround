@@ -2,6 +2,7 @@ import { defineClient, findSeat, type ClientContext, type Seat } from "@partyrou
 import type { ImageRef, PublicQuizAnswer, PublicQuizQuestion, QuizTeam } from "@partyround/schema";
 import { boardColumns, currentStage, pointsOf, sideOf, stageOf, stageQuestions } from "./board";
 import { Quiz } from "./definition";
+import type { Earlier } from "./schema";
 import { revealModelOf, type RevealModel } from "./reveal-model";
 import type { BoardView, QuizView } from "./view";
 
@@ -71,18 +72,23 @@ const byPosition = (left: PublicQuizQuestion, right: PublicQuizQuestion) =>
 const nameOf = (seats: ReadonlyArray<Seat>, playerId: string) =>
   findSeat(seats, playerId)?.name ?? playerId;
 
+// A player's standing over the whole game: the rounds already played plus this one.
 const scoreOf = (
   answers: ReadonlyArray<PublicQuizAnswer>,
   seats: ReadonlyArray<Seat>,
   totalCount: number,
+  earlier: Earlier | undefined,
   playerId: string,
 ): PlayerScore => {
   const own = answers.filter((answer) => answer.userId === playerId);
+  const kept = earlier?.scores.find((score) => score.playerId === playerId);
+  const points = own.reduce((sum, answer) => sum + (answer.points ?? 0), 0);
+  const correct = own.filter((answer) => answer.isCorrect).length;
   return {
     playerId,
     name: nameOf(seats, playerId),
-    score: own.reduce((sum, answer) => sum + (answer.points ?? 0), 0),
-    correctCount: own.filter((answer) => answer.isCorrect).length,
+    score: (kept?.points ?? 0) + points,
+    correctCount: (kept?.correct ?? 0) + correct,
     totalCount,
   };
 };
@@ -175,7 +181,9 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
   const currentQuestion = hasQuestion ? questions[questionIndex] : undefined;
   const currentAnswers = answers.filter((answer) => answer.questionId === currentQuestion?.id);
   const seated = context.seats.map((seat) => seat.playerId);
-  const scores = seated.map((id) => scoreOf(answers, context.seats, questions.length, id));
+  const totalCount = (view.earlier?.questions ?? 0) + questions.length;
+  const score = (id: string) => scoreOf(answers, context.seats, totalCount, view.earlier, id);
+  const scores = seated.map(score);
   return {
     phase: view._tag,
     round: view.round,
