@@ -99,9 +99,12 @@
   /* A phone needs the room's name more than the signal's word: the coloured dot alone says
      it (live, syncing, reconnecting, offline), and the word stays for screen readers. */
   @media (max-width: 479px) {
+    /* The dot alone sits in a circle as big as the header's icon buttons beside it. */
     .room-band__controls > :global(.room-band__signal) {
+      justify-content: center;
       gap: 0;
-      padding-inline: var(--space-2_5);
+      width: var(--chrome-control-height);
+      padding-inline: 0;
     }
 
     /* Zero-size text takes no room but is still read out. */
