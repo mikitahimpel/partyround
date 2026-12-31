@@ -23,6 +23,9 @@
 
   let wagerText = $state("");
   const wager = $derived(amountWithin(wagerText, 0, model.maxWager));
+  const wageredCount = $derived(
+    m.game_board_final_wagered_count({ done: model.wagered.length, total: model.finalists.length }),
+  );
 
   const detail = $derived(
     model.canWager
@@ -51,20 +54,20 @@
     />
   {/snippet}
   {#if model.canWager}
-    <Field id="board-wager" label={m.game_board_final_wager_label({ max: model.maxWager })}>
+    <Field
+      id="board-wager"
+      label={m.game_board_final_wager_label()}
+      help={m.game_board_final_wager_range({ max: model.maxWager })}
+    >
+      {#snippet trailing()}{wageredCount}{/snippet}
       {#snippet children(attributes)}
-        <Input {...attributes} bind:value={wagerText} inputmode="numeric" />
+        <Input {...attributes} class="amount-field" bind:value={wagerText} inputmode="numeric" />
       {/snippet}
     </Field>
   {:else if model.own !== null}
     <p class="final__note">{m.game_board_final_wager_sent({ amount: model.own.wager })}</p>
   {/if}
-  <p class="final__note">
-    {m.game_board_final_wagered_count({
-      done: model.wagered.length,
-      total: model.finalists.length,
-    })}
-  </p>
+  {#if !model.canWager}<p class="final__note">{wageredCount}</p>{/if}
   {#snippet actions()}
     {#if model.canWager}
       <Button size="lg" disabled={isSending || wager === null} onclick={send}>
@@ -75,6 +78,11 @@
 </PhaseFrame>
 
 <style>
+
+  /* An amount is a few digits: the field is as wide as one, not the card. */
+  :global(.amount-field) {
+    max-width: min(100%, var(--amount-field-width));
+  }
   .final__note {
     margin: 0;
     color: var(--color-foreground-muted);
