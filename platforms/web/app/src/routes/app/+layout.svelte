@@ -4,9 +4,10 @@
   import { page } from "$app/state";
   import Seo from "$lib/components/seo.svelte";
   import { Option } from "effect";
-  import { fromAtom, useAtomAction } from "@partyround/atom-svelte";
-  import { credentialsAtom } from "@partyround/client-session";
+  import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import { credentialsAtom, credentialsLapseAtom } from "@partyround/client-session";
   import {
+    clearCredentials,
     currentCredentials,
     forgetGuest,
     isGuest,
@@ -17,7 +18,7 @@
     signedInAccount,
   } from "$lib/core";
   import Header from "$lib/components/header.svelte";
-  import { buildAuthPageHref } from "$lib/modules/auth";
+  import { buildAuthPageHref, buildSessionEndedHref } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
 
   let { children } = $props();
@@ -35,6 +36,19 @@
   );
   const canRenderApp = $derived(!guestOutsideRoom && (Boolean(userId) || isGuestRoomPath));
   const readSession = useAtomAction(sessionCredentialsAtom);
+
+  // The API refused both the stored token and the cookie: the account is signed out here, and the
+  // lapse is taken so the next sign-in starts clean.
+  const registry = getAtomRegistry();
+  const lapse = fromAtom(credentialsLapseAtom);
+  $effect(() => {
+    if (!Option.exists(lapse.current, (current) => current._tag === "SessionEnded")) return;
+    registry.set(credentialsLapseAtom, Option.none());
+    clearCredentials(registry);
+    userId = null;
+    const back = `${page.url.pathname}${page.url.search}${page.url.hash}`;
+    goto(localeHref(buildSessionEndedHref(back)), { replaceState: true });
+  });
 
   // A link inside the app does not mount this layout again, so the guest rule is kept on every
   // page a guest reaches (a results screen's way out, the browser's back), not only on arrival.

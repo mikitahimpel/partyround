@@ -1,15 +1,15 @@
-import { Effect, Function, Layer, Option } from "effect";
+import { Effect, Layer, Option } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { Atom, AtomHttpApi } from "effect/reactivity";
 import { PartyRoundApi } from "@partyround/protocol";
 import type { SessionConfigShape } from "../socket/session-config";
-import { credentialsAtom, sessionConfigAtom, type Credentials } from "./session-config";
-
-const withToken = (credentials: Option.Option<Credentials>) => {
-  const token = Option.flatMapNullishOr(credentials, (current) => current.token);
-  if (Option.isNone(token)) return Function.identity<HttpClient.HttpClient>;
-  return HttpClient.mapRequest(HttpClientRequest.bearerToken(token.value));
-};
+import { credentialsAtom, sessionConfigAtom } from "./session-config";
+import {
+  applyLapse,
+  cookieFallbackAtom,
+  withStoredToken,
+  type StoredToken,
+} from "./token-recovery";
 
 // A request that never answers (a stalled connection) would leave its action running forever.
 // Drawing a picture takes up to about 20 seconds.
@@ -61,22 +61,38 @@ const withTransportServices = Effect.gen(function* () {
 const httpClientLayer = (
   transport: Layer.Layer<HttpClient.HttpClient>,
   config: SessionConfigShape,
-  credentials: Option.Option<Credentials>,
+  token: StoredToken,
 ) =>
   Layer.effect(
     HttpClient.HttpClient,
     withTransportServices.pipe(
       Effect.map((client) =>
         client.pipe(
+          // The token goes on first: its cookie retry resends the finished request to the transport.
+          withStoredToken(token),
           HttpClient.mapRequest(HttpClientRequest.prependUrl(config.apiUrl)),
-          withToken(credentials),
         ),
       ),
     ),
   ).pipe(Layer.provide(transport));
 
+// Who the client works for; a renewed or dropped token keeps the same viewer.
+const viewerIdAtom = Atom.make(
+  (get) => Option.getOrNull(get(credentialsAtom))?.userId ?? null,
+).pipe(Atom.keepAlive);
+
 export class ApiClient extends AtomHttpApi.Service<ApiClient>()("ApiClient", {
   api: PartyRoundApi,
-  httpClient: (get) =>
-    httpClientLayer(get(httpTransportAtom), get(sessionConfigAtom), get(credentialsAtom)),
+  httpClient: (get) => {
+    // A new account gets a new client, so kept queries refetch for it. The token itself is read
+    // per request: dropping or renewing one must not restart the calls already on their way.
+    get(viewerIdAtom);
+    const registry = get.registry;
+    const cookieFallback = get(cookieFallbackAtom);
+    return httpClientLayer(get(httpTransportAtom), get(sessionConfigAtom), {
+      current: () => Option.getOrNull(registry.get(credentialsAtom))?.token ?? null,
+      coveredByCookie: (token) => Option.exists(cookieFallback, (covers) => covers(token)),
+      onLapse: applyLapse(registry),
+    });
+  },
 }) {}

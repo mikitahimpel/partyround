@@ -1,5 +1,10 @@
 import { Option } from "effect";
-import { credentialsAtom, sessionConfigAtom, type Credentials } from "@partyround/client-session";
+import {
+  cookieFallbackAtom,
+  credentialsAtom,
+  sessionConfigAtom,
+  type Credentials,
+} from "@partyround/client-session";
 import { defaultAtomRegistry } from "@partyround/atom-svelte";
 import { guestClaims, isGuestToken, rememberGuestName } from "./guest";
 
@@ -18,9 +23,11 @@ const readStored = (): Option.Option<Credentials> => {
   return Option.some({ userId, token: storage()?.getItem(TOKEN_KEY) ?? null });
 };
 
+// A null token is written as none: the API client drops a refused token and keeps the account.
 const writeStored = (credentials: Credentials) => {
   storage()?.setItem(USER_ID_KEY, credentials.userId);
   if (credentials.token) storage()?.setItem(TOKEN_KEY, credentials.token);
+  else storage()?.removeItem(TOKEN_KEY);
 };
 
 const clearStored = () => {
@@ -28,11 +35,22 @@ const clearStored = () => {
   storage()?.removeItem(TOKEN_KEY);
 };
 
-// The browser keeps credentials in localStorage; the session package only sees the atom.
+// The browser keeps credentials in localStorage; the session package only sees the atom, and
+// storage follows the atom, so a token the API client drops is gone after a reload too. An
+// account's token has better-auth's session cookie behind it; a guest's has nothing.
 export const startClientSession = (registry = defaultAtomRegistry()) => {
   const origin = globalThis.location?.origin ?? "http://localhost";
   registry.set(sessionConfigAtom, { apiUrl: `${origin}${API_PATH}` });
   registry.set(credentialsAtom, readStored());
+  registry.set(
+    cookieFallbackAtom,
+    Option.some((token: string) => !isGuestToken(token)),
+  );
+  // The server renders without storage and must not gather a subscription per request.
+  if (storage() === null) return;
+  registry.subscribe(credentialsAtom, (credentials) =>
+    Option.match(credentials, { onNone: clearStored, onSome: writeStored }),
+  );
 };
 
 export const saveCredentials = (credentials: Credentials, registry = defaultAtomRegistry()) => {

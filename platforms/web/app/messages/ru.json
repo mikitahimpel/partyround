@@ -16,6 +16,7 @@
   "auth_login_title": "Войти",
   "auth_login_hero_title": "Войти в лобби.",
   "auth_login_subtitle": "Твои сохранённые комнаты, карточки и места игроков уже ждут следующего раскрытия.",
+  "auth_login_session_ended_subtitle": "Сеанс закончился. Войди снова, чтобы продолжить с того же места.",
   "auth_login_dashboard_hero_title": "Войди, чтобы увидеть комнаты.",
   "auth_login_dashboard_subtitle": "Панель уже ждёт. Войди, и мы вернём тебя обратно.",
   "auth_login_create_room_hero_title": "Войди, чтобы открыть комнату.",
