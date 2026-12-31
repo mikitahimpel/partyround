@@ -75,6 +75,7 @@
       {options}
       value={filter ?? ALL_GAMES}
       label={m.library_filter_label()}
+      width="fill"
       onValueChange={chooseFilter}
     />
   </div>
@@ -123,10 +124,10 @@
 </AppPage>
 
 <style>
-  /* The filter scrolls sideways on a narrow phone instead of squeezing its labels. */
+  /* The filter fills a phone's row, each game as wide as its name, so no label is cut; on a
+     wide screen it stops at a compact width. */
   .library__filter {
-    max-width: 100%;
-    overflow-x: auto;
+    max-width: min(100%, 32rem);
   }
 
   .library__starter {

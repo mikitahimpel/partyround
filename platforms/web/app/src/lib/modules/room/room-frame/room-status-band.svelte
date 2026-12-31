@@ -215,8 +215,6 @@
     line-height: var(--text-callout--line-height);
   }
 
-
-
   @media (max-width: 639px) {
     .room-band__text {
       flex-direction: column;
@@ -226,6 +224,13 @@
 
     .room-band__name {
       max-width: 100%;
+    }
+
+    /* On a phone the meta line sits beside three round controls: an item too wide for what is
+       left ("До 5 игроков и ведущий") breaks onto a second line instead of ending in an
+       ellipsis. */
+    .room-band__item-text {
+      white-space: normal;
     }
   }
 </style>
