@@ -2,6 +2,7 @@
   import { Trophy } from "@lucide/svelte";
   import { totalPoints } from "@partyround/display-model";
   import { PlayerAvatar } from "@partyround/ui/avatar";
+  import { Score } from "@partyround/ui/score";
   import * as m from "$lib/paraglide/messages";
   import type { Place } from "./standings";
 
@@ -52,7 +53,7 @@
     </p>
   {:else if lead}
     <p class="podium-card__score">
-      <span class="podium-card__score-value">{totalPoints(lead.score)}</span>
+      <span class="podium-card__score-value"><Score value={totalPoints(lead.score)} /></span>
       <span class="podium-card__score-suffix">{m.game_podium_points_suffix()}</span>
     </p>
     {#if gap !== null && gap > 0}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { totalPoints } from "@partyround/display-model";
   import { PlayerAvatar } from "@partyround/ui/avatar";
+  import { Score } from "@partyround/ui/score";
   import * as m from "$lib/paraglide/messages";
 
   import type { RankedStanding } from "../podium/standings";
@@ -22,7 +23,7 @@
         {#if entry.scoreText !== undefined}
           {entry.scoreText}
         {:else}
-          {totalPoints(entry.score)}
+          <Score value={totalPoints(entry.score)} />
           <span class="ranked-list__suffix">{m.game_podium_points_suffix()}</span>
         {/if}
       </span>
