@@ -7,8 +7,9 @@
     webpImage?: string;
     title: string;
     /** `row` (the default) puts the picture beside the text on a phone, so a prop never takes a
-     whole screen; `stack` keeps a detailed scene full width. */
-    layout?: "stack" | "row";
+     whole screen; `stack` keeps a detailed scene full width; `inline` keeps the picture beside
+     the text at every width, for a short fact. */
+    layout?: "stack" | "row" | "inline";
     children: Snippet;
   };
 
@@ -58,7 +59,17 @@
     gap: var(--space-2);
   }
 
-  /* On a phone a short card reads as a row: the prop at the start, the text beside it. */
+  /* A short card reads as a row: the prop at the start, the text beside it. */
+  .feature-card--inline {
+    grid-template-columns: var(--space-20) minmax(0, 1fr);
+    grid-template-rows: none;
+    align-items: center;
+  }
+
+  .feature-card--inline .feature-card__art {
+    aspect-ratio: 1;
+  }
+
   @media (max-width: 639px) {
     .feature-card--row {
       grid-template-columns: var(--space-24) minmax(0, 1fr);
