@@ -12,13 +12,18 @@ import { guessing } from "./fixtures.test-support";
 
 const STATE_KEYS = ["cards", "secret"];
 
-const publicStrings = (state: WhoAmIState) =>
-  new Set(
-    state.cards.flatMap((card) => {
+// Player ids are public: an author, a holder, the player who made the last guess.
+const publicStrings = (state: WhoAmIState) => {
+  const lastGuesser =
+    state._tag === "Writing" || state.lastGuess === undefined ? [] : [state.lastGuess.playerId];
+  return new Set([
+    ...lastGuesser,
+    ...state.cards.flatMap((card) => {
       const guessed = card.secret._tag === "Guessed" ? [card.secret.name] : [];
       return [card.author, card.holder, ...guessed];
     }),
-  );
+  ]);
+};
 
 // Names no viewer may see yet; a name that is also public for another reason cannot be told apart.
 const secretNames = (state: WhoAmIState) => {
