@@ -69,15 +69,16 @@ export const measurePage = (): Measured => {
   // Text closer than this to a rounded box's side reads as pressed against the curve. In a
   // capsule (a button, a chip) the curve takes room only near the top and bottom edges, so the
   // text clears the curve at its own height: r - sqrt(r² - (r - d)²), d being the text's distance
-  // from the nearer top or bottom edge. Any other rounded block keeps text its radius in, and
-  // at least the card padding.
+  // from the nearer top or bottom edge. Any other rounded block keeps text its radius in; a card
+  // (a raised surface) at least the card padding too. A chip, alert or bubble is not a card.
   const curveInset = (radius: number, edgeDistance: number) => {
     const d = Math.max(0, edgeDistance);
     return d >= radius ? 0 : radius - Math.sqrt(radius ** 2 - (radius - d) ** 2);
   };
   // A circle holding a short glyph (an avatar's initials) is a mark, not text in a box.
   const GLYPH_LENGTH = 3;
-  const blockInset = (radius: number, cardPadding: number) => Math.max(radius, cardPadding);
+  const blockInset = (radius: number, cardPadding: number, isCard: boolean) =>
+    isCard ? Math.max(radius, cardPadding) : radius;
   // Slack for concentric corners and aligned text edges.
   const ALIGNMENT_TOLERANCE = 2;
 
@@ -222,6 +223,9 @@ export const measurePage = (): Measured => {
     if ((node.textContent ?? "").trim() === "") continue;
     const parent = node.parentElement;
     if (parent === null || !isVisible(parent)) continue;
+    // A visually hidden label (1px, clipped) is read aloud, never seen against a curve.
+    const parentRect = parent.getBoundingClientRect();
+    if (parentRect.width <= 1 || parentRect.height <= 1) continue;
     const box = nearestBox(node);
     if (box === null) continue;
     // Only the visible characters: a template's leading or trailing space collapses at the line's
@@ -273,7 +277,9 @@ export const measurePage = (): Measured => {
         text,
         side: left <= right ? "left" : "right",
         inset: Math.min(left, right),
-        required: capsule ? curveInset(radius, edgeDistance) : blockInset(radius, cardPadding),
+        required: capsule
+          ? curveInset(radius, edgeDistance)
+          : blockInset(radius, cardPadding, isSurface(box)),
       };
     });
     if (lines.length === 0) continue;

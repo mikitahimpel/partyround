@@ -59,7 +59,8 @@
       "text text";
     gap: var(--space-3);
     align-items: start;
-    padding: var(--space-4);
+    /* A chosen tile lifts like a card, so its text keeps the card's padding. */
+    padding: var(--card-padding);
     color: var(--color-foreground);
     text-align: left;
     background: var(--color-surface-sunken);

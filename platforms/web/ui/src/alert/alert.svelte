@@ -15,7 +15,8 @@
 
 <style>
   .app-alert {
-    padding: var(--space-3) var(--space-3_5);
+    /* Text keeps its corner's radius from the side, so it never runs into the curve. */
+    padding: var(--space-3) var(--card-nested-radius);
     border-radius: var(--card-nested-radius);
     background: var(--color-fill);
     color: var(--color-foreground-muted);

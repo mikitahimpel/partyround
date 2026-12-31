@@ -84,7 +84,7 @@
   :global(.auth-hero__panel) {
     width: 100%;
     margin-block: var(--space-2);
-    padding: var(--space-6);
+    padding: var(--card-padding);
   }
 
   :global(.auth-hero__panel .auth-panel__head),
@@ -106,10 +106,6 @@
     .auth-hero {
       align-items: start;
       padding-top: var(--space-8);
-    }
-
-    :global(.auth-hero__panel) {
-      padding: var(--space-5) var(--space-4);
     }
   }
 </style>

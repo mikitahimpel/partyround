@@ -85,8 +85,9 @@
     border-radius: var(--card-nested-radius);
   }
 
+  /* Text keeps the box's corner radius from its side. */
   .join-meta > div {
-    padding: var(--space-3);
+    padding: var(--space-3) var(--card-nested-radius);
   }
 
   .join-meta > div + div {

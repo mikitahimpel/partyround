@@ -43,7 +43,7 @@
     grid-template-rows: auto auto;
     column-gap: var(--space-3);
     align-items: center;
-    padding: var(--space-2);
+    padding: var(--space-2) var(--card-nested-radius);
     border: 1px solid var(--color-border);
     border-radius: var(--card-nested-radius);
   }

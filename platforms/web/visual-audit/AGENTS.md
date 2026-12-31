@@ -17,7 +17,8 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `row-height`            | two controls (buttons, inputs, badges, capsules) side by side differ in height    |
 | `text-inset`            | in a capsule, text is inside the curve at its own height,                         |
 |                         | r − √(r² − (r − d)²); in any other rounded block it is closer to the side than    |
-|                         | max(radius, `--card-padding`). A short glyph in a circle (initials) is exempt     |
+|                         | its radius, and in a card (raised surface) than `--card-padding` too. A short     |
+|                         | glyph in a circle (initials) and visually hidden text are exempt                  |
 | `capsule-multiline`     | a block taller than one line keeps the capsule radius                             |
 | `radius-not-concentric` | a rounded block set inside the outer curve (gap < outer radius) has a radius over |
 |                         | the outer radius minus the gap                                                    |
