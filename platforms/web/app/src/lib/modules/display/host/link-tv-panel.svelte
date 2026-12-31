@@ -12,6 +12,7 @@
   import { Input } from "@partyround/ui/input";
   import { Section } from "@partyround/ui/section";
   import { AppPage, AppPageHeader } from "$lib/components/layout";
+  import { Prop } from "$lib/components/prop";
   import { isGuest, localeHref } from "$lib/core";
   import { buildAuthPageHref } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
@@ -62,23 +63,35 @@
     {:else if outcome === "failed"}
       <Alert variant="error">{m.display_link_failed()}</Alert>
     {/if}
+    <!-- The TV beside the step on a wide screen; the code and its two buttons on one row, as
+         wide as they need, not spread over the card. -->
     <form id="link-tv-form" onsubmit={submit}>
-      <Section footer={linkSteps}>
-        <Field id="link-tv-code" label={m.display_link_code_label()}>
-          {#snippet children(attributes)}
-            <Input
-              {...attributes}
-              class="link-tv__code"
-              value={typed}
-              oninput={(event) => (typed = normalizePairingCode(event.currentTarget.value))}
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck={false}
-              maxlength={6}
-              placeholder="ABC234"
-            />
-          {/snippet}
-        </Field>
+      <Section>
+        <div class="link-tv__card">
+          <span class="link-tv__picture"><Prop name="phone-tv" size="md" /></span>
+          <div class="link-tv__step">
+            <div class="link-tv__field">
+              <Field id="link-tv-code" label={m.display_link_code_label()}>
+                {#snippet children(attributes)}
+                  <Input
+                    {...attributes}
+                    class="link-tv__code"
+                    value={typed}
+                    oninput={(event) =>
+                      (typed = normalizePairingCode(event.currentTarget.value))}
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck={false}
+                    maxlength={6}
+                    size={6}
+                    placeholder="ABC234"
+                  />
+                {/snippet}
+              </Field>
+            </div>
+            <div class="link-tv__buttons">{@render linkSteps()}</div>
+          </div>
+        </div>
       </Section>
     </form>
   {/if}
@@ -98,10 +111,10 @@
 {/snippet}
 
 {#snippet linkSteps()}
-  <Button variant="secondary" href={DASHBOARD}>{m.display_link_cancel()}</Button>
   <Button type="submit" disabled={code === null || link.isRunning}>
     {m.display_link_confirm()}
   </Button>
+  <Button variant="secondary" href={DASHBOARD}>{m.display_link_cancel()}</Button>
 {/snippet}
 
 <style>
@@ -112,8 +125,60 @@
   /* The code is six characters the TV shows: set like the TV sets them. */
   /* Six characters: the field is as wide as about twelve of them (the code, its padding and room
      to see it whole), not the card's width. */
+  .link-tv__card {
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+  }
+
+  .link-tv__picture {
+    display: none;
+  }
+
+  /* The field and its buttons share one row on a wide screen, the buttons on the field's line;
+     on a phone the buttons take a row of their own under it. */
+  .link-tv__step {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .link-tv__buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 640px) {
+    /* The card is as wide as the picture, the field and its buttons: nothing on its right. */
+    #link-tv-form {
+      justify-self: start;
+      max-width: 100%;
+    }
+
+    .link-tv__picture {
+      display: block;
+    }
+
+    .link-tv__step {
+      display: flex;
+      flex: 0 1 auto;
+      align-items: flex-end;
+    }
+
+    /* Six characters at the field's size, with its padding: the field is no wider. */
+    .link-tv__field {
+      flex: 0 1 auto;
+      max-width: min(100%, 11rem);
+    }
+
+    .link-tv__buttons {
+      display: flex;
+    }
+  }
+
   form :global(.link-tv__code) {
-    max-width: min(100%, 12ch);
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: var(--text-title-2);
   }
