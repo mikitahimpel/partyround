@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ScoreLine } from "@partyround/game-board";
   import { Badge } from "@partyround/ui/badge";
+  import { Score } from "@partyround/ui/score";
   import { totalPoints } from "@partyround/display-model";
   import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
@@ -20,7 +21,7 @@
           {#if line.player.isYou}<Badge variant="neutral">{m.game_player_list_you()}</Badge>{/if}
           {#if line.inControl}<Badge variant="accent">{m.game_board_in_control()}</Badge>{/if}
           <span class={["score__points", line.points < 0 && "is-negative"]}>
-            {totalPoints(line.points)}
+            <Score value={totalPoints(line.points)} />
           </span>
         {/snippet}
       </Row>

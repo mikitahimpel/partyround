@@ -10,6 +10,7 @@
 
 <script lang="ts">
   import * as Card from "@partyround/ui/card";
+  import { Score } from "@partyround/ui/score";
   import { PlayerAvatar } from "@partyround/ui/avatar";
   import { Badge } from "@partyround/ui/badge";
   import * as m from "$lib/paraglide/messages";
@@ -60,11 +61,11 @@
             })}
           </span>
           <span class="scoreboard__correct-short" aria-hidden="true">
-            {entry.correctCount}/{entry.totalCount}
+            <Score value={`${entry.correctCount}/${entry.totalCount}`} />
           </span>
         </span>
         <span class="scoreboard__score">
-          <strong>{entry.score}</strong> <span>{m.game_podium_points_suffix()}</span>
+          <strong><Score value={entry.score} /></strong> <span>{m.game_podium_points_suffix()}</span>
         </span>
       </li>
     {/each}
