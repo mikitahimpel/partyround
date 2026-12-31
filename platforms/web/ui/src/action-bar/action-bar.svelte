@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { Attachment } from "svelte/attachments";
 
   type Props = {
     /** Quieter actions on the leading edge (import, export, delete). */
@@ -11,15 +12,41 @@
   };
 
   let { secondary, children, label, class: className }: Props = $props();
+
+  // On a phone the bar is fixed to the screen's edge, out of the flow; its slot keeps its
+  // height in the page so the last content can scroll clear of it.
+  let barHeight = $state(0);
+
+  // Measured with a ResizeObserver where there is one (a test DOM has none and needs no slot).
+  const measureHeight: Attachment<HTMLElement> = (bar) => {
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => (barHeight = bar.offsetHeight));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  };
 </script>
 
-<!-- Sticks to the bottom of the page column as a floating panel. -->
-<div class="action-bar {className ?? ''}" data-slot="action-bar" role="group" aria-label={label}>
-  {#if secondary}<div class="action-bar__secondary">{@render secondary()}</div>{/if}
-  <div class="action-bar__primary">{@render children()}</div>
+<!-- Sticks to the bottom of the page column as a floating panel; on a phone, docks to the
+     screen's bottom edge. -->
+<div class="action-bar-slot" style:--action-bar-height="{barHeight}px">
+  <div
+    class="action-bar {className ?? ''}"
+    data-slot="action-bar"
+    role="group"
+    aria-label={label}
+    {@attach measureHeight}
+  >
+    {#if secondary}<div class="action-bar__secondary">{@render secondary()}</div>{/if}
+    <div class="action-bar__primary">{@render children()}</div>
+  </div>
 </div>
 
 <style>
+  /* The slot is invisible to the page's layout on a wide screen: the bar is the column's own
+     item there, sticky to its foot. */
+  .action-bar-slot {
+    display: contents;
+  }
   /* A capsule of the bar's material floating over the column's foot: whatever the page says
      about the action (a status, a count) sits in it on the leading edge, the buttons on the
      trailing one. With nothing to say (no status, only buttons) it hugs its buttons at the
@@ -43,13 +70,16 @@
     backdrop-filter: var(--material-blur);
     box-shadow: var(--shadow-md);
   }
-  .action-bar:not(:has(.action-bar__secondary > :global(:not(button, input[type="file"])))) {
-    justify-self: end;
-    align-self: end;
-    width: fit-content;
-    max-width: 100%;
-    margin-left: auto;
-    padding-left: var(--action-bar-padding);
+  /* With nothing to say it hugs its buttons at the trailing edge (a phone docks it instead). */
+  @media (min-width: 480px) {
+    .action-bar:not(:has(.action-bar__secondary > :global(:not(button, input[type="file"])))) {
+      justify-self: end;
+      align-self: end;
+      width: fit-content;
+      max-width: 100%;
+      margin-left: auto;
+      padding-left: var(--action-bar-padding);
+    }
   }
   .action-bar :global(.btn[data-slot="button"]) {
     --btn-height: var(--control-height-md);
@@ -77,11 +107,35 @@
   }
   /* On a phone the main action takes the rest of the row, or a row of its own when the
      secondary actions leave it too little. */
+  /* On a phone the bar docks to the screen's bottom edge: fixed there, its material runs to the
+     edge (under a browser's floating toolbar and the home indicator), rounded on top only, so
+     nothing scrolls through a gap below it, even at the page's end; its buttons keep their
+     place above the edge. */
   @media (max-width: 479px) {
-    .action-bar:not(:has(.action-bar__secondary > :global(:not(button, input[type="file"])))) {
-      justify-self: stretch;
+    .action-bar-slot {
+      display: block;
+      height: var(--action-bar-height);
+    }
+    /* Through the slot, so it outranks the hugging rule above. */
+    .action-bar-slot > .action-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: auto;
-      margin-left: 0;
+      max-width: none;
+      margin: 0;
+      /* The buttons line up with the cards above, the page's gutter from the screen's sides. */
+      padding-inline: var(--page-gutter);
+      padding-bottom: calc(
+        var(--action-bar-padding) + var(--action-bar-inset) + env(safe-area-inset-bottom, 0px)
+      );
+      border-radius: var(--action-bar-radius) var(--action-bar-radius) 0 0;
+    }
+    /* The status sits on the first line, under the rounded top corners: it keeps the curve's
+       radius from the side, while the buttons below line up with the cards. */
+    .action-bar-slot > .action-bar > .action-bar__secondary {
+      padding-inline: calc(var(--action-bar-radius) - var(--page-gutter));
     }
     .action-bar__primary {
       flex: 1 1 10rem;
