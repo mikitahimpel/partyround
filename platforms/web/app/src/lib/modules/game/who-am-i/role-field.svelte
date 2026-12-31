@@ -3,6 +3,7 @@
   import { Button } from "@partyround/ui/button";
   import { Input } from "@partyround/ui/input";
   import { Label } from "@partyround/ui/label";
+  import { EntryRow } from "$lib/modules/game/core";
 
   type Props = {
     id: string;
@@ -37,32 +38,35 @@
 
 <form class="role-field" onsubmit={submit}>
   <Label for={id} class="role-field__label">{label}</Label>
-  <div class="role-field__row">
-    <Input
-      {id}
-      bind:value
-      {placeholder}
-      class="role-field__input"
-      autocomplete="off"
-      autocapitalize="words"
-      enterkeyhint="send"
-      maxlength={80}
-    />
-    <Button
-      type="submit"
-      size="lg"
-      class="role-field__submit"
-      disabled={isSending || trimmed.length === 0}
-      aria-busy={isSending}
-    >
-      {#if isSending}
-        <LoaderCircle class="role-field__spinner" aria-hidden="true" />
-        {sendingLabel}
-      {:else}
-        {submitLabel}
-      {/if}
-    </Button>
-  </div>
+  <EntryRow>
+    {#snippet field()}
+      <Input
+        {id}
+        bind:value
+        {placeholder}
+        class="role-field__input"
+        autocomplete="off"
+        autocapitalize="words"
+        enterkeyhint="send"
+        maxlength={80}
+      />
+    {/snippet}
+    {#snippet action()}
+      <Button
+        type="submit"
+        size="lg"
+        disabled={isSending || trimmed.length === 0}
+        aria-busy={isSending}
+      >
+        {#if isSending}
+          <LoaderCircle class="role-field__spinner" aria-hidden="true" />
+          {sendingLabel}
+        {:else}
+          {submitLabel}
+        {/if}
+      </Button>
+    {/snippet}
+  </EntryRow>
 </form>
 
 <style>
@@ -79,22 +83,8 @@
     font-weight: var(--font-weight-medium);
   }
 
-  .role-field__row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .role-field__row :global(.role-field__input) {
-    --input-height: var(--space-11);
-    height: var(--space-11);
-    border-radius: var(--card-nested-radius);
+  .role-field :global(.role-field__input) {
     font-size: var(--text-body-lg);
-  }
-
-  :global(.role-field__submit) {
-    min-width: var(--space-24);
   }
 
   .role-field :global(.role-field__spinner) {

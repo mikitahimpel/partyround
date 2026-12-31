@@ -17,3 +17,4 @@ export { Clock, msLeft, secondsLeft } from "./timing/clock.svelte";
 export { haptic, type HapticKind } from "./timing/haptic";
 export { default as TopicGrid } from "./topic-grid/topic-grid.svelte";
 export type { TopicGridCell, TopicGridColumn } from "./topic-grid/topic-grid";
+export { default as EntryRow } from "./entry-row/entry-row.svelte";
