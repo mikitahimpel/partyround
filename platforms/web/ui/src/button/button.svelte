@@ -223,4 +223,18 @@
   .size-icon-sm {
     --btn-height: var(--control-height-sm);
   }
+
+  /* On a touch screen every button answers a finger-sized area, whatever it looks like: an
+     invisible hit area reaches past a small button to the touch target. */
+  @media (pointer: coarse) {
+    .btn {
+      position: relative;
+    }
+
+    .btn::after {
+      position: absolute;
+      inset: min(0px, (var(--btn-height) - var(--touch-target)) / 2);
+      content: "";
+    }
+  }
 </style>
