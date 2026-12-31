@@ -39,7 +39,7 @@
     {
       title: m.landing_quiz_feature2_title(),
       copy: m.landing_quiz_feature2_copy(),
-      prop: "lobby-invite-stage",
+      prop: "guest-pass",
     },
     {
       title: m.landing_quiz_feature3_title(),
@@ -105,7 +105,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artProp="invite-code-tile-cutout"
+    artProp="ticket-stub"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

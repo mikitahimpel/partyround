@@ -17,7 +17,7 @@
     kicker={m.auth_forgot_kicker()}
     title={m.auth_reset_title()}
     subtitle={m.auth_reset_subtitle()}
-    sceneSrc="/images/props/lobby-invite-stage.png"
+    sceneSrc="/images/props/keypad-door.png"
   >
     {#snippet panel()}
       <ResetPasswordForm />

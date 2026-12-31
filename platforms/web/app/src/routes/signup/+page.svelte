@@ -51,7 +51,7 @@
     kicker={m.auth_signup_kicker()}
     title={heroTitle}
     subtitle={panelSubtitle}
-    sceneSrc="/images/props/host-pass-stage-cutout.png"
+    sceneSrc="/images/props/host-stage.png"
   >
     {#snippet panel()}
       <SignupForm {redirectTo} {oauthQuery} subtitle={panelSubtitle} />

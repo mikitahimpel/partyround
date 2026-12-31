@@ -58,17 +58,17 @@
     {
       value: m.landing_home_proof_1_value(),
       label: m.landing_home_proof_1_label(),
-      prop: "lobby-invite-stage",
+      prop: "guest-pass",
     },
     {
       value: m.landing_home_proof_2_value(),
       label: m.landing_home_proof_2_label({ name: boardName() }),
-      prop: "game-props-collage",
+      prop: "game-tray",
     },
     {
       value: m.landing_home_proof_3_value(),
       label: m.landing_home_proof_3_label(),
-      prop: "mystery-role-token",
+      prop: "phone-tv",
     },
   ]);
 
@@ -149,7 +149,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artProp="invite-code-tile-cutout"
+    artProp="ticket-stub"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

@@ -9,22 +9,22 @@
 
   const useCases: ReadonlyArray<{ prop: PropName; title: string; line: string }> = $derived([
     {
-      prop: "player-name-token",
+      prop: "remote-headset",
       title: m.landing_home_made_for_remote_label(),
       line: m.landing_home_made_for_tile_remote(),
     },
     {
-      prop: "host-pass-stage-cutout",
+      prop: "party-lights",
       title: m.landing_home_made_for_parties_label(),
       line: m.landing_home_made_for_tile_parties(),
     },
     {
-      prop: "timer-puck",
+      prop: "team-clicker",
       title: m.landing_home_made_for_teams_label(),
       line: m.landing_home_made_for_tile_teams(),
     },
     {
-      prop: "question-card-stack",
+      prop: "class-bell",
       title: m.landing_home_made_for_classes_label(),
       line: m.landing_home_made_for_tile_classes(),
     },

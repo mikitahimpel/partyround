@@ -50,7 +50,7 @@ const COPY: { readonly [Id in GameModeId]: () => LandingCopy } = {
     body: m.landing_home_modes_board_body(),
     players: m.landing_home_modes_board_players(boardPlayers),
     duration: m.landing_home_modes_board_duration(),
-    prop: "board-card",
+    prop: "board-stage",
     listing: {
       name: gameName("board"),
       description: m.landing_home_game_board_description(),
