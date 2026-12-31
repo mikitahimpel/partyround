@@ -92,9 +92,8 @@
     display: grid;
     min-width: 0;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
   }
 
   .question-card__head {
@@ -146,7 +145,6 @@
 
   .question-card__footer {
     padding: var(--space-3) var(--card-padding);
-    border-top: 1px solid var(--color-border);
   }
 
   @media (min-width: 1024px) {

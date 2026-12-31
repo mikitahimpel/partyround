@@ -106,7 +106,6 @@
     height: auto;
     object-fit: contain;
     background: var(--color-fill);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-nested-radius);
   }
 

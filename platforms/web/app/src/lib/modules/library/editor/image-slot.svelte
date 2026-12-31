@@ -253,7 +253,6 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    border: 1px solid var(--color-border);
     border-radius: var(--control-radius);
     background: var(--color-fill);
     aspect-ratio: 4 / 3;
