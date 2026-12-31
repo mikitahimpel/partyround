@@ -29,6 +29,7 @@ export const propSizes = {
   "quiz-podium-stage-cutout": { width: 988, height: 866, webp: true },
   "remote-headset": { width: 778, height: 834, webp: true },
   "room-key": { width: 720, height: 690, webp: true },
+  "scored-card": { width: 674, height: 718, webp: true },
   "team-clicker": { width: 824, height: 608, webp: true },
   "ticket-stub": { width: 768, height: 662, webp: true },
   "timer-puck": { width: 782, height: 674, webp: true },

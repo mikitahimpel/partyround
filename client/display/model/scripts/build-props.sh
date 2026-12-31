@@ -32,6 +32,7 @@ PROPS=(
   forehead-card
   phone-tv
   keypad-door
+  scored-card
 )
 
 visible_crop() {
