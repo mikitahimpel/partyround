@@ -69,7 +69,7 @@
   :global(.made-for) {
     display: grid;
     gap: var(--space-10);
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--public-section-gap);
   }
 
   @media (min-width: 1024px) {

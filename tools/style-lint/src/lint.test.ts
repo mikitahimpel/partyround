@@ -37,6 +37,28 @@ describe("declarations", () => {
     expect(rulesOf("box-shadow", "var(--card-elevation)")).toEqual([]);
   });
 
+  it("let columns and widths shrink with the page", () => {
+    expect(rulesOf("grid-template-columns", "minmax(0, 1fr)")).toEqual([]);
+    expect(rulesOf("grid-template-columns", "repeat(2, minmax(0, 1fr))")).toEqual([]);
+    expect(rulesOf("grid-template-columns", "1fr auto")).toEqual(["content-sized-track"]);
+    expect(rulesOf("grid-template-columns", "minmax(0, 1fr) max-content")).toEqual([
+      "content-sized-track",
+    ]);
+    expect(rulesOf("grid-template-columns", "12rem minmax(0, 1fr)")).toEqual([
+      "content-sized-track",
+    ]);
+    expect(rulesOf("grid-template", "auto / minmax(0, 1fr)")).toEqual([]);
+    expect(rulesOf("width", "320px")).toEqual(["fixed-width"]);
+    expect(rulesOf("min-width", "0")).toEqual([]);
+    expect(rulesOf("width", "100%")).toEqual([]);
+    expect(rulesOf("width", "min(100% - 2rem, 32rem)")).toEqual([]);
+    expect(
+      rulesOf("grid-template-columns", "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))"),
+    ).toEqual([]);
+    expect(rulesOf("max-width", "40rem")).toEqual([]);
+    expect(rulesOf("width", "320px", false)).toEqual([]);
+  });
+
   it("keep colours to tokens, also in token fallbacks", () => {
     expect(rulesOf("color", "#fff")).toEqual(["raw-colour"]);
     expect(rulesOf("background", "rgb(0 0 0 / 10%)")).toEqual(["raw-colour"]);

@@ -32,7 +32,7 @@
   :global(.modes-section) {
     display: grid;
     gap: var(--space-6);
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--public-section-gap);
   }
 
   .modes-section__grid {

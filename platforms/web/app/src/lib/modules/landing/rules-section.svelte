@@ -39,7 +39,7 @@
   :global(.rules-section) {
     display: grid;
     gap: var(--space-8);
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--public-section-gap);
   }
 
   @media (min-width: 1024px) {

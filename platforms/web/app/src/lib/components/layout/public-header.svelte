@@ -56,8 +56,37 @@
     position: sticky;
     top: 0;
     z-index: 40;
+    padding-top: var(--safe-top);
     background: var(--material-bar);
+    box-shadow: var(--chrome-shadow);
+    -webkit-backdrop-filter: var(--material-blur);
     backdrop-filter: var(--material-blur);
+  }
+
+  /* Clear while the page is at its top; the bar material and a soft shadow once content passes
+     under it, over the first few pixels of scroll. A browser without scroll timelines keeps the
+     material, so the header never loses its backing. */
+  @supports (animation-timeline: scroll()) {
+    .public-header {
+      animation: public-header-scrolled linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 var(--space-6);
+    }
+
+    @keyframes public-header-scrolled {
+      from {
+        background: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      to {
+        background: var(--material-bar);
+        box-shadow: var(--chrome-shadow);
+        -webkit-backdrop-filter: var(--material-blur);
+        backdrop-filter: var(--material-blur);
+      }
+    }
   }
 
   @media (prefers-reduced-transparency: reduce) {

@@ -2,8 +2,8 @@
   import type { Snippet } from "svelte";
 
   type Props = {
-    /** The row's name, on one line. */
-    title: string;
+    /** The row's name, on one line (a snippet for a placeholder while it loads). */
+    title: string | Snippet;
     /** A line under the title: a plain string, or a snippet for richer meta (a code, a count). */
     detail?: string | Snippet;
     /** The media column: an icon or a game's mark, as wide as a card header's media so the
@@ -45,7 +45,11 @@
     <span class="row__leading" aria-hidden="true"></span>
   {/if}
   <span class="row__text">
-    <span class="row__title">{title}</span>
+    {#if typeof title === "string"}
+      <span class="row__title">{title}</span>
+    {:else}
+      <span class="row__title">{@render title()}</span>
+    {/if}
     {#if typeof detail === "string"}
       <span class={["row__detail", wrapDetail && "is-wrapping"]}>{detail}</span>
     {:else if detail}

@@ -41,7 +41,7 @@
   :global(.how-it-plays) {
     display: grid;
     gap: var(--space-8);
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--public-section-gap);
   }
 
   .how-it-plays__grid {

@@ -1,9 +1,12 @@
 <script lang="ts">
   import { reveal } from "@partyround/ui/motion";
+  import FeatureCard from "./cards/feature-card.svelte";
 
   type ProofPoint = {
     readonly value: string;
     readonly label: string;
+    readonly image: string;
+    readonly webpImage?: string;
   };
 
   type Props = {
@@ -14,47 +17,33 @@
   let { label, points }: Props = $props();
 </script>
 
+<!-- Three facts on cards of their own, each with its prop: bare text on the page background
+     read as a stray line between the hero and the first section. -->
 <section class="proof-strip" aria-label={label} {@attach reveal()}>
   {#each points as point (point.value)}
-    <article data-reveal>
-      <strong>{point.value}</strong>
-      <span>{point.label}</span>
-    </article>
+    <FeatureCard
+      image={point.image}
+      webpImage={point.webpImage}
+      title={point.value}
+      layout="inline"
+    >
+      {point.label}
+    </FeatureCard>
   {/each}
 </section>
 
 <style>
-  /* Three facts set apart by space alone: no rule above or between them. */
   .proof-strip {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--card-gap);
     width: min(100%, var(--public-content-width));
-    margin: 0 auto var(--space-24);
+    margin: 0 auto var(--public-section-gap);
     padding-inline: var(--public-gutter);
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 900px) {
     .proof-strip {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-8);
     }
-  }
-
-  article {
-    display: grid;
-    align-content: start;
-    gap: var(--space-1);
-  }
-
-  strong {
-    color: var(--color-foreground);
-    font-size: var(--text-title-3);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--text-title-3--letter-spacing);
-  }
-
-  span {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-body);
   }
 </style>

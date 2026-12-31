@@ -7,12 +7,16 @@
 export type AuditRule =
   | "page-error"
   | "horizontal-scroll"
+  | "long-word-overflow"
   | "row-height"
   | "text-inset"
   | "capsule-multiline"
   | "radius-not-concentric"
   | "row-plate"
   | "bare-status-in-bar"
+  | "row-items-not-centred"
+  | "empty-bar"
+  | "header-slot-budget"
   | "row-text-misaligned"
   | "bare-text-action"
   | "field-lookalike"
@@ -37,9 +41,16 @@ export interface PageFinding {
   readonly box: Box;
 }
 
+/** The boxes a skeleton is compared on with the page it stands in for. */
 export interface Layout {
-  /** `main` and its direct children, for comparing a skeleton with the page it stands in for. */
+  /** `main` and its direct children. */
   readonly columns: ReadonlyArray<Box>;
+  /** The room's header band. */
+  readonly band: Box | null;
+  /** The first list row. */
+  readonly firstRow: Box | null;
+  /** The first library tile. */
+  readonly firstTile: Box | null;
 }
 
 export interface Measured {
@@ -71,7 +82,6 @@ export const measurePage = (): Measured => {
   const ALIGNMENT_TOLERANCE = 2;
 
   const findings: Array<PageFinding> = [];
-  const root = document.documentElement;
   const viewportWidth = window.innerWidth;
 
   const boxOf = (element: Element): Box => {
@@ -135,7 +145,10 @@ export const measurePage = (): Measured => {
     );
   };
 
-  const probe = (css: string, property: "boxShadow" | "paddingLeft"): string => {
+  const probe = (
+    css: string,
+    property: "boxShadow" | "paddingLeft" | "borderTopLeftRadius",
+  ): string => {
     const element = document.createElement("div");
     element.setAttribute("style", css);
     document.body.append(element);
@@ -158,34 +171,6 @@ export const measurePage = (): Measured => {
     while (outer !== null && !isSurface(outer)) outer = outer.parentElement;
     return outer;
   };
-
-  // Horizontal scroll, or content cut off at the window's right edge.
-  if (root.scrollWidth > viewportWidth + TOLERANCE) {
-    push("horizontal-scroll", root, `page is ${root.scrollWidth}px wide in ${viewportWidth}px`);
-  }
-  const scrolls = (element: Element): boolean => {
-    for (
-      let node = element.parentElement;
-      node !== null && node !== root;
-      node = node.parentElement
-    ) {
-      const overflow = getComputedStyle(node).overflowX;
-      if (overflow === "auto" || overflow === "scroll" || overflow === "hidden") return true;
-    }
-    return false;
-  };
-  const hasOwnContent = (element: Element): boolean =>
-    [...element.childNodes].some(
-      (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
-    ) || ["IMG", "SVG", "INPUT", "BUTTON", "TEXTAREA", "SELECT"].includes(element.tagName);
-  const cut = all.filter((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.right > viewportWidth + TOLERANCE && hasOwnContent(element) && !scrolls(element);
-  });
-  for (const element of cut.filter((e) => !cut.includes(e.parentElement as Element)).slice(0, 5)) {
-    const right = Math.round(element.getBoundingClientRect().right);
-    push("horizontal-scroll", element, `content reaches ${right}px in ${viewportWidth}px`);
-  }
 
   // Controls side by side share one height.
   const CONTROL =
@@ -369,10 +354,17 @@ export const measurePage = (): Measured => {
     const headerHasMedia = card.querySelector(".section__media") !== null;
     for (const row of card.querySelectorAll(ROW)) {
       if (!isVisible(row) || row.closest(CARD) !== card) continue;
-      const leading = [...row.querySelectorAll("*")].find(isVisible);
-      const rowLeft = headerHasMedia
-        ? firstTextLeft(row)
-        : (leading?.getBoundingClientRect().left ?? firstTextLeft(row));
+      // The row's content, not its box: a Row's box reaches past the text line for its hover
+      // plate. Leaf elements (a mark, an icon, a text span) and text say where content starts.
+      const leaves = [...row.querySelectorAll("*")].filter(
+        (element) =>
+          isVisible(element) && (element.children.length === 0 || element.matches("svg")),
+      );
+      const leafLefts = leaves.map((element) => element.getBoundingClientRect().left);
+      const textLeft = firstTextLeft(row);
+      const contentLefts = textLeft === null ? leafLefts : [...leafLefts, textLeft];
+      const leadingLeft = contentLefts.length === 0 ? null : Math.min(...contentLefts);
+      const rowLeft = headerHasMedia ? textLeft : leadingLeft;
       if (rowLeft === null || Math.abs(rowLeft - titleLeft) <= ALIGNMENT_TOLERANCE) continue;
       const what = headerHasMedia ? "text" : "leading edge";
       push(
@@ -433,7 +425,7 @@ export const measurePage = (): Measured => {
   }
   // A status beside actions ("waiting for 1 more player") belongs to one bar: allowed only when
   // the bar is a single material surface and the status is part of it, leading the buttons and
-  // centred on their line. Status text with no backing, next to buttons on the page, fails.
+  // centred on their line (or, stacked on a phone, above them). Status text with no backing, next to buttons on the page, fails.
   const statusText = (element: Element): string => (element.textContent ?? "").trim();
   const isStatus = (element: Element): boolean =>
     element.children.length === 0 &&
@@ -449,21 +441,44 @@ export const measurePage = (): Measured => {
     const backdrop = style.backdropFilter !== "none" && style.backdropFilter !== "";
     return isBox(element) || backdrop;
   };
+  // The status as one block: the nearest ancestor holding every status line of the bar (a title
+  // and its note), unless that ancestor also holds the buttons.
+  const statusBlock = (bar: Element, leaves: ReadonlyArray<Element>): Element | null => {
+    const first = leaves[0];
+    if (first === undefined) return null;
+    let block: Element = first;
+    while (!leaves.every((leaf) => block.contains(leaf))) {
+      if (block.parentElement === null || block.parentElement === bar) return null;
+      block = block.parentElement;
+    }
+    const holdsButtons = controls.some((control) => block.contains(control));
+    return holdsButtons ? null : block;
+  };
+  const statusFinding = (bar: Element, block: Element, buttons: ReadonlyArray<Element>) => {
+    if (!isMaterial(bar)) return "the bar has no surface";
+    const rect = block.getBoundingClientRect();
+    const firstButtonLeft = Math.min(...buttons.map((b) => b.getBoundingClientRect().left));
+    const topButton = Math.min(...buttons.map((b) => b.getBoundingClientRect().top));
+    // On a phone the bar stacks the status over full-width buttons: above them, it still leads.
+    const above = rect.bottom <= topButton + TOLERANCE;
+    if (above) return null;
+    const leads = rect.right <= firstButtonLeft + TOLERANCE;
+    if (!leads) return "not leading the buttons";
+    const onLine = buttons.some(
+      (button) => Math.abs(centreY(button) - centreY(block)) <= ALIGNMENT_TOLERANCE,
+    );
+    return onLine ? null : "off the buttons' line";
+  };
   const bars = all.filter((e) => e.matches('[data-slot="action-bar"]'));
   for (const bar of bars) {
     const buttons = controls.filter((control) => bar.contains(control));
-    const firstButtonLeft = Math.min(...buttons.map((b) => b.getBoundingClientRect().left));
-    for (const element of [...bar.querySelectorAll("*")].filter(isStatus)) {
-      const leads = element.getBoundingClientRect().right <= firstButtonLeft + TOLERANCE;
-      const onLine = buttons.some(
-        (button) => Math.abs(centreY(button) - centreY(element)) <= ALIGNMENT_TOLERANCE,
-      );
-      if (isMaterial(bar) && leads && onLine) continue;
-      const why = !isMaterial(bar)
-        ? "the bar has no surface"
-        : !leads
-          ? "not leading the buttons"
-          : "off the buttons' line";
+    if (buttons.length === 0) continue;
+    const leaves = [...bar.querySelectorAll("*")].filter(isStatus);
+    const block = statusBlock(bar, leaves);
+    const blocks = block === null ? leaves : [block];
+    for (const element of blocks) {
+      const why = statusFinding(bar, element, buttons);
+      if (why === null) continue;
       push("bare-status-in-bar", element, `"${statusText(element).slice(0, 40)}": ${why}`);
     }
   }
@@ -495,11 +510,159 @@ export const measurePage = (): Measured => {
   const FIELD =
     'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], ' +
     '[role="searchbox"], [role="spinbutton"]';
-  if (well !== "none") {
-    for (const element of all) {
-      if (getComputedStyle(element).boxShadow !== well) continue;
-      if (element.matches(FIELD) || element.querySelector(FIELD) !== null) continue;
-      push("field-lookalike", element, "draws the field well but takes no input");
+  const fieldRadius = parseFloat(
+    probe("border-radius: var(--radius-field)", "borderTopLeftRadius"),
+  );
+  // Things that may carry a fill at the field radius: controls, list rows and named parts.
+  const NOT_A_VALUE =
+    'button, a, label, summary, [role], [data-slot="badge"], [data-slot="capsule"], ' +
+    '[data-slot="avatar"], [data-slot="row"], [data-slot="value"]';
+  const RADIUS_TOLERANCE = 0.5;
+  const isFieldPlate = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const filled = !isTransparent(style.backgroundColor) || style.boxShadow === well;
+    const fieldShaped = Math.abs(radiusOf(style) - fieldRadius) <= RADIUS_TOLERANCE;
+    return filled && fieldShaped && !isSurface(element);
+  };
+  const hasOwnText = (element: Element): boolean =>
+    [...element.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
+    ) || [...element.children].some((child) => !isBox(child) && child.textContent?.trim());
+  for (const element of all) {
+    if (element.matches(FIELD) || element.querySelector(FIELD) !== null) continue;
+    if (element.closest(FIELD) !== null) continue;
+    const style = getComputedStyle(element);
+    if (well !== "none" && style.boxShadow === well) {
+      push("field-lookalike", element, "draws the field well but takes no input: use Value");
+      continue;
+    }
+    if (Number.isNaN(fieldRadius) || element.closest(NOT_A_VALUE) !== null) continue;
+    if (!isFieldPlate(element) || !hasOwnText(element)) continue;
+    push("field-lookalike", element, "a filled block at the field radius shows a value: use Value");
+  }
+
+  // A chip, badge or button beside a one-line text in a row (flex or grid) sits on the text's
+  // centre line (a card header: the title and its trailing chip).
+  const ROW_CENTRE_TOLERANCE = 2;
+  // A flex row, or a grid: children placed side by side in one grid row are compared too.
+  const isFlexRow = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const flex = style.display === "flex" || style.display === "inline-flex";
+    const grid = style.display === "grid" || style.display === "inline-grid";
+    return grid || (flex && style.flexDirection.startsWith("row"));
+  };
+  // The control a row child is: itself, or the one control a wrapper holds and nothing else.
+  const controlIn = (child: Element): Element | null => {
+    if (child.matches(CONTROL)) return child;
+    const inner = [...child.querySelectorAll(CONTROL)].filter(isVisible);
+    if (inner.length !== 1) return null;
+    const own = (child.textContent ?? "").trim() === (inner[0]!.textContent ?? "").trim();
+    return own ? inner[0]! : null;
+  };
+  // Text a screen reader hears but the eye doesn't (a visually hidden label) has no line.
+  const HIDDEN_SIZE = 1;
+  const holdsControl = (element: Element): boolean =>
+    element.matches(CONTROL) || element.querySelector(CONTROL) !== null;
+  const isOneLineText = (element: Element): boolean => {
+    if (holdsControl(element) || (element.textContent ?? "").trim() === "") return false;
+    const rect = element.getBoundingClientRect();
+    if (rect.width <= HIDDEN_SIZE || rect.height <= HIDDEN_SIZE) return false;
+    const style = getComputedStyle(element);
+    const fontSize = parseFloat(style.fontSize) || 16;
+    const lineHeight = parseFloat(style.lineHeight) || fontSize * 1.2;
+    // Half a line of slack for padding and rounding; two lines are never this short.
+    return rect.height <= lineHeight * 1.5;
+  };
+  const overlapsVertically = (a: DOMRect, b: DOMRect): boolean =>
+    a.top < b.bottom && b.top < a.bottom;
+  for (const row of all.filter(isFlexRow)) {
+    if (row.matches(COMPOSITE) || row.closest(".specimen__body") !== null) continue;
+    const children = [...row.children].filter(isVisible);
+    const chips = children.map(controlIn).filter((chip): chip is Element => chip !== null);
+    // Beside a two-line block (a title and its meta) a chip centres on the block, so only a
+    // one-line text sets the line.
+    const text = children.find(isOneLineText);
+    if (text === undefined) continue;
+    const textRect = text.getBoundingClientRect();
+    for (const chip of chips) {
+      // A wrapped row puts them on separate lines; that is not a misalignment.
+      if (!overlapsVertically(chip.getBoundingClientRect(), textRect)) continue;
+      const offset = centreY(chip) - centreY(text);
+      if (Math.abs(offset) <= ROW_CENTRE_TOLERANCE) continue;
+      const side = offset < 0 ? "above" : "below";
+      const label = (text.textContent ?? "").trim().slice(0, 30);
+      push(
+        "row-items-not-centred",
+        chip,
+        `centre ${Math.round(Math.abs(offset))}px ${side} "${label}"`,
+      );
+    }
+  }
+
+  // A bar earns its material: one control alone in a wide bar leaves it mostly empty (a bottom
+  // bar holding a single small button). The control should stand on the page instead.
+  const EMPTY_BAR_SHARE = 0.25;
+  const isBar = (element: Element): boolean => {
+    if (element.matches('[data-slot="action-bar"]')) return true;
+    const position = getComputedStyle(element).position;
+    const pinned = position === "fixed" || position === "sticky";
+    return pinned && element.closest("header") === null && isMaterial(element);
+  };
+  const contentExtent = (bar: Element): { readonly left: number; readonly right: number } => {
+    let left = Infinity;
+    let right = -Infinity;
+    const take = (rect: DOMRect) => {
+      if (rect.width === 0) return;
+      left = Math.min(left, rect.left);
+      right = Math.max(right, rect.right);
+    };
+    const walker = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if ((node.textContent ?? "").trim() === "") continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      take(range.getBoundingClientRect());
+    }
+    for (const part of bar.querySelectorAll(`${CONTROL}, svg, img`)) {
+      if (isVisible(part)) take(part.getBoundingClientRect());
+    }
+    return { left, right };
+  };
+  for (const bar of all.filter(isBar)) {
+    const inside = controls.filter((control) => bar.contains(control) && control !== bar);
+    if (inside.length !== 1) continue;
+    const width = bar.getBoundingClientRect().width;
+    const extent = contentExtent(bar);
+    const share = (extent.right - extent.left) / width;
+    if (share >= EMPTY_BAR_SHARE) continue;
+    push(
+      "empty-bar",
+      bar,
+      `one control fills ${Math.round(share * 100)}% of a ${Math.round(width)}px bar`,
+    );
+  }
+
+  // A phone header holds the brand and at most this many controls: 360px less two 16px gutters
+  // is 328px; the brand takes about 140px, and three 44px controls with 8px gaps take 156px,
+  // leaving room for a longer word in another language.
+  const PHONE_WIDTH = 600;
+  const HEADER_PHONE_SLOTS = 3;
+  if (viewportWidth < PHONE_WIDTH) {
+    const headers = all.filter(
+      (element) => element.matches("header") && element.closest("main, article, section") === null,
+    );
+    for (const header of headers) {
+      const slots = [...header.querySelectorAll('button, a, [role="button"]')]
+        .filter(isVisible)
+        .filter((slot) => slot.parentElement?.closest('button, a, [role="button"]') == null)
+        .filter((slot) => !/^\/(?:[a-z]{2})?\/?$/.test(slot.getAttribute("href") ?? "-"))
+        .filter((slot) => !slot.matches('[class*="brand"]'));
+      if (slots.length <= HEADER_PHONE_SLOTS) continue;
+      push(
+        "header-slot-budget",
+        header,
+        `${slots.length} controls beside the brand, ${HEADER_PHONE_SLOTS} fit a phone`,
+      );
     }
   }
 
@@ -511,7 +674,17 @@ export const measurePage = (): Measured => {
   }
   const main = document.querySelector("main");
   const columns = main === null ? [] : [main, ...main.children].filter(isVisible).map(boxOf);
-  return { findings, layout: { columns } };
+  const firstBox = (selector: string): Box | null => {
+    const found = [...document.querySelectorAll(selector)].find(isVisible);
+    return found === undefined ? null : boxOf(found);
+  };
+  const layout = {
+    columns,
+    band: firstBox(".room-band"),
+    firstRow: firstBox('[data-slot="row"]'),
+    firstTile: firstBox(".tile-grid > li"),
+  };
+  return { findings, layout };
 };
 
 export interface FocusStop {
@@ -606,4 +779,74 @@ export const inspectFocus = (): FocusStop | null => {
     }
   }
   return stop(null);
+};
+
+/**
+ * Content past the window's right edge. `html` clips horizontal overflow, so the page's
+ * scrollWidth never shows it, yet the content is cut off (and iOS lets a finger pan to it):
+ * every element in `main` is measured against the window instead. An element inside a clipping
+ * or scrolling ancestor that itself ends inside the window is fine.
+ */
+export const measureOverflow = (rule: AuditRule): ReadonlyArray<PageFinding> => {
+  const TOLERANCE = 1;
+  // Overflow is reported at its outermost elements; this many are enough to find the cause.
+  const MAX_REPORTED = 5;
+  const width = document.documentElement.clientWidth;
+  const scope = document.querySelector("main") ?? document.body;
+  const describe = (target: Element): string => {
+    const parts: Array<string> = [];
+    let current: Element | null = target;
+    for (let depth = 0; current !== null && current !== document.body && depth < 4; depth++) {
+      const slot = current.getAttribute("data-slot");
+      const classes = [...current.classList]
+        .filter((name) => !name.startsWith("svelte-") && !/\d{3,}/.test(name))
+        .slice(0, 2);
+      const tag = current.tagName.toLowerCase();
+      parts.unshift(`${tag}${slot ? `[${slot}]` : ""}${classes.map((n) => `.${n}`).join("")}`);
+      current = current.parentElement;
+    }
+    return parts.join(" > ");
+  };
+  const isVisible = (element: Element): boolean => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden";
+  };
+  const clippedInside = (element: Element): boolean => {
+    for (let node = element.parentElement; node !== null; node = node.parentElement) {
+      if (node === document.documentElement || node === document.body) return false;
+      const clips = getComputedStyle(node).overflowX !== "visible";
+      if (clips && node.getBoundingClientRect().right <= width + TOLERANCE) return true;
+    }
+    return false;
+  };
+  const over = [...scope.querySelectorAll("*")].filter(
+    (element) =>
+      isVisible(element) &&
+      element.getBoundingClientRect().right > width + TOLERANCE &&
+      !clippedInside(element),
+  );
+  const outermost = over.filter((element) => !over.includes(element.parentElement as Element));
+  return outermost.slice(0, MAX_REPORTED).map((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      rule,
+      element: describe(element),
+      detail: `reaches ${Math.round(rect.right)}px in a ${width}px window`,
+      box: {
+        x: Math.round(rect.x + window.scrollX),
+        y: Math.round(rect.y + window.scrollY),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      },
+    };
+  });
+};
+
+/** Appends one unbreakable word of `length` letters to every heading and paragraph in `main`. */
+export const appendLongWords = (length: number): number => {
+  const word = "W".repeat(length);
+  const targets = document.querySelectorAll("main h1, main h2, main h3, main p");
+  targets.forEach((element) => element.append(` ${word}`));
+  return targets.length;
 };
