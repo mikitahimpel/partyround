@@ -16,6 +16,7 @@
   "auth_login_title": "Log in",
   "auth_login_hero_title": "Enter the lobby.",
   "auth_login_subtitle": "Your saved rooms, prompts, and player seats are waiting for the next reveal.",
+  "auth_login_session_ended_subtitle": "Your session ended. Sign in again to carry on where you left off.",
   "auth_login_dashboard_hero_title": "Sign in to see your rooms.",
   "auth_login_dashboard_subtitle": "Your dashboard is waiting. Sign in and we'll take you right back.",
   "auth_login_create_room_hero_title": "Sign in to open a room.",

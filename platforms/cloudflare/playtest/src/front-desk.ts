@@ -41,6 +41,51 @@ const postAuth = Effect.fn("FrontDesk.postAuth")(function* (path: string, body: 
   return signedIn.token;
 });
 
+/** A browser's sign-in: the bearer token the web stores and the session cookie set beside it. */
+export interface BrowserSession {
+  readonly token: string;
+  readonly cookie: string;
+}
+
+// The `name=value` pairs of every Set-Cookie, as a browser would send them back.
+const cookieOf = (response: HttpClientResponse.HttpClientResponse) =>
+  (response.headers["set-cookie"] ?? "")
+    .split(/,(?=\s*[^;,=\s]+=)/)
+    .map((cookie) => cookie.split(";")[0]?.trim() ?? "")
+    .filter((pair) => pair.length > 0)
+    .join("; ");
+
+/** Signs in as a browser does, keeping the session cookie better-auth sets. */
+export const signInBrowser = Effect.fn("FrontDesk.signInBrowser")(function* (
+  email: string,
+  password: string,
+) {
+  const target = yield* PlaytestTarget;
+  const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient);
+  const request = HttpClientRequest.post(`${target.apiUrl}/auth/sign-in/email`).pipe(
+    HttpClientRequest.setHeader("origin", target.webOrigin),
+    HttpClientRequest.bodyJsonUnsafe({ email, password }),
+  );
+  const response = yield* client.execute(request);
+  const signedIn = yield* HttpClientResponse.schemaBodyJson(SignedIn)(response);
+  return { token: signedIn.token, cookie: cookieOf(response) } satisfies BrowserSession;
+});
+
+/** Signs a session out, which revokes its token and its cookie on the server. */
+export const signOutSession = Effect.fn("FrontDesk.signOutSession")(function* (
+  session: BrowserSession,
+) {
+  const target = yield* PlaytestTarget;
+  const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient);
+  const request = HttpClientRequest.post(`${target.apiUrl}/auth/sign-out`).pipe(
+    HttpClientRequest.setHeader("origin", target.webOrigin),
+    HttpClientRequest.setHeader("cookie", session.cookie),
+    HttpClientRequest.bearerToken(session.token),
+    HttpClientRequest.bodyJsonUnsafe({}),
+  );
+  yield* client.execute(request);
+});
+
 /** The PartyRound API as the web app calls it, signed in as `token` when there is one. */
 export const apiAs = (token: string | null) =>
   Effect.gen(function* () {
