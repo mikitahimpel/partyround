@@ -74,9 +74,6 @@
     "fixed-width": 1,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/display/host/pair-room-picker.svelte": {
-    "border": 1
-  },
   "platforms/web/app/src/lib/modules/display/host/paired-displays.svelte": {
     "fixed-width": 1,
     "raw-size": 1
