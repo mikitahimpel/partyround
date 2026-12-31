@@ -61,7 +61,7 @@ describe.each(LOCALES)("game lists in %s", (locale) => {
     overwriteGetLocale(() => locale);
     const names = gameCatalog.map((game) => game.name());
     expect(names).toEqual(
-      locale === "ru" ? ["Кто я", "Викторина", "Табло"] : ["Who Am I", "Quiz", "Board"],
+      locale === "ru" ? ["Кто\u00a0я", "Викторина", "Табло"] : ["Who Am I", "Quiz", "Board"],
     );
   });
 

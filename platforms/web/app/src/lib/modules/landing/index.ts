@@ -23,6 +23,6 @@ export {
   type FaqEntry,
   type GamePageEntry,
 } from "./landing-schema";
-export { landingGames, type LandingGame } from "./landing-games";
+export { GAMES_SECTION_ID, landingGames, type LandingGame } from "./landing-games";
 export type { HowItPlaysStep, ProofPoint } from "./landing-cards";
 export { sitemapRoutes, type SitemapRoute } from "./sitemap-routes";

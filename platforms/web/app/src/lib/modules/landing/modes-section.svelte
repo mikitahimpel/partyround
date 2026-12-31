@@ -3,13 +3,13 @@
   import { PublicSection } from "$lib/components/layout";
   import * as m from "$lib/paraglide/messages";
   import ModeCard from "./cards/mode-card.svelte";
-  import { landingGames } from "./landing-games";
+  import { GAMES_SECTION_ID, landingGames } from "./landing-games";
   import SectionHeading from "./section-heading.svelte";
 
   const games = $derived(landingGames());
 </script>
 
-<PublicSection class="modes-section" label={m.landing_home_modes_kicker()}>
+<PublicSection class="modes-section" id={GAMES_SECTION_ID} label={m.landing_home_modes_kicker()}>
   <SectionHeading kicker={m.landing_home_modes_kicker()} />
   <div class="modes-section__grid">
     {#each games as game (game.id)}
