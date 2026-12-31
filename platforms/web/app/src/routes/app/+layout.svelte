@@ -110,7 +110,7 @@
 {/if}
 
 <style>
-  /* The header and the pages share the --page-* column; the create page narrows both. */
+  /* The header and the pages share the --page-* column, on every page. */
   .app-shell {
     /* The sticky header's height; the room's own header docks right under it. */
     --app-header-height: calc(var(--space-14) + var(--safe-top));
@@ -119,10 +119,6 @@
     grid-template-rows: auto 1fr;
     background: var(--color-background);
     color: var(--color-foreground);
-  }
-
-  .app-shell:has(:global(.create-page)) {
-    --page-width: var(--page-width-narrow);
   }
 
   .app-main {

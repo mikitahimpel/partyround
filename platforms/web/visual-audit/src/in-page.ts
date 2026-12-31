@@ -17,6 +17,7 @@ export type AuditRule =
   | "row-items-not-centred"
   | "empty-bar"
   | "header-slot-budget"
+  | "page-column"
   | "row-text-misaligned"
   | "bare-text-action"
   | "field-lookalike"
@@ -671,6 +672,31 @@ export const measurePage = (): Measured => {
         "header-slot-budget",
         header,
         `${slots.length} controls beside the brand, ${HEADER_PHONE_SLOTS} fit a phone`,
+      );
+    }
+  }
+
+  // Every /app page stands in the header's column: --page-width plus a gutter each side, centred
+  // (the whole window on a phone). A page that narrows or shifts it moves the title between
+  // pages. The expected width is measured from a probe styled like the column itself.
+  const pages = all.filter((element) => element.matches('[data-slot="app-page"]'));
+  if (pages.length > 0) {
+    const probe = document.createElement("div");
+    probe.style.width = "min(100%, calc(var(--page-width) + 2 * var(--page-gutter)))";
+    document.body.append(probe);
+    const columnWidth = probe.getBoundingClientRect().width;
+    probe.remove();
+    for (const appPage of pages.filter(isVisible)) {
+      const rect = appPage.getBoundingClientRect();
+      const left = (document.documentElement.clientWidth - columnWidth) / 2;
+      const widthOff = Math.abs(rect.width - columnWidth);
+      const leftOff = Math.abs(rect.left - left);
+      if (widthOff <= TOLERANCE && leftOff <= TOLERANCE) continue;
+      push(
+        "page-column",
+        appPage,
+        `${Math.round(rect.width)}px at x ${Math.round(rect.left)}; the page column is ` +
+          `${Math.round(columnWidth)}px at x ${Math.round(left)}`,
       );
     }
   }

@@ -34,6 +34,8 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `empty-bar`             | a bar (action bar, or a pinned material bar) holds one control and its content    |
 |                         | spans under a quarter of the bar's width                                          |
 | `header-slot-budget`    | on a phone the page header holds more than three controls beside the brand        |
+| `page-column`           | an `/app` page (`AppPage`) is not the header's column: `--page-width` plus a      |
+|                         | gutter each side, centred, so the title never moves between pages                 |
 | `field-lookalike`       | something that takes no input draws the field well, or shows text on a fill at    |
 |                         | the field radius; a value with a label is a `Value` (`@partyround/ui/value`)      |
 | `surface-in-surface`    | a card-elevated element sits inside another                                       |

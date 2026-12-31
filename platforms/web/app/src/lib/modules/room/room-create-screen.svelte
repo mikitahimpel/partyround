@@ -69,7 +69,7 @@
   }
 </script>
 
-<AppPage width="narrow" class="create-page">
+<AppPage>
   <AppPageHeader
     title={m.room_create_meta_kicker()}
     subtitle={m.room_create_hero_help()}
