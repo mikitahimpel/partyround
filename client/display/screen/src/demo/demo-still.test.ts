@@ -7,11 +7,17 @@ const AT = 1_000_000;
 
 describe("demoStillAt", () => {
   it("builds the beat as it looks at the given time", () => {
-    const pairing = demoStillAt(1, AT);
-    expect(pairing._tag === "Pairing" && pairing.expiresAt).toBeGreaterThan(AT);
+    const countdown = demoScript.findIndex((beat) => {
+      const screen = beat.show(AT);
+      return screen._tag === "InRoom" && screen.stage._tag === "Starting";
+    });
+    const still = demoStillAt(countdown, AT);
+    const startsAt =
+      still._tag === "InRoom" && still.stage._tag === "Starting" && still.stage.startsAt;
+    expect(startsAt).toBeGreaterThan(AT);
   });
 
-  it("falls back to the first screen past the end of the script", () => {
-    expect(demoStillAt(demoScript.length, AT)._tag).toBe("Starting");
+  it("wraps past the end of the script, the way the loop does", () => {
+    expect(demoStillAt(demoScript.length, AT)).toEqual(demoStillAt(0, AT));
   });
 });

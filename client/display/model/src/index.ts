@@ -26,7 +26,13 @@ export * from "./seats.ts";
 export * from "./token-layout.ts";
 export { playerColor, seatColor, seatColors, tvColors } from "./theme/colors.ts";
 export { tvSafeArea } from "./theme/layout.ts";
-export { answerColor, answerColors, resultNoteColor, stageColors } from "./theme/stage.ts";
+export {
+  answerColor,
+  answerColors,
+  answerInk,
+  resultNoteColor,
+  stageColors,
+} from "./theme/stage.ts";
 export {
   MONO_FONT_FAMILY,
   stageType,

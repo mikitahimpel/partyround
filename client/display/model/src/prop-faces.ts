@@ -38,7 +38,14 @@ export const propShapes: Readonly<Record<PropName, PropShape>> = {
     height: 0.42,
     rotation: 7,
   }),
-  "timer-puck": shape(782, 674),
+  // The clear lower half of the cream dial, under the needle's hub, inside the gold rim.
+  "timer-puck": shape(782, 674, {
+    centerX: 0.5,
+    centerY: 0.47,
+    width: 0.46,
+    height: 0.22,
+    rotation: 0,
+  }),
   "quiz-podium-stage-cutout": shape(988, 866),
   // The white name plate on the token's cream band, tipped up to the right.
   "player-name-token": shape(778, 624, {
