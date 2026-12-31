@@ -421,7 +421,10 @@ export const measurePage = (): Measured => {
     );
   };
   for (const element of all.filter((e) => e.matches(ACTION))) {
-    const inChrome = element.closest(`nav, footer, [role="menu"], [role="listbox"], ${COMPOSITE}`);
+    // The design catalog shows the link and ghost button variants as they are, on purpose.
+    const inChrome = element.closest(
+      `nav, footer, [role="menu"], [role="listbox"], ${COMPOSITE}, .specimen__body`,
+    );
     if (inChrome !== null) continue;
     // The logo goes home; it is a brand mark, not an action.
     const isHome = /^\/(?:[a-z]{2})?\/?$/.test(element.getAttribute("href") ?? "-");

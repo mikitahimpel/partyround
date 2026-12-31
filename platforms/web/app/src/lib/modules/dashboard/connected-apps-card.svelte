@@ -80,15 +80,12 @@
     gap: var(--space-2);
   }
 
-  /* The address can wrap, so it takes the field radius, never a capsule's. */
+  /* A value to copy, not a field: no well or plate, so only an input looks like one. */
   .connected__empty code {
-    justify-self: stretch;
     overflow-wrap: anywhere;
-    padding: var(--space-2) var(--space-3);
     color: var(--color-foreground);
     font-size: var(--text-caption);
-    background: var(--color-surface-sunken);
-    border-radius: var(--field-radius);
     user-select: all;
   }
+
 </style>

@@ -71,7 +71,7 @@
         <Skeleton
           width="var(--space-11)"
           height="var(--space-11)"
-          radius="var(--card-nested-radius)"
+          radius="calc(var(--card-radius) - var(--setup-inset))"
         />
         <span class="room-loading__setup-text">
           <Skeleton width="9rem" height="var(--space-3_5)" />
@@ -105,8 +105,8 @@
         <span class="room-loading__night-game">
           <Skeleton width="var(--space-10)" height="var(--space-10)" radius="var(--mark-radius)" />
           <span class="room-loading__setup-text">
-            <Skeleton width="12rem" height="var(--space-3)" />
-            <Skeleton width="16rem" height="var(--space-4)" />
+            <Skeleton width="min(100%, 12rem)" height="var(--space-3)" />
+            <Skeleton width="min(100%, 16rem)" height="var(--space-4)" />
           </span>
         </span>
         {#if shape.host}
@@ -217,19 +217,24 @@
   }
 
   .room-loading__setup {
+    /* The mark's corner follows the card's, less the space between them. */
+    --setup-inset: var(--space-3);
     display: flex;
     align-items: center;
     gap: var(--space-3);
     min-height: var(--row-height);
-    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+    padding: var(--setup-inset) var(--space-4) var(--setup-inset) var(--setup-inset);
     background: var(--color-surface);
     border-radius: var(--card-radius);
     box-shadow: var(--card-elevation);
   }
 
+  /* The lines shrink with a narrow card instead of pushing it past the window. */
   .room-loading__setup-text {
     display: grid;
+    flex: 1;
     gap: var(--space-1_5);
+    min-width: 0;
   }
 
   .room-loading__status {
@@ -369,8 +374,9 @@
     }
 
     .room-loading__setup {
+      --setup-inset: var(--space-5);
       gap: var(--space-4);
-      padding: var(--space-5) var(--space-6) var(--space-5) var(--space-5);
+      padding-right: var(--space-6);
     }
   }
 
