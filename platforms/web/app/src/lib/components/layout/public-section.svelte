@@ -4,17 +4,19 @@
 
   type Props = {
     class?: string;
+    id?: string;
     labelledby?: string;
     label?: string;
     children: Snippet;
   };
-  let { class: className = "", labelledby, label, children }: Props = $props();
+  let { class: className = "", id, labelledby, label, children }: Props = $props();
 </script>
 
 <!-- A section arrives as it scrolls into view; its pieces marked `data-reveal` follow one
      another. -->
 <section
   class="public-section {className}"
+  {id}
   aria-labelledby={labelledby}
   aria-label={label}
   {@attach reveal()}
