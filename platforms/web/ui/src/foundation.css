@@ -36,6 +36,12 @@
      the corner concentric: the card's radius less that inset. */
   --card-media-inset: var(--space-3);
   --card-media-radius: calc(var(--card-radius) - var(--card-media-inset));
+  /* A 3D prop's slot height (`Prop`): a fact beside its text, a short card on a phone, a card's
+     picture, and a band's centrepiece. */
+  --prop-slot-sm: var(--space-20);
+  --prop-slot-md: var(--space-28);
+  --prop-slot-lg: calc(var(--space-24) * 2);
+  --prop-slot-xl: calc(var(--space-32) * 2);
   /* A cream face (a primary button, an answer tile) and the same face held down. */
   --face-elevation: var(--elevation-face);
   --face-elevation-pressed: var(--elevation-pressed);

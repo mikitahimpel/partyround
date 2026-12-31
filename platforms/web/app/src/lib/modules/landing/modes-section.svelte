@@ -21,8 +21,7 @@
         players={game.players}
         duration={game.duration}
         pill={m.landing_home_modes_pill_live()}
-        image={game.image}
-        webpImage={game.webpImage}
+        prop={game.prop}
       />
     {/each}
   </div>

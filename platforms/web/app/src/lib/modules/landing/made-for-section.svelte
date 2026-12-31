@@ -4,11 +4,10 @@
   import { Button } from "@partyround/ui/button";
   import { DisplayTitle, PublicKicker, PublicSection } from "$lib/components/layout";
   import * as m from "$lib/paraglide/messages";
+  import type { PropName } from "$lib/components/prop";
   import FeatureCard from "./cards/feature-card.svelte";
 
-  const PROPS = "/images/props";
-
-  const useCases = $derived([
+  const useCases: ReadonlyArray<{ prop: PropName; title: string; line: string }> = $derived([
     {
       prop: "player-name-token",
       title: m.landing_home_made_for_remote_label(),
@@ -54,8 +53,7 @@
     {#each useCases as useCase (useCase.prop)}
       <li>
         <FeatureCard
-          image="{PROPS}/{useCase.prop}.png"
-          webpImage="{PROPS}/{useCase.prop}.webp"
+          prop={useCase.prop}
           title={useCase.title}
         >
           {useCase.line}

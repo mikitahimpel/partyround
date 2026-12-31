@@ -60,13 +60,13 @@
   </PageHero>
 
   <FeatureGrid label={m.claude_can_title()}>
-    <FeatureCard image="/images/props/question-card-stack.png" webpImage="/images/props/question-card-stack.webp" title={m.claude_can_packs_title()}>
+    <FeatureCard prop="question-card-stack" title={m.claude_can_packs_title()}>
       {m.claude_can_packs_copy()}
     </FeatureCard>
-    <FeatureCard image="/images/props/timer-puck.png" webpImage="/images/props/timer-puck.webp" title={m.claude_can_nights_title()}>
+    <FeatureCard prop="timer-puck" title={m.claude_can_nights_title()}>
       {m.claude_can_nights_copy()}
     </FeatureCard>
-    <FeatureCard image="/images/props/invite-code-tile.png" webpImage="/images/props/invite-code-tile.webp" title={m.claude_can_start_title()}>
+    <FeatureCard prop="invite-code-tile" title={m.claude_can_start_title()}>
       {m.claude_can_start_copy()}
     </FeatureCard>
   </FeatureGrid>

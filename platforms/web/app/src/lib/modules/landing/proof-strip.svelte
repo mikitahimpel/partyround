@@ -1,13 +1,7 @@
 <script lang="ts">
   import { reveal } from "@partyround/ui/motion";
+  import type { ProofPoint } from "./landing-cards";
   import FeatureCard from "./cards/feature-card.svelte";
-
-  type ProofPoint = {
-    readonly value: string;
-    readonly label: string;
-    readonly image: string;
-    readonly webpImage?: string;
-  };
 
   type Props = {
     label: string;
@@ -21,12 +15,7 @@
      read as a stray line between the hero and the first section. -->
 <section class="proof-strip" aria-label={label} {@attach reveal()}>
   {#each points as point (point.value)}
-    <FeatureCard
-      image={point.image}
-      webpImage={point.webpImage}
-      title={point.value}
-      layout="inline"
-    >
+    <FeatureCard prop={point.prop} title={point.value} layout="inline">
       {point.label}
     </FeatureCard>
   {/each}

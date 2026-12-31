@@ -10,6 +10,7 @@
     FaqSection,
     faqPageSchema,
     HowItPlaysSection,
+    type HowItPlaysStep,
     LiveRoomChip,
     PageHero,
     RulesSection,
@@ -34,21 +35,21 @@
     },
   ]);
 
-  const steps = $derived([
+  const steps: ReadonlyArray<HowItPlaysStep> = $derived([
     {
       title: m.landing_board_feature1_title(),
       copy: m.landing_board_feature1_copy(),
-      image: "/images/props/board-grid.svg",
+      prop: "board-grid",
     },
     {
       title: m.landing_board_feature2_title(),
       copy: m.landing_board_feature2_copy(),
-      image: "/images/props/board-question.svg",
+      prop: "board-question",
     },
     {
       title: m.landing_board_feature3_title(),
       copy: m.landing_board_feature3_copy(),
-      image: "/images/props/board-final.svg",
+      prop: "board-final",
     },
   ]);
 
@@ -109,10 +110,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artSrc="/images/props/invite-code-tile-cutout.png"
-    artWebpSrc="/images/props/invite-code-tile-cutout.webp"
-    artWidth="914"
-    artHeight="680"
+    artProp="invite-code-tile-cutout"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">
