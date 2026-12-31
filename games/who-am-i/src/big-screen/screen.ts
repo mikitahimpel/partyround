@@ -188,7 +188,8 @@ export const whoAmIScreen = (view: WhoAmIView, scene: Scene): StageScreen =>
     Guessing: (guessing) => guessingScreen(guessing, scene.seats, scene.locale),
     RoundOver: (over) =>
       rolesScreen(over, scene.seats, {
-        prop: "who-am-i-stage-cutout",
+        // Every role is out: the card everyone wore on their forehead.
+        prop: "forehead-card",
         title: copy[scene.locale].revealedTitle,
         detail: copy[scene.locale].revealedDetail(over.round),
         turn: undefined,

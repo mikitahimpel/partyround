@@ -132,7 +132,7 @@ const copyOf: Localized<(noun: string, offlineAdvice: string) => LooksCopy> = {
 export const statusLooksFor = (surface: DisplaySurface, locale: UiLocale): StatusLooks => {
   const copy = copyOf[locale](surface.noun[locale], surface.offlineAdvice[locale]);
   return {
-    starting: { ...copy.starting, prop: "lobby-invite-stage", busy: true },
+    starting: { ...copy.starting, prop: "phone-tv", busy: true },
     codeExpired: {
       ...copy.codeExpired,
       prop: "invite-code-tile",
@@ -140,7 +140,7 @@ export const statusLooksFor = (surface: DisplaySurface, locale: UiLocale): Statu
       busy: true,
       faded: true,
     },
-    revoked: { ...copy.revoked, prop: "host-pass-stage-cutout", tone: "danger", faded: true },
+    revoked: { ...copy.revoked, prop: "keypad-door", tone: "danger", faded: true },
     loadingRoom: { ...copy.loadingRoom, prop: "game-room-hero", busy: true },
     roomMissing: { ...copy.roomMissing, prop: "game-room-hero", tone: "warning", faded: true },
     joining: { ...copy.joining, prop: "game-room-hero", busy: true },

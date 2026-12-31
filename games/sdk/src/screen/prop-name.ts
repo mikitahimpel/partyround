@@ -10,4 +10,10 @@ export type PropName =
   | "invite-code-tile"
   | "lobby-invite-stage"
   | "host-pass-stage-cutout"
-  | "landing-how-run-round";
+  | "landing-how-run-round"
+  | "board-stage"
+  | "buzzer-tiles"
+  | "bid-paddle"
+  | "forehead-card"
+  | "phone-tv"
+  | "keypad-door";
