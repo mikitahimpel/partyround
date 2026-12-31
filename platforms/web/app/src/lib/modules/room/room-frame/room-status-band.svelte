@@ -124,18 +124,9 @@
        56px band. */
     margin-inline: calc(-1 * var(--space-3));
     padding: var(--space-3);
-    border-radius: var(--card-radius);
-    background: var(--material-bar);
-    -webkit-backdrop-filter: var(--material-blur);
-    backdrop-filter: var(--material-blur);
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .room-band {
-      background: var(--color-background);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
+    /* Solid, like the app's bar it docks under: the stage scrolling below never shows through
+       its name and buttons, blur or no blur. */
+    background: var(--color-background);
   }
 
   .room-band__text {

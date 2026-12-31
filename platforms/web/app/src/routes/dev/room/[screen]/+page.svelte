@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { providePlayerSeats } from "@partyround/ui/avatar";
+  import Header from "$lib/components/header.svelte";
   import { PreviewBody, previewScreenById, previewSeats } from "$lib/modules/dev-preview";
   import { PairDisplayDialog } from "$lib/modules/display/host";
   import { RoomFrame } from "$lib/modules/room";
@@ -8,6 +9,9 @@
   import * as m from "$lib/paraglide/messages";
 
   const screen = $derived(previewScreenById(page.params.screen ?? ""));
+  // ?shell=1 draws the app's top bar above the room, as /app does, so the two bars that dock
+  // over a scrolling stage can be seen together.
+  const withShell = $derived(page.url.searchParams.get("shell") === "1");
   // The previews seat the same players as a room does, so their avatars wear seat colours.
   providePlayerSeats(() => previewSeats.map((seat) => seat.name));
 
@@ -45,7 +49,8 @@
   <title>{screen?.title ?? "Unknown preview"}</title>
 </svelte:head>
 
-<div class="preview-shell">
+<div class={["preview-shell", withShell && "has-app-bar"]}>
+  {#if withShell}<Header />{/if}
   {#if screen}
     <RoomFrame
       name="Friday night"
@@ -71,6 +76,11 @@
 </div>
 
 <style>
+  /* The app's bar height, as the /app layout sets it, for the room's band to dock under. */
+  .preview-shell.has-app-bar {
+    --app-header-height: calc(var(--space-14) + var(--safe-top));
+  }
+
   .preview-shell {
     display: flex;
     flex-direction: column;

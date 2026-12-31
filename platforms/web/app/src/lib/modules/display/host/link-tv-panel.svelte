@@ -110,7 +110,10 @@
   }
 
   /* The code is six characters the TV shows: set like the TV sets them. */
+  /* Six characters: the field is as wide as about twelve of them (the code, its padding and room
+     to see it whole), not the card's width. */
   form :global(.link-tv__code) {
+    max-width: min(100%, 12ch);
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: var(--text-title-2);
   }
