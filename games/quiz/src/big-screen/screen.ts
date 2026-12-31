@@ -339,7 +339,8 @@ export const quizScreen = (view: QuizView, scene: Scene): StageScreen =>
     Revealed: (revealed) => revealedScreen(revealed, scene),
     RoundOver: (over) =>
       StageScreen.Results({
-        prop: "question-card-stack",
+        // The round is played out: the buzzer, not the question card the round showed.
+        prop: "buzzer-tiles",
         title: copy[scene.locale].roundComplete(over.round),
         rows: resultRows(over, scene),
         standings: quizStandings(over, scene.seats),
