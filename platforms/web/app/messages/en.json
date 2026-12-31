@@ -1222,6 +1222,7 @@
   "game_board_bid_copy": "{theme}, worth {value}. Bids are sealed; the highest answers alone.",
   "game_board_bid_amount": "Your bid",
   "game_board_final_wager_range": "From 0 to {max}",
+  "game_board_amount_unit": "pts",
   "game_board_bid_only": "Only {amount} is possible",
   "game_board_bid_range": "From {min} to {max}",
   "game_board_bid_place": "Bid",
