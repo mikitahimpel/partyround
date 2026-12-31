@@ -16,6 +16,13 @@ describe("the Russian copy", () => {
     expect(messages.filter((text) => /Кто[ \t]я/.test(text))).toEqual([]);
   });
 
+  // The site speaks to one person as «ты». A plural imperative stays legal where the whole
+  // group is addressed at once (the TV lobby's «Берите телефон»), so only the pronouns are held.
+  it("addresses the reader as «ты», not «вы»", () => {
+    const politeYou = /(?<![а-яё])(вы|вас|вам|вами|ваш[а-яё]*)(?![а-яё])/iu;
+    expect(messages.filter((text) => politeYou.test(text))).toEqual([]);
+  });
+
   // Russian quotes are «…», with „…“ for a quote inside a quote; never English “…” or straight ones.
   it("quotes with «…» and „…“", () => {
     const strayClosing = /”|"/;
