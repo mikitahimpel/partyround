@@ -51,7 +51,7 @@ const DID_NOT_GO: Localized = { en: "That didn't work", ru: "Не получил
 const refusals: Readonly<Record<RejectionReason, Localized>> = {
   WrongPhase: {
     en: "The game has already moved on. Try again from what is on screen now.",
-    ru: "Игра уже ушла дальше. Попробуйте снова с того, что сейчас на экране.",
+    ru: "Игра уже ушла дальше. Попробуй снова с того, что сейчас на экране.",
   },
   NotHost: {
     en: "Only the host can do this.",
@@ -59,7 +59,7 @@ const refusals: Readonly<Record<RejectionReason, Localized>> = {
   },
   NotSeated: {
     en: "Open the room on your phone once to take the host's seat.",
-    ru: "Откройте комнату на телефоне, чтобы занять место ведущего.",
+    ru: "Открой комнату на телефоне, чтобы занять место ведущего.",
   },
   NotYourTurn: { en: "It is not that player's turn.", ru: "Сейчас не ход этого игрока." },
   NotFound: { en: "That is no longer in the game.", ru: "Этого больше нет в игре." },
@@ -75,11 +75,11 @@ const refusals: Readonly<Record<RejectionReason, Localized>> = {
 const notHost: Readonly<Record<TvNotHostReason, Localized>> = {
   UnknownDisplay: {
     en: "This screen is no longer known. Pair it again in Settings.",
-    ru: "Этот экран больше не известен. Подключите его заново в настройках.",
+    ru: "Этот экран больше не известен. Подключи его заново в настройках.",
   },
   NotLinked: {
     en: "Sign this screen in to the host's account to run the game from it.",
-    ru: "Войдите на этом экране в аккаунт ведущего, чтобы вести с него игру.",
+    ru: "Войди на этом экране в аккаунт ведущего, чтобы вести с него игру.",
   },
   OtherRoom: {
     en: "This screen is showing another room now.",
@@ -93,7 +93,7 @@ const notHost: Readonly<Record<TvNotHostReason, Localized>> = {
 
 const UNREACHABLE: Localized = {
   en: "The room did not answer. Check the connection and try again.",
-  ru: "Комната не ответила. Проверьте подключение и попробуйте снова.",
+  ru: "Комната не ответила. Проверь подключение и попробуй снова.",
 };
 
 /** What the screen says when a step did not go through. */

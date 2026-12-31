@@ -22,6 +22,7 @@ export type AuditRule =
   | "bare-text-action"
   | "field-lookalike"
   | "surface-in-surface"
+  | "phase-narrower-than-room"
   | "skeleton-shift"
   | "focus-ring-missing"
   | "focus-ring-clipped"
@@ -697,6 +698,55 @@ export const measurePage = (): Measured => {
         appPage,
         `${Math.round(rect.width)}px at x ${Math.round(rect.left)}; the page column is ` +
           `${Math.round(columnWidth)}px at x ${Math.round(left)}`,
+      );
+    }
+  }
+
+  // A game phase fills the room's column: a phase drawn narrower makes the room change width
+  // as the game moves from one phase to the next. What a phase draws is its painted boxes,
+  // controls and pictures and the extent of its text, not the block boxes that merely hold
+  // them (a paragraph's box spans the column whatever its words do). A fixed bar is the
+  // phone's docked action bar, outside the column.
+  const PHASE_SLACK = 4;
+  const stage = location.pathname.includes("/dev/room/")
+    ? document.querySelector<HTMLElement>(".room-stage")
+    : null;
+  if (stage !== null) {
+    const column = stage.getBoundingClientRect();
+    let left = Infinity;
+    let right = -Infinity;
+    const reach = (rect: DOMRect) => {
+      if (rect.width === 0 || rect.height === 0) return;
+      left = Math.min(left, rect.left);
+      right = Math.max(right, rect.right);
+    };
+    const insideFixed = (element: Element): boolean => {
+      for (let at: Element | null = element; at !== null && at !== stage; at = at.parentElement) {
+        if (getComputedStyle(at).position === "fixed") return true;
+      }
+      return false;
+    };
+    const DRAWN_TAGS = "img, svg, canvas, button, input, select, textarea";
+    all
+      .filter((element) => stage.contains(element) && element !== stage)
+      .filter((element) => isBox(element) || element.matches(DRAWN_TAGS))
+      .filter((element) => !insideFixed(element))
+      .forEach((element) => reach(element.getBoundingClientRect()));
+    const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const holder = node.parentElement;
+      if ((node.textContent ?? "").trim() === "" || holder === null) continue;
+      if (!isVisible(holder) || insideFixed(holder)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      reach(range.getBoundingClientRect());
+    }
+    const spans = right - left;
+    if (Number.isFinite(spans) && spans < column.width - PHASE_SLACK) {
+      push(
+        "phase-narrower-than-room",
+        stage,
+        `the phase spans ${Math.round(spans)}px of the room's ${Math.round(column.width)}px column`,
       );
     }
   }

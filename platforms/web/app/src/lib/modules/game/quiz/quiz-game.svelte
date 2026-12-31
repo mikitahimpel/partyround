@@ -177,6 +177,7 @@
         {teamMode}
         viewerId={currentUserId}
         {isAdmin}
+        round={model.round}
         onNextRound={() => onAction({ _tag: "NextRound" })}
       />
     </GamePhase>

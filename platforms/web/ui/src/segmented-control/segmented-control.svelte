@@ -8,13 +8,16 @@
 
 <script lang="ts">
   import { RadioGroup } from "bits-ui";
+  import type { Attachment } from "svelte/attachments";
 
   type Props = {
     options: ReadonlyArray<SegmentedOption>;
     value?: string;
     label: string;
     size?: "sm" | "md" | "chrome";
-    /** `fill` stretches the track to its container and splits it evenly. */
+    /** `fill` stretches the track to its container: each segment as wide as its label, and the
+        room left over shared evenly, so a long label ("Викторина") isn't cut beside short
+        ones. */
     width?: "fit" | "fill";
     class?: string;
     onValueChange?: (value: string) => void;
@@ -36,6 +39,25 @@
       0,
     ),
   );
+
+  // A filling track's segments differ in width, so the thumb takes the checked segment's place
+  // and width as measured; it reads them again whenever the track resizes.
+  const placeThumb: Attachment<HTMLElement> = (root) => {
+    if (width !== "fill") return;
+    const index = selectedIndex;
+    const place = () => {
+      const item = root.querySelectorAll<HTMLElement>(".segmented__item")[index];
+      if (item === undefined) return;
+      root.style.setProperty("--thumb-x", `${item.offsetLeft}px`);
+      root.style.setProperty("--thumb-width", `${item.offsetWidth}px`);
+      root.dataset.thumbPlaced = "";
+    };
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(root);
+    return () => observer.disconnect();
+  };
 </script>
 
 <RadioGroup.Root
@@ -48,6 +70,7 @@
   data-width={width}
   class="segmented {className ?? ''}"
   style="--segment-count: {options.length}; --segment-index: {selectedIndex}"
+  {@attach placeThumb}
 >
   <span class="segmented__thumb" aria-hidden="true"></span>
   {#each options as option (option.value)}
@@ -80,7 +103,16 @@
   }
   :global(.segmented[data-width="fill"]) {
     display: grid;
+    grid-template-columns: none;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
     width: 100%;
+  }
+  /* Once measured, a filling track's thumb stands on the checked segment itself. */
+  :global(.segmented[data-width="fill"][data-thumb-placed] .segmented__thumb) {
+    left: var(--thumb-x);
+    width: var(--thumb-width);
+    transform: none;
   }
   :global(.segmented__thumb) {
     position: absolute;
@@ -94,7 +126,10 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     :global(.segmented__thumb) {
-      transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+      transition:
+        transform var(--duration-spring-snappy) var(--ease-spring-snappy),
+        left var(--duration-spring-snappy) var(--ease-spring-snappy),
+        width var(--duration-spring-snappy) var(--ease-spring-snappy);
     }
   }
   :global(.segmented__item) {

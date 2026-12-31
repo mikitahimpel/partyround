@@ -93,7 +93,7 @@ describe("pressing a host control", () => {
       expect(host.told).toEqual([failureMessage(refused)]);
       expect(failureMessage(refused).ru).toBe("Ещё не все игроки готовы.");
       const notHost = failureMessage(HostStepFailure.NotHost({ reason: "NotLinked" }));
-      expect(notHost.ru).toContain("Войдите");
+      expect(notHost.ru).toContain("Войди на этом экране");
     }),
   );
 

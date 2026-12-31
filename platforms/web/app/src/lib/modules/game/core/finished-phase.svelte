@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import Confetti from "$lib/ui/components/confetti.svelte";
   import FinishedRankedList from "./finished/finished-ranked-list.svelte";
   import GamePhase from "./scaffold/game-phase.svelte";
   import Podium from "./podium.svelte";
+  import ResultsBar from "./results-bar.svelte";
   import { getRoomExit } from "./room-exit";
   import { splitPodium } from "@partyround/game-sdk";
   import type { RankedStanding } from "./podium/standings";
@@ -63,12 +63,12 @@
     </div>
   {/if}
 
-  <ActionBar label={m.game_finished_title()}>
+  <ResultsBar status={m.game_finished_saved()} label={m.game_finished_title()}>
     <Button href={exit.href} size="lg" variant={actions ? "secondary" : "default"}>
       {exit.label}
     </Button>
     {@render actions?.()}
-  </ActionBar>
+  </ResultsBar>
 </GamePhase>
 
 <style>
@@ -109,7 +109,4 @@
   .finished-phase__body {
     min-width: 0;
   }
-
-
-
 </style>

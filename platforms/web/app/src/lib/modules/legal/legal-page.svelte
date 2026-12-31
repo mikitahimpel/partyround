@@ -1,6 +1,6 @@
 <script lang="ts">
   import Seo from "$lib/components/seo.svelte";
-  import { PublicStage } from "$lib/components/layout";
+  import { PublicSection, PublicStage } from "$lib/components/layout";
   import { getLocale } from "$lib/paraglide/runtime";
   import { legalTexts } from "./legal-texts";
 
@@ -20,29 +20,32 @@
 <Seo title={text.title} description={text.description} {path} />
 
 <PublicStage>
-  <article class="legal">
-    <h1>{text.title}</h1>
-    <p class="legal__updated">{text.updated}</p>
-    {#each text.sections as section (section.heading)}
-      <section>
-        <h2>{section.heading}</h2>
-        {#each section.paragraphs as paragraph, index (index)}
-          <p>
-            {#each parts(paragraph) as { part, isLink }, partIndex (partIndex)}
-              {#if isLink}<a href={part} rel="noopener">{part}</a>{:else}{part}{/if}
-            {/each}
-          </p>
-        {/each}
-      </section>
-    {/each}
-  </article>
+  <PublicSection labelledby="legal-title">
+    <article class="legal">
+      <h1 id="legal-title">{text.title}</h1>
+      <p class="legal__updated">{text.updated}</p>
+      {#each text.sections as section (section.heading)}
+        <section>
+          <h2>{section.heading}</h2>
+          {#each section.paragraphs as paragraph, index (index)}
+            <p>
+              {#each parts(paragraph) as { part, isLink }, partIndex (partIndex)}
+                {#if isLink}<a href={part} rel="noopener">{part}</a>{:else}{part}{/if}
+              {/each}
+            </p>
+          {/each}
+        </section>
+      {/each}
+    </article>
+  </PublicSection>
 </PublicStage>
 
 <style>
+  /* The page's column comes from PublicSection, as on every public page; the text keeps a
+     reading width from the column's left edge, under the logo. */
   .legal {
-    width: min(100%, 44rem);
-    margin-inline: auto;
-    padding: var(--space-12) var(--page-gutter) var(--space-16);
+    max-width: 44rem;
+    padding-block: var(--space-12) var(--space-16);
     line-height: 1.6;
   }
 

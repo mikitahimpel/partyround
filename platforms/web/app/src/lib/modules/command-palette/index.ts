@@ -1,6 +1,7 @@
 export { default as CommandPalette } from "./command-palette.svelte";
 export { default as PaletteTrigger } from "./palette-trigger.svelte";
 export { default as JoinRoomTrigger } from "./join-room-trigger.svelte";
+export { openJoinDialog } from "./join-dialog.svelte";
 export {
   createPaletteController,
   getPaletteController,

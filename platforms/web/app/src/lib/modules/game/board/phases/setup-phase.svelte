@@ -43,7 +43,8 @@
   }
 </script>
 
-<!-- Before the board opens: one block in the middle of the stage. The board's token, what is
+<!-- Before the board opens: one block across the stage, as wide as the board that follows it,
+     so the room keeps its width when the board opens. The board's token, what is
      about to happen in a line, the questions' language for the host, and the main step at the
      block's foot. A guest sees the same block, waiting. -->
 <section class="setup-scene" aria-labelledby="board-setup-title">
@@ -89,8 +90,7 @@
     display: grid;
     justify-items: center;
     gap: var(--space-6);
-    width: min(100%, var(--page-width-narrow));
-    margin: var(--space-6) auto 0;
+    margin-top: var(--space-6);
     padding: var(--space-10) var(--card-padding) var(--card-padding);
     text-align: center;
     background: var(--color-surface);
