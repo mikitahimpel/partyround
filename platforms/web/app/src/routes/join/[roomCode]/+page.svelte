@@ -110,3 +110,46 @@
   </AuthHero>
 </PublicStage>
 {/if}
+
+<style>
+  .join-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--space-5);
+    overflow: hidden;
+    background: var(--color-fill);
+    border-radius: var(--card-nested-radius);
+  }
+
+  /* Text keeps the box's corner radius from its side. */
+  .join-meta > div {
+    padding: var(--space-3) var(--card-nested-radius);
+  }
+
+  .join-meta__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1_5);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+  }
+
+  :global(.join-meta__icon) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .join-meta__value {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--color-foreground);
+    font-size: var(--text-title-3);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .join-meta__value--code {
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+</style>
