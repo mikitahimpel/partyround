@@ -3,6 +3,10 @@ import { playerColors } from "@partyround/tokens";
 
 const SEATS_KEY = Symbol("player-seats");
 
+// The order seats take the palette's colours (1-based token numbers): the two blues (4, 5) and
+// the two greens (3, 7) are kept apart, so a room of up to six never shows a near-twin pair.
+const SEAT_COLOR_ORDER = [1, 2, 3, 5, 6, 8, 4, 7] as const;
+
 type SeatNames = () => ReadonlyArray<string>;
 
 /**
@@ -22,6 +26,8 @@ export const seatColors = (): ((name: string) => string | undefined) => {
   return (name) => {
     const seat = names?.().indexOf(name) ?? -1;
     if (seat < 0) return undefined;
-    return `var(--color-player-${(seat % playerColors.length) + 1})`;
+    const color =
+      SEAT_COLOR_ORDER[seat % SEAT_COLOR_ORDER.length] ?? (seat % playerColors.length) + 1;
+    return `var(--color-player-${color})`;
   };
 };
