@@ -19,6 +19,10 @@
   ]);
 
   const currentPath = $derived(deLocalizeHref(page.url.pathname));
+  // The button for the page you are on steps back to a quiet capsule: it would only lead here
+  // again. It keeps its shape, so it still reads as a control.
+  const onSignIn = $derived(currentPath === "/login" || currentPath.startsWith("/login/"));
+  const onSignUp = $derived(currentPath === "/signup");
 </script>
 
 <header class="public-header">
@@ -40,10 +44,22 @@
     <div class="public-header__actions">
       <PaletteTrigger />
       {#if variant === "full"}
-        <Button variant="secondary" size="chrome" href={localeHref("/login")} rel="nofollow">
+        <Button
+          variant="secondary"
+          size="chrome"
+          href={localeHref("/login")}
+          rel="nofollow"
+          aria-current={onSignIn ? "page" : undefined}
+        >
           {m.public_nav_sign_in()}
         </Button>
-        <Button size="chrome" href={localeHref("/signup")} rel="nofollow">
+        <Button
+          variant={onSignUp ? "secondary" : "default"}
+          size="chrome"
+          href={localeHref("/signup")}
+          rel="nofollow"
+          aria-current={onSignUp ? "page" : undefined}
+        >
           {m.public_nav_create_room()}
         </Button>
       {/if}

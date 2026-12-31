@@ -50,7 +50,7 @@ const END_CONFIRM: HostConfirm = {
 // The host's seat comes from their phone joining once; Start and End are the seat's to give.
 const NO_HOST_SEAT: Localized = {
   en: "Open the room on your phone once to take the host's seat",
-  ru: "Откройте комнату на телефоне, чтобы занять место ведущего",
+  ru: "Открой комнату на телефоне, чтобы занять место ведущего",
 };
 
 const nextGameLabel = (title: Localized): Localized => ({

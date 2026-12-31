@@ -13,7 +13,7 @@ import type { QuizView } from "./view";
 
 const CHOOSE_PACK = {
   en: "Choose a pack on your phone to set up the questions",
-  ru: "Выберите пак на телефоне, чтобы задать вопросы",
+  ru: "Выбери пак на телефоне, чтобы задать вопросы",
 };
 const ANSWERING = {
   en: "Players answer on their phones",
@@ -21,7 +21,7 @@ const ANSWERING = {
 };
 const PICKING = {
   en: "The team picks from the topic grid on their phones, or pick here with the remote",
-  ru: "Команда выбирает вопрос в сетке тем на телефонах, или выберите его здесь пультом",
+  ru: "Команда выбирает вопрос в сетке тем на телефонах, или выбери его здесь пультом",
 };
 const OTHER_THEME = { en: "Other", ru: "Другое" };
 const NEXT_ROUND = { en: "Next round", ru: "Следующий раунд" };

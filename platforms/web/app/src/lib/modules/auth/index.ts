@@ -5,6 +5,8 @@ export { default as AuthSubmitButton } from "./auth-submit-button/auth-submit-bu
 export { default as LoginForm } from "./login-form/login-form.svelte";
 export { default as SignupForm } from "./signup-form/signup-form.svelte";
 export { default as GuestJoinForm } from "./guest-join-form/guest-join-form.svelte";
+export { default as RoomCodeForm } from "./room-code-form/room-code-form.svelte";
+export { joinAvailability, type JoinAvailability } from "./join-availability/join-availability";
 export { default as ForgotPasswordForm } from "./forgot-password-form/forgot-password-form.svelte";
 export { default as ResetPasswordForm } from "./reset-password-form/reset-password-form.svelte";
 export { default as EmailVerifiedPanel } from "./email-verified-panel/email-verified-panel.svelte";

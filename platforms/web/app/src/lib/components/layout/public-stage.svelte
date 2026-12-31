@@ -5,16 +5,16 @@
 
   type Props = {
     variant?: "default" | "landing" | "auth";
+    /** The full header everywhere; "minimal" only where leaving would break a flow (OAuth). */
+    header?: "full" | "minimal";
     class?: string;
     children: Snippet;
   };
-  let { variant = "default", class: className = "", children }: Props = $props();
-
-  const headerVariant = $derived(variant === "auth" ? "minimal" : "full");
+  let { variant = "default", header = "full", class: className = "", children }: Props = $props();
 </script>
 
 <div class="public-stage public-stage--{variant}">
-  <PublicHeader variant={headerVariant} />
+  <PublicHeader variant={header} />
   <main class="public-stage__main {className}">
     {@render children()}
   </main>
