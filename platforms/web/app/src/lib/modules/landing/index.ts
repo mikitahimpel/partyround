@@ -1,4 +1,5 @@
-export { default as SceneCard } from "./cards/scene-card.svelte";
+export { default as SceneCard, type SceneLamp } from "./cards/scene-card.svelte";
+export { heroRoom, heroRoomLamps } from "./hero-room";
 export { default as LiveRoomChip } from "./cards/live-room-chip.svelte";
 export { default as PageHero } from "./page-hero.svelte";
 export { default as ProofStrip } from "./proof-strip.svelte";

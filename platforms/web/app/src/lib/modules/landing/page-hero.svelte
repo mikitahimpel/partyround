@@ -82,6 +82,8 @@
     align-self: stretch;
     min-height: 0;
     container-type: size;
+    /* A scene that tilts toward the pointer turns in perspective, not flat. */
+    perspective: 80rem;
   }
 
   /* A size container takes no height from its content, so a scene that is laid out by its own
