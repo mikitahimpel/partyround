@@ -1,38 +1,52 @@
 {
   "platforms/web/app/src/lib/components/header.svelte": {
+    "fixed-width": 4,
     "raw-size": 4
   },
   "platforms/web/app/src/lib/components/language-switcher.svelte": {
+    "fixed-width": 2,
     "raw-size": 1
   },
+  "platforms/web/app/src/lib/components/layout/app-page-header.svelte": {
+    "content-sized-track": 2
+  },
   "platforms/web/app/src/lib/components/layout/brand-lockup.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/components/layout/public-kicker.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/auth/consent-panel/consent-panel.svelte": {
     "border": 1,
+    "content-sized-track": 1,
+    "fixed-width": 2,
     "raw-size": 2,
     "raw-spacing": 1
   },
   "platforms/web/app/src/lib/modules/auth/google-button/google-button.svelte": {
+    "fixed-width": 1,
     "raw-size": 2
   },
   "platforms/web/app/src/lib/modules/auth/guest-join-form/guest-join-form.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/command-palette/palette-trigger.svelte": {
+    "fixed-width": 2,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/dashboard/dashboard-stats.svelte": {
-    "border": 2
+    "border": 2,
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/catalog-section.svelte": {
     "border": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/color-section.svelte": {
     "border": 1,
+    "content-sized-track": 1,
     "raw-shadow": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/motion-section.svelte": {
@@ -42,31 +56,42 @@
     "border": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/shape-section.svelte": {
-    "border": 1
+    "border": 1,
+    "content-sized-track": 1
+  },
+  "platforms/web/app/src/lib/modules/design-catalog/sizing-section.svelte": {
+    "content-sized-track": 1,
+    "fixed-width": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/specimen.svelte": {
-    "border": 1
+    "border": 1,
+    "content-sized-track": 2
   },
   "platforms/web/app/src/lib/modules/design-catalog/type-section.svelte": {
-    "border": 1
+    "border": 1,
+    "content-sized-track": 2
   },
   "platforms/web/app/src/lib/modules/display/browser/display-chrome.svelte": {
     "focus-ring": 1
   },
   "platforms/web/app/src/lib/modules/display/host/pair-display-dialog.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/display/host/pair-room-picker.svelte": {
     "border": 1
   },
   "platforms/web/app/src/lib/modules/display/host/paired-displays.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/display/kit/busy-dots.svelte": {
     "border": 2,
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/display/kit/eyebrow.svelte": {
+    "fixed-width": 1,
     "raw-size": 1,
     "raw-spacing": 1
   },
@@ -75,6 +100,9 @@
   },
   "platforms/web/app/src/lib/modules/display/kit/prop-moment.svelte": {
     "raw-spacing": 3
+  },
+  "platforms/web/app/src/lib/modules/display/kit/seat-chip.svelte": {
+    "fixed-width": 1
   },
   "platforms/web/app/src/lib/modules/display/screen/choice-cards.svelte": {
     "raw-spacing": 3
@@ -86,17 +114,22 @@
     "raw-spacing": 1
   },
   "platforms/web/app/src/lib/modules/display/screen/grid.svelte": {
+    "fixed-width": 1,
     "focus-ring": 1
   },
   "platforms/web/app/src/lib/modules/display/screen/heading-row.svelte": {
     "raw-spacing": 6
   },
   "platforms/web/app/src/lib/modules/display/screen/person-card.svelte": {
-    "border": 3
+    "border": 3,
+    "fixed-width": 1
   },
   "platforms/web/app/src/lib/modules/display/screen/person-pill.svelte": {
     "raw-size": 1,
     "raw-spacing": 2
+  },
+  "platforms/web/app/src/lib/modules/display/screen/results-screen.svelte": {
+    "fixed-width": 2
   },
   "platforms/web/app/src/lib/modules/display/screen/showcase-screen.svelte": {
     "raw-spacing": 3
@@ -121,11 +154,21 @@
   "platforms/web/app/src/lib/modules/game/board/parts/buzzer.svelte": {
     "raw-size": 1
   },
+  "platforms/web/app/src/lib/modules/game/board/parts/phase-frame.svelte": {
+    "content-sized-track": 1
+  },
   "platforms/web/app/src/lib/modules/game/board/parts/score-list.svelte": {
     "border": 1
   },
+  "platforms/web/app/src/lib/modules/game/board/phases/final-judging-phase.svelte": {
+    "content-sized-track": 1
+  },
+  "platforms/web/app/src/lib/modules/game/board/phases/gifting-phase.svelte": {
+    "content-sized-track": 1
+  },
   "platforms/web/app/src/lib/modules/game/core/finished-phase.svelte": {
-    "border": 1
+    "border": 1,
+    "fixed-width": 1
   },
   "platforms/web/app/src/lib/modules/game/core/finished/finished-ranked-list.svelte": {
     "border": 2
@@ -137,7 +180,8 @@
     "raw-shadow": 2
   },
   "platforms/web/app/src/lib/modules/game/core/podium/podium-card.svelte": {
-    "border": 3
+    "border": 3,
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/core/presence-rail/presence-rail.svelte": {
     "border": 1
@@ -151,13 +195,23 @@
   "platforms/web/app/src/lib/modules/game/core/scaffold/game-phase.svelte": {
     "border": 1
   },
+  "platforms/web/app/src/lib/modules/game/core/timing/countdown.svelte": {
+    "fixed-width": 2
+  },
   "platforms/web/app/src/lib/modules/game/core/topic-grid/topic-grid.svelte": {
     "border": 3,
     "raw-size": 1
   },
+  "platforms/web/app/src/lib/modules/game/guide/guide-roles.svelte": {
+    "content-sized-track": 1
+  },
   "platforms/web/app/src/lib/modules/game/quiz/answer-option-button/answer-option-button.svelte": {
     "border": 11,
+    "content-sized-track": 1,
     "raw-shadow": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/answer-progress/answer-progress.svelte": {
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/planning-phase/planning-waiting.svelte": {
     "border": 2
@@ -169,8 +223,12 @@
   "platforms/web/app/src/lib/modules/game/quiz/quiz-chat-panel/quiz-chat-panel.svelte": {
     "raw-size": 2
   },
+  "platforms/web/app/src/lib/modules/game/quiz/quiz-config-form/config-fields.svelte": {
+    "content-sized-track": 1
+  },
   "platforms/web/app/src/lib/modules/game/quiz/quiz-preview/quiz-preview.svelte": {
-    "border": 4
+    "border": 4,
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/quiz-renderer/quiz-renderer.svelte": {
     "border": 1,
@@ -178,16 +236,30 @@
   },
   "platforms/web/app/src/lib/modules/game/quiz/reveal-phase/reveal-phase.svelte": {
     "border": 3,
+    "content-sized-track": 1,
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/scoreboard/scoreboard.svelte": {
+    "content-sized-track": 1,
+    "fixed-width": 3,
     "raw-shadow": 1,
     "raw-size": 1
   },
+  "platforms/web/app/src/lib/modules/game/quiz/submit-bar/submit-bar.svelte": {
+    "content-sized-track": 2,
+    "fixed-width": 1
+  },
+  "platforms/web/app/src/lib/modules/game/quiz/team-list/team-list.svelte": {
+    "content-sized-track": 1
+  },
   "platforms/web/app/src/lib/modules/game/quiz/team-scoreboard/team-scoreboard.svelte": {
-    "border": 1
+    "border": 1,
+    "content-sized-track": 2
   },
   "platforms/web/app/src/lib/modules/game/quiz/text-input-control/text-input-control.svelte": {
+    "content-sized-track": 1,
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/game/who-am-i/action-card.svelte": {
@@ -196,32 +268,59 @@
   "platforms/web/app/src/lib/modules/game/who-am-i/create-role-view/create-role-view.svelte": {
     "border": 1
   },
+  "platforms/web/app/src/lib/modules/game/who-am-i/role-field.svelte": {
+    "content-sized-track": 1
+  },
   "platforms/web/app/src/lib/modules/game/who-am-i/role-suggestions/role-suggestions.svelte": {
     "border": 2,
+    "fixed-width": 1,
     "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/game/who-am-i/role-tile/role-grid.svelte": {
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/who-am-i/role-tile/role-tile.svelte": {
     "border": 2
   },
   "platforms/web/app/src/lib/modules/landing/cards/faq-card.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/landing/cards/live-room-chip.svelte": {
+    "fixed-width": 2,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/library/ai-guide.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
+  },
+  "platforms/web/app/src/lib/modules/library/editor/board-fields.svelte": {
+    "content-sized-track": 2
+  },
+  "platforms/web/app/src/lib/modules/library/editor/generate-panel.svelte": {
+    "content-sized-track": 3,
+    "fixed-width": 1
   },
   "platforms/web/app/src/lib/modules/library/editor/image-slot.svelte": {
     "border": 1,
+    "content-sized-track": 1,
+    "fixed-width": 4,
     "focus-ring": 2,
     "raw-size": 2
   },
+  "platforms/web/app/src/lib/modules/library/editor/quiz-fields.svelte": {
+    "content-sized-track": 4
+  },
   "platforms/web/app/src/lib/modules/library/editor/roles-fields.svelte": {
-    "border": 1
+    "border": 1,
+    "content-sized-track": 2
+  },
+  "platforms/web/app/src/lib/modules/library/interview/board-plan.svelte": {
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/brief-panel.svelte": {
-    "border": 3
+    "border": 3,
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/interview-chat.svelte": {
     "border": 5,
@@ -230,13 +329,15 @@
   },
   "platforms/web/app/src/lib/modules/library/interview/pack-interview-screen.svelte": {
     "border": 3,
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/plan-view.svelte": {
     "border": 2
   },
   "platforms/web/app/src/lib/modules/library/interview/quiz-plan.svelte": {
-    "border": 1
+    "border": 1,
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/roles-plan.svelte": {
     "border": 1
@@ -244,14 +345,42 @@
   "platforms/web/app/src/lib/modules/library/library-view.svelte": {
     "border": 1
   },
+  "platforms/web/app/src/lib/modules/library/nights/night-builder.svelte": {
+    "content-sized-track": 2
+  },
   "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
     "border": 3,
+    "content-sized-track": 1,
+    "fixed-width": 3,
     "raw-size": 2
+  },
+  "platforms/web/app/src/lib/modules/library/questions/pack-screen.svelte": {
+    "fixed-width": 1
+  },
+  "platforms/web/app/src/lib/modules/library/room/pack-picker.svelte": {
+    "content-sized-track": 1
+  },
+  "platforms/web/app/src/lib/modules/library/room/room-host-tools.svelte": {
+    "content-sized-track": 1
+  },
+  "platforms/web/app/src/lib/modules/room/room-create-form/mode-tiles.svelte": {
+    "content-sized-track": 3
+  },
+  "platforms/web/app/src/lib/modules/room/room-create-screen.svelte": {
+    "fixed-width": 1
   },
   "platforms/web/app/src/lib/modules/room/room-frame/room-load-error.svelte": {
     "border": 1
   },
+  "platforms/web/app/src/lib/modules/room/room-loading-state.svelte": {
+    "content-sized-track": 1,
+    "fixed-width": 1
+  },
+  "platforms/web/app/src/lib/modules/room/room-row/room-row-skeleton.svelte": {
+    "content-sized-track": 1
+  },
   "platforms/web/app/src/lib/modules/room/room-row/room-row.svelte": {
+    "fixed-width": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/routes/app/library/new/+page.svelte": {
@@ -259,6 +388,7 @@
   },
   "platforms/web/app/src/routes/join/[roomCode]/+page.svelte": {
     "border": 2,
+    "fixed-width": 1,
     "raw-size": 1
   }
 }

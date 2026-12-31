@@ -14,6 +14,9 @@ export const RULES = {
   "focus-ring": "the focus ring belongs to the design system; set --focus-ring-offset instead",
   "surface-in-surface": "a surface sits on the page, never inside another surface",
   "utility-class": "no Tailwind size, colour, edge or shadow utility; use a component or token",
+  "content-sized-track":
+    "a grid column shrinks with the page: minmax(0, 1fr), not auto, *-content, a bare fr or a length",
+  "fixed-width": "a width comes from the page frame, not a length; cap it with max-width instead",
 } as const;
 
 export type RuleId = keyof typeof RULES;
@@ -35,6 +38,9 @@ const RADIUS_PROPERTY = /^border(?:-[a-z]+)*-radius$/;
 const SHADOW_PROPERTY = /^(?:box-shadow|text-shadow)$/;
 const BORDER_PROPERTY = pattern(["^(?:border", SIDE, "(?:-(?:width|style|color))?|column-rule)$"]);
 const FOCUS_RING_PROPERTY = /^outline(?:-(?:width|style|color|offset))?$/;
+const TRACK_PROPERTY = /^grid-(?:template-columns|auto-columns|template)$/;
+// A width the content can't shrink below; max-width only caps, so it stays allowed.
+const WIDTH_PROPERTY = /^(?:width|min-width|inline-size|min-inline-size|flex-basis)$/;
 
 // px, rem, em and ch are hand-picked sizes. Viewport units and percentages describe layout, not a
 // design size, so they stay allowed.
@@ -48,6 +54,10 @@ const NAMED_COLOUR = pattern([
 const PRIMITIVE_RADIUS = /var\(--radius-[a-z0-9]+\)/;
 const DROP_SHADOW = /drop-shadow\(/;
 const NO_EDGE = /^(?:none|0|0 none|none 0|initial|unset)$/;
+// A track sized by its content: it grows to the longest word and pushes the page wider.
+const CONTENT_TRACK = /(?<![\w-])(?:auto|max-content|min-content|fit-content)(?![\w-])/;
+// `1fr` is `minmax(auto, 1fr)`: never narrower than its content. `minmax(0, 1fr)` shrinks.
+const BARE_FR = /(?<![\w.])\d*\.?\d+fr\b/;
 
 /** The value with every `var(--token)` and `var(--token, fallback)` reduced to a placeholder. */
 const withoutTokens = (value: string): string => {
@@ -62,6 +72,26 @@ const withoutTokens = (value: string): string => {
 };
 
 const hasRawLength = (value: string): boolean => RAW_LENGTH.test(withoutTokens(value));
+
+/**
+ * The value with tokens reduced and every `min(…)` holding a percentage replaced: `min(100%,
+ * 32rem)` is never wider than its container, so the length in it only caps.
+ */
+const withoutShrinking = (value: string): string =>
+  withoutTokens(value).replace(/min\([^()]*%[^()]*\)/g, "SHRINKS");
+
+/** The columns of a grid value: `grid-template` keeps them after the slash. */
+const columnsOf = (property: string, value: string): string =>
+  property === "grid-template" ? (value.split("/")[1] ?? "") : value;
+
+/** Whether a column track list has a track sized by its content or by hand. */
+const hasContentSizedTrack = (columns: string): boolean => {
+  // `minmax(0, …)` is the shrinking form; repeat counts and auto-fill are not track sizes.
+  const tracks = withoutShrinking(columns)
+    .replace(/minmax\(\s*(?:0(?:px)?|SHRINKS)\s*,[^)]*\)/g, "SHRINKS")
+    .replace(/repeat\(\s*(?:\d+|auto-fill|auto-fit)\s*,/g, "repeat(");
+  return CONTENT_TRACK.test(tracks) || RAW_LENGTH.test(tracks) || BARE_FR.test(tracks);
+};
 
 const hasRawColour = (value: string): boolean => {
   const bare = withoutTokens(value);
@@ -112,6 +142,12 @@ export const checkDeclaration = (
   }
   if (FOCUS_RING_PROPERTY.test(name)) {
     found.push({ rule: "focus-ring", detail });
+  }
+  if (TRACK_PROPERTY.test(name) && hasContentSizedTrack(columnsOf(name, value))) {
+    found.push({ rule: "content-sized-track", detail });
+  }
+  if (WIDTH_PROPERTY.test(name) && RAW_LENGTH.test(withoutShrinking(value))) {
+    found.push({ rule: "fixed-width", detail });
   }
   return found;
 };
