@@ -227,8 +227,7 @@
     }
 
     /* On a phone the name sits beside three round controls: it keeps every word, breaking onto
-       a second line between words (never with a hyphen), and the meta stays one line under it,
-       its last item ending in an ellipsis. */
+       a second line between words (never with a hyphen). */
     .room-band__name {
       display: -webkit-box;
       white-space: normal;
@@ -240,17 +239,10 @@
       line-clamp: 2;
     }
 
-    .room-band__meta {
-      flex-wrap: nowrap;
-      hyphens: manual;
-    }
-
-    .room-band__item {
-      flex-shrink: 0;
-    }
-
-    .room-band__item:last-child {
-      flex-shrink: 1;
+    /* The meta keeps only its first item, the game's name, which always fits; the seats and the
+       rest wait for a wider screen instead of ending in an ellipsis. */
+    .room-band__item:not(:first-child) {
+      display: none;
     }
   }
 </style>
