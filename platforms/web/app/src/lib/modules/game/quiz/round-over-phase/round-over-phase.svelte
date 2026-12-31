@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import type { QuizTeamMode } from "@partyround/schema";
   import type { TeamStanding } from "@partyround/game-quiz";
   import * as m from "$lib/paraglide/messages";
+  import { ResultsBar } from "$lib/modules/game/core";
   import Scoreboard, { type ScoreEntry } from "../scoreboard/scoreboard.svelte";
   import TeamScoreboard from "../team-scoreboard/team-scoreboard.svelte";
 
@@ -13,9 +13,11 @@
     teamMode: QuizTeamMode;
     viewerId: string;
     isAdmin: boolean;
+    /** The round just played, counted from one. */
+    round: number;
     onNextRound: () => void;
   };
-  let { entries, teams, teamMode, viewerId, isAdmin, onNextRound }: Props = $props();
+  let { entries, teams, teamMode, viewerId, isAdmin, round, onNextRound }: Props = $props();
 
   const showTeams = $derived(teamMode === "teams" && teams.length > 0);
 </script>
@@ -39,9 +41,9 @@
   </div>
 
   {#if isAdmin}
-    <ActionBar label={m.game_next_round_button()}>
+    <ResultsBar status={m.game_quiz_round_done({ round })} label={m.game_next_round_button()}>
       <Button size="lg" onclick={onNextRound}>{m.game_next_round_button()}</Button>
-    </ActionBar>
+    </ResultsBar>
   {:else}
     <p class="round-over__waiting">{m.game_quiz_ended_waiting_host()}</p>
   {/if}
@@ -87,13 +89,11 @@
     line-height: var(--text-body--line-height);
   }
 
-  /* The standings and the host's step keep a reading width, so a score stays near its name
-     and the bar ends where the card does. */
+  /* The standings span the room's column like every phase of the game, the host's bar right
+     under them. */
   .round-over__column {
     display: grid;
     gap: var(--page-gap);
-    width: 100%;
-    max-width: var(--page-width-narrow);
     min-width: 0;
   }
 
