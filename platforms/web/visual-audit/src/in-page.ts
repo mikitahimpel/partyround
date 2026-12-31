@@ -697,6 +697,8 @@ export const measurePage = (): Measured => {
     const cuts = style.textOverflow === "ellipsis" || style.overflowX !== "visible";
     if (!cuts) continue;
     const shown = Math.floor((text.length * element.clientWidth) / element.scrollWidth);
+    // Nothing shown is hidden on purpose (a wordmark a phone drops, a screen-reader label).
+    if (shown === 0) continue;
     if (element.matches(ALWAYS_WHOLE) || shown < MIN_VISIBLE_CHARACTERS) {
       push("text-truncated", element, `"${text.slice(0, 30)}" shows ${shown} of ${text.length}`);
     }
@@ -750,6 +752,11 @@ export const measurePage = (): Measured => {
   for (const grid of all.filter((e) => getComputedStyle(e).display.includes("grid"))) {
     const items = [...grid.children].filter(isVisible);
     if (items.length < 3) continue;
+    // A list of tiles: items of one width on more than one row (not a row's cells).
+    const widths = items.map((item) => item.getBoundingClientRect().width);
+    if (Math.max(...widths) - Math.min(...widths) > ALIGNMENT_TOLERANCE) continue;
+    const rows = new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    if (rows.size < 2) continue;
     const lefts = [...new Set(items.map((item) => Math.round(item.getBoundingClientRect().left)))];
     if (lefts.length < 2) continue;
     const firstColumn = Math.min(...lefts);
