@@ -352,6 +352,8 @@
   "game_finished_title": "Game over",
   "game_finished_subtitle": "Final scores. The host can still resume the game from where it stopped.",
   "game_finished_back_to_dashboard": "Back to dashboard",
+  "game_quiz_round_done": "Round {round} done",
+  "game_finished_saved": "Final scores saved",
   "game_player_list_aria": "Players",
   "game_player_list_you": "You",
   "game_player_list_host_pill": "Host",

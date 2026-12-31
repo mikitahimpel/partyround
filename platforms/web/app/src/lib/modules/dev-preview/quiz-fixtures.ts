@@ -89,19 +89,19 @@ const teams: ReadonlyArray<QuizTeam> = [
 const context = { viewer: PREVIEW_VIEWER, seats: previewSeats };
 
 export const quizPlanning: QuizModel = projectQuizClient(
-  { _tag: "Planning", round: 0, teams: [] },
+  { _tag: "Planning", round: 1, teams: [] },
   context,
 );
 
 export const quizAnswering: QuizModel = projectQuizClient(
-  { _tag: "Answering", round: 0, teams: [], questions, answers: pendingAnswers, index: 0 },
+  { _tag: "Answering", round: 1, teams: [], questions, answers: pendingAnswers, index: 0 },
   context,
 );
 
 export const quizAnswered: QuizModel = projectQuizClient(
   {
     _tag: "Answering",
-    round: 0,
+    round: 1,
     teams: [],
     questions,
     answers: [...pendingAnswers, ownAnswer],
@@ -111,21 +111,21 @@ export const quizAnswered: QuizModel = projectQuizClient(
 );
 
 export const quizMultiSelect: QuizModel = projectQuizClient(
-  { _tag: "Answering", round: 0, teams: [], questions, answers: [], index: 1 },
+  { _tag: "Answering", round: 1, teams: [], questions, answers: [], index: 1 },
   context,
 );
 
 export const quizTextInput: QuizModel = projectQuizClient(
-  { _tag: "Answering", round: 0, teams: [], questions, answers: [], index: 2 },
+  { _tag: "Answering", round: 1, teams: [], questions, answers: [], index: 2 },
   context,
 );
 
 export const quizRoundOver: QuizModel = projectQuizClient(
-  { _tag: "RoundOver", round: 0, teams: [], questions, answers: scoredAnswers },
+  { _tag: "RoundOver", round: 1, teams: [], questions, answers: scoredAnswers },
   context,
 );
 
 export const quizTeamsRoundOver: QuizModel = projectQuizClient(
-  { _tag: "RoundOver", round: 0, teams, questions, answers: scoredAnswers },
+  { _tag: "RoundOver", round: 1, teams, questions, answers: scoredAnswers },
   context,
 );

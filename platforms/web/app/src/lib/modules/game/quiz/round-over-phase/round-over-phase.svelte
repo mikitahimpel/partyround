@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import type { QuizTeamMode } from "@partyround/schema";
   import type { TeamStanding } from "@partyround/game-quiz";
   import * as m from "$lib/paraglide/messages";
+  import { ResultsBar } from "$lib/modules/game/core";
   import Scoreboard, { type ScoreEntry } from "../scoreboard/scoreboard.svelte";
   import TeamScoreboard from "../team-scoreboard/team-scoreboard.svelte";
 
@@ -13,16 +13,18 @@
     teamMode: QuizTeamMode;
     viewerId: string;
     isAdmin: boolean;
+    /** The round just played, counted from one. */
+    round: number;
     onNextRound: () => void;
   };
-  let { entries, teams, teamMode, viewerId, isAdmin, onNextRound }: Props = $props();
+  let { entries, teams, teamMode, viewerId, isAdmin, round, onNextRound }: Props = $props();
 
   const showTeams = $derived(teamMode === "teams" && teams.length > 0);
 </script>
 
 <!-- Between rounds: what happened, the standings, and the host's one step in the bar along the
      bottom, as on every other screen of the game. A guest sees who they're waiting for instead. -->
-<div class="round-over room-fill">
+<div class="round-over">
   <header class="round-over__summary">
     <span class="round-over__eyebrow">{m.game_quiz_ended_kicker()}</span>
     <h2 class="round-over__title">{m.game_quiz_ended_title()}</h2>
@@ -39,9 +41,9 @@
   </div>
 
   {#if isAdmin}
-    <ActionBar label={m.game_next_round_button()}>
+    <ResultsBar status={m.game_quiz_round_done({ round })} label={m.game_next_round_button()}>
       <Button size="lg" onclick={onNextRound}>{m.game_next_round_button()}</Button>
-    </ActionBar>
+    </ResultsBar>
   {:else}
     <p class="round-over__waiting">{m.game_quiz_ended_waiting_host()}</p>
   {/if}
@@ -49,11 +51,8 @@
 </div>
 
 <style>
-  /* A results screen fills the room down to the window's foot (see RoomFrame), so the bar
-     rests on the bottom edge as the lobby's does, not under the last row. */
   .round-over {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: var(--page-gap);
     min-width: 0;
     /* Backwards only: a transform left after the entrance would hold the phone's fixed action
@@ -90,18 +89,12 @@
     line-height: var(--text-body--line-height);
   }
 
-  /* The standings span the room's column like every phase of the game, and the host's bar
-     sinks to the column's foot. */
+  /* The standings span the room's column like every phase of the game, the host's bar right
+     under them. */
   .round-over__column {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+    display: grid;
     gap: var(--page-gap);
     min-width: 0;
-  }
-
-  .round-over__column :global([data-slot="action-bar"]) {
-    margin-top: auto;
   }
 
   .round-over__board {

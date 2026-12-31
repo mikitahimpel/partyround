@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import Confetti from "$lib/ui/components/confetti.svelte";
   import FinishedRankedList from "./finished/finished-ranked-list.svelte";
   import GamePhase from "./scaffold/game-phase.svelte";
   import Podium from "./podium.svelte";
+  import ResultsBar from "./results-bar.svelte";
   import { getRoomExit } from "./room-exit";
   import { splitPodium } from "@partyround/game-sdk";
   import type { RankedStanding } from "./podium/standings";
@@ -40,7 +40,7 @@
   const exit = $derived(roomExit());
 </script>
 
-<GamePhase status="finished" class="finished-phase room-fill">
+<GamePhase status="finished" class="finished-phase">
   <Confetti />
 
   <header class="finished-phase__head" aria-live="polite">
@@ -63,33 +63,17 @@
     </div>
   {/if}
 
-  <ActionBar label={m.game_finished_title()}>
+  <ResultsBar status={m.game_finished_saved()} label={m.game_finished_title()}>
     <Button href={exit.href} size="lg" variant={actions ? "secondary" : "default"}>
       {exit.label}
     </Button>
     {@render actions?.()}
-  </ActionBar>
+  </ResultsBar>
 </GamePhase>
 
 <style>
-  /* A results screen fills the room down to the window's foot (see RoomFrame), so its one bar
-     rests on the bottom edge as the lobby's does, not under the last row. */
   :global(.finished-phase) {
     position: relative;
-  }
-
-  /* Outranks GamePhase's grid, whose rows would otherwise stretch to the window's height. */
-  :global(.game-phase.finished-phase.room-fill) {
-    display: flex;
-    flex-direction: column;
-  }
-
-  :global(.finished-phase) > :global(*) {
-    min-width: 0;
-  }
-
-  :global(.finished-phase) :global([data-slot="action-bar"]) {
-    margin-top: auto;
   }
 
   .finished-phase__head {
