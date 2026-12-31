@@ -5,6 +5,7 @@
   import { PackImage } from "$lib/modules/game/core";
   import { AnswerOptionButton } from "$lib/modules/game/quiz";
   import * as m from "$lib/paraglide/messages";
+  import { answerPairing } from "./answer-pairing";
   import type { OutlineQuestion } from "./question-outline";
 
   type Props = {
@@ -16,6 +17,9 @@
   let { question, open, onToggle }: Props = $props();
 
   const isTyped = $derived(question.options.length === 0);
+  // Two by two while every option's words fit half a row, one per line otherwise: the row
+  // measures itself (answerPairing), so a word never breaks in the middle.
+  let paired = $state(true);
   const answerId = $derived(`answer-${question.id}`);
   const toggleLabel = $derived(
     open ? m.library_questions_hide_answer() : m.library_questions_show_answer(),
@@ -62,7 +66,10 @@
       {/if}
     </p>
   {:else}
-    <div class="outline-question__options">
+    <div
+      class={["outline-question__options", paired && "is-paired"]}
+      {@attach answerPairing((fits) => (paired = fits))}
+    >
       {#each question.options as option, index (option.id)}
         <AnswerOptionButton
           selected={false}
@@ -129,10 +136,14 @@
     gap: var(--space-2);
   }
 
-  @media (max-width: 479px) {
-    .outline-question__options {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .outline-question__options:not(.is-paired) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Nothing here is picked, so the tiles drop the game's selection ring; the right answer
+     keeps its check once shown. */
+  .outline-question__options :global(.answer-option:not(.is-reveal-correct) .answer-option__mark) {
+    display: none;
   }
 
   .outline-question__typed,
