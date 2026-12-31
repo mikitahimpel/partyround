@@ -64,7 +64,7 @@
 <PublicStage variant="landing">
   <PageHero
     mark="board"
-    kicker={m.landing_board_kicker(boardPlayers)}
+    kicker={m.landing_board_kicker({ ...boardPlayers, name })}
     title={m.landing_board_hero_title()}
     copy={m.landing_board_hero_copy()}
   >
@@ -78,7 +78,11 @@
       </Button>
     {/snippet}
     {#snippet scene()}
-      <SceneCard src="/images/props/board-grid.svg" loading="eager" clearOverlay>
+      <SceneCard
+        src="/images/props/board-stage.png"
+        webpSrc="/images/props/board-stage.webp"
+        loading="eager"
+        object>
         <LiveRoomChip
           status="live"
           statusLabel={m.landing_room_preview_status()}

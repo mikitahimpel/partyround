@@ -17,15 +17,11 @@
 {/if}
 
 <style>
-  /* The stage on a dark tile, the prop standing on the tile's floor. */
+  /* The prop stands on the card's own surface, like every other card with a prop. */
   .game-prop {
-    --prop-slot: var(--prop-slot-md);
+    --prop-slot: var(--prop-slot-lg);
     display: grid;
     flex-shrink: 0;
     width: 100%;
-    padding: var(--space-4);
-    box-sizing: border-box;
-    background: var(--color-stage);
-    border-radius: var(--card-nested-radius);
   }
 </style>

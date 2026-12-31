@@ -14,6 +14,7 @@
     gameLabel,
     formOf,
     LibraryView,
+    NewPackChooser,
     NightBuilder,
     NightsView,
     PackPicker,
@@ -26,7 +27,7 @@
   import * as m from "$lib/paraglide/messages";
 
   // /dev/library?state=loading|error|empty|filled previews the packs list, and with
-  // &view=nights the game nights list, &view=night a saved night's plan, &view=picker the room's
+  // &view=nights the game nights list, &view=new the New pack game chooser, &view=night a saved night's plan, &view=picker the room's
   // pack row, &view=ready a host's ready packs (&open=1 with the quiz pack's preview open);
   // /dev/library?game=quiz|who-am-i|board&fill=blank|filled previews that game's editor.
 
@@ -66,6 +67,16 @@
       {#key `${gameId}-${filled}`}
         <PackEditorScreen initial={editorDraft(gameId, filled)} />
       {/key}
+    </AppPage>
+  {:else if view === "new"}
+    <AppPage>
+      <AppPageHeader
+        eyebrow={m.library_eyebrow()}
+        title={m.library_new_pack()}
+        backHref="/dev/library"
+        backLabel={m.library_back()}
+      />
+      <NewPackChooser />
     </AppPage>
   {:else if view === "picker"}
     <AppPage>
