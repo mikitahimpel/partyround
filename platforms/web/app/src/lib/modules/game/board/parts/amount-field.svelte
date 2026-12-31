@@ -33,6 +33,8 @@
     onSubmit,
   }: Props = $props();
 
+  const helpId = $derived(`${id}-help`);
+
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!canSubmit) return;
@@ -43,7 +45,7 @@
 <!-- A bid or a wager: the amount with its unit inside the field, and the button that sends it
      beside it (under it on a phone), so the field never stands alone looking switched off. -->
 <form onsubmit={submit}>
-  <Field {id} {label} {help}>
+  <Field {id} {label}>
     {#snippet trailing()}{count}{/snippet}
     {#snippet children(attributes)}
       <EntryRow short>
@@ -51,6 +53,7 @@
           <div class="amount-field">
             <Input
               {...attributes}
+              aria-describedby={helpId}
               class="amount-field__input"
               bind:value
               {placeholder}
@@ -61,6 +64,7 @@
             <span class="amount-field__unit" aria-hidden="true">{m.game_board_amount_unit()}</span>
           </div>
         {/snippet}
+        {#snippet note()}<p class="amount-field__help" id={helpId}>{help}</p>{/snippet}
         {#snippet action()}
           <Button type="submit" size="lg" disabled={!canSubmit}>{submitLabel}</Button>
         {/snippet}
@@ -78,6 +82,10 @@
   .amount-field :global(.amount-field__input) {
     padding-right: var(--space-16);
     font-variant-numeric: tabular-nums;
+  }
+
+  .amount-field__help {
+    margin: 0;
   }
 
   .amount-field__unit {
