@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareWithBaseline, countViolations } from "./baseline.ts";
-import { lintProject } from "./lint.ts";
+import { isHardcodedCopy, lintProject } from "./lint.ts";
 import { checkDeclaration, isForbiddenUtility } from "./rules.ts";
 import { readSvelteFile } from "./svelte-file.ts";
 
@@ -135,7 +135,7 @@ describe("surfaces", () => {
     const found = lint({
       ...designSystem,
       [`${APP}/cards/pack-card.svelte`]: `${IMPORT_SECTION}
-{#if true}<Section>card</Section>{/if}`,
+{#if true}<Section>{m.title()}</Section>{/if}`,
       [`${APP}/cards/index.ts`]: `export { default as PackCard } from "./pack-card.svelte";`,
       [`${APP}/lifted.svelte`]: `<div class="tile"><slot /></div>
 <style>.tile { box-shadow: var(--card-elevation); }</style>`,
@@ -168,5 +168,27 @@ describe("baseline", () => {
     expect(compareWithBaseline(violations, more).fixed).toEqual([
       `${APP}/a.svelte raw-spacing: 3 → 2`,
     ]);
+  });
+});
+
+describe("copy and dialogs", () => {
+  it("tells a hand-written word from a brand, a code or a symbol", () => {
+    expect(isHardcodedCopy("LIVE NOW")).toBe(true);
+    expect(isHardcodedCopy("Sample room")).toBe(true);
+    expect(isHardcodedCopy("PartyRound")).toBe(false);
+    expect(isHardcodedCopy("Claude Code")).toBe(false);
+    expect(isHardcodedCopy("ABC234")).toBe(false);
+    expect(isHardcodedCopy(" · ")).toBe(false);
+    expect(isHardcodedCopy("&nbsp;")).toBe(false);
+  });
+
+  it("flags markup copy and native dialogs in the app, not copy in dev pages", () => {
+    const page = [
+      "<script>function drop() { if (window.confirm('Sure?')) go(); }</script>",
+      '<Hero kicker="LIVE NOW" title={m.title()} /><p>{m.body()}</p><code>npm i</code>',
+    ].join("\n");
+    const rules = (path: string) => lint({ [path]: page }).map((violation) => violation.rule);
+    expect(rules(`${APP}/page.svelte`).sort()).toEqual(["hardcoded-copy", "native-dialog"]);
+    expect(rules("platforms/web/app/src/routes/dev/page.svelte")).toEqual(["native-dialog"]);
   });
 });

@@ -18,6 +18,9 @@
     "fixed-width": 1,
     "raw-size": 1
   },
+  "platforms/web/app/src/lib/modules/account/sign-in-methods-card.svelte": {
+    "native-dialog": 1
+  },
   "platforms/web/app/src/lib/modules/auth/consent-panel/consent-panel.svelte": {
     "border": 1,
     "content-sized-track": 1,
@@ -40,6 +43,9 @@
   "platforms/web/app/src/lib/modules/dashboard/dashboard-stats.svelte": {
     "border": 2,
     "content-sized-track": 1
+  },
+  "platforms/web/app/src/lib/modules/dashboard/linked-tvs-card.svelte": {
+    "native-dialog": 1
   },
   "platforms/web/app/src/lib/modules/design-catalog/catalog-section.svelte": {
     "border": 1
@@ -156,6 +162,9 @@
   },
   "platforms/web/app/src/lib/modules/game/board/phases/gifting-phase.svelte": {
     "content-sized-track": 1
+  },
+  "platforms/web/app/src/lib/modules/game/board/phases/picking-phase.svelte": {
+    "native-dialog": 1
   },
   "platforms/web/app/src/lib/modules/game/core/finished-phase.svelte": {
     "border": 1,
@@ -282,7 +291,8 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/library/editor/board-fields.svelte": {
-    "content-sized-track": 2
+    "content-sized-track": 2,
+    "native-dialog": 1
   },
   "platforms/web/app/src/lib/modules/library/editor/generate-panel.svelte": {
     "content-sized-track": 3,
@@ -294,6 +304,9 @@
     "fixed-width": 4,
     "focus-ring": 2,
     "raw-size": 2
+  },
+  "platforms/web/app/src/lib/modules/library/editor/pack-editor-screen.svelte": {
+    "native-dialog": 1
   },
   "platforms/web/app/src/lib/modules/library/editor/quiz-fields.svelte": {
     "content-sized-track": 4
@@ -317,6 +330,7 @@
   "platforms/web/app/src/lib/modules/library/interview/pack-interview-screen.svelte": {
     "border": 3,
     "fixed-width": 1,
+    "native-dialog": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/plan-view.svelte": {
@@ -335,6 +349,9 @@
   "platforms/web/app/src/lib/modules/library/nights/night-builder.svelte": {
     "content-sized-track": 2
   },
+  "platforms/web/app/src/lib/modules/library/nights/night-screen.svelte": {
+    "native-dialog": 1
+  },
   "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
     "content-sized-track": 1,
     "fixed-width": 1,
@@ -345,6 +362,9 @@
   },
   "platforms/web/app/src/lib/modules/library/room/pack-picker.svelte": {
     "content-sized-track": 1
+  },
+  "platforms/web/app/src/lib/modules/library/room/room-host-bar.svelte": {
+    "native-dialog": 1
   },
   "platforms/web/app/src/lib/modules/library/room/room-host-tools.svelte": {
     "content-sized-track": 1
@@ -373,5 +393,8 @@
     "border": 2,
     "fixed-width": 1,
     "raw-size": 1
+  },
+  "platforms/web/app/src/routes/signup/+page.svelte": {
+    "hardcoded-copy": 1
   }
 }

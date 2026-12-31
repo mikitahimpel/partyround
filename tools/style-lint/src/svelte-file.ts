@@ -31,6 +31,12 @@ export interface ImportedName {
   readonly source: string;
 }
 
+/** Words written into the markup itself: a text node or a copy attribute's static value. */
+export interface Copy {
+  readonly text: string;
+  readonly start: number;
+}
+
 export interface SvelteFile {
   readonly styles: ReadonlyArray<Declaration>;
   /** Rules of the file's own <style>, as the class names a selector ends on. */
@@ -42,6 +48,9 @@ export interface SvelteFile {
   readonly classUses: ReadonlyArray<ClassUse>;
   readonly markup: ReadonlyArray<MarkupNode>;
   readonly imports: ReadonlyArray<ImportedName>;
+  readonly copy: ReadonlyArray<Copy>;
+  /** Offsets of `confirm(`, `alert(` and `prompt(` calls in the component's scripts. */
+  readonly nativeDialogs: ReadonlyArray<number>;
 }
 
 // The compiler's AST is walked generically: its node types change between Svelte minors, and the
@@ -116,9 +125,32 @@ const parseInlineStyle = (text: string, start: number): Array<Declaration> =>
 interface MarkupScan {
   readonly inlineStyles: Array<Declaration>;
   readonly classUses: Array<ClassUse>;
+  readonly copy: Array<Copy>;
 }
 
+// Attributes whose value a person reads or hears.
+const COPY_ATTRIBUTES = new Set([
+  "kicker",
+  "eyebrow",
+  "title",
+  "subtitle",
+  "description",
+  "label",
+  "placeholder",
+  "aria-label",
+  "alt",
+]);
+// Elements whose text is code or a key, not copy.
+const NOT_COPY = new Set(["code", "kbd", "pre", "style", "script", "title"]);
+
 const toMarkup = (node: AstNode, source: string, scan: MarkupScan): ReadonlyArray<MarkupNode> => {
+  if (node.type === "Text") {
+    scan.copy.push({ text: String(node["data"]), start: node.start });
+    return [];
+  }
+  if (ELEMENT_TYPES.has(node.type) && NOT_COPY.has(String(node["name"]))) {
+    return [];
+  }
   if (!ELEMENT_TYPES.has(node.type)) {
     return fragmentChildren(node).flatMap((child) => toMarkup(child, source, scan));
   }
@@ -129,6 +161,9 @@ const toMarkup = (node: AstNode, source: string, scan: MarkupScan): ReadonlyArra
     if (attribute.type === "Attribute") {
       const text = staticText(attribute["value"]);
       attributes.set(name, text);
+      if (COPY_ATTRIBUTES.has(name) && text !== undefined) {
+        scan.copy.push({ text, start: attribute.start });
+      }
       if (name === "class") {
         const uses = classNamesOf(attribute, source);
         scan.classUses.push(...uses);
@@ -237,6 +272,9 @@ const importsOf = (script: string): Array<ImportedName> =>
     return names;
   });
 
+// The browser's own blocking dialogs: unstyled, untranslated and outside the design system.
+const NATIVE_DIALOG = /(?<![\w.$])(?:window\.)?(?:confirm|alert|prompt)\s*\(/g;
+
 /** Parses one Svelte component into the parts the rules read. */
 export const readSvelteFile = (source: string): SvelteFile => {
   const ast = parse(source, { modern: true }) as unknown as AstNode;
@@ -246,12 +284,17 @@ export const readSvelteFile = (source: string): SvelteFile => {
       scanStyle(child, style);
     }
   }
-  const markupScan: MarkupScan = { inlineStyles: [], classUses: [] };
+  const markupScan: MarkupScan = { inlineStyles: [], classUses: [], copy: [] };
   const fragment = ast["fragment"];
   const topLevel = isNode(fragment) ? nodesIn(fragment["nodes"]) : [];
   const markup = topLevel.flatMap((node) => toMarkup(node, source, markupScan));
   const scripts = [ast["instance"], ast["module"]].filter(isNode);
   const script = scripts.map((node) => source.slice(node.start, Number(node["end"]))).join("\n");
+  const nativeDialogs = scripts.flatMap((node) =>
+    [...source.slice(node.start, Number(node["end"])).matchAll(NATIVE_DIALOG)].map(
+      (match) => node.start + match.index,
+    ),
+  );
   return {
     styles: style.styles,
     classRules: style.classRules,
@@ -259,6 +302,8 @@ export const readSvelteFile = (source: string): SvelteFile => {
     classUses: markupScan.classUses,
     markup,
     imports: importsOf(script),
+    copy: markupScan.copy,
+    nativeDialogs,
   };
 };
 

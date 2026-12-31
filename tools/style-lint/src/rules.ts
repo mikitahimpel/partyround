@@ -17,6 +17,8 @@ export const RULES = {
   "content-sized-track":
     "a grid column shrinks with the page: minmax(0, 1fr), not auto, *-content, a bare fr or a length",
   "fixed-width": "a width comes from the page frame, not a length; cap it with max-width instead",
+  "hardcoded-copy": "words a person reads come from messages (m.*), so every locale has them",
+  "native-dialog": "no window.confirm, alert or prompt: use the design system's dialog",
 } as const;
 
 export type RuleId = keyof typeof RULES;

@@ -17,6 +17,12 @@ export type AuditRule =
   | "row-items-not-centred"
   | "empty-bar"
   | "header-slot-budget"
+  | "text-truncated"
+  | "plural-text"
+  | "small-prose"
+  | "heading-tops-differ"
+  | "grid-orphan"
+  | "tap-target"
   | "row-text-misaligned"
   | "bare-text-action"
   | "field-lookalike"
@@ -639,6 +645,11 @@ export const measurePage = (): Measured => {
   };
   for (const bar of all.filter(isBar)) {
     const inside = controls.filter((control) => bar.contains(control) && control !== bar);
+    // An action bar with no action at all is a slab of material holding nothing to do.
+    if (inside.length === 0 && bar.matches('[data-slot="action-bar"]')) {
+      push("empty-bar", bar, "an action bar with no control");
+      continue;
+    }
     if (inside.length !== 1) continue;
     const width = bar.getBoundingClientRect().width;
     const extent = contentExtent(bar);
@@ -671,6 +682,142 @@ export const measurePage = (): Measured => {
         "header-slot-budget",
         header,
         `${slots.length} controls beside the brand, ${HEADER_PHONE_SLOTS} fit a phone`,
+      );
+    }
+  }
+
+  // Text cut short: a heading or a segmented label never ellipsizes, and a cut name keeps at
+  // least a few characters in view.
+  const MIN_VISIBLE_CHARACTERS = 8;
+  const ALWAYS_WHOLE = 'h1, h2, h3, [data-slot="segmented-control"] *, [role="tab"]';
+  for (const element of all) {
+    const text = (element.textContent ?? "").trim();
+    const isLeaf = element.children.length === 0;
+    if (text === "" || (!isLeaf && !element.matches(ALWAYS_WHOLE))) continue;
+    const overflowing = element.scrollWidth > element.clientWidth + TOLERANCE;
+    if (!overflowing || element.clientWidth === 0) continue;
+    const style = getComputedStyle(element);
+    const cuts = style.textOverflow === "ellipsis" || style.overflowX !== "visible";
+    if (!cuts) continue;
+    const shown = Math.floor((text.length * element.clientWidth) / element.scrollWidth);
+    // Nothing shown is hidden on purpose (a wordmark a phone drops, a screen-reader label).
+    if (shown === 0) continue;
+    if (element.matches(ALWAYS_WHOLE) || shown < MIN_VISIBLE_CHARACTERS) {
+      push("text-truncated", element, `"${text.slice(0, 30)}" shows ${shown} of ${text.length}`);
+    }
+  }
+
+  // "1 games": a count of one with a plural noun (English pages).
+  if (document.documentElement.lang.startsWith("en")) {
+    const ONE_PLURAL = /(?:^|[^\d.,])1 (?![a-z]*ss\b)[a-z]+s\b/i;
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
+      const parent = node.parentElement;
+      const match = ONE_PLURAL.exec(node.textContent ?? "");
+      if (match === null || parent === null || !isVisible(parent)) continue;
+      push("plural-text", parent, `"${match[0].trim()}"`);
+    }
+  }
+
+  // Prose is read, so it is at least 14px: a paragraph, list item or definition with a sentence
+  // in it. Captions, badges and chrome are smaller on purpose.
+  const PROSE_MIN_SIZE = 14;
+  const PROSE_MIN_LENGTH = 40;
+  const NOT_PROSE = 'nav, footer, header, figcaption, small, [data-slot="badge"], .specimen';
+  for (const element of all.filter((e) => e.matches("p, li, dd"))) {
+    if (element.closest(NOT_PROSE) !== null) continue;
+    if ((element.textContent ?? "").trim().length < PROSE_MIN_LENGTH) continue;
+    const size = parseFloat(getComputedStyle(element).fontSize);
+    if (size >= PROSE_MIN_SIZE) continue;
+    push("small-prose", element, `${size}px prose, at least ${PROSE_MIN_SIZE}px`);
+  }
+
+  // Cards side by side in one row start their headings on one line.
+  const HEADING = "h2, h3, h4";
+  for (const row of all.filter(
+    (e) => getComputedStyle(e).display.includes("grid") || isFlexRow(e),
+  )) {
+    const cards = [...row.children].filter((child) => isVisible(child) && isBox(child));
+    if (cards.length < 2) continue;
+    const tops = cards.map((card) => Math.round(card.getBoundingClientRect().top));
+    const firstRow = cards.filter((_, index) => Math.abs(tops[index]! - tops[0]!) <= TOLERANCE);
+    const headings = firstRow
+      .map((card) => card.querySelector(HEADING))
+      .filter((heading): heading is Element => heading !== null && isVisible(heading));
+    if (headings.length < 2) continue;
+    const headingTops = headings.map((heading) => heading.getBoundingClientRect().top);
+    const spread = Math.max(...headingTops) - Math.min(...headingTops);
+    if (spread <= ALIGNMENT_TOLERANCE) continue;
+    push("heading-tops-differ", row, `sibling card headings ${Math.round(spread)}px apart`);
+  }
+
+  // A wrapping grid keeps its last row on the columns: a lone last item starts in column one.
+  for (const grid of all.filter((e) => getComputedStyle(e).display.includes("grid"))) {
+    const items = [...grid.children].filter(isVisible);
+    if (items.length < 3) continue;
+    // A list of tiles: items of one width on more than one row (not a row's cells).
+    const widths = items.map((item) => item.getBoundingClientRect().width);
+    if (Math.max(...widths) - Math.min(...widths) > ALIGNMENT_TOLERANCE) continue;
+    const rows = new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    if (rows.size < 2) continue;
+    const lefts = [...new Set(items.map((item) => Math.round(item.getBoundingClientRect().left)))];
+    if (lefts.length < 2) continue;
+    const firstColumn = Math.min(...lefts);
+    const last = items.at(-1)!;
+    const lastRect = last.getBoundingClientRect();
+    const rowMates = items.filter(
+      (item) => Math.abs(item.getBoundingClientRect().top - lastRect.top) <= TOLERANCE,
+    );
+    const leftOfRow = Math.min(...rowMates.map((item) => item.getBoundingClientRect().left));
+    if (Math.abs(leftOfRow - firstColumn) <= TOLERANCE) continue;
+    push("grid-orphan", last, `the last row starts ${Math.round(leftOfRow - firstColumn)}px in`);
+  }
+
+  // On a touch screen a finger needs 44px each way (Apple's minimum hit area). A control may
+  // reach it with an absolutely placed ::before or ::after; a link inside a sentence is exempt.
+  const TAP_SIZE = 44;
+  const TAPPABLE =
+    'a[href], button, input:not([type="hidden"]), select, summary, ' +
+    '[role="button"], [role="tab"], [role="radio"]';
+  const pseudoExtends = (element: Element, rect: DOMRect, which: "::before" | "::after") => {
+    const style = getComputedStyle(element, which);
+    if (style.content === "none" || style.position !== "absolute") return rect;
+    const offset = (value: string) => (value === "auto" ? null : parseFloat(value) || 0);
+    const top = offset(style.top);
+    const right = offset(style.right);
+    const bottom = offset(style.bottom);
+    const left = offset(style.left);
+    const reach = new DOMRect(
+      left === null ? rect.left : rect.left + left,
+      top === null ? rect.top : rect.top + top,
+      0,
+      0,
+    );
+    const reachRight = right === null ? rect.right : rect.right - right;
+    const reachBottom = bottom === null ? rect.bottom : rect.bottom - bottom;
+    const unionLeft = Math.min(rect.left, reach.left);
+    const unionTop = Math.min(rect.top, reach.top);
+    return new DOMRect(
+      unionLeft,
+      unionTop,
+      Math.max(rect.right, reachRight) - unionLeft,
+      Math.max(rect.bottom, reachBottom) - unionTop,
+    );
+  };
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    for (const element of all.filter((e) => e.matches(TAPPABLE))) {
+      if (element.matches(":disabled") || isProse(element)) continue;
+      if (element.closest(".specimen__body") !== null) continue;
+      const box = element.getBoundingClientRect();
+      // A visually hidden input (a radio inside its label) is tapped through its label.
+      if (box.width <= 1 || box.height <= 1) continue;
+      const hit = pseudoExtends(element, pseudoExtends(element, box, "::before"), "::after");
+      const short = Math.min(hit.width, hit.height);
+      if (short >= TAP_SIZE - TOLERANCE) continue;
+      push(
+        "tap-target",
+        element,
+        `hit area ${Math.round(hit.width)}×${Math.round(hit.height)}px, ${TAP_SIZE}px each way`,
       );
     }
   }
