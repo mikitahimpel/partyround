@@ -16,5 +16,7 @@ describe("connecting Claude", () => {
     const prompts = examplePrompts();
     expect(new Set(prompts).size).toBe(prompts.length);
     expect(prompts.length).toBeGreaterThanOrEqual(4);
+    // They fill a two-column grid, so an odd one would sit alone beside an empty half.
+    expect(prompts.length % 2).toBe(0);
   });
 });

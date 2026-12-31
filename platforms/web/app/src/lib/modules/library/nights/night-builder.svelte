@@ -178,7 +178,22 @@
 <style>
   .builder {
     display: grid;
+    align-items: start;
     gap: var(--page-gap);
+  }
+
+  /* A wide screen puts the night's details beside its games; the issues and the bar run under
+     both. */
+  @media (min-width: 1024px) {
+    .builder {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    /* On a wide screen the bar's slot takes no box, so the bar itself is the grid's item. */
+    .builder > :global(:not(.section)),
+    .builder :global([data-slot="action-bar"]) {
+      grid-column: 1 / -1;
+    }
   }
 
   .builder__meta {

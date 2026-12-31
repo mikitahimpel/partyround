@@ -37,11 +37,10 @@
     margin-bottom: var(--public-section-gap);
   }
 
-  /* One column under the heading, at a reading width: beside the heading, the list left an
-     empty column under it. */
+  /* One column under the heading, as wide as the sections above it: beside the heading, the
+     list left an empty column under it, and at a reading width it stopped short of them. */
   .faq-section__list {
     display: grid;
-    max-width: var(--page-width-narrow);
     gap: var(--space-3);
   }
 </style>

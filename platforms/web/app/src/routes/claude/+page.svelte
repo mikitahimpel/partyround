@@ -110,7 +110,7 @@
     </SectionHeading>
     <ul class="claude-asks__list">
       {#each examplePrompts() as prompt (prompt)}
-        <li>“{prompt}”</li>
+        <li>{m.claude_ask_quoted({ prompt })}</li>
       {/each}
     </ul>
   </PublicSection>

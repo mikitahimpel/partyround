@@ -10,6 +10,7 @@
     faqPageSchema,
     FeatureCard,
     FeatureGrid,
+    GAMES_SECTION_ID,
     LiveRoomChip,
     ModesSection,
     PageHero,
@@ -51,7 +52,7 @@
         {m.landing_partygames_cta_create()}
         <ArrowRight />
       </Button>
-      <Button href={localeHref("/who-am-i-game-online")} size="lg" variant="outline">
+      <Button href={`#${GAMES_SECTION_ID}`} size="lg" variant="outline">
         {m.landing_partygames_cta_explore()}
       </Button>
     {/snippet}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { Alert } from "@partyround/ui/alert";
+  import { AppPage } from "$lib/components/layout";
   import { PairRoomPicker, validPairingCode } from "$lib/modules/display";
   import * as m from "$lib/paraglide/messages";
 
@@ -14,12 +15,5 @@
 {#if pairingCode}
   <PairRoomPicker {pairingCode} />
 {:else}
-  <div class="pair-invalid"><Alert variant="error">{m.display_pair_invalid()}</Alert></div>
+  <AppPage><Alert variant="error">{m.display_pair_invalid()}</Alert></AppPage>
 {/if}
-
-<style>
-  .pair-invalid {
-    width: min(100% - 2rem, 32rem);
-    margin: var(--space-10) auto;
-  }
-</style>

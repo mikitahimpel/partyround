@@ -69,3 +69,6 @@ export const landingGames = (): ReadonlyArray<LandingGame> =>
       listing: { ...copy.listing, path: game.page },
     };
   });
+
+/** The games section's anchor, for a link that jumps to it on the same page. */
+export const GAMES_SECTION_ID = "games";

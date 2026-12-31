@@ -21,7 +21,7 @@
   <title>{night ? `${night.title} · ${m.nights_title()}` : m.nights_head_title()}</title>
 </svelte:head>
 
-<AppPage width="narrow">
+<AppPage>
   <AppPageHeader
     eyebrow={m.nights_eyebrow()}
     title={night?.title ?? m.nights_title()}

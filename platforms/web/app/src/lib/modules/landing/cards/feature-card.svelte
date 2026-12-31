@@ -48,10 +48,11 @@
   }
 
   /* A short card reads as a row: the prop at the start, the text beside it. */
+  /* Facts stand side by side in a strip, so their titles line up at the top. */
   .feature-card--inline {
     grid-template-columns: var(--prop-slot-sm) minmax(0, 1fr);
     grid-template-rows: none;
-    align-items: center;
+    align-items: start;
   }
 
   .feature-card--inline .feature-card__art {

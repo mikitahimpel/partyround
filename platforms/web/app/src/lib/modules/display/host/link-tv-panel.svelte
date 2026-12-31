@@ -8,8 +8,10 @@
   } from "@partyround/client-session";
   import { Alert } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
+  import { Field } from "@partyround/ui/field";
   import { Input } from "@partyround/ui/input";
-  import { Label } from "@partyround/ui/label";
+  import { Section } from "@partyround/ui/section";
+  import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { isGuest, localeHref } from "$lib/core";
   import { buildAuthPageHref } from "$lib/modules/auth";
   import * as m from "$lib/paraglide/messages";
@@ -38,86 +40,78 @@
   }
 </script>
 
-<section class="link-tv" aria-labelledby="link-tv-title">
-  <h1 id="link-tv-title">{m.display_link_title()}</h1>
+<!-- An /app page like the others: the header's column, the title and what to do under it, and
+     the step itself on a card, its buttons at the card's foot. -->
+<AppPage>
+  <AppPageHeader
+    title={m.display_link_title()}
+    subtitle={guest || outcome === "linked" ? undefined : m.display_link_body()}
+  />
 
   {#if guest}
-    <p>{m.display_link_guest()}</p>
-    <div class="link-tv__actions">
-      <Button href={localeHref(buildAuthPageHref("/signup", returnTo))}>{m.display_link_guest_signup()}</Button>
-      <Button variant="secondary" href={localeHref(buildAuthPageHref("/login", returnTo))}>
-        {m.display_link_guest_login()}
-      </Button>
-    </div>
+    <Section footer={guestSteps}>
+      <p class="link-tv__text">{m.display_link_guest()}</p>
+    </Section>
   {:else if outcome === "linked"}
-    <Alert>{m.display_link_success()}</Alert>
-    <div class="link-tv__actions">
-      <Button href={DASHBOARD}>{m.display_link_dashboard()}</Button>
-    </div>
+    <Section footer={linkedSteps}>
+      <p class="link-tv__text">{m.display_link_success()}</p>
+    </Section>
   {:else}
-    <p>{m.display_link_body()}</p>
     {#if outcome === "codeGone"}
       <Alert variant="error">{m.display_link_code_gone()}</Alert>
     {:else if outcome === "failed"}
       <Alert variant="error">{m.display_link_failed()}</Alert>
     {/if}
-    <form class="link-tv__form" onsubmit={submit}>
-      <Label for="link-tv-code">{m.display_link_code_label()}</Label>
-      <Input
-        id="link-tv-code"
-        class="link-tv__code"
-        value={typed}
-        oninput={(event) => (typed = normalizePairingCode(event.currentTarget.value))}
-        autocomplete="off"
-        autocapitalize="characters"
-        spellcheck={false}
-        maxlength={6}
-        placeholder="ABC234"
-      />
-      <div class="link-tv__actions">
-        <Button type="submit" disabled={code === null || link.isRunning}>
-          {m.display_link_confirm()}
-        </Button>
-        <Button variant="secondary" href={DASHBOARD}>{m.display_link_cancel()}</Button>
-      </div>
+    <form id="link-tv-form" onsubmit={submit}>
+      <Section footer={linkSteps}>
+        <Field id="link-tv-code" label={m.display_link_code_label()}>
+          {#snippet children(attributes)}
+            <Input
+              {...attributes}
+              class="link-tv__code"
+              value={typed}
+              oninput={(event) => (typed = normalizePairingCode(event.currentTarget.value))}
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck={false}
+              maxlength={6}
+              placeholder="ABC234"
+            />
+          {/snippet}
+        </Field>
+      </Section>
     </form>
   {/if}
-</section>
+</AppPage>
+
+{#snippet guestSteps()}
+  <Button variant="secondary" href={localeHref(buildAuthPageHref("/login", returnTo))}>
+    {m.display_link_guest_login()}
+  </Button>
+  <Button href={localeHref(buildAuthPageHref("/signup", returnTo))}>
+    {m.display_link_guest_signup()}
+  </Button>
+{/snippet}
+
+{#snippet linkedSteps()}
+  <Button href={DASHBOARD}>{m.display_link_dashboard()}</Button>
+{/snippet}
+
+{#snippet linkSteps()}
+  <Button variant="secondary" href={DASHBOARD}>{m.display_link_cancel()}</Button>
+  <Button type="submit" disabled={code === null || link.isRunning}>
+    {m.display_link_confirm()}
+  </Button>
+{/snippet}
 
 <style>
-  .link-tv {
-    display: grid;
-    gap: var(--space-4);
-    width: min(100% - 2rem, 32rem);
-    margin: var(--space-10) auto;
-  }
-
-  h1 {
+  .link-tv__text {
     margin: 0;
-    font-size: var(--text-title-1);
-    font-weight: var(--text-title-1--font-weight);
-    text-wrap: balance;
   }
 
-  p {
-    margin: 0;
-    color: var(--color-foreground-muted);
-  }
-
-  .link-tv__form {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .link-tv__form :global(.link-tv__code) {
+  /* The code is six characters the TV shows: set like the TV sets them. */
+  form :global(.link-tv__code) {
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: var(--text-title-2);
-  }
-
-  .link-tv__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
   }
 </style>
