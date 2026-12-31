@@ -75,14 +75,15 @@
 <style>
   :global(.scoreboard.card) {
     gap: var(--space-3);
-    padding-bottom: var(--space-2);
-    box-shadow: var(--shadow-xs);
+    padding-bottom: var(--row-inset);
+    box-shadow: var(--card-elevation);
   }
 
   .scoreboard__list {
     display: grid;
     margin: 0;
-    padding: 0 var(--space-2);
+    margin-inline: var(--row-inset);
+    padding: 0;
     list-style: none;
   }
 
@@ -92,21 +93,13 @@
     align-items: center;
     gap: var(--space-3);
     min-height: var(--space-12);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--control-radius);
-  }
-
-  .scoreboard__row + .scoreboard__row {
-    box-shadow: 0 -1px 0 var(--color-border);
+    /* Text at least the card's radius from its edge: the list's inset plus this. */
+    padding: var(--space-2) calc(var(--card-radius) - var(--row-inset));
+    border-radius: var(--row-radius);
   }
 
   .scoreboard__row.is-viewer {
     background: var(--color-fill);
-    box-shadow: none;
-  }
-
-  .scoreboard__row.is-viewer + .scoreboard__row {
-    box-shadow: none;
   }
 
   .scoreboard__rank {
@@ -168,7 +161,6 @@
   @media (max-width: 639px) {
     .scoreboard__row {
       gap: var(--space-2_5);
-      padding-inline: var(--space-2);
     }
 
     .scoreboard__correct-long {

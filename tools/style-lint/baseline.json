@@ -148,13 +148,6 @@
   "platforms/web/app/src/lib/modules/game/board/phases/gifting-phase.svelte": {
     "content-sized-track": 1
   },
-  "platforms/web/app/src/lib/modules/game/core/finished-phase.svelte": {
-    "border": 1,
-    "fixed-width": 1
-  },
-  "platforms/web/app/src/lib/modules/game/core/finished/finished-ranked-list.svelte": {
-    "border": 2
-  },
   "platforms/web/app/src/lib/modules/game/core/lobby/lobby-hero.svelte": {
     "raw-spacing": 2
   },
@@ -162,7 +155,6 @@
     "raw-shadow": 2
   },
   "platforms/web/app/src/lib/modules/game/core/podium/podium-card.svelte": {
-    "border": 3,
     "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/core/presence-rail/presence-rail.svelte": {
@@ -216,7 +208,6 @@
   "platforms/web/app/src/lib/modules/game/quiz/scoreboard/scoreboard.svelte": {
     "content-sized-track": 1,
     "fixed-width": 3,
-    "raw-shadow": 1,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/submit-bar/submit-bar.svelte": {

@@ -32,27 +32,23 @@
 </ol>
 
 <style>
+  /* One column as wide as the card: a long name ends in an ellipsis instead of widening it. */
   .ranked-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     margin: 0;
-    padding: var(--space-1) 0;
+    padding: var(--space-2) var(--card-padding);
     list-style: none;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-nested-radius);
-    box-shadow: var(--shadow-xs);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-elevation);
   }
 
   .ranked-list__row {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: var(--space-11);
-    padding: 0 var(--space-4);
-  }
-
-  .ranked-list__row + .ranked-list__row {
-    border-top: 1px solid var(--color-border);
+    min-height: var(--control-height-lg);
   }
 
   .ranked-list__row.is-you .ranked-list__name {
