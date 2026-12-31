@@ -28,10 +28,26 @@ export type Card = typeof Card.Type;
 
 const Cards = Schema.Array(Card);
 
+/**
+ * The guess just made, so every screen can say how it went: who guessed, what they said and
+ * whether it was their role. A miss reveals nothing; the guess was said out loud anyway.
+ */
+export const LastGuess = Schema.Struct({
+  playerId: PlayerId,
+  guess: Schema.String,
+  isRight: Schema.Boolean,
+});
+export type LastGuess = typeof LastGuess.Type;
+
 export const WhoAmIState = Schema.TaggedUnion({
   Writing: { round: Schema.Number, cards: Cards },
-  Guessing: { round: Schema.Number, cards: Cards, turn: Schema.Number },
-  RoundOver: { round: Schema.Number, cards: Cards },
+  Guessing: {
+    round: Schema.Number,
+    cards: Cards,
+    turn: Schema.Number,
+    lastGuess: Schema.optional(LastGuess),
+  },
+  RoundOver: { round: Schema.Number, cards: Cards, lastGuess: Schema.optional(LastGuess) },
 });
 export type WhoAmIState = typeof WhoAmIState.Type;
 

@@ -20,9 +20,10 @@ import {
   unguessedCards,
 } from "./cards";
 import { dealCards, dealRoles as dealPackRoles } from "./deal";
-import type { DealtRole, WhoAmIAction, WhoAmIEvent, WhoAmIState } from "./schema";
+import type { Card, DealtRole, LastGuess, WhoAmIAction, WhoAmIEvent, WhoAmIState } from "./schema";
 
 type WhoAmITransition = Transition<WhoAmIState, WhoAmIEvent, WhoAmIAction>;
+type Guessing = Extract<WhoAmIState, { _tag: "Guessing" }>;
 
 export const MIN_PLAYERS = 2;
 
@@ -74,19 +75,31 @@ const guess = (state: WhoAmIState, playerId: string, attempt: string): WhoAmITra
   if (card.position !== state.turn) return reject("NotYourTurn", "Not your turn");
   const { name } = card.secret;
   if (normalizeName(name) !== normalizeName(attempt)) {
-    return step(state, [{ _tag: "GuessMissed", playerId }]);
+    const lastGuess = { playerId, guess: attempt, isRight: false };
+    return passTurn(state, state.cards, lastGuess, { _tag: "GuessMissed", playerId });
   }
   const secret = { ...card.secret, _tag: "Guessed" as const };
   const cards = replaceCard(state.cards, { ...card, secret });
+  const lastGuess = { playerId, guess: attempt, isRight: true };
   const guessed: WhoAmIEvent = { _tag: "RoleGuessed", playerId, name };
   if (unguessedCards(cards).length === 0) {
-    return step({ _tag: "RoundOver", round: state.round, cards }, [
+    return step({ _tag: "RoundOver", round: state.round, cards, lastGuess }, [
       guessed,
       { _tag: "RoundEnded", round: state.round },
     ]);
   }
+  return passTurn(state, cards, lastGuess, guessed);
+};
+
+// Right or wrong, a guess ends the turn; the last player left keeps guessing until they get it.
+const passTurn = (
+  state: Guessing,
+  cards: ReadonlyArray<Card>,
+  lastGuess: LastGuess,
+  outcome: WhoAmIEvent,
+): WhoAmITransition => {
   const turn = nextTurn(cards, state.turn);
-  return step({ ...state, cards, turn }, [guessed, { _tag: "TurnPassed", turn }]);
+  return step({ ...state, cards, turn, lastGuess }, [outcome, { _tag: "TurnPassed", turn }]);
 };
 
 const nextRound = (state: WhoAmIState, context: GameContext): WhoAmITransition => {

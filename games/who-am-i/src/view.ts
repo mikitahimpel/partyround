@@ -1,7 +1,10 @@
 import { Schema } from "effect";
 import { Role } from "@partyround/schema";
 import { isGuessed, isWritten } from "./cards";
-import { WhoAmIState, type Card } from "./schema";
+import { LastGuess, WhoAmIState, type Card } from "./schema";
+
+const withLastGuess = (lastGuess: LastGuess | undefined) =>
+  lastGuess === undefined ? {} : { lastGuess };
 
 const Roles = Schema.Array(Role);
 
@@ -12,8 +15,13 @@ export type WritingRole = typeof WritingRole.Type;
 
 export const WhoAmIView = Schema.TaggedUnion({
   Writing: { round: Schema.Number, roles: Schema.Array(WritingRole) },
-  Guessing: { round: Schema.Number, roles: Roles, turn: Schema.Number },
-  RoundOver: { round: Schema.Number, roles: Roles },
+  Guessing: {
+    round: Schema.Number,
+    roles: Roles,
+    turn: Schema.Number,
+    lastGuess: Schema.optional(LastGuess),
+  },
+  RoundOver: { round: Schema.Number, roles: Roles, lastGuess: Schema.optional(LastGuess) },
 });
 export type WhoAmIView = typeof WhoAmIView.Type;
 
@@ -53,16 +61,18 @@ const project = (state: WhoAmIState, isVisible: CardVisibility): WhoAmIView => {
       round,
       roles: cards.map((card) => toWritingRole(round, card, isVisible(card))),
     }),
-    Guessing: ({ round, cards, turn }) => ({
+    Guessing: ({ round, cards, turn, lastGuess }) => ({
       _tag: "Guessing" as const,
       round,
       turn,
       roles: roles(cards, round),
+      ...withLastGuess(lastGuess),
     }),
-    RoundOver: ({ round, cards }) => ({
+    RoundOver: ({ round, cards, lastGuess }) => ({
       _tag: "RoundOver" as const,
       round,
       roles: cards.map((card) => toRole(round, card, true)),
+      ...withLastGuess(lastGuess),
     }),
   });
 };

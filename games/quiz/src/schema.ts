@@ -20,14 +20,33 @@ export const Board = Schema.Struct({
 });
 export type Board = typeof Board.Type;
 
+/** A player's points and right answers from the rounds already played. */
+export const KeptScore = Schema.Struct({
+  playerId: Schema.String,
+  points: Schema.Number,
+  correct: Schema.Number,
+});
+export type KeptScore = typeof KeptScore.Type;
+
+/**
+ * The rounds already played, which a new round clears from the state: how many questions they
+ * had and what each player scored. A game's standings are these plus the current round.
+ */
+export const Earlier = Schema.Struct({
+  questions: Schema.Number,
+  scores: Schema.Array(KeptScore),
+});
+export type Earlier = typeof Earlier.Type;
+
 export const QuizState = Schema.TaggedUnion({
-  Planning: { round: Schema.Number, teams: Teams },
+  Planning: { round: Schema.Number, teams: Teams, earlier: Schema.optional(Earlier) },
   Choosing: {
     round: Schema.Number,
     teams: Teams,
     questions: Questions,
     answers: Answers,
     board: Board,
+    earlier: Schema.optional(Earlier),
   },
   Answering: {
     round: Schema.Number,
@@ -36,6 +55,7 @@ export const QuizState = Schema.TaggedUnion({
     answers: Answers,
     index: Schema.Number,
     board: Schema.optional(Board),
+    earlier: Schema.optional(Earlier),
   },
   // The question at `index` is closed and its answer shown, until the host moves on.
   Revealed: {
@@ -45,6 +65,7 @@ export const QuizState = Schema.TaggedUnion({
     answers: Answers,
     index: Schema.Number,
     board: Schema.optional(Board),
+    earlier: Schema.optional(Earlier),
   },
   RoundOver: {
     round: Schema.Number,
@@ -52,6 +73,7 @@ export const QuizState = Schema.TaggedUnion({
     questions: Questions,
     answers: Answers,
     board: Schema.optional(Board),
+    earlier: Schema.optional(Earlier),
   },
 });
 export type QuizState = typeof QuizState.Type;

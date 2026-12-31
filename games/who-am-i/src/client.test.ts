@@ -51,4 +51,24 @@ describe("who am i client projection", () => {
     expect(model.turnRole?.createdTo).toBe("ana");
     expect(model.isMyTurn).toBe(true);
   });
+
+  it("says who guessed what and how it went, with their name", () => {
+    const seats = [
+      { playerId: "ben", name: "Ben", role: "guest", presence: "online", readiness: "ready" },
+    ] as const;
+    const view = {
+      _tag: "Guessing",
+      round: 1,
+      turn: 0,
+      roles: [role("ana", "ben", 1, "Frida"), role("ben", "ana", 0, null)],
+      lastGuess: { playerId: "ben", guess: "Napoleon", isRight: false },
+    } as const;
+    expect(projectWhoAmIClient(view, { viewer: "ana", seats }).lastGuess).toEqual({
+      playerId: "ben",
+      playerName: "Ben",
+      guess: "Napoleon",
+      isRight: false,
+      isMine: false,
+    });
+  });
 });

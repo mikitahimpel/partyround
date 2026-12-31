@@ -21,8 +21,15 @@ import {
   stageOf,
 } from "./board";
 import { closedQuestion, openQuestion, revealQuestion, timeUp } from "./reveal";
-import { scoreAnswer, teamScores } from "./scoring";
-import { QuizEvent, QuizState, type Board, type QuizAction, type SubmitAnswer } from "./schema";
+import { keepRound, scoreAnswer, teamScores } from "./scoring";
+import {
+  QuizEvent,
+  QuizState,
+  type Board,
+  type Earlier,
+  type QuizAction,
+  type SubmitAnswer,
+} from "./schema";
 
 type QuizTransition = Transition<QuizState, QuizEvent, QuizAction>;
 type Answering = Extract<QuizState, { _tag: "Answering" }>;
@@ -30,8 +37,13 @@ type Choosing = Extract<QuizState, { _tag: "Choosing" }>;
 
 export const MIN_PLAYERS = 2;
 
-export const planRound = (round: number, teams: ReadonlyArray<QuizTeam>): QuizState =>
-  QuizState.cases.Planning.make({ round, teams });
+const withEarlier = (earlier: Earlier | undefined) => (earlier === undefined ? {} : { earlier });
+
+export const planRound = (
+  round: number,
+  teams: ReadonlyArray<QuizTeam>,
+  earlier?: Earlier,
+): QuizState => QuizState.cases.Planning.make({ round, teams, ...withEarlier(earlier) });
 
 const hostOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
   isHost(actor) ? run() : reject("NotHost", "Only the host can do this");
@@ -62,6 +74,7 @@ const startBoard = (
     questions: placeOnBoard(questions),
     answers: [],
     board: { chooser: sides[0] ?? "", played: [] },
+    ...withEarlier(state.earlier),
   });
 };
 
@@ -80,6 +93,7 @@ const configure = (
     questions: placeQuestions(questions, state.round),
     answers: [],
     index: 0,
+    ...withEarlier(state.earlier),
   });
   return openQuestion(answering, [started], context);
 };
@@ -228,7 +242,8 @@ const nextQuestion = (state: QuizState, context: GameContext): QuizTransition =>
 const timerOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
   actor._tag === "Timer" ? run() : reject("Invalid", "Only the question's clock runs out");
 
-// A board pack with a pack round still to play goes on to it; otherwise the host plans anew.
+// A board pack with a pack round still to play goes on to it, its answers still counting. Otherwise
+// the host plans anew and the finished round's points are kept in `earlier`.
 const nextRound = (state: QuizState): QuizTransition => {
   if (state._tag !== "RoundOver") return reject("WrongPhase", "The round is still running");
   const round = state.round + 1;
@@ -237,7 +252,8 @@ const nextRound = (state: QuizState): QuizTransition => {
   if (board !== undefined && currentStage(state.questions, board.played) !== undefined) {
     return step(QuizState.cases.Choosing.make({ ...rest, round, board }), [started]);
   }
-  return step(planRound(round, state.teams), [started]);
+  const earlier = keepRound(state.earlier, state.questions, state.answers);
+  return step(planRound(round, state.teams, earlier), [started]);
 };
 
 export const transition = (

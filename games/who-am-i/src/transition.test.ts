@@ -85,12 +85,46 @@ describe("Who Am I transition", () => {
     expect(state).toMatchObject({ _tag: "Guessing", turn: 0 });
   });
 
-  it("keeps the turn on a missed guess and reports it", () => {
+  it("passes the turn on a missed guess and says what was guessed", () => {
     const state = guessing();
     const holder = holderOnTurn(state);
     const step = Result.getOrThrow(apply(state, holder, { _tag: "Guess", guess: "Wrong" }));
-    expect(step.state).toEqual(state);
-    expect(step.events).toEqual([{ _tag: "GuessMissed", playerId: holder }]);
+    expect(step.state).toMatchObject({
+      _tag: "Guessing",
+      turn: 1,
+      lastGuess: { playerId: holder, guess: "Wrong", isRight: false },
+    });
+    expect(step.events).toEqual([
+      { _tag: "GuessMissed", playerId: holder },
+      { _tag: "TurnPassed", turn: 1 },
+    ]);
+  });
+
+  it("says a right guess was right as the turn passes on", () => {
+    const state = guessing();
+    const holder = holderOnTurn(state);
+    const card = state.cards.find((candidate) => candidate.holder === holder);
+    const guess = roleNameFor(card?.author ?? "");
+    expect(applyOk(state, holder, { _tag: "Guess", guess })).toMatchObject({
+      turn: 1,
+      lastGuess: { playerId: holder, guess, isRight: true },
+    });
+  });
+
+  it("gives the last player left another go after a miss", () => {
+    const state = PLAYERS.slice(0, 2).reduce<WhoAmIState>((current) => {
+      if (current._tag !== "Guessing") return current;
+      const card = current.cards.find((candidate) => candidate.position === current.turn);
+      return applyOk(current, card?.holder ?? "", {
+        _tag: "Guess",
+        guess: roleNameFor(card?.author ?? ""),
+      });
+    }, guessing());
+    const holder = holderOnTurn(state);
+    expect(applyOk(state, holder, { _tag: "Guess", guess: "Wrong" })).toMatchObject({
+      turn: 2,
+      lastGuess: { playerId: holder, isRight: false },
+    });
   });
 
   it("refuses a guess out of turn", () => {
