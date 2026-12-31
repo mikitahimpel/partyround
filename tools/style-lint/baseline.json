@@ -376,9 +376,6 @@
     "content-sized-track": 1,
     "fixed-width": 1
   },
-  "platforms/web/app/src/lib/modules/room/room-row/room-row-skeleton.svelte": {
-    "content-sized-track": 1
-  },
   "platforms/web/app/src/lib/modules/room/room-row/room-row.svelte": {
     "fixed-width": 1,
     "raw-size": 1
