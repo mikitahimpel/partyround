@@ -53,12 +53,23 @@
     padding: 0 var(--page-gutter) var(--space-16);
   }
 
-  /* The room's header docks under the app's while the stage scrolls, a panel of the same
-     material, so the two never slide over each other. */
+  /* The room's header docks under the app's while the stage scrolls, both solid, so the two
+     never slide over each other. The gap between them is filled with the page's colour too, so
+     the stage never shows through a strip between the bars. */
   .room-page__band {
     position: sticky;
     z-index: 20;
     top: calc(var(--app-header-height, 0px) + var(--space-2));
+  }
+
+  .room-page__band::before {
+    position: absolute;
+    right: calc(-1 * var(--space-3));
+    bottom: 100%;
+    left: calc(-1 * var(--space-3));
+    height: var(--space-2);
+    background: var(--color-background);
+    content: "";
   }
 
   .room-stage {

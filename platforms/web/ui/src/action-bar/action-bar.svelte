@@ -104,9 +104,9 @@
     padding: var(--action-bar-padding) var(--action-bar-padding) var(--action-bar-padding)
       var(--action-bar-padding-leading);
     border-radius: var(--action-bar-radius);
-    background: var(--material-bar);
-    -webkit-backdrop-filter: var(--material-blur);
-    backdrop-filter: var(--material-blur);
+    /* Opaque: docked over a form on a phone, a translucent bar let the fields show through its
+       buttons where the browser draws no blur (Telegram). */
+    background: var(--color-background);
     box-shadow: var(--shadow-md);
   }
   /* With nothing to say it hugs its buttons at the trailing edge (a phone docks it instead). */
@@ -124,13 +124,6 @@
     --btn-height: var(--control-height-md);
     padding: 0 var(--space-5);
     font-size: var(--text-body);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .action-bar {
-      background: var(--color-surface-raised);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
   }
   .action-bar__secondary {
     display: flex;
