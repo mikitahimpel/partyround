@@ -145,9 +145,6 @@
   "platforms/web/app/src/lib/modules/game/board/parts/buzzer.svelte": {
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/game/board/phases/gifting-phase.svelte": {
-    "content-sized-track": 1
-  },
   "platforms/web/app/src/lib/modules/game/core/lobby/lobby-hero.svelte": {
     "raw-spacing": 2
   },

@@ -78,9 +78,48 @@
     background: var(--color-success);
   }
 
-  .buzzer:disabled,
-  p.buzzer {
+  .buzzer:disabled {
     cursor: default;
+  }
+
+  /* Where the player stands, once the buzzer can't be pressed, is a line of text with a dot in
+     the state's colour: nothing about it looks like the button it replaced. */
+  p.buzzer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    min-height: 0;
+    padding: 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-title-3);
+    font-weight: var(--font-weight-semibold);
+    background: none;
+    border-radius: 0;
+    cursor: default;
+  }
+
+  p.buzzer::before {
+    flex: none;
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--pill-radius);
+    background: var(--color-foreground-subtle);
+    content: "";
+  }
+
+  p.buzzer.is-answering,
+  p.buzzer.is-early,
+  p.buzzer.is-spent {
+    background: none;
+  }
+
+  p.buzzer.is-answering {
+    color: var(--color-foreground);
+  }
+
+  p.buzzer.is-answering::before {
+    background: var(--color-success);
   }
 
   @media (prefers-reduced-motion: reduce) {

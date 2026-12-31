@@ -23,7 +23,10 @@
 
   const title = $derived.by(() => {
     const stage = model.stage;
-    if (stage._tag === "Reading") return m.game_board_reading();
+    if (stage._tag === "Reading") {
+      // The host is the one reading: their title says what to do, not what they are doing.
+      return model.role === "host" ? m.game_board_reading_host() : m.game_board_reading();
+    }
     if (stage._tag === "Open") return m.game_board_open();
     if (stage._tag === "Answering") {
       return m.game_board_answering({ name: stage.responder.name, stake: stage.stake });
@@ -47,6 +50,17 @@
     onAction(boardActions.reveal());
   }
 
+  // Skipping loses the question for good, so the host confirms in the system dialog.
+  function skip() {
+    if (!window.confirm(m.game_board_skip_confirm())) return;
+    reveal();
+  }
+
+  // The bar of the reading countdown spans the time left when the question appeared.
+  const readingWindowMs = $derived(
+    model.stage._tag === "Reading" ? Math.max(model.stage.opensAt - Date.now(), 1) : 1,
+  );
+
   function goOn() {
     haptic("commit");
     onAction(boardActions.continue());
@@ -55,7 +69,14 @@
 
 <PhaseFrame {title} isHost={model.role === "host"} scores={model.scores}>
   {#snippet aside()}
-    {#if model.stage._tag === "Open"}
+    {#if model.stage._tag === "Reading"}
+      <!-- The buzzers open by themselves when the reading time is up: the host just reads. -->
+      <Countdown
+        deadline={model.stage.opensAt}
+        windowMs={readingWindowMs}
+        label={m.game_board_buzzers_open_in()}
+      />
+    {:else if model.stage._tag === "Open"}
       <Countdown
         deadline={model.stage.closesAt}
         windowMs={BUZZ_WINDOW_MS}
@@ -90,9 +111,15 @@
         <Check />
         {m.game_board_correct()}
       </Button>
-    {:else if model.canReveal}
+    {:else if model.canReveal && model.stage._tag === "Unanswered"}
+      <!-- Revealing is the next step only once nobody answered in time. -->
       <Button disabled={isSending} onclick={reveal}>
         {m.game_board_reveal()}
+      </Button>
+    {:else if model.canReveal}
+      <!-- While the question is read or open, revealing would skip it: a quiet, confirmed step. -->
+      <Button variant="secondary" disabled={isSending} onclick={skip}>
+        {m.game_board_skip()}
       </Button>
     {:else if model.canContinue}
       <Button size="lg" disabled={isSending} onclick={goOn}>{m.game_board_continue()}</Button>
