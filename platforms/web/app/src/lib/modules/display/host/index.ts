@@ -5,3 +5,4 @@ export { default as PairRoomPicker } from "./pair-room-picker.svelte";
 export { normalizePairingCode, validPairingCode } from "./pairing-code";
 export { default as LinkTvPanel } from "./link-tv-panel.svelte";
 export { linkOutcomeOf, type LinkOutcome } from "./link-outcome";
+export { default as PairCodeEntry } from "./pair-code-entry.svelte";
