@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { provideHeaderActions } from "@partyround/ui/action-bar";
 
   type Props = {
     class?: string;
@@ -7,6 +8,9 @@
   };
 
   let { class: className, children }: Props = $props();
+
+  // A long form's ActionBar lends its steps to this page's header on a wide screen.
+  provideHeaderActions();
 </script>
 
 <!-- Every page under /app sits in this one column, the header's: one width, one gutter, one top
@@ -28,5 +32,12 @@
 
   .app-page:has(:global([data-slot="action-bar"])) {
     padding-bottom: 0;
+  }
+
+  /* A long form's bar is in the header on a wide screen, so the page keeps its own inset. */
+  @media (min-width: 480px) {
+    .app-page:has(:global(.action-bar-slot.is-lifted)) {
+      padding-bottom: var(--page-bottom);
+    }
   }
 </style>

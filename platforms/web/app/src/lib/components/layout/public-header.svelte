@@ -52,20 +52,30 @@
 </header>
 
 <style>
+  /* One height in every state: nothing about its box changes on scroll, and the solid page
+     colour stands behind it. A translucent bar showed the hero title through the buttons on
+     iPhone (Telegram's in-app browser often draws no backdrop blur), and animating the material
+     made it jump while the browser's toolbar collapsed. */
   .public-header {
     position: sticky;
-    top: 0;
+    top: var(--safe-top);
     z-index: 40;
-    padding-top: var(--safe-top);
-    background: var(--material-bar);
-    box-shadow: var(--chrome-shadow);
-    -webkit-backdrop-filter: var(--material-blur);
-    backdrop-filter: var(--material-blur);
+    background: var(--color-background);
   }
 
-  /* Clear while the page is at its top; the bar material and a soft shadow once content passes
-     under it, over the first few pixels of scroll. A browser without scroll timelines keeps the
-     material, so the header never loses its backing. */
+  /* The strip above it, under the status bar when the page runs edge to edge, is the same
+     colour, so content scrolling up never shows there either. */
+  .public-header::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: var(--safe-top);
+    background: var(--color-background);
+    content: "";
+  }
+
+  /* Only the shadow follows the scroll: it paints below the bar and moves nothing. */
   @supports (animation-timeline: scroll()) {
     .public-header {
       animation: public-header-scrolled linear both;
@@ -75,24 +85,11 @@
 
     @keyframes public-header-scrolled {
       from {
-        background: transparent;
         box-shadow: none;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
       }
       to {
-        background: var(--material-bar);
         box-shadow: var(--chrome-shadow);
-        -webkit-backdrop-filter: var(--material-blur);
-        backdrop-filter: var(--material-blur);
       }
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .public-header {
-      background: var(--color-background);
-      backdrop-filter: none;
     }
   }
 
