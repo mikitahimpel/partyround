@@ -10,6 +10,7 @@ import bidPaddle from "@partyround/display-model/assets/props/bid-paddle.webp";
 import foreheadCard from "@partyround/display-model/assets/props/forehead-card.webp";
 import phoneTv from "@partyround/display-model/assets/props/phone-tv.webp";
 import keypadDoor from "@partyround/display-model/assets/props/keypad-door.webp";
+import scoredCard from "@partyround/display-model/assets/props/scored-card.webp";
 import gameRoomHero from "@partyround/display-model/assets/props/game-room-hero.webp";
 import hostPassStage from "@partyround/display-model/assets/props/host-pass-stage-cutout.webp";
 import inviteCodeTile from "@partyround/display-model/assets/props/invite-code-tile.webp";
@@ -42,4 +43,5 @@ export const propImages: Readonly<Record<PropName, ImageSourcePropType>> = {
   "forehead-card": foreheadCard,
   "phone-tv": phoneTv,
   "keypad-door": keypadDoor,
+  "scored-card": scoredCard,
 };

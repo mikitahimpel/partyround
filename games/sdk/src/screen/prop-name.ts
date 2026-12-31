@@ -16,4 +16,5 @@ export type PropName =
   | "bid-paddle"
   | "forehead-card"
   | "phone-tv"
-  | "keypad-door";
+  | "keypad-door"
+  | "scored-card";

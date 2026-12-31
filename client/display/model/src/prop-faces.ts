@@ -74,6 +74,7 @@ export const propShapes: Readonly<Record<PropName, PropShape>> = {
   "forehead-card": shape(756, 638),
   "phone-tv": shape(746, 684),
   "keypad-door": shape(658, 792),
+  "scored-card": shape(674, 718),
 };
 
 export interface Size {
