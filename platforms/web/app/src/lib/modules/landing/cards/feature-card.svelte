@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { Prop, type PropName } from "$lib/components/prop";
 
   type Props = {
     /** A prop cut out on a transparent ground, so it stands on the card itself. */
-    image: string;
-    webpImage?: string;
+    prop: PropName;
     title: string;
     /** `row` (the default) puts the picture beside the text on a phone, so a prop never takes a
      whole screen; `stack` keeps a detailed scene full width; `inline` keeps the picture beside
@@ -13,16 +13,11 @@
     children: Snippet;
   };
 
-  let { image, webpImage, title, layout = "row", children }: Props = $props();
+  let { prop, title, layout = "row", children }: Props = $props();
 </script>
 
 <article class={["feature-card", `feature-card--${layout}`]} data-reveal>
-  <picture class="feature-card__art" aria-hidden="true">
-    {#if webpImage}
-      <source srcset={webpImage} type="image/webp" />
-    {/if}
-    <img src={image} alt="" loading="lazy" decoding="async" width="1024" height="1024" />
-  </picture>
+  <div class="feature-card__art"><Prop name={prop} /></div>
   <div class="feature-card__text">
     <h3>{title}</h3>
     <p>{@render children()}</p>
@@ -40,17 +35,10 @@
     box-shadow: var(--card-elevation);
   }
 
-  /* The props are square renders with air around them; 16:10 crops that air, not the prop. */
+  /* Every card of a row has the same prop slot, so their props share one size and one floor. */
   .feature-card__art {
-    display: block;
-    aspect-ratio: 16 / 10;
-  }
-
-  .feature-card__art img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    --prop-slot: var(--prop-slot-lg);
+    display: grid;
   }
 
   .feature-card__text {
@@ -61,24 +49,24 @@
 
   /* A short card reads as a row: the prop at the start, the text beside it. */
   .feature-card--inline {
-    grid-template-columns: var(--space-20) minmax(0, 1fr);
+    grid-template-columns: var(--prop-slot-sm) minmax(0, 1fr);
     grid-template-rows: none;
     align-items: center;
   }
 
   .feature-card--inline .feature-card__art {
-    aspect-ratio: 1;
+    --prop-slot: var(--prop-slot-sm);
   }
 
   @media (max-width: 639px) {
     .feature-card--row {
-      grid-template-columns: var(--space-24) minmax(0, 1fr);
+      grid-template-columns: var(--prop-slot-md) minmax(0, 1fr);
       grid-template-rows: none;
       align-items: center;
     }
 
     .feature-card--row .feature-card__art {
-      aspect-ratio: 1;
+      --prop-slot: var(--prop-slot-md);
     }
   }
 

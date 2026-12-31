@@ -10,6 +10,8 @@
     CtaBand,
     gameListSchema,
     HowItPlaysSection,
+    type HowItPlaysStep,
+    type ProofPoint,
     LiveRoomChip,
     MadeForSection,
     landingGames,
@@ -48,45 +50,39 @@
     gameListSchema(page.url.origin, m.landing_home_schema_itemlist_name(), gamePages),
   ]);
 
-  const proofPoints = $derived([
+  const proofPoints: ReadonlyArray<ProofPoint> = $derived([
     {
       value: m.landing_home_proof_1_value(),
       label: m.landing_home_proof_1_label(),
-      image: "/images/props/lobby-invite-stage.png",
-      webpImage: "/images/props/lobby-invite-stage.webp",
+      prop: "lobby-invite-stage",
     },
     {
       value: m.landing_home_proof_2_value(),
       label: m.landing_home_proof_2_label({ name: boardName() }),
-      image: "/images/props/game-props-collage.png",
-      webpImage: "/images/props/game-props-collage.webp",
+      prop: "game-props-collage",
     },
     {
       value: m.landing_home_proof_3_value(),
       label: m.landing_home_proof_3_label(),
-      image: "/images/props/mystery-role-token.png",
-      webpImage: "/images/props/mystery-role-token.webp",
+      prop: "mystery-role-token",
     },
   ]);
 
-  const steps = $derived([
+  const steps: ReadonlyArray<HowItPlaysStep> = $derived([
     {
       title: m.landing_home_how_step_1_title(),
       copy: m.landing_home_how_step_1_copy(),
-      image: "/images/props/landing-how-open-room.png",
-      webpImage: "/images/props/landing-how-open-room.webp",
+      prop: "landing-how-open-room",
     },
     {
       title: m.landing_home_how_step_2_title(),
       copy: m.landing_home_how_step_2_copy(),
-      image: "/images/props/landing-how-gather-seats.png",
-      webpImage: "/images/props/landing-how-gather-seats.webp",
+      prop: "landing-how-gather-seats",
     },
     {
       title: m.landing_home_how_step_3_title(),
       copy: m.landing_home_how_step_3_copy(),
-      image: "/images/props/landing-how-run-round.png",
-      webpImage: "/images/props/landing-how-run-round.webp",
+      prop: "landing-how-run-round",
     },
   ]);
 </script>
@@ -148,10 +144,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artSrc="/images/props/invite-code-tile-cutout.png"
-    artWebpSrc="/images/props/invite-code-tile-cutout.webp"
-    artWidth="914"
-    artHeight="680"
+    artProp="invite-code-tile-cutout"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

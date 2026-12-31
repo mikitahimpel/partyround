@@ -9,6 +9,7 @@
     FaqSection,
     faqPageSchema,
     HowItPlaysSection,
+    type HowItPlaysStep,
     LiveRoomChip,
     PageHero,
     RulesSection,
@@ -29,22 +30,21 @@
     { question: m.landing_quiz_faq_q3(), answer: m.landing_quiz_faq_a3() },
   ]);
 
-  const steps = $derived([
+  const steps: ReadonlyArray<HowItPlaysStep> = $derived([
     {
       title: m.landing_quiz_feature1_title(),
       copy: m.landing_quiz_feature1_copy(),
-      image: "/images/props/question-card-stack.png",
-      webpImage: "/images/props/question-card-stack.webp",
+      prop: "question-card-stack",
     },
     {
       title: m.landing_quiz_feature2_title(),
       copy: m.landing_quiz_feature2_copy(),
-      image: "/images/props/lobby-invite-stage.png",
+      prop: "lobby-invite-stage",
     },
     {
       title: m.landing_quiz_feature3_title(),
       copy: m.landing_quiz_feature3_copy(),
-      image: "/images/props/quiz-podium-stage-cutout.png",
+      prop: "quiz-podium-stage-cutout",
     },
   ]);
 
@@ -105,10 +105,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artSrc="/images/props/invite-code-tile-cutout.png"
-    artWebpSrc="/images/props/invite-code-tile-cutout.webp"
-    artWidth="914"
-    artHeight="680"
+    artProp="invite-code-tile-cutout"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

@@ -69,10 +69,10 @@
   </PageHero>
 
   <FeatureGrid>
-    <FeatureCard image="/images/props/invite-code-tile.png" webpImage="/images/props/invite-code-tile.webp" title={m.landing_partygames_feature1_title()}>
+    <FeatureCard prop="invite-code-tile" title={m.landing_partygames_feature1_title()}>
       {m.landing_partygames_feature1_copy()}
     </FeatureCard>
-    <FeatureCard image="/images/props/mystery-role-token.png" webpImage="/images/props/mystery-role-token.webp" title={m.landing_partygames_feature2_title()}>
+    <FeatureCard prop="mystery-role-token" title={m.landing_partygames_feature2_title()}>
       {m.landing_partygames_feature2_copy_before()}
       <a href={localeHref("/who-am-i-game-online")}>{m.landing_partygames_feature2_link_whoami()}</a
       >{m.landing_partygames_feature2_copy_middle()}
@@ -81,7 +81,7 @@
       <a href={localeHref("/category-quiz-game")}>{m.landing_partygames_feature2_link_board({ name: boardName() })}</a
       >{m.landing_partygames_feature2_copy_after()}
     </FeatureCard>
-    <FeatureCard image="/images/props/player-name-token.png" webpImage="/images/props/player-name-token.webp" title={m.landing_partygames_feature3_title()}>
+    <FeatureCard prop="player-name-token" title={m.landing_partygames_feature3_title()}>
       {m.landing_partygames_feature3_copy()}
     </FeatureCard>
   </FeatureGrid>
@@ -102,10 +102,7 @@
     kicker={m.landing_partygames_cta_band_kicker()}
     title={m.landing_partygames_cta_band_title()}
     copy={m.landing_partygames_cta_band_copy()}
-    artSrc="/images/props/invite-code-tile-cutout.png"
-    artWebpSrc="/images/props/invite-code-tile-cutout.webp"
-    artWidth="914"
-    artHeight="680"
+    artProp="invite-code-tile-cutout"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

@@ -39,6 +39,11 @@ Submodule paths are allowed — each submodule has its own `index.ts`:
 - `$lib/components/mark` — `Mark`, a game's enamel token or the PartyRound logo (SVGs in
   `static/images/marks`, built by `client/display/model/scripts/build-marks.sh`); game colours
   are the `--color-game-<id>*` tokens
+- `$lib/components/prop` — `Prop`, a 3D prop from `static/images/props` in a slot of a fixed
+  height (`--prop-slot-sm|md|lg|xl`), drawn to the same area whatever its proportions and stood
+  on the slot's floor. Every prop picture goes through it. After adding or replacing a prop run
+  `scripts/build-props.sh` (trims it, writes the WebP and `prop-sizes.ts`); which prop goes
+  where is planned in `docs/props.md`
 - `$lib/components/delayed-loading` — `DelayedLoading`, which holds a loading state back for
   `LOADING_REVEAL_DELAY_MS` so a fast load never flashes it; wrap every skeleton or
   `LoadingState` a page shows while its query is still `Initial`

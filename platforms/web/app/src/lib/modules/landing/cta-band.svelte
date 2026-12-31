@@ -1,19 +1,17 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { PublicKicker, PublicSection } from "$lib/components/layout";
+  import { Prop, type PropName } from "$lib/components/prop";
 
   type Props = {
     kicker: string;
     title: string;
     copy?: string;
-    artSrc?: string;
-    artWebpSrc?: string;
-    artWidth?: number | string;
-    artHeight?: number | string;
+    artProp?: PropName;
     actions: Snippet;
   };
 
-  let { kicker, title, copy, artSrc, artWebpSrc, artWidth, artHeight, actions }: Props = $props();
+  let { kicker, title, copy, artProp, actions }: Props = $props();
 </script>
 
 <PublicSection class="cta-band" labelledby="cta-band-title">
@@ -28,22 +26,8 @@
         {@render actions()}
       </div>
     </div>
-    {#if artSrc}
-      <div class="cta-band__art" aria-hidden="true">
-        <picture>
-          {#if artWebpSrc}
-            <source srcset={artWebpSrc} type="image/webp" />
-          {/if}
-          <img
-            src={artSrc}
-            alt=""
-            width={artWidth}
-            height={artHeight}
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      </div>
+    {#if artProp}
+      <div class="cta-band__art"><Prop name={artProp} size="xl" /></div>
     {/if}
   </div>
 </PublicSection>
@@ -90,6 +74,7 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-body-lg);
     line-height: var(--leading-relaxed);
+    text-wrap: pretty;
   }
 
   .cta-band__actions {
@@ -108,14 +93,6 @@
   @media (min-width: 900px) {
     .cta-band__art {
       display: grid;
-      place-items: center;
     }
-  }
-
-  .cta-band__art img {
-    display: block;
-    width: 100%;
-    max-width: 22rem;
-    height: auto;
   }
 </style>
