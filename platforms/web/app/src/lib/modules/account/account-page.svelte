@@ -4,11 +4,12 @@
   import { page } from "$app/state";
   import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
   import { accountSignInAtom } from "@partyround/client-session";
-  import { Alert, LoadingState } from "@partyround/ui/alert";
+  import { Alert } from "@partyround/ui/alert";
   import { Button } from "@partyround/ui/button";
-  import { AppPage, AppPageHeader } from "$lib/components/layout";
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import * as m from "$lib/paraglide/messages";
+  import AccountLayout from "./account-layout.svelte";
+  import AccountSkeleton from "./account-skeleton.svelte";
   import { accountViewOf } from "./account-view";
   import EmailCard from "./email-card.svelte";
   import { linkOutcomeOf, type LinkOutcome } from "./link-return";
@@ -52,46 +53,35 @@
   );
 </script>
 
-<AppPage>
-  <div class="account">
-    <AppPageHeader title={m.account_title()} subtitle={m.account_subtitle()} />
+<AccountLayout>
+  {#if shownNotice}
+    <Alert variant={shownNotice.kind === "error" ? "error" : "default"}>{shownNotice.text}</Alert>
+  {/if}
 
-    {#if shownNotice}
-      <Alert variant={shownNotice.kind === "error" ? "error" : "default"}>{shownNotice.text}</Alert>
-    {/if}
-
-    {#if view}
-      <SignInMethodsCard {view} onNotice={(next) => (notice = next)} />
-      <EmailCard {view} onNotice={(next) => (notice = next)} />
-    {:else if AsyncResult.isFailure(signIn.current)}
-      <Alert variant="error">
-        <div class="account__failed">
-          <span>{m.account_load_error()}</span>
-          <Button
-            variant="secondary"
-            size="sm"
-            onclick={() => registry.refresh(accountSignInAtom)}
-          >
-            {m.account_retry()}
-          </Button>
-        </div>
-      </Alert>
-    {:else}
-      <DelayedLoading>
-        <LoadingState>{m.account_loading()}</LoadingState>
-      </DelayedLoading>
-    {/if}
-  </div>
-</AppPage>
+  {#if view}
+    <SignInMethodsCard {view} onNotice={(next) => (notice = next)} />
+    <EmailCard {view} onNotice={(next) => (notice = next)} />
+  {:else if AsyncResult.isFailure(signIn.current)}
+    <Alert variant="error">
+      <div class="account__failed">
+        <span>{m.account_load_error()}</span>
+        <Button
+          variant="secondary"
+          size="sm"
+          onclick={() => registry.refresh(accountSignInAtom)}
+        >
+          {m.account_retry()}
+        </Button>
+      </div>
+    </Alert>
+  {:else}
+    <DelayedLoading>
+      <AccountSkeleton />
+    </DelayedLoading>
+  {/if}
+</AccountLayout>
 
 <style>
-  .account {
-    display: grid;
-    gap: var(--page-gap);
-    width: 100%;
-    max-width: 40rem;
-  }
-
   .account__failed {
     display: flex;
     flex-wrap: wrap;

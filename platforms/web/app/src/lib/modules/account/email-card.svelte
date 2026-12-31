@@ -1,12 +1,14 @@
 <script lang="ts">
   import { Exit } from "effect";
-  import { Check, Mail } from "@lucide/svelte";
+  import { AtSign, Mail } from "@lucide/svelte";
   import { useAtomAction } from "@partyround/atom-svelte";
   import { sendVerificationEmailAtom } from "@partyround/client-session";
-  import { Row, RowList } from "@partyround/ui/row";
+  import { Badge } from "@partyround/ui/badge";
   import { Button } from "@partyround/ui/button";
+  import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
   import * as m from "$lib/paraglide/messages";
+  import AccountNote from "./account-note.svelte";
   import type { AccountView } from "./account-view";
 
   type Props = {
@@ -31,43 +33,31 @@
   }
 </script>
 
-<Section title={m.account_email_title()}>
+<Section title={m.account_email_title()} footer={view.canConfirmEmail ? sendStep : undefined}>
   {#snippet media()}<Mail aria-hidden="true" />{/snippet}
 
-  <!-- The address is a row on the card's text edge: its state under it (a check when confirmed),
-       and the one step, sending the link again, on the trailing edge. -->
+  <!-- The same scheme as the sign-in methods: the address is a row in the header icon's column,
+       its state a badge on the trailing edge. An address still to confirm says why in a note
+       on the rows' text edge, and the step that confirms it closes the card. -->
   <RowList>
-    <Row title={view.email} wrapDetail indented>
-      {#snippet detail()}
-        {#if view.emailVerified}
-          <span class="email__verified">
-            <Check size="1em" aria-hidden="true" />{m.account_email_verified()}
-          </span>
-        {:else}
-          <span class="email__unverified">{m.account_email_unverified()}</span>
-          · {m.account_email_unverified_body()}
-        {/if}
-      {/snippet}
+    <Row title={view.email} wrapTitle>
+      {#snippet leading()}<AtSign aria-hidden="true" />{/snippet}
       {#snippet trailing()}
-        {#if view.canConfirmEmail}
-          <Button variant="secondary" size="sm" disabled={send.isRunning || sent} onclick={sendLink}>
-            {send.isRunning ? m.account_email_sending() : m.account_email_send()}
-          </Button>
+        {#if view.emailVerified}
+          <Badge variant="success">{m.account_email_verified()}</Badge>
+        {:else}
+          <Badge variant="warning">{m.account_email_unverified()}</Badge>
         {/if}
       {/snippet}
     </Row>
   </RowList>
+  {#if !view.emailVerified}
+    <AccountNote>{m.account_email_unverified_body()}</AccountNote>
+  {/if}
 </Section>
 
-<style>
-  .email__verified {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--color-success);
-  }
-
-  .email__unverified {
-    color: var(--color-warning);
-  }
-</style>
+{#snippet sendStep()}
+  <Button variant="secondary" disabled={send.isRunning || sent} onclick={sendLink}>
+    {send.isRunning ? m.account_email_sending() : m.account_email_send()}
+  </Button>
+{/snippet}

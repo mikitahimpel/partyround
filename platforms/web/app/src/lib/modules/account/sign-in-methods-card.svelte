@@ -17,6 +17,7 @@
     type AccountView,
     type MethodRow,
   } from "./account-view";
+  import AccountNote from "./account-note.svelte";
   import { linkReturnUrls } from "./link-return";
   import RecentSignInNotice from "./recent-sign-in-notice.svelte";
   import SignInAgainButton from "./sign-in-again-button.svelte";
@@ -147,7 +148,7 @@
   {/if}
 
   {#if view.lastMethod}
-    <p class="methods__hint">{m.account_last_method_hint()}</p>
+    <AccountNote>{m.account_last_method_hint()}</AccountNote>
   {/if}
 </Section>
 
@@ -157,12 +158,5 @@
     align-items: center;
     gap: var(--space-1);
     color: var(--color-success);
-  }
-
-  /* The footnote starts on the rows' text edge, past their icon column. */
-  .methods__hint {
-    margin: 0 0 0 calc(var(--row-media-size) + var(--row-gap));
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
   }
 </style>

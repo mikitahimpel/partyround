@@ -20,6 +20,9 @@
     indented?: boolean;
     /** Lets the detail run to a second line (a description) instead of ending in an ellipsis. */
     wrapDetail?: boolean;
+    /** Lets the title break onto more lines, anywhere in a word, for a value that must show
+        whole on a narrow screen (an email address beside a badge). */
+    wrapTitle?: boolean;
     class?: string;
   };
 
@@ -32,6 +35,7 @@
     muted = false,
     indented = false,
     wrapDetail = false,
+    wrapTitle = false,
     class: className,
   }: Props = $props();
 
@@ -46,9 +50,9 @@
   {/if}
   <span class="row__text">
     {#if typeof title === "string"}
-      <span class="row__title">{title}</span>
+      <span class={["row__title", wrapTitle && "is-wrapping"]}>{title}</span>
     {:else}
-      <span class="row__title">{@render title()}</span>
+      <span class={["row__title", wrapTitle && "is-wrapping"]}>{@render title()}</span>
     {/if}
     {#if typeof detail === "string"}
       <span class={["row__detail", wrapDetail && "is-wrapping"]}>{detail}</span>
@@ -162,6 +166,11 @@
 
   .row__detail.is-wrapping {
     white-space: normal;
+  }
+
+  .row__title.is-wrapping {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .row__detail {
