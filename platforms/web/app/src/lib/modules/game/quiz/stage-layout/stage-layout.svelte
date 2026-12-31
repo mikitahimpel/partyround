@@ -27,7 +27,8 @@
     display: grid;
     gap: var(--page-gap);
     min-width: 0;
-    animation: stage-layout-in var(--duration-enter) var(--ease-out) both;
+    /* Backwards: a kept last frame would leave a transform that traps a docked bar inside. */
+    animation: stage-layout-in var(--duration-enter) var(--ease-out) backwards;
   }
 
   .stage-layout__main,
