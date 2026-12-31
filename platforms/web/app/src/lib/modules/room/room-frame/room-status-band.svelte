@@ -215,8 +215,6 @@
     line-height: var(--text-callout--line-height);
   }
 
-
-
   @media (max-width: 639px) {
     .room-band__text {
       flex-direction: column;
@@ -226,6 +224,25 @@
 
     .room-band__name {
       max-width: 100%;
+    }
+
+    /* On a phone the name sits beside three round controls: it keeps every word, breaking onto
+       a second line between words (never with a hyphen). */
+    .room-band__name {
+      display: -webkit-box;
+      white-space: normal;
+      overflow-wrap: break-word;
+      hyphens: manual;
+      text-overflow: clip;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    /* The meta keeps only its first item, the game's name, which always fits; the seats and the
+       rest wait for a wider screen instead of ending in an ellipsis. */
+    .room-band__item:not(:first-child) {
+      display: none;
     }
   }
 </style>
