@@ -20,6 +20,12 @@
     indented?: boolean;
     /** Lets the detail run to a second line (a description) instead of ending in an ellipsis. */
     wrapDetail?: boolean;
+    /** Lets the title break onto more lines, anywhere in a word, for a value that must show
+        whole on a narrow screen (an email address beside a badge). */
+    wrapTitle?: boolean;
+    /** On a row too narrow for its title and its trailing badges and buttons side by side (a
+        phone), the trailing edge moves to a line of its own under the title. */
+    stackTrailing?: boolean;
     class?: string;
   };
 
@@ -32,6 +38,8 @@
     muted = false,
     indented = false,
     wrapDetail = false,
+    wrapTitle = false,
+    stackTrailing = false,
     class: className,
   }: Props = $props();
 
@@ -46,9 +54,9 @@
   {/if}
   <span class="row__text">
     {#if typeof title === "string"}
-      <span class="row__title">{title}</span>
+      <span class={["row__title", wrapTitle && "is-wrapping"]}>{title}</span>
     {:else}
-      <span class="row__title">{@render title()}</span>
+      <span class={["row__title", wrapTitle && "is-wrapping"]}>{@render title()}</span>
     {/if}
     {#if typeof detail === "string"}
       <span class={["row__detail", wrapDetail && "is-wrapping"]}>{detail}</span>
@@ -62,7 +70,7 @@
 <!-- One line of a list on a surface. It has no plate of its own: rows are told apart by their
      rhythm. A link row lights up on hover with a plate concentric with the card (the card's
      radius less the inset), and its text stays on the card's padding edge. -->
-<li class={["row-item", className]} data-slot="row">
+<li class={["row-item", stackTrailing && "stacks-trailing", className]} data-slot="row">
   {#if href}
     <a class={["row", "is-link", muted && "is-muted", hasMedia && "has-leading"]} {href}>
       {@render body()}
@@ -95,6 +103,32 @@
 
   .row.has-leading {
     grid-template-columns: var(--row-media-size) minmax(0, 1fr) auto;
+  }
+
+  /* A stacking row measures its own width, so it stacks wherever it is narrow, in a phone's
+     card or a narrow column. */
+  .row-item.stacks-trailing {
+    container: row / inline-size;
+  }
+
+  @container row (max-width: 24rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+
+    .row.has-leading {
+      grid-template-columns: var(--row-media-size) minmax(0, 1fr);
+    }
+
+    .row.has-leading > .row__leading {
+      grid-row: span 2;
+      align-self: start;
+    }
+
+    .row__trailing {
+      flex-wrap: wrap;
+    }
   }
 
   .row.is-link {
@@ -162,6 +196,11 @@
 
   .row__detail.is-wrapping {
     white-space: normal;
+  }
+
+  .row__title.is-wrapping {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .row__detail {

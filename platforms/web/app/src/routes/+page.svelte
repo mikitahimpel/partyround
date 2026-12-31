@@ -9,6 +9,8 @@
     ClaudeSection,
     CtaBand,
     gameListSchema,
+    heroRoom,
+    heroRoomLamps,
     HowItPlaysSection,
     type HowItPlaysStep,
     type ProofPoint,
@@ -26,8 +28,8 @@
   import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
-  const title = $derived(m.landing_home_seo_title());
-  const description = $derived(m.landing_home_seo_description());
+  const title = $derived(m.landing_home_seo_title({ name: boardName() }));
+  const description = $derived(m.landing_home_seo_description({ name: boardName() }));
 
   const gamePages = $derived(landingGames().map((game) => game.listing));
 
@@ -45,6 +47,8 @@
         m.landing_home_schema_feature_3(),
         m.landing_home_schema_feature_4(),
         m.landing_home_schema_feature_5(),
+        m.landing_home_schema_feature_6({ name: boardName() }),
+        m.landing_home_schema_feature_7(),
       ],
     }),
     gameListSchema(page.url.origin, m.landing_home_schema_itemlist_name(), gamePages),
@@ -76,7 +80,7 @@
     },
     {
       title: m.landing_home_how_step_2_title(),
-      copy: m.landing_home_how_step_2_copy(),
+      copy: m.landing_home_how_step_2_copy({ name: boardName() }),
       prop: "landing-how-gather-seats",
     },
     {
@@ -110,8 +114,9 @@
     {/snippet}
     {#snippet scene()}
       <SceneCard
-        src="/images/props/game-room-hero.png"
-        webpSrc="/images/props/game-room-hero.webp"
+        {...heroRoom}
+        depth
+        lamps={heroRoomLamps}
         loading="eager"
         fetchpriority="high"
       >

@@ -17,12 +17,23 @@
   // height in the page so the last content can scroll clear of it.
   let barHeight = $state(0);
 
+  // The toaster (outside the page) reads the bar's height from the root to rise just over it,
+  // whether the bar is one row or wraps to two on a phone.
+  const ROOT_HEIGHT_PROPERTY = "--action-bar-live-height";
+
   // Measured with a ResizeObserver where there is one (a test DOM has none and needs no slot).
   const measureHeight: Attachment<HTMLElement> = (bar) => {
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => (barHeight = bar.offsetHeight));
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      barHeight = bar.offsetHeight;
+      root.style.setProperty(ROOT_HEIGHT_PROPERTY, `${barHeight}px`);
+    });
     observer.observe(bar);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty(ROOT_HEIGHT_PROPERTY);
+    };
   };
 </script>
 
