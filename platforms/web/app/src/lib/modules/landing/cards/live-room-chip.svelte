@@ -56,10 +56,12 @@
     display: grid;
     min-width: 12rem;
     gap: var(--space-2);
-    padding: var(--space-3_5);
+    /* Text sits its corner's radius in, so it never runs into the curve. */
+    --chip-radius: calc(var(--scene-card-radius, var(--card-radius)) - var(--chip-inset));
+    padding: var(--chip-radius);
     color: var(--color-foreground);
     background: color-mix(in oklch, var(--color-surface-overlay) 82%, transparent);
-    border-radius: calc(var(--scene-card-radius, var(--card-radius)) - var(--chip-inset));
+    border-radius: var(--chip-radius);
     backdrop-filter: var(--material-blur);
   }
 

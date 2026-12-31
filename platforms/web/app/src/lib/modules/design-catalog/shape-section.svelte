@@ -26,7 +26,11 @@
   </div>
   <div class="radii">
     {#each radiusNames as name (name)}
-      <div class="radius" style:border-radius="var(--radius-{name})">
+      <div
+        class="radius"
+        style:border-radius="var(--radius-{name})"
+        style:padding="var(--radius-{name})"
+      >
         <span>{name}</span>
       </div>
     {/each}

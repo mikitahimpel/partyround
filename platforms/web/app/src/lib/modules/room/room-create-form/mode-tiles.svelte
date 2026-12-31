@@ -59,7 +59,8 @@
       "text text";
     gap: var(--space-3);
     align-items: start;
-    padding: var(--space-4);
+    /* Text keeps the tile's corner radius from its side. */
+    padding: var(--card-nested-radius);
     color: var(--color-foreground);
     text-align: left;
     background: var(--color-surface-sunken);

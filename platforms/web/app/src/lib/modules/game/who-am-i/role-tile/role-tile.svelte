@@ -79,7 +79,8 @@
     flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
-    padding: var(--space-3_5);
+    /* Text keeps the tile's corner radius from its side. */
+    padding: var(--card-nested-radius);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--card-nested-radius);
