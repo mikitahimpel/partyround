@@ -118,20 +118,20 @@
     }
   }
 
+  /* Solid in every state, the safe area above it included: a translucent bar let the room's
+     code and its buttons show through the logo in a web view that draws no backdrop blur
+     (Telegram). Nothing about its box changes on scroll. */
   .app-topbar {
     position: sticky;
     top: 0;
     z-index: 30;
     padding-top: var(--safe-top);
-    background: var(--material-bar);
+    background: var(--color-background);
     box-shadow: var(--chrome-shadow);
-    -webkit-backdrop-filter: var(--material-blur);
-    backdrop-filter: var(--material-blur);
   }
 
-  /* Clear while the page is at its top; the bar material and a soft shadow once content passes
-     under it, over the first few pixels of scroll. A browser without scroll timelines keeps the
-     material, so the header never loses its backing. */
+  /* Only the shadow follows the scroll: it paints below the bar and moves nothing. A browser
+     without scroll timelines keeps it. */
   @supports (animation-timeline: scroll()) {
     .app-topbar {
       animation: app-topbar-scrolled linear both;
@@ -141,24 +141,11 @@
 
     @keyframes app-topbar-scrolled {
       from {
-        background: transparent;
         box-shadow: none;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
       }
       to {
-        background: var(--material-bar);
         box-shadow: var(--chrome-shadow);
-        -webkit-backdrop-filter: var(--material-blur);
-        backdrop-filter: var(--material-blur);
       }
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .app-topbar {
-      background: var(--color-background);
-      backdrop-filter: none;
     }
   }
 

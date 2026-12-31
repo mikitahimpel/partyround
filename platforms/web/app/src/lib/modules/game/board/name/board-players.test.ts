@@ -36,7 +36,7 @@ describe("Board's player counts", () => {
   it.each(LOCALES)("in %s always add the host", (locale) => {
     const host = locale === "en" ? /host/i : /ведущ/i;
     for (const key of COUNTED) {
-      const line = m[key](boardPlayers, { locale });
+      const line = m[key]({ ...boardPlayers, name: "Board" }, { locale });
       expect(line).toContain(range);
       expect(line).toMatch(host);
     }

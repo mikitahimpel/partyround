@@ -222,9 +222,6 @@
   "platforms/web/app/src/lib/modules/game/who-am-i/create-role-view/create-role-view.svelte": {
     "border": 1
   },
-  "platforms/web/app/src/lib/modules/game/who-am-i/role-field.svelte": {
-    "content-sized-track": 1
-  },
   "platforms/web/app/src/lib/modules/game/who-am-i/role-suggestions/role-suggestions.svelte": {
     "border": 2,
     "fixed-width": 1,
@@ -318,9 +315,6 @@
   "platforms/web/app/src/lib/modules/room/room-row/room-row.svelte": {
     "fixed-width": 1,
     "raw-size": 1
-  },
-  "platforms/web/app/src/routes/app/library/new/+page.svelte": {
-    "border": 2
   },
   "platforms/web/app/src/routes/join/[roomCode]/+page.svelte": {
     "fixed-width": 1,

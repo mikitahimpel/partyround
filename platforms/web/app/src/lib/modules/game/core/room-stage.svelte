@@ -16,8 +16,12 @@
 {/key}
 
 <style>
+  /* Backwards, not both: a finished animation that kept its last frame would leave a transform
+     on the stage, and a transformed ancestor becomes the box a fixed element is placed in. The
+     lobby's bar, docked to the screen's foot on a phone, then sat at the foot of the stage, below
+     the fold. */
   .phase-stage {
-    animation: phase-stage-enter var(--duration-enter) var(--ease-out) both;
+    animation: phase-stage-enter var(--duration-enter) var(--ease-out) backwards;
   }
 
   @keyframes phase-stage-enter {
