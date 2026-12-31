@@ -53,7 +53,9 @@
     display: grid;
     gap: var(--page-gap);
     min-width: 0;
-    animation: round-over-in var(--duration-enter) var(--ease-out) both;
+    /* Backwards only: a transform left after the entrance would hold the phone's fixed action
+       bar inside this block. */
+    animation: round-over-in var(--duration-enter) var(--ease-out) backwards;
   }
 
   .round-over__summary {
