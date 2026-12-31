@@ -180,11 +180,15 @@
     place-items: center;
     width: var(--space-5);
     height: var(--space-5);
+    /* Empty, it is a ring (an inset shadow, not a border); chosen, a filled dot. */
+    --mark-ring-width: 1.5px;
     color: transparent;
-    background: var(--color-surface);
+    background: transparent;
     border-radius: var(--pill-radius);
+    box-shadow: inset 0 0 0 var(--mark-ring-width) var(--color-border-strong);
     transition:
       background-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
       color var(--duration-fast) ease;
   }
 
@@ -200,11 +204,13 @@
   .is-selected .answer-option__mark {
     color: var(--color-accent-foreground);
     background: var(--color-accent);
+    box-shadow: none;
   }
 
   .is-reveal-correct .answer-option__mark {
     color: var(--color-surface);
     background: var(--color-success);
+    box-shadow: none;
   }
 
   @media (min-width: 1024px) {
