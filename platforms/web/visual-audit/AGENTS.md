@@ -32,8 +32,15 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `row-items-not-centred` | a chip, badge or button in a row (flex or grid) sits more than 2px off the centre |
 |                         | line of the one-line text beside it (a card title and its trailing chip)          |
 | `empty-bar`             | a bar (action bar, or a pinned material bar) holds one control and its content    |
-|                         | spans under a quarter of the bar's width                                          |
+|                         | spans under a quarter of the bar's width, or an action bar holds no control       |
 | `header-slot-budget`    | on a phone the page header holds more than three controls beside the brand        |
+| `text-truncated`        | a heading or segmented label is cut short, or a cut name shows under 8 characters |
+| `plural-text`           | an English page shows a count of one with a plural noun ("1 games")               |
+| `small-prose`           | a paragraph, list item or definition of a sentence or more is under 14px          |
+| `heading-tops-differ`   | cards side by side in one row start their headings more than 2px apart            |
+| `grid-orphan`           | the last row of a wrapping grid does not start in its first column                |
+| `tap-target`            | on a touch screen a control's hit area (with an absolute ::before/::after) is     |
+|                         | under 44px either way; a link inside a sentence is exempt                         |
 | `field-lookalike`       | something that takes no input draws the field well, or shows text on a fill at    |
 |                         | the field radius; a value with a label is a `Value` (`@partyround/ui/value`)      |
 | `surface-in-surface`    | a card-elevated element sits inside another                                       |

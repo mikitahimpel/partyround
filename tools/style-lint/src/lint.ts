@@ -44,6 +44,25 @@ export const EXEMPT: Readonly<Record<string, { reason: string; rules: ReadonlyAr
     };
   })();
 
+// Names that stay as they are in every language.
+const BRAND_WORDS =
+  /\b(?:PartyRound|Claude(?: Code)?|Anthropic|Google|Apple(?: TV)?|tvOS|iOS|MCP|JSON|URL|OK)\b/g;
+// A word of three or more Latin letters left once brands, entities and template blocks are gone.
+const LATIN_WORD = /[A-Za-z]{3,}/;
+
+/** Whether a piece of markup copy is a hand-written word rather than a message or a symbol. */
+export const isHardcodedCopy = (text: string): boolean =>
+  LATIN_WORD.test(
+    text
+      .replace(/&[a-z]+;/g, "")
+      .replace(BRAND_WORDS, "")
+      // A code with a digit in it (a room or pairing code, "ABC234") is a sample value.
+      .replace(/\b[A-Z0-9]*\d[A-Z0-9]*\b/g, ""),
+  );
+
+// Pages that show raw values or are only for developers.
+const COPY_EXEMPT = /\/(?:routes\/dev|lib\/modules\/design-catalog)\/|\.test-wrapper\.svelte$/;
+
 export interface Violation extends Finding {
   readonly path: string;
 }
@@ -76,6 +95,21 @@ export const lintProject = (
       ...declarationFindings(source, file.styles, app),
       ...declarationFindings(source, file.inlineStyles, app),
     ];
+    if (app && !COPY_EXEMPT.test(path)) {
+      for (const copy of file.copy.filter((piece) => isHardcodedCopy(piece.text))) {
+        const detail = copy.text.trim().slice(0, 60);
+        findings.push({ rule: "hardcoded-copy", line: lineAt(source, copy.start), detail });
+      }
+    }
+    if (app) {
+      for (const offset of file.nativeDialogs) {
+        findings.push({
+          rule: "native-dialog",
+          line: lineAt(source, offset),
+          detail: "native dialog",
+        });
+      }
+    }
     if (app) {
       // A class the file styles itself is its own name, not a utility that looks like one.
       for (const use of file.classUses) {

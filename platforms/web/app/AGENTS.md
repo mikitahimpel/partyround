@@ -104,7 +104,9 @@ margin, gap, height, radius, colour and shadow come from tokens; no border, divi
 style outside `@partyround/ui`; no Tailwind size, colour, edge or shadow utility; no surface
 (`Section`, `Card`, a lifted card) inside another surface; widths come from the page, so a grid
 column shrinks (`minmax(0, 1fr)`, not `auto`, `max-content`, a bare `1fr` or a length) and no
-`width`/`min-width` is a length (`min(100%, 32rem)` and `max-width` only cap). Old violations are counted per file in
+`width`/`min-width` is a length (`min(100%, 32rem)` and `max-width` only cap); no words written
+into markup (copy comes from `m.*`, brands and sample codes aside); no `window.confirm`, `alert`
+or `prompt`. Old violations are counted per file in
 `tools/style-lint/baseline.json`; a new one fails, and after a fix run
 `pnpm --filter @partyround/style-lint baseline` so the count goes down with the code.
 
