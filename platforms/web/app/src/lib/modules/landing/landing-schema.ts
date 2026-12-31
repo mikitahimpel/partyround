@@ -1,3 +1,4 @@
+import { localizedUrl } from "$lib/components/seo-urls";
 import { getLocale } from "$lib/paraglide/runtime";
 
 const SITE_NAME = "PartyRound";
@@ -22,10 +23,6 @@ export type SoftwareApplicationCopy = {
   readonly image: string;
 };
 
-function absoluteUrl(path: string, origin: string): string {
-  return new URL(path, origin).toString();
-}
-
 export function webSiteSchema(origin: string, description: string) {
   return {
     "@context": "https://schema.org",
@@ -48,7 +45,7 @@ export function softwareApplicationSchema(origin: string, copy: SoftwareApplicat
     applicationSubCategory: copy.subcategory,
     operatingSystem: copy.operatingSystem,
     url: origin,
-    image: absoluteUrl(copy.image, origin),
+    image: new URL(copy.image, origin).toString(),
     browserRequirements: copy.browserRequirements,
     isAccessibleForFree: true,
     inLanguage: getLocale(),
@@ -68,7 +65,7 @@ export function gameListSchema(origin: string, name: string, games: ReadonlyArra
       position: index + 1,
       name: game.name,
       description: game.description,
-      url: absoluteUrl(game.path, origin),
+      url: localizedUrl(game.path, getLocale(), origin),
     })),
   };
 }
@@ -80,7 +77,7 @@ export function webPageSchema(origin: string, path: string, name: string, descri
     name,
     description,
     inLanguage: getLocale(),
-    url: absoluteUrl(path, origin),
+    url: localizedUrl(path, getLocale(), origin),
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: origin },
   };
 }
