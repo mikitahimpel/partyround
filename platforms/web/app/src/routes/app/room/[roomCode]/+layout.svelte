@@ -110,8 +110,6 @@
       : [modeLabel],
   );
 
-  const SIGNALS: ReadonlyArray<RoomSignal> = ["live", "syncing", "reconnecting", "offline"];
-
   function signalLabel(value: RoomSignal) {
     if (value === "live") return m.room_layout_signal_live();
     if (value === "reconnecting") return m.room_layout_reconnecting();
@@ -137,7 +135,6 @@
   {meta}
   {signal}
   signalLabel={statusLabel}
-  signalLabels={SIGNALS.map(signalLabel)}
   {backHref}
   {backLabel}
   statusLabel={m.room_layout_status_aria()}

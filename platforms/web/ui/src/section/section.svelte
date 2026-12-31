@@ -49,12 +49,15 @@
     <header class="section__header">
       {#if media}<span class="section__media">{@render media()}</span>{/if}
       <div class="section__heading">
-        {#if title}
-          <svelte:element this={`h${level}`} class="section__title">{title}</svelte:element>
-        {/if}
+        <!-- The title's line: a trailing chip or action sits on it, centred on its line box. -->
+        <div class="section__title-row">
+          {#if title}
+            <svelte:element this={`h${level}`} class="section__title">{title}</svelte:element>
+          {/if}
+          {#if actions}<div class="section__actions">{@render actions()}</div>{/if}
+        </div>
         {#if description}<p class="section__description">{description}</p>{/if}
       </div>
-      {#if actions}<div class="section__actions">{@render actions()}</div>{/if}
     </header>
   {/if}
   <div class="section__body" data-body={body}>{@render children()}</div>
@@ -134,10 +137,19 @@
     font-size: var(--text-callout);
     line-height: var(--text-callout--line-height);
   }
+  .section__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+  }
   .section__actions {
     display: flex;
     flex-shrink: 0;
+    align-items: center;
     gap: var(--space-2);
+    margin-left: auto;
   }
   .section__body {
     display: grid;
@@ -158,6 +170,17 @@
     justify-content: flex-end;
     gap: var(--space-2);
     padding-top: var(--space-2);
+  }
+  /* A footer whose steps are all hidden for this viewer (a player, a host between steps) takes
+     no room at the card's foot. */
+  .section__footer:not(:has(*)) {
+    display: none;
+  }
+  /* A card's steps are standard controls whatever size the page asked for. */
+  .section__footer :global(.btn[data-slot="button"]) {
+    --btn-height: var(--control-height-md);
+    padding: 0 var(--space-5);
+    font-size: var(--text-body);
   }
   @media (max-width: 479px) {
     .section__footer {

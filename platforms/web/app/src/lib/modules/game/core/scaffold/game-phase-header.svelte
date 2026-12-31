@@ -29,9 +29,24 @@
   .game-phase-header--boxed {
     padding: var(--card-padding);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
+  }
+
+  /* A trailing chip, badge or countdown sits on the title's line, centred on its line box. */
+  .game-phase-header > :global(* + *) {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-block-size: var(--header-title-line);
+  }
+
+  .scale-panel {
+    --header-title-line: var(--text-title-2--line-height);
+  }
+
+  .scale-phase {
+    --header-title-line: var(--text-title-1--line-height);
   }
 
   .game-phase-header :global(h2) {
