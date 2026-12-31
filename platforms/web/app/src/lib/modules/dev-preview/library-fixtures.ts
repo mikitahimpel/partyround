@@ -42,9 +42,19 @@ const quizPack = decodePack({
   content: {
     questions: [
       // Two themes with four options each, the shape a host's preview sheet usually holds.
-      question(1, "Which planet has the most moons?", ["Saturn", "Jupiter", "Uranus", "Mars"], "Space"),
+      question(
+        1,
+        "Which planet has the most moons?",
+        ["Saturn", "Jupiter", "Uranus", "Mars"],
+        "Space",
+      ),
       question(2, "Which planet do we live on?", ["Earth", "Venus", "Mars", "Mercury"], "Space"),
-      question(3, "What is the closest star to Earth?", ["The Sun", "Sirius", "Vega", "Proxima"], "Space"),
+      question(
+        3,
+        "What is the closest star to Earth?",
+        ["The Sun", "Sirius", "Vega", "Proxima"],
+        "Space",
+      ),
       question(4, "What year did the web go public?", ["1991", "1989", "1995", "2001"], "Web"),
       question(5, "Which metal is liquid at room temperature?", ["Mercury", "Gallium"], "Web"),
     ],
