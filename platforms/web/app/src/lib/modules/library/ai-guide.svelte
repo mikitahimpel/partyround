@@ -1,9 +1,10 @@
 <script lang="ts">
   import { ChevronDown, Sparkles } from "@lucide/svelte";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   const points = $derived([
-    { label: m.ai_guide_makes_label(), text: m.ai_guide_makes() },
+    { label: m.ai_guide_makes_label(), text: m.ai_guide_makes({ name: boardName() }) },
     { label: m.ai_guide_where_label(), text: m.ai_guide_where() },
     { label: m.ai_guide_fix_label(), text: m.ai_guide_fix() },
     { label: m.ai_guide_limits_label(), text: m.ai_guide_limits() },
