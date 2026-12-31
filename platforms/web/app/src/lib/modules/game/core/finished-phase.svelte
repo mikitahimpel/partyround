@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import Confetti from "$lib/ui/components/confetti.svelte";
   import FinishedRankedList from "./finished/finished-ranked-list.svelte";
@@ -62,12 +63,12 @@
     </div>
   {/if}
 
-  <footer class="finished-phase__actions">
-    <Button href={exit.href} size="lg" variant={actions ? "outline" : "default"}>
+  <ActionBar label={m.game_finished_title()}>
+    <Button href={exit.href} size="lg" variant={actions ? "secondary" : "default"}>
       {exit.label}
     </Button>
     {@render actions?.()}
-  </footer>
+  </ActionBar>
 </GamePhase>
 
 <style>
@@ -109,22 +110,6 @@
     min-width: 0;
   }
 
-  .finished-phase__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-3);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
-  }
 
-  .finished-phase__actions :global([data-slot="button"]) {
-    min-width: 14rem;
-  }
 
-  @media (max-width: 639px) {
-    .finished-phase__actions :global([data-slot="button"]) {
-      width: 100%;
-    }
-  }
 </style>

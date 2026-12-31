@@ -45,6 +45,7 @@ export const whoAmIWriting: WhoAmIModel = {
   isMyTurn: false,
   hasWritten: false,
   writers: ["bob", "cara", "eli"],
+  lastGuess: undefined,
 };
 
 export const whoAmIWritten: WhoAmIModel = {
@@ -65,12 +66,45 @@ export const whoAmIMyTurn: WhoAmIModel = {
   isMyTurn: true,
   hasWritten: true,
   writers: guessingRoles.map((entry) => entry.createdBy),
+  lastGuess: undefined,
 };
 
 export const whoAmITheirTurn: WhoAmIModel = {
   ...whoAmIMyTurn,
   turnRole: guessingRoles[1],
   isMyTurn: false,
+};
+
+// bob guessed wrong, and the turn passed to alice, the viewer.
+export const whoAmIMissed: WhoAmIModel = {
+  ...whoAmIMyTurn,
+  lastGuess: {
+    number: 3,
+    playerId: "bob",
+    playerName: "bob",
+    guess: "Napoleon",
+    isRight: false,
+    isMine: false,
+  },
+};
+
+// alice, the viewer, guessed her own role; the turn moved on to bob.
+const hitRoles: ReadonlyArray<Role> = guessingRoles.map((entry) =>
+  entry.createdTo === "alice" ? { ...entry, name: "Marie Curie", isGuessed: true } : entry,
+);
+
+export const whoAmIHit: WhoAmIModel = {
+  ...whoAmITheirTurn,
+  roles: hitRoles,
+  guessedCount: guessedIn(hitRoles),
+  lastGuess: {
+    number: 4,
+    playerId: "alice",
+    playerName: "alice",
+    guess: "Marie Curie",
+    isRight: true,
+    isMine: true,
+  },
 };
 
 export const whoAmIRoundOver: WhoAmIModel = {
@@ -82,4 +116,5 @@ export const whoAmIRoundOver: WhoAmIModel = {
   isMyTurn: false,
   hasWritten: true,
   writers: roundOverRoles.map((entry) => entry.createdBy),
+  lastGuess: undefined,
 };

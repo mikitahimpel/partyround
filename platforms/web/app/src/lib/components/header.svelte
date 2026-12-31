@@ -181,6 +181,15 @@
     white-space: nowrap;
   }
 
+  /* On a phone the mark alone is the home link: it answers a finger-sized area, the mark
+     staying where it is at the area's leading edge. */
+  @media (pointer: coarse) {
+    .app-topbar__brand {
+      min-width: var(--touch-target);
+      min-height: var(--touch-target);
+    }
+  }
+
   .app-topbar__brand-mark {
     display: inline-block;
     width: 1.5rem;

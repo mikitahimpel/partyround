@@ -3,6 +3,7 @@
   import X from "@lucide/svelte/icons/x";
   import { boardActions, BUZZ_WINDOW_MS, type BoardAction, type BoardModel } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
+  import { Score } from "@partyround/ui/score";
   import { signedPoints } from "@partyround/display-model";
   import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
@@ -71,7 +72,7 @@
           <Row title={attempt.player.name}>
             {#snippet trailing()}
               <span class={["attempts__points", attempt.points < 0 && "is-negative"]}>
-                {signedPoints(attempt.points)}
+                <Score value={signedPoints(attempt.points)} />
               </span>
             {/snippet}
           </Row>

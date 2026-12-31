@@ -1,5 +1,6 @@
 <script lang="ts">
   import { initials, playerColor } from "./player-color.ts";
+  import { seatColors } from "./player-seats.ts";
 
   type Props = {
     name: string;
@@ -7,9 +8,13 @@
   };
 
   let { name, size = "md" }: Props = $props();
+
+  // In a room a player wears their seat's colour; elsewhere the colour their name hashes to.
+  const seatColor = seatColors();
+  const color = $derived(seatColor(name) ?? playerColor(name));
 </script>
 
-<div class="player-avatar size-{size}" style:--player-color={playerColor(name)}>
+<div class="player-avatar size-{size}" style:--player-color={color}>
   {initials(name)}
 </div>
 

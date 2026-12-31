@@ -3,6 +3,7 @@
   import X from "@lucide/svelte/icons/x";
   import { boardActions, type BoardAction, type BoardModel } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
+  import { Score } from "@partyround/ui/score";
   import { signedPoints } from "@partyround/display-model";
   import { Row, RowList } from "@partyround/ui/row";
   import { Value } from "@partyround/ui/value";
@@ -49,7 +50,7 @@
         <Row title={verdict.player.name} detail={responseText(verdict.response)}>
           {#snippet trailing()}
             <span class={["verdicts__points", !verdict.correct && "is-negative"]}>
-              {signedPoints(verdict.correct ? verdict.wager : -verdict.wager)}
+              <Score value={signedPoints(verdict.correct ? verdict.wager : -verdict.wager)} />
             </span>
           {/snippet}
         </Row>

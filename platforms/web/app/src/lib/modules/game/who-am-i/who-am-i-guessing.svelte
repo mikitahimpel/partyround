@@ -2,6 +2,7 @@
   import { PresenceRail } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import ActionCard from "./action-card.svelte";
+  import GuessResult from "./guess-result.svelte";
   import GuessRoleView from "./guess-role-view/guess-role-view.svelte";
   import RoleGrid from "./role-tile/role-grid.svelte";
   import WhoAmIHeader from "./who-am-i-header.svelte";
@@ -42,6 +43,9 @@
       title={m.game_whoami_my_turn_title()}
       detail={m.game_whoami_my_turn_copy()}
     />
+    {#if model.lastGuess}
+      <GuessResult outcome={model.lastGuess} nextName={guesser} isMyTurn />
+    {/if}
     <GuessRoleView {isSending} {onGuess} />
   {:else}
     <WhoAmIHeader
@@ -50,6 +54,9 @@
       title={m.game_whoami_their_turn_title({ name: guesser })}
       detail={m.game_whoami_their_turn_copy()}
     />
+    {#if model.lastGuess}
+      <GuessResult outcome={model.lastGuess} nextName={guesser} isMyTurn={false} />
+    {/if}
     {#if model.turnRole?.name}
       <ActionCard label={m.game_whoami_their_role({ name: guesser })}>
         <div class="spotlight">

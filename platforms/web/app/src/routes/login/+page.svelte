@@ -10,6 +10,7 @@
     authPageWithQuery,
     buildAuthPageHref,
     getAuthIntent,
+    isSessionEnded,
     signedOAuthQuery,
   } from "$lib/modules/auth";
   import { LiveRoomChip } from "$lib/modules/landing";
@@ -28,8 +29,11 @@
         ? m.auth_login_dashboard_hero_title()
         : m.auth_login_hero_title(),
   );
+  const sessionEnded = $derived(isSessionEnded(page.url.searchParams));
   const panelSubtitle = $derived(
-    oauthQuery
+    sessionEnded
+      ? m.auth_login_session_ended_subtitle()
+      : oauthQuery
       ? m.auth_login_connect_subtitle()
       : authIntent === "create-room"
       ? m.auth_login_create_room_subtitle()

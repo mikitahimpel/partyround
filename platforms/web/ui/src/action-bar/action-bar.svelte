@@ -20,9 +20,11 @@
 </div>
 
 <style>
-  /* A panel of the bar's material floating over the column's foot: whatever the page says
+  /* A capsule of the bar's material floating over the column's foot: whatever the page says
      about the action (a status, a count) sits in it on the leading edge, the buttons on the
-     trailing one. It stays inside the column, so it never reaches past the window. */
+     trailing one. With nothing to say (no status, only buttons) it hugs its buttons at the
+     trailing edge instead of spreading an empty slab. Its buttons are standard controls,
+     whatever size the page asked for, and it has no edge line: a soft shadow lifts it. */
   .action-bar {
     position: sticky;
     z-index: 10;
@@ -39,7 +41,20 @@
     background: var(--material-bar);
     -webkit-backdrop-filter: var(--material-blur);
     backdrop-filter: var(--material-blur);
-    box-shadow: var(--card-elevation-hero);
+    box-shadow: var(--shadow-md);
+  }
+  .action-bar:not(:has(.action-bar__secondary > :global(:not(button, input[type="file"])))) {
+    justify-self: end;
+    align-self: end;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    padding-left: var(--action-bar-padding);
+  }
+  .action-bar :global(.btn[data-slot="button"]) {
+    --btn-height: var(--control-height-md);
+    padding: 0 var(--space-5);
+    font-size: var(--text-body);
   }
   @media (prefers-reduced-transparency: reduce) {
     .action-bar {
@@ -53,14 +68,21 @@
     flex-wrap: wrap;
     gap: var(--space-2);
   }
+  /* Main buttons that don't fit one row take a row each, rather than widening the bar. */
   .action-bar__primary {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin-left: auto;
   }
   /* On a phone the main action takes the rest of the row, or a row of its own when the
      secondary actions leave it too little. */
   @media (max-width: 479px) {
+    .action-bar:not(:has(.action-bar__secondary > :global(:not(button, input[type="file"])))) {
+      justify-self: stretch;
+      width: auto;
+      margin-left: 0;
+    }
     .action-bar__primary {
       flex: 1 1 10rem;
     }

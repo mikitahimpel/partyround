@@ -148,13 +148,20 @@ describe("Quiz transition", () => {
     ]);
   });
 
-  it("keeps teams into the next round and clears the questions", () => {
+  it("keeps teams and points into the next round and clears the questions", () => {
     const withTeams = applyOk(planning(), HOST, actions.CreateTeams);
     expect(withTeams).toMatchObject({ teams: [{ id: "t1" }] });
     expect(applyOk(roundOver(), HOST, actions.NextRound)).toEqual({
       _tag: "Planning",
       round: 2,
       teams: [],
+      earlier: {
+        questions: 2,
+        scores: [
+          { playerId: HOST, points: 30, correct: 2 },
+          { playerId: "ben", points: 30, correct: 2 },
+        ],
+      },
     });
   });
 

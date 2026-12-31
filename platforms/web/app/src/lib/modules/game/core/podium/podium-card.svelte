@@ -2,6 +2,7 @@
   import { Trophy } from "@lucide/svelte";
   import { totalPoints } from "@partyround/display-model";
   import { PlayerAvatar } from "@partyround/ui/avatar";
+  import { Score } from "@partyround/ui/score";
   import * as m from "$lib/paraglide/messages";
   import type { Place } from "./standings";
 
@@ -33,7 +34,11 @@
     {#if isWinner}
       <Trophy aria-hidden="true" />
     {/if}
-    {rankLabel}
+    <span>{rankLabel}</span>
+    {#if lead?.scoreText !== undefined}
+      <span aria-hidden="true">·</span>
+      <span>{lead.scoreText}</span>
+    {/if}
   </span>
   <ul class="podium-card__players">
     {#each place.standings as standing (standing.id)}
@@ -46,13 +51,9 @@
       </li>
     {/each}
   </ul>
-  {#if lead?.scoreText !== undefined}
+  {#if lead && lead.scoreText === undefined}
     <p class="podium-card__score">
-      <span class="podium-card__score-text">{lead.scoreText}</span>
-    </p>
-  {:else if lead}
-    <p class="podium-card__score">
-      <span class="podium-card__score-value">{totalPoints(lead.score)}</span>
+      <span class="podium-card__score-value"><Score value={totalPoints(lead.score)} /></span>
       <span class="podium-card__score-suffix">{m.game_podium_points_suffix()}</span>
     </p>
     {#if gap !== null && gap > 0}
@@ -67,20 +68,22 @@
     align-content: start;
     gap: var(--space-3);
     min-width: 0;
-    padding: var(--space-4);
+    padding: var(--card-padding);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--card-nested-radius);
-    box-shadow: var(--shadow-xs);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-elevation);
     animation: podium-card-enter var(--duration-enter) var(--ease-out) both;
     animation-delay: calc(var(--podium-index) * 50ms);
   }
 
+  /* The winner is the scene's cream face, carrying its own ink, as the lobby's room code does. */
   .podium-card.is-winner {
+    --color-foreground: var(--color-face-ink);
+    --color-foreground-muted: var(--color-face-ink-muted);
+    --color-fill: color-mix(in oklab, var(--color-face-ink) 10%, transparent);
     gap: var(--space-4);
-    padding: var(--space-5);
-    background: var(--color-accent-soft);
-    border-color: color-mix(in oklch, var(--color-accent) 30%, transparent);
+    background: var(--color-face);
+    box-shadow: var(--card-elevation-hero);
   }
 
   .podium-card__rank {
@@ -99,7 +102,7 @@
   }
 
   .is-winner .podium-card__rank {
-    color: var(--color-accent-text);
+    color: var(--color-face-ink);
   }
 
   .podium-card__players {
@@ -150,8 +153,8 @@
     font-size: var(--text-micro);
     font-weight: var(--font-weight-semibold);
     line-height: var(--text-micro--line-height);
-    border: 1px solid var(--color-border);
-    border-radius: var(--pill-radius);
+    background: var(--color-fill);
+    border-radius: var(--badge-radius);
   }
 
   .podium-card__score {
@@ -178,12 +181,6 @@
   .podium-card__score-suffix {
     color: var(--color-foreground-muted);
     font-size: var(--text-caption);
-  }
-
-  .podium-card__score-text {
-    color: var(--color-foreground-muted);
-    font-size: var(--text-callout);
-    font-weight: var(--font-weight-medium);
   }
 
   .podium-card__gap {

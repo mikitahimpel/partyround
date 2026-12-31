@@ -128,6 +128,8 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   whoAmIScreen("whoami-written", "Who Am I: waiting for roles", "planning", whoAmI.whoAmIWritten),
   whoAmIScreen("whoami-my-turn", "Who Am I: your turn", "playing", whoAmI.whoAmIMyTurn),
   whoAmIScreen("whoami-their-turn", "Who Am I: their turn", "playing", whoAmI.whoAmITheirTurn),
+  whoAmIScreen("whoami-missed", "Who Am I: a miss passes the turn", "playing", whoAmI.whoAmIMissed),
+  whoAmIScreen("whoami-hit", "Who Am I: you guessed your role", "playing", whoAmI.whoAmIHit),
   whoAmIScreen("whoami-round-over", "Who Am I: round over", "round-ended", whoAmI.whoAmIRoundOver),
   whoAmIScreen("whoami-finished", "Who Am I: podium", "finished", whoAmI.whoAmIRoundOver),
   quizScreen("quiz-planning-host", "Quiz: host builds the quiz", "planning", quiz.quizPlanning),

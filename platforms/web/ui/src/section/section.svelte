@@ -48,15 +48,14 @@
   {#if title || actions}
     <header class="section__header">
       {#if media}<span class="section__media">{@render media()}</span>{/if}
-      <div class="section__heading">
-        <!-- The title's line: a trailing chip or action sits on it, centred on its line box. -->
-        <div class="section__title-row">
-          {#if title}
-            <svelte:element this={`h${level}`} class="section__title">{title}</svelte:element>
-          {/if}
-          {#if actions}<div class="section__actions">{@render actions()}</div>{/if}
-        </div>
+      <!-- The title's line carries a trailing chip or action, centred on its line box, with the
+           description under the title; a narrow card puts the action after the description. -->
+      <div class={["section__heading", actions && "has-actions"]}>
+        {#if title}
+          <svelte:element this={`h${level}`} class="section__title">{title}</svelte:element>
+        {/if}
         {#if description}<p class="section__description">{description}</p>{/if}
+        {#if actions}<div class="section__actions">{@render actions()}</div>{/if}
       </div>
     </header>
   {/if}
@@ -98,6 +97,7 @@
     align-items: center;
     gap: var(--space-3);
     min-width: 0;
+    container: section-header / inline-size;
   }
   .section__media {
     display: grid;
@@ -123,6 +123,38 @@
     gap: var(--space-0_5);
     min-width: 0;
   }
+  .section__heading.has-actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title actions"
+      "description .";
+    column-gap: var(--space-3);
+  }
+  .section__heading.has-actions > .section__title {
+    grid-area: title;
+  }
+  .section__heading.has-actions > .section__description {
+    grid-area: description;
+  }
+  .section__heading.has-actions > .section__actions {
+    grid-area: actions;
+    align-self: center;
+  }
+  /* A header too narrow for a title and a button side by side (a phone) stacks them: the
+     title, what it is about, then the button. A chip or badge stays on the title's line. */
+  @container section-header (max-width: 20rem) {
+    .section__heading.has-actions:has(.section__actions :global(.btn)) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "title"
+        "description"
+        "actions";
+    }
+    .section__heading.has-actions:has(.section__actions :global(.btn)) > .section__actions {
+      justify-self: start;
+      margin-top: var(--space-2);
+    }
+  }
   .section__title {
     margin: 0;
     color: var(--color-foreground);
@@ -137,19 +169,11 @@
     font-size: var(--text-callout);
     line-height: var(--text-callout--line-height);
   }
-  .section__title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    min-width: 0;
-  }
   .section__actions {
     display: flex;
     flex-shrink: 0;
     align-items: center;
     gap: var(--space-2);
-    margin-left: auto;
   }
   .section__body {
     display: grid;

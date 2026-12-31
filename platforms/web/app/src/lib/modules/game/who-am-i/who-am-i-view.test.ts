@@ -31,6 +31,7 @@ const model: WhoAmIModel = {
   isMyTurn: false,
   hasWritten: true,
   writers: ["ana", "ben", "cleo"],
+  lastGuess: undefined,
 };
 
 const labels = { guessed: "Guessed", notGuessed: "Not guessed" };

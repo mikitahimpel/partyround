@@ -75,7 +75,7 @@
       </LiveBadge>
     {:else}
       <StatusBadge variant={SIGNAL_BADGE[signal]} class="room-band__signal" aria-live="polite">
-        {signalLabel}
+        <span class="room-band__signal-text">{signalLabel}</span>
       </StatusBadge>
     {/if}
   </div>
@@ -96,12 +96,15 @@
     padding-inline: var(--space-3);
   }
 
-  /* A phone needs the room's name more than the word "Live": the dot alone says it, and the
-     word stays for screen readers. */
+  /* A phone needs the room's name more than the signal's word: the coloured dot alone says
+     it (live, syncing, reconnecting, offline), and the word stays for screen readers. */
   @media (max-width: 479px) {
-    .room-band__controls > :global(.room-band__signal.is-live) {
+    /* The dot alone sits in a circle as big as the header's icon buttons beside it. */
+    .room-band__controls > :global(.room-band__signal) {
+      justify-content: center;
       gap: 0;
-      padding-inline: var(--space-2_5);
+      width: var(--chrome-control-height);
+      padding-inline: 0;
     }
 
     /* Zero-size text takes no room but is still read out. */

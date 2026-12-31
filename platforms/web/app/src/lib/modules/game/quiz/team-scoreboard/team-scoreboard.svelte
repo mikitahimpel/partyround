@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Card from "@partyround/ui/card";
+  import { Score } from "@partyround/ui/score";
   import { PlayerAvatar } from "@partyround/ui/avatar";
   import * as m from "$lib/paraglide/messages";
 
@@ -30,14 +31,14 @@
         <div class="team-scoreboard__head">
           <span class="team-scoreboard__rank">{index + 1}</span>
           <span class="team-scoreboard__name">{team.teamName}</span>
-          <span class="team-scoreboard__score">{team.score}</span>
+          <span class="team-scoreboard__score"><Score value={team.score} /></span>
         </div>
         <ul class="team-scoreboard__members">
           {#each team.members as member, position (position)}
             <li class="team-scoreboard__member">
               <PlayerAvatar name={member.name} size="sm" />
               <span class="team-scoreboard__member-name">{member.name}</span>
-              <span class="team-scoreboard__member-score">{member.score}</span>
+              <span class="team-scoreboard__member-score"><Score value={member.score} /></span>
             </li>
           {/each}
         </ul>
@@ -130,7 +131,7 @@
 
   @media (max-width: 639px) {
     .team-scoreboard__team {
-      padding-inline: var(--space-4);
+      padding-inline: var(--card-radius);
     }
 
     .team-scoreboard__members {

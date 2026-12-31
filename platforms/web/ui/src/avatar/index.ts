@@ -4,6 +4,7 @@ import Fallback from "./avatar-fallback.svelte";
 import PlayerAvatar from "./player-avatar.svelte";
 
 export { initials, playerColor } from "./player-color.ts";
+export { providePlayerSeats, seatColors } from "./player-seats.ts";
 
 export {
   Root,

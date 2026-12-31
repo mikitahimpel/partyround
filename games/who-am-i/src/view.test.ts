@@ -17,6 +17,26 @@ describe("Who Am I projections", () => {
     expect(view.roles.every((role) => role.name === null)).toBe(true);
   });
 
+  it("leaves out a missed guess's words for anyone it would tell a hidden role", () => {
+    const state = guessing();
+    if (state._tag !== "Guessing") throw new Error("expected Guessing");
+    const guesser = state.cards.find((card) => card.position === state.turn)?.holder ?? "";
+    const other = state.cards.find((card) => card.holder !== guesser);
+    if (other === undefined) throw new Error("expected another card");
+    const guess = roleNameFor(other.author);
+    const missed = applyOk(state, guesser, { _tag: "Guess", guess });
+    const lastGuessOf = (view: ReturnType<typeof WhoAmI.projectDisplay>) =>
+      view._tag === "Writing" ? undefined : view.lastGuess;
+
+    expect(lastGuessOf(WhoAmI.projectPlayer(missed, guesser))).toMatchObject({ guess });
+    expect(lastGuessOf(WhoAmI.projectPlayer(missed, other.holder))).not.toHaveProperty("guess");
+    expect(lastGuessOf(WhoAmI.projectDisplay(missed))).toEqual({
+      number: 1,
+      playerId: guesser,
+      isRight: false,
+    });
+  });
+
   it("reveals every role once the round is over", () => {
     const view = WhoAmI.projectDisplay(roundOver());
     expect(view.roles.every((role) => role.name !== null && role.isGuessed)).toBe(true);

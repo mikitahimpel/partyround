@@ -1,12 +1,15 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { PreviewBody, previewScreenById } from "$lib/modules/dev-preview";
+  import { providePlayerSeats } from "@partyround/ui/avatar";
+  import { PreviewBody, previewScreenById, previewSeats } from "$lib/modules/dev-preview";
   import { PairDisplayDialog } from "$lib/modules/display/host";
   import { RoomFrame } from "$lib/modules/room";
   import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   const screen = $derived(previewScreenById(page.params.screen ?? ""));
+  // The previews seat the same players as a room does, so their avatars wear seat colours.
+  providePlayerSeats(() => previewSeats.map((seat) => seat.name));
 
   const MARKS = {
     "Who Am I": "who-am-i",
