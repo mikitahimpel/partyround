@@ -39,7 +39,7 @@
     {
       title: m.landing_whoami_feature2_title(),
       copy: m.landing_whoami_feature2_copy(),
-      prop: "who-am-i-stage-cutout",
+      prop: "forehead-card",
     },
     {
       title: m.landing_whoami_feature3_title(),
@@ -109,7 +109,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artProp="invite-code-tile-cutout"
+    artProp="ticket-stub"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

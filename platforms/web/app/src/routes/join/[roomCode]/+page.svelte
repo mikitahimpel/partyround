@@ -78,7 +78,7 @@
     kicker={m.auth_guest_join_kicker()}
     title={m.auth_guest_join_title()}
     subtitle={m.auth_guest_join_subtitle()}
-    sceneSrc="/images/props/lobby-invite-stage.png"
+    sceneSrc="/images/props/keypad-door.png"
   >
     {#snippet panel()}
       <div class="join-meta">

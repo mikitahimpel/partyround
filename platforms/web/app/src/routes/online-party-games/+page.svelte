@@ -104,7 +104,7 @@
     kicker={m.landing_partygames_cta_band_kicker()}
     title={m.landing_partygames_cta_band_title()}
     copy={m.landing_partygames_cta_band_copy()}
-    artProp="invite-code-tile-cutout"
+    artProp="ticket-stub"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

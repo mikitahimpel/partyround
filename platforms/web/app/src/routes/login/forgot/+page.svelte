@@ -22,7 +22,7 @@
     kicker={m.auth_forgot_kicker()}
     title={m.auth_forgot_hero_title()}
     subtitle={m.auth_forgot_subtitle()}
-    sceneSrc="/images/props/lobby-invite-stage.png"
+    sceneSrc="/images/props/keypad-door.png"
   >
     {#snippet panel()}
       <ForgotPasswordForm />

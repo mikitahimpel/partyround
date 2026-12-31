@@ -30,7 +30,7 @@
     kicker={m.oauth_consent_kicker()}
     title={m.oauth_consent_title({ app: appName })}
     subtitle={m.oauth_consent_subtitle({ app: appName })}
-    sceneSrc="/images/props/lobby-invite-stage.png"
+    sceneSrc="/images/props/keypad-door.png"
   >
     {#snippet panel()}
       {#if oauthQuery && clientId}

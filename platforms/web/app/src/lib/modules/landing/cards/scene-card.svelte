@@ -25,6 +25,9 @@
     fetchpriority?: "high" | "low" | "auto";
     /** Keep the art above the overlay chip, for a flat drawing whose details would hide under it. */
     clearOverlay?: boolean;
+    /** One cut-out object rather than a full scene: it stands in the middle of the stage with
+        room on every side, above the overlay chip. */
+    object?: boolean;
     /** Stand the scene in depth: the overlay floats in front of the picture, both shift with
         scroll, and with a mouse the card tilts toward the pointer. */
     depth?: boolean;
@@ -43,6 +46,7 @@
     loading = "lazy",
     fetchpriority,
     clearOverlay = false,
+    object = false,
     depth = false,
     lamps = [],
     children,
@@ -70,6 +74,8 @@
   class={[
     "scene-card",
     clearOverlay && "scene-card--clear-overlay",
+    object && "scene-card--object",
+    object && children && "scene-card--object-over-chip",
     depth && "scene-card--depth",
     className,
   ]}
@@ -136,6 +142,16 @@
   /* The overlay chip is about 6.5rem tall and sits a spacing step above the bottom edge. */
   .scene-card--clear-overlay .scene-card__picture {
     inset: 4% 4% 7.5rem;
+  }
+
+  /* A trimmed object fills its box to the edge, so the box itself keeps the margins: the same
+     breathing room on every side, and over a chip, the chip's height plus that room below. */
+  .scene-card--object .scene-card__picture {
+    inset: 12% 14%;
+  }
+
+  .scene-card--object-over-chip .scene-card__picture {
+    bottom: calc(7.5rem + 4%);
   }
 
   /* The picture at its own proportions, as large as fits, so a lamp's place in percent of this

@@ -39,17 +39,17 @@
     {
       title: m.landing_board_feature1_title(),
       copy: m.landing_board_feature1_copy(),
-      prop: "board-grid",
+      prop: "board-stage",
     },
     {
       title: m.landing_board_feature2_title(),
       copy: m.landing_board_feature2_copy(),
-      prop: "board-question",
+      prop: "buzzer-tiles",
     },
     {
       title: m.landing_board_feature3_title(),
       copy: m.landing_board_feature3_copy(),
-      prop: "board-final",
+      prop: "bid-paddle",
     },
   ]);
 
@@ -110,7 +110,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artProp="invite-code-tile-cutout"
+    artProp="ticket-stub"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

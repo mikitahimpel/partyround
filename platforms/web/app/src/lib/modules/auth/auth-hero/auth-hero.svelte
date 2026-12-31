@@ -14,6 +14,9 @@
   };
 
   let { kicker, title, subtitle, sceneSrc, panel, sceneChip, footer }: Props = $props();
+
+  // scripts/build-props.sh writes a WebP beside every prop PNG.
+  const sceneWebp = $derived(sceneSrc.replace(/\.png$/, ".webp"));
 </script>
 
 <section class="auth-hero">
@@ -34,11 +37,13 @@
   </div>
 
   <div class="auth-hero__art">
-    <SceneCard src={sceneSrc} loading="eager">
-      {#if sceneChip}
+    {#if sceneChip}
+      <SceneCard src={sceneSrc} webpSrc={sceneWebp} loading="eager" object>
         {@render sceneChip()}
-      {/if}
-    </SceneCard>
+      </SceneCard>
+    {:else}
+      <SceneCard src={sceneSrc} webpSrc={sceneWebp} loading="eager" object />
+    {/if}
   </div>
 </section>
 
