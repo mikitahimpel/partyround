@@ -27,6 +27,7 @@
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
   import DisplayChrome from "./browser/display-chrome.svelte";
+  import PhoneNote from "./browser/phone-note.svelte";
   import SelfPair from "./browser/self-pair.svelte";
   import DisplayCanvas from "./kit/display-canvas.svelte";
   import { setPictures } from "./kit/pictures";
@@ -80,6 +81,10 @@
   const screen = $derived(beat === null ? playing.current : demoStillAt(beat, stillAt));
   const now = $derived(beat === null ? ticking : stillAt);
   const locale = $derived(tvLocaleOf(screen, getLocale()));
+  // A phone held upright gets a page of its own over the TV screen until it asks for the TV
+  // layout anyway.
+  let showOnPhone = $state(false);
+  const pairingCode = $derived(screen._tag === "Pairing" ? screen.code : null);
 
   // The live display keeps its pairing across reloads and follows the host's Next game.
   $effect(() => {
@@ -106,6 +111,14 @@
     mode._tag === "Demo" ? { href: liveUrl, label: m.display_demo_exit() } : undefined,
   );
 </script>
+
+{#if !showOnPhone}
+  <PhoneNote
+    code={pairingCode}
+    demoUrl={mode._tag === "Demo" ? null : demoUrl}
+    onShow={() => (showOnPhone = true)}
+  />
+{/if}
 
 {#if mode._tag === "Live" && pairRoom !== null}
   <SelfPair roomCode={pairRoom} onPaired={onSelfPaired} />

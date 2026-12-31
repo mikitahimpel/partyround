@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getPaletteController } from "./palette-controller.svelte";
-  import { PaletteEvent } from "./palette-machine";
+  import { openJoinDialog } from "./join-dialog.svelte";
 
   type Props = {
     class?: string;
@@ -9,15 +8,9 @@
   };
 
   let { class: className = "", children }: Props = $props();
-
-  const controller = getPaletteController();
-
-  function startJoining() {
-    controller.dispatch(PaletteEvent.Opened());
-    controller.dispatch(PaletteEvent.JoinRequested());
-  }
 </script>
 
-<button type="button" class={className} aria-haspopup="dialog" onclick={startJoining}>
+<!-- A text-styled way into the one join dialog (the landing, the public footer). -->
+<button type="button" class={className} aria-haspopup="dialog" onclick={openJoinDialog}>
   {@render children()}
 </button>
