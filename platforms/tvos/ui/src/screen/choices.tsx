@@ -1,5 +1,6 @@
 import type { Choice } from "@partyround/game-sdk/screen";
 import { answerColor, answerInk, stageColors } from "@partyround/display-model";
+import { nativeTokens } from "@partyround/tokens";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
@@ -7,6 +8,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { StagePicture } from "../pictures/stage-picture.tsx";
 import { Arrive } from "../stage/arrive.tsx";
 import { AccentDot, FacePill, inkOn, type PillFace } from "../stage/face-pill.tsx";
+import { materialShadow } from "../stage/material.tsx";
 import { useSpringTo } from "../stage/motion.ts";
 import { StageText } from "../stage/stage-text.tsx";
 
@@ -167,11 +169,11 @@ export function ChoicePills({ items }: Items) {
 export function Placard({ text }: { readonly text: string }) {
   return (
     <View style={styles.placardRow}>
-      <FacePill style={styles.placard}>
-        <StageText role="title" color={stageColors.ink} numberOfLines={2} shrinkTo={LABEL_SHRINK}>
+      <View style={styles.placard}>
+        <StageText role="title" color={stageColors.ink} style={styles.placardText}>
           {text}
         </StageText>
-      </FacePill>
+      </View>
     </View>
   );
 }
@@ -194,13 +196,19 @@ const styles = StyleSheet.create({
   picture: { flex: 1, width: "100%", borderRadius: PICTURE_RADIUS },
   caption: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 8 },
   captionLabel: { flex: 1 },
-  placardRow: { alignItems: "center" },
+  // The capsule sits in the middle of the room under the question, at its own height.
+  placardRow: { flex: 1, alignItems: "center", justifyContent: "center" },
+  placardText: { textAlign: "center" },
+  // One view on the face material (its light and shadow), not a FacePill: the pill's clipped
+  // inner box grows to fill, which stretched this capsule down the stage.
   placard: {
     maxWidth: PLACARD_MAX_WIDTH,
     alignItems: "center",
-    justifyContent: "center",
     paddingHorizontal: 56,
     paddingVertical: 32,
+    borderRadius: nativeTokens.radius.hero,
+    backgroundColor: stageColors.cream,
+    boxShadow: materialShadow("face"),
   },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 20 },
   pillCell: { flexBasis: PILL_BASIS, flexGrow: 1 },
