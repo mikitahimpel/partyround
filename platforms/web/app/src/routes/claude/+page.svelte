@@ -110,7 +110,7 @@
     </SectionHeading>
     <ul class="claude-asks__list">
       {#each examplePrompts() as prompt (prompt)}
-        <li>“{prompt}”</li>
+        <li><q>{prompt}</q></li>
       {/each}
     </ul>
   </PublicSection>
@@ -204,5 +204,14 @@
     background: var(--color-surface);
     border-radius: var(--card-radius);
     box-shadow: var(--card-elevation);
+  }
+
+  /* A prompt is quoted in the page's language: “…” in English, «…» in Russian. */
+  .claude-asks__list q {
+    quotes: "“" "”" "‘" "’";
+  }
+
+  :global(:lang(ru)) .claude-asks__list q {
+    quotes: "«" "»" "„" "“";
   }
 </style>
