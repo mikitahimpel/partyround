@@ -78,9 +78,8 @@
     min-height: 0;
     overflow: hidden;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
   }
 
   .brief__head {
@@ -142,7 +141,6 @@
     gap: var(--space-3);
     min-height: var(--space-12);
     padding: var(--space-2) var(--card-padding);
-    border-top: 1px solid var(--color-border);
   }
 
   .brief__row[data-state="Asking"] {
@@ -195,7 +193,6 @@
     gap: var(--space-3);
     margin-top: auto;
     padding: var(--space-4) var(--card-padding);
-    border-top: 1px solid var(--color-border);
   }
 
   .brief__foot-line {

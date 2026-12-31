@@ -97,7 +97,6 @@
     text-align: start;
     background: none;
     border: 0;
-    border-top: 1px solid var(--color-border);
     cursor: pointer;
   }
 
@@ -158,6 +157,5 @@
     justify-content: flex-end;
     padding: var(--space-3_5) 0;
     background: var(--color-surface);
-    border-top: 1px solid var(--color-border);
   }
 </style>

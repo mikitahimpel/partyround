@@ -37,10 +37,6 @@
     "fixed-width": 2,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/dashboard/dashboard-stats.svelte": {
-    "border": 2,
-    "content-sized-track": 1
-  },
   "platforms/web/app/src/lib/modules/design-catalog/catalog-section.svelte": {
     "border": 1
   },
@@ -82,11 +78,6 @@
     "border": 1
   },
   "platforms/web/app/src/lib/modules/display/host/paired-displays.svelte": {
-    "fixed-width": 1,
-    "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/display/kit/busy-dots.svelte": {
-    "border": 2,
     "fixed-width": 1,
     "raw-size": 1
   },
@@ -193,9 +184,7 @@
     "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/answer-option-button/answer-option-button.svelte": {
-    "border": 11,
-    "content-sized-track": 1,
-    "raw-shadow": 1
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/answer-progress/answer-progress.svelte": {
     "content-sized-track": 1
@@ -204,7 +193,6 @@
     "border": 2
   },
   "platforms/web/app/src/lib/modules/game/quiz/question-card/question-card.svelte": {
-    "border": 2,
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/quiz-chat-panel/quiz-chat-panel.svelte": {
@@ -218,11 +206,9 @@
     "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/quiz-renderer/quiz-renderer.svelte": {
-    "border": 1,
     "raw-size": 2
   },
   "platforms/web/app/src/lib/modules/game/quiz/reveal-phase/reveal-phase.svelte": {
-    "border": 3,
     "content-sized-track": 1,
     "fixed-width": 1,
     "raw-size": 1
@@ -241,7 +227,6 @@
     "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/team-scoreboard/team-scoreboard.svelte": {
-    "border": 1,
     "content-sized-track": 2
   },
   "platforms/web/app/src/lib/modules/game/quiz/text-input-control/text-input-control.svelte": {
@@ -289,7 +274,6 @@
     "fixed-width": 1
   },
   "platforms/web/app/src/lib/modules/library/editor/image-slot.svelte": {
-    "border": 1,
     "content-sized-track": 1,
     "fixed-width": 4,
     "focus-ring": 2,
@@ -306,28 +290,18 @@
     "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/brief-panel.svelte": {
-    "border": 3,
     "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/interview-chat.svelte": {
-    "border": 5,
     "raw-size": 1,
     "raw-spacing": 1
   },
   "platforms/web/app/src/lib/modules/library/interview/pack-interview-screen.svelte": {
-    "border": 3,
     "fixed-width": 1,
     "raw-size": 1
   },
-  "platforms/web/app/src/lib/modules/library/interview/plan-view.svelte": {
-    "border": 2
-  },
   "platforms/web/app/src/lib/modules/library/interview/quiz-plan.svelte": {
-    "border": 1,
     "content-sized-track": 1
-  },
-  "platforms/web/app/src/lib/modules/library/interview/roles-plan.svelte": {
-    "border": 1
   },
   "platforms/web/app/src/lib/modules/library/library-view.svelte": {
     "border": 1
@@ -370,7 +344,6 @@
     "border": 2
   },
   "platforms/web/app/src/routes/join/[roomCode]/+page.svelte": {
-    "border": 2,
     "fixed-width": 1,
     "raw-size": 1
   }

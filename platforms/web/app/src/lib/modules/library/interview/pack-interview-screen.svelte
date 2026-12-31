@@ -283,7 +283,6 @@
     padding: 0 var(--space-4);
     overflow: hidden;
     background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-nested-radius);
     box-shadow: var(--shadow-sm);
   }
@@ -298,9 +297,8 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
   }
 
   .interview__plan > :global(*) {
@@ -309,7 +307,6 @@
 
   .interview :global(.interview__plan-brief) {
     padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-border);
   }
 
   /* On a phone "Start over" is its icon, so the title keeps the row. */
