@@ -113,10 +113,12 @@
     list-style: none;
   }
 
-  /* A shared place lays its players out side by side once there is room. */
+  /* A shared place lays its players out side by side, each as wide as its name, and wraps to
+     another line rather than cutting a long name in an equal column. */
   .is-shared .podium-card__players {
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    column-gap: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
   }
 
   .podium-card__identity {
@@ -129,14 +131,13 @@
   .podium-card__name {
     min-width: 0;
     margin: 0;
-    overflow: hidden;
     color: var(--color-foreground);
     font-size: var(--text-title-3);
     font-weight: var(--text-title-3--font-weight);
     line-height: var(--text-title-3--line-height);
     letter-spacing: var(--text-title-3--letter-spacing);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* A name is shown whole: one longer than the card breaks onto a second line. */
+    overflow-wrap: anywhere;
   }
 
   .is-winner:not(.is-shared) .podium-card__name {

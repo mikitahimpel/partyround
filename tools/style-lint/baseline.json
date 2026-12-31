@@ -148,9 +148,6 @@
   "platforms/web/app/src/lib/modules/game/core/lobby/lobby-seats.svelte": {
     "raw-shadow": 2
   },
-  "platforms/web/app/src/lib/modules/game/core/podium/podium-card.svelte": {
-    "content-sized-track": 1
-  },
   "platforms/web/app/src/lib/modules/game/core/presence-rail/presence-rail.svelte": {
     "border": 1
   },
@@ -232,9 +229,6 @@
     "border": 2,
     "fixed-width": 1,
     "raw-size": 1
-  },
-  "platforms/web/app/src/lib/modules/game/who-am-i/role-tile/role-grid.svelte": {
-    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/who-am-i/role-tile/role-tile.svelte": {
     "border": 2

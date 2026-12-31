@@ -137,6 +137,19 @@
     width: 100%;
   }
 
+  /* On a phone the category takes the row: beside the count, a long category name («Общие
+     знания») was clipped mid-word. The four difficulty words keep their segments by trading
+     the segments' side padding for room, since equal segments can't grow to their words. */
+  @media (max-width: 479px) {
+    .config-fields__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .config-fields__form :global(.segmented__item) {
+      padding-inline: var(--space-1);
+    }
+  }
+
   /* On phones the mode switch above already names this card. */
   @media (max-width: 1023px) {
     :global(.config-fields > .section__header) {
