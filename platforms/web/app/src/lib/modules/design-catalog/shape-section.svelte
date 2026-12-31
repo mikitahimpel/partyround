@@ -85,6 +85,10 @@
     border: 1px solid var(--color-border-strong);
     background: var(--color-fill);
   }
+  /* A radius specimen draws only its outline, so it never reads as a field. */
+  .radius {
+    background: none;
+  }
   .nested {
     place-items: stretch;
     border-radius: var(--radius-lg);

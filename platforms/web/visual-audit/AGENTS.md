@@ -25,7 +25,7 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `row-text-misaligned`   | a card row's text (header with a mark) or leading edge (without) is off the title |
 | `row-plate`             | a row (list item, `Row`, or a row-tall line of text) in a surface draws a plate   |
 | `bare-text-action`      | a link or button is bare text (no fill, shadow, edge, underline or icon); nav,    |
-|                         | footer, menus, the logo and the parts of a segmented control are left alone       |
+|                         | footer, menus, the logo, segmented-control parts and catalog specimens are exempt |
 | `bare-status-in-bar`    | status text ("waiting for 1 more") beside actions is not part of one material     |
 |                         | bar, leading the buttons on their line or stacked above them (the status block,   |
 |                         | all its lines, is measured); bare status next to buttons on the page              |
