@@ -22,12 +22,13 @@
 
   const PATH = "/online-party-games";
 
+  const name = $derived(boardName());
   const title = $derived(m.landing_partygames_seo_title());
-  const description = $derived(m.landing_partygames_seo_description());
+  const description = $derived(m.landing_partygames_seo_description({ name }));
 
   const faqItems = $derived([
     { question: m.landing_partygames_faq_q1(), answer: m.landing_partygames_faq_a1() },
-    { question: m.landing_partygames_faq_q2(), answer: m.landing_partygames_faq_a2() },
+    { question: m.landing_partygames_faq_q2(), answer: m.landing_partygames_faq_a2({ name }) },
     { question: m.landing_partygames_faq_q3(), answer: m.landing_partygames_faq_a3() },
   ]);
 
@@ -43,7 +44,7 @@
   <PageHero
     kicker={m.landing_partygames_kicker()}
     title={m.landing_partygames_hero_title()}
-    copy={m.landing_partygames_hero_copy()}
+    copy={m.landing_partygames_hero_copy({ name })}
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">
@@ -78,7 +79,7 @@
       >{m.landing_partygames_feature2_copy_middle()}
       <a href={localeHref("/quiz-game-with-friends")}>{m.landing_partygames_feature2_link_quiz()}</a
       >{m.landing_partygames_feature2_copy_board()}
-      <a href={localeHref("/category-quiz-game")}>{m.landing_partygames_feature2_link_board({ name: boardName() })}</a
+      <a href={localeHref("/category-quiz-game")}>{m.landing_partygames_feature2_link_board({ name })}</a
       >{m.landing_partygames_feature2_copy_after()}
     </FeatureCard>
     <FeatureCard prop="player-name-token" title={m.landing_partygames_feature3_title()}>

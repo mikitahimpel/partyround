@@ -23,13 +23,14 @@
     webPageSchema,
   } from "$lib/modules/landing";
   import { Button } from "@partyround/ui/button";
+  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
   const PATH = "/claude";
   const CONNECT_ID = "connect";
 
   const title = $derived(m.claude_seo_title());
-  const description = $derived(m.claude_seo_description());
+  const description = $derived(m.claude_seo_description({ name: boardName() }));
   const mcpUrl = $derived(mcpUrlFor(page.url.origin));
   const faqItems = $derived(claudeFaq());
   const pageSchema = $derived([
@@ -61,7 +62,7 @@
 
   <FeatureGrid label={m.claude_can_title()}>
     <FeatureCard prop="question-card-stack" title={m.claude_can_packs_title()}>
-      {m.claude_can_packs_copy()}
+      {m.claude_can_packs_copy({ name: boardName() })}
     </FeatureCard>
     <FeatureCard prop="timer-puck" title={m.claude_can_nights_title()}>
       {m.claude_can_nights_copy()}
