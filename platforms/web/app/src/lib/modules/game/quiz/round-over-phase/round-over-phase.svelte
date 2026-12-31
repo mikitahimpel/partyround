@@ -22,7 +22,7 @@
 
 <!-- Between rounds: what happened, the standings, and the host's one step in the bar along the
      bottom, as on every other screen of the game. A guest sees who they're waiting for instead. -->
-<div class="round-over">
+<div class="round-over room-fill">
   <header class="round-over__summary">
     <span class="round-over__eyebrow">{m.game_quiz_ended_kicker()}</span>
     <h2 class="round-over__title">{m.game_quiz_ended_title()}</h2>
@@ -49,8 +49,11 @@
 </div>
 
 <style>
+  /* A results screen fills the room down to the window's foot (see RoomFrame), so the bar
+     rests on the bottom edge as the lobby's does, not under the last row. */
   .round-over {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--page-gap);
     min-width: 0;
     /* Backwards only: a transform left after the entrance would hold the phone's fixed action
@@ -87,14 +90,18 @@
     line-height: var(--text-body--line-height);
   }
 
-  /* The standings and the host's step keep a reading width, so a score stays near its name
-     and the bar ends where the card does. */
+  /* The standings span the room's column like every phase of the game, and the host's bar
+     sinks to the column's foot. */
   .round-over__column {
-    display: grid;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: var(--page-gap);
-    width: 100%;
-    max-width: var(--page-width-narrow);
     min-width: 0;
+  }
+
+  .round-over__column :global([data-slot="action-bar"]) {
+    margin-top: auto;
   }
 
   .round-over__board {

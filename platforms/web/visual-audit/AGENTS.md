@@ -39,6 +39,9 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `field-lookalike`       | something that takes no input draws the field well, or shows text on a fill at    |
 |                         | the field radius; a value with a label is a `Value` (`@partyround/ui/value`)      |
 | `surface-in-surface`    | a card-elevated element sits inside another                                       |
+| `phase-narrower-than-room` | on a `/dev/room` preview, what the phase draws (painted boxes, controls,      |
+|                         | pictures, text) spans less than the room's column, so the room would change width |
+|                         | between phases                                                                    |
 | `skeleton-shift`        | a skeleton differs from the page it turns into (`SKELETON_PAIRS` in routes.ts):   |
 |                         | `main`'s columns (count, x, width), the room band (x, width), the first row or    |
 |                         | library tile (x, width, height)                                                   |

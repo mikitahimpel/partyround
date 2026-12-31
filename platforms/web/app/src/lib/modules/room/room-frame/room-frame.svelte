@@ -79,6 +79,28 @@
     flex-direction: column;
   }
 
+  /* A results screen (a phase marked .room-fill) fills the window the same way, so its one bar
+     rests on the bottom edge too: every block between the stage and the phase passes the
+     height down. */
+  /* min-height for a page in a stretched grid row (the app), flex for one in a flex column (the
+     /dev/room preview). */
+  .room-page:has(:global(.room-fill)) {
+    flex: 1;
+    min-height: 100%;
+    padding-bottom: 0;
+  }
+
+  .room-page:has(:global(.room-fill)) .room-stage,
+  .room-stage :global(*:has(.room-fill)) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .room-stage :global(.room-fill) {
+    flex: 1;
+  }
+
   @media (min-width: 1024px) {
     .room-page {
       gap: var(--space-8);

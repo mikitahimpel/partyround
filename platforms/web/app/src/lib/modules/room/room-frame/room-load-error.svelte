@@ -28,13 +28,14 @@
 </section>
 
 <style>
+  /* Across the room's column like every phase, so the room keeps its width when it loads; the
+     message stays centred inside. */
   .room-error {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--space-2);
-    width: min(100%, 32rem);
-    margin: var(--space-10) auto 0;
+    margin-top: var(--space-10);
     padding: var(--space-8) var(--card-padding);
     text-align: center;
     background: var(--color-surface);

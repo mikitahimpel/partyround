@@ -40,7 +40,7 @@
   const exit = $derived(roomExit());
 </script>
 
-<GamePhase status="finished" class="finished-phase">
+<GamePhase status="finished" class="finished-phase room-fill">
   <Confetti />
 
   <header class="finished-phase__head" aria-live="polite">
@@ -72,8 +72,24 @@
 </GamePhase>
 
 <style>
+  /* A results screen fills the room down to the window's foot (see RoomFrame), so its one bar
+     rests on the bottom edge as the lobby's does, not under the last row. */
   :global(.finished-phase) {
     position: relative;
+  }
+
+  /* Outranks GamePhase's grid, whose rows would otherwise stretch to the window's height. */
+  :global(.game-phase.finished-phase.room-fill) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global(.finished-phase) > :global(*) {
+    min-width: 0;
+  }
+
+  :global(.finished-phase) :global([data-slot="action-bar"]) {
+    margin-top: auto;
   }
 
   .finished-phase__head {
@@ -109,7 +125,4 @@
   .finished-phase__body {
     min-width: 0;
   }
-
-
-
 </style>
