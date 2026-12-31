@@ -78,9 +78,12 @@
   /* One centred stage, wide enough for eight seats in a row (the lobby). */
   --page-width-stage: 55rem;
   --action-bar-padding: var(--space-2);
-  --action-bar-padding-leading: var(--space-5);
   --action-bar-inset: var(--space-4);
-  --action-bar-radius: var(--card-radius);
+  /* Concentric with its capsule buttons at the bar's padding: a capsule while the bar is one
+     row, a rounded panel when its status and buttons wrap onto two. */
+  --action-bar-radius: calc(var(--control-height-md) / 2 + var(--action-bar-padding));
+  /* The status text keeps clear of the curve, and as far in as a raised card's text. */
+  --action-bar-padding-leading: max(var(--action-bar-radius), var(--card-padding));
   /* Floating chrome (the action bar, the room's header) is a translucent material that content
      passes under, never a strip with a hairline. */
   --material-bar: color-mix(in oklch, var(--color-background) 72%, transparent);
