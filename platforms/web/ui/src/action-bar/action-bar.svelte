@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
+  import { headerActionsSlot } from "./header-actions-slot.svelte";
 
   type Props = {
     /** Quieter actions on the leading edge (import, export, delete). */
@@ -8,10 +9,25 @@
     /** The main action, on the trailing edge. */
     children: Snippet;
     label?: string;
+    /** A long form (a pack, a night): on a wide screen its steps go up into the page header,
+        always in view and over nothing, instead of waiting at the foot screens below. A phone
+        still docks the bar. Without a page header to lend them to, the bar stays in the flow. */
+    long?: boolean;
     class?: string;
   };
 
-  let { secondary, children, label, class: className }: Props = $props();
+  let { secondary, children, label, long = false, class: className }: Props = $props();
+
+  const headerSlot = headerActionsSlot();
+  const lifted = $derived(long && headerSlot !== undefined);
+
+  $effect(() => {
+    if (!lifted || headerSlot === undefined) return;
+    headerSlot.content = headerSteps;
+    return () => {
+      headerSlot.content = null;
+    };
+  });
 
   // On a phone the bar is fixed to the screen's edge, out of the flow; its slot keeps its
   // height in the page so the last content can scroll clear of it.
@@ -39,7 +55,15 @@
 
 <!-- Closes the page column, in its flow after the content it acts on; on a phone, docks to the
      screen's bottom edge. -->
-<div class="action-bar-slot" style:--action-bar-height="{barHeight}px">
+{#snippet headerSteps()}
+  {#if secondary}{@render secondary()}{/if}
+  {@render children()}
+{/snippet}
+
+<div
+  class={["action-bar-slot", lifted && "is-lifted"]}
+  style:--action-bar-height="{barHeight}px"
+>
   <div
     class="action-bar {className ?? ''}"
     data-slot="action-bar"
@@ -57,6 +81,12 @@
      item there, at its foot. */
   .action-bar-slot {
     display: contents;
+  }
+  /* A long form's steps are in the page header on a wide screen; the bar is for a phone. */
+  @media (min-width: 480px) {
+    .action-bar-slot.is-lifted {
+      display: none;
+    }
   }
   /* A capsule of the bar's material at the column's foot, in the page's flow: it never floats
      over a card, so nothing it acts on is hidden under it. Whatever the page says about the

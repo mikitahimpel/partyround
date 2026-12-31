@@ -157,7 +157,7 @@
 
   <IssueList {issues} />
 
-  <ActionBar label={m.library_actions_label()}>
+  <ActionBar label={m.library_actions_label()} long>
     {#snippet secondary()}
       {#if onDelete}
         <Button variant="quiet-danger" onclick={onDelete}>

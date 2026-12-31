@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { HeaderActions } from "@partyround/ui/action-bar";
   import BackButton from "./back-button.svelte";
 
   type Props = {
@@ -30,7 +31,10 @@
     <h1 class="app-page-header__title">{title}</h1>
     {#if subtitle}<p class="app-page-header__subtitle">{subtitle}</p>{/if}
   </div>
-  {#if actions}<div class="app-page-header__actions">{@render actions()}</div>{/if}
+  <div class="app-page-header__actions">
+    {#if actions}{@render actions()}{/if}
+    <HeaderActions />
+  </div>
 </header>
 
 <style>
@@ -81,6 +85,10 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+  }
+
+  .app-page-header__actions:not(:has(*)) {
+    display: none;
   }
 
   .app-page-header__actions {

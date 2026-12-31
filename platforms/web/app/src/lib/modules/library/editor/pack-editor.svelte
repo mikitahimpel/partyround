@@ -158,7 +158,7 @@
   <div class="editor__issues" bind:this={issueAnchor}><IssueList issues={listedIssues} /></div>
 
   <!-- Save is the editor's one main step; the file and copy actions wait in "…" beside it. -->
-  <ActionBar label={m.library_actions_label()}>
+  <ActionBar label={m.library_actions_label()} long>
     {#snippet secondary()}
       <DropdownMenu>
         <DropdownMenuTrigger>
@@ -168,7 +168,7 @@
             </Button>
           {/snippet}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" side="top">
+        <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => fileInput?.click()}>
             <Upload aria-hidden="true" />
             {m.library_import_json()}
