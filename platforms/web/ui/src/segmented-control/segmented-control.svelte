@@ -52,7 +52,7 @@
   <span class="segmented__thumb" aria-hidden="true"></span>
   {#each options as option (option.value)}
     <RadioGroup.Item value={option.value} disabled={option.disabled} class="segmented__item">
-      {option.label}
+      <span class="segmented__label">{option.label}</span>
     </RadioGroup.Item>
   {/each}
 </RadioGroup.Root>
@@ -110,11 +110,16 @@
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
     line-height: var(--text-callout--line-height);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     cursor: pointer;
     transition: color var(--duration-fast) ease;
+  }
+  /* The label ends in an ellipsis inside the segment; the segment itself must not clip, or it
+     would cut off its touch area. */
+  :global(.segmented__label) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   :global(.segmented__item[data-state="checked"]) {
     color: var(--color-foreground);
@@ -127,5 +132,18 @@
   :global(.segmented__item[data-disabled]) {
     cursor: not-allowed;
     opacity: 0.45;
+  }
+
+  /* Segments answer a finger-sized area on a touch screen; the control keeps its look. */
+  @media (pointer: coarse) {
+    :global(.segmented__item) {
+      position: relative;
+    }
+
+    :global(.segmented__item::after) {
+      position: absolute;
+      inset: min(0px, (100% - var(--touch-target)) / 2) 0;
+      content: "";
+    }
   }
 </style>

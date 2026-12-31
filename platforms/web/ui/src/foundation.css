@@ -13,6 +13,8 @@
   --chrome-control-height: var(--space-8);
   --control-height-md: var(--space-9);
   --control-height-lg: var(--space-11);
+  /* The smallest area a finger can hit reliably; a smaller control reaches it invisibly. */
+  --touch-target: var(--control-height-lg);
   --control-radius: var(--radius-capsule);
   --field-radius: var(--radius-field);
   /* The gap between a track and the thumb it holds; the thumb's radius is the track's minus this,
