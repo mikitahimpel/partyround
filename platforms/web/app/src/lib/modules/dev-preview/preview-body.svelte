@@ -63,7 +63,9 @@
       {#if body.isAdmin}<Button size="lg" variant="outline">{m.lobby_show_on_tv()}</Button>{/if}
     {/snippet}
     {#snippet setupAction()}
-      <Button variant="outline">{m.lobby_setup_change()}</Button>
+      <Button variant="outline" aria-label={m.lobby_setup_change()}>
+        {m.lobby_setup_change_short()}
+      </Button>
     {/snippet}
   </LobbyPhase>
 {:else if body._tag === "WhoAmI"}
