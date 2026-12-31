@@ -33,6 +33,10 @@
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
+    /* The header sticks at the safe-area inset; starting the page there too keeps it from
+       covering the top of the page at rest and from shifting once scrolling starts. Its own
+       strip fills the inset above it. */
+    padding-top: var(--safe-top);
     overflow-x: clip;
     color: var(--color-foreground);
     background: var(--color-background);
