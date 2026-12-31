@@ -2,6 +2,7 @@
   import { Dialog as DialogPrimitive } from "bits-ui";
   import XIcon from "@lucide/svelte/icons/x";
   import type { Snippet } from "svelte";
+  import { sheetDrag } from "./sheet-drag";
 
   type Props = DialogPrimitive.ContentProps & {
     /** The close button's name for screen readers, in the page's language. */
@@ -33,6 +34,12 @@
     event.preventDefault();
     ref?.focus();
   }
+
+  // Dragged down far or fast enough, the sheet closes the way Escape does, so the dialog's own
+  // close handling (and its owner's onOpenChange) runs.
+  function dismiss() {
+    ref?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  }
 </script>
 
 <DialogPrimitive.Portal>
@@ -46,6 +53,10 @@
     onOpenAutoFocus={focusDialog}
     {...restProps}
   >
+    <!-- On a phone the dialog is a sheet from the bottom edge: its grabber drags it away. -->
+    <div class="ui-dialog-grabber" aria-hidden="true" {@attach sheetDrag(() => ref, dismiss)}>
+      <span></span>
+    </div>
     {@render children?.()}
     {#if showClose}
       <DialogPrimitive.Close class="ui-dialog-close" aria-label={closeLabel}>
@@ -97,7 +108,7 @@
     transform: translate(-50%, -50%);
     outline: none;
   }
-  :global(.ui-dialog > :not([data-slot="dialog-body"], .ui-dialog-close)) {
+  :global(.ui-dialog > :not([data-slot="dialog-body"], .ui-dialog-close, .ui-dialog-grabber)) {
     flex-shrink: 0;
     margin-inline: var(--dialog-padding);
   }
@@ -168,6 +179,73 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    :global(.ui-dialog[data-state]) {
+      animation-name: ui-fade-in;
+    }
+    :global(.ui-dialog[data-state="closed"]) {
+      animation-name: ui-fade-out;
+    }
+  }
+
+  :global(.ui-dialog-grabber) {
+    display: none;
+  }
+
+  /* A phone gets a bottom sheet: full width, rounded on top only, rising from the edge the
+     thumb is on, with a grabber to drag it back down. */
+  @media (max-width: 479px) {
+    :global(.ui-dialog) {
+      --dialog-radius: var(--card-radius-hero);
+      top: auto;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      max-height: calc(100dvh - var(--space-12));
+      padding-bottom: calc(var(--dialog-padding) + env(safe-area-inset-bottom, 0px));
+      border-radius: var(--dialog-radius) var(--dialog-radius) 0 0;
+      transform: none;
+      transition: transform var(--duration-exit) var(--ease-out);
+    }
+    :global(.ui-dialog[data-dragging]) {
+      transition: none;
+    }
+    :global(.ui-dialog[data-state="open"]) {
+      animation: ui-sheet-in var(--duration-enter) var(--ease-out);
+    }
+    :global(.ui-dialog[data-state="closed"]) {
+      animation: ui-sheet-out var(--duration-exit) var(--ease-out);
+    }
+    /* The grabber is a full-width strip along the top, tall enough for a thumb, with its bar
+       drawn in the middle; the header below keeps its own padding. */
+    :global(.ui-dialog-grabber) {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      display: grid;
+      place-items: center;
+      height: var(--dialog-padding);
+      touch-action: none;
+      cursor: grab;
+    }
+    :global(.ui-dialog-grabber > span) {
+      width: var(--space-10);
+      height: var(--space-1);
+      border-radius: var(--radius-capsule);
+      background: var(--color-border-strong);
+    }
+  }
+  @keyframes -global-ui-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes -global-ui-sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @media (max-width: 479px) and (prefers-reduced-motion: reduce) {
     :global(.ui-dialog[data-state]) {
       animation-name: ui-fade-in;
     }
