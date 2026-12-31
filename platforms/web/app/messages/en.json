@@ -12,6 +12,7 @@
   "auth_login_seo_title": "Host Sign In | PartyRound",
   "auth_login_seo_description": "Sign in to reopen saved rooms, prompts, and player seats for PartyRound.",
   "auth_login_kicker": "Host pass",
+  "auth_signup_kicker": "Live now",
   "auth_login_title": "Log in",
   "auth_login_hero_title": "Enter the lobby.",
   "auth_login_subtitle": "Your saved rooms, prompts, and player seats are waiting for the next reveal.",
@@ -242,7 +243,16 @@
   "dashboard_stats_rooms_hosted_label": "Rooms hosted",
   "dashboard_stats_rooms_hosted_sub": "{count} active",
   "dashboard_stats_players_seated_label": "Players seated",
-  "dashboard_stats_players_seated_sub": "Across {count} rooms",
+  "dashboard_stats_players_seated_sub": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Across {count} room",
+        "countPlural=*": "Across {count} rooms"
+      }
+    }
+  ],
   "dashboard_empty_title": "No rooms yet",
   "dashboard_empty_subtitle": "Open the first lobby and invite friends in.",
   "dashboard_empty_cta": "Create room",
@@ -298,7 +308,16 @@
   "room_card_status_open": "Open",
   "room_row_open": "Open",
   "room_row_rejoin": "Rejoin",
-  "room_row_seats": "{count} seats",
+  "room_row_seats": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} seat",
+        "countPlural=*": "{count} seats"
+      }
+    }
+  ],
   "room_invite_share_title": "Join my game!",
   "room_invite_link_copied_toast": "Invite link copied!",
   "room_invite_copied": "Copied",
@@ -444,7 +463,16 @@
   "game_quiz_config_submit": "Generate preview",
   "game_quiz_config_submit_loading": "Generating...",
   "game_quiz_preview_title": "Preview quiz",
-  "game_quiz_preview_description": "Review the {count} generated questions. Accept to start, or regenerate for a new batch.",
+  "game_quiz_preview_description": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Review the generated question. Accept to start, or regenerate for a new batch.",
+        "countPlural=*": "Review the {count} generated questions. Accept to start, or regenerate for a new batch."
+      }
+    }
+  ],
   "game_quiz_preview_correct_label": "Correct:",
   "game_quiz_preview_accept": "Start quiz",
   "game_quiz_preview_regenerate": "Regenerate",
@@ -581,7 +609,16 @@
   "display_quiz_answered": "{count} of {total} answered",
   "display_quiz_planning": "The host is setting up the quiz",
   "display_quiz_question": "Question {index} of {total}",
-  "display_quiz_questions_played": "{count} questions played",
+  "display_quiz_questions_played": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} question played",
+        "countPlural=*": "{count} questions played"
+      }
+    }
+  ],
   "display_round": "Round {round}",
   "display_starting_title": "Get ready",
   "display_timer_label": "Time left",
@@ -721,7 +758,16 @@
   "nights_missing": "This game night is not in your library.",
   "nights_empty_title": "No game nights yet",
   "nights_empty_body": "Plan a night of two or three games and start it with one tap.",
-  "nights_game_count": "{count} games",
+  "nights_game_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} game",
+        "countPlural=*": "{count} games"
+      }
+    }
+  ],
   "nights_title_label": "Name",
   "nights_title_placeholder": "Friday with the team",
   "nights_when_label": "When (optional)",
@@ -1063,7 +1109,16 @@
   "library_board_size_final": "Final question",
   "library_board_final_on": "With a final",
   "library_board_final_off": "No final",
-  "library_board_resize_confirm": "The new size drops {count} written questions. Change the size?",
+  "library_board_resize_confirm": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "The new size drops {count} written question. Change the size?",
+        "countPlural=*": "The new size drops {count} written questions. Change the size?"
+      }
+    }
+  ],
   "board_size_rounds": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

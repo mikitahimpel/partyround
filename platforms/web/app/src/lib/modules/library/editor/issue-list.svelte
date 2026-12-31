@@ -9,7 +9,7 @@
 </script>
 
 {#if issues.length > 0}
-  <Alert>
+  <Alert variant="error">
     <strong>{m.library_issues_title()}</strong>
     <ul class="issues">
       {#each issues as issue, index (index)}

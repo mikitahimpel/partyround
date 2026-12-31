@@ -12,6 +12,7 @@
   "auth_login_seo_title": "Вход для ведущего | PartyRound",
   "auth_login_seo_description": "Войди, чтобы снова открыть свои комнаты, карточки и места игроков в PartyRound.",
   "auth_login_kicker": "Пропуск ведущего",
+  "auth_signup_kicker": "Сейчас играют",
   "auth_login_title": "Войти",
   "auth_login_hero_title": "Войти в лобби.",
   "auth_login_subtitle": "Твои сохранённые комнаты, карточки и места игроков уже ждут следующего раскрытия.",
@@ -242,7 +243,18 @@
   "dashboard_stats_rooms_hosted_label": "Проведено комнат",
   "dashboard_stats_rooms_hosted_sub": "Активных: {count}",
   "dashboard_stats_players_seated_label": "Игроков за столом",
-  "dashboard_stats_players_seated_sub": "В {count} комнатах",
+  "dashboard_stats_players_seated_sub": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "В {count} комнате",
+        "countPlural=few": "В {count} комнатах",
+        "countPlural=many": "В {count} комнатах",
+        "countPlural=*": "В {count} комнатах"
+      }
+    }
+  ],
   "dashboard_empty_title": "Комнат пока нет",
   "dashboard_empty_subtitle": "Открой первое лобби и позови друзей.",
   "dashboard_empty_cta": "Создать комнату",
@@ -298,7 +310,18 @@
   "room_card_status_open": "Открыта",
   "room_row_open": "Открыть",
   "room_row_rejoin": "Вернуться",
-  "room_row_seats": "мест: {count}",
+  "room_row_seats": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} место",
+        "countPlural=few": "{count} места",
+        "countPlural=many": "{count} мест",
+        "countPlural=*": "{count} мест"
+      }
+    }
+  ],
   "room_invite_share_title": "Зайди в мою игру!",
   "room_invite_link_copied_toast": "Ссылка-приглашение скопирована!",
   "room_invite_copied": "Скопировано",
@@ -723,7 +746,18 @@
   "nights_missing": "Этого вечера нет в вашей библиотеке.",
   "nights_empty_title": "Вечеров пока нет",
   "nights_empty_body": "Соберите вечер из двух-трёх игр и запустите его одним нажатием.",
-  "nights_game_count": "Игр: {count}",
+  "nights_game_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} игра",
+        "countPlural=few": "{count} игры",
+        "countPlural=many": "{count} игр",
+        "countPlural=*": "{count} игр"
+      }
+    }
+  ],
   "nights_title_label": "Название",
   "nights_title_placeholder": "Пятница с командой",
   "nights_when_label": "Когда (необязательно)",
