@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { providePlayerSeats } from "@partyround/ui/avatar";
   import { untrack } from "svelte";
   import { Exit } from "effect";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
@@ -28,6 +29,8 @@
   const suggestAction = useAtomAction(suggestRolesAtom, registry);
 
   const room = $derived(model.current._tag === "InRoom" ? model.current.room : null);
+  // Every avatar in the room wears its seat's colour, unique while there are colours enough.
+  providePlayerSeats(() => room?.seats.map((seat) => seat.name) ?? []);
 
   const PHASE_STATUS = {
     Writing: "planning",
