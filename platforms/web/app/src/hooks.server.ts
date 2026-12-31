@@ -10,8 +10,7 @@ import { isCookieLocalePath } from "$lib/core/locale-href";
 import { fetchApi } from "$lib/server/api-proxy";
 import { canonicalUrlOf } from "$lib/server/canonical-host";
 import { paraglideMiddleware } from "$lib/paraglide/server";
-import { buildAuthPageHref, normalizeAuthRedirect } from "$lib/modules/auth/intent";
-import { isSessionEnded, signedOAuthQuery } from "$lib/modules/auth";
+import { buildAuthPageHref } from "$lib/modules/auth/intent";
 import { handleTheme } from "$lib/modules/theme/theme-hook";
 import {
   baseLocale,
@@ -180,26 +179,6 @@ const handleAuth: Handle = async ({ event, resolve }) => {
   return resolve(event);
 };
 
-const SIGNED_OUT_PAGES = new Set(["/login", "/signup"]);
-
-/**
- * Someone already signed in who opens the sign-in or sign-up page (from the landing's "Sign in",
- * a bookmark) goes straight to the app. An OAuth authorization in progress and a "session ended"
- * notice keep the page, since both need it.
- */
-const handleSignedInAuthPages: Handle = async ({ event, resolve }) => {
-  const canonicalPathname = getCanonicalUrl(event.url).pathname;
-  if (!SIGNED_OUT_PAGES.has(canonicalPathname)) return resolve(event);
-  if (signedOAuthQuery(event.url) !== undefined) return resolve(event);
-  if (isSessionEnded(event.url.searchParams)) return resolve(event);
-  if (!getBetterAuthSessionCookie(event.cookies)) return resolve(event);
-
-  const validation = await fetchApi("/users/me", event.request);
-  if (!validation?.ok) return resolve(event);
-
-  throw redirect(302, normalizeAuthRedirect(event.url.searchParams.get("redirectTo")));
-};
-
 // The app and the screens a room link opens read their language from the cookie, and their own
 // links carry no prefix. A prefixed address such as /ru/app/room/ABC would leave the user on a
 // path the app does not recognise as its own, so it becomes the plain address with the language
@@ -287,7 +266,6 @@ export const handle: Handle = sequence(
   handleRememberedLocale,
   handleParaglide,
   handleTheme,
-  handleSignedInAuthPages,
   handleAuth,
 );
 

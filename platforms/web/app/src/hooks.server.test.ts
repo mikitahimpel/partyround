@@ -301,35 +301,6 @@ describe("server hooks", { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
   });
 
   it.each([
-    ["/login", "/app/dashboard"],
-    ["/signup", "/app/dashboard"],
-    ["/login?redirectTo=%2Fapp%2Froom%2Fcreate", "/app/room/create"],
-  ])("sends a signed-in visitor of %s into the app", async (path, location) => {
-    const hooks = await loadHooks(false);
-    const { fetchApi } = await import("$lib/server/api-proxy");
-    vi.mocked(fetchApi).mockResolvedValueOnce({ ok: true } as Response);
-
-    await expect(
-      hooks.handle({ event: createEvent(path, "session-token"), resolve: createResolve() }),
-    ).rejects.toMatchObject({ status: 302, location });
-  });
-
-  it.each(["/login", "/login?reason=session-ended"])(
-    "keeps %s for a visitor with no valid session",
-    async (path) => {
-      const hooks = await loadHooks(false);
-      const { fetchApi } = await import("$lib/server/api-proxy");
-      vi.mocked(fetchApi).mockResolvedValueOnce({ ok: false } as Response);
-
-      const response = await hooks.handle({
-        event: createEvent(path, "session-token"),
-        resolve: createResolve(),
-      });
-      expect(response.status).toBe(200);
-    },
-  );
-
-  it.each([
     ["/app/dashboard", "/login?redirectTo=%2Fapp%2Fdashboard"],
     ["/app/room/create?mode=quiz", "/login?redirectTo=%2Fapp%2Froom%2Fcreate%3Fmode%3Dquiz"],
   ])("preserves auth intent when redirecting unauthenticated %s", async (path, location) => {
