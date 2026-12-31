@@ -15,7 +15,8 @@
         empty columns so one tile stays tile-sized. */
     stretch?: boolean;
     /** How many tiles the list holds: with it, a lone last tile shares the last two rows
-        instead (7 packs three across: 3 + 2 + 2, not 3 + 3 + 1). */
+        instead (7 packs three across: 3 + 2 + 2, not 3 + 3 + 1); two across, it keeps its
+        column. */
     count?: number;
     children?: Snippet;
   };

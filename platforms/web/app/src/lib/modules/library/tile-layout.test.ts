@@ -33,8 +33,9 @@ describe("tileLayout", () => {
     expect(tileLayout(2, 3)).toEqual({ units: 3, spans: [1, 1] });
   });
 
-  test("two across, the last of an odd count takes the row", () => {
+  test("two across, the last of an odd count keeps its column", () => {
+    expect(tileLayout(7, 2)).toEqual({ units: 2, spans: [1, 1, 1, 1, 1, 1, 1] });
     expect(rows(7, 2)).toEqual([2, 2, 2, 1]);
-    expect(tileLayout(3, 2)).toEqual({ units: 2, spans: [1, 1, 2] });
+    expect(tileLayout(3, 2)).toEqual({ units: 2, spans: [1, 1, 1] });
   });
 });
