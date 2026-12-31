@@ -19,6 +19,7 @@
   let amountText = $state("");
   const amount = $derived(amountWithin(amountText, model.minBid, model.maxBid));
   const total = $derived(model.bidders.length + model.waiting.length);
+  const bidCount = $derived(m.game_board_bid_count({ done: model.bidders.length, total }));
 
   function bid() {
     if (amount === null) return;
@@ -46,10 +47,19 @@
     />
   {/snippet}
   {#if model.canBid}
-    <Field id="board-bid" label={m.game_board_bid_amount({ min: model.minBid, max: model.maxBid })}>
+    <!-- The amount, what it may be under it, and how many have bid on the label's line. -->
+    <Field
+      id="board-bid"
+      label={m.game_board_bid_amount()}
+      help={model.minBid === model.maxBid
+        ? m.game_board_bid_only({ amount: model.minBid })
+        : m.game_board_bid_range({ min: model.minBid, max: model.maxBid })}
+    >
+      {#snippet trailing()}{bidCount}{/snippet}
       {#snippet children(attributes)}
         <Input
           {...attributes}
+          class="amount-field"
           bind:value={amountText}
           inputmode="numeric"
         />
@@ -62,7 +72,7 @@
         : m.game_board_bid_placed({ amount: model.ownBid.amount })}
     </p>
   {/if}
-  <p class="bid__note">{m.game_board_bid_count({ done: model.bidders.length, total })}</p>
+  {#if !model.canBid}<p class="bid__note">{bidCount}</p>{/if}
   {#snippet actions()}
     {#if model.canBid}
       <Button variant="outline" disabled={isSending} onclick={pass}>{m.game_board_bid_pass()}</Button>
@@ -72,6 +82,11 @@
 </PhaseFrame>
 
 <style>
+
+  /* An amount is a few digits: the field is as wide as one, not the card. */
+  :global(.amount-field) {
+    max-width: min(100%, var(--amount-field-width));
+  }
   .bid__note {
     margin: 0;
     color: var(--color-foreground-muted);

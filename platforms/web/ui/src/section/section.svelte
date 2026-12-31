@@ -117,8 +117,11 @@
     width: var(--space-5);
     height: var(--space-5);
   }
+  /* One column as wide as the header: a title that breaks only between words can't widen it,
+     and a word too long for a line splits instead. */
   .section__heading {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     flex: 1;
     gap: var(--space-0_5);
     min-width: 0;
@@ -140,23 +143,37 @@
     grid-area: actions;
     align-self: center;
   }
-  /* A header too narrow for a title and a button side by side (a phone) stacks them: the
-     title, what it is about, then the button. A chip or badge stays on the title's line. */
+  /* A header too narrow for a title and what trails it (a phone) gives the title the whole
+     line: a chip, badge or countdown goes on the line under it; a button goes after the
+     description, so the card reads title, what it is about, then the step. */
   @container section-header (max-width: 20rem) {
-    .section__heading.has-actions:has(.section__actions :global(.btn)) {
+    .section__heading.has-actions {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "title"
+        "actions"
+        "description";
+    }
+    .section__heading.has-actions > .section__actions {
+      justify-self: start;
+      flex-wrap: wrap;
+    }
+    .section__heading.has-actions:has(.section__actions :global(.btn)) {
       grid-template-areas:
         "title"
         "description"
         "actions";
     }
     .section__heading.has-actions:has(.section__actions :global(.btn)) > .section__actions {
-      justify-self: start;
       margin-top: var(--space-2);
     }
   }
+  /* A heading breaks between words, never inside one; a word only splits when it can't fit a
+     line on its own. */
   .section__title {
     margin: 0;
+    overflow-wrap: break-word;
+    hyphens: manual;
     color: var(--color-foreground);
     font-size: var(--text-title-3);
     font-weight: var(--text-title-3--font-weight);

@@ -23,6 +23,9 @@
   let { model, isSending, onAction }: Props = $props();
 
   let response = $state("");
+  const answeredCount = $derived(
+    m.game_board_final_answered_count({ done: model.answered.length, total: model.finalists.length }),
+  );
 
   function send() {
     haptic("commit");
@@ -46,6 +49,7 @@
   <QuestionCard prompt={model.prompt} answer={model.answer} />
   {#if model.canAnswer}
     <Field id="board-final-answer" label={m.game_board_final_answer_label()}>
+      {#snippet trailing()}{answeredCount}{/snippet}
       {#snippet children(attributes)}
         <Input {...attributes} bind:value={response} maxlength={FINAL_RESPONSE_MAX_LENGTH} />
       {/snippet}
@@ -53,12 +57,7 @@
   {:else if model.own?.response != null}
     <p class="final__note">{m.game_board_final_answer_sent({ answer: model.own.response })}</p>
   {/if}
-  <p class="final__note">
-    {m.game_board_final_answered_count({
-      done: model.answered.length,
-      total: model.finalists.length,
-    })}
-  </p>
+  {#if !model.canAnswer}<p class="final__note">{answeredCount}</p>{/if}
   {#snippet actions()}
     {#if model.canAnswer}
       <Button size="lg" disabled={isSending} onclick={send}>
