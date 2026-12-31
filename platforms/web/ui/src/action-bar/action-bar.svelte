@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
+  import { headerActionsSlot } from "./header-actions-slot.svelte";
 
   type Props = {
     /** Quieter actions on the leading edge (import, export, delete). */
@@ -8,10 +9,25 @@
     /** The main action, on the trailing edge. */
     children: Snippet;
     label?: string;
+    /** A long form (a pack, a night): on a wide screen its steps go up into the page header,
+        always in view and over nothing, instead of waiting at the foot screens below. A phone
+        still docks the bar. Without a page header to lend them to, the bar stays in the flow. */
+    long?: boolean;
     class?: string;
   };
 
-  let { secondary, children, label, class: className }: Props = $props();
+  let { secondary, children, label, long = false, class: className }: Props = $props();
+
+  const headerSlot = headerActionsSlot();
+  const lifted = $derived(long && headerSlot !== undefined);
+
+  $effect(() => {
+    if (!lifted || headerSlot === undefined) return;
+    headerSlot.content = headerSteps;
+    return () => {
+      headerSlot.content = null;
+    };
+  });
 
   // On a phone the bar is fixed to the screen's edge, out of the flow; its slot keeps its
   // height in the page so the last content can scroll clear of it.
@@ -37,9 +53,17 @@
   };
 </script>
 
-<!-- Sticks to the bottom of the page column as a floating panel; on a phone, docks to the
+<!-- Closes the page column, in its flow after the content it acts on; on a phone, docks to the
      screen's bottom edge. -->
-<div class="action-bar-slot" style:--action-bar-height="{barHeight}px">
+{#snippet headerSteps()}
+  {#if secondary}{@render secondary()}{/if}
+  {@render children()}
+{/snippet}
+
+<div
+  class={["action-bar-slot", lifted && "is-lifted"]}
+  style:--action-bar-height="{barHeight}px"
+>
   <div
     class="action-bar {className ?? ''}"
     data-slot="action-bar"
@@ -54,19 +78,23 @@
 
 <style>
   /* The slot is invisible to the page's layout on a wide screen: the bar is the column's own
-     item there, sticky to its foot. */
+     item there, at its foot. */
   .action-bar-slot {
     display: contents;
   }
-  /* A capsule of the bar's material floating over the column's foot: whatever the page says
-     about the action (a status, a count) sits in it on the leading edge, the buttons on the
-     trailing one. With nothing to say (no status, only buttons) it hugs its buttons at the
-     trailing edge instead of spreading an empty slab. Its buttons are standard controls,
-     whatever size the page asked for, and it has no edge line: a soft shadow lifts it. */
+  /* A long form's steps are in the page header on a wide screen; the bar is for a phone. */
+  @media (min-width: 480px) {
+    .action-bar-slot.is-lifted {
+      display: none;
+    }
+  }
+  /* A capsule of the bar's material at the column's foot, in the page's flow: it never floats
+     over a card, so nothing it acts on is hidden under it. Whatever the page says about the
+     action (a status, a count) sits in it on the leading edge, the buttons on the trailing one.
+     With nothing to say (no status, only buttons) it hugs its buttons at the trailing edge
+     instead of spreading an empty slab. Its buttons are standard controls, whatever size the
+     page asked for, and it has no edge line: a soft shadow lifts it. */
   .action-bar {
-    position: sticky;
-    z-index: 10;
-    bottom: calc(var(--action-bar-inset) + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -130,6 +158,7 @@
     /* Through the slot, so it outranks the hugging rule above. */
     .action-bar-slot > .action-bar {
       position: fixed;
+      z-index: 10;
       right: 0;
       bottom: 0;
       left: 0;
@@ -153,6 +182,18 @@
     }
     .action-bar__primary > :global(*) {
       flex: 1;
+    }
+    /* Two or more quieter buttons (Delete, Save) share a row of their own in equal parts, and
+       the main step takes the full row under them: one bar of two even rows, not buttons at
+       three heights. A lone quieter button (a "…") keeps its own size beside the main one. */
+    .action-bar__secondary:has(> :global(button + button)) {
+      flex: 1 1 100%;
+    }
+    .action-bar__secondary:has(> :global(button + button)) > :global(button) {
+      flex: 1;
+    }
+    .action-bar__secondary:has(> :global(button + button)) + .action-bar__primary {
+      flex-basis: 100%;
     }
   }
 </style>
