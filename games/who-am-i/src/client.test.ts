@@ -61,9 +61,10 @@ describe("who am i client projection", () => {
       round: 1,
       turn: 0,
       roles: [role("ana", "ben", 1, "Frida"), role("ben", "ana", 0, null)],
-      lastGuess: { playerId: "ben", guess: "Napoleon", isRight: false },
+      lastGuess: { number: 2, playerId: "ben", guess: "Napoleon", isRight: false },
     } as const;
     expect(projectWhoAmIClient(view, { viewer: "ana", seats }).lastGuess).toEqual({
+      number: 2,
       playerId: "ben",
       playerName: "Ben",
       guess: "Napoleon",

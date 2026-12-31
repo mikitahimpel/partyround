@@ -74,13 +74,14 @@ const guess = (state: WhoAmIState, playerId: string, attempt: string): WhoAmITra
   if (!card || card.secret._tag !== "Written") return reject("NotFound", "No role to guess");
   if (card.position !== state.turn) return reject("NotYourTurn", "Not your turn");
   const { name } = card.secret;
+  const number = (state.lastGuess?.number ?? 0) + 1;
   if (normalizeName(name) !== normalizeName(attempt)) {
-    const lastGuess = { playerId, guess: attempt, isRight: false };
+    const lastGuess = { number, playerId, guess: attempt, isRight: false };
     return passTurn(state, state.cards, lastGuess, { _tag: "GuessMissed", playerId });
   }
   const secret = { ...card.secret, _tag: "Guessed" as const };
   const cards = replaceCard(state.cards, { ...card, secret });
-  const lastGuess = { playerId, guess: attempt, isRight: true };
+  const lastGuess = { number, playerId, guess: attempt, isRight: true };
   const guessed: WhoAmIEvent = { _tag: "RoleGuessed", playerId, name };
   if (unguessedCards(cards).length === 0) {
     return step({ _tag: "RoundOver", round: state.round, cards, lastGuess }, [

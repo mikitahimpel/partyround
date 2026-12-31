@@ -92,7 +92,7 @@ describe("Who Am I transition", () => {
     expect(step.state).toMatchObject({
       _tag: "Guessing",
       turn: 1,
-      lastGuess: { playerId: holder, guess: "Wrong", isRight: false },
+      lastGuess: { number: 1, playerId: holder, guess: "Wrong", isRight: false },
     });
     expect(step.events).toEqual([
       { _tag: "GuessMissed", playerId: holder },
@@ -123,7 +123,7 @@ describe("Who Am I transition", () => {
     const holder = holderOnTurn(state);
     expect(applyOk(state, holder, { _tag: "Guess", guess: "Wrong" })).toMatchObject({
       turn: 2,
-      lastGuess: { playerId: holder, isRight: false },
+      lastGuess: { number: 3, playerId: holder, isRight: false },
     });
   });
 

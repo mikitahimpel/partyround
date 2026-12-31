@@ -10,7 +10,7 @@ export {
   CardSecret,
   LastGuess,
 } from "./schema";
-export { WhoAmIView, WritingRole } from "./view";
+export { SeenGuess, WhoAmIView, WritingRole } from "./view";
 export {
   authoringGuide,
   PackRole,

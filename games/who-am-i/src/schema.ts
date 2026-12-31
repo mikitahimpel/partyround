@@ -31,8 +31,10 @@ const Cards = Schema.Array(Card);
 /**
  * The guess just made, so every screen can say how it went: who guessed, what they said and
  * whether it was their role. A miss reveals nothing; the guess was said out loud anyway.
+ * `number` counts the round's guesses, so two identical misses in a row are two moments.
  */
 export const LastGuess = Schema.Struct({
+  number: Schema.Number,
   playerId: PlayerId,
   guess: Schema.String,
   isRight: Schema.Boolean,

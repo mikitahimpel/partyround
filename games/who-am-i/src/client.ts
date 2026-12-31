@@ -18,9 +18,12 @@ export interface WhoAmIModel {
 }
 
 export interface GuessOutcome {
+  /** The round's guess count: a new number is a new guess to show. */
+  readonly number: number;
   readonly playerId: string;
   readonly playerName: string;
-  readonly guess: string;
+  /** Left out when it names a role still hidden from the viewer. */
+  readonly guess: string | undefined;
   readonly isRight: boolean;
   /** Whether the viewer made the guess. */
   readonly isMine: boolean;
@@ -30,7 +33,10 @@ const outcomeOf = (view: WhoAmIView, context: ClientContext): GuessOutcome | und
   const last = view._tag === "Writing" ? undefined : view.lastGuess;
   if (last === undefined) return undefined;
   return {
-    ...last,
+    number: last.number,
+    playerId: last.playerId,
+    guess: last.guess,
+    isRight: last.isRight,
     playerName: findSeat(context.seats, last.playerId)?.name ?? last.playerId,
     isMine: last.playerId === context.viewer,
   };

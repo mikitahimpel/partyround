@@ -67,7 +67,7 @@ const lastGuessOf = (seat: WhoSeat, room: RoomState<WhoAmIView>) => {
   return WhoAmIClient.project(view, { viewer: seat.key.playerId, seats: room.seats }).lastGuess;
 };
 
-const sameGuess = (outcome: GuessOutcome | undefined, expected: LastGuess) =>
+const sameGuess = (outcome: GuessOutcome | undefined, expected: Omit<LastGuess, "number">) =>
   outcome?.playerId === expected.playerId &&
   outcome.guess === expected.guess &&
   outcome.isRight === expected.isRight;
