@@ -80,3 +80,6 @@ export const isUnauthorized = (cause: Cause.Cause<unknown>): boolean =>
 /** True when a join was refused because the room's game is running. */
 export const isGameInProgress = (cause: Cause.Cause<unknown>): boolean =>
   failedWith(cause, "GameInProgress");
+
+/** True when the server has nothing under the asked-for id, such as a room code. */
+export const isNotFound = (cause: Cause.Cause<unknown>): boolean => failedWith(cause, "NotFound");

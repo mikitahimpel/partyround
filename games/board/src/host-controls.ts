@@ -28,7 +28,7 @@ const GIFTING = {
   ru: "Игрок у табло отдаёт вопрос с телефона",
 };
 const BIDDING = { en: "Players bid on their phones", ru: "Игроки делают ставки на телефонах" };
-const READING = { en: "Read the question out", ru: "Прочитайте вопрос" };
+const READING = { en: "Read the question out", ru: "Прочитай вопрос" };
 const BUZZING = { en: "Players buzz in on their phones", ru: "Игроки жмут кнопку на телефонах" };
 const WAGERS = {
   en: "Finalists place their wagers on their phones",

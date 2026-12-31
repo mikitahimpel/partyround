@@ -25,7 +25,7 @@
   noindex
 />
 
-<PublicStage variant="auth">
+<PublicStage variant="auth" header="minimal">
   <AuthHero
     kicker={m.oauth_consent_kicker()}
     title={m.oauth_consent_title({ app: appName })}

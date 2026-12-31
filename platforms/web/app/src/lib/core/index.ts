@@ -25,6 +25,7 @@ export { renewGuestSession, type GuestRenewal } from "./guest-renewal";
 export {
   guestClaims,
   isGameInProgress,
+  isNotFound,
   isGuest,
   isGuestToken,
   isGuestTokenStale,
