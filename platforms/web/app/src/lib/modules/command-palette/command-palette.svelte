@@ -18,6 +18,8 @@
   import { PaletteAction, paletteSections, type PaletteCommand } from "./commands";
   import { isCompleteRoomCode, PaletteEvent, PaletteState } from "./palette-machine";
   import PaletteFooterHint from "./palette-footer-hint.svelte";
+  import { openJoinDialog } from "./join-dialog.svelte";
+  import JoinRoomDialog from "./join-room-dialog.svelte";
   import { getPaletteController } from "./palette-controller.svelte";
   import { getThemeStore, ThemeEvent, type ThemePreference } from "$lib/modules/theme";
 
@@ -77,7 +79,10 @@
   function run(command: PaletteCommand) {
     PaletteAction.$match(command.action, {
       Navigate: ({ href }) => navigate(href),
-      StartJoining: () => dispatch(PaletteEvent.JoinRequested()),
+      StartJoining: () => {
+        dispatch(PaletteEvent.Dismissed());
+        openJoinDialog();
+      },
       ChooseTheme: ({ preference }) => chooseTheme(preference),
     });
   }
@@ -145,6 +150,8 @@
     <PaletteFooterHint keys={["escape"]} label={m.command_palette_back()} />
   {/snippet}
 </CommandDialog>
+
+<JoinRoomDialog />
 
 <style>
   /* Help for the field above it: under it, on its left edge (the list pads by 8px), quieter. */
