@@ -117,7 +117,9 @@
     --scene-card-radius: var(--card-radius-hero);
     width: 100%;
     aspect-ratio: var(--scene-card-ratio);
-    overflow: hidden;
+    /* Clip, not hidden: hidden makes the card a scroll container, and the layers' scroll drift
+       (view()) would then follow the card, which never scrolls, instead of the page. */
+    overflow: clip;
     background: var(--color-stage);
     border-radius: var(--scene-card-radius);
     box-shadow: var(--card-elevation-hero);
