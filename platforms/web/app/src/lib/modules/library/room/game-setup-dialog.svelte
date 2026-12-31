@@ -59,9 +59,10 @@
 <Dialog.Root bind:open>
   <Dialog.Trigger>
     {#snippet child({ props })}
-      <Button {...props} variant="outline">
-        <span class="setup-trigger__long">{m.lobby_setup_change()}</span>
-        <span class="setup-trigger__short">{m.lobby_setup_change_short()}</span>
+      <!-- The row already names the game and its pack, so the button says only "Change", and
+           the pack's name keeps the room it needs; screen readers hear the full label. -->
+      <Button {...props} variant="outline" aria-label={m.lobby_setup_change()}>
+        {m.lobby_setup_change_short()}
       </Button>
     {/snippet}
   </Dialog.Trigger>
@@ -112,17 +113,5 @@
     font-size: var(--text-caption);
   }
 
-  .setup-trigger__short {
-    display: none;
-  }
 
-  @media (max-width: 479px) {
-    .setup-trigger__long {
-      display: none;
-    }
-
-    .setup-trigger__short {
-      display: inline;
-    }
-  }
 </style>
