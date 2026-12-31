@@ -61,6 +61,8 @@ const unanswered =
   buzzing._tag === "Buzzing"
     ? tick(buzzing, BoardActionSchema.cases.BuzzWindowClosed.make({ at: buzzing.closesAt }))
     : buzzing;
+// The second round doubles the values, so its grid shows four-digit squares.
+const secondRound = act(scored, HOST, boardActions.endRound());
 // Only Cara scored, so she is the one finalist.
 const FINALIST = "cara";
 const FINAL_WAGER = 300;
@@ -73,6 +75,7 @@ export const boardSetup = modelFor(setup, HOST);
 export const boardSetupGuest = modelFor(setup, BOARD_PLAYER);
 export const boardPicking = modelFor(picking, chooser);
 export const boardPickingHost = modelFor(scored, HOST);
+export const boardPickingSecondRound = modelFor(secondRound, BOARD_PLAYER);
 export const boardReading = modelFor(reading, BOARD_PLAYER);
 export const boardReadingHost = modelFor(reading, HOST);
 export const boardOpenHost = modelFor(buzzing, HOST);

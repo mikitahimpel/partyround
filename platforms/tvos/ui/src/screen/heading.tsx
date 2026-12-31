@@ -9,7 +9,8 @@ import { TimerPuck } from "../stage/timer-puck.tsx";
 
 const PROP_BOXES: Readonly<Record<PropSize, { width: number; height: number }>> = {
   hero: { width: 400, height: 380 },
-  large: { width: 380, height: 380 },
+  // The deck stays inside the safe area and clear of the header band above it.
+  large: { width: 340, height: 340 },
   // Picture answers need the height: the heading gives up a third of its own.
   compact: { width: 260, height: 260 },
   small: { width: 240, height: 240 },
@@ -23,8 +24,6 @@ const TITLE_SHRINK = 0.7;
 const COUNTER_SIZE = 96;
 const COUNTER_TOTAL_SIZE = 36;
 const COUNTER_INK = "#1d3a3c";
-// The card stack's own drawn edge leaves a gutter; pulling it left lines its face up.
-const COUNTER_PROP_OFFSET = -30;
 
 type CounterProps = { readonly current: number; readonly total: number };
 
@@ -76,11 +75,7 @@ export function HeadingRow({ heading, now }: { readonly heading: Heading; readon
   return (
     <View style={[styles.row, hero ? styles.heroRow : prop ? styles.propRow : styles.plainRow]}>
       {prop !== undefined && (
-        <Prop
-          name={prop.name}
-          box={PROP_BOXES[prop.size]}
-          style={prop.counter !== undefined && styles.counterProp}
-        >
+        <Prop name={prop.name} box={PROP_BOXES[prop.size]}>
           {prop.counter === undefined ? undefined : <Counter {...prop.counter} />}
         </Prop>
       )}
@@ -116,7 +111,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   copy: { flex: 1, gap: 12 },
   heroCopy: { justifyContent: "center", gap: 24 },
-  counterProp: { marginLeft: COUNTER_PROP_OFFSET },
   counter: { flexDirection: "row", alignItems: "baseline", gap: 4 },
   counterMain: { fontSize: COUNTER_SIZE, lineHeight: COUNTER_SIZE, fontWeight: "900" },
   counterTotal: { fontSize: COUNTER_TOTAL_SIZE, lineHeight: COUNTER_TOTAL_SIZE },

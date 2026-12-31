@@ -23,3 +23,32 @@ export const answerColors: ReadonlyArray<string> = nativeTokens.answerColors;
 
 export const answerColor = (position: number): string =>
   answerColors[position % answerColors.length] ?? stageColors.coral;
+
+const SRGB_LINEAR_KNEE = 0.04045;
+
+const channelLuminance = (value: number): number =>
+  value <= SRGB_LINEAR_KNEE ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+
+/** WCAG relative luminance of a `#rrggbb` colour. */
+const luminance = (hex: string): number => {
+  const [red, green, blue] = [1, 3, 5].map((start) =>
+    channelLuminance(Number.parseInt(hex.slice(start, start + 2), 16) / 255),
+  );
+  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+};
+
+const contrast = (one: string, other: string): number => {
+  const [light, dark] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+};
+
+/**
+ * Text on an answer lit in its own colour (the right answer at a reveal): cream or the dark
+ * ink, whichever stands out more from that colour, so the gold answer reads as well as the blue.
+ */
+export const answerInk = (position: number): string => {
+  const fill = answerColor(position);
+  const cream = contrast(fill, stageColors.cream);
+  const ink = contrast(fill, stageColors.ink);
+  return cream >= ink ? stageColors.cream : stageColors.ink;
+};

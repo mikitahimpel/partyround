@@ -1,4 +1,4 @@
-import { ConnectionState, CloseReason } from "@partyround/client-session";
+import { ConnectionState } from "@partyround/client-session";
 import { Duration } from "effect";
 import { demoSeats, type DemoBeat as GameBeat } from "@partyround/game-sdk/screen";
 import { displayedGames, type DisplayedGame } from "../games.ts";
@@ -21,12 +21,8 @@ const beat = (show: GameBeat<TvScreen>, hold: Duration.Duration = DEMO_BEAT): De
   hold,
 });
 
-const PAIRING_CODE = "K7Q2";
-const PAIRING_LIFETIME_MS = 5 * 60_000;
 const START_COUNTDOWN_MS = 3_000;
 const ROUND_TIMER_MS = 30_000;
-const RECONNECT_ATTEMPT = 2;
-const GAVE_UP_ATTEMPTS = 5;
 // The demo shows and links to the real production origin.
 const DEMO_WEB_URL = "https://partyround.day";
 const DEMO_SEAT_LIMIT = 8;
@@ -42,22 +38,12 @@ const room = ({ title, mode }: DisplayedGame): RoomCard => ({
   hostPresents: false,
 });
 
+// The demo shows the product working: its connection never drops. The ways a TV loses its
+// room have their own looks (status-looks.ts), not a place in the loop someone watches.
 const open = ConnectionState.Open();
-const gaveUp = CloseReason.GaveUp({ attempts: GAVE_UP_ATTEMPTS });
 
-const inRoom = (card: RoomCard, stage: RoomStage, connection: ConnectionState = open) =>
-  TvScreen.InRoom({ room: card, connection, stage });
-
-const pairingBeats: ReadonlyArray<DemoBeat> = [
-  beat(() => TvScreen.Starting()),
-  beat((startedAt) =>
-    TvScreen.Pairing({
-      code: PAIRING_CODE,
-      pairUrl: `${DEMO_WEB_URL}/app/pair?code=${PAIRING_CODE}`,
-      expiresAt: startedAt + PAIRING_LIFETIME_MS,
-    }),
-  ),
-];
+const inRoom = (card: RoomCard, stage: RoomStage) =>
+  TvScreen.InRoom({ room: card, connection: open, stage });
 
 const ARRIVALS = [1, 3, demoSeats.length];
 
@@ -88,15 +74,8 @@ const playingBeat = (card: RoomCard, stage: GameMoment): DemoBeat =>
     ),
   );
 
-// The last beat of a game also shows a dropped connection, then the podium.
+// A game ends on its podium.
 const finishBeats = (card: RoomCard, last: GameMoment): ReadonlyArray<DemoBeat> => [
-  beat((startedAt) =>
-    inRoom(
-      card,
-      RoomStage.Playing({ seats: demoSeats, game: last(startedAt), timerEndsAt: null }),
-      ConnectionState.Reconnecting({ attempt: RECONNECT_ATTEMPT }),
-    ),
-  ),
   beat((startedAt) =>
     inRoom(card, RoomStage.Finished({ seats: demoSeats, game: last(startedAt) })),
   ),
@@ -109,21 +88,8 @@ const gameBeats = (game: DisplayedGame): ReadonlyArray<DemoBeat> => {
   return [...lobbyBeats(card), ...game.demo.map((stage) => playingBeat(card, stage)), ...finish];
 };
 
-const revokedBeats: ReadonlyArray<DemoBeat> = [
-  beat(() =>
-    inRoom(
-      room(displayedGames.quiz),
-      RoomStage.Waiting(),
-      ConnectionState.Closed({ reason: gaveUp }),
-    ),
-  ),
-  beat(() => TvScreen.Revoked()),
-  beat(() => TvScreen.CodeExpired()),
-];
-
-/** Pairing, then a whole game of each mode, then the ways a TV loses its room. */
-export const demoScript: ReadonlyArray<DemoBeat> = [
-  ...pairingBeats,
-  ...Object.values(displayedGames).flatMap(gameBeats),
-  ...revokedBeats,
-];
+/**
+ * A whole game of each mode, lobby to podium, on a TV already in its room. Setting the TV up
+ * and pairing it have their own screens, not a place in the loop someone watches.
+ */
+export const demoScript: ReadonlyArray<DemoBeat> = Object.values(displayedGames).flatMap(gameBeats);

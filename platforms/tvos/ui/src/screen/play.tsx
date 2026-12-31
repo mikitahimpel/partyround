@@ -29,6 +29,8 @@ type ScreenProps<Screen> = {
 };
 
 const RESULTS_PROP_BOX = { width: 240, height: 240 };
+// A round's questions are read from the sofa: the lead size, two lines when a question is long.
+const RESULT_LINES = 2;
 const STANDING_ROWS = 5;
 const STANDING_HEIGHT = 84;
 
@@ -74,10 +76,10 @@ export function ResultsScreen({ screen, seats }: ScreenProps<Results>) {
         <View style={styles.rows}>
           {screen.lead !== undefined && (
             <View style={styles.lead}>
-              <StageText role="body" numberOfLines={2} style={styles.grow}>
+              <StageText role="lead" numberOfLines={RESULT_LINES} style={styles.grow}>
                 {screen.lead.text}
               </StageText>
-              <StageText role="body" color={stageColors.live}>
+              <StageText role="chip" color={stageColors.live}>
                 {screen.lead.note}
               </StageText>
             </View>
@@ -87,10 +89,10 @@ export function ResultsScreen({ screen, seats }: ScreenProps<Results>) {
               <StageText role="label" color={stageColors.gold} style={styles.number}>
                 {row.number}
               </StageText>
-              <StageText role="body" numberOfLines={1} style={styles.grow}>
+              <StageText role="lead" numberOfLines={RESULT_LINES} style={styles.grow}>
                 {row.text}
               </StageText>
-              <StageText role="body" color={resultNoteColor(row.tone)}>
+              <StageText role="chip" color={resultNoteColor(row.tone)}>
                 {row.note}
               </StageText>
             </View>
