@@ -336,10 +336,9 @@
     "content-sized-track": 2
   },
   "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
-    "border": 3,
     "content-sized-track": 1,
-    "fixed-width": 3,
-    "raw-size": 2
+    "fixed-width": 1,
+    "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/library/questions/pack-screen.svelte": {
     "fixed-width": 1

@@ -1466,7 +1466,7 @@
   "ready_packs_empty": "No packs for this game yet.",
   "ready_packs_preview": "Look inside",
   "ready_packs_play": "Play",
-  "ready_packs_play_this": "Play this pack",
+  "ready_packs_preview_subtitle": "{size} · answers stay hidden until you open one",
   "game_quiz_planning_ai_title": "Or make one with AI",
   "game_quiz_planning_ai_description": "Name a theme for quick questions, or talk it through in the chat."
 }
