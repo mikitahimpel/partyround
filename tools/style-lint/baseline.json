@@ -330,5 +330,9 @@
   },
   "platforms/web/app/src/routes/app/library/new/+page.svelte": {
     "border": 2
+  },
+  "platforms/web/app/src/routes/join/[roomCode]/+page.svelte": {
+    "fixed-width": 1,
+    "raw-size": 1
   }
 }
