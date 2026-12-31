@@ -21,8 +21,6 @@ const beat = (show: GameBeat<TvScreen>, hold: Duration.Duration = DEMO_BEAT): De
   hold,
 });
 
-const PAIRING_CODE = "K7Q2";
-const PAIRING_LIFETIME_MS = 5 * 60_000;
 const START_COUNTDOWN_MS = 3_000;
 const ROUND_TIMER_MS = 30_000;
 // The demo shows and links to the real production origin.
@@ -46,17 +44,6 @@ const open = ConnectionState.Open();
 
 const inRoom = (card: RoomCard, stage: RoomStage) =>
   TvScreen.InRoom({ room: card, connection: open, stage });
-
-const pairingBeats: ReadonlyArray<DemoBeat> = [
-  beat(() => TvScreen.Starting()),
-  beat((startedAt) =>
-    TvScreen.Pairing({
-      code: PAIRING_CODE,
-      pairUrl: `${DEMO_WEB_URL}/app/pair?code=${PAIRING_CODE}`,
-      expiresAt: startedAt + PAIRING_LIFETIME_MS,
-    }),
-  ),
-];
 
 const ARRIVALS = [1, 3, demoSeats.length];
 
@@ -101,8 +88,8 @@ const gameBeats = (game: DisplayedGame): ReadonlyArray<DemoBeat> => {
   return [...lobbyBeats(card), ...game.demo.map((stage) => playingBeat(card, stage)), ...finish];
 };
 
-/** Pairing, then a whole game of each mode, start to podium. */
-export const demoScript: ReadonlyArray<DemoBeat> = [
-  ...pairingBeats,
-  ...Object.values(displayedGames).flatMap(gameBeats),
-];
+/**
+ * A whole game of each mode, lobby to podium, on a TV already in its room. Setting the TV up
+ * and pairing it have their own screens, not a place in the loop someone watches.
+ */
+export const demoScript: ReadonlyArray<DemoBeat> = Object.values(displayedGames).flatMap(gameBeats);

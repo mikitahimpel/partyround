@@ -19,9 +19,9 @@ const gameTags = screens.flatMap((screen) =>
 );
 
 describe("demo script", () => {
-  it("goes from pairing through every stage of a game", () => {
+  it("stays in the room through every stage of a game, never setting up or pairing", () => {
     const tags = new Set(screens.map((screen) => screen._tag));
-    expect([...tags].sort()).toEqual(["InRoom", "Pairing", "Starting"]);
+    expect([...tags]).toEqual(["InRoom"]);
     expect(new Set(stageTags)).toEqual(new Set(["Lobby", "Starting", "Playing", "Finished"]));
   });
 

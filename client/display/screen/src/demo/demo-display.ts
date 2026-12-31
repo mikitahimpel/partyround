@@ -15,11 +15,17 @@ export const playDemo = (script: ReadonlyArray<DemoBeat>): Stream.Stream<TvScree
 
 const demoResult = Atom.make(playDemo(demoScript));
 
-/** One beat of the demo as it looks at `at`, for stills in screenshots and design reviews. */
+/**
+ * One beat of the demo as it looks at `at`, for stills in screenshots and design reviews. Past
+ * the end it wraps, the way the loop does.
+ */
 export const demoStillAt = (beat: number, at: number): TvScreen =>
-  demoScript[beat]?.show(at) ?? TvScreen.Starting();
+  demoScript[beat % demoScript.length]?.show(at) ?? TvScreen.Starting();
+
+// Before the first beat plays, the demo already shows its opening lobby, never "Setting up".
+const OPENING_AT = 0;
 
 /** The fixture source: plays `demoScript` on a loop, with no server at all. */
 export const demoScreenAtom = Atom.map(demoResult, (result) =>
-  AsyncResult.getOrElse(result, () => TvScreen.Starting()),
+  AsyncResult.getOrElse(result, () => demoStillAt(0, OPENING_AT)),
 );
