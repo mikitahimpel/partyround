@@ -27,9 +27,7 @@ describe("the Russian copy", () => {
   it("quotes with «…» and „…“", () => {
     const strayClosing = /”|"/;
     const unpairedOpening = /(?<!„[^“]*)“/;
-    const wrong = messages.filter(
-      (text) => strayClosing.test(text) || unpairedOpening.test(text),
-    );
+    const wrong = messages.filter((text) => strayClosing.test(text) || unpairedOpening.test(text));
     expect(wrong).toEqual([]);
   });
 });
