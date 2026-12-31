@@ -30,6 +30,7 @@ const writing: WhoAmIModel = {
   hasWritten: false,
   // cara has written alice's card, which stays hidden from alice.
   writers: ["bob", "cara"],
+  lastGuess: undefined,
 };
 
 const guessingRoles = [
@@ -47,6 +48,7 @@ const guessing: WhoAmIModel = {
   isMyTurn: true,
   hasWritten: true,
   writers: ["alice", "bob", "cara"],
+  lastGuess: undefined,
 };
 
 const renderGame = (props: Partial<Parameters<typeof WhoAmIGame>[1]> = {}) => {

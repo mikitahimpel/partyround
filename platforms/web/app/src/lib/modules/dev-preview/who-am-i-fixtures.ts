@@ -45,6 +45,7 @@ export const whoAmIWriting: WhoAmIModel = {
   isMyTurn: false,
   hasWritten: false,
   writers: ["bob", "cara", "eli"],
+  lastGuess: undefined,
 };
 
 export const whoAmIWritten: WhoAmIModel = {
@@ -65,6 +66,7 @@ export const whoAmIMyTurn: WhoAmIModel = {
   isMyTurn: true,
   hasWritten: true,
   writers: guessingRoles.map((entry) => entry.createdBy),
+  lastGuess: undefined,
 };
 
 export const whoAmITheirTurn: WhoAmIModel = {
@@ -82,4 +84,5 @@ export const whoAmIRoundOver: WhoAmIModel = {
   isMyTurn: false,
   hasWritten: true,
   writers: roundOverRoles.map((entry) => entry.createdBy),
+  lastGuess: undefined,
 };
