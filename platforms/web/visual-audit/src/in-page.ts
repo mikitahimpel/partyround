@@ -17,6 +17,7 @@ export type AuditRule =
   | "row-items-not-centred"
   | "empty-bar"
   | "header-slot-budget"
+  | "bar-not-docked"
   | "page-column"
   | "row-text-misaligned"
   | "bare-text-action"
@@ -747,6 +748,26 @@ export const measurePage = (): Measured => {
         "phase-narrower-than-room",
         stage,
         `the phase spans ${Math.round(spans)}px of the room's ${Math.round(column.width)}px column`,
+      );
+    }
+  }
+
+  // On a phone the action bar docks to the window's foot (position: fixed). An ancestor with a
+  // transform, filter or containment becomes the box it is placed in instead, and the bar lands
+  // at that box's foot, often below the fold.
+  const DOCKING_WIDTH = 480;
+  if (viewportWidth < DOCKING_WIDTH) {
+    const docked = all.filter((element) =>
+      element.matches('.action-bar-slot > [data-slot="action-bar"]'),
+    );
+    for (const bar of docked) {
+      if (getComputedStyle(bar).position !== "fixed") continue;
+      const bottom = bar.getBoundingClientRect().bottom;
+      if (Math.abs(bottom - window.innerHeight) <= TOLERANCE) continue;
+      push(
+        "bar-not-docked",
+        bar,
+        `its foot is at ${Math.round(bottom)}px, the window's at ${window.innerHeight}px`,
       );
     }
   }
