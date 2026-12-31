@@ -75,6 +75,38 @@ export const whoAmITheirTurn: WhoAmIModel = {
   isMyTurn: false,
 };
 
+// bob guessed wrong, and the turn passed to alice, the viewer.
+export const whoAmIMissed: WhoAmIModel = {
+  ...whoAmIMyTurn,
+  lastGuess: {
+    number: 3,
+    playerId: "bob",
+    playerName: "bob",
+    guess: "Napoleon",
+    isRight: false,
+    isMine: false,
+  },
+};
+
+// alice, the viewer, guessed her own role; the turn moved on to bob.
+const hitRoles: ReadonlyArray<Role> = guessingRoles.map((entry) =>
+  entry.createdTo === "alice" ? { ...entry, name: "Marie Curie", isGuessed: true } : entry,
+);
+
+export const whoAmIHit: WhoAmIModel = {
+  ...whoAmITheirTurn,
+  roles: hitRoles,
+  guessedCount: guessedIn(hitRoles),
+  lastGuess: {
+    number: 4,
+    playerId: "alice",
+    playerName: "alice",
+    guess: "Marie Curie",
+    isRight: true,
+    isMine: true,
+  },
+};
+
 export const whoAmIRoundOver: WhoAmIModel = {
   phase: "RoundOver",
   round: 1,

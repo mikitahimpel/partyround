@@ -10,7 +10,7 @@ import {
   type Scene,
   type Seats,
 } from "@partyround/game-sdk/screen";
-import { WhoAmIView } from "../view";
+import { WhoAmIView, type SeenGuess } from "../view";
 import { watcherModel } from "./standings";
 
 // Russian counts read as "2 из 5", so no line here needs a plural form.
@@ -28,6 +28,11 @@ const copy = {
     someone: "Someone",
     guessingTitle: (guesser: string) => `${guesser} is guessing`,
     guessingDetail: "Yes-or-no questions only. Everyone else knows the answer.",
+    guessedRight: (name: string, guess: string) => `${name} is ${guess}!`,
+    guessedRightPlain: (name: string) => `${name} guessed right!`,
+    guessedWrong: (name: string, guess: string, next: string) =>
+      `${name}: not ${guess}. Now ${next} guesses`,
+    guessedWrongPlain: (name: string, next: string) => `${name} missed. Now ${next} guesses`,
     revealedTitle: "Every role revealed",
     revealedDetail: (round: number) => `Round ${round} is over. Who saw theirs coming?`,
   },
@@ -45,6 +50,12 @@ const copy = {
     someone: "Кто-то",
     guessingTitle: (guesser: string) => `Угадывает ${guesser}`,
     guessingDetail: "Только вопросы с ответом «да» или «нет». Остальные знают ответ.",
+    guessedRight: (name: string, guess: string) => `${name} — это ${guess}!`,
+    guessedRightPlain: (name: string) => `${name} угадывает!`,
+    guessedWrong: (name: string, guess: string, next: string) =>
+      `${name}: не ${guess}. Теперь угадывает ${next}`,
+    guessedWrongPlain: (name: string, next: string) =>
+      `${name} не угадывает. Теперь угадывает ${next}`,
     revealedTitle: "Все роли раскрыты",
     revealedDetail: (round: number) => `Раунд ${round} окончен. Кто догадался о своей роли?`,
   },
@@ -134,14 +145,38 @@ const rolesScreen = (view: WhoAmIView, seats: Seats, screen: RolesScreen): Stage
   });
 };
 
-const guessingScreen = (view: WhoAmIView, seats: Seats, locale: UiLocale): StageScreen => {
+/** How the last guess went, in the room's words; the rules line before anyone has guessed. */
+const guessingDetail = (
+  last: SeenGuess | undefined,
+  guesser: string,
+  seats: Seats,
+  locale: UiLocale,
+): string => {
+  const words = copy[locale];
+  if (last === undefined) return words.guessingDetail;
+  const name = seatNameOf(seats, last.playerId, locale);
+  if (last.isRight) {
+    return last.guess === undefined
+      ? words.guessedRightPlain(name)
+      : words.guessedRight(name, last.guess);
+  }
+  return last.guess === undefined
+    ? words.guessedWrongPlain(name, guesser)
+    : words.guessedWrong(name, last.guess, guesser);
+};
+
+const guessingScreen = (
+  view: Extract<WhoAmIView, { readonly _tag: "Guessing" }>,
+  seats: Seats,
+  locale: UiLocale,
+): StageScreen => {
   const turn = watcherModel(view, seats).turnRole;
   const guesser =
     turn === undefined ? copy[locale].someone : seatNameOf(seats, turn.createdTo, locale);
   return rolesScreen(view, seats, {
     prop: "mystery-role-token",
     title: copy[locale].guessingTitle(guesser),
-    detail: copy[locale].guessingDetail,
+    detail: guessingDetail(view.lastGuess, guesser, seats, locale),
     turn,
   });
 };

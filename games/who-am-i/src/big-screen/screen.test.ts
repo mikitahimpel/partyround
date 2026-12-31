@@ -46,6 +46,33 @@ describe("who am i big screen", () => {
     expect(screen.heading.title).toBe("Угадывает Chloé");
   });
 
+  it("tells the room how the last guess went, and keeps the rules before any guess", () => {
+    if (laterTurn?._tag !== "Guessing") throw new Error("expected Guessing");
+    const detailOf = (view: typeof laterTurn) => {
+      const screen = whoAmIScreen(view, scene);
+      if (screen._tag !== "Play") throw new Error("expected Play");
+      return screen.heading.detail;
+    };
+    const missed = {
+      ...laterTurn,
+      lastGuess: { number: 3, playerId: demoSeats[0]!.playerId, guess: "Napoleon", isRight: false },
+    };
+    const hit = {
+      ...laterTurn,
+      lastGuess: {
+        number: 4,
+        playerId: demoSeats[1]!.playerId,
+        guess: "Marie Curie",
+        isRight: true,
+      },
+    };
+    expect(detailOf(missed)).toBe("Ana: not Napoleon. Now Chloé guesses");
+    expect(detailOf(hit)).toBe("Ben is Marie Curie!");
+    expect(detailOf({ ...laterTurn, lastGuess: undefined })).toBe(
+      "Yes-or-no questions only. Everyone else knows the answer.",
+    );
+  });
+
   it("names the guesser and rings their card", () => {
     const screen = whoAmIScreen(laterTurn!, scene);
     if (screen._tag !== "Play") throw new Error("expected Play");
