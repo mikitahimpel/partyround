@@ -6,7 +6,8 @@
   let { children }: { children: Snippet } = $props();
 </script>
 
-<!-- The account page's column: its header, then its cards, one gap apart. The page and its
+<!-- The account page takes the app's page column, like every other section: its header and
+     notices across it, and on a wide screen its cards side by side. The page and its
      /dev/account preview share it, so the preview is the page. -->
 <AppPage>
   <div class="account">
@@ -18,8 +19,23 @@
 <style>
   .account {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     gap: var(--page-gap);
     width: 100%;
-    max-width: 40rem;
+  }
+
+  @media (min-width: 1024px) {
+    .account {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .account > :global(*) {
+      grid-column: 1 / -1;
+    }
+
+    .account > :global(.section) {
+      grid-column: auto;
+    }
   }
 </style>

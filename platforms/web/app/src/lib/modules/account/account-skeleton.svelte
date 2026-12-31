@@ -25,7 +25,6 @@
 
 <style>
   .account-skeleton {
-    display: grid;
-    gap: var(--page-gap);
+    display: contents;
   }
 </style>

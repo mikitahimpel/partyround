@@ -40,7 +40,7 @@
        its state a badge on the trailing edge. An address still to confirm says why in a note
        on the rows' text edge, and the step that confirms it closes the card. -->
   <RowList>
-    <Row title={view.email} wrapTitle>
+    <Row title={view.email} wrapTitle stackTrailing>
       {#snippet leading()}<AtSign aria-hidden="true" />{/snippet}
       {#snippet trailing()}
         {#if view.emailVerified}
