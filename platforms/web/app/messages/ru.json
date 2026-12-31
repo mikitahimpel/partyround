@@ -1322,7 +1322,7 @@
   "account_unlink_google_confirm": "Отвязать Google? Входить нужно будет по почте и паролю.",
   "account_unlink_password_confirm": "Удалить пароль? Входить можно будет только через Google.",
   "account_last_method_hint": "Это единственный способ входа: сначала добавь другой, потом убирай этот.",
-  "account_recent_title": "Чтобы изменить способы входа, войди ещё раз",
+  "account_recent_title": "Чтобы изменить, войди ещё раз",
   "account_recent_body": "Ради безопасности привязать, отвязать или задать пароль можно в течение 10 минут после входа.",
   "account_recent_action": "Войти ещё раз",
   "account_password_label": "Новый пароль",
