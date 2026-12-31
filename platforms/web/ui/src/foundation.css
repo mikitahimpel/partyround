@@ -79,8 +79,6 @@
   --rail-width: 22rem;
   --page-width: 72rem;
   --page-width-narrow: 48rem;
-  /* One centred stage, wide enough for eight seats in a row (the lobby). */
-  --page-width-stage: 55rem;
   --action-bar-padding: var(--space-2);
   --action-bar-inset: var(--space-4);
   /* Concentric with its capsule buttons at the bar's padding: a capsule while the bar is one
