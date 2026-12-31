@@ -17,9 +17,6 @@
     mark?: MarkName;
     /** The room has not arrived yet: the mark's place is held by a placeholder. */
     markPending?: boolean;
-    /** Every label the signal can show, so its badge keeps the widest one's width and the
-        actions beside it never move when the room goes from syncing to live. */
-    signalLabels?: ReadonlyArray<string>;
     /** The lobby's single centred column, which the header lines up with. */
     stage?: boolean;
     /** A game night's room, so a skeleton draws the night's card above the game. */

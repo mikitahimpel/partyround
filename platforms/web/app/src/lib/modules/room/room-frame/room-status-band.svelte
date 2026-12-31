@@ -20,9 +20,6 @@
     mark?: MarkName;
     /** The room has not arrived yet: the mark's place is held by a placeholder. */
     markPending?: boolean;
-    /** Every label the signal can show, so its badge keeps the widest one's width and the
-        actions beside it never move when the room goes from syncing to live. */
-    signalLabels?: ReadonlyArray<string>;
   };
 
   let {
@@ -36,7 +33,6 @@
     actions,
     mark,
     markPending = false,
-    signalLabels = [],
   }: Props = $props();
 
   const SIGNAL_BADGE = {
@@ -70,48 +66,47 @@
       {/each}
     </p>
   </div>
-  {#if actions}
-    <div class="room-band__actions">{@render actions()}</div>
-  {/if}
-  <span class="room-band__signal-slot">
-    {#each signalLabels as label (label)}
-      <StatusBadge class="room-band__signal-ghost" aria-hidden="true">{label}</StatusBadge>
-    {/each}
+  <!-- The room's controls and its signal as one group on the trailing edge, one height. -->
+  <div class="room-band__controls">
+    {#if actions}{@render actions()}{/if}
     {#if signal === "live"}
-      <LiveBadge class="room-band__signal" aria-live="polite">{signalLabel}</LiveBadge>
+      <LiveBadge class="room-band__signal is-live" aria-live="polite">
+        <span class="room-band__signal-text">{signalLabel}</span>
+      </LiveBadge>
     {:else}
       <StatusBadge variant={SIGNAL_BADGE[signal]} class="room-band__signal" aria-live="polite">
         {signalLabel}
       </StatusBadge>
     {/if}
-  </span>
+  </div>
 </div>
 
 <style>
-  /* The signal's badges share one cell: the invisible ones hold the widest label's width and
-     the shown one sits at the trailing edge of it. */
-  .room-band__signal-slot {
-    display: grid;
-    justify-items: end;
+  .room-band__controls {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   /* The signal stands as tall as TV beside it: one height for a header bar's controls and
      badges. */
-  .room-band__signal-slot > :global(*) {
-    grid-area: 1 / 1;
+  .room-band__controls > :global(.room-band__signal) {
     height: var(--chrome-control-height);
     padding-inline: var(--space-3);
   }
 
-  .room-band__signal-slot > :global(.room-band__signal-ghost) {
-    visibility: hidden;
-  }
-
-  /* A phone needs the room's name more than a still TV button: the badge takes its own width. */
+  /* A phone needs the room's name more than the word "Live": the dot alone says it, and the
+     word stays for screen readers. */
   @media (max-width: 479px) {
-    .room-band__signal-slot > :global(.room-band__signal-ghost) {
-      display: none;
+    .room-band__controls > :global(.room-band__signal.is-live) {
+      gap: 0;
+      padding-inline: var(--space-2_5);
+    }
+
+    /* Zero-size text takes no room but is still read out. */
+    .room-band__signal-text {
+      font-size: 0;
     }
   }
 
@@ -121,7 +116,11 @@
     align-items: center;
     gap: var(--space-3);
     min-height: var(--space-14);
-    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    /* The controls sit on the column's edges, like the cards below; the material reaches
+       past them by its padding. 12px all round keeps the 32px capsules concentric with the
+       56px band. */
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-3);
     border-radius: var(--card-radius);
     background: var(--material-bar);
     -webkit-backdrop-filter: var(--material-blur);
@@ -213,15 +212,6 @@
     line-height: var(--text-callout--line-height);
   }
 
-  .room-band__actions {
-    display: flex;
-    flex-shrink: 0;
-    gap: var(--space-2);
-  }
-
-  .room-band__actions:empty {
-    display: none;
-  }
 
 
   @media (max-width: 639px) {

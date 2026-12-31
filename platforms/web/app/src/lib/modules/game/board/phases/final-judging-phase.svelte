@@ -4,7 +4,8 @@
   import { boardActions, type BoardAction, type BoardModel } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
   import { signedPoints } from "@partyround/display-model";
-  import { Section } from "@partyround/ui/section";
+  import { Row, RowList } from "@partyround/ui/row";
+  import { Value } from "@partyround/ui/value";
   import { haptic } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import PhaseFrame from "../parts/phase-frame.svelte";
@@ -32,24 +33,28 @@
   scores={model.scores}
 >
   <QuestionCard prompt={model.prompt} answer={model.answer} />
+  <!-- The answer to judge reads like the correct one above it: a label and a value, the
+       wager its quiet meta. Judged answers are compact rows, like the scores. -->
   {#if model.upcoming !== null}
-    <Section title={m.game_board_final_judge_next({ name: model.upcoming.player.name })} level={3}>
-      <p class="judging__response">{responseText(model.upcoming.response)}</p>
+    <div class="judging__upcoming">
+      <Value label={m.game_board_final_judge_next({ name: model.upcoming.player.name })} size="lg">
+        {responseText(model.upcoming.response)}
+      </Value>
       <p class="judging__note">{m.game_board_final_wager({ amount: model.upcoming.wager })}</p>
-    </Section>
+    </div>
   {/if}
   {#if model.verdicts.length > 0}
-    <ul class="verdicts">
+    <RowList compact>
       {#each model.verdicts as verdict (verdict.player.id)}
-        <li>
-          <span class="verdicts__name">{verdict.player.name}</span>
-          <span>{responseText(verdict.response)}</span>
-          <span class={["verdicts__points", !verdict.correct && "is-negative"]}>
-            {signedPoints(verdict.correct ? verdict.wager : -verdict.wager)}
-          </span>
-        </li>
+        <Row title={verdict.player.name} detail={responseText(verdict.response)}>
+          {#snippet trailing()}
+            <span class={["verdicts__points", !verdict.correct && "is-negative"]}>
+              {signedPoints(verdict.correct ? verdict.wager : -verdict.wager)}
+            </span>
+          {/snippet}
+        </Row>
       {/each}
-    </ul>
+    </RowList>
   {/if}
   {#snippet actions()}
     {#if model.canJudge}
@@ -66,36 +71,19 @@
 </PhaseFrame>
 
 <style>
-  .judging__response {
-    margin: 0;
-    font-size: var(--text-title-3);
-    font-weight: var(--font-weight-semibold);
+  .judging__upcoming {
+    display: grid;
+    gap: var(--space-1);
   }
 
   .judging__note {
     margin: 0;
     color: var(--color-foreground-muted);
-  }
-
-  .verdicts {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .verdicts li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
-    gap: var(--space-2);
-  }
-
-  .verdicts__name {
-    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-callout);
   }
 
   .verdicts__points {
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
   }
 
