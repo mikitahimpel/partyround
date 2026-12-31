@@ -226,11 +226,31 @@
       max-width: 100%;
     }
 
-    /* On a phone the meta line sits beside three round controls: an item too wide for what is
-       left ("До 5 игроков и ведущий") breaks onto a second line instead of ending in an
-       ellipsis. */
-    .room-band__item-text {
+    /* On a phone the name sits beside three round controls: it keeps every word, breaking onto
+       a second line between words (never with a hyphen), and the meta stays one line under it,
+       its last item ending in an ellipsis. */
+    .room-band__name {
+      display: -webkit-box;
       white-space: normal;
+      overflow-wrap: break-word;
+      hyphens: manual;
+      text-overflow: clip;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .room-band__meta {
+      flex-wrap: nowrap;
+      hyphens: manual;
+    }
+
+    .room-band__item {
+      flex-shrink: 0;
+    }
+
+    .room-band__item:last-child {
+      flex-shrink: 1;
     }
   }
 </style>
