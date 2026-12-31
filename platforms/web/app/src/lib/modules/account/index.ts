@@ -7,3 +7,5 @@ export {
   type MethodRow,
 } from "./account-view";
 export { ACCOUNT_PATH, linkOutcomeOf, linkReturnUrls, type LinkOutcome } from "./link-return";
+export { default as SignInMethodsCard } from "./sign-in-methods-card.svelte";
+export { default as EmailCard } from "./email-card.svelte";
