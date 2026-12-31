@@ -8,16 +8,15 @@
 
   let { position = "bottom-center", label, ...restProps }: Props = $props();
 
-  // A toast clears the headers at the top and the action bar at the foot: it rises from the
-  // bottom centre over the bar's height (two paddings round a large control, and its inset).
-  const ABOVE_ACTION_BAR =
-    "calc(var(--control-height-lg) + 2 * var(--action-bar-padding) + 2 * var(--action-bar-inset))";
+  // A toast rests near the window's foot, and rises over the action bar only on a page that has
+  // one (see --toast-offset below), so it never floats over empty space.
+  const TOAST_OFFSET = "var(--toast-offset)";
 </script>
 
 <SonnerToaster
   {position}
-  offset={{ bottom: ABOVE_ACTION_BAR }}
-  mobileOffset={{ bottom: ABOVE_ACTION_BAR }}
+  offset={{ bottom: TOAST_OFFSET }}
+  mobileOffset={{ bottom: TOAST_OFFSET }}
   containerAriaLabel={label}
   closeButton={false}
   toastOptions={{ class: "ui-toast" }}
@@ -25,6 +24,17 @@
 />
 
 <style>
+  :global(:root) {
+    --toast-offset: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  }
+  /* Over the bar's height: two paddings round a large control, and its inset. */
+  :global(:root:has([data-slot="action-bar"])) {
+    --toast-offset: calc(
+      var(--control-height-lg) + 2 * var(--action-bar-padding) + 2 * var(--action-bar-inset) +
+        env(safe-area-inset-bottom, 0px)
+    );
+  }
+
   /* Sonner themes itself per data-sonner-theme; the extra type selector outranks it. */
   :global(html [data-sonner-toaster][data-sonner-theme]) {
     --normal-bg: var(--color-surface-overlay);
@@ -45,6 +55,14 @@
     box-shadow: var(--card-elevation-hero);
     font-size: var(--text-body);
     letter-spacing: var(--text-body--letter-spacing);
+  }
+  /* The action is a capsule like every other control, sized to sit inside the toast. */
+  :global(html [data-sonner-toast].ui-toast [data-button]) {
+    height: var(--control-height-sm);
+    padding-inline: var(--space-3_5);
+    border-radius: var(--control-radius);
+    font-size: var(--text-callout);
+    font-weight: 600;
   }
   :global([data-sonner-toast].ui-toast [data-description]) {
     color: var(--color-foreground-muted);
