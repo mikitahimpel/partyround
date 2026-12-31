@@ -57,6 +57,6 @@ export function buildSessionEndedHref(redirectTo: string | null | undefined): st
 }
 
 /** Whether the sign-in page was opened because the session ended. */
-export function isSessionEnded(searchParams: URLSearchParams): boolean {
+export function isSessionEnded(searchParams: Pick<URLSearchParams, "get">): boolean {
   return searchParams.get(REASON_PARAM) === SESSION_ENDED;
 }
