@@ -110,7 +110,8 @@
   .guide-row__body {
     display: grid;
     gap: var(--space-4);
-    padding: var(--space-1) var(--space-4) var(--space-4) var(--space-3);
+    /* Text in the open row keeps the card's padding from its edge and curve. */
+    padding: var(--space-1) var(--card-padding) var(--card-padding);
   }
 
   .guide-row__more {
@@ -121,10 +122,6 @@
     .guide-row__summary {
       gap: var(--space-4);
       padding: var(--space-5) var(--space-6) var(--space-5) var(--space-5);
-    }
-
-    .guide-row__body {
-      padding: var(--space-1) var(--space-6) var(--space-5) var(--space-5);
     }
   }
 </style>

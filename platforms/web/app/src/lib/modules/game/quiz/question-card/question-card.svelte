@@ -92,15 +92,15 @@
     display: grid;
     min-width: 0;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
   }
 
   .question-card__head {
     display: grid;
     gap: var(--space-4);
-    padding: var(--space-5) var(--space-4) var(--space-4);
+    /* Text keeps the card's padding from its edge and curve. */
+    padding: var(--card-padding) var(--card-padding) var(--space-4);
   }
 
   .question-card__meta {
@@ -140,18 +140,17 @@
     display: grid;
     gap: var(--space-3);
     min-width: 0;
-    padding: 0 var(--space-4) var(--space-4);
+    padding: 0 var(--card-padding) var(--card-padding);
   }
 
   .question-card__footer {
-    padding: var(--space-3) var(--space-4);
-    border-top: 1px solid var(--color-border);
+    padding: var(--space-3) var(--card-padding);
   }
 
   @media (min-width: 1024px) {
     .question-card__head {
       gap: var(--space-5);
-      padding: var(--space-6) var(--space-6) var(--space-5);
+      padding-bottom: var(--space-5);
     }
 
     .question-card__title {
@@ -161,12 +160,8 @@
       letter-spacing: var(--text-display--letter-spacing);
     }
 
-    .question-card__body {
-      padding: 0 var(--space-6) var(--space-6);
-    }
-
     .question-card__footer {
-      padding: var(--space-4) var(--space-6);
+      padding-block: var(--space-4);
     }
   }
 </style>

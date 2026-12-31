@@ -12,6 +12,7 @@
   "auth_login_seo_title": "Вход для ведущего | PartyRound",
   "auth_login_seo_description": "Войди, чтобы снова открыть свои комнаты, карточки и места игроков в PartyRound.",
   "auth_login_kicker": "Пропуск ведущего",
+  "auth_signup_kicker": "Сейчас играют",
   "auth_login_title": "Войти",
   "auth_login_hero_title": "Войти в лобби.",
   "auth_login_subtitle": "Твои сохранённые комнаты, карточки и места игроков уже ждут следующего раскрытия.",
@@ -242,7 +243,18 @@
   "dashboard_stats_rooms_hosted_label": "Проведено комнат",
   "dashboard_stats_rooms_hosted_sub": "Активных: {count}",
   "dashboard_stats_players_seated_label": "Игроков за столом",
-  "dashboard_stats_players_seated_sub": "В {count} комнатах",
+  "dashboard_stats_players_seated_sub": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "В {count} комнате",
+        "countPlural=few": "В {count} комнатах",
+        "countPlural=many": "В {count} комнатах",
+        "countPlural=*": "В {count} комнатах"
+      }
+    }
+  ],
   "dashboard_empty_title": "Комнат пока нет",
   "dashboard_empty_subtitle": "Открой первое лобби и позови друзей.",
   "dashboard_empty_cta": "Создать комнату",
@@ -298,7 +310,18 @@
   "room_card_status_open": "Открыта",
   "room_row_open": "Открыть",
   "room_row_rejoin": "Вернуться",
-  "room_row_seats": "мест: {count}",
+  "room_row_seats": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} место",
+        "countPlural=few": "{count} места",
+        "countPlural=many": "{count} мест",
+        "countPlural=*": "{count} мест"
+      }
+    }
+  ],
   "room_invite_share_title": "Зайди в мою игру!",
   "room_invite_link_copied_toast": "Ссылка-приглашение скопирована!",
   "room_invite_copied": "Скопировано",
@@ -723,7 +746,18 @@
   "nights_missing": "Этого вечера нет в вашей библиотеке.",
   "nights_empty_title": "Вечеров пока нет",
   "nights_empty_body": "Соберите вечер из двух-трёх игр и запустите его одним нажатием.",
-  "nights_game_count": "Игр: {count}",
+  "nights_game_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} игра",
+        "countPlural=few": "{count} игры",
+        "countPlural=many": "{count} игр",
+        "countPlural=*": "{count} игр"
+      }
+    }
+  ],
   "nights_title_label": "Название",
   "nights_title_placeholder": "Пятница с командой",
   "nights_when_label": "Когда (необязательно)",
@@ -1143,6 +1177,7 @@
     }
   ],
   "game_board_round": "Раунд {number}",
+  "game_board_round_host": "Раунд {number} · можно выбрать вместо игрока",
   "game_board_setup_title_host": "Открываем табло?",
   "game_board_setup_copy_host": "Игроки выбирают вопросы из набора «{set}». Вы читаете их и судите ответы, но не играете.",
   "game_board_setup_language": "Вопросы на",
@@ -1154,7 +1189,7 @@
   "game_board_in_control": "Выбирает",
   "game_board_picking_you": "Ваш выбор: тема и стоимость",
   "game_board_picking_other": "{name} выбирает вопрос",
-  "game_board_picking_host": "Выбирает {name}. Можно выбрать вместо игрока.",
+  "game_board_picking_host": "Выбирает {name}",
   "game_board_end_round": "Закончить раунд",
   "game_board_cell_label": "{theme} за {value}",
   "game_board_cell_played_label": "{theme} за {value}, сыграно",
@@ -1182,7 +1217,7 @@
   "game_board_answer": "Ответ",
   "game_board_correct": "Верно",
   "game_board_wrong": "Неверно",
-  "game_board_reveal": "Показать ответ",
+  "game_board_reveal": "Показать ответ всем",
   "game_board_continue": "К табло",
   "game_board_attempts": "Ответы",
   "game_board_final_title": "Финал: {theme}",
@@ -1442,7 +1477,7 @@
   "ready_packs_empty": "Для этой игры пока нет наборов.",
   "ready_packs_preview": "Посмотреть",
   "ready_packs_play": "Играть",
-  "ready_packs_play_this": "Играть этот набор",
+  "ready_packs_preview_subtitle": "{size} · ответы скрыты, пока вы их не откроете",
   "game_quiz_planning_ai_title": "Или собери с ИИ",
   "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате."
 }

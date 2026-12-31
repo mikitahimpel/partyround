@@ -1,7 +1,9 @@
 <script lang="ts">
-  import Check from "@lucide/svelte/icons/check";
+  import Eye from "@lucide/svelte/icons/eye";
+  import EyeOff from "@lucide/svelte/icons/eye-off";
   import { Button } from "@partyround/ui/button";
   import { PackImage } from "$lib/modules/game/core";
+  import { AnswerOptionButton } from "$lib/modules/game/quiz";
   import * as m from "$lib/paraglide/messages";
   import type { OutlineQuestion } from "./question-outline";
 
@@ -15,19 +17,36 @@
 
   const isTyped = $derived(question.options.length === 0);
   const answerId = $derived(`answer-${question.id}`);
+  const toggleLabel = $derived(
+    open ? m.library_questions_hide_answer() : m.library_questions_show_answer(),
+  );
 
-  function isCorrect(optionId: string) {
-    return open && question.answer.correctOptionIds.includes(optionId);
+  function revealOf(optionId: string) {
+    if (!open) return null;
+    return question.answer.correctOptionIds.includes(optionId) ? "correct" : null;
   }
 </script>
 
-<article class="outline-question">
+<!-- One question as one group: its number and text as the title, the points quiet on that line,
+     the options as the game shows them. Opening the answer lights the right option in place; a
+     typed question names what it accepts instead. -->
+<article class="outline-question" id={answerId}>
   <header class="outline-question__header">
     <span class="outline-question__number">{question.number}</span>
     <p class="outline-question__text">{question.text}</p>
     <span class="outline-question__points">
       {m.game_quiz_question_card_points({ points: question.points })}
     </span>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={toggleLabel}
+      title={toggleLabel}
+      aria-pressed={open}
+      onclick={onToggle}
+    >
+      {#if open}<EyeOff />{:else}<Eye />{/if}
+    </Button>
   </header>
 
   {#if question.image}
@@ -35,59 +54,46 @@
   {/if}
 
   {#if isTyped}
-    <p class="outline-question__typed">{m.library_questions_typed()}</p>
-  {:else}
-    <ul class="outline-question__options">
-      {#each question.options as option (option.id)}
-        <li class={["outline-question__option", { "is-correct": isCorrect(option.id) }]}>
-          <span class="outline-question__marker" aria-hidden="true">
-            {#if isCorrect(option.id)}<Check strokeWidth={2.5} />{/if}
-          </span>
-          <span>{option.label}</span>
-        </li>
-      {/each}
-    </ul>
-  {/if}
-
-  {#if open}
-    <div id={answerId} class="outline-question__answer">
-      <p>
-        <span class="outline-question__answer-label">
-          {isTyped ? m.library_questions_accepted() : m.library_questions_answer()}
-        </span>
-        {question.answer.correct.join(", ")}
-      </p>
-      {#if question.answer.explanation}
-        <p class="outline-question__explanation">{question.answer.explanation}</p>
+    <p class="outline-question__typed">
+      {#if open}
+        {m.library_questions_accepted()} <strong>{question.answer.correct.join(", ")}</strong>
+      {:else}
+        {m.library_questions_typed()}
       {/if}
+    </p>
+  {:else}
+    <div class="outline-question__options">
+      {#each question.options as option, index (option.id)}
+        <AnswerOptionButton
+          selected={false}
+          onclick={onToggle}
+          keyLabel={String.fromCharCode(65 + index)}
+          label={option.label}
+          image={option.image}
+          reveal={revealOf(option.id)}
+          ariaPressed={open}
+        />
+      {/each}
     </div>
   {/if}
 
-  <Button
-    variant="secondary"
-    size="sm"
-    class="outline-question__toggle"
-    aria-expanded={open}
-    aria-controls={answerId}
-    onclick={onToggle}
-  >
-    {open ? m.library_questions_hide_answer() : m.library_questions_show_answer()}
-  </Button>
+  {#if open && question.answer.explanation}
+    <p class="outline-question__explanation">{question.answer.explanation}</p>
+  {/if}
 </article>
 
 <style>
   .outline-question {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-4) var(--card-padding);
-    border-top: 1px solid var(--color-border);
+    min-width: 0;
   }
 
   .outline-question__header {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-3);
-    align-items: baseline;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
   }
 
   .outline-question__number {
@@ -97,7 +103,8 @@
   }
 
   .outline-question__text {
-    font-weight: var(--font-weight-medium);
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
     overflow-wrap: anywhere;
   }
 
@@ -115,59 +122,27 @@
     border-radius: var(--card-nested-radius);
   }
 
+  /* Two by two, as on a phone in the game; one column when the sheet is narrow. */
   .outline-question__options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
-    padding: 0;
-    list-style: none;
   }
 
-  .outline-question__option {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    min-block-size: var(--control-height-sm);
-    padding: var(--space-1_5) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--control-radius);
-    overflow-wrap: anywhere;
-  }
-
-  .outline-question__option.is-correct {
-    border-color: var(--color-success);
-    background: var(--color-success-soft);
-  }
-
-  .outline-question__marker {
-    display: inline-flex;
-    flex: none;
-    inline-size: 1rem;
-    color: var(--color-success);
-  }
-
-  .outline-question__marker :global(svg) {
-    inline-size: 1rem;
-    block-size: 1rem;
+  @media (max-width: 479px) {
+    .outline-question__options {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .outline-question__typed,
   .outline-question__explanation {
+    margin: 0;
     color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
+    font-size: var(--text-callout);
   }
 
-  .outline-question__answer {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .outline-question__answer-label {
-    margin-inline-end: var(--space-1);
-    color: var(--color-foreground-muted);
-  }
-
-  :global(.outline-question__toggle) {
-    justify-self: start;
+  .outline-question__typed strong {
+    color: var(--color-foreground);
   }
 </style>

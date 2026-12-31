@@ -73,8 +73,8 @@
     font-size: var(--text-title-3);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
+    background: var(--color-fill);
+    border: 0;
     border-radius: var(--control-radius);
     cursor: pointer;
     transition:
@@ -97,15 +97,14 @@
     cursor: default;
   }
 
+  /* A played tile keeps its place in the grid, finished and quiet: the same tile, faded. */
   .grid__cell.is-played {
-    background: var(--color-surface-sunken);
-    border-color: var(--color-border);
+    opacity: 0.4;
   }
 
   .grid__cell.is-picked {
     color: var(--color-accent-foreground);
     background: var(--color-accent);
-    border-color: var(--color-accent);
   }
 
   @media (min-width: 768px) {

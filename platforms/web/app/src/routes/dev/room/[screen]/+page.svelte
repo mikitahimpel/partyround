@@ -50,7 +50,6 @@
       meta={[MODE_LABELS[screen.mode](), m.room_layout_players_max({ count: PREVIEW_MAX_PLAYERS })]}
       signal={screen.signal}
       signalLabel={SIGNAL_LABELS[screen.signal]()}
-      signalLabels={Object.values(SIGNAL_LABELS).map((label) => label())}
       stage={inLobby}
       night={screen.id === "loading-night"}
       host

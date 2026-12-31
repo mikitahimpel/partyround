@@ -26,7 +26,11 @@
   </div>
   <div class="radii">
     {#each radiusNames as name (name)}
-      <div class="radius" style:border-radius="var(--radius-{name})">
+      <div
+        class="radius"
+        style:border-radius="var(--radius-{name})"
+        style:padding="var(--radius-{name})"
+      >
         <span>{name}</span>
       </div>
     {/each}
@@ -80,6 +84,10 @@
     padding: var(--space-2);
     border: 1px solid var(--color-border-strong);
     background: var(--color-fill);
+  }
+  /* A radius specimen draws only its outline, so it never reads as a field. */
+  .radius {
+    background: none;
   }
   .nested {
     place-items: stretch;

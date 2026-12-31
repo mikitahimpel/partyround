@@ -2,6 +2,7 @@
   import { LiveBadge } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
   import { Mark } from "$lib/components/mark";
+  import { Prop, type PropName } from "$lib/components/prop";
   import { pointerParallax } from "@partyround/ui/motion";
 
   type Props = {
@@ -12,22 +13,14 @@
     players: string;
     duration: string;
     pill: string;
-    image: string;
-    webpImage?: string;
+    prop: PropName;
   };
 
-  let { mark, href, title, body, players, duration, pill, image, webpImage }: Props = $props();
+  let { mark, href, title, body, players, duration, pill, prop }: Props = $props();
 </script>
 
 <a {href} class="mode-card" data-reveal {@attach pointerParallax({ target: "img" })}>
-  <div class="mode-card__media" aria-hidden="true">
-    <picture>
-      {#if webpImage}
-        <source srcset={webpImage} type="image/webp" />
-      {/if}
-      <img src={image} alt="" loading="lazy" decoding="async" width="1024" height="1024" />
-    </picture>
-  </div>
+  <div class="mode-card__media"><Prop name={prop} size="lg" /></div>
   <div class="mode-card__row">
     <span class="mode-card__name">
       <Mark name={mark} size="var(--space-10)" />
@@ -76,20 +69,8 @@
 
   /* The prop stands on the card itself; a box of its own would be a card inside the card. */
   .mode-card__media {
-    aspect-ratio: 16 / 10;
+    display: grid;
     margin-bottom: var(--space-2);
-  }
-
-  .mode-card__media picture {
-    display: block;
-    height: 100%;
-  }
-
-  .mode-card__media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
   }
 
   .mode-card__row {

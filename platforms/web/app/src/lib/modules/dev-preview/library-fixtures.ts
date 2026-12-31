@@ -19,13 +19,19 @@ const stored = (id: string) => ({
   updatedAt: FIXTURE_TIME,
 });
 
-const question = (index: number, text: string, answers: ReadonlyArray<string>) => ({
+const question = (
+  index: number,
+  text: string,
+  answers: ReadonlyArray<string>,
+  category?: string,
+) => ({
   id: `q${index}`,
   question: text,
   controlType: "single-select",
   options: answers.map((label, option) => ({ id: String.fromCharCode(97 + option), label })),
   correctAnswers: ["a"],
   difficulty: "easy",
+  ...(category === undefined ? {} : { category }),
 });
 
 const quizPack = decodePack({
@@ -35,9 +41,22 @@ const quizPack = decodePack({
   gameId: "quiz",
   content: {
     questions: [
-      question(1, "Which planet has the most moons?", ["Saturn", "Jupiter", "Uranus"]),
-      question(2, "What year did the web go public?", ["1991", "1989", "1995"]),
-      question(3, "Which metal is liquid at room temperature?", ["Mercury", "Gallium"]),
+      // Two themes with four options each, the shape a host's preview sheet usually holds.
+      question(
+        1,
+        "Which planet has the most moons?",
+        ["Saturn", "Jupiter", "Uranus", "Mars"],
+        "Space",
+      ),
+      question(2, "Which planet do we live on?", ["Earth", "Venus", "Mars", "Mercury"], "Space"),
+      question(
+        3,
+        "What is the closest star to Earth?",
+        ["The Sun", "Sirius", "Vega", "Proxima"],
+        "Space",
+      ),
+      question(4, "What year did the web go public?", ["1991", "1989", "1995", "2001"], "Web"),
+      question(5, "Which metal is liquid at room temperature?", ["Mercury", "Gallium"], "Web"),
     ],
   },
 });

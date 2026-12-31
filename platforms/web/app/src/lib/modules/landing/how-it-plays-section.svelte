@@ -1,19 +1,13 @@
 <script lang="ts">
   import { PublicSection } from "$lib/components/layout";
+  import type { HowItPlaysStep } from "./landing-cards";
   import FeatureCard from "./cards/feature-card.svelte";
   import SectionHeading from "./section-heading.svelte";
-
-  type Step = {
-    title: string;
-    copy: string;
-    image: string;
-    webpImage?: string;
-  };
 
   type Props = {
     kicker: string;
     title?: string;
-    steps: ReadonlyArray<Step>;
+    steps: ReadonlyArray<HowItPlaysStep>;
   };
 
   let { kicker, title, steps }: Props = $props();
@@ -25,8 +19,7 @@
     {#each steps as step (step.title)}
       <li>
         <FeatureCard
-          image={step.image}
-          webpImage={step.webpImage}
+          prop={step.prop}
           title={step.title}
           layout="stack"
         >

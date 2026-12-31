@@ -4,6 +4,12 @@
   let {
     ref = $bindable(null),
     sideOffset = 4,
+    // A menu keeps this far from the window's edges, flipping or shifting to stay on screen.
+    collisionPadding = 16,
+    // A menu closes on any outside tap, so it doesn't lock the page. bits-ui locks by setting
+    // overflow on <body>, which turns body into a scroll container (html clips its overflow):
+    // a sticky bar then falls to the page's end, and a menu opened from it with it.
+    preventScroll = false,
     portalProps,
     class: className,
     ...restProps
@@ -17,6 +23,8 @@
     bind:ref
     data-slot="dropdown-menu-content"
     {sideOffset}
+    {collisionPadding}
+    {preventScroll}
     class="ui-dropdown-content {className ?? ''}"
     {...restProps}
   />

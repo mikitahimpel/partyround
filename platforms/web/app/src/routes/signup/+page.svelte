@@ -48,7 +48,7 @@
 
 <PublicStage variant="auth">
   <AuthHero
-    kicker="LIVE NOW"
+    kicker={m.auth_signup_kicker()}
     title={heroTitle}
     subtitle={panelSubtitle}
     sceneSrc="/images/props/host-pass-stage-cutout.png"

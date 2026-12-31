@@ -92,6 +92,11 @@
     .setup:has(.setup__action) .setup__mark {
       display: none;
     }
+
+    /* Without the mark the title leads the row, so it keeps the card's padding. */
+    .setup:has(.setup__action) {
+      padding-left: var(--card-padding);
+    }
   }
 
   @media (min-width: 768px) {

@@ -49,6 +49,8 @@ const STRESS_WIDTH = 360;
 const STRESS_WORD_LENGTH = 50;
 // The family `--font-sans` names first; every page is set in it.
 const APP_FONT = "Inter Variable";
+// Long enough for a cold download on a CI runner; a font missing for this long is broken.
+const FONT_TIMEOUT_MS = 10_000;
 // JPEG at this quality keeps a full page readable at a fraction of a PNG's size.
 const SCREENSHOT_QUALITY = 70;
 const LOCALE_COOKIE = "PARAGLIDE_LOCALE";
@@ -291,9 +293,19 @@ const auditOnDevice = (
         if ((yield* readText) === "") {
           result.findings.push(pageError(`blank page at ${page.url()}`));
         }
-        // Measurements in a fallback font differ from the real page's by a pixel or two.
-        const fontLoaded = yield* attempt("check the font", () =>
-          page.evaluate((family) => document.fonts.check(`16px "${family}"`), APP_FONT),
+        // Measurements in a fallback font differ from the real page's by a pixel or two. A face
+        // loads only once text asks for it, so `check` alone can run ahead of a slow download:
+        // ask for the face and wait for it, then check.
+        const fontLoaded = yield* attempt("load the font", () =>
+          page.evaluate(
+            async ({ family, timeout }) => {
+              const loading = document.fonts.load(`16px "${family}"`);
+              const waited = new Promise((resolve) => setTimeout(resolve, timeout));
+              await Promise.race([loading, waited]);
+              return document.fonts.check(`16px "${family}"`);
+            },
+            { family: APP_FONT, timeout: FONT_TIMEOUT_MS },
+          ),
         );
         if (!fontLoaded) {
           result.findings.push(pageError(`${APP_FONT} did not load`));

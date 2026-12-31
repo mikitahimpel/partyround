@@ -161,9 +161,9 @@
 
   .reveal__answer {
     margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-success);
-    border-radius: var(--control-radius);
+    /* The answer may wrap, so it takes a block's corner and keeps its text that far in. */
+    padding: var(--space-3) var(--card-nested-radius);
+    border-radius: var(--card-nested-radius);
     background: var(--color-success-soft);
     font-weight: var(--font-weight-medium);
     overflow-wrap: anywhere;
@@ -195,9 +195,9 @@
     display: grid;
     margin: 0;
     padding: 0;
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
     background: var(--color-surface);
+    box-shadow: var(--card-elevation);
     list-style: none;
   }
 
@@ -207,11 +207,7 @@
     gap: var(--space-3);
     align-items: center;
     min-block-size: var(--row-height);
-    padding: var(--space-2) var(--space-4);
-  }
-
-  .reveal__outcome + .reveal__outcome {
-    border-top: 1px solid var(--color-border);
+    padding: var(--space-2) var(--card-padding);
   }
 
   .reveal__outcome.is-viewer .reveal__name {

@@ -72,7 +72,9 @@
 
 <PhaseFrame
   {title}
-  detail={m.game_board_round({ number: model.grid.round })}
+  detail={model.role === "host" && !model.chooser.isYou
+    ? m.game_board_round_host({ number: model.grid.round })
+    : m.game_board_round({ number: model.grid.round })}
   isHost={model.role === "host"}
   scores={model.scores}
 >

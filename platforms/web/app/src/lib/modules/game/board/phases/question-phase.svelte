@@ -4,6 +4,7 @@
   import { boardActions, BUZZ_WINDOW_MS, type BoardAction, type BoardModel } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
   import { signedPoints } from "@partyround/display-model";
+  import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
   import { Countdown, haptic } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
@@ -65,16 +66,17 @@
   <BuzzerButton buzzer={model.buzzer} disabled={isSending} onBuzz={buzz} />
   {#if model.attempts.length > 0}
     <Section title={m.game_board_attempts()} level={3}>
-      <ul class="attempts">
+      <RowList compact>
         {#each model.attempts as attempt, index (index)}
-          <li>
-            <span>{attempt.player.name}</span>
-            <span class={["attempts__points", attempt.points < 0 && "is-negative"]}>
-              {signedPoints(attempt.points)}
-            </span>
-          </li>
+          <Row title={attempt.player.name}>
+            {#snippet trailing()}
+              <span class={["attempts__points", attempt.points < 0 && "is-negative"]}>
+                {signedPoints(attempt.points)}
+              </span>
+            {/snippet}
+          </Row>
         {/each}
-      </ul>
+      </RowList>
     </Section>
   {/if}
   {#snippet actions()}
@@ -88,7 +90,7 @@
         {m.game_board_correct()}
       </Button>
     {:else if model.canReveal}
-      <Button variant="outline" disabled={isSending} onclick={reveal}>
+      <Button disabled={isSending} onclick={reveal}>
         {m.game_board_reveal()}
       </Button>
     {:else if model.canContinue}
@@ -98,20 +100,6 @@
 </PhaseFrame>
 
 <style>
-  .attempts {
-    display: grid;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .attempts li {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
   .attempts__points {
     font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;

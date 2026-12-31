@@ -18,8 +18,21 @@
     size = "md",
     class: className,
     children,
+    onOpenAutoFocus,
     ...restProps
   }: Props = $props();
+
+  // A dialog opens with focus on itself, not on its first button: a primary action in the
+  // header would otherwise open wearing a focus ring, and Tab still reaches it first. A dialog
+  // that wants a field focused passes its own handler.
+  function focusDialog(event: Event) {
+    if (onOpenAutoFocus) {
+      onOpenAutoFocus(event);
+      return;
+    }
+    event.preventDefault();
+    ref?.focus();
+  }
 </script>
 
 <DialogPrimitive.Portal>
@@ -28,6 +41,9 @@
     bind:ref
     data-slot="dialog-content"
     class="ui-dialog size-{size} {className ?? ''}"
+    preventScroll={false}
+    tabindex={-1}
+    onOpenAutoFocus={focusDialog}
     {...restProps}
   >
     {@render children?.()}
@@ -40,14 +56,29 @@
 </DialogPrimitive.Portal>
 
 <style>
+  /* An open dialog stops the page scrolling at the root. The library's own lock hides overflow
+     on <body>, which (with the root clipping overflow) makes body a scroll container of its own,
+     so a sticky action bar falls to the page's end. Locked at the root, the window stays the
+     scroller and sticky things stay put. */
+  :global(html:has(.ui-dialog[data-state="open"])) {
+    overflow-y: hidden;
+  }
   :global(.ui-dialog-overlay) {
     position: fixed;
     z-index: 50;
     inset: 0;
     background: var(--color-scrim);
   }
+  /* The dialog itself never scrolls: its header with the close button and its footer stay in
+     place, and only a Dialog.Body between them scrolls. Its other children keep the padding
+     as their margin. */
   :global(.ui-dialog) {
     --dialog-padding: var(--card-padding);
+    --dialog-radius: var(--card-radius-hero);
+    /* The close is as tall as the title's line (a small control) and sits on it. */
+    --dialog-close-inset: var(--dialog-padding);
+    /* A thin scrollbar takes about this much of the body's trailing padding. */
+    --dialog-scroll-padding-end: calc(var(--dialog-padding) - var(--space-2));
     position: fixed;
     z-index: 50;
     top: 50%;
@@ -57,14 +88,18 @@
     gap: var(--space-4);
     width: min(calc(100vw - var(--space-8)), var(--dialog-width));
     max-height: calc(100dvh - var(--space-16));
-    overflow-y: auto;
-    padding: var(--dialog-padding);
-    border-radius: var(--card-radius-hero);
+    overflow: hidden;
+    padding-block: var(--dialog-padding);
+    border-radius: var(--dialog-radius);
     background: var(--color-surface-overlay);
     color: var(--color-foreground);
     box-shadow: var(--card-elevation-hero);
     transform: translate(-50%, -50%);
     outline: none;
+  }
+  :global(.ui-dialog > :not([data-slot="dialog-body"], .ui-dialog-close)) {
+    flex-shrink: 0;
+    margin-inline: var(--dialog-padding);
   }
   :global(.ui-dialog.size-sm) {
     --dialog-width: 22rem;
@@ -89,8 +124,8 @@
   }
   :global(.ui-dialog-close) {
     position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
+    top: var(--dialog-close-inset);
+    right: var(--dialog-close-inset);
     display: grid;
     place-items: center;
     width: var(--space-7);

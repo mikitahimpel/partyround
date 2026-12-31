@@ -17,14 +17,15 @@ screenshots with the failing elements outlined) as the `visual-audit` artifact.
 | `row-height`            | two controls (buttons, inputs, badges, capsules) side by side differ in height    |
 | `text-inset`            | in a capsule, text is inside the curve at its own height,                         |
 |                         | r − √(r² − (r − d)²); in any other rounded block it is closer to the side than    |
-|                         | max(radius, `--card-padding`). A short glyph in a circle (initials) is exempt     |
+|                         | its radius, and in a card (raised surface) than `--card-padding` too. A short     |
+|                         | glyph in a circle (initials) and visually hidden text are exempt                  |
 | `capsule-multiline`     | a block taller than one line keeps the capsule radius                             |
 | `radius-not-concentric` | a rounded block set inside the outer curve (gap < outer radius) has a radius over |
 |                         | the outer radius minus the gap                                                    |
 | `row-text-misaligned`   | a card row's text (header with a mark) or leading edge (without) is off the title |
 | `row-plate`             | a row (list item, `Row`, or a row-tall line of text) in a surface draws a plate   |
 | `bare-text-action`      | a link or button is bare text (no fill, shadow, edge, underline or icon); nav,    |
-|                         | footer, menus, the logo and the parts of a segmented control are left alone       |
+|                         | footer, menus, the logo, segmented-control parts and catalog specimens are exempt |
 | `bare-status-in-bar`    | status text ("waiting for 1 more") beside actions is not part of one material     |
 |                         | bar, leading the buttons on their line or stacked above them (the status block,   |
 |                         | all its lines, is measured); bare status next to buttons on the page              |

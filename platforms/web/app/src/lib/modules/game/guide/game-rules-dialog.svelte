@@ -34,10 +34,12 @@
         {m.game_guide_player_range({ min: players.min, max: players.max })}.
       </Dialog.Description>
     </Dialog.Header>
-    <div class="rules-dialog">
-      <GuideRoles {guide} />
-      <RuleSections sections={guide.rules} />
-    </div>
+    <Dialog.Body>
+      <div class="rules-dialog">
+        <GuideRoles {guide} />
+        <RuleSections sections={guide.rules} />
+      </div>
+    </Dialog.Body>
   </Dialog.Content>
 </Dialog.Root>
 

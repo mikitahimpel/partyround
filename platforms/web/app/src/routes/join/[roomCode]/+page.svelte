@@ -81,16 +81,12 @@
     margin-bottom: var(--space-5);
     overflow: hidden;
     background: var(--color-fill);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-nested-radius);
   }
 
+  /* Text keeps the box's corner radius from its side. */
   .join-meta > div {
-    padding: var(--space-3);
-  }
-
-  .join-meta > div + div {
-    border-left: 1px solid var(--color-border);
+    padding: var(--space-3) var(--card-nested-radius);
   }
 
   .join-meta__label {

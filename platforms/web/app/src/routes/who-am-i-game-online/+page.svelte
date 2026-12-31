@@ -9,6 +9,7 @@
     FaqSection,
     faqPageSchema,
     HowItPlaysSection,
+    type HowItPlaysStep,
     LiveRoomChip,
     PageHero,
     RulesSection,
@@ -29,22 +30,21 @@
     { question: m.landing_whoami_faq_q3(), answer: m.landing_whoami_faq_a3() },
   ]);
 
-  const steps = $derived([
+  const steps: ReadonlyArray<HowItPlaysStep> = $derived([
     {
       title: m.landing_whoami_feature1_title(),
       copy: m.landing_whoami_feature1_copy(),
-      image: "/images/props/mystery-role-token.png",
+      prop: "mystery-role-token",
     },
     {
       title: m.landing_whoami_feature2_title(),
       copy: m.landing_whoami_feature2_copy(),
-      image: "/images/props/who-am-i-stage-cutout.png",
-      webpImage: "/images/props/who-am-i-stage-cutout.webp",
+      prop: "who-am-i-stage-cutout",
     },
     {
       title: m.landing_whoami_feature3_title(),
       copy: m.landing_whoami_feature3_copy(),
-      image: "/images/props/host-pass-stage-cutout.png",
+      prop: "host-pass-stage-cutout",
     },
   ]);
 
@@ -109,10 +109,7 @@
   <CtaBand
     kicker={m.landing_home_cta_band_kicker()}
     title={m.landing_home_cta_band_title()}
-    artSrc="/images/props/invite-code-tile-cutout.png"
-    artWebpSrc="/images/props/invite-code-tile-cutout.webp"
-    artWidth="914"
-    artHeight="680"
+    artProp="invite-code-tile-cutout"
   >
     {#snippet actions()}
       <Button href={localeHref("/signup")} size="lg" rel="nofollow">

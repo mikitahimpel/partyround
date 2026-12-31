@@ -13,6 +13,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding-right: var(--space-8);
+    padding-right: var(--space-10);
   }
 </style>

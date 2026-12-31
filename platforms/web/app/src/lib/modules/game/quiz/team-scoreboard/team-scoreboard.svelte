@@ -63,8 +63,8 @@
   .team-scoreboard__team {
     display: grid;
     gap: var(--space-1);
-    padding: var(--space-3) var(--space-5);
-    border-top: 1px solid var(--color-border);
+    /* Teams are set apart by rhythm, not rules; text keeps the card's padding. */
+    padding: var(--space-3) var(--card-padding);
   }
 
   .team-scoreboard__head {

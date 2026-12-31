@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Copy, Download, Ellipsis, Trash2, Upload } from "@lucide/svelte";
   import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
@@ -55,6 +56,24 @@
   }: Props = $props();
 
   const FORM_ID = "pack-editor";
+  const TITLE_ID = "pack-title";
+
+  // The title's problem shows on its field; the rest are listed under the content.
+  const isTitleIssue = (issue: FieldIssue) => issue.path.length === 1 && issue.path[0] === "title";
+  const titleError = $derived(issues.find(isTitleIssue)?.message);
+  const listedIssues = $derived(issues.filter((issue) => !isTitleIssue(issue)));
+
+  let issueAnchor = $state<HTMLElement | null>(null);
+
+  // A save that fails takes the host to its first problem: the title field, or the list.
+  $effect(() => {
+    if (issues.length === 0) return;
+    if (titleError !== undefined) {
+      untrack(() => document.getElementById(TITLE_ID)?.focus());
+      return;
+    }
+    untrack(() => issueAnchor?.scrollIntoView?.({ block: "center", behavior: "smooth" }));
+  });
 
   const languages: ReadonlyArray<SegmentedOption> = [
     { value: "en", label: "English" },
@@ -91,7 +110,7 @@
   <form id={FORM_ID} class="editor__form" onsubmit={submit}>
     <Section title={m.library_section_details()}>
       {#snippet media()}<Mark name={draft.gameId} size="var(--space-8)" />{/snippet}
-      <Field id="pack-title" label={m.library_pack_title_label()}>
+      <Field id={TITLE_ID} label={m.library_pack_title_label()} error={titleError}>
         {#snippet children(attributes)}
           <Input
             {...attributes}
@@ -134,7 +153,7 @@
     </div>
   {/key}
 
-  <IssueList {issues} />
+  <div bind:this={issueAnchor}><IssueList issues={listedIssues} /></div>
 
   <!-- Save is the editor's one main step; the file and copy actions wait in "…" beside it. -->
   <ActionBar label={m.library_actions_label()}>

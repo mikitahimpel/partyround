@@ -179,15 +179,13 @@
     min-height: 0;
     overflow: hidden;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--card-elevation);
   }
 
   .chat__head {
     flex-shrink: 0;
     padding: var(--space-3) var(--card-padding);
-    border-bottom: 1px solid var(--color-border);
   }
 
   /* Messages gather at the bottom, by the composer, as in any chat. */
@@ -325,8 +323,7 @@
     font: inherit;
     font-size: var(--text-body);
     font-weight: var(--font-weight-medium);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border-strong);
+    background: var(--color-fill);
     border-radius: var(--pill-radius);
     cursor: pointer;
     transition:
@@ -351,16 +348,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2_5);
     padding: var(--space-3) var(--card-padding) 0;
-    border-top: 1px solid var(--color-border);
   }
 
   /* Two words each at most, side by side on a 360px phone: the buttons go without icons. */
   .chat__footer :global(svg) {
     display: none;
-  }
-
-  .chat__footer + .chat__compose {
-    border-top: 0;
   }
 
   .chat__compose {
@@ -369,7 +361,6 @@
     gap: var(--space-2_5);
     align-items: flex-end;
     padding: var(--space-3_5) var(--card-padding);
-    border-top: 1px solid var(--color-border);
   }
 
   /* One line tall like the send button beside it, growing with the text up to a few lines. */

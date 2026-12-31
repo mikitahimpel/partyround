@@ -29,9 +29,9 @@
     display: grid;
     align-content: start;
     gap: var(--space-0_5);
-    padding: var(--space-2) var(--space-3);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    /* A fill on the plan's card, its text as far in as its corner's radius. */
+    padding: var(--space-2) var(--card-nested-radius);
+    background: var(--color-fill);
     border-radius: var(--card-nested-radius);
   }
 

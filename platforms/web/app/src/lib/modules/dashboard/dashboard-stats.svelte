@@ -36,21 +36,17 @@
 <style>
   .dashboard-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: var(--card-radius);
+    box-shadow: var(--card-elevation);
   }
 
   .dashboard-stats__item {
     display: grid;
     gap: var(--space-1);
     padding: var(--space-4) var(--card-padding);
-  }
-
-  .dashboard-stats__item + .dashboard-stats__item {
-    border-left: 1px solid var(--color-border);
   }
 
   dt {
