@@ -643,7 +643,11 @@ export const measurePage = (): Measured => {
   for (const bar of all.filter(isBar)) {
     const inside = controls.filter((control) => bar.contains(control) && control !== bar);
     // An action bar with no action at all is a slab of material holding nothing to do.
-    if (inside.length === 0 && bar.matches('[data-slot="action-bar"]')) {
+    // A skeleton's bar holds placeholders, and the catalog shows an empty bar as a specimen.
+    const placeholder = bar.querySelector('[data-slot="skeleton"]') !== null;
+    const specimen = bar.closest(".specimen__body, .specimen") !== null;
+    const actionBar = bar.matches('[data-slot="action-bar"]') && !placeholder && !specimen;
+    if (inside.length === 0 && actionBar) {
       push("empty-bar", bar, "an action bar with no control");
       continue;
     }
