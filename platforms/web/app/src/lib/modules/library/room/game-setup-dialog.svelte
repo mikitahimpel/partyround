@@ -70,27 +70,29 @@
       <Dialog.Title>{m.lobby_setup_title()}</Dialog.Title>
       <Dialog.Description>{m.lobby_setup_description()}</Dialog.Description>
     </Dialog.Header>
-    {#if open && room.mode === "quiz"}
-      <div class="round-mode">
-        <span class="round-mode__label">{m.lobby_setup_round_mode()}</span>
-        <SegmentedControl
-          options={roundModes}
-          bind:value={roundMode}
-          width="fill"
-          label={m.lobby_setup_round_mode()}
+    <Dialog.Body>
+      {#if open && room.mode === "quiz"}
+        <div class="round-mode">
+          <span class="round-mode__label">{m.lobby_setup_round_mode()}</span>
+          <SegmentedControl
+            options={roundModes}
+            bind:value={roundMode}
+            width="fill"
+            label={m.lobby_setup_round_mode()}
+          />
+          <p class="round-mode__hint">{roundModeHint}</p>
+        </div>
+      {/if}
+      {#if open}
+        <PackPicker
+          gameId={room.mode}
+          packs={packs.current}
+          busy={loadPack.isRunning}
+          onLoad={load}
+          onRetry={() => registry.refresh(packsAtom(room.mode))}
         />
-        <p class="round-mode__hint">{roundModeHint}</p>
-      </div>
-    {/if}
-    {#if open}
-      <PackPicker
-        gameId={room.mode}
-        packs={packs.current}
-        busy={loadPack.isRunning}
-        onLoad={load}
-        onRetry={() => registry.refresh(packsAtom(room.mode))}
-      />
-    {/if}
+      {/if}
+    </Dialog.Body>
   </Dialog.Content>
 </Dialog.Root>
 

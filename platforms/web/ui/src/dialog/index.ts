@@ -1,4 +1,5 @@
 import { Dialog as DialogPrimitive } from "bits-ui";
+import Body from "./body.svelte";
 import Content from "./content.svelte";
 import Description from "./description.svelte";
 import Footer from "./footer.svelte";
@@ -15,6 +16,7 @@ export {
   Close,
   Content,
   Header,
+  Body,
   Footer,
   Title,
   Description,
@@ -24,6 +26,7 @@ export {
   Close as DialogClose,
   Content as DialogContent,
   Header as DialogHeader,
+  Body as DialogBody,
   Footer as DialogFooter,
   Title as DialogTitle,
   Description as DialogDescription,

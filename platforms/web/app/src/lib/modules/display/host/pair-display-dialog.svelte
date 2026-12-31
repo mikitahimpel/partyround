@@ -62,35 +62,38 @@
       {/if}
     {/snippet}
   </Dialog.Trigger>
-  <Dialog.Content size="sm" closeLabel={m.ui_close()}>
+  <!-- The code field takes focus as the dialog opens. -->
+  <Dialog.Content size="sm" closeLabel={m.ui_close()} onOpenAutoFocus={() => {}}>
     <Dialog.Header>
       <Dialog.Title>{m.display_host_title()}</Dialog.Title>
       <Dialog.Description>{m.display_host_body({ url: displayUrl })}</Dialog.Description>
     </Dialog.Header>
-    <form class="pair" onsubmit={handlePair}>
-      <Label for="pairing-code">{m.display_host_code_label()}</Label>
-      <div class="pair__row">
-        <Input
-          id="pairing-code"
-          class="pair__input"
-          bind:value={typed}
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck={false}
-          maxlength={8}
-          placeholder="ABC234"
-        />
-        <Button type="submit" disabled={code === null || pair.isRunning}>
-          {pair.isRunning ? m.display_host_pairing() : m.display_host_pair()}
-        </Button>
-      </div>
-      {#if pairError}
-        <p class="pair__error" role="alert">{pairError}</p>
+    <Dialog.Body>
+      <form class="pair" onsubmit={handlePair}>
+        <Label for="pairing-code">{m.display_host_code_label()}</Label>
+        <div class="pair__row">
+          <Input
+            id="pairing-code"
+            class="pair__input"
+            bind:value={typed}
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck={false}
+            maxlength={8}
+            placeholder="ABC234"
+          />
+          <Button type="submit" disabled={code === null || pair.isRunning}>
+            {pair.isRunning ? m.display_host_pairing() : m.display_host_pair()}
+          </Button>
+        </div>
+        {#if pairError}
+          <p class="pair__error" role="alert">{pairError}</p>
+        {/if}
+      </form>
+      {#if open}
+        <PairedDisplays {roomCode} />
       {/if}
-    </form>
-    {#if open}
-      <PairedDisplays {roomCode} />
-    {/if}
+    </Dialog.Body>
     <Dialog.Footer>
       <Button
         href="/display?pair={encodeURIComponent(roomCode)}"

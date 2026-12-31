@@ -1442,7 +1442,7 @@
   "ready_packs_empty": "Для этой игры пока нет наборов.",
   "ready_packs_preview": "Посмотреть",
   "ready_packs_play": "Играть",
-  "ready_packs_play_this": "Играть этот набор",
+  "ready_packs_preview_subtitle": "{size} · ответы скрыты, пока вы их не откроете",
   "game_quiz_planning_ai_title": "Или собери с ИИ",
   "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате."
 }
