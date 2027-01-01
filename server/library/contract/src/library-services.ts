@@ -7,6 +7,7 @@ import type {
   Pack,
   PackDraft,
   PackDraftInput,
+  StartSessionPayload,
 } from "@partyround/protocol-library";
 import type { DatabaseError } from "@partyround/server-db";
 import type { ImageStorageError } from "@partyround/server-images-contract";
@@ -15,7 +16,7 @@ import type {
   RoomNotFoundError,
   RoomPackRefusedError,
 } from "@partyround/server-room-contract";
-import type { GameModeId, Room } from "@partyround/schema";
+import type { GameModeId, Room, RoomSession } from "@partyround/schema";
 import type {
   GameNightNotFoundError,
   LibraryRejectedError,
@@ -106,6 +107,10 @@ export type RoomPlanServiceShape = {
     Room,
     PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored
   >;
+  /**
+   * Loads a pack: into the lobby of the game on the table, or, for another game or after the
+   * game ended, as the next game once the table is between games.
+   */
   readonly loadPack: (
     ownerId: string,
     room: Room,
@@ -115,7 +120,23 @@ export type RoomPlanServiceShape = {
     void,
     PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored
   >;
+  /** Starts any game in the room with the table seated, when it seats everyone there. */
+  readonly startSession: (
+    ownerId: string,
+    room: Room,
+    request: SessionRequest,
+  ) => Effect.Effect<
+    RoomSession,
+    PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored
+  >;
+  /** Ends the game on the table; the players wait in its lobby for the next one. */
+  readonly endSession: (
+    ownerId: string,
+    room: Room,
+  ) => Effect.Effect<RoomSession, RoomNotFoundError | RoomGatewayError | Stored>;
 };
+
+export type SessionRequest = StartSessionPayload;
 
 /**
  * Runs a game night in a room: starts it, moves to the next or the previous game (the room keeps

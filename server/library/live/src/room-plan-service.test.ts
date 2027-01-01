@@ -1,7 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer, Ref } from "effect";
 import type { Room } from "@partyround/schema";
-import type { RoomSetupRequest } from "@partyround/server-room-contract";
+import {
+  SessionService,
+  type EndSessionRequest,
+  type Lineup,
+  type RoomSetupRequest,
+} from "@partyround/server-room-contract";
 import {
   fakeRoomGateway,
   fakeRoomService,
@@ -19,34 +24,51 @@ import { RoomPlanServiceLive } from "./room-plan-service";
 // The fake room service hands every new room this code.
 const CREATED_CODE = "NEW123";
 
-type Call = { readonly action: "load" | "switch"; readonly request: RoomSetupRequest };
+type Call = {
+  readonly action: "load" | "start" | "end";
+  readonly request: RoomSetupRequest | EndSessionRequest;
+};
 
-const setup = Effect.gen(function* () {
-  const calls = yield* Ref.make<ReadonlyArray<Call>>([]);
-  const record = (action: Call["action"]) => (_code: string, request: RoomSetupRequest) =>
-    Ref.update(calls, (all) => [...all, { action, request }]);
-  const layer = RoomPlanServiceLive.pipe(
-    Layer.provide(GameNightServiceLive),
-    Layer.provideMerge(PackServiceLive),
-    Layer.provide(memoryPackRepository([rolesPack, quizPack, boardPack])),
-    Layer.provide(memoryGameNightRepository([fridayNight])),
-    Layer.provide(imageServices()),
-    Layer.provide(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: CREATED_CODE }])),
-    Layer.provide(fakeRoomGateway({ loadPack: record("load"), switchGame: record("switch") })),
-  );
-  return { calls, layer };
-});
+const LOBBY: Lineup = { players: 3, phase: "Lobby" };
+
+const setup = (lineup: Lineup) =>
+  Effect.gen(function* () {
+    const calls = yield* Ref.make<ReadonlyArray<Call>>([]);
+    const record =
+      (action: Call["action"]) => (_code: string, request: RoomSetupRequest | EndSessionRequest) =>
+        Ref.update(calls, (all) => [...all, { action, request }]);
+    const gateway = fakeRoomGateway({
+      lineup: () => Effect.succeed(lineup),
+      loadPack: record("load"),
+      startSession: record("start"),
+      endSession: record("end"),
+    });
+    const layer = RoomPlanServiceLive.pipe(
+      Layer.provide(GameNightServiceLive),
+      Layer.provideMerge(PackServiceLive),
+      Layer.provide(memoryPackRepository([rolesPack, quizPack, boardPack])),
+      Layer.provide(memoryGameNightRepository([fridayNight])),
+      Layer.provide(imageServices()),
+      Layer.provideMerge(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: CREATED_CODE }])),
+      Layer.provide(gateway),
+    );
+    return { calls, layer };
+  });
 
 const withPlans = <A, E>(
   run: (
     plans: RoomPlanService["Service"],
     calls: Ref.Ref<ReadonlyArray<Call>>,
-  ) => Effect.Effect<A, E>,
+  ) => Effect.Effect<A, E, SessionService>,
+  lineup: Lineup = LOBBY,
 ) =>
   Effect.gen(function* () {
-    const { calls, layer } = yield* setup;
+    const { calls, layer } = yield* setup(lineup);
     return yield* RoomPlanService.use((plans) => run(plans, calls)).pipe(Effect.provide(layer));
   });
+
+const lastCall = (calls: Ref.Ref<ReadonlyArray<Call>>) =>
+  Ref.get(calls).pipe(Effect.map((all) => all.at(-1)));
 
 describe("RoomPlanService", () => {
   it.effect("starts a night in a room on its first game with the first pack loaded", () =>
@@ -72,7 +94,7 @@ describe("RoomPlanService", () => {
         expect(next).toMatchObject({ mode: "board", plan: { _tag: "Playing", index: 1 } });
         const last = (yield* Ref.get(calls)).at(-1);
         expect(last).toMatchObject({
-          action: "switch",
+          action: "start",
           request: {
             opening: { mode: "board" },
             pack: { gameId: "board" },
@@ -91,7 +113,7 @@ describe("RoomPlanService", () => {
         const back = yield* plans.previous(owner.id, { ...lobbyRoom, plan: second.plan });
         expect(back).toMatchObject({ mode: "quiz", plan: { _tag: "Playing", index: 0 } });
         expect((yield* Ref.get(calls)).at(-1)).toMatchObject({
-          action: "switch",
+          action: "start",
           request: { opening: { mode: "quiz" }, move: { leaving: 1, entering: 0 } },
         });
         const first = yield* Effect.flip(
@@ -125,7 +147,7 @@ describe("RoomPlanService", () => {
         for (let step = 0; step < 3; step++)
           room = { ...lobbyRoom, plan: (yield* plans.next(owner.id, room)).plan };
         expect(room.plan?._tag).toBe("Finished");
-        expect((yield* Ref.get(calls)).filter((call) => call.action === "switch")).toHaveLength(2);
+        expect((yield* Ref.get(calls)).filter((call) => call.action === "start")).toHaveLength(2);
         const over = yield* Effect.flip(plans.next(owner.id, room));
         expect(over.message).toBe("The game night is over");
       }),
@@ -147,12 +169,116 @@ describe("RoomPlanService", () => {
     ),
   );
 
-  it.effect("loads only a pack made for the room's game", () =>
-    withPlans((plans) =>
+  it.effect("loads a pack of the room's game into the lobby of the game on the table", () =>
+    withPlans((plans, calls) =>
       Effect.gen(function* () {
         yield* plans.loadPack(owner.id, lobbyRoom, quizPack.id);
-        const wrong = yield* Effect.flip(plans.loadPack(owner.id, lobbyRoom, rolesPack.id));
-        expect(wrong._tag).toBe("LibraryRejectedError");
+        expect(yield* lastCall(calls)).toMatchObject({ action: "load" });
+      }),
+    ),
+  );
+
+  it.effect("starts the next game with a pack of another game while the table waits", () =>
+    withPlans((plans, calls) =>
+      Effect.gen(function* () {
+        yield* plans.loadPack(owner.id, lobbyRoom, rolesPack.id);
+        expect(yield* lastCall(calls)).toMatchObject({
+          action: "start",
+          request: { opening: { mode: "who-am-i" }, pack: { gameId: "who-am-i" } },
+        });
+        expect((yield* SessionService.use((s) => s.current(lobbyRoom))).gameId).toBe("who-am-i");
+      }),
+    ),
+  );
+
+  it.effect("starts a game anew with a pack loaded after it finished", () =>
+    withPlans(
+      (plans, calls) =>
+        Effect.gen(function* () {
+          yield* plans.loadPack(owner.id, lobbyRoom, quizPack.id);
+          expect(yield* lastCall(calls)).toMatchObject({
+            action: "start",
+            request: { opening: { mode: "quiz" } },
+          });
+        }),
+      { players: 3, phase: "Finished" },
+    ),
+  );
+
+  it.effect("refuses a pack of another game in the middle of a game", () =>
+    withPlans(
+      (plans, calls) =>
+        Effect.gen(function* () {
+          const refused = yield* Effect.flip(plans.loadPack(owner.id, lobbyRoom, rolesPack.id));
+          expect(refused._tag).toBe("RoomPackRefusedError");
+          expect(yield* Ref.get(calls)).toEqual([]);
+        }),
+      { players: 3, phase: "Playing" },
+    ),
+  );
+
+  it.effect("starts any game in the room, with the room told before the table", () =>
+    withPlans((plans, calls) =>
+      Effect.gen(function* () {
+        const session = yield* plans.startSession(owner.id, lobbyRoom, {
+          gameId: "board",
+          packId: boardPack.id,
+        });
+        expect(session).toMatchObject({ gameId: "board", packId: boardPack.id });
+        expect(yield* lastCall(calls)).toMatchObject({
+          action: "start",
+          request: { opening: { mode: "board" }, pack: { gameId: "board" } },
+        });
+      }),
+    ),
+  );
+
+  it.effect("starts a game with no pack, and the lobby names none", () =>
+    withPlans((plans, calls) =>
+      Effect.gen(function* () {
+        const room = { ...lobbyRoom, settings: { maxPlayers: 4, pack: undefined } };
+        yield* plans.startSession(owner.id, room, { gameId: "who-am-i" });
+        const call = yield* lastCall(calls);
+        expect(call?.request).not.toHaveProperty("pack");
+        expect(call?.request.opening.settings.pack).toBeUndefined();
+      }),
+    ),
+  );
+
+  it.effect("refuses a game's pack for another game", () =>
+    withPlans((plans) =>
+      Effect.gen(function* () {
+        const request = { gameId: "board" as const, packId: quizPack.id };
+        const refused = yield* Effect.flip(plans.startSession(owner.id, lobbyRoom, request));
+        expect(refused._tag).toBe("LibraryRejectedError");
+      }),
+    ),
+  );
+
+  it.effect("refuses a game that seats fewer players than the room holds", () =>
+    withPlans(
+      (plans, calls) =>
+        Effect.gen(function* () {
+          const request = { gameId: "board" as const };
+          const refused = yield* Effect.flip(plans.startSession(owner.id, lobbyRoom, request));
+          expect(refused._tag).toBe("RoomPackRefusedError");
+          expect(yield* Ref.get(calls)).toEqual([]);
+          const session = yield* SessionService.use((sessions) => sessions.current(lobbyRoom));
+          expect(session.gameId).toBe("quiz");
+        }),
+      { players: 12, phase: "Lobby" },
+    ),
+  );
+
+  it.effect("ends the game on the table and clears the pack it named", () =>
+    withPlans((plans, calls) =>
+      Effect.gen(function* () {
+        const ended = yield* plans.endSession(owner.id, lobbyRoom);
+        expect(ended.endedAt).toBeDefined();
+        expect(yield* lastCall(calls)).toMatchObject({
+          action: "end",
+          request: { opening: { mode: "quiz" } },
+        });
       }),
     ),
   );
