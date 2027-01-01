@@ -1,10 +1,5 @@
 import { AsyncResult, Atom } from "effect/reactivity";
-import {
-  DisplayKey,
-  displayKeyOf,
-  displayPairingAtom,
-  roomAtom,
-} from "@partyround/client-session";
+import { DisplayKey, displayKeyOf, displayPairingAtom, roomAtom } from "@partyround/client-session";
 import type { Room } from "@partyround/schema";
 
 import { displayedGames } from "./games.ts";
