@@ -18,6 +18,7 @@
   import { getLocale } from "$lib/paraglide/runtime";
   import { summaryOf } from "../pack-draft";
   import { packSizeLabel } from "../pack-size";
+  import NewPackSheet from "./new-pack-sheet.svelte";
   import NewQuizSheet from "./new-quiz-sheet.svelte";
   import PackPreviewSheet from "./pack-preview-sheet.svelte";
   import { previewQuestionsOf } from "./ready-packs";
@@ -29,7 +30,7 @@
   // Rows a list shows while its packs are still on the way, at the packs' own row height.
   const SKELETON_ROWS = 4;
 
-  // What the AI makes for each game; the board and roles makers open in the library for now.
+  // What the AI makes for each game, in a sheet of its own that opens in the room.
   const CREATE_LABEL = {
     quiz: m.next_game_create_quiz,
     board: m.next_game_create_board,
@@ -41,6 +42,8 @@
 
   let open = $state(false);
   let newQuizOpen = $state(false);
+  let newBoardOpen = $state(false);
+  let newRolesOpen = $state(false);
   let previewing = $state<Pack | null>(null);
   // svelte-ignore state_referenced_locally
   let gameId = $state<GameModeId>(room.mode);
@@ -94,10 +97,12 @@
     packId = null;
   }
 
-  // A new quiz is made in the room, in the AI sheet, which takes this sheet's place.
-  function makeNewQuiz() {
+  // The AI sheet for the game takes this sheet's place.
+  function makeNewPack() {
     open = false;
-    newQuizOpen = true;
+    if (gameId === "quiz") newQuizOpen = true;
+    if (gameId === "board") newBoardOpen = true;
+    if (gameId === "who-am-i") newRolesOpen = true;
   }
 
   // The preview ends in a choice: it picks the pack here, and Start stays the sheet's decision.
@@ -148,20 +153,9 @@
             label={m.next_game_mode()}
             onValueChange={chooseMode}
           />
-          {#if gameId === "quiz"}
-            <Button variant="secondary" size="lg" class="next-game__create" onclick={makeNewQuiz}>
-              <Sparkles aria-hidden="true" />{CREATE_LABEL[gameId]()}
-            </Button>
-          {:else}
-            <Button
-              variant="secondary"
-              size="lg"
-              class="next-game__create"
-              href="/app/library/new?game={gameId}"
-            >
-              <Sparkles aria-hidden="true" />{CREATE_LABEL[gameId]()}
-            </Button>
-          {/if}
+          <Button variant="secondary" size="lg" class="next-game__create" onclick={makeNewPack}>
+            <Sparkles aria-hidden="true" />{CREATE_LABEL[gameId]()}
+          </Button>
           <h3 class="next-game__heading">{m.next_game_from_library()}</h3>
         </div>
         <ul class="next-game__list" aria-label={m.next_game_from_library()}>
@@ -210,6 +204,8 @@
   </Dialog.Content>
 </Dialog.Root>
 <NewQuizSheet {room} bind:open={newQuizOpen} withTrigger={false} />
+<NewPackSheet {room} game="board" bind:open={newBoardOpen} />
+<NewPackSheet {room} game="who-am-i" bind:open={newRolesOpen} />
 <PackPreviewSheet
   pack={previewing}
   size={previewing ? sizeOf(previewing) : ""}
