@@ -3,6 +3,7 @@ export * from "./content";
 export * from "./content-images";
 export * from "./game-definition";
 export * from "./game-rulebook";
+export * from "./judge-request";
 export * from "./random";
 export * from "./rejection";
 export * from "./seat";

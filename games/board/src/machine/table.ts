@@ -48,6 +48,9 @@ export const isBoardCleared = (table: Table) => table.played.length >= cellsOf(t
 
 export const isContestant = (table: Table, playerId: string) => table.order.includes(playerId);
 
+/** A game stored before the choice existed had a host. */
+export const isHosted = (table: Table) => table.hosted !== false;
+
 export const scoreOf = (table: Table, playerId: string): number =>
   table.scores.find((score) => score.playerId === playerId)?.points ?? 0;
 

@@ -10,7 +10,7 @@ import type { RoomContext, RoomStep, RoomTransition } from "./room-step";
 // A player acts from their seat at the table. The host also steers from a TV linked to them,
 // so their phone may be asleep in a pocket while they do.
 const mayAct = <Game>(state: RoomState<Game>, actor: Actor) => {
-  if (actor._tag === "Timer" || isHost(actor)) return true;
+  if (actor._tag !== "Player" || isHost(actor)) return true;
   return findSeat(state.seats, actor.playerId)?.presence === "online";
 };
 

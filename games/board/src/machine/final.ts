@@ -25,10 +25,12 @@ import {
   type Verdict,
   type Wager,
 } from "../schema/state";
+import { judgeFinalAnswers } from "./final-typed";
 import {
   addPoints,
   fewestPointsFirst,
   finalOf,
+  isHosted,
   rankStandings,
   scoreOf,
   type BoardTransition,
@@ -81,7 +83,7 @@ const rejectFinalist = (
 };
 
 // A finalist who sends no wager in time risks nothing.
-const NO_WAGER = 0;
+export const NO_WAGER = 0;
 
 const everyWager = (state: FinalWagers): ReadonlyArray<Wager> =>
   state.finalists.map((playerId) => ({
@@ -145,27 +147,29 @@ const everyResponse = (state: FinalAnswers): ReadonlyArray<FinalResponse> =>
       state.responses.find((response) => response.playerId === playerId)?.response ?? NO_RESPONSE,
   }));
 
+// A host reads the answers out and judges them; without one the game checks them itself.
 const startJudging = (
   state: FinalAnswers,
+  context: GameContext,
   events: ReadonlyArray<BoardEvent>,
   timers: ReadonlyArray<TimerCommand<BoardAction>>,
-): BoardTransition =>
-  step(
-    BoardState.cases.FinalJudging.make({
-      table: state.table,
-      finalists: state.finalists,
-      wagers: state.wagers,
-      responses: everyResponse(state),
-      verdicts: [],
-    }),
-    events,
-    timers,
-  );
+): BoardTransition => {
+  const judging = BoardState.cases.FinalJudging.make({
+    table: state.table,
+    finalists: state.finalists,
+    wagers: state.wagers,
+    responses: everyResponse(state),
+    verdicts: [],
+  });
+  if (!isHosted(state.table)) return judgeFinalAnswers(judging, context, events, timers);
+  return step(judging, events, timers);
+};
 
 export const answerFinal = (
   state: FinalAnswers,
   playerId: string,
   response: string,
+  context: GameContext,
 ): BoardTransition => {
   const rejection = rejectFinalist(state.finalists, state.responses, playerId);
   if (rejection !== undefined) return rejection;
@@ -173,21 +177,28 @@ export const answerFinal = (
   const answered = BoardState.cases.FinalAnswers.make({ ...state, responses });
   const events = [BoardEvent.cases.FinalAnswered.make({ playerId })];
   if (responses.length === state.finalists.length) {
-    return startJudging(answered, events, [cancel(FINAL_ANSWER_TIMER_ID)]);
+    return startJudging(answered, context, events, [cancel(FINAL_ANSWER_TIMER_ID)]);
   }
   return step(answered, events);
 };
 
-export const finalAnswersClosed = (state: FinalAnswers, at: number): BoardTransition => {
+export const finalAnswersClosed = (
+  state: FinalAnswers,
+  at: number,
+  context: GameContext,
+): BoardTransition => {
   if (at !== state.closesAt) return reject("Invalid", "A stale answer timer fired");
-  return startJudging(state, [], []);
+  return startJudging(state, context, [], []);
 };
 
 /** The finalist the host judges next, in the order they were seated for the final. */
 export const nextToJudge = (state: FinalJudging): string | undefined =>
   state.finalists[state.verdicts.length];
 
-const finalResultOf = (state: FinalJudging, verdicts: ReadonlyArray<Verdict>): FinalResult => {
+export const finalResultOf = (
+  state: FinalJudging,
+  verdicts: ReadonlyArray<Verdict>,
+): FinalResult => {
   const final = finalOf(state.table);
   return { theme: final.theme, question: final.question, answer: final.answer, verdicts };
 };

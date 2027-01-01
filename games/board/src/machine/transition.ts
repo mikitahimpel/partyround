@@ -10,11 +10,20 @@ import {
 import type { BoardAction } from "../schema/action";
 import type { BoardState } from "../schema/state";
 import { answerFinal, finalAnswersClosed, judgeFinal, wager, wagersClosed } from "./final";
-import { continueGame, endRound, mayPick, pickCell } from "./picking";
+import { finalJudgeAnswered, finalJudgeTimedOut, finalVote, finalVotesClosed } from "./final-typed";
+import { continueGame, endRound, mayPick, pickCell, revealHeld } from "./picking";
 import { buzz, buzzersOpen, buzzWindowClosed, judge, pressEarly, reveal } from "./question";
 import { begin, pickSet, playAgain, setHost } from "./setup";
 import { bidsClosed, gift, passBid, placeBid } from "./specials";
-import type { BoardTransition } from "./table";
+import { isHosted, type BoardTransition } from "./table";
+import {
+  answerClosed,
+  judgeAnswered,
+  judgeTimedOut,
+  submitAnswer,
+  vote,
+  votesClosed,
+} from "./typed-answer";
 
 type Phase = BoardState["_tag"];
 type InPhase<Tag extends Phase> = Extract<BoardState, { readonly _tag: Tag }>;
@@ -46,6 +55,46 @@ const asPlayer = (actor: Actor, run: (playerId: string) => BoardTransition) => {
 const asClock = (actor: Actor, run: () => BoardTransition): BoardTransition =>
   actor._tag === "Timer" ? run() : reject("Invalid", "Only the clock closes a window");
 
+const asService = (actor: Actor, run: () => BoardTransition): BoardTransition =>
+  actor._tag === "Service" ? run() : reject("Invalid", "Only the server's judge answers");
+
+// Judging belongs to a host who presents; without one the game and the table judge.
+const asPresenter = (
+  actor: Actor,
+  state: BoardState,
+  run: (hostId: string) => BoardTransition,
+): BoardTransition => {
+  if ("table" in state && !isHosted(state.table)) {
+    return reject("WrongPhase", "Nobody judges a game without a host");
+  }
+  return asHost(actor, run);
+};
+
+const voteAny = (state: BoardState, playerId: string, accept: boolean, context: GameContext) => {
+  if (isPhase(state, "FinalJudging")) return finalVote(state, playerId, accept, context);
+  return inPhase(state, "Voting", (voting) => vote(voting, playerId, accept, context));
+};
+
+const judgedAny = (
+  state: BoardState,
+  id: string,
+  verdict: "yes" | "no" | "unsure",
+  context: GameContext,
+) => {
+  if (isPhase(state, "FinalJudging")) return finalJudgeAnswered(state, id, verdict, context);
+  return inPhase(state, "Checking", (checking) => judgeAnswered(checking, id, verdict, context));
+};
+
+const judgeTimeoutAny = (state: BoardState, at: number, context: GameContext) => {
+  if (isPhase(state, "FinalJudging")) return finalJudgeTimedOut(state, at, context);
+  return inPhase(state, "Checking", (checking) => judgeTimedOut(checking, at, context));
+};
+
+const votesClosedAny = (state: BoardState, at: number, context: GameContext) => {
+  if (isPhase(state, "FinalJudging")) return finalVotesClosed(state, at, context);
+  return inPhase(state, "Voting", (voting) => votesClosed(voting, at, context));
+};
+
 /** The player in control acts here, or the host on their behalf. */
 const asChooser = (
   actor: Actor,
@@ -70,8 +119,6 @@ const revealAny = (state: BoardState): BoardTransition => {
   return reject("WrongPhase", "There is no question to reveal");
 };
 
-const notYet: BoardTransition = reject("WrongPhase", "A game without a host is not playable yet");
-
 export const transition = (
   state: BoardState,
   intent: Intent<BoardAction>,
@@ -89,15 +136,17 @@ export const transition = (
         asChooser(actor, picking, () => pickCell(picking, cell, context)),
       ),
     Gift: ({ to }) =>
-      inPhase(state, "Gifting", (gifting) => asChooser(actor, gifting, () => gift(gifting, to))),
+      inPhase(state, "Gifting", (gifting) =>
+        asChooser(actor, gifting, () => gift(gifting, to, context)),
+      ),
     Buzz: () => asPlayer(actor, (playerId) => buzzAny(state, playerId, context)),
     PlaceBid: ({ amount }) =>
       asPlayer(actor, (playerId) =>
-        inPhase(state, "Bidding", (bidding) => placeBid(bidding, playerId, amount)),
+        inPhase(state, "Bidding", (bidding) => placeBid(bidding, playerId, amount, context)),
       ),
     PassBid: () =>
       asPlayer(actor, (playerId) =>
-        inPhase(state, "Bidding", (bidding) => passBid(bidding, playerId)),
+        inPhase(state, "Bidding", (bidding) => passBid(bidding, playerId, context)),
       ),
     Wager: (sent) =>
       asPlayer(actor, (playerId) =>
@@ -105,34 +154,48 @@ export const transition = (
       ),
     AnswerFinal: ({ response }) =>
       asPlayer(actor, (playerId) =>
-        inPhase(state, "FinalAnswers", (answers) => answerFinal(answers, playerId, response)),
+        inPhase(state, "FinalAnswers", (answers) =>
+          answerFinal(answers, playerId, response, context),
+        ),
       ),
     Judge: ({ correct }) =>
-      asHost(actor, () => inPhase(state, "Answering", (s) => judge(s, correct, context))),
-    Reveal: () => asHost(actor, () => revealAny(state)),
+      asPresenter(actor, state, () =>
+        inPhase(state, "Answering", (s) => judge(s, correct, context)),
+      ),
+    Reveal: () => asPresenter(actor, state, () => revealAny(state)),
     Continue: () =>
-      asHost(actor, () => inPhase(state, "Revealed", (s) => continueGame(s, context))),
+      asPresenter(actor, state, () => inPhase(state, "Revealed", (s) => continueGame(s, context))),
     EndRound: () => asHost(actor, () => inPhase(state, "Picking", (s) => endRound(s, context))),
     JudgeFinal: ({ correct }) =>
-      asHost(actor, () => inPhase(state, "FinalJudging", (s) => judgeFinal(s, correct))),
+      asPresenter(actor, state, () =>
+        inPhase(state, "FinalJudging", (s) => judgeFinal(s, correct)),
+      ),
     PlayAgain: () => asHost(actor, () => inPhase(state, "GameOver", playAgain)),
     BuzzersOpen: ({ at }) =>
       asClock(actor, () => inPhase(state, "Reading", (s) => buzzersOpen(s, at, context))),
     BuzzWindowClosed: ({ at }) =>
-      asClock(actor, () => inPhase(state, "Buzzing", (s) => buzzWindowClosed(s, at))),
+      asClock(actor, () => inPhase(state, "Buzzing", (s) => buzzWindowClosed(s, at, context))),
     BidsClosed: ({ at }) =>
-      asClock(actor, () => inPhase(state, "Bidding", (s) => bidsClosed(s, at))),
+      asClock(actor, () => inPhase(state, "Bidding", (s) => bidsClosed(s, at, context))),
     WagersClosed: ({ at }) =>
       asClock(actor, () => inPhase(state, "FinalWagers", (s) => wagersClosed(s, at, context))),
     FinalAnswersClosed: ({ at }) =>
-      asClock(actor, () => inPhase(state, "FinalAnswers", (s) => finalAnswersClosed(s, at))),
-    // A game without a host plays these; its engine lands next (docs/board-hostless.md).
-    SubmitAnswer: () => notYet,
-    Vote: () => notYet,
-    JudgeAnswered: () => notYet,
-    AnswerClosed: () => notYet,
-    JudgeTimedOut: () => notYet,
-    VotesClosed: () => notYet,
-    RevealHeld: () => notYet,
+      asClock(actor, () =>
+        inPhase(state, "FinalAnswers", (s) => finalAnswersClosed(s, at, context)),
+      ),
+    // A game without a host (docs/board-hostless.md).
+    SubmitAnswer: ({ text }) =>
+      asPlayer(actor, (playerId) =>
+        inPhase(state, "Typing", (typing) => submitAnswer(typing, playerId, text, context)),
+      ),
+    Vote: ({ accept }) => asPlayer(actor, (playerId) => voteAny(state, playerId, accept, context)),
+    JudgeAnswered: ({ id, verdict }) =>
+      asService(actor, () => judgedAny(state, id, verdict, context)),
+    AnswerClosed: ({ at }) =>
+      asClock(actor, () => inPhase(state, "Typing", (s) => answerClosed(s, at, context))),
+    JudgeTimedOut: ({ at }) => asClock(actor, () => judgeTimeoutAny(state, at, context)),
+    VotesClosed: ({ at }) => asClock(actor, () => votesClosedAny(state, at, context)),
+    RevealHeld: ({ at }) =>
+      asClock(actor, () => inPhase(state, "Revealed", (s) => revealHeld(s, at, context))),
   });
 };

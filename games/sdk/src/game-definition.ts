@@ -1,5 +1,6 @@
 import { Result, type Schema } from "effect";
 import type { Rejected } from "./rejection";
+import type { JudgeRequest } from "./judge-request";
 import type { Actor, HostRole, PlayerId } from "./seat";
 import type { TimerCommand } from "./timer";
 
@@ -18,6 +19,8 @@ export interface Step<State, Event, Action> {
   readonly state: State;
   readonly events: ReadonlyArray<Event>;
   readonly timers: ReadonlyArray<TimerCommand<Action>>;
+  /** Typed answers for the server's AI judge; a game that judges nothing leaves it out. */
+  readonly requests?: ReadonlyArray<JudgeRequest>;
 }
 
 export type Transition<State, Event, Action> = Result.Result<Step<State, Event, Action>, Rejected>;
@@ -96,3 +99,11 @@ export const step = <State, Event, Action>(
   events: ReadonlyArray<Event> = [],
   timers: ReadonlyArray<TimerCommand<Action>> = [],
 ): Transition<State, Event, Action> => Result.succeed({ state, events, timers });
+
+/** A step that also asks the server's AI judge about typed answers. */
+export const stepWithRequests = <State, Event, Action>(
+  state: State,
+  events: ReadonlyArray<Event>,
+  timers: ReadonlyArray<TimerCommand<Action>>,
+  requests: ReadonlyArray<JudgeRequest>,
+): Transition<State, Event, Action> => Result.succeed({ state, events, timers, requests });

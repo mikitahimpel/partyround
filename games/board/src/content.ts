@@ -59,7 +59,8 @@ A pack is one question set:
 - A question's value comes from its position: 100, 200, 300… in round one, 200, 400, 600… in
   round two and 300, 600, 900… in round three, so order each theme from easiest to hardest.
 - Each question: question (one sentence, at most 300 characters), answer (the short answer the
-  host judges against, at most 120 characters), optional image ({ imageId, alt } from
+  host judges against, at most 120 characters), optional aliases (up to 8 other spellings a
+  player may type, such as a surname alone, for a game without a host), optional image ({ imageId, alt } from
   upload_image or { generate: "<prompt>", alt }), optional special: "gift" (the player in control
   hands it to another player) or "bid" (players bid for it). At most ${MAX_SPECIALS_PER_ROUND}
   specials a round; 1 or 2 is usual.
