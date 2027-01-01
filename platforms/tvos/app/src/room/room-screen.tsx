@@ -11,7 +11,6 @@ import {
   type RoomCard,
   type RoomStage,
   roomHeaderOf,
-  screenLocaleOf,
   stageKeyOf,
 } from "@partyround/client-display";
 import { RoomLocaleProvider, useDeviceLocale } from "../i18n/use-tv-copy.ts";
@@ -28,8 +27,11 @@ type RoomScreenProps = {
 
 export function RoomScreen({ room, connection, stage }: RoomScreenProps) {
   const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
-  // A game on screen speaks the language of its questions; the TV's setting waits for it.
-  const locale = screenLocaleOf(stage, room.language, useDeviceLocale());
+  // The room's language, set by its host, in every stage: a pack in another language changes
+  // only its questions, so the next game never switches the TV. The device's when the room
+  // does not say.
+  const device = useDeviceLocale();
+  const locale = room.language ?? device;
   const header = roomHeaderOf(room, connection, stage, gameEyebrowOf, locale);
   return (
     <RoomLocaleProvider value={locale}>
