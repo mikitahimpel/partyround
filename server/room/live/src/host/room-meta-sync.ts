@@ -14,7 +14,7 @@ import {
   type RoomMeta,
 } from "@partyround/game-sdk";
 import { bigScreens } from "@partyround/games";
-import { RoomConnections } from "./room-connections";
+import { RoomConnections, RoomResults } from "./room-connections";
 import { RoomStore, type StoredRoom } from "./room-store";
 
 const encodeRoomMessage = Schema.encodeSync(Schema.fromJsonString(RoomMessage));
@@ -72,6 +72,22 @@ export const followTable = Effect.fn("followTable")(function* (stored: StoredRoo
   const next = followGame(seated, tableOf(stored), () => scoresOf(stored));
   if (JSON.stringify(next) === JSON.stringify(meta)) return;
   yield* saveAndAnnounce(next);
+  // followGame keeps the results as they were unless the game has just finished with scores.
+  if (next.results !== seated.results) yield* keepResult(next);
+});
+
+const nameIn = (meta: RoomMeta, playerId: string) =>
+  meta.members.find((member) => member.playerId === playerId)?.name ?? playerId;
+
+const keepResult = Effect.fn("keepResult")(function* (meta: RoomMeta) {
+  const kept = meta.results.at(-1);
+  if (kept === undefined) return;
+  const results = yield* RoomResults;
+  const scores = kept.result.scores.map((score) => ({
+    ...score,
+    name: nameIn(meta, score.playerId),
+  }));
+  yield* results.record(scores);
 });
 
 /** The next game is on the table: a game night names it by its place in the night. */

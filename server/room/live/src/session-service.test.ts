@@ -173,4 +173,43 @@ describe("room sessions", () => {
         expect((yield* sessions.current(room)).id).toBe(current.id);
       }),
     ));
+
+  it("makes a room with no game until the host picks its first one", () =>
+    run(
+      Effect.gen(function* () {
+        const rooms = yield* RoomService;
+        const sessions = yield* SessionService;
+        const created = yield* rooms.create({
+          name: "Friday",
+          settings: { maxPlayers: 8 },
+          createdBy: owner.id,
+        });
+        expect(created.currentSession).toBeUndefined();
+        expect(created.gamesPlayed).toBe(0);
+        const loaded = yield* rooms.getByCode(created.code);
+        expect(loaded.currentSession).toBeUndefined();
+        yield* sessions.start(loaded, { gameId: "board" });
+        const picked = yield* rooms.getByCode(created.code);
+        expect(picked).toMatchObject({ mode: "board", currentSession: { gameId: "board" } });
+      }),
+    ));
+
+  it("counts the games a room finished and keeps each one's scores", () =>
+    run(
+      Effect.gen(function* () {
+        const rooms = yield* RoomService;
+        const sessions = yield* SessionService;
+        const room = yield* createQuizRoom;
+        const scores = [{ playerId: owner.id, name: "Owner", points: 3 }];
+        yield* sessions.recordScores(room, scores);
+        yield* sessions.start(room, { gameId: "who-am-i" });
+        const [listed] = yield* rooms.listByUser(owner.id);
+        expect(listed).toMatchObject({
+          gamesPlayed: 1,
+          currentSession: { gameId: "who-am-i", position: 1 },
+        });
+        const history = yield* sessions.history(room);
+        expect(history.map((session) => session.scores)).toEqual([scores, undefined]);
+      }),
+    ));
 });

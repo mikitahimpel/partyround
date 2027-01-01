@@ -10,7 +10,12 @@ import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
 import { DisplayService } from "@partyround/server-display";
 import { recordHostArrival } from "./lib/core/host-arrival";
-import { consumeQuota, RoomService, type AiQuotaState } from "@partyround/server-room-contract";
+import {
+  consumeQuota,
+  RoomService,
+  SessionService,
+  type AiQuotaState,
+} from "@partyround/server-room-contract";
 import type { RoomPhase } from "@partyround/game-sdk";
 import {
   connect,
@@ -29,6 +34,8 @@ import {
   readAttachment,
   receive,
   RoomAlarm,
+  RoomResults,
+  type FinalScore,
   RoomConnections,
   RoomStore,
   PackRefused,
@@ -99,7 +106,7 @@ const decodeEnd = Schema.decodeUnknownExit(EndSessionRequest);
 type RoomSetup = Effect.Effect<
   void,
   PackRefused | RoomStoreError,
-  RoomStore | RoomConnections | RoomAlarm
+  RoomStore | RoomConnections | RoomAlarm | RoomResults
 >;
 
 const setupOf = (action: SetupAction, body: unknown) => {
@@ -129,7 +136,10 @@ const admissionRequestFor = (room: Room) => ({
 
 export class RoomDO extends DurableObject {
   readonly #env: Env;
-  readonly #runtime: ManagedRuntime.ManagedRuntime<RoomStore | RoomConnections | RoomAlarm, never>;
+  readonly #runtime: ManagedRuntime.ManagedRuntime<
+    RoomStore | RoomConnections | RoomAlarm | RoomResults,
+    never
+  >;
   // The phase last written to the room's row, so only a change of phase reaches the database.
   #syncedPhase: RoomPhase | undefined;
 
@@ -149,7 +159,12 @@ export class RoomDO extends DurableObject {
     const alarm = Layer.succeed(RoomAlarm, {
       scheduleAt: (at: number) => void this.ctx.storage.setAlarm(at),
     });
-    return Layer.mergeAll(RoomStore.layer.pipe(Layer.provide(sql)), connections, alarm).pipe(
+    const results = Layer.succeed(RoomResults, {
+      record: (scores: ReadonlyArray<FinalScore>) =>
+        Effect.promise(() => this.#recordScores(scores)),
+    });
+    const store = RoomStore.layer.pipe(Layer.provide(sql));
+    return Layer.mergeAll(store, connections, alarm, results).pipe(
       Layer.provideMerge(SyncSchedulerLive),
     );
   }
@@ -350,6 +365,26 @@ export class RoomDO extends DurableObject {
     const roomCode = match?.[1] ? decodeURIComponent(match[1]) : null;
     if (!roomCode) return new Response("Not Found", { status: 404 });
     return this.#roomByCode(roomCode);
+  }
+
+  // A finished game's scores go to the room's current session in D1. A failure leaves the
+  // room's own record of them, so it is reported and the game goes on.
+  async #recordScores(scores: ReadonlyArray<FinalScore>): Promise<void> {
+    const code = await this.ctx.storage.get<string>(ROOM_CODE_KEY);
+    if (code === undefined) return;
+    const record = Effect.gen(function* () {
+      const room = yield* RoomService.use((rooms) => rooms.getByCode(code));
+      yield* SessionService.use((sessions) => sessions.recordScores(room, scores));
+    });
+    const exit = await Effect.runPromiseExit(
+      record.pipe(
+        Effect.provide(buildWorkerLayer(this.#env)),
+        Effect.provideService(Scheduler.Scheduler, syncScheduler),
+      ),
+    );
+    if (Exit.isFailure(exit)) {
+      console.error(`Keeping room ${code}'s scores failed:`, Cause.pretty(exit.cause));
+    }
   }
 
   async #roomByCode(roomCode: string): Promise<Room | Response> {

@@ -10,6 +10,7 @@ import {
   RoomGateway,
   RoomNotAcceptingPlayersError,
   RoomService,
+  SessionService,
 } from "@partyround/server-room-contract";
 import { toApiError } from "./api-errors";
 import {
@@ -32,6 +33,7 @@ const admitOrFail = (code: string) =>
 export const RoomsHandlersLive = HttpApiBuilder.group(PartyRoundApi, "rooms", (handlers) =>
   Effect.gen(function* () {
     const rooms = yield* RoomService;
+    const sessions = yield* SessionService;
     const gateway = yield* RoomGateway;
     const auth = yield* AuthService;
 
@@ -49,6 +51,12 @@ export const RoomsHandlersLive = HttpApiBuilder.group(PartyRoundApi, "rooms", (h
         }).pipe(Effect.catch(toApiError)),
       )
       .handle("get", ({ params }) => rooms.getByCode(params.code).pipe(Effect.catch(toApiError)))
+      .handle("sessions", ({ params }) =>
+        rooms.getByCode(params.code).pipe(
+          Effect.flatMap((room) => sessions.history(room)),
+          Effect.catch(toApiError),
+        ),
+      )
       .handle("update", ({ params, payload }) =>
         Effect.gen(function* () {
           yield* requireOwnedRoom(rooms, params.code);

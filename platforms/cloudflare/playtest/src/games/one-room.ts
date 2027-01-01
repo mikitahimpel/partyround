@@ -148,5 +148,16 @@ export const playOneRoom = (host: Account) =>
     );
     const history = yield* api.rooms.get({ params: { code: room.code } });
     yield* check(history.mode === "quiz", `the room reads as ${history.mode}`);
+    // Each quiz finished with everyone's scores, kept in the room's sessions.
+    const played = yield* api.rooms.sessions({ params: { code: room.code } });
+    const scoredQuizzes = played.filter((session) => session.gameId === "quiz" && session.scores);
+    yield* check(
+      played.length === STAGES.length && scoredQuizzes.length === 2,
+      `the room kept ${played.length} games, ${scoredQuizzes.length} quizzes with scores`,
+    );
+    yield* check(
+      (history.gamesPlayed ?? 0) >= scoredQuizzes.length,
+      `the room counts ${history.gamesPlayed} games played`,
+    );
     return { roomCode: room.code };
   }).pipe(during("playing every game in one room"));

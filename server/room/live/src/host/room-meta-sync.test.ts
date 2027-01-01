@@ -1,11 +1,12 @@
 import { Effect, Option } from "effect";
+import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
-import { emptyRoomMeta } from "@partyround/game-sdk";
+import { emptyRoomMeta, START_COUNTDOWN_MS } from "@partyround/game-sdk";
 import { makeRoomHost, room, runIn } from "./room-host.test-support";
 import { forgetGames } from "./room-meta-sync";
 import { startSession } from "./room-setup";
 import { RoomStore } from "./room-store";
-import { connect, disconnect } from "./ws-handler";
+import { connect, disconnect, fireDueTimers, receive } from "./ws-handler";
 
 const ROOM = room({ mode: "who-am-i" });
 const opening = { mode: ROOM.mode, settings: ROOM.settings };
@@ -74,5 +75,32 @@ describe("the room beside its games", () => {
     const meta = Option.getOrThrow(kept);
     expect(meta.members).toMatchObject([{ playerId: "ana", presence: "offline" }]);
     expect(meta.game).toBeUndefined();
+  });
+
+  it("hands a finished game's scores, with each player's name, beyond the room", async () => {
+    const host = makeRoomHost(["ana", "ben"]);
+    const quiz = { ...opening, mode: "quiz" as const };
+    const command = (playerId: string, tag: string) =>
+      receive(playerId, JSON.stringify({ _tag: "Room", command: { _tag: tag } }));
+    await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        for (const playerId of ["ana", "ben"]) {
+          yield* connect(quiz, { playerId, name: playerId.toUpperCase(), ...admission });
+          yield* command(playerId, "Ready");
+        }
+        yield* command("ana", "Start");
+        yield* TestClock.adjust(START_COUNTDOWN_MS);
+        yield* fireDueTimers();
+        yield* command("ana", "End");
+      }),
+    );
+    expect(host.results).toHaveLength(1);
+    expect(host.results[0]?.map(({ playerId, name }) => ({ playerId, name }))).toEqual(
+      expect.arrayContaining([
+        { playerId: "ana", name: "ANA" },
+        { playerId: "ben", name: "BEN" },
+      ]),
+    );
   });
 });

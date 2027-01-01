@@ -1,8 +1,15 @@
 import { Context, Effect, Layer, Option, Schema } from "effect";
-import { Database } from "@partyround/server-db";
-import { and, eq, inArray } from "drizzle-orm";
+import { Database, type SqliteDatabase } from "@partyround/server-db";
+import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
 import { room } from "@partyround/server-db/schema/room";
-import { GameModeId, RoomPlan, type Room, type RoomSettings } from "@partyround/schema";
+import { roomSession } from "@partyround/server-db/schema/room-session";
+import {
+  GameModeId,
+  RoomPlan,
+  type Room,
+  type RoomCurrentSession,
+  type RoomSettings,
+} from "@partyround/schema";
 
 export type RoomInsert = {
   id: string;
@@ -55,6 +62,57 @@ const mapRow = (row: RoomRow): Room => ({
   updatedAt: row.updatedAt.toISOString(),
 });
 
+type SessionRow = typeof roomSession.$inferSelect;
+
+const currentOf = (row: SessionRow): RoomCurrentSession | undefined => {
+  if (!isOfferedGame(row.gameId)) return undefined;
+  return {
+    id: row.id,
+    gameId: row.gameId,
+    position: row.position,
+    startedAt: row.startedAt,
+    ...(row.endedAt === null ? {} : { endedAt: row.endedAt }),
+  };
+};
+
+const withSession = (
+  mapped: Room,
+  current: RoomCurrentSession | undefined,
+  gamesPlayed: number,
+): Room =>
+  current === undefined
+    ? { ...mapped, gamesPlayed }
+    : { ...mapped, currentSession: current, gamesPlayed };
+
+// Each room with the game on its table and how many games it finished: two reads for any
+// number of rooms.
+const withSessions = async (
+  db: SqliteDatabase,
+  rows: ReadonlyArray<RoomRow>,
+): Promise<ReadonlyArray<Room>> => {
+  if (rows.length === 0) return [];
+  const currentIds = rows.flatMap((row) => (row.currentSessionId ? [row.currentSessionId] : []));
+  const sessions =
+    currentIds.length === 0
+      ? []
+      : await db.select().from(roomSession).where(inArray(roomSession.id, currentIds));
+  const roomIds = rows.map((row) => row.id);
+  const finished = await db
+    .select({ roomId: roomSession.roomId, games: count() })
+    .from(roomSession)
+    .where(and(inArray(roomSession.roomId, roomIds), isNotNull(roomSession.scores)))
+    .groupBy(roomSession.roomId);
+  const currentById = new Map(sessions.map((session) => [session.id, session]));
+  const playedByRoom = new Map(finished.map((entry) => [entry.roomId, entry.games]));
+  return rows.map((row) => {
+    const session = row.currentSessionId ? currentById.get(row.currentSessionId) : undefined;
+    const current = session === undefined ? undefined : currentOf(session);
+    return withSession(mapRow(row), current, playedByRoom.get(row.id) ?? 0);
+  });
+};
+
+const firstOf = (rooms: ReadonlyArray<Room>) => rooms[0];
+
 export class RoomRepository extends Context.Service<RoomRepository>()("RoomRepository", {
   make: Effect.gen(function* () {
     const database = yield* Database;
@@ -73,15 +131,14 @@ export class RoomRepository extends Context.Service<RoomRepository>()("RoomRepos
     const findByCode = Effect.fn("RoomRepository.findByCode")(function* (code: string) {
       return yield* database.use(async (db) => {
         const rows = await db.select().from(room).where(eq(room.code, code));
-        const [found] = rows.filter(isOffered);
-        return found ? mapRow(found) : undefined;
+        return firstOf(await withSessions(db, rows.filter(isOffered)));
       });
     });
 
     const findByCreatedBy = Effect.fn("RoomRepository.findByCreatedBy")(function* (userId: string) {
       return yield* database.use(async (db) => {
         const rows = await db.select().from(room).where(eq(room.createdBy, userId));
-        return rows.filter(isOffered).map(mapRow);
+        return withSessions(db, rows.filter(isOffered));
       });
     });
 
@@ -89,8 +146,8 @@ export class RoomRepository extends Context.Service<RoomRepository>()("RoomRepos
       return yield* database.use(async (db) => {
         const updateData: Record<string, unknown> = { ...values, updatedAt: new Date() };
         const offered = and(eq(room.code, code), inArray(room.mode, [...GameModeId.literals]));
-        const [row] = await db.update(room).set(updateData).where(offered).returning();
-        return row ? mapRow(row) : undefined;
+        const rows = await db.update(room).set(updateData).where(offered).returning();
+        return firstOf(await withSessions(db, rows));
       });
     });
 

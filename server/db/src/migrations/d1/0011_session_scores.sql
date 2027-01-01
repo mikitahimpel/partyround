@@ -1,0 +1,1 @@
+ALTER TABLE `room_session` ADD `scores` text;

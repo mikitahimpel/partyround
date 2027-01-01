@@ -91,6 +91,8 @@ export const fakeSessionService = (
     start: (room, start) => Effect.sync(() => open(room, start)),
     end: (room) =>
       Effect.sync(() => replaceCurrent(room, { ...current(room), endedAt: FAKE_SESSION_TIME })),
+    recordScores: (room, scores) =>
+      Effect.sync(() => void replaceCurrent(room, { ...current(room), scores })),
     loadPack: (room, { pack }) =>
       Effect.sync(() => replaceCurrent(room, { ...current(room), packId: pack.packId, pack })),
   });

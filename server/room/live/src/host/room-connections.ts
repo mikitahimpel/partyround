@@ -1,4 +1,4 @@
-import { Context, Data } from "effect";
+import { Context, Data, type Effect } from "effect";
 
 export type Viewer = Data.TaggedEnum<{
   Player: { readonly playerId: string };
@@ -18,6 +18,22 @@ export class RoomConnections extends Context.Service<
   RoomConnections,
   { readonly list: () => ReadonlyArray<RoomConnection> }
 >()("RoomConnections") {}
+
+/** A finished game's scores, each with the name its player played under. */
+export interface FinalScore {
+  readonly playerId: string;
+  readonly name: string;
+  readonly points: number;
+}
+
+/**
+ * Where the room keeps a finished game's scores beyond itself (D1's session), so lists and the
+ * evening's summary read them without waking the room. Keeping them may fail; the game goes on.
+ */
+export class RoomResults extends Context.Service<
+  RoomResults,
+  { readonly record: (scores: ReadonlyArray<FinalScore>) => Effect.Effect<void> }
+>()("RoomResults") {}
 
 export class RoomAlarm extends Context.Service<
   RoomAlarm,

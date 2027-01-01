@@ -5,7 +5,8 @@ import type { RoomNotFoundError } from "./room-errors";
 
 export type RoomCreate = {
   readonly name: string;
-  readonly mode: GameModeId;
+  // The first game, when the room is made for one; without it the host picks it in the lobby.
+  readonly mode?: GameModeId;
   readonly settings: RoomSettings;
   readonly createdBy: string;
   // The first game's position in a game night, when a night opens the room.

@@ -6,6 +6,8 @@ export { connectDisplay, DISPLAY_REVOKED_MESSAGE } from "./host/display-socket";
 export { IDLE_TIMEOUT_MS } from "./host/room-apply";
 export {
   RoomAlarm,
+  RoomResults,
+  type FinalScore,
   RoomConnections,
   shouldMarkPlayerDisconnected,
   Viewer,

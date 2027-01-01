@@ -3,12 +3,13 @@ import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { Database, type SqliteDatabase } from "@partyround/server-db";
 import { room } from "@partyround/server-db/schema/room";
 import { roomSession } from "@partyround/server-db/schema/room-session";
-import { GameModeId, RoomPack, type RoomSession } from "@partyround/schema";
+import { GameModeId, RoomPack, SessionScore, type RoomSession } from "@partyround/schema";
 import type { SessionPack, SessionStart } from "@partyround/server-room-contract";
 
 type SessionRow = typeof roomSession.$inferSelect;
 
 const decodePack = Schema.decodeUnknownOption(RoomPack);
+const decodeScores = Schema.decodeUnknownOption(Schema.Array(SessionScore));
 const isOfferedGame = Schema.is(GameModeId);
 
 const withOptional = <K extends string, V>(key: K, value: V | null | undefined) =>
@@ -28,6 +29,7 @@ const mapRow = (row: SessionRow): RoomSession | undefined => {
     ...withOptional("nightIndex", row.nightIndex),
     startedAt: row.startedAt,
     ...withOptional("endedAt", row.endedAt),
+    ...withOptional("scores", Option.getOrUndefined(decodeScores(row.scores))),
   };
 };
 
@@ -138,7 +140,19 @@ export class SessionRepository extends Context.Service<SessionRepository>()("Ses
       });
     });
 
-    return { byRoom, current, open, end, setPack };
+    const setScores = Effect.fn("SessionRepository.setScores")(function* (
+      sessionId: string,
+      scores: ReadonlyArray<SessionScore>,
+    ) {
+      yield* database.use((db) =>
+        db
+          .update(roomSession)
+          .set({ scores: JSON.parse(JSON.stringify(scores)) })
+          .where(eq(roomSession.id, sessionId)),
+      );
+    });
+
+    return { byRoom, current, open, end, setPack, setScores };
   }),
 }) {
   static readonly layer = Layer.effect(SessionRepository, SessionRepository.make);

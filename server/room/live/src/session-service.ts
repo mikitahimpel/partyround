@@ -4,7 +4,7 @@ import {
   type SessionPack,
   type SessionStart,
 } from "@partyround/server-room-contract";
-import type { Room } from "@partyround/schema";
+import type { Room, SessionScore } from "@partyround/schema";
 import { SessionRepository } from "./session-repository";
 
 // A room made before sessions, or by a worker that did not write them yet, still plays its
@@ -45,7 +45,15 @@ const makeSessionService = Effect.gen(function* () {
     return loaded ?? { ...session, packId: pack.pack.packId, pack: pack.pack };
   });
 
-  return SessionService.of({ current, history, start, end, loadPack });
+  const recordScores = Effect.fn("SessionService.recordScores")(function* (
+    room: Room,
+    scores: ReadonlyArray<SessionScore>,
+  ) {
+    const session = yield* current(room);
+    yield* repository.setScores(session.id, scores);
+  });
+
+  return SessionService.of({ current, history, start, end, loadPack, recordScores });
 });
 
 export const SessionServiceLive = Layer.effect(SessionService, makeSessionService);
