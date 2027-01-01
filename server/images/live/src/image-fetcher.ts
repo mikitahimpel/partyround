@@ -10,7 +10,7 @@ const MAX_REDIRECTS = 3;
 const HTTPS_PORT = "443";
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 // Picture hosts such as Wikimedia refuse requests that do not say who is asking.
-const USER_AGENT = "PartyRound-ImageFetcher/1.0";
+const USER_AGENT = "PartyRound/1.0 (+https://partyround.day)";
 // Names that only resolve inside a network, never on the public internet.
 const PRIVATE_SUFFIXES = [".localhost", ".local", ".internal", ".lan", ".home.arpa", ".corp"];
 

@@ -1289,6 +1289,9 @@ importers:
       '@partyround/protocol-images':
         specifier: workspace:*
         version: link:../../../contracts/protocol/images
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../../contracts/schema
       '@partyround/server-db':
         specifier: workspace:*
         version: link:../../db
@@ -1305,6 +1308,9 @@ importers:
       '@partyround/protocol-images':
         specifier: workspace:*
         version: link:../../../contracts/protocol/images
+      '@partyround/schema':
+        specifier: workspace:*
+        version: link:../../../contracts/schema
       '@partyround/server-db':
         specifier: workspace:*
         version: link:../../db

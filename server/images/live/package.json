@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@partyround/protocol-images": "workspace:*",
+    "@partyround/schema": "workspace:*",
     "@partyround/server-db": "workspace:*",
     "@partyround/server-images-contract": "workspace:*",
     "drizzle-orm": "catalog:",

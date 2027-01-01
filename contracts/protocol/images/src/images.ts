@@ -10,7 +10,8 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 // Long enough for a scene description, short enough to keep an image call cheap.
 const PROMPT_MAX_LENGTH = 500;
 
-export const ImageSource = Schema.Literals(["upload", "generated", "url"]);
+// "open": found in an open-licence collection (Wikimedia Commons, Openverse) for a question.
+export const ImageSource = Schema.Literals(["upload", "generated", "url", "open"]);
 export type ImageSource = typeof ImageSource.Type;
 
 export const StoredImage = Schema.Struct({
