@@ -11,7 +11,8 @@ import { settingsOpenAtom } from "./settings-atoms.ts";
 const FOCUSED_SCALE = 1.08;
 const RESTING_SCALE = 1;
 const BUTTON_HEIGHT = 64;
-const LABEL_FONT_SIZE = 26;
+// The secondary size read from the sofa (TV_SECONDARY_MIN_SIZE).
+const LABEL_FONT_SIZE = 28;
 
 /**
  * The way into settings, at the end of every screen's top row. Focus starts here unless the

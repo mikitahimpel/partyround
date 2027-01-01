@@ -21,7 +21,7 @@ function Card({ card }: { readonly card: DealCard }) {
   return (
     <View style={[styles.card, dealt ? styles.dealt : styles.pending]}>
       <View style={styles.top}>
-        <StageText role="body" color={dealt ? stageColors.inkMuted : stageColors.textFaint}>
+        <StageText role="body" color={dealt ? stageColors.inkMuted : stageColors.textMuted}>
           {card.caption}
         </StageText>
         <View style={[styles.badge, dealt ? styles.badgeDealt : styles.badgePending]}>
@@ -32,7 +32,7 @@ function Card({ card }: { readonly card: DealCard }) {
       </View>
       <StageText
         role="title"
-        color={dealt ? stageColors.ink : stageColors.textFaint}
+        color={dealt ? stageColors.ink : stageColors.textMuted}
         numberOfLines={1}
         shrinkTo={VALUE_SHRINK}
       >
