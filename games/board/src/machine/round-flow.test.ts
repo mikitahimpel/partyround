@@ -242,7 +242,7 @@ describe("Rounds", () => {
     let state: BoardState = picking();
     for (let theme = 0; theme < 5; theme++) {
       for (let row = 0; row < 5; row++) {
-        state = applyOk(state, HOST, act.pick({ theme, row }));
+        if (state._tag === "Picking") state = applyOk(state, HOST, act.pick({ theme, row }));
         if (state._tag === "Gifting") {
           const [other = ""] = othersThan(state.table.chooserId);
           state = applyOk(state, HOST, act.gift(other));
@@ -256,6 +256,33 @@ describe("Rounds", () => {
       }
     }
     expect(expectPhase(state, "Picking").table.round).toBe(2);
+  });
+
+  it("opens the last cell of a round without a pick, for the player in control", () => {
+    const cells = Array.from({ length: 25 }, (_, index) => ({
+      theme: Math.floor(index / 5),
+      row: index % 5,
+    }));
+    const last = cells.at(-1) ?? PLAIN;
+    let state: BoardState = picking();
+    let lastEvents: ReadonlyArray<unknown> = [];
+    for (const cell of cells.slice(0, -1)) {
+      state = applyOk(state, HOST, act.pick(cell));
+      if (state._tag === "Gifting") {
+        const [other = ""] = othersThan(state.table.chooserId);
+        state = applyOk(state, HOST, act.gift(other));
+      }
+      if (state._tag === "Bidding") {
+        for (const contestant of CONTESTANTS) state = applyOk(state, contestant, act.passBid);
+      }
+      if (state._tag === "Answering") state = applyOk(state, HOST, act.judge(true));
+      else state = applyOk(state, HOST, act.reveal);
+      const continued = Result.getOrThrow(apply(state, HOST, act.continue));
+      state = continued.state;
+      lastEvents = continued.events;
+    }
+    expect(state._tag).not.toBe("Picking");
+    expect(lastEvents).toContainEqual(expect.objectContaining({ _tag: "CellPicked", cell: last }));
   });
 });
 

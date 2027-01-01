@@ -158,4 +158,29 @@ describe("library over HTTP", () => {
       });
     }),
   );
+
+  it.effect("starts and ends any game in a room for its owner only", () =>
+    Effect.gen(function* () {
+      const send = makeTestApi();
+      const pack = yield* send({
+        method: "POST",
+        path: "/packs",
+        body: rolesPack,
+        userId: owner.id,
+      });
+      const packId = (pack.body as Stored).id;
+      const path = `/rooms/${lobbyRoom.code}/sessions`;
+      const body = { gameId: "who-am-i", packId };
+      const stranger = yield* send({ method: "POST", path, body, userId: otherUser.id });
+      expect(stranger.status).toBe(403);
+      const started = yield* send({ method: "POST", path, body, userId: owner.id });
+      expect(started.status).toBe(200);
+      expect(started.body).toMatchObject({ gameId: "who-am-i", packId });
+      const room = yield* send({ path: `/rooms/${lobbyRoom.code}`, userId: owner.id });
+      expect(room.body).toMatchObject({ mode: "who-am-i", settings: { pack: { packId } } });
+      const ended = yield* send({ method: "POST", path: `${path}/current/end`, userId: owner.id });
+      expect(ended.status).toBe(200);
+      expect(ended.body).toMatchObject({ gameId: "who-am-i", endedAt: 0 });
+    }),
+  );
 });

@@ -8,13 +8,14 @@ export type RoomCreate = {
   readonly mode: GameModeId;
   readonly settings: RoomSettings;
   readonly createdBy: string;
+  // The first game's position in a game night, when a night opens the room.
+  readonly nightIndex?: number;
 };
 
 export type RoomChanges = {
   readonly name?: string;
   readonly status?: Room["status"];
   readonly settings?: RoomSettings;
-  readonly mode?: GameModeId;
   readonly plan?: RoomPlan;
 };
 

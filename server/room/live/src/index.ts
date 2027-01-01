@@ -1,5 +1,7 @@
 export { RoomRepository } from "./room-repository";
 export { RoomServiceLive } from "./room-service";
+export { SessionRepository } from "./session-repository";
+export { SessionServiceLive } from "./session-service";
 export { connectDisplay, DISPLAY_REVOKED_MESSAGE } from "./host/display-socket";
 export { IDLE_TIMEOUT_MS } from "./host/room-apply";
 export {
@@ -11,9 +13,16 @@ export {
 } from "./host/room-connections";
 export { AdmissionDenied, PackRefused, RoomNotOpened, RoomStoreError } from "./host/room-errors";
 export { steer } from "./host/host-steer";
-export { loadPack, switchGame } from "./host/room-setup";
+export { endSession, loadPack, startSession } from "./host/room-setup";
 export { RoomStore, type StoredRoom } from "./host/room-store";
-export { isDisplay, readAttachment, SocketAttachment, viewerOf } from "./host/socket-attachment";
+export {
+  isDisplay,
+  readAttachment,
+  SocketAttachment,
+  versionOf,
+  viewerOf,
+} from "./host/socket-attachment";
+export { forgetGames, roomMessageOf } from "./host/room-meta-sync";
 export {
   connect,
   disconnect,

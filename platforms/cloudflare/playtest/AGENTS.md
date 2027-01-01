@@ -14,6 +14,10 @@ does, through `RoomSocket` and `DisplaySocket` from `@partyround/client-session`
   `drop` (a lost connection; `sit` again with the same key to reconnect).
 - `src/screen.ts`: a paired TV's display session.
 - `src/table.ts`: the Layer (sockets, fetch, target), gathering a table, start and end.
+- `src/wire-screen.ts`: a TV socket that keeps every raw frame, whatever the game, to check
+  what a screen is sent across games (protocol 1 against 2).
+- `src/games/one-room.ts`: one room plays every game in a row through sessions, with an old
+  paired TV (protocol 1) and a new one opened with the room's code (protocol 2).
 - `src/games/<game>.ts`: one playthrough per game, as an Effect that fails with `PlaytestFailed`
   naming the step and what each participant last saw. `<game>.test.ts` runs it locally.
 - `src/production.test.ts`: the Quiz playthrough against the live site (docs/operations.md).

@@ -18,8 +18,9 @@ import type { RoomRecord } from "./game-codecs";
 import { broadcast, commitRoom, roomContext, scheduleAlarm } from "./room-apply";
 import { RoomConnections, Viewer } from "./room-connections";
 import { PackRefused } from "./room-errors";
+import { enterTable } from "./room-meta-sync";
 import { RoomStore, type StoredRoom } from "./room-store";
-import { openRoom } from "./ws-handler";
+import { openRoom, type RoomOpening } from "./ws-handler";
 
 // `Switched` and `PackLoaded` carry no game data, so they are encoded the same way for every
 // game.
@@ -66,10 +67,12 @@ const announcePack = Effect.fn("announcePack")(function* (pack: RoomPack | undef
 // decides whether it is still in setup.
 export const loadPack = Effect.fn("loadPack")(function* (request: RoomSetupRequest) {
   const stored = yield* openRoom(request.opening);
-  if (stored.definition.id !== request.pack.gameId) {
-    return yield* refuse(`This room plays ${stored.definition.id}, not ${request.pack.gameId}`);
+  const pack = request.pack;
+  if (pack === undefined) return yield* refuse("No pack to load");
+  if (stored.definition.id !== pack.gameId) {
+    return yield* refuse(`This room plays ${stored.definition.id}, not ${pack.gameId}`);
   }
-  const setup = setupActions(request.pack, request.round);
+  const setup = setupActions(pack, request.round);
   const phase = stored.record.room._tag;
   if (phase === "Finished") return yield* refuse("The game is over; start the next one first");
   if (phase === "Lobby" || phase === "Starting") yield* keepPending(stored, setup);
@@ -129,13 +132,14 @@ const bringBack = (record: RoomRecord, present: ReadonlyArray<Seat>, now: number
 
 const freshGame = (request: RoomSetupRequest, current: Option.Option<StoredRoom>) =>
   Effect.gen(function* () {
-    const definition = gameFor(request.pack.gameId);
+    const definition = gameFor(request.opening.mode);
     const config = yield* Schema.decodeUnknownEffect(definition.schemas.config)(
       request.opening.settings,
     ).pipe(Effect.orDie);
+    const lobby: RoomRecord = { config, room: lobbyOf(current), timers: [] };
+    if (request.pack === undefined) return { definition, record: lobby } satisfies StoredRoom;
     const setup = setupActions(request.pack, request.round);
-    const record: RoomRecord = { config, room: lobbyOf(current), timers: [], setup };
-    return { definition, record } satisfies StoredRoom;
+    return { definition, record: { ...lobby, setup } } satisfies StoredRoom;
   });
 
 const shelveCurrent = Effect.fn("shelveCurrent")(function* (
@@ -166,9 +170,10 @@ const returningGame = Effect.fn("returningGame")(function* (
   }));
 });
 
-// The table stays seated. In a game night the game it leaves is set aside, and a game it
-// returns to comes back as it was; any other game opens its lobby with its pack waiting.
-export const switchGame = Effect.fn("switchGame")(function* (request: RoomSetupRequest) {
+// Starts the room's next game with the table seated. In a game night the game it leaves is set
+// aside, and a game it returns to comes back as it was; any other game opens its lobby with its
+// pack waiting.
+export const startSession = Effect.fn("startSession")(function* (request: RoomSetupRequest) {
   const store = yield* RoomStore;
   const now = yield* Clock.currentTimeMillis;
   const current = yield* store.load();
@@ -184,4 +189,21 @@ export const switchGame = Effect.fn("switchGame")(function* (request: RoomSetupR
   const sameGame = Option.isSome(current) && current.value.definition.id === next.definition.id;
   if (sameGame) yield* broadcast(next, []);
   else yield* announceSwitch(next.definition.id);
+  yield* enterTable(next, move?.entering);
+});
+
+// Ends the game on the table: the players stay seated in a lobby of the same game, with no pack
+// waiting, until the next session starts. Clients that know only games see that lobby.
+export const endSession = Effect.fn("endSession")(function* (opening: RoomOpening) {
+  const store = yield* RoomStore;
+  const stored = yield* openRoom(opening);
+  const lobby = lobbyOf(Option.some(stored));
+  const next: StoredRoom = {
+    definition: stored.definition,
+    record: { config: stored.record.config, room: lobby, timers: [] },
+  };
+  yield* store.save(next);
+  yield* scheduleAlarm(next);
+  yield* broadcast(next, []);
+  yield* enterTable(next, undefined);
 });

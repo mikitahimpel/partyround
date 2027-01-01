@@ -78,8 +78,13 @@
     line-height: var(--text-callout--line-height);
   }
 
+  /* The host's buttons: "Change", and for a quiz "New quiz" before it. */
   .setup__action {
+    display: flex;
     flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 
   .setup__mark {

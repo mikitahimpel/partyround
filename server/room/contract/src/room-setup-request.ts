@@ -7,12 +7,20 @@ import { GameModeId, RoomSettings } from "@partyround/schema";
 export const NightMove = Schema.Struct({ leaving: Schema.Int, entering: Schema.Int });
 export type NightMove = typeof NightMove.Type;
 
-// What the worker sends the room to load a pack, or to move on to another game with one. The
-// pack is used when the game being entered was never played in this room.
+// What the worker sends the room to load a pack, or to move on to another game, with a pack or
+// without. The pack is used when the game being entered was never played in this room.
+// The room as the worker read it from D1: the game it plays and its settings.
+export const RoomOpeningBody = Schema.Struct({ mode: GameModeId, settings: RoomSettings });
+export type RoomOpeningBody = typeof RoomOpeningBody.Type;
+
 export const RoomSetupRequest = Schema.Struct({
-  opening: Schema.Struct({ mode: GameModeId, settings: RoomSettings }),
-  pack: PackBody,
+  opening: RoomOpeningBody,
+  pack: Schema.optional(PackBody),
   round: Schema.optional(RoundSettingsBody),
   move: Schema.optional(NightMove),
 });
 export type RoomSetupRequest = typeof RoomSetupRequest.Type;
+
+// What the worker sends the room to end the game on the table.
+export const EndSessionRequest = Schema.Struct({ opening: RoomOpeningBody });
+export type EndSessionRequest = typeof EndSessionRequest.Type;

@@ -9,6 +9,8 @@ export const Viewer = Data.taggedEnum<Viewer>();
 export interface RoomConnection {
   readonly viewer: Viewer;
   readonly connectionId: string;
+  // The protocol the client asked for: 2 hears the room's own message beside the game's.
+  readonly version: number;
   readonly send: (message: string) => void;
 }
 

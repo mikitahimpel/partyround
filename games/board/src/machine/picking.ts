@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { reject, schedule, step, type GameContext } from "@partyround/game-sdk";
 import { BID_TIMER_ID, BID_WINDOW_MS } from "../rules";
 import { BoardAction } from "../schema/action";
@@ -10,6 +11,7 @@ import {
   isBoardCleared,
   isLastRound,
   isPlayed,
+  openCells,
   questionAt,
   valueAt,
   type BoardTransition,
@@ -42,6 +44,26 @@ export const pickCell = (state: Picking, cell: Cell, context: GameContext): Boar
   return startReading(table, cell, context, [picked]);
 };
 
+const withEventsFirst = (
+  events: ReadonlyArray<BoardEvent>,
+  transition: BoardTransition,
+): BoardTransition =>
+  Result.map(transition, (next) => ({ ...next, events: [...events, ...next.events] }));
+
+// A pick among one cell is no choice: the last question of the round opens by itself, in the
+// name of the player in control, who still decides a gift or a bid on it.
+export const offerBoard = (
+  table: Table,
+  events: ReadonlyArray<BoardEvent>,
+  context: GameContext,
+): BoardTransition => {
+  const picking = BoardState.cases.Picking.make({ table });
+  const left = openCells(table);
+  const [only] = left;
+  if (left.length !== 1 || only === undefined) return step(picking, events);
+  return withEventsFirst(events, pickCell(picking, only, context));
+};
+
 const lowestScorer = (table: Table) =>
   fewestPointsFirst(table.scores)[0]?.playerId ?? table.chooserId;
 
@@ -54,9 +76,7 @@ const nextRound = (table: Table, context: GameContext): BoardTransition => {
   const chooserId = lowestScorer(table);
   const round = table.round + 1;
   const next: Table = { ...table, round, played: [], chooserId };
-  return step(BoardState.cases.Picking.make({ table: next }), [
-    BoardEvent.cases.RoundStarted.make({ round, chooserId }),
-  ]);
+  return offerBoard(next, [BoardEvent.cases.RoundStarted.make({ round, chooserId })], context);
 };
 
 /** The host ends the round early, as a show ends a round when its time is up. */
@@ -65,5 +85,5 @@ export const endRound = (state: Picking, context: GameContext): BoardTransition 
 
 export const continueGame = (state: Revealed, context: GameContext): BoardTransition => {
   if (isBoardCleared(state.table)) return nextRound(state.table, context);
-  return step(BoardState.cases.Picking.make({ table: state.table }));
+  return offerBoard(state.table, [], context);
 };

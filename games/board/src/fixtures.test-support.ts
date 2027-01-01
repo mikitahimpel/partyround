@@ -112,9 +112,13 @@ export const unanswered = () => {
   );
 };
 
-/** One question answered right by `playerId`, from the picking phase back to picking. */
+/**
+ * One question answered right by `playerId`, from the picking phase back to picking. A round's
+ * last cell opens by itself, so a state already reading it counts as picked.
+ */
 export const scoreOn = (state: BoardState, cell: Cell, playerId: string, correct = true) => {
-  const read = expectPhase(applyOk(state, HOST, act.pick(cell)), "Reading");
+  const picked = state._tag === "Reading" ? state : applyOk(state, HOST, act.pick(cell));
+  const read = expectPhase(picked, "Reading");
   const open = tickOk(read, cases.BuzzersOpen.make({ at: read.opensAt }));
   const answer = applyOk(open, playerId, act.buzz);
   const judged = applyOk(answer, HOST, act.judge(correct));

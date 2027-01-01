@@ -158,11 +158,10 @@
       width: auto;
       max-width: none;
       margin: 0;
-      /* The buttons line up with the cards above, the page's gutter from the screen's sides. */
-      padding-inline: var(--page-gutter);
-      padding-bottom: calc(
-        var(--action-bar-padding) + var(--action-bar-inset) + env(safe-area-inset-bottom, 0px)
-      );
+      /* 12px inside above and below the buttons, the safe area added under them; the buttons
+         line up with the cards, the page's gutter from the screen's sides. */
+      padding: var(--space-3) var(--page-gutter)
+        calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
       border-radius: var(--action-bar-radius) var(--action-bar-radius) 0 0;
       /* Its own material, not the page's: a raised surface, lit along its top edge, casting
          its shadow up over the content, so the step in it reads as live in both themes. */

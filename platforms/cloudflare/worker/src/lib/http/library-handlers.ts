@@ -99,6 +99,18 @@ export const LibraryHandlersLive = HttpApiBuilder.group(PartyRoundApi, "library"
         asOwner(GuestRefusal.planNights, (owner) =>
           ownedRoom(params.code).pipe(Effect.flatMap((room) => plans.previous(owner, room))),
         ),
+      )
+      .handle("startSession", ({ params, payload }) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
+          ownedRoom(params.code).pipe(
+            Effect.flatMap((room) => plans.startSession(owner, room, payload)),
+          ),
+        ),
+      )
+      .handle("endSession", ({ params }) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
+          ownedRoom(params.code).pipe(Effect.flatMap((room) => plans.endSession(owner, room))),
+        ),
       );
   }),
 );

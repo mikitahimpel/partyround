@@ -37,6 +37,8 @@ export const room = (overrides: Partial<Room> = {}): Room => ({
 export const makeRoomHost = (
   players: ReadonlyArray<string>,
   displays: ReadonlyArray<string> = [],
+  // The viewers that asked for protocol 2; everyone else is protocol 1.
+  protocol2: ReadonlyArray<string> = [],
 ) => {
   const viewers = [...players, ...displays];
   const outbox = new Map<string, Array<unknown>>(viewers.map((viewer) => [viewer, []]));
@@ -44,6 +46,7 @@ export const makeRoomHost = (
   const connectionTo = (viewer: Viewer, name: string) => ({
     viewer,
     connectionId: `${name}-socket`,
+    version: protocol2.includes(name) ? 2 : 1,
     send: (message: string) => void outbox.get(name)?.push(JSON.parse(message)),
   });
   const connections = Layer.succeed(RoomConnections, {

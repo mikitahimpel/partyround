@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema } from "effect/http-api";
-import { Room } from "@partyround/schema";
+import { Room, RoomSession } from "@partyround/schema";
 import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import {
   CreatePackPayload,
@@ -17,6 +17,7 @@ import {
   PackId,
   PackInterviewReply,
   PackInterviewTurn,
+  StartSessionPayload,
 } from "./library";
 import { RoomCodeParams } from "@partyround/protocol-room";
 import { Authentication } from "@partyround/protocol-auth";
@@ -122,6 +123,18 @@ const roomEndpoints = [
   HttpApiEndpoint.post("previousGame", "/rooms/:code/previous-game", {
     params: RoomCodeParams,
     success: Room,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  // Any game, one after another, with the table seated: the room's code, players and TV stay.
+  HttpApiEndpoint.post("startSession", "/rooms/:code/sessions", {
+    params: RoomCodeParams,
+    payload: StartSessionPayload,
+    success: RoomSession,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.post("endSession", "/rooms/:code/sessions/current/end", {
+    params: RoomCodeParams,
+    success: RoomSession,
     error: ApiErrors,
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
 ] as const;

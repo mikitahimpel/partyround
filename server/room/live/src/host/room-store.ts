@@ -1,6 +1,6 @@
 import { Context, Effect, Layer, Option, Schema } from "effect";
 import { SqlClient } from "effect/sql/SqlClient";
-import type { AnyGameDefinition } from "@partyround/game-sdk";
+import { RoomMeta, type AnyGameDefinition } from "@partyround/game-sdk";
 import { gameFor } from "@partyround/games";
 import { GameModeId } from "@partyround/schema";
 import { codecsFor, type RoomRecord } from "./game-codecs";
@@ -12,6 +12,10 @@ export interface StoredRoom {
 }
 
 const StoredRow = Schema.Struct({ mode: GameModeId, record: Schema.String });
+
+const MetaJson = Schema.fromJsonString(RoomMeta);
+const decodeMeta = Schema.decodeUnknownEffect(MetaJson);
+const encodeMeta = Schema.encodeEffect(MetaJson);
 
 const toStoreError = (error: unknown) => new RoomStoreError({ message: String(error) });
 
@@ -88,7 +92,31 @@ export class RoomStore extends Context.Service<RoomStore>()("RoomStore", {
       return Option.some(stored);
     });
 
-    return { load, save, shelve, takeShelved };
+    // What the room keeps across its games (members, results). The idle alarm keeps this
+    // table when it forgets the game on the table.
+    const ensureMeta = sql`CREATE TABLE IF NOT EXISTS room_meta (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      meta TEXT NOT NULL
+    )`.pipe(Effect.mapError(toStoreError));
+
+    const loadMeta = Effect.fn("RoomStore.loadMeta")(function* () {
+      yield* ensureMeta;
+      const rows = yield* sql<{ meta: string }>`SELECT meta FROM room_meta WHERE id = 1`.pipe(
+        Effect.mapError(toStoreError),
+      );
+      if (rows.length === 0) return Option.none<RoomMeta>();
+      const meta = yield* decodeMeta(rows[0]!.meta).pipe(Effect.mapError(toStoreError));
+      return Option.some(meta);
+    });
+
+    const saveMeta = Effect.fn("RoomStore.saveMeta")(function* (meta: RoomMeta) {
+      const encoded = yield* encodeMeta(meta).pipe(Effect.mapError(toStoreError));
+      yield* ensureMeta;
+      yield* sql`INSERT INTO room_meta (id, meta) VALUES (1, ${encoded})
+        ON CONFLICT(id) DO UPDATE SET meta = excluded.meta`.pipe(Effect.mapError(toStoreError));
+    });
+
+    return { load, save, shelve, takeShelved, loadMeta, saveMeta };
   }),
 }) {
   static readonly layer = Layer.effect(RoomStore, RoomStore.make);

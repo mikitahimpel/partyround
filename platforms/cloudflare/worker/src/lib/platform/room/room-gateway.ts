@@ -7,6 +7,7 @@ import {
   RoomPackRefusedError,
   RoomStepMalformedError,
   RoomStepRefusedError,
+  type EndSessionRequest,
   type RoomSetupRequest,
 } from "@partyround/server-room-contract";
 import { RejectionReason, type HostStep } from "@partyround/game-sdk";
@@ -27,6 +28,11 @@ const AdmissionAnswer = Schema.Struct({
   code: Schema.optional(Schema.String),
 });
 
+const RoomPhase = Schema.Literals(["Lobby", "Starting", "Playing", "Finished"]);
+const LineupAnswer = Schema.Struct({ activePlayers: Schema.Number, phase: RoomPhase });
+
+type SetupAction = "load-pack" | "start" | "end";
+
 export const toAdmission = (answer: typeof AdmissionAnswer.Type): Admission => {
   if (answer.allowed) return Admission.Admitted();
   if (answer.code === ROOM_FULL_CODE) return Admission.RoomFull();
@@ -37,8 +43,7 @@ export const toAdmission = (answer: typeof AdmissionAnswer.Type): Admission => {
 const admissionUrl = (code: string) =>
   new URL(`/ws/room/${encodeURIComponent(code)}/admission`, ROOM_ORIGIN);
 
-const setupUrl = (action: "load-pack" | "switch") =>
-  new URL(`/internal/room-setup/${action}`, ROOM_ORIGIN);
+const setupUrl = (action: SetupAction) => new URL(`/internal/room-setup/${action}`, ROOM_ORIGIN);
 
 export const HOST_STEP_PATH = "/internal/host-step";
 
@@ -73,15 +78,25 @@ export const RoomGatewayLive = Layer.effect(
         catch: gatewayError("Room is unreachable"),
       });
 
-    const admission = Effect.fn("RoomGateway.admission")(function* (code: string) {
+    const admissionAnswer = Effect.fn("RoomGateway.admissionAnswer")(function* (code: string) {
       const response = yield* fetchRoom(code, new Request(admissionUrl(code)));
       if (!ADMISSION_ANSWER_STATUSES.has(response.status)) {
         return yield* new RoomGatewayError({
           message: `Room admission failed with ${response.status}`,
         });
       }
-      const answer = yield* decodeOrFail(AdmissionAnswer, yield* readJson(response));
+      return yield* readJson(response);
+    });
+
+    const admission = Effect.fn("RoomGateway.admission")(function* (code: string) {
+      const answer = yield* decodeOrFail(AdmissionAnswer, yield* admissionAnswer(code));
       return toAdmission(answer);
+    });
+
+    // The admission answer already counts the table and names the game's phase.
+    const lineup = Effect.fn("RoomGateway.lineup")(function* (code: string) {
+      const answer = yield* decodeOrFail(LineupAnswer, yield* admissionAnswer(code));
+      return { players: answer.activePlayers, phase: answer.phase };
     });
 
     const revokeDisplay = Effect.fn("RoomGateway.revokeDisplay")(function* (
@@ -98,8 +113,8 @@ export const RoomGatewayLive = Layer.effect(
 
     const setUp = Effect.fn("RoomGateway.setUp")(function* (
       code: string,
-      action: "load-pack" | "switch",
-      request: RoomSetupRequest,
+      action: SetupAction,
+      request: RoomSetupRequest | EndSessionRequest,
     ) {
       const body = JSON.stringify(request);
       const init = { method: "POST", body, headers: { "content-type": "application/json" } };
@@ -138,9 +153,17 @@ export const RoomGatewayLive = Layer.effect(
 
     return RoomGateway.of({
       admission,
+      lineup,
       revokeDisplay,
       loadPack: (code, request) => setUp(code, "load-pack", request),
-      switchGame: (code, request) => setUp(code, "switch", request),
+      startSession: (code, request) => setUp(code, "start", request),
+      // Ending a game refuses nothing: a refusal here is the room failing.
+      endSession: (code, request) =>
+        setUp(code, "end", request).pipe(
+          Effect.catchTag("RoomPackRefusedError", (refused) =>
+            Effect.fail(new RoomGatewayError({ message: refused.message })),
+          ),
+        ),
       steer,
     });
   }),

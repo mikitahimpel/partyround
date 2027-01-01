@@ -33,6 +33,14 @@ export const sameCell = (left: Cell, right: Cell) =>
 export const isPlayed = (table: Table, cell: Cell) =>
   table.played.some((played) => sameCell(played, cell));
 
+/** The cells of the round still to play, theme by theme. */
+export const openCells = (table: Table): ReadonlyArray<Cell> =>
+  themesOf(table).flatMap((theme, themeIndex) =>
+    theme.questions
+      .map((_question, row) => ({ theme: themeIndex, row }))
+      .filter((cell) => !isPlayed(table, cell)),
+  );
+
 const cellsOf = (table: Table) =>
   themesOf(table).reduce((total, theme) => total + theme.questions.length, 0);
 

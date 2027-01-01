@@ -4,22 +4,33 @@ import {
   LibraryRejectedError,
   PackService,
   RoomPlanService,
+  type SessionRequest,
 } from "@partyround/server-library-contract";
-import { contentFor, type PackBody, type RoundSettingsBody } from "@partyround/games";
+import { contentFor, rulebookFor, type PackBody, type RoundSettingsBody } from "@partyround/games";
 import type { Pack, GameNight } from "@partyround/protocol-library";
 import {
   currentGame,
+  isSessionOver,
   noPlan,
   PlanEvent,
   transitionPlan,
+  type GameModeId,
   type NightPlan,
   type PlannedGame,
   type Room,
   type RoomPack,
   type RoomPlan,
+  type RoomSettings,
 } from "@partyround/schema";
 import { MAX_PLAYERS as BOARD_MAX_PLAYERS } from "@partyround/game-board";
-import { RoomGateway, RoomService, type NightMove } from "@partyround/server-room-contract";
+import {
+  RoomGateway,
+  RoomPackRefusedError,
+  RoomService,
+  SessionService,
+  type Lineup,
+  type NightMove,
+} from "@partyround/server-room-contract";
 
 // A night can switch to any game, so its room seats no more than the tightest of them: a board
 // game's contestants and its host.
@@ -56,10 +67,46 @@ const roundSettings = (
   return round !== undefined && round.packId === game.packId ? round : undefined;
 };
 
+// The room names the pack waiting for its game; a game started without one names none.
+const settingsWith = (room: Room, pack: Pack | undefined): RoomSettings => {
+  const { pack: _previous, ...settings } = room.settings;
+  return pack === undefined ? settings : { ...settings, pack: roomPackOf(pack) };
+};
+
+const isMidGame = (lineup: Lineup) => lineup.phase === "Playing" || lineup.phase === "Starting";
+
+// A game that seats fewer players than are at the table is refused before anything changes.
+const ensureSeats = (gameId: GameModeId, lineup: Lineup) => {
+  const max = rulebookFor(gameId).players.max;
+  if (lineup.players <= max) return Effect.void;
+  const message = `${gameId} seats at most ${max} players; ${lineup.players} are in the room`;
+  return Effect.fail(new RoomPackRefusedError({ message }));
+};
+
+const ensureBetweenGames = (lineup: Lineup) =>
+  isMidGame(lineup)
+    ? Effect.fail(new RoomPackRefusedError({ message: "Finish the game on the table first" }))
+    : Effect.void;
+
+/** A game the room moves on to: its pack, and where it sits in the room's night. */
+type NextGame = {
+  readonly gameId: GameModeId;
+  readonly pack?: Pack;
+  readonly round?: RoundSettingsBody;
+  readonly nightIndex?: number;
+  readonly move?: NightMove;
+};
+
+const packOf = (pack: Pack, round: RoundSettingsBody | undefined) => ({
+  pack: roomPackOf(pack),
+  ...(round === undefined ? {} : { round }),
+});
+
 export const RoomPlanServiceLive = Layer.effect(
   RoomPlanService,
   Effect.gen(function* () {
     const rooms = yield* RoomService;
+    const sessions = yield* SessionService;
     const gateway = yield* RoomGateway;
     const packs = yield* PackService;
     const nights = yield* GameNightService;
@@ -80,24 +127,44 @@ export const RoomPlanServiceLive = Layer.effect(
       return { gameNightId: night.id, title: night.title, games } satisfies NightPlan;
     });
 
+    // The pack waits in the lobby of the game on the table; the room keeps its name for the
+    // lobby, and the session keeps it with its round.
     const loadInto = Effect.fn("RoomPlanService.loadInto")(function* (
       room: Room,
-      mode: Room["mode"],
       pack: Pack,
       round: RoundSettingsBody | undefined,
-      move: NightMove | undefined,
     ) {
-      // The room keeps the pack's name with its settings, and tells the players in the lobby.
-      const settings = { ...room.settings, pack: roomPackOf(pack) };
+      const settings = settingsWith(room, pack);
       const request = {
-        opening: { mode, settings },
+        opening: { mode: room.mode, settings },
         pack: bodyOf(pack),
         ...(round === undefined ? {} : { round }),
-        ...(move === undefined ? {} : { move }),
       };
-      if (move !== undefined) yield* gateway.switchGame(room.code, request);
-      else yield* gateway.loadPack(room.code, request);
+      yield* gateway.loadPack(room.code, request);
+      yield* sessions.loadPack(room, packOf(pack, round));
       return yield* rooms.update(room.code, { settings });
+    });
+
+    // D1 names the next game before the table hears of it, so every client that reloads the
+    // room on `Switched` finds that game.
+    const startGame = Effect.fn("RoomPlanService.startGame")(function* (
+      room: Room,
+      next: NextGame,
+    ) {
+      const settings = settingsWith(room, next.pack);
+      const session = yield* sessions.start(room, {
+        gameId: next.gameId,
+        ...(next.pack === undefined ? {} : { pack: packOf(next.pack, next.round) }),
+        ...(next.nightIndex === undefined ? {} : { nightIndex: next.nightIndex }),
+      });
+      const updated = yield* rooms.update(room.code, { settings });
+      yield* gateway.startSession(room.code, {
+        opening: { mode: next.gameId, settings },
+        ...(next.pack === undefined ? {} : { pack: bodyOf(next.pack) }),
+        ...(next.round === undefined ? {} : { round: next.round }),
+        ...(next.move === undefined ? {} : { move: next.move }),
+      });
+      return { room: updated, session };
     });
 
     const nightOf = (ownerId: string, plan: RoomPlan) =>
@@ -116,15 +183,15 @@ export const RoomPlanServiceLive = Layer.effect(
         mode: first.gameId,
         settings,
         createdBy: ownerId,
+        nightIndex: 0,
       });
       const room = yield* rooms.update(created.code, { plan });
       const pack = yield* packs.get(ownerId, first.packId);
-      return yield* loadInto(room, first.gameId, pack, roundSettings(night, 0, first), undefined);
+      return yield* loadInto(room, pack, roundSettings(night, 0, first));
     });
 
-    // The room is told which game comes next before the table hears of the switch, so every
-    // client that reloads the room finds the new game. Finishing the night switches nothing: the
-    // last game stays on the table, and stepping back from the finished night reopens it.
+    // Finishing the night switches nothing: the last game stays on the table, and stepping back
+    // from the finished night reopens it.
     const move = Effect.fn("RoomPlanService.move")(function* (
       ownerId: string,
       room: Room,
@@ -136,17 +203,68 @@ export const RoomPlanServiceLive = Layer.effect(
         return yield* rooms.update(room.code, { plan });
       }
       const game = Option.getOrThrow(currentGame(plan));
+      yield* ensureSeats(game.gameId, yield* gateway.lineup(room.code));
       const pack = yield* packs.get(ownerId, game.packId);
       const night = yield* nightOf(ownerId, plan);
-      const updated = yield* rooms.update(room.code, { plan, mode: game.gameId });
       const round = roundSettings(night, plan.index, game);
-      const shift = { leaving: before.index, entering: plan.index };
-      return yield* loadInto(updated, game.gameId, pack, round, shift);
+      const planned = yield* rooms.update(room.code, { plan });
+      const started = yield* startGame(planned, {
+        gameId: game.gameId,
+        pack,
+        ...(round === undefined ? {} : { round }),
+        nightIndex: plan.index,
+        move: { leaving: before.index, entering: plan.index },
+      });
+      return started.room;
     });
 
     const next = (ownerId: string, room: Room) => move(ownerId, room, ADVANCE);
     const previous = (ownerId: string, room: Room) => move(ownerId, room, BACK);
 
+    const packFor = Effect.fn("RoomPlanService.packFor")(function* (
+      ownerId: string,
+      gameId: GameModeId,
+      packId: string | undefined,
+    ) {
+      if (packId === undefined) return undefined;
+      const pack = yield* packs.get(ownerId, packId);
+      if (pack.gameId !== gameId) {
+        const message = `"${pack.title}" is a ${pack.gameId} pack, not ${gameId}`;
+        return yield* new LibraryRejectedError({ message });
+      }
+      return pack;
+    });
+
+    const startSession = Effect.fn("RoomPlanService.startSession")(function* (
+      ownerId: string,
+      room: Room,
+      request: SessionRequest,
+    ) {
+      const pack = yield* packFor(ownerId, request.gameId, request.packId);
+      yield* ensureSeats(request.gameId, yield* gateway.lineup(room.code));
+      const round = request.round;
+      const started = yield* startGame(room, {
+        gameId: request.gameId,
+        ...(pack === undefined ? {} : { pack }),
+        ...(round === undefined ? {} : { round }),
+      });
+      return started.session;
+    });
+
+    // The table waits in the lobby of the game it ended, with no pack, for the next one.
+    const endSession = Effect.fn("RoomPlanService.endSession")(function* (
+      _ownerId: string,
+      room: Room,
+    ) {
+      const ended = yield* sessions.end(room);
+      const settings = settingsWith(room, undefined);
+      yield* rooms.update(room.code, { settings });
+      yield* gateway.endSession(room.code, { opening: { mode: room.mode, settings } });
+      return ended;
+    });
+
+    // A pack of the game on the table waits in its lobby. Any other pack, or one loaded after
+    // the game ended, starts the next game with it, once the table is between games.
     const loadPack = Effect.fn("RoomPlanService.loadPack")(function* (
       ownerId: string,
       room: Room,
@@ -154,13 +272,22 @@ export const RoomPlanServiceLive = Layer.effect(
       round?: RoundSettingsBody,
     ) {
       const pack = yield* packs.get(ownerId, packId);
-      if (pack.gameId !== room.mode) {
-        const message = `This room plays ${room.mode}; "${pack.title}" is a ${pack.gameId} pack`;
-        return yield* new LibraryRejectedError({ message });
+      const lineup = yield* gateway.lineup(room.code);
+      const session = yield* sessions.current(room);
+      const sameGame = pack.gameId === room.mode;
+      if (sameGame && lineup.phase !== "Finished" && !isSessionOver(session)) {
+        yield* loadInto(room, pack, round);
+        return;
       }
-      yield* loadInto(room, room.mode, pack, round, undefined);
+      yield* ensureBetweenGames(lineup);
+      yield* ensureSeats(pack.gameId, lineup);
+      yield* startGame(room, {
+        gameId: pack.gameId,
+        pack,
+        ...(round === undefined ? {} : { round }),
+      });
     });
 
-    return RoomPlanService.of({ start, next, previous, loadPack });
+    return RoomPlanService.of({ start, next, previous, loadPack, startSession, endSession });
   }),
 );
