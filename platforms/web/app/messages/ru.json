@@ -1624,12 +1624,12 @@
   "room_evening_table": "Счёт по играм",
   "room_evening_player": "Игрок",
   "room_evening_total": "Всего",
-  "room_evening_title": "Вечер окончен",
+  "room_evening_title": "Итоги вечера",
   "room_evening_games": "Игр: {count}",
   "room_evening_minutes": "{count} мин",
   "room_evening_share": "Поделиться",
   "room_evening_home": "На главную",
-  "room_evening_missing": "Не удалось загрузить итоги вечера.",
-  "room_evening_loading": "Подводим итоги вечера…",
-  "room_evening_empty": "Ни одна игра этого вечера не закончилась со счётом"
+  "room_evening_missing": "Не удалось загрузить итоги.",
+  "room_evening_loading": "Подводим итоги…",
+  "room_evening_empty": "Ни одна игра здесь не закончилась со счётом"
 }
