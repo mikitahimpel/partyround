@@ -249,7 +249,7 @@
   "dashboard_quick_mode_whoami_meta": "3–10 · ~12 мин",
   "dashboard_quick_mode_quiz_meta": "3–12 · ~15 мин",
   "dashboard_quick_mode_board_meta": "{min}–{max} и ведущий · ~30 мин",
-  "dashboard_quick_open_lobby": "Проверить настройки",
+  "dashboard_quick_open_lobby": "Дальше",
   "dashboard_stats_rooms_hosted_label": "Проведено комнат",
   "dashboard_stats_rooms_hosted_sub": "Активных: {count}",
   "dashboard_stats_players_seated_label": "Игроков за столом",
