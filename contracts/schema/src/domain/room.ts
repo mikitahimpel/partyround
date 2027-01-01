@@ -42,5 +42,8 @@ export const Room = Schema.Struct({
   coverImageUrl: Schema.NullOr(Schema.String),
   settings: RoomSettings,
   plan: Schema.optional(RoomPlan),
+  // When the room last changed (ISO 8601); for a finished room, when it ended. Optional so
+  // clients and fixtures from before it still decode.
+  updatedAt: Schema.optional(Schema.String),
 });
 export type Room = typeof Room.Type;
