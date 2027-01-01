@@ -81,6 +81,8 @@
   // While a moment is held the control counts down; holding OK (or the mouse) this long skips it.
   const LONG_PRESS_MS = 600;
   const clock = new Clock();
+  // Read through the clock, so the bar redraws as a hold runs out.
+  const heldNow = (control: HostControl<unknown>) => isHeld(control, clock.now);
   let skipTimer: ReturnType<typeof setTimeout> | undefined;
 
   const startSkip = (control: HostControl<unknown>) => {
@@ -117,17 +119,16 @@
     --bar-primary: {stageColors.coral}; --bar-ink: {stageColors.ink}"
 >
   {#each remote.controls.actions as control (control.id)}
-    {@const held = control.hold !== null && isHeld(control, clock.now)}
     <button
       type="button"
       class={[
         "control",
-        { primary: isPrimary(control), waiting: control.waiting !== null, held },
+        { primary: isPrimary(control), waiting: control.waiting !== null, held: heldNow(control) },
       ]}
       data-control={control.id}
       data-remote
-      aria-disabled={held ? "true" : undefined}
-      title={held ? m.game_hold_skip_hint() : control.waiting?.[locale]}
+      aria-disabled={heldNow(control) ? "true" : undefined}
+      title={heldNow(control) ? m.game_hold_skip_hint() : control.waiting?.[locale]}
       onclick={() => pressUnlessHeld(control)}
       onpointerdown={() => startSkip(control)}
       onpointerup={endSkip}
@@ -135,7 +136,7 @@
       onkeydown={(event) => onControlKey(event, control)}
       onkeyup={endSkip}
     >
-      {#if held && control.hold !== null}
+      {#if heldNow(control) && control.hold !== null}
         <HoldRing until={control.hold.until} />
       {/if}
       {control.label[locale]}
