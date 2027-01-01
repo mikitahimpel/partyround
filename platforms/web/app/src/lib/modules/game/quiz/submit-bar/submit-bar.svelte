@@ -122,7 +122,7 @@
 
   .submit-bar__send {
     display: inline-flex;
-    gap: 0.3em;
+    gap: var(--space-1);
     min-width: 0;
     max-width: 100%;
   }
