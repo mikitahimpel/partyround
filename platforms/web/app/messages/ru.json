@@ -369,6 +369,8 @@
   "room_queue_move_down": "Опустить {game} ниже",
   "room_queue_remove": "Убрать {game} из очереди",
   "next_game_queue": "В очередь",
+  "room_status_game_lobby": "Лобби · {game}",
+  "room_row_first_game_on": "Идёт первая игра",
   "room_invite_share_title": "Зайди в мою игру!",
   "room_invite_link_copied_toast": "Ссылка-приглашение скопирована!",
   "room_invite_copied": "Скопировано",

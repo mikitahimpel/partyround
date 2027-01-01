@@ -32,9 +32,14 @@
   }
 
   // A room is a place, not a game: its row says how many games it has played, never which.
+  // A game on the table counts once it finishes; until then the first one is "on", not "none".
   function gamesLabel(room: Room): string {
     const played = room.gamesPlayed ?? 0;
-    return played === 0 ? m.room_row_no_games() : m.room_row_games_played({ count: played });
+    if (played > 0) return m.room_row_games_played({ count: played });
+    const gameOn = room.status === "active" || room.currentSession?.endedAt === undefined;
+    return gameOn && room.currentSession !== undefined
+      ? m.room_row_first_game_on()
+      : m.room_row_no_games();
   }
 
   function isClosed(status: Room["status"]) {

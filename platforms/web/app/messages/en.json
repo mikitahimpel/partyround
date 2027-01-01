@@ -363,6 +363,8 @@
   "room_queue_move_down": "Move {game} down",
   "room_queue_remove": "Take {game} off the queue",
   "next_game_queue": "Queue it",
+  "room_status_game_lobby": "Lobby · {game}",
+  "room_row_first_game_on": "First game on",
   "room_invite_share_title": "Join my game!",
   "room_invite_link_copied_toast": "Invite link copied!",
   "room_invite_copied": "Copied",
