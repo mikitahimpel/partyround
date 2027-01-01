@@ -1,18 +1,17 @@
 <script lang="ts">
   import { fromAtom, getAtomRegistry } from "@partyround/atom-svelte";
-  import { roomAtom, switchedFor, type RoomKey } from "@partyround/client-session";
-  import type { Room } from "@partyround/schema";
+  import { gameSwitchAtom, type RoomKey } from "@partyround/client-session";
 
-  type Props = { room: Room; roomKey: RoomKey };
+  type Props = { roomKey: RoomKey };
 
-  let { room, roomKey }: Props = $props();
+  let { roomKey }: Props = $props();
 
   const registry = getAtomRegistry();
-  const switched = $derived(fromAtom(switchedFor(room.mode)(roomKey), registry));
-  const switchedTo = $derived(switched.current);
+  const reloads = $derived(fromAtom(gameSwitchAtom(roomKey), registry));
 
-  // The host moved the table to the next game: reload the room so the page joins that game.
+  // The host moved the table to another game: the room reloads in place and its new mode opens
+  // that game's socket; the page itself never reloads.
   $effect(() => {
-    if (switchedTo !== null && switchedTo !== room.mode) registry.refresh(roomAtom(room.code));
+    for (const atom of reloads.current) registry.refresh(atom);
   });
 </script>
