@@ -171,23 +171,32 @@
     white-space: nowrap;
   }
 
-  /* A long answer's confirmation takes two lines at most. */
-  .submit-bar__copy strong {
-    display: -webkit-box;
+  /* The confirmation is two lines at most: what was sent, then who is still answering; a long
+     answer shortens on its line. */
+  .submit-bar__copy strong,
+  .submit-bar__copy > span {
     overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .submit-bar__copy strong {
     color: var(--color-foreground);
     font-size: var(--text-body);
     font-weight: var(--font-weight-semibold);
     line-height: var(--text-body--line-height);
   }
 
-  /* The hint and the confirmation take the bar's leading edge and whatever room is left. */
   :global(.submit-bar .action-bar__secondary) {
-    flex: 1 1 12rem;
     min-width: 0;
+  }
+
+  /* On a wider screen the hint and the confirmation take the bar's leading edge and whatever
+     room is left beside the button; a phone's docked bar stacks them over the full-width step. */
+  @media (min-width: 480px) {
+    :global(.submit-bar .action-bar__secondary) {
+      flex: 1 1 12rem;
+    }
   }
 
   @keyframes submit-bar-in {
