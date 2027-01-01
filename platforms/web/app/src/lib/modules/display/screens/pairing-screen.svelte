@@ -8,6 +8,7 @@
   import { stageIn } from "../kit/motion";
   import Prop from "../kit/prop.svelte";
   import QrPlate from "../kit/qr-plate.svelte";
+  import RoomCodeForm from "../kit/room-code-form.svelte";
   import ScreenFrame from "../kit/screen-frame.svelte";
   import StageText from "../kit/stage-text.svelte";
   import RoomHeader from "./room-header.svelte";
@@ -18,9 +19,19 @@
   // The screen's code reads as a label, not the room-code display face.
   const CODE_FONT_SIZE = 64;
   const CODE_TRACKING = 6;
+  // The room-code field's row sits this far from the QR.
+  const FIELD_ROW_GAP = 40;
 
-  type Props = { code: string; pairUrl: string; expiresAt: number; now: number; demoUrl: string | null };
-  let { code, pairUrl, expiresAt, now, demoUrl }: Props = $props();
+  type Props = {
+    code: string;
+    pairUrl: string;
+    expiresAt: number;
+    now: number;
+    demoUrl: string | null;
+    /** The display's own address, where the room-code field leads with `?room=`. */
+    liveUrl: string;
+  };
+  let { code, pairUrl, expiresAt, now, demoUrl, liveUrl }: Props = $props();
 
   const host = $derived(hostOf(pairUrl));
   const pairingHeader = {
@@ -44,7 +55,15 @@
       <StageText role="lead" color={stageColors.textMuted}>
         {m.display_pairing_lead({ host })}
       </StageText>
-      <QrPlate value={pairUrl} size={TV_QR_SIZE} label={m.display_pairing_qr_label()} />
+      <div class="scan-row" style="gap: {FIELD_ROW_GAP}px">
+        <QrPlate value={pairUrl} size={TV_QR_SIZE} label={m.display_pairing_qr_label()} />
+          <!-- The other way onto this screen: a room's own code, shown read only, no pairing. -->
+          <RoomCodeForm
+          {liveUrl}
+          label={m.display_room_code_label()}
+          submit={m.display_room_code_submit()}
+        />
+      </div>
     </div>
     <div class="side">
       <Prop name="phone-tv" box={SCENE_BOX} />
@@ -96,6 +115,7 @@
     flex: 1;
     flex-direction: column;
     gap: 24px;
+      min-width: 0;
   }
 
   .side {
@@ -114,6 +134,11 @@
     box-sizing: border-box;
     width: 100%;
     padding: 32px;
+  }
+
+  .scan-row {
+    display: flex;
+    align-items: center;
   }
 
   .demo {
