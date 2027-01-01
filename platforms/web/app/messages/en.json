@@ -286,6 +286,8 @@
   "room_loading_slow_copy": "This usually resolves in a moment. Check your connection if it keeps waiting.",
   "room_layout_back_to_dashboard": "Back to dashboard",
   "room_layout_back_home": "Back to home",
+  "room_menu_leave": "Leave the room",
+  "room_menu_open": "Room: name, steps and leaving",
   "room_create_head_title": "Create Room · PartyRound",
   "room_create_head_description": "Configure a new PartyRound room, game mode, and player seats.",
   "room_create_back_to_dashboard": "Back to dashboard",

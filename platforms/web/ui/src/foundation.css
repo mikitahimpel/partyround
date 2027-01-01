@@ -72,6 +72,8 @@
   /* App pages: one column, one gutter, one bottom inset that clears the home indicator. */
   --page-gutter: clamp(var(--space-4), 4vw, var(--space-8));
   --page-top: var(--space-6);
+  /* A phone's room bar: one line of 44px controls with 4px above and below. */
+  --room-bar-height: calc(var(--space-12) + var(--space-1));
   --page-bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
   --page-gap: var(--space-6);
   /* The side column of a two-column app page (dashboard rail, lobby players, a game's presence

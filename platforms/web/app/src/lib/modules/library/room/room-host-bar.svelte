@@ -29,7 +29,9 @@
     room: Room;
     roomKey: RoomKey;
     /** `bar`: the main step, a button by the game. `menu`: the quiet ones, in the header's "…". */
-    placement?: "bar" | "menu";
+    /** `bar`: the main steps on the page; `menu`: the quieter ones behind ⋯; `sheet`: the quieter
+        ones as buttons in the room's sheet. */
+    placement?: "bar" | "menu" | "sheet";
   };
 
   let { room, roomKey, placement = "bar" }: Props = $props();
