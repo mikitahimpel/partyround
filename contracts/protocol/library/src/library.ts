@@ -246,3 +246,11 @@ export const LoadPackPayload = Schema.Struct({
   round: Schema.optional(RoundSettingsBody),
 });
 export type LoadPackPayload = typeof LoadPackPayload.Type;
+
+// The room's next game: any game, with a pack of that game waiting in its lobby or none.
+export const StartSessionPayload = Schema.Struct({
+  gameId: GameModeId,
+  packId: Schema.optional(PackId),
+  round: Schema.optional(RoundSettingsBody),
+});
+export type StartSessionPayload = typeof StartSessionPayload.Type;

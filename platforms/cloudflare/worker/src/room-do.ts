@@ -3,6 +3,7 @@ import { Cause, Effect, Exit, Layer, ManagedRuntime, Option, Scheduler, Schema }
 import { SyncSchedulerLive, syncScheduler } from "./lib/runtime/sync-scheduler";
 import { DISPLAY_REVOKED_CLOSE_CODE } from "@partyround/game-sdk";
 import { SqliteClient } from "@effect/sql-sqlite-do";
+import { rulebookFor } from "@partyround/games";
 import type { Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
@@ -13,11 +14,13 @@ import { consumeQuota, RoomService, type AiQuotaState } from "@partyround/server
 import {
   connect,
   connectDisplay,
+  endSession,
   loadPack,
-  switchGame,
+  startSession,
   disconnect,
   DISPLAY_REVOKED_MESSAGE,
   fireDueTimers,
+  forgetGames,
   getAdmission,
   IDLE_TIMEOUT_MS,
   isDisplay,
@@ -26,24 +29,31 @@ import {
   RoomAlarm,
   RoomConnections,
   RoomStore,
+  PackRefused,
+  RoomStoreError,
   shouldMarkPlayerDisconnected,
   steer,
+  versionOf,
   viewerOf,
   type RoomOpening,
   type SocketAttachment,
 } from "@partyround/server-room";
-import { RoomSetupRequest } from "@partyround/server-room-contract";
+import { EndSessionRequest, RoomSetupRequest } from "@partyround/server-room-contract";
 import { HOST_STEP_PATH } from "./lib/platform/room/room-gateway";
 import { runWithLayer } from "./lib/run-effect";
 
 const DISPLAY_SOCKET_SUFFIX = "/display";
 const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
-const ROOM_SETUP_PATH = /^\/internal\/room-setup\/(load-pack|switch)$/;
+const ROOM_SETUP_PATH = /^\/internal\/room-setup\/(load-pack|start|end)$/;
 const CONFLICT = 409;
 const FORBIDDEN = 403;
 const BAD_REQUEST = 400;
 const SERVER_ERROR = 500;
 const NO_CONTENT = 204;
+// A display that opens with the room's code alone, not a pairing; it shows what the room's TV
+// shows and answers nothing.
+const CODE_DISPLAY_PREFIX = "room-code:";
+const FIRST_PROTOCOL_VERSION = 1;
 const HEARTBEAT_PING = "ping";
 const HEARTBEAT_PONG = "pong";
 
@@ -72,12 +82,41 @@ const HostStepRequest = Schema.Struct({
   step: Schema.Unknown,
 });
 
+type SetupAction = "load-pack" | "start" | "end";
+
+const decodeSetup = Schema.decodeUnknownExit(RoomSetupRequest);
+const decodeEnd = Schema.decodeUnknownExit(EndSessionRequest);
+
+// The room's setup step for an internal request the worker sent, once its body decodes.
+type RoomSetup = Effect.Effect<
+  void,
+  PackRefused | RoomStoreError,
+  RoomStore | RoomConnections | RoomAlarm
+>;
+
+const setupOf = (action: SetupAction, body: unknown) => {
+  if (action === "end") {
+    return Exit.map(decodeEnd(body), (request): RoomSetup => endSession(request.opening));
+  }
+  if (action === "start") {
+    return Exit.map(decodeSetup(body), (request): RoomSetup => startSession(request));
+  }
+  return Exit.map(decodeSetup(body), (request): RoomSetup => loadPack(request));
+};
+
+// A client asks for the room's protocol with `?v=2`; anything else, or nothing, is protocol 1.
+const protocolVersionOf = (url: URL) => {
+  const asked = Number(url.searchParams.get("v"));
+  return Number.isInteger(asked) && asked > FIRST_PROTOCOL_VERSION ? asked : FIRST_PROTOCOL_VERSION;
+};
+
 const openingFor = (room: Room): RoomOpening => ({ mode: room.mode, settings: room.settings });
 
+// A room plays games of different sizes: it seats no more than the game on the table does.
 const admissionRequestFor = (room: Room) => ({
   ownerId: room.createdBy,
   roomStatus: room.status,
-  maxPlayers: room.maxPlayers,
+  maxPlayers: Math.min(room.maxPlayers, rulebookFor(room.mode).players.max),
 });
 
 export class RoomDO extends DurableObject {
@@ -116,6 +155,7 @@ export class RoomDO extends DurableObject {
       {
         viewer: viewerOf(attachment.value),
         connectionId: attachment.value.connectionId,
+        version: versionOf(attachment.value),
         send: (message: string) => socket.send(message),
       },
     ];
@@ -128,7 +168,7 @@ export class RoomDO extends DurableObject {
     if (revocation) return this.#revokeDisplay(request, decodeURIComponent(revocation[1]!));
 
     const setup = ROOM_SETUP_PATH.exec(url.pathname);
-    if (setup) return this.#setUpRoom(request, setup[1] === "switch");
+    if (setup) return this.#setUpRoom(request, setup[1] as SetupAction);
 
     if (url.pathname === HOST_STEP_PATH) return this.#takeHostStep(request);
 
@@ -155,7 +195,8 @@ export class RoomDO extends DurableObject {
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    attach(server, { _tag: "Player", userId: user.id, connectionId: crypto.randomUUID() });
+    const version = protocolVersionOf(url);
+    attach(server, { _tag: "Player", userId: user.id, connectionId: crypto.randomUUID(), version });
     this.ctx.acceptWebSocket(server);
 
     const arrival = { playerId: user.id, name: user.name, ...admissionRequestFor(room) };
@@ -188,19 +229,25 @@ export class RoomDO extends DurableObject {
 
   // Browsers cannot set headers on a WebSocket handshake, so the display's id and token come in
   // the query string, like the player's token.
+  // A paired TV names itself and its token; a screen opened with the room's code alone (the one
+  // code a room has) is let in too: displays see only what the room's TV shows.
   async #acceptDisplay(url: URL, room: Room): Promise<Response> {
-    const displayId = url.searchParams.get("displayId") ?? "";
-    const token = url.searchParams.get("token") ?? "";
-    const authorized = await this.#authorizeDisplay(room.code, displayId, token);
-    if (!authorized) return new Response("Display not paired to this room", { status: 403 });
+    const pairedId = url.searchParams.get("displayId");
+    const displayId = pairedId ?? `${CODE_DISPLAY_PREFIX}${crypto.randomUUID()}`;
+    if (pairedId !== null) {
+      const token = url.searchParams.get("token") ?? "";
+      const authorized = await this.#authorizeDisplay(room.code, pairedId, token);
+      if (!authorized) return new Response("Display not paired to this room", { status: 403 });
+    }
 
-    const exit = await this.#runtime.runPromiseExit(connectDisplay(openingFor(room)));
+    const version = protocolVersionOf(url);
+    const exit = await this.#runtime.runPromiseExit(connectDisplay(openingFor(room), version));
     if (Exit.isFailure(exit)) return new Response(Cause.pretty(exit.cause), { status: 500 });
 
     const [client, server] = Object.values(new WebSocketPair());
-    attach(server, { _tag: "Display", displayId, connectionId: crypto.randomUUID() });
+    attach(server, { _tag: "Display", displayId, connectionId: crypto.randomUUID(), version });
     this.ctx.acceptWebSocket(server);
-    server.send(exit.value);
+    for (const message of exit.value) server.send(message);
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -227,15 +274,14 @@ export class RoomDO extends DurableObject {
     return new Response(null, { status: 204 });
   }
 
-  async #setUpRoom(request: Request, switching: boolean): Promise<Response> {
+  async #setUpRoom(request: Request, action: SetupAction): Promise<Response> {
     if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
     const body = await request.json().catch(() => null);
-    const decoded = Schema.decodeUnknownExit(RoomSetupRequest)(body);
-    if (Exit.isFailure(decoded)) {
-      return Response.json({ message: Cause.pretty(decoded.cause) }, { status: BAD_REQUEST });
+    const run = setupOf(action, body);
+    if (Exit.isFailure(run)) {
+      return Response.json({ message: Cause.pretty(run.cause) }, { status: BAD_REQUEST });
     }
-    const run = switching ? switchGame(decoded.value) : loadPack(decoded.value);
-    const exit = await this.#runtime.runPromiseExit(run);
+    const exit = await this.#runtime.runPromiseExit(run.value);
     if (Exit.isSuccess(exit)) return new Response(null, { status: NO_CONTENT });
     const refused = Cause.findErrorOption(exit.cause);
     if (Option.isSome(refused) && refused.value._tag === "PackRefused") {
@@ -386,7 +432,10 @@ export class RoomDO extends DurableObject {
     const fired = Exit.isSuccess(exit) ? exit.value : 0;
     if (fired > 0) return;
     if (this.#sockets().length === 0) {
-      await this.ctx.storage.deleteAll();
+      const wipe = Effect.promise(() => this.ctx.storage.deleteAll());
+      const forgot = await this.#runtime.runPromiseExit(forgetGames(wipe));
+      if (Exit.isFailure(forgot))
+        console.error("Forgetting idle games failed:", Cause.pretty(forgot.cause));
       return;
     }
     this.ctx.storage.setAlarm(Date.now() + IDLE_TIMEOUT_MS);

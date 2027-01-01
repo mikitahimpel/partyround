@@ -79,22 +79,31 @@ describe("room sessions", () => {
       }),
     ));
 
-  it("follows a game night through the room: each game a session, each pack on its game", () =>
+  it("keeps a game night's games as sessions, each with its pack and its place", () =>
     run(
       Effect.gen(function* () {
         const rooms = yield* RoomService;
         const sessions = yield* SessionService;
-        const room = yield* createQuizRoom;
-        yield* rooms.update(room.code, { plan: playing(0) });
-        yield* rooms.update(room.code, { settings: { maxPlayers: 8, pack: quizPack } });
-        yield* rooms.update(room.code, { plan: playing(1), mode: "who-am-i" });
-        yield* rooms.update(room.code, { settings: { maxPlayers: 8, pack: rolesPack } });
+        const created = yield* rooms.create({
+          name: "Friday",
+          mode: "quiz",
+          settings: { maxPlayers: 8 },
+          createdBy: owner.id,
+          nightIndex: 0,
+        });
+        const room = yield* rooms.update(created.code, { plan: playing(0) });
+        yield* sessions.loadPack(room, { pack: quizPack });
+        yield* sessions.start(room, {
+          gameId: "who-am-i",
+          pack: { pack: rolesPack },
+          nightIndex: 1,
+        });
         // The night's third game is a quiz again, with another pack: still a game of its own.
-        const third = yield* rooms.update(room.code, { plan: playing(2), mode: "quiz" });
+        yield* sessions.start(room, { gameId: "quiz", nightIndex: 2 });
 
-        const history = yield* sessions.history(third);
+        const history = yield* sessions.history(room);
         expect(history.map(summary)).toEqual([
-          { gameId: "quiz", position: 0, nightIndex: undefined },
+          { gameId: "quiz", position: 0, nightIndex: 0 },
           { gameId: "who-am-i", position: 1, nightIndex: 1 },
           { gameId: "quiz", position: 2, nightIndex: 2 },
         ]);
@@ -108,7 +117,7 @@ describe("room sessions", () => {
           false,
           true,
         ]);
-        expect((yield* sessions.current(third)).position).toBe(2);
+        expect((yield* rooms.getByCode(room.code)).mode).toBe("quiz");
       }),
     ));
 

@@ -83,15 +83,32 @@ describe("display connections", () => {
   it("answers a connecting display with a snapshot and gives it no seat", async () => {
     const host = makeRoomHost([], [TV]);
     const program = Effect.gen(function* () {
-      const snapshot = yield* connectDisplay(opening);
-      return { snapshot: JSON.parse(snapshot), seats: yield* seatCount };
+      const messages = yield* connectDisplay(opening, 1);
+      return { messages: messages.map((message) => JSON.parse(message)), seats: yield* seatCount };
     });
-    const { snapshot, seats } = await runIn(host.layer, program);
-    expect(snapshot).toEqual({
-      _tag: "Snapshot",
-      view: { room: { _tag: "Lobby", seats: [] }, timerEndsAt: null },
-    });
+    const { messages, seats } = await runIn(host.layer, program);
+    expect(messages).toEqual([
+      { _tag: "Snapshot", view: { room: { _tag: "Lobby", seats: [] }, timerEndsAt: null } },
+    ]);
     expect(seats).toBe(0);
+  });
+
+  it("answers a display of protocol 2 with the room beside the game's snapshot", async () => {
+    const host = makeRoomHost(["ana"], [TV]);
+    const messages = await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* arrive("ana");
+        return yield* connectDisplay(opening, 2);
+      }),
+    );
+    expect(messages.map((message) => JSON.parse(message)._tag)).toEqual(["Snapshot", "Room"]);
+    expect(JSON.parse(messages[1]!)).toMatchObject({
+      room: {
+        members: [{ playerId: "ana", role: "host", presence: "online" }],
+        game: { gameId: "who-am-i", phase: "Lobby" },
+      },
+    });
   });
 
   it("encodes the revocation notice", () => {

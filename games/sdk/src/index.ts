@@ -12,6 +12,7 @@ export * from "./room/admission";
 export * from "./room/room-event";
 export * from "./room/room-input";
 export * from "./room/room-machine";
+export * from "./room/room-meta";
 export * from "./room/room-state";
 export * from "./room/room-step";
 export * from "./room/room-view";

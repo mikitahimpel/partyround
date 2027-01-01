@@ -8,4 +8,5 @@ export {
   type PackPicturesShape,
   type PackServiceShape,
   type RoomPlanServiceShape,
+  type SessionRequest,
 } from "./library-services";

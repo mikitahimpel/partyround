@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { START_COUNTDOWN_MS } from "@partyround/game-sdk";
 import { builtInSet } from "@partyround/game-board";
 import { makeRoomHost, room, runIn } from "./room-host.test-support";
-import { loadPack, switchGame } from "./room-setup";
+import { endSession, loadPack, startSession } from "./room-setup";
 import { RoomStore } from "./room-store";
 import { connect, fireDueTimers, receive } from "./ws-handler";
 
@@ -105,7 +105,7 @@ describe("Room setup from a pack", () => {
       Effect.gen(function* () {
         yield* seatEveryone;
         yield* startGame;
-        yield* switchGame({ opening: { ...opening, mode: "board" }, pack: boardPack });
+        yield* startSession({ opening: { ...opening, mode: "board" }, pack: boardPack });
         const lobby = yield* storedRoom;
         for (const player of PLAYERS) yield* send(player, roomCommand("Ready"));
         yield* startGame;
@@ -134,7 +134,7 @@ describe("Room setup from a pack", () => {
       Effect.gen(function* () {
         yield* seatEveryone;
         yield* startGame;
-        yield* switchGame({ opening, pack: rolesPack, move: { leaving: 0, entering: 1 } });
+        yield* startSession({ opening, pack: rolesPack, move: { leaving: 0, entering: 1 } });
       }),
     );
     expect(host.outbox.get("ben")).not.toContainEqual({ _tag: "Switched", mode: "who-am-i" });
@@ -152,11 +152,11 @@ describe("Room setup from a pack", () => {
         yield* loadPack({ opening, pack: rolesPack });
         yield* startGame;
         const playing = (yield* storedRoom).record.room;
-        yield* switchGame({ ...toBoard, move: { leaving: 0, entering: 1 } });
+        yield* startSession({ ...toBoard, move: { leaving: 0, entering: 1 } });
         const away = yield* storedRoom;
-        yield* switchGame({ ...backToRoles, move: { leaving: 1, entering: 0 } });
+        yield* startSession({ ...backToRoles, move: { leaving: 1, entering: 0 } });
         const back = yield* storedRoom;
-        yield* switchGame({ ...toBoard, move: { leaving: 0, entering: 1 } });
+        yield* startSession({ ...toBoard, move: { leaving: 0, entering: 1 } });
         const boardAgain = yield* storedRoom;
         return { playing, away, back, boardAgain };
       }),
@@ -166,5 +166,87 @@ describe("Room setup from a pack", () => {
     expect(result.back.record.room).toEqual(result.playing);
     expect(result.boardAgain.record.room._tag).toBe("Lobby");
     expect(host.outbox.get("ben")).toContainEqual({ _tag: "Switched", mode: "who-am-i" });
+  });
+});
+
+const quizPack = (question: string) =>
+  ({
+    gameId: "quiz",
+    content: {
+      questions: [
+        {
+          id: "q1",
+          question,
+          controlType: "text-input",
+          options: [],
+          correctAnswers: ["Paris"],
+          difficulty: "easy",
+        },
+      ],
+    },
+  }) as const;
+
+const openingOf = (mode: "quiz" | "who-am-i" | "board") => ({ ...opening, mode });
+
+const tableNow = Effect.map(storedRoom, (stored) => ({
+  game: stored.definition.id,
+  phase: stored.record.room._tag,
+  seats: stored.record.room.seats.map((seat) => seat.playerId),
+}));
+
+describe("Room sessions", () => {
+  it("plays quiz, who am I, board and quiz again in one room, the table seated", async () => {
+    const host = makeRoomHost(PLAYERS, ["tv"]);
+    const visits = await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        const quiz = openingOf("quiz");
+        for (const player of PLAYERS) {
+          yield* connect(quiz, { playerId: player, name: player.toUpperCase(), ...admission });
+        }
+        yield* startSession({ opening: quiz, pack: quizPack("Capital of France?") });
+        const steps = [yield* tableNow];
+        yield* startSession({ opening: openingOf("who-am-i"), pack: rolesPack });
+        steps.push(yield* tableNow);
+        yield* startSession({ opening: openingOf("board"), pack: boardPack });
+        for (const player of PLAYERS) yield* send(player, roomCommand("Ready"));
+        yield* startGame;
+        steps.push(yield* tableNow);
+        yield* startSession({ opening: quiz, pack: quizPack("Capital of Italy?") });
+        steps.push(yield* tableNow);
+        return steps;
+      }),
+    );
+    expect(visits).toEqual([
+      { game: "quiz", phase: "Lobby", seats: [...PLAYERS] },
+      { game: "who-am-i", phase: "Lobby", seats: [...PLAYERS] },
+      { game: "board", phase: "Playing", seats: [...PLAYERS] },
+      { game: "quiz", phase: "Lobby", seats: [...PLAYERS] },
+    ]);
+    for (const mode of ["who-am-i", "board", "quiz"]) {
+      expect(host.outbox.get("ben")).toContainEqual({ _tag: "Switched", mode });
+      expect(host.outbox.get("tv")).toContainEqual({ _tag: "Switched", mode });
+    }
+  });
+
+  it("ends the game on the table into its lobby, the table seated and no pack waiting", async () => {
+    const host = makeRoomHost(PLAYERS, ["tv"]);
+    const ended = await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* seatEveryone;
+        yield* loadPack({ opening, pack: rolesPack });
+        yield* startGame;
+        yield* endSession(opening);
+        return yield* storedRoom;
+      }),
+    );
+    expect(ended.definition.id).toBe("who-am-i");
+    expect(ended.record.room._tag).toBe("Lobby");
+    expect(ended.record.room.seats.map((seat) => seat.playerId)).toEqual([...PLAYERS]);
+    expect(ended.record.setup).toBeUndefined();
+    expect(ended.record.timers).toEqual([]);
+    expect(host.outbox.get("ben")).not.toContainEqual({ _tag: "Switched", mode: "who-am-i" });
+    expect(host.lastSnapshot("ben")?.room).toMatchObject({ _tag: "Lobby" });
   });
 });
