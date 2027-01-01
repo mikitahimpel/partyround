@@ -1,5 +1,5 @@
 import { Data, type Option } from "effect";
-import type { RoomEvent, RoomState, ServerMessage } from "@partyround/game-sdk";
+import type { RoomEvent, RoomLobbyView, RoomState, ServerMessage } from "@partyround/game-sdk";
 import type { RoomPack } from "@partyround/schema";
 import type { ConnectionState } from "../connection/connection-state";
 import { LinkInput } from "../socket/link-input";
@@ -32,4 +32,6 @@ export interface SessionState<View, Event> {
   // The pack the host loaded while this session was open; the room's record names the one
   // loaded before it.
   readonly loadedPack: Option.Option<RoomPack>;
+  // The room beside its games (members, scores, topics), once it first told this session.
+  readonly lobby: Option.Option<RoomLobbyView>;
 }

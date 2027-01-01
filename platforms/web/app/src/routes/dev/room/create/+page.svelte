@@ -8,7 +8,7 @@
 
 <!-- The /app/room/create screen without the sign-in gate; launching needs the API. -->
 <div class="preview-shell">
-  <RoomCreateScreen initialName="Friday night" initialMode="quiz" />
+  <RoomCreateScreen initialName="Friday night" />
 </div>
 
 <style>

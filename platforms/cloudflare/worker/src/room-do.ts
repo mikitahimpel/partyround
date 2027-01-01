@@ -10,10 +10,16 @@ import { requireAuth } from "./lib/core";
 import { buildWorkerLayer } from "./lib/layers";
 import { DisplayService } from "@partyround/server-display";
 import { recordHostArrival } from "./lib/core/host-arrival";
-import { consumeQuota, RoomService, type AiQuotaState } from "@partyround/server-room-contract";
+import {
+  consumeQuota,
+  RoomService,
+  SessionService,
+  type AiQuotaState,
+} from "@partyround/server-room-contract";
 import type { RoomPhase } from "@partyround/game-sdk";
 import {
   connect,
+  announceChange,
   connectDisplay,
   currentPhase,
   endSession,
@@ -24,11 +30,14 @@ import {
   fireDueTimers,
   forgetGames,
   getAdmission,
+  receiveRoomAction,
   IDLE_TIMEOUT_MS,
   isDisplay,
   readAttachment,
   receive,
   RoomAlarm,
+  RoomResults,
+  type FinalScore,
   RoomConnections,
   RoomStore,
   PackRefused,
@@ -41,7 +50,7 @@ import {
   type SocketAttachment,
 } from "@partyround/server-room";
 import { EndSessionRequest, RoomSetupRequest } from "@partyround/server-room-contract";
-import { HOST_STEP_PATH } from "./lib/platform/room/room-gateway";
+import { ANNOUNCE_PATH, HOST_STEP_PATH } from "./lib/platform/room/room-gateway";
 import { runWithLayer } from "./lib/run-effect";
 import { statusToSave, statusWhenEmptied } from "./lib/platform/room/room-status";
 
@@ -100,7 +109,7 @@ const decodeEnd = Schema.decodeUnknownExit(EndSessionRequest);
 type RoomSetup = Effect.Effect<
   void,
   PackRefused | RoomStoreError,
-  RoomStore | RoomConnections | RoomAlarm
+  RoomStore | RoomConnections | RoomAlarm | RoomResults
 >;
 
 const setupOf = (action: SetupAction, body: unknown) => {
@@ -130,7 +139,10 @@ const admissionRequestFor = (room: Room) => ({
 
 export class RoomDO extends DurableObject {
   readonly #env: Env;
-  readonly #runtime: ManagedRuntime.ManagedRuntime<RoomStore | RoomConnections | RoomAlarm, never>;
+  readonly #runtime: ManagedRuntime.ManagedRuntime<
+    RoomStore | RoomConnections | RoomAlarm | RoomResults,
+    never
+  >;
   // The phase last written to the room's row, so only a change of phase reaches the database.
   #syncedPhase: RoomPhase | undefined;
 
@@ -150,7 +162,12 @@ export class RoomDO extends DurableObject {
     const alarm = Layer.succeed(RoomAlarm, {
       scheduleAt: (at: number) => void this.ctx.storage.setAlarm(at),
     });
-    return Layer.mergeAll(RoomStore.layer.pipe(Layer.provide(sql)), connections, alarm).pipe(
+    const results = Layer.succeed(RoomResults, {
+      record: (scores: ReadonlyArray<FinalScore>) =>
+        Effect.promise(() => this.#recordScores(scores)),
+    });
+    const store = RoomStore.layer.pipe(Layer.provide(sql));
+    return Layer.mergeAll(store, connections, alarm, results).pipe(
       Layer.provideMerge(SyncSchedulerLive),
     );
   }
@@ -182,6 +199,8 @@ export class RoomDO extends DurableObject {
     if (setup) return this.#setUpRoom(request, setup[1] as SetupAction);
 
     if (url.pathname === HOST_STEP_PATH) return this.#takeHostStep(request);
+
+    if (url.pathname === ANNOUNCE_PATH) return this.#announceChange(request);
 
     if (url.pathname.startsWith("/internal/ai-quota/")) {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -336,6 +355,14 @@ export class RoomDO extends DurableObject {
     });
   }
 
+  // The worker changed the room outside it (its queue); its clients of protocol 2 hear so.
+  async #announceChange(request: Request): Promise<Response> {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const exit = await this.#runtime.runPromiseExit(announceChange);
+    if (Exit.isSuccess(exit)) return new Response(null, { status: NO_CONTENT });
+    return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
+  }
+
   async #admission(room: Room): Promise<Response> {
     const exit = await this.#runtime.runPromiseExit(
       getAdmission(openingFor(room), admissionRequestFor(room)),
@@ -351,6 +378,26 @@ export class RoomDO extends DurableObject {
     const roomCode = match?.[1] ? decodeURIComponent(match[1]) : null;
     if (!roomCode) return new Response("Not Found", { status: 404 });
     return this.#roomByCode(roomCode);
+  }
+
+  // A finished game's scores go to the room's current session in D1. A failure leaves the
+  // room's own record of them, so it is reported and the game goes on.
+  async #recordScores(scores: ReadonlyArray<FinalScore>): Promise<void> {
+    const code = await this.ctx.storage.get<string>(ROOM_CODE_KEY);
+    if (code === undefined) return;
+    const record = Effect.gen(function* () {
+      const room = yield* RoomService.use((rooms) => rooms.getByCode(code));
+      yield* SessionService.use((sessions) => sessions.recordScores(room, scores));
+    });
+    const exit = await Effect.runPromiseExit(
+      record.pipe(
+        Effect.provide(buildWorkerLayer(this.#env)),
+        Effect.provideService(Scheduler.Scheduler, syncScheduler),
+      ),
+    );
+    if (Exit.isFailure(exit)) {
+      console.error(`Keeping room ${code}'s scores failed:`, Cause.pretty(exit.cause));
+    }
   }
 
   async #roomByCode(roomCode: string): Promise<Room | Response> {
@@ -461,7 +508,11 @@ export class RoomDO extends DurableObject {
     const attachment = attachmentOf(ws);
     if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
 
-    const exit = await this.#runtime.runPromiseExit(receive(attachment.value.userId, message));
+    const userId = attachment.value.userId;
+    const roomAction = await this.#runtime.runPromiseExit(receiveRoomAction(userId, message));
+    if (Exit.isSuccess(roomAction) && roomAction.value) return;
+
+    const exit = await this.#runtime.runPromiseExit(receive(userId, message));
     if (Exit.isFailure(exit)) {
       console.error("Room message failed:", Cause.pretty(exit.cause));
       return;

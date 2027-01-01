@@ -107,6 +107,32 @@ export const LibraryHandlersLive = HttpApiBuilder.group(PartyRoundApi, "library"
           ),
         ),
       )
+      .handle("queueGame", ({ params, payload }) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
+          ownedRoom(params.code).pipe(
+            Effect.flatMap((room) => plans.queueGame(owner, room, payload)),
+          ),
+        ),
+      )
+      .handle("reorderQueue", ({ params, payload }) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
+          ownedRoom(params.code).pipe(
+            Effect.flatMap((room) => plans.reorderQueue(owner, room, payload.ids)),
+          ),
+        ),
+      )
+      .handle("removeQueued", ({ params }) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
+          ownedRoom(params.code).pipe(
+            Effect.flatMap((room) => plans.removeQueued(owner, room, params.id)),
+          ),
+        ),
+      )
+      .handle("startNext", ({ params }) =>
+        asOwner(GuestRefusal.planNights, (owner) =>
+          ownedRoom(params.code).pipe(Effect.flatMap((room) => plans.startNext(owner, room))),
+        ),
+      )
       .handle("endSession", ({ params }) =>
         asOwner(GuestRefusal.planNights, (owner) =>
           ownedRoom(params.code).pipe(Effect.flatMap((room) => plans.endSession(owner, room))),

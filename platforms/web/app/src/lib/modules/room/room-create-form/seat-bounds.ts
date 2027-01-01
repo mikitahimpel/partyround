@@ -11,6 +11,9 @@ export interface SeatBounds {
 
 const DEFAULT_BOUNDS: SeatBounds = { min: 2, max: 20 };
 
+/** Everyone a room holds, its host among them; each game it plays may take fewer. */
+export const ROOM_SEATS: SeatBounds = DEFAULT_BOUNDS;
+
 const BOUNDS: Readonly<Record<GameModeId, SeatBounds>> = {
   "who-am-i": DEFAULT_BOUNDS,
   quiz: DEFAULT_BOUNDS,

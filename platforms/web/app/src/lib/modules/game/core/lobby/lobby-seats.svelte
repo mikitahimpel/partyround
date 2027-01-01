@@ -13,7 +13,7 @@
 
   let { seats, open }: Props = $props();
 
-  /** A desk fits four capsules in a row, a phone two. */
+  /** A desk fits four seats in a row, a phone two. */
   const WIDE_ROW = 4;
   const PHONE_ROW = 2;
 
@@ -36,8 +36,8 @@
   }
 </script>
 
-<!-- The TV's seat pills: a player's token and name on a raised capsule, an open seat a dim
-     capsule waiting for someone. On a phone the open seats give way to a line, so the table
+<!-- The table: each player a token and a name on the players' card, an open seat an empty
+     token waiting for someone. On a phone the open seats give way to a line, so the table
      stays two rows. -->
 <ul class="seats" style:--wide-columns={wideColumns} style:--phone-columns={phoneColumns}>
   {#each seats as seat (seat._tag === "Player" ? seat.playerId : `open-${seat.index}`)}
@@ -95,10 +95,8 @@
     gap: var(--space-2_5);
     min-width: 0;
     height: var(--space-12);
-    padding: 0 var(--space-4) 0 var(--space-2);
-    background: var(--color-surface-raised);
-    border-radius: var(--pill-radius);
-    box-shadow: var(--card-elevation);
+    /* A player is a line on the players' card, not a card of its own: one surface per level. */
+    padding: 0;
   }
 
   .seat__avatar {
@@ -113,11 +111,9 @@
     height: 100%;
   }
 
-  /* An open seat: the capsule without its player, a quiet ring rather than a dashed outline. */
+  /* An open seat: an empty token where a player will sit. */
   .seat--open {
     display: none;
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--color-fill-hover);
   }
 
   .seat__avatar--open {
@@ -125,7 +121,7 @@
     border-radius: var(--pill-radius);
   }
 
-  /* A badge on the token's corner, cut out of the capsule by a ring of its colour. */
+  /* A badge on the token's corner, cut out of the card by a ring of the card's colour. */
   .seat__check {
     position: absolute;
     right: calc(-1 * var(--space-1));
@@ -137,7 +133,7 @@
     color: var(--color-background);
     background: var(--color-live);
     border-radius: var(--pill-radius);
-    box-shadow: 0 0 0 2.5px var(--color-surface-raised);
+    box-shadow: 0 0 0 2.5px var(--color-surface);
   }
 
   .seat__check :global(svg) {
@@ -155,7 +151,7 @@
     white-space: nowrap;
   }
 
-  /* A phone's capsule only has room for the name; the tick already says who is ready. */
+  /* A phone's seat only has room for the name; the tick already says who is ready. */
   .seat__note {
     display: none;
     flex-shrink: 0;

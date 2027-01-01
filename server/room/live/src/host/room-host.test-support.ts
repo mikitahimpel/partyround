@@ -5,7 +5,13 @@ import { Effect, Layer, Schema } from "effect";
 import { SqliteClient } from "@effect/sql-sqlite-do";
 import { TestClock } from "effect/testing";
 import type { Room } from "@partyround/schema";
-import { RoomAlarm, RoomConnections, Viewer } from "./room-connections";
+import {
+  RoomAlarm,
+  RoomConnections,
+  RoomResults,
+  Viewer,
+  type FinalScore,
+} from "./room-connections";
 import { RoomStore } from "./room-store";
 
 // Adapts node:sqlite to the slice of the Durable Object SqlStorage API the Effect client uses.
@@ -56,13 +62,17 @@ export const makeRoomHost = (
     ],
   });
   const alarm = Layer.succeed(RoomAlarm, { scheduleAt: (at: number) => void alarms.push(at) });
+  const results: Array<ReadonlyArray<FinalScore>> = [];
+  const keptResults = Layer.succeed(RoomResults, {
+    record: (scores) => Effect.sync(() => void results.push(scores)),
+  });
   const store = RoomStore.layer.pipe(Layer.provide(SqliteClient.layer({ db: memorySqlStorage() })));
-  const layer = Layer.mergeAll(store, connections, alarm, TestClock.layer());
+  const layer = Layer.mergeAll(store, connections, alarm, keptResults, TestClock.layer());
   const lastSnapshot = (player: string) =>
     (outbox.get(player) ?? []).findLast(Schema.is(SnapshotShape)) as
       | { readonly room: { readonly _tag: string; readonly game?: unknown } }
       | undefined;
-  return { outbox, alarms, layer, lastSnapshot };
+  return { outbox, alarms, results, layer, lastSnapshot };
 };
 
 const SnapshotShape = Schema.Struct({ _tag: Schema.Literal("Snapshot") });

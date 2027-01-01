@@ -46,6 +46,7 @@ const admissionUrl = (code: string) =>
 const setupUrl = (action: SetupAction) => new URL(`/internal/room-setup/${action}`, ROOM_ORIGIN);
 
 export const HOST_STEP_PATH = "/internal/host-step";
+export const ANNOUNCE_PATH = "/internal/room-announce";
 
 const hostStepUrl = () => new URL(HOST_STEP_PATH, ROOM_ORIGIN);
 
@@ -129,6 +130,15 @@ export const RoomGatewayLive = Layer.effect(
       });
     });
 
+    const announceChange = Effect.fn("RoomGateway.announceChange")(function* (code: string) {
+      const request = new Request(new URL(ANNOUNCE_PATH, ROOM_ORIGIN), { method: "POST" });
+      const response = yield* fetchRoom(code, request);
+      if (response.status === NO_CONTENT) return;
+      return yield* new RoomGatewayError({
+        message: `Room announcement failed with ${response.status}`,
+      });
+    });
+
     const steer = Effect.fn("RoomGateway.steer")(function* (
       code: string,
       hostId: string,
@@ -154,6 +164,7 @@ export const RoomGatewayLive = Layer.effect(
     return RoomGateway.of({
       admission,
       lineup,
+      announceChange,
       revokeDisplay,
       loadPack: (code, request) => setUp(code, "load-pack", request),
       startSession: (code, request) => setUp(code, "start", request),

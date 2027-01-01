@@ -3,7 +3,12 @@
   import { AsyncResult } from "effect/reactivity";
   import { Eye, Sparkles } from "@lucide/svelte";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
-  import { packsAtom, roomAtom, startSessionAtom } from "@partyround/client-session";
+  import {
+    packsAtom,
+    queueGameAtom,
+    roomAtom,
+    startSessionAtom,
+  } from "@partyround/client-session";
   import type { Pack } from "@partyround/protocol-library";
   import type { GameModeId, Room } from "@partyround/schema";
   import { Button } from "@partyround/ui/button";
@@ -23,9 +28,14 @@
   import PackPreviewSheet from "./pack-preview-sheet.svelte";
   import { previewQuestionsOf } from "./ready-packs";
 
-  type Props = { room: Room };
+  type Props = {
+    room: Room;
+    open?: boolean;
+    /** The sheet's own Change button; a card that opens the sheet itself leaves it out. */
+    withTrigger?: boolean;
+  };
 
-  let { room }: Props = $props();
+  let { room, open = $bindable(false), withTrigger = true }: Props = $props();
 
   // Rows a list shows while its packs are still on the way, at the packs' own row height.
   const SKELETON_ROWS = 4;
@@ -39,8 +49,9 @@
 
   const registry = getAtomRegistry();
   const startSession = useAtomAction(startSessionAtom);
+  const queueGame = useAtomAction(queueGameAtom);
+  const busy = $derived(startSession.isRunning || queueGame.isRunning);
 
-  let open = $state(false);
   let newQuizOpen = $state(false);
   let newBoardOpen = $state(false);
   let newRolesOpen = $state(false);
@@ -125,19 +136,36 @@
     registry.refresh(roomAtom(room.code));
     open = false;
   }
+
+  // The game waits its turn at the end of the room's queue instead of starting now.
+  async function addToQueue() {
+    if (packId === null || busy) return;
+    const exit = await queueGame.trigger({
+      params: { code: room.code },
+      payload: { gameId, packId },
+    });
+    if (Exit.isFailure(exit)) {
+      toast.error(causeMessage(exit.cause, m.library_request_failed()));
+      return;
+    }
+    registry.refresh(roomAtom(room.code));
+    open = false;
+  }
 </script>
 
 <!-- The next game, from the lobby: the mode, a new pack made with AI or one from the library,
      and Start. Everyone stays in the room. On a phone the sheet keeps one height whatever the
      list holds: its header, tabs and Start never move, and only the packs scroll. -->
 <Dialog.Root bind:open>
-  <Dialog.Trigger>
-    {#snippet child({ props })}
-      <Button {...props} variant="outline" aria-label={m.next_game_title()}>
-        {m.lobby_setup_change_short()}
-      </Button>
-    {/snippet}
-  </Dialog.Trigger>
+  {#if withTrigger}
+    <Dialog.Trigger>
+      {#snippet child({ props })}
+        <Button {...props} variant="outline" aria-label={m.next_game_title()}>
+          {m.lobby_setup_change_short()}
+        </Button>
+      {/snippet}
+    </Dialog.Trigger>
+  {/if}
   <Dialog.Content size="md" closeLabel={m.ui_close()} class="next-game-sheet">
     <Dialog.Header>
       <Dialog.Title>{m.next_game_title()}</Dialog.Title>
@@ -197,7 +225,10 @@
       {/if}
     </Dialog.Body>
     <Dialog.Footer class="next-game__footer">
-      <Button size="lg" disabled={packId === null || startSession.isRunning} onclick={start}>
+      <Button variant="secondary" size="lg" disabled={packId === null || busy} onclick={addToQueue}>
+        {m.next_game_queue()}
+      </Button>
+      <Button size="lg" disabled={packId === null || busy} onclick={start}>
         {m.next_game_start()}
       </Button>
     </Dialog.Footer>

@@ -21,6 +21,8 @@ export const roomSession = sqliteTable(
     nightIndex: integer("night_index", { mode: "number" }),
     startedAt: integer("started_at", { mode: "number" }).notNull(),
     endedAt: integer("ended_at", { mode: "number" }),
+    // Each player's points once the game finished (`SessionScore[]`).
+    scores: text("scores", { mode: "json" }),
   },
   // Also the index for a room's sessions: room_id leads it.
   (table) => [uniqueIndex("room_session_position").on(table.roomId, table.position)],

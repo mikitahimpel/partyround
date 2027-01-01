@@ -56,6 +56,11 @@ export const loadPackAtom = ApiClient.mutation("library", "loadPack");
 // The room's next game: any mode and pack, the table still seated.
 export const startSessionAtom = ApiClient.mutation("library", "startSession");
 export const nextGameAtom = ApiClient.mutation("library", "nextGame");
+// The room's queue: the games it plays next, in order.
+export const queueGameAtom = ApiClient.mutation("library", "queueGame");
+export const reorderQueueAtom = ApiClient.mutation("library", "reorderQueue");
+export const removeQueuedAtom = ApiClient.mutation("library", "removeQueued");
+export const startNextAtom = ApiClient.mutation("library", "startNext");
 export const previousGameAtom = ApiClient.mutation("library", "previousGame");
 
 export const LIBRARY_KEYS = { packs: PACKS_KEY, nights: NIGHTS_KEY, rooms: ROOMS_KEY } as const;

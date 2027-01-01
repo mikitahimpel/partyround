@@ -1,5 +1,9 @@
-import { Effect, Option, Schema } from "effect";
+import { Effect, Option, Result, Schema } from "effect";
 import {
+  applyTopicAction,
+  RoomActionMessage,
+  topicsOf,
+  withTopics,
   emptyRoomMeta,
   enterGame,
   everyoneAway,
@@ -10,11 +14,12 @@ import {
   RoomMessage,
   ROOM_PROTOCOL_VERSION,
   seatMembers,
+  touchRoom,
   type PlayerScore,
   type RoomMeta,
 } from "@partyround/game-sdk";
 import { bigScreens } from "@partyround/games";
-import { RoomConnections } from "./room-connections";
+import { RoomConnections, RoomResults } from "./room-connections";
 import { RoomStore, type StoredRoom } from "./room-store";
 
 const encodeRoomMessage = Schema.encodeSync(Schema.fromJsonString(RoomMessage));
@@ -72,6 +77,22 @@ export const followTable = Effect.fn("followTable")(function* (stored: StoredRoo
   const next = followGame(seated, tableOf(stored), () => scoresOf(stored));
   if (JSON.stringify(next) === JSON.stringify(meta)) return;
   yield* saveAndAnnounce(next);
+  // followGame keeps the results as they were unless the game has just finished with scores.
+  if (next.results !== seated.results) yield* keepResult(next);
+});
+
+const nameIn = (meta: RoomMeta, playerId: string) =>
+  meta.members.find((member) => member.playerId === playerId)?.name ?? playerId;
+
+const keepResult = Effect.fn("keepResult")(function* (meta: RoomMeta) {
+  const kept = meta.results.at(-1);
+  if (kept === undefined) return;
+  const results = yield* RoomResults;
+  const scores = kept.result.scores.map((score) => ({
+    ...score,
+    name: nameIn(meta, score.playerId),
+  }));
+  yield* results.record(scores);
 });
 
 /** The next game is on the table: a game night names it by its place in the night. */
@@ -115,4 +136,37 @@ export const forgetGames = Effect.fn("forgetGames")(function* (wipe: Effect.Effe
   if (Option.isNone(meta)) return;
   const { game: _forgotten, ...kept } = everyoneAway(meta.value);
   yield* store.saveMeta(kept);
+});
+
+/** Tells clients of protocol 2 that the room changed outside its socket (its queue). */
+export const announceChange = Effect.gen(function* () {
+  yield* saveAndAnnounce(touchRoom(yield* loadMeta));
+});
+
+const decodeRoomAction = Schema.decodeUnknownOption(Schema.fromJsonString(RoomActionMessage));
+
+const isHostOf = (meta: RoomMeta, playerId: string) =>
+  meta.members.some((member) => member.playerId === playerId && member.role === "host");
+
+/**
+ * Takes a player's frame if it is an action on the room itself (its topics) rather than on the
+ * game, and answers whether it was. A refused action changes nothing: the room the player sees
+ * stays as it was.
+ */
+export const receiveRoomAction = Effect.fn("receiveRoomAction")(function* (
+  playerId: string,
+  frame: string,
+) {
+  const decoded = decodeRoomAction(frame);
+  if (Option.isNone(decoded)) return false;
+  const meta = yield* loadMeta;
+  const actor = { playerId, isHost: isHostOf(meta, playerId) };
+  const action = decoded.value.action;
+  const topics = applyTopicAction(topicsOf(meta), actor, action, crypto.randomUUID());
+  if (Result.isFailure(topics)) {
+    yield* Effect.logInfo("Room action refused", topics.failure);
+    return true;
+  }
+  yield* saveAndAnnounce(withTopics(meta, topics.success));
+  return true;
 });

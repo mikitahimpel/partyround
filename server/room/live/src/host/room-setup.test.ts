@@ -6,7 +6,7 @@ import { builtInSet } from "@partyround/game-board";
 import { makeRoomHost, room, runIn } from "./room-host.test-support";
 import { endSession, loadPack, startSession } from "./room-setup";
 import { RoomStore } from "./room-store";
-import { connect, fireDueTimers, receive } from "./ws-handler";
+import { connect, disconnect, fireDueTimers, receive } from "./ws-handler";
 
 const PLAYERS = ["ana", "ben", "cleo"] as const;
 const WHO_AM_I = room({ mode: "who-am-i" });
@@ -248,5 +248,20 @@ describe("Room sessions", () => {
     expect(ended.record.timers).toEqual([]);
     expect(host.outbox.get("ben")).not.toContainEqual({ _tag: "Switched", mode: "who-am-i" });
     expect(host.lastSnapshot("ben")?.room).toMatchObject({ _tag: "Lobby" });
+  });
+
+  it("seats everyone connected in the next game, even a player the last one let go", async () => {
+    const host = makeRoomHost(PLAYERS);
+    const next = await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* seatEveryone;
+        // A socket that closes during the switch takes its player's seat with it.
+        yield* disconnect("cleo");
+        yield* startSession({ opening: openingOf("board"), pack: boardPack });
+        return yield* tableNow;
+      }),
+    );
+    expect(next.seats).toEqual([...PLAYERS]);
   });
 });

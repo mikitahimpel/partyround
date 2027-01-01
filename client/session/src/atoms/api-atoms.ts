@@ -20,6 +20,20 @@ export const roomAtom = keptFamily((code: string) =>
   ),
 );
 
+// Invalidated when a game of the room finishes, so its played games and scores reload.
+export const ROOM_SESSIONS_KEY = "room-sessions";
+
+/** The games a room played, first to last, each with its scores once it finished. */
+export const roomSessionsAtom = keptFamily((code: string) =>
+  forViewer(
+    ApiClient.query("rooms", "sessions", {
+      params: { code },
+      reactivityKeys: [ROOMS_KEY, ROOM_SESSIONS_KEY],
+      ...keptQuery,
+    }),
+  ),
+);
+
 /** Whether a code is a TV's pairing code: the join page's answer to a code that is no room's. */
 export const pairingCodeCheckAtom = keptFamily((code: string) =>
   ApiClient.query("displays", "isPairingCode", { params: { code }, ...keptQuery }),

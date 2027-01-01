@@ -1,7 +1,7 @@
 import { builtInSet } from "@partyround/game-board";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { GameNight, Pack } from "@partyround/protocol-library";
+import { Pack } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
 import { draftOf, emptyDraft, type EditorDraft } from "$lib/modules/library";
 
@@ -103,42 +103,6 @@ const FILLED_PACKS: Readonly<Record<GameModeId, Pack>> = {
   quiz: quizPack,
   "who-am-i": whoAmIPack,
   board: boardPack,
-};
-
-const decodeNight = Schema.decodeUnknownSync(GameNight);
-
-/** A saved night with a quiz and a who-am-i game, for the night builder's preview. */
-export const FIXTURE_NIGHT: GameNight = decodeNight({
-  ...stored("n1"),
-  title: "Friday warm-up",
-  scheduledFor: FIXTURE_TIME,
-  notes: "Snacks at seven; the quiz first while people arrive.",
-  rounds: [
-    { gameId: "quiz", packId: "p-quiz" },
-    { gameId: "who-am-i", packId: "p-whoami" },
-  ],
-});
-
-const FIXTURE_NIGHTS: ReadonlyArray<GameNight> = [
-  FIXTURE_NIGHT,
-  decodeNight({
-    ...stored("n2"),
-    title: "Word night",
-    rounds: [
-      { gameId: "board", packId: "p-board" },
-      { gameId: "quiz", packId: "p-quiz" },
-      { gameId: "board", packId: "p-board" },
-    ],
-  }),
-];
-
-export type NightsResult = AsyncResult.AsyncResult<ReadonlyArray<GameNight>, unknown>;
-
-export const NIGHT_LIST_STATES: Readonly<Record<string, NightsResult>> = {
-  loading: AsyncResult.initial(true),
-  error: AsyncResult.fail("Network error"),
-  empty: AsyncResult.success([]),
-  filled: AsyncResult.success(FIXTURE_NIGHTS),
 };
 
 export const FIXTURE_PACK_LIST = FIXTURE_PACKS;
