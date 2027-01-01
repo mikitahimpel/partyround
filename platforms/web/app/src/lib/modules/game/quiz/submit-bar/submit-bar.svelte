@@ -28,6 +28,8 @@
   }: Props = $props();
 
   const several = $derived(answerCount > 1);
+  // No space may stand before the closing quote.
+  const quoted = $derived(answerLabel?.trimEnd());
   const confirmation = $derived.by(() => {
     if (doneTitle) return doneTitle;
     if (several) return m.game_quiz_submitted_count({ count: answerCount });
@@ -70,13 +72,13 @@
     >
       {#if canSubmit && several}
         {m.game_quiz_submit_count({ count: answerCount })}
-      {:else if canSubmit && answerLabel}
+      {:else if canSubmit && quoted}
         <!-- The answer's name shortens inside its quotes, so the quotes always close. -->
         <span class="submit-bar__send">
           {m.game_quiz_submit_send()}
           <span class="submit-bar__quoted"
-            >{m.game_quiz_quote_open()}<span class="submit-bar__answer" title={answerLabel}
-              >{answerLabel}</span
+            >{m.game_quiz_quote_open()}<span class="submit-bar__answer" title={quoted}
+              >{quoted}</span
             >{m.game_quiz_quote_close()}</span
           >
         </span>

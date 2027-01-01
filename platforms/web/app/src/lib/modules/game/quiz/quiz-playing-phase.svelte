@@ -63,7 +63,7 @@
         : [displaySelectedOption].filter((id) => id !== null);
     const labels = currentQuestion.options
       .filter((option) => ids.includes(option.id))
-      .map((option) => option.label);
+      .map((option) => option.label.trim());
     return labels.length > 0 ? labels.join(", ") : undefined;
   });
   const waitingCount = $derived(Math.max(0, totalPlayers - answeredCount));
