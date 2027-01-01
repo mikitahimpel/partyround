@@ -45,15 +45,20 @@
 
 <div class="room-band" aria-label={statusLabel}>
   <BackButton href={backHref} label={backLabel} />
-  {#if mark}
-    <Mark name={mark} size="var(--room-band-mark)" />
-  {:else if markPending}
-    <Skeleton
-      width="var(--room-band-mark)"
-      height="var(--room-band-mark)"
-      radius="var(--control-radius)"
-    />
-  {/if}
+  <!-- On a phone the room's signal is a dot on its game's mark; the badge's word stays for
+       screen readers. -->
+  <span class="room-band__mark">
+    {#if mark}
+      <Mark name={mark} size="var(--room-band-mark)" />
+    {:else if markPending}
+      <Skeleton
+        width="var(--room-band-mark)"
+        height="var(--room-band-mark)"
+        radius="var(--control-radius)"
+      />
+    {/if}
+    <span class="room-band__dot" data-signal={signal} aria-hidden="true"></span>
+  </span>
   <div class="room-band__text">
     <h1 class="room-band__name" title={name}>{name}</h1>
     <p class="room-band__meta">
@@ -206,7 +211,68 @@
     line-height: var(--text-callout--line-height);
   }
 
+  .room-band__mark {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+  }
+
+  .room-band__dot {
+    display: none;
+  }
+
+  /* A phone's room bar: one 52px line under the status bar, the app's own bar hidden. The name
+     takes up to two lines beside the mark; the signal is a dot on the mark, not a control. */
   @media (max-width: 639px) {
+    .room-band {
+      --room-band-mark: var(--space-7);
+      min-height: var(--room-bar-height);
+      padding-block: var(--space-1);
+    }
+
+    .room-band__dot {
+      position: absolute;
+      right: calc(-1 * var(--space-0_5));
+      bottom: calc(-1 * var(--space-0_5));
+      display: block;
+      width: var(--space-2_5);
+      height: var(--space-2_5);
+      border-radius: var(--pill-radius);
+      background: var(--color-foreground-subtle);
+      box-shadow: 0 0 0 var(--space-0_5) var(--color-background);
+    }
+
+    .room-band__dot[data-signal="live"] {
+      background: var(--color-success);
+    }
+
+    .room-band__dot[data-signal="reconnecting"] {
+      background: var(--color-warning);
+    }
+
+    .room-band__dot[data-signal="offline"] {
+      background: var(--color-danger);
+    }
+
+    /* The badge keeps its word for screen readers and takes no room. */
+    .room-band__controls > :global(.room-band__signal) {
+      position: absolute;
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+
+    /* Two lines of the name fit the bar's height. */
+    .room-band__name {
+      font-size: var(--text-base);
+      line-height: var(--space-5);
+      text-wrap: balance;
+    }
+
+    /* The mark says the game; the name gets the bar's height. */
+    .room-band__meta {
+      display: none;
+    }
+
     .room-band__text {
       flex-direction: column;
       align-items: flex-start;
