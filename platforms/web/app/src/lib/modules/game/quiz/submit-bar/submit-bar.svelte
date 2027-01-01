@@ -1,5 +1,6 @@
 <script lang="ts">
   import Check from "@lucide/svelte/icons/check";
+  import { ActionBar } from "@partyround/ui/action-bar";
   import { Button } from "@partyround/ui/button";
   import * as m from "$lib/paraglide/messages";
 
@@ -23,36 +24,36 @@
   }: Props = $props();
 </script>
 
-{#if submitted}
-  <div class="submit-bar submit-bar--done" role="status">
-    <span class="submit-bar__icon" aria-hidden="true"><Check strokeWidth={2.5} /></span>
-    <span class="submit-bar__copy">
-      <strong>{doneTitle}</strong>
-      <span>{progressLabel}</span>
-    </span>
-  </div>
-{:else}
-  <div class="submit-bar">
-    <p id="quiz-submit-hint" class="submit-bar__hint" aria-live="polite">{hint}</p>
+<!-- The answer's step: on a phone a bar docked to the screen's foot, on a wider screen in the
+     flow under the question. Before the answer is in, what is missing and the button; after, the
+     confirmation alone. -->
+<ActionBar label={m.game_quiz_playing_submit_answer()} class="submit-bar">
+  {#snippet secondary()}
+    {#if submitted}
+      <div class="submit-bar__done" role="status">
+        <span class="submit-bar__icon" aria-hidden="true"><Check strokeWidth={2.5} /></span>
+        <span class="submit-bar__copy">
+          <strong>{doneTitle}</strong>
+          <span>{progressLabel}</span>
+        </span>
+      </div>
+    {:else}
+      <p id="quiz-submit-hint" class="submit-bar__hint" aria-live="polite">{hint}</p>
+    {/if}
+  {/snippet}
+  {#if !submitted}
     <Button
       size="lg"
-      class="submit-bar__button"
       disabled={!canSubmit}
       aria-describedby="quiz-submit-hint"
       onclick={onSubmit}
     >
       {m.game_quiz_playing_submit_answer()}
     </Button>
-  </div>
-{/if}
+  {/if}
+</ActionBar>
 
 <style>
-  .submit-bar {
-    display: grid;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
   .submit-bar__hint {
     margin: 0;
     color: var(--color-foreground-muted);
@@ -60,13 +61,12 @@
     line-height: var(--text-callout--line-height);
   }
 
-  .submit-bar :global(.submit-bar__button) {
-    width: 100%;
-  }
-
-  .submit-bar--done {
+  .submit-bar__done {
+    display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    animation: submit-bar-in var(--duration-base) var(--ease-out);
+    align-items: center;
+    gap: var(--space-3);
+    animation: submit-bar-in var(--duration-base) var(--ease-out) backwards;
   }
 
   .submit-bar__icon {
@@ -87,6 +87,7 @@
   .submit-bar__copy {
     display: grid;
     gap: var(--space-0_5);
+    min-width: 0;
     color: var(--color-foreground-muted);
     font-size: var(--text-callout);
     line-height: var(--text-callout--line-height);
@@ -100,22 +101,21 @@
     line-height: var(--text-body--line-height);
   }
 
-  @media (min-width: 1024px) {
-    .submit-bar:not(.submit-bar--done) {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--space-4);
-    }
-
-    .submit-bar :global(.submit-bar__button) {
-      width: auto;
-      min-width: 12rem;
-    }
+  /* The hint and the confirmation take the bar's leading edge and whatever room is left. */
+  :global(.submit-bar .action-bar__secondary) {
+    flex: 1 1 12rem;
+    min-width: 0;
   }
 
   @keyframes submit-bar-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .submit-bar__done {
+      animation: none;
     }
   }
 </style>

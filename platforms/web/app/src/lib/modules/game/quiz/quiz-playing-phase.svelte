@@ -123,7 +123,6 @@
     difficulty={currentQuestion.difficulty}
     points={currentQuestion.points}
     image={currentQuestion.image}
-    footer={isTyped && !isSubmitted ? undefined : submitFooter}
   >
     {#snippet status()}
       <AnswerProgress answered={answeredCount} total={totalPlayers} />
@@ -152,6 +151,8 @@
     {/if}
 
   </QuestionCard>
+  <!-- A typed answer sends from its own field; every other answer has the step bar. -->
+  {#if !isTyped || isSubmitted}{@render submitFooter()}{/if}
 {:else}
   <LoadingState>{m.game_quiz_playing_waiting_questions()}</LoadingState>
 {/if}

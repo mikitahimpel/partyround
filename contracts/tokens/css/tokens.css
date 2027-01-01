@@ -205,6 +205,7 @@
   --shadow-edge: inset 0 1px 0 oklch(1 0 0 / 0.7);
   --shadow-popover: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 12px 32px oklch(0.2 0.01 75 / 0.12), 0 2px 6px oklch(0.2 0.01 75 / 0.06);
   --shadow-dialog: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 24px 64px oklch(0.2 0.01 75 / 0.18), 0 4px 12px oklch(0.2 0.01 75 / 0.08);
+  --shadow-dock: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 -10px 30px -12px oklch(0.2 0.01 75 / 0.22), 0 -1px 3px oklch(0.2 0.01 75 / 0.06);
   --elevation-surface: inset 0 1px 0 0 oklch(1 0 0 / 0.7), 0 1px 2px 0 oklch(0.2 0.01 75 / 0.06), 0 8px 24px -6px oklch(0.2 0.01 75 / 0.1);
   --elevation-raised: inset 0 1px 0 0 oklch(1 0 0 / 0.8), 0 2px 4px 0 oklch(0.2 0.01 75 / 0.06), 0 24px 48px -12px oklch(0.2 0.01 75 / 0.16);
   --elevation-face: inset 0 1px 0 0 oklch(1 0 0 / 0.9), 0 1px 2px 0 oklch(0.2 0.01 75 / 0.1), 0 12px 28px -10px oklch(0.2 0.01 75 / 0.22);
@@ -263,6 +264,7 @@
     --shadow-edge: inset 0 1px 0 oklch(1 0 0 / 0.06);
     --shadow-popover: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 12px 32px oklch(0 0 0 / 0.44), 0 2px 6px oklch(0 0 0 / 0.3);
     --shadow-dialog: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 24px 64px oklch(0 0 0 / 0.52), 0 4px 12px oklch(0 0 0 / 0.32);
+    --shadow-dock: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 -10px 30px -10px oklch(0 0 0 / 0.5), 0 -1px 3px oklch(0 0 0 / 0.3);
     --elevation-surface: inset 0 1px 0 0 oklch(1 0.02 80 / 0.06), 0 1px 2px 0 oklch(0 0 0 / 0.4), 0 8px 24px -6px oklch(0 0 0 / 0.5);
     --elevation-raised: inset 0 1px 0 0 oklch(1 0.02 80 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.4), 0 24px 48px -12px oklch(0 0 0 / 0.65);
     --elevation-face: inset 0 1px 0 0 oklch(1 0 0 / 0.65), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 12px 28px -10px oklch(0 0 0 / 0.6);
@@ -321,6 +323,7 @@
   --shadow-edge: inset 0 1px 0 oklch(1 0 0 / 0.06);
   --shadow-popover: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 12px 32px oklch(0 0 0 / 0.44), 0 2px 6px oklch(0 0 0 / 0.3);
   --shadow-dialog: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 24px 64px oklch(0 0 0 / 0.52), 0 4px 12px oklch(0 0 0 / 0.32);
+  --shadow-dock: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 -10px 30px -10px oklch(0 0 0 / 0.5), 0 -1px 3px oklch(0 0 0 / 0.3);
   --elevation-surface: inset 0 1px 0 0 oklch(1 0.02 80 / 0.06), 0 1px 2px 0 oklch(0 0 0 / 0.4), 0 8px 24px -6px oklch(0 0 0 / 0.5);
   --elevation-raised: inset 0 1px 0 0 oklch(1 0.02 80 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.4), 0 24px 48px -12px oklch(0 0 0 / 0.65);
   --elevation-face: inset 0 1px 0 0 oklch(1 0 0 / 0.65), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 12px 28px -10px oklch(0 0 0 / 0.6);
