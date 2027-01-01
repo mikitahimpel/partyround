@@ -12,14 +12,24 @@
     gameSetupOf,
     loadedPackFor,
     lobbyView,
+    roomSessionsAtom,
     roomViewAtom,
   } from "@partyround/client-session";
+  import { hasGameChosen, type Room } from "@partyround/schema";
+  import { Section } from "@partyround/ui/section";
   import { RoomCommand, type Lineup, type Seat } from "@partyround/game-sdk";
   import { gameFor } from "@partyround/games";
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display/host";
-  import { NextGameDialog } from "$lib/modules/library";
-  import { canShareInvite, copyInvite, roomKeyOf, shareInvite } from "$lib/modules/room";
+  import { NextGameCard, NextGameDialog } from "$lib/modules/library";
+  import {
+    canShareInvite,
+    copyInvite,
+    EveningScoreTable,
+    eveningSummaryOf,
+    roomKeyOf,
+    shareInvite,
+  } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
   import LobbyPhase from "./lobby-phase.svelte";
 
@@ -63,6 +73,16 @@
   );
   const canShare = canShareInvite();
 
+  // A room is a place and its games are sessions: with no game on the table (none chosen yet,
+  // or the last one ended) the lobby offers the next game, and the night's scores so far.
+  const isBetweenGames = (current: Room) =>
+    !hasGameChosen(current) || current.currentSession?.endedAt !== undefined;
+  const noGameOnTable = $derived(room !== null && isBetweenGames(room));
+  const sessions = fromAtom(roomSessionsAtom(code));
+  const summary = $derived(
+    eveningSummaryOf(AsyncResult.isSuccess(sessions.current) ? sessions.current.value : []),
+  );
+
   const { Ready, Unready, Start } = RoomCommand.cases;
 
   function send(command: RoomCommand) {
@@ -88,6 +108,7 @@
   busy={roomAction.isRunning}
   onReady={() => send(view.isReady ? Unready.make({}) : Ready.make({}))}
   onStart={() => send(Start.make({}))}
+  isBetweenGames={noGameOnTable}
 >
   {#snippet inviteActions()}
     <Button size="lg" onclick={invite}>
@@ -111,5 +132,15 @@
   {/snippet}
   {#snippet setupAction()}
     {#if room}<NextGameDialog {room} />{/if}
+  {/snippet}
+  {#snippet betweenGames()}
+    {#if room}
+      <NextGameCard {room} isHost={view.isHost} played={summary.games.length > 0} />
+      {#if summary.games.length > 0}
+        <Section title={m.room_night_scores_title()}>
+          <EveningScoreTable {summary} viewerId={userId} />
+        </Section>
+      {/if}
+    {/if}
   {/snippet}
 </LobbyPhase>

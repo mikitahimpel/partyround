@@ -16,14 +16,18 @@
   import * as m from "$lib/paraglide/messages";
   import NewQuizSheet from "./new-quiz-sheet.svelte";
 
-  type Props = { room: Room };
+  type Props = {
+    room: Room;
+    open?: boolean;
+    /** The sheet's own Change button; a card that opens the sheet itself leaves it out. */
+    withTrigger?: boolean;
+  };
 
-  let { room }: Props = $props();
+  let { room, open = $bindable(false), withTrigger = true }: Props = $props();
 
   const registry = getAtomRegistry();
   const startSession = useAtomAction(startSessionAtom);
 
-  let open = $state(false);
   let newQuizOpen = $state(false);
   // svelte-ignore state_referenced_locally
   let gameId = $state<GameModeId>(room.mode);
@@ -66,13 +70,15 @@
 <!-- The next game, from the lobby: the mode, then a pack from the library or a new quiz, and
      Start. Everyone stays in the room. A bottom sheet on a phone. -->
 <Dialog.Root bind:open>
-  <Dialog.Trigger>
-    {#snippet child({ props })}
-      <Button {...props} variant="outline" aria-label={m.next_game_title()}>
-        {m.lobby_setup_change_short()}
-      </Button>
-    {/snippet}
-  </Dialog.Trigger>
+  {#if withTrigger}
+    <Dialog.Trigger>
+      {#snippet child({ props })}
+        <Button {...props} variant="outline" aria-label={m.next_game_title()}>
+          {m.lobby_setup_change_short()}
+        </Button>
+      {/snippet}
+    </Dialog.Trigger>
+  {/if}
   <Dialog.Content size="md" closeLabel={m.ui_close()}>
     <Dialog.Header>
       <Dialog.Title>{m.next_game_title()}</Dialog.Title>

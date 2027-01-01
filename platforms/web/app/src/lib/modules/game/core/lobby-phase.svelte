@@ -18,6 +18,12 @@
     inviteActions: Snippet;
     /** The host's "Change game setup". */
     setupAction?: Snippet;
+    /**
+     * The room has no game on its table (none chosen yet, or the last one ended): the lobby
+     * shows `betweenGames` (the next game) instead of readying up for one.
+     */
+    isBetweenGames?: boolean;
+    betweenGames?: Snippet;
     onReady: () => void;
     onStart: () => void;
   };
@@ -30,6 +36,8 @@
     busy,
     inviteActions,
     setupAction,
+    isBetweenGames = false,
+    betweenGames,
     onReady,
     onStart,
   }: Props = $props();
@@ -39,14 +47,16 @@
      how it is played under it, and what to do next in the bar along the bottom. -->
 <div class="lobby">
   <LobbyHero {roomCode} {site} {view} actions={inviteActions} />
-  {#if setup}
+  {#if isBetweenGames && betweenGames}
+    {@render betweenGames()}
+  {:else if setup}
     <GameSetupRow {setup} isHost={view.isHost} action={setupAction} />
     <GameGuideRow gameId={setup.gameId} />
   {:else}
     <div class="lobby__setup-slot" aria-hidden="true"></div>
     <div class="lobby__setup-slot" aria-hidden="true"></div>
   {/if}
-  <LobbyActionBar {view} {busy} {onReady} {onStart} />
+  {#if !isBetweenGames}<LobbyActionBar {view} {busy} {onReady} {onStart} />{/if}
 </div>
 
 <style>
