@@ -9,6 +9,7 @@ import {
   stageColors,
   stageEnter,
   StageText,
+  tvSafeArea,
   useSpringTo,
 } from "@partyround/tvos-ui";
 import { Option } from "effect";
@@ -24,10 +25,12 @@ import { tvLinks } from "../state/display-atoms.ts";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
 import { inShowOrder, type Standing, standingOf } from "./room-standing.ts";
 
-// Three cards fill a row between the safe-area sides with room to lift on focus.
-const CARD_WIDTH = 540;
-const CARD_HEIGHT = 300;
 const CARD_GAP = 30;
+const COLUMNS = 3;
+// Three cards fill a row exactly between the safe-area sides, so the grid ends where the
+// header's Settings capsule does.
+const CARD_WIDTH = (1920 - tvSafeArea.horizontal * 2 - CARD_GAP * (COLUMNS - 1)) / COLUMNS;
+const CARD_HEIGHT = 300;
 const MARK_SIZE = 72;
 const STATUS_DOT = 14;
 // tvOS lifts the focused card towards the viewer, as its own shelves do.
@@ -152,12 +155,15 @@ export function LinkedScreen({ owner, rooms }: LinkedScreenProps) {
 const styles = StyleSheet.create({
   layout: { flex: 1, gap: 40 },
   heading: { gap: 16 },
-  scroller: { marginHorizontal: -LIFT_ROOM },
+  // The list scrolls to the screen's bottom edge, so a row below the fold peeks out under it
+  // with its corners rather than being cut flat at the safe-area line.
+  scroller: { marginHorizontal: -LIFT_ROOM, marginBottom: -tvSafeArea.bottom },
   cards: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: CARD_GAP,
-    paddingVertical: LIFT_ROOM,
+    paddingTop: LIFT_ROOM,
+    paddingBottom: LIFT_ROOM + tvSafeArea.bottom,
     paddingHorizontal: LIFT_ROOM,
   },
   // The stage's card: its fill, its corner and its light and shadow, never a border.
