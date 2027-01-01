@@ -12,6 +12,9 @@
     danger: stageColors.danger,
   };
 
+  // Room between the two sides when a long eyebrow meets the wordmark, in canvas pixels.
+  const SIDES_GAP = 32;
+
   let { header }: { header: RoomHeaderModel } = $props();
 </script>
 
@@ -37,9 +40,11 @@
   {/if}
 {/snippet}
 
-<header class="header">
-  {@render side(header.left)}
-  {@render side(header.right)}
+<header class="header" style="gap: {SIDES_GAP}px">
+  <div class={["side", { fixed: header.left._tag === "Brand" }]}>{@render side(header.left)}</div>
+  <div class={["side", "end", { fixed: header.right._tag === "Brand" }]}>
+    {@render side(header.right)}
+  </div>
 </header>
 
 <style>
@@ -54,5 +59,20 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    white-space: nowrap;
+  }
+
+  /* A long room name in the eyebrow gives way on one line; the wordmark does not. */
+  .side {
+    min-width: 0;
+  }
+
+  .end {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .fixed {
+    flex: none;
   }
 </style>

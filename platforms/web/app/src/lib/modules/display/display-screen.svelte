@@ -115,8 +115,10 @@
   });
 
   const exitOf = () => {
-    if (mode._tag === "Demo") return { href: liveUrl, label: m.display_demo_exit() };
-    if (watchRoom !== null) return { href: liveUrl, label: m.display_room_code_exit() };
+    if (mode._tag === "Demo") return { href: liveUrl, label: m.display_demo_exit({}, { locale }) };
+    if (watchRoom !== null) {
+      return { href: liveUrl, label: m.display_room_code_exit({}, { locale }) };
+    }
     return undefined;
   };
   const exit = $derived(exitOf());
@@ -142,6 +144,7 @@
       {looks}
       demoUrl={mode._tag === "Demo" ? null : demoUrl}
       {liveUrl}
+      {watchRoom}
       remote={remote.current}
     />
   </DisplayCanvas>

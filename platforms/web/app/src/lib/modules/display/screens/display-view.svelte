@@ -7,6 +7,7 @@
   } from "@partyround/client-display";
   import ScreenFrame from "../kit/screen-frame.svelte";
   import PairingScreen from "./pairing-screen.svelte";
+  import RoomCodeMissing from "./room-code-missing.svelte";
   import RoomScreen from "./room-screen.svelte";
   import StatusStage from "./status-stage.svelte";
 
@@ -17,9 +18,19 @@
     demoUrl: string | null;
     /** The display's own address, for the pairing screen's room-code field. */
     liveUrl?: string;
+    /** A room this screen was asked to show by its code. */
+    watchRoom?: string | null;
     remote?: HostRemote | null;
   };
-  let { screen, now, looks, demoUrl, liveUrl = "/display", remote = null }: Props = $props();
+  let {
+    screen,
+    now,
+    looks,
+    demoUrl,
+    liveUrl = "/display",
+    watchRoom = null,
+    remote = null,
+  }: Props = $props();
 
   // Pairing and the room draw their own screens; every other moment is a status look.
   const statusOf: (screen: TvScreen) => StatusLook | null = TvScreen.$match({
@@ -37,7 +48,9 @@
   const status = $derived(statusOf(screen));
 </script>
 
-{#if screen._tag === "Pairing"}
+{#if screen._tag === "RoomMissing" && watchRoom !== null}
+  <RoomCodeMissing code={watchRoom} {liveUrl} />
+{:else if screen._tag === "Pairing"}
   <PairingScreen
     code={screen.code}
     pairUrl={screen.pairUrl}

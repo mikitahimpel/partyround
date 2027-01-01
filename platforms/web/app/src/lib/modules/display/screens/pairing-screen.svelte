@@ -8,6 +8,7 @@
   import { stageIn } from "../kit/motion";
   import Prop from "../kit/prop.svelte";
   import QrPlate from "../kit/qr-plate.svelte";
+  import RoomCodeForm from "../kit/room-code-form.svelte";
   import ScreenFrame from "../kit/screen-frame.svelte";
   import StageText from "../kit/stage-text.svelte";
   import RoomHeader from "./room-header.svelte";
@@ -18,16 +19,8 @@
   // The screen's code reads as a label, not the room-code display face.
   const CODE_FONT_SIZE = 64;
   const CODE_TRACKING = 6;
-  // The room-code field, in canvas pixels (one per tvOS point) like every size on this stage;
-  // the site's rem tokens would scale with the browser, not the 1920 canvas.
-  const FIELD_HEIGHT = 64;
-  const FIELD = {
-    gap: 12,
-    labelGap: 10,
-    inputInset: 20,
-    buttonInset: 28,
-    rowGap: 40,
-  } as const;
+  // The room-code field's row sits this far from the QR.
+  const FIELD_ROW_GAP = 40;
 
   type Props = {
     code: string;
@@ -62,42 +55,14 @@
       <StageText role="lead" color={stageColors.textMuted}>
         {m.display_pairing_lead({ host })}
       </StageText>
-      <div class="scan-row" style="gap: {FIELD.rowGap}px">
+      <div class="scan-row" style="gap: {FIELD_ROW_GAP}px">
         <QrPlate value={pairUrl} size={TV_QR_SIZE} label={m.display_pairing_qr_label()} />
           <!-- The other way onto this screen: a room's own code, shown read only, no pairing. -->
-          <form
-            class="room-code"
-            method="get"
-            action={liveUrl}
-            style="gap: {FIELD.labelGap}px"
-          >
-            <label for="display-room-code">
-              <StageText role="body" color={stageColors.text}>{m.display_room_code_label()}</StageText>
-            </label>
-            <div class="room-code__row" style="gap: {FIELD.gap}px">
-              <input
-                id="display-room-code"
-                name="room"
-                autocomplete="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                maxlength="16"
-                placeholder="ABCD"
-                style="background: {stageColors.well}; color: {stageColors.text};
-                  border-radius: {nativeTokens.radius.field}px; height: {FIELD_HEIGHT}px;
-                  padding: 0 {FIELD.inputInset}px"
-              />
-              <button
-                type="submit"
-                style="background: {stageColors.cream}; color: {stageColors.ink};
-                  border-radius: {nativeTokens.radius.capsule}px;
-                  box-shadow: {materialCss('face')}; height: {FIELD_HEIGHT}px;
-                  padding: 0 {FIELD.buttonInset}px"
-              >
-                {m.display_room_code_submit()}
-              </button>
-            </div>
-          </form>
+          <RoomCodeForm
+          {liveUrl}
+          label={m.display_room_code_label()}
+          submit={m.display_room_code_submit()}
+        />
       </div>
     </div>
     <div class="side">
@@ -174,33 +139,6 @@
   .scan-row {
     display: flex;
     align-items: center;
-  }
-
-  /* Beside the QR, as the other way onto this screen: a room's own code, read only. */
-  .room-code {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .room-code__row {
-    display: flex;
-  }
-
-  .room-code input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    font: 700 32px / 1 ui-monospace, monospace;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-  }
-
-  .room-code button {
-    border: 0;
-    font: 700 28px / 1 system-ui, sans-serif;
-    cursor: pointer;
   }
 
   .demo {
