@@ -3,7 +3,7 @@ import { Effect, Option } from "effect";
 import { AiRateLimitError } from "@partyround/server-room-contract";
 import { makeTestApi } from "../../test-support/api-harness";
 import { fakeAiGateway, fakeAiOperations, fakeAiQuota } from "../../test-support/fakes";
-import { otherUser, owner, sampleQuestion } from "../../test-support/fixtures";
+import { lobbyRoom, otherUser, owner, sampleQuestion } from "../../test-support/fixtures";
 
 const quizConfig = {
   primaryTheme: "Capitals",
@@ -85,6 +85,7 @@ describe("POST /rooms/:code/generate-quiz", () => {
       });
       expect(draftQuiz).toHaveBeenCalledWith({
         userId: owner.id,
+        roomId: lobbyRoom.id,
         config: quizConfig,
         locale: "ru",
       });

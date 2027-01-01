@@ -1,5 +1,5 @@
 import { Layer, Option } from "effect";
-import { QuizRepository } from "@partyround/server-ai";
+import { QuestionIndexLive } from "@partyround/server-ai";
 import {
   AccountService,
   ConnectedAppsService,
@@ -53,7 +53,7 @@ const RepositoriesLive = Layer.mergeAll(
   RoomRepository.layer,
   SessionRepository.layer,
   UserRepository.layer,
-  QuizRepository.layer,
+  QuestionIndexLive,
   DisplayRepository.layer,
   OpenRoomRepository.layer,
   PackRepository.layer,

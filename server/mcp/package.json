@@ -16,6 +16,7 @@
     "@partyround/protocol-images": "workspace:*",
     "@partyround/protocol-library": "workspace:*",
     "@partyround/schema": "workspace:*",
+    "@partyround/server-ai-contract": "workspace:*",
     "@partyround/server-images-contract": "workspace:*",
     "@partyround/server-library-contract": "workspace:*",
     "@partyround/server-room-contract": "workspace:*",

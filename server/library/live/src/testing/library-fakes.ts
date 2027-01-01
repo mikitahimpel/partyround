@@ -1,4 +1,5 @@
 import { Effect, Layer } from "effect";
+import { recordingQuestionIndex } from "@partyround/server-ai-contract/testing";
 import type { GameNight, Pack } from "@partyround/protocol-library";
 import { GameNightRepository } from "../game-night-repository";
 import { GameNightServiceLive } from "../game-night-service";
@@ -68,10 +69,11 @@ const plannedIn = (nights: ReadonlyMap<string, GameNight>) => (packId: string) =
   [...nights.values()].some((night) => night.rounds.some((round) => round.packId === packId));
 
 // The real library services over in-memory repositories that share one store, so a pack a night
-// plays is known as planned; rooms, AI and quota come from fakes.
+// plays is known as planned; rooms, AI, quota and the question index come from fakes.
 export const libraryServices = (
   packs: ReadonlyArray<Pack> = [],
   nights: ReadonlyArray<GameNight> = [],
+  questionIndex = recordingQuestionIndex().layer,
 ) => {
   const nightStore = new Map(nights.map((night) => [night.id, night]));
   const core = GameNightServiceLive.pipe(
@@ -81,5 +83,6 @@ export const libraryServices = (
   );
   return Layer.mergeAll(RoomPlanServiceLive, PackGenerator.layer, PackPicturesLive).pipe(
     Layer.provideMerge(core),
+    Layer.provideMerge(questionIndex),
   );
 };

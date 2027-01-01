@@ -112,12 +112,15 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
       const language = LANGUAGE_NAMES[payload.language];
       const shape = shapeWords(payload.board);
       const request = `Make a board ${shape}about ${payload.topic}, written in ${language}.`;
-      const reply = yield* operations.interviewPack({
-        gameId: "board",
-        locale: payload.language,
-        messages: [{ role: "user", text: request }],
-        writeNow: true,
-      });
+      const reply = yield* operations.interviewPack(
+        {
+          gameId: "board",
+          locale: payload.language,
+          messages: [{ role: "user", text: request }],
+          writeNow: true,
+        },
+        { ownerId: userId },
+      );
       if (reply._tag !== "Plan" || reply.plan.gameId !== "board") return yield* nothingUsable;
       return { gameId: "board", content: reply.plan.content } satisfies GeneratedPack;
     });
@@ -150,7 +153,7 @@ export class PackGenerator extends Context.Service<PackGenerator>()("PackGenerat
       }
       const operations = yield* available;
       yield* quota.consume(userId, "pack-interview");
-      return yield* operations.interviewPack(turn);
+      return yield* operations.interviewPack(turn, { ownerId: userId });
     });
 
     return { generate, interview };

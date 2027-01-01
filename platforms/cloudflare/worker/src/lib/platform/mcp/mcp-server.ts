@@ -16,6 +16,8 @@ import {
   mcpLinksFor,
   PackReadToolkit,
   PackReadToolkitLive,
+  QuestionCheckToolkit,
+  QuestionCheckToolkitLive,
   PackWriteToolkit,
   PackWriteToolkitLive,
   PrepareGameNightPrompt,
@@ -51,6 +53,7 @@ const GamesTools = McpServer.toolkit(GamesToolkit).pipe(
 const ReadTools = Layer.mergeAll(
   McpServer.toolkit(PackReadToolkit).pipe(Layer.provide(PackReadToolkitLive)),
   McpServer.toolkit(GameNightReadToolkit).pipe(Layer.provide(GameNightReadToolkitLive)),
+  McpServer.toolkit(QuestionCheckToolkit).pipe(Layer.provide(QuestionCheckToolkitLive)),
 ).pipe(Layer.provide(CanReadLibrary.layer));
 
 const WriteTools = Layer.mergeAll(

@@ -7,7 +7,7 @@ import { WhoAmIPackContent } from "@partyround/game-who-am-i";
 import type { PackInterviewReply, PackInterviewTurn } from "@partyround/protocol-library";
 import type { GameModeId } from "@partyround/schema";
 import { textResponseParts } from "../model";
-import { PackInterviewService } from "./pack-interview";
+import { PackInterviewService, type RepeatGuard } from "./pack-interview";
 
 const words = (prefix: string, count: number) =>
   Array.from({ length: count }, (_, index) => `${prefix}${index}`);
@@ -469,6 +469,64 @@ describe("PackInterviewService", () => {
       );
       expect(specials).toHaveLength(3);
       expect(model.prompts[0]).toContain("write exactly that");
+    }).pipe(Effect.provide(model.layer));
+  });
+});
+
+describe("PackInterviewService with a repeat guard", () => {
+  const PLAYED = "Столицей какой страны является Оттава?";
+  const FRESH = "Столицей какой страны является Канберра?";
+
+  // Flags the question the group has played, whatever else the plan holds.
+  const guard = (checked: Array<ReadonlyArray<string>>): RepeatGuard => ({
+    avoid: { themes: ["Столицы"], answers: ["Канада"] },
+    repeats: (questions) =>
+      Effect.sync(() => {
+        checked.push(questions.map((question) => question.question));
+        return questions.flatMap((question, index) =>
+          question.question === PLAYED
+            ? [{ index, reason: "same-question" as const, repeats: PLAYED }]
+            : [],
+        );
+      }),
+  });
+
+  const sendGuarded = (input: PackInterviewTurn, repeatGuard: RepeatGuard) =>
+    PackInterviewService.use((service) => service.turn(input, repeatGuard));
+
+  it.effect("names what to avoid and makes no second call when nothing repeats", () => {
+    const model = modelAnswering(quizAnswer(FRESH, "Австралия", ["Австралия", "Австрия"]));
+    const checked: Array<ReadonlyArray<string>> = [];
+    return Effect.gen(function* () {
+      const reply = yield* sendGuarded(turn({ locale: "ru" }), guard(checked));
+      expect(contentOf(reply, "quiz", QuizPackContent).questions[0]?.question).toBe(FRESH);
+      expect(model.prompts).toHaveLength(1);
+      expect(model.prompts[0]).toContain("Канада");
+      expect(checked).toEqual([[FRESH]]);
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("sends a repeated question back with the plan, to replace only that one", () => {
+    const model = modelAnswering(
+      quizAnswer(PLAYED, "Канада", ["Канада", "США"]),
+      quizAnswer(FRESH, "Австралия", ["Австралия", "Австрия"]),
+    );
+    return Effect.gen(function* () {
+      const reply = yield* sendGuarded(turn({ locale: "ru" }), guard([]));
+      expect(contentOf(reply, "quiz", QuizPackContent).questions[0]?.question).toBe(FRESH);
+      expect(model.prompts).toHaveLength(2);
+      expect(model.prompts[1]).toContain("Replace ONLY them");
+      expect(model.prompts[1]).toContain(`Your last plan:`);
+      expect(model.prompts[1]).toContain(`"${PLAYED}"`);
+    }).pipe(Effect.provide(model.layer));
+  });
+
+  it.effect("hands over the last try even when it still repeats", () => {
+    const model = modelAnswering(quizAnswer(PLAYED, "Канада", ["Канада", "США"]));
+    return Effect.gen(function* () {
+      const reply = yield* sendGuarded(turn({ locale: "ru" }), guard([]));
+      expect(contentOf(reply, "quiz", QuizPackContent).questions[0]?.question).toBe(PLAYED);
+      expect(model.prompts).toHaveLength(2);
     }).pipe(Effect.provide(model.layer));
   });
 });

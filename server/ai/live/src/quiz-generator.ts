@@ -1,7 +1,9 @@
 import { Context, Effect, Layer } from "effect";
 import { LanguageModel } from "effect/ai";
 import { QuizGeneratedSpec, type QuizConfig, type QuizQuestion } from "@partyround/schema";
+import type { AvoidList } from "@partyround/server-ai-contract";
 import { toAttemptError, withAttempts } from "./generation-attempts";
+import { avoidLines } from "./question-index/avoid-prompt";
 import { questionProblems } from "./pack-interview/question-checks";
 
 export type { AiModelConfig, AiProvider } from "./model";
@@ -22,9 +24,9 @@ const resolveLanguageName = (locale: string | undefined): string => {
 
 const MAX_ATTEMPTS = 3;
 
-const buildPrompt = (
+export const buildPrompt = (
   config: QuizConfig,
-  excludeHashes: ReadonlyArray<string>,
+  avoid: AvoidList,
   locale: string | undefined,
 ): string => {
   const languageName = resolveLanguageName(locale);
@@ -76,18 +78,13 @@ const buildPrompt = (
     ),
   ];
 
-  if (excludeHashes.length > 0) {
-    parts.push(
-      "",
-      `Avoid generating questions similar to these hashes: ${excludeHashes.slice(0, 50).join(", ")}`,
-    );
-  }
+  parts.push(...avoidLines(avoid));
 
   return parts.filter(Boolean).join("\n");
 };
 
 // The labels of the right options, or the typed answers of a text question.
-const answerLabels = (question: QuizQuestion) =>
+export const answerLabels = (question: QuizQuestion) =>
   question.controlType === "text-input"
     ? question.correctAnswers
     : question.options
@@ -105,19 +102,9 @@ const readableQuestions = (questions: ReadonlyArray<QuizQuestion>) =>
       }).length === 0,
   );
 
-const hashQuestion = (q: string): string => {
-  let hash = 0;
-  for (let i = 0; i < q.length; i++) {
-    const char = q.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return Math.abs(hash).toString(36);
-};
-
 export type QuizGenerationRequest = {
   readonly config: QuizConfig;
-  readonly excludeHashes: ReadonlyArray<string>;
+  readonly avoid: AvoidList;
   readonly locale?: string;
 };
 
@@ -130,7 +117,7 @@ export class QuizGeneratorService extends Context.Service<QuizGeneratorService>(
       const generate = Effect.fn("QuizGeneratorService.generate")(function* (
         request: QuizGenerationRequest,
       ) {
-        const prompt = buildPrompt(request.config, request.excludeHashes, request.locale);
+        const prompt = buildPrompt(request.config, request.avoid, request.locale);
         const response = yield* withAttempts(MAX_ATTEMPTS, (attempt) =>
           languageModel
             .generateObject({ prompt, schema: QuizGeneratedSpec, objectName: "quiz" })
@@ -145,5 +132,3 @@ export class QuizGeneratorService extends Context.Service<QuizGeneratorService>(
 ) {
   static readonly layer = Layer.effect(QuizGeneratorService, QuizGeneratorService.make);
 }
-
-export { hashQuestion };

@@ -1,5 +1,5 @@
 import { Array as Arr, Order, Schema } from "effect";
-import { defineContent } from "@partyround/game-sdk";
+import { defineContent, type ContentQuestion } from "@partyround/game-sdk";
 import { ImageInput, ImageRef, QuizControlType, QuizDifficulty } from "@partyround/schema";
 import type { QuizAction } from "./schema";
 
@@ -170,6 +170,22 @@ round lay out as a grid, theme × price, and teams take turns picking a square. 
 give every question a category and points, with the same prices in every theme: for example 4–6 themes × 5 questions at
 100–500, and a second round at 200–1000.`;
 
+// The labels of the right options, or the first accepted spelling of a typed answer.
+const answerOf = (question: PackQuestion) =>
+  question.controlType === "text-input"
+    ? (question.correctAnswers[0] ?? "")
+    : question.options
+        .filter((option) => question.correctAnswers.includes(option.id))
+        .map((option) => option.label)
+        .join(", ");
+
+export const questionsOf = (content: QuizPackContent): ReadonlyArray<ContentQuestion> =>
+  content.questions.map((question) => ({
+    question: question.question,
+    answer: answerOf(question),
+    theme: question.category,
+  }));
+
 export const QuizContent = defineContent({
   id: "quiz",
   content: QuizPackContent,
@@ -178,4 +194,5 @@ export const QuizContent = defineContent({
   authoringGuide,
   toConfigure,
   summarize: (content) => ({ count: content.questions.length, unit: "questions" }),
+  questionsOf,
 });

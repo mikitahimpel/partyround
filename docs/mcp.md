@@ -32,7 +32,7 @@ In short: Claude.ai and Desktop take a custom connector with the URL above; Clau
 | `offline_access` | stay connected (refresh tokens) until you disconnect it                |
 
 A client granted only `library:read` sees `list_games`, `list_packs`, `get_pack`,
-`list_game_nights` and `get_game_night`, and none of the write tools.
+`list_game_nights`, `get_game_night` and `check_questions`, and none of the write tools.
 
 ## Tools
 
@@ -54,6 +54,13 @@ Every result carries a `link` to the item in the PartyRound web app.
 | `delete_game_night` | Deletes a game night                                                                      |
 | `start_game_night`  | Opens a room with the first game loaded: join code and links for host, players and TV     |
 | `upload_image`      | Stores a picture (`base64` bytes or a public https `url`) and returns its `imageId`       |
+| `check_questions`   | Finds candidate questions your groups already played or keep in packs; recent themes      |
+
+`check_questions` takes up to 100 `{ question, answer, theme? }` and returns each candidate that
+repeats a known question (the same question, the same specific answer, or nearly the same words)
+or an earlier candidate, with the recent themes and answers to avoid. The index behind it holds
+every saved pack's questions, every pack loaded into a room and every quiz generated for one
+(`used_questions` in D1); the web app's generators check against it too.
 
 Pack content is validated with the same schema the web editor uses. A rejected pack comes back
 as a tool error that names the field and the limit (for example a ninth option under
