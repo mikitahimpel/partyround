@@ -8,6 +8,7 @@ import {
   SeatChip,
   stageColors,
   StageText,
+  TV_QR_SIZE,
   type Seats,
 } from "@partyround/tvos-ui";
 import { StyleSheet, View } from "react-native";
@@ -23,7 +24,6 @@ import type { TvCopy } from "../i18n/tv-copy.ts";
 import { useTvCopy } from "../i18n/use-tv-copy.ts";
 import { HeroCard } from "../ui/hero-card.tsx";
 
-const QR_SIZE = 220;
 const CODE_FONT_SIZE = 168;
 const CODE_TRACKING = 6;
 const BADGE_COUNT_SIZE = 56;
@@ -60,7 +60,7 @@ function Invitation({ room }: { readonly room: RoomCard }) {
             {room.code}
           </StageText>
         </View>
-        <QrCode value={room.joinUrl} size={QR_SIZE} />
+        <QrCode value={room.joinUrl} size={TV_QR_SIZE} />
       </View>
     </View>
   );
