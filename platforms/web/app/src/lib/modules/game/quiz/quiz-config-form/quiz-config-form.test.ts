@@ -54,7 +54,7 @@ describe("QuizConfigForm", () => {
 
 describe("QuizConfigForm chat", () => {
   const ask = async (text: string) => {
-    await fireEvent.input(screen.getByLabelText("Ask for changes, add a topic, set a vibe…"), {
+    await fireEvent.input(screen.getByLabelText("What should change?"), {
       target: { value: text },
     });
     await fireEvent.click(screen.getByRole("button", { name: "Send" }));

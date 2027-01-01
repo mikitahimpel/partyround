@@ -534,7 +534,7 @@
   "game_quiz_chat_empty_invite": "Tell me what kind of quiz you want — theme, difficulty, vibe.",
   "game_quiz_chat_example_one": "10 medium questions about 90s movies",
   "game_quiz_chat_example_two": "Make the science ones harder",
-  "game_quiz_chat_input_placeholder": "Ask for changes, add a topic, set a vibe…",
+  "game_quiz_chat_input_placeholder": "What should change?",
   "game_quiz_chat_send": "Send",
   "game_quiz_chat_send_loading": "Thinking…",
   "game_quiz_chat_thinking": "Drafting…",
