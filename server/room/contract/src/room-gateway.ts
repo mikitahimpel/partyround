@@ -39,6 +39,8 @@ export type RoomGatewayShape = {
     code: string,
     request: RoomSetupRequest,
   ) => Effect.Effect<void, RoomGatewayError | RoomPackRefusedError>;
+  /** Tells the room's clients that it changed outside the room (its queue), to reload it. */
+  readonly announceChange: (code: string) => Effect.Effect<void, RoomGatewayError>;
   /** Ends the game on the table; the players wait in its lobby for the next one. */
   readonly endSession: (
     code: string,

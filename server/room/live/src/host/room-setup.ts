@@ -4,6 +4,7 @@ import {
   displaySwitched,
   findSeat,
   makeDisplayEventSchema,
+  type RoomMember,
   makeServerMessageSchema,
   pauseTimers,
   resumeTimers,
@@ -90,6 +91,53 @@ const lobbyOf = (current: Option.Option<StoredRoom>): RoomState<unknown> =>
     }),
   });
 
+const memberSeat = (member: RoomMember): Seat => ({
+  playerId: member.playerId,
+  name: member.name,
+  role: member.role,
+  presence: "online",
+  readiness: "waiting",
+});
+
+// The next game seats everyone in the room: the players the last game had, and every member
+// connected now whom it had not (someone who came between games, or whose seat a closing socket
+// took during the switch). Presence is the sockets', not the last game's.
+const seatedForNext = (
+  seats: ReadonlyArray<Seat>,
+  members: ReadonlyArray<RoomMember>,
+  connected: ReadonlySet<string>,
+): ReadonlyArray<Seat> => {
+  const kept = seats.map((seat) => ({
+    ...toLobbySeat(seat),
+    presence: connected.has(seat.playerId) ? ("online" as const) : ("offline" as const),
+  }));
+  const joined = members.filter(
+    (member) => connected.has(member.playerId) && findSeat(seats, member.playerId) === undefined,
+  );
+  return [...kept, ...joined.map(memberSeat)];
+};
+
+const connectedPlayers = Effect.gen(function* () {
+  const connections = yield* RoomConnections;
+  const players = connections
+    .list()
+    .flatMap((connection) =>
+      Viewer.$is("Player")(connection.viewer) ? [connection.viewer.playerId] : [],
+    );
+  return new Set(players);
+});
+
+const nextTable = Effect.fn("nextTable")(function* (current: Option.Option<StoredRoom>) {
+  const store = yield* RoomStore;
+  const meta = yield* store.loadMeta();
+  const members = Option.match(meta, { onNone: () => [], onSome: (kept) => kept.members });
+  const seats = Option.match(current, {
+    onNone: () => [],
+    onSome: (stored) => stored.record.room.seats,
+  });
+  return RoomState.Lobby({ seats: seatedForNext(seats, members, yield* connectedPlayers) });
+});
+
 const announceSwitch = Effect.fn("announceSwitch")(function* (mode: string) {
   const connections = yield* RoomConnections;
   const forPlayers = ROOM_MESSAGE_FOR_PLAYERS(ServerMessage.Switched({ mode }));
@@ -136,7 +184,7 @@ const freshGame = (request: RoomSetupRequest, current: Option.Option<StoredRoom>
     const config = yield* Schema.decodeUnknownEffect(definition.schemas.config)(
       request.opening.settings,
     ).pipe(Effect.orDie);
-    const lobby: RoomRecord = { config, room: lobbyOf(current), timers: [] };
+    const lobby: RoomRecord = { config, room: yield* nextTable(current), timers: [] };
     if (request.pack === undefined) return { definition, record: lobby } satisfies StoredRoom;
     const setup = setupActions(request.pack, request.round);
     return { definition, record: { ...lobby, setup } } satisfies StoredRoom;

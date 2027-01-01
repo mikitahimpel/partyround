@@ -46,6 +46,7 @@ export const fakeRoomGateway = (overrides: Partial<RoomGateway["Service"]> = {})
     loadPack: () => Effect.void,
     startSession: () => Effect.void,
     endSession: () => Effect.void,
+    announceChange: () => Effect.void,
     steer: () => Effect.void,
     ...overrides,
   });

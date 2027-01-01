@@ -26,7 +26,7 @@ export {
   versionOf,
   viewerOf,
 } from "./host/socket-attachment";
-export { forgetGames, roomMessageOf } from "./host/room-meta-sync";
+export { announceChange, forgetGames, roomMessageOf } from "./host/room-meta-sync";
 export {
   connect,
   currentPhase,

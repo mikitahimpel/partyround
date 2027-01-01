@@ -43,8 +43,8 @@ const fridayPlan = RoomPlan.cases.Playing.make({
 const CREATED_CODE = "NEW123";
 
 type Call = {
-  readonly action: "load" | "start" | "end";
-  readonly request: RoomSetupRequest | EndSessionRequest;
+  readonly action: "load" | "start" | "end" | "announce";
+  readonly request?: RoomSetupRequest | EndSessionRequest;
 };
 
 const LOBBY: Lineup = { players: 3, phase: "Lobby" };
@@ -61,6 +61,7 @@ const setup = (lineup: Lineup) =>
       loadPack: record("load"),
       startSession: record("start"),
       endSession: record("end"),
+      announceChange: () => Ref.update(calls, (all) => [...all, { action: "announce" } as Call]),
     });
     const layer = RoomPlanServiceLive.pipe(
       Layer.provide(GameNightServiceLive),
@@ -90,8 +91,12 @@ const withPlans = <A, E>(
     );
   });
 
+// The room's setup calls, without the announcements that tell its clients of a queue change.
+const setupCalls = (calls: Ref.Ref<ReadonlyArray<Call>>) =>
+  Ref.get(calls).pipe(Effect.map((all) => all.filter((call) => call.action !== "announce")));
+
 const lastCall = (calls: Ref.Ref<ReadonlyArray<Call>>) =>
-  Ref.get(calls).pipe(Effect.map((all) => all.at(-1)));
+  setupCalls(calls).pipe(Effect.map((all) => all.at(-1)));
 
 describe("RoomPlanService", () => {
   it.effect("remembers a loaded pack's questions as played by the owner and in the room", () =>
@@ -115,7 +120,7 @@ describe("RoomPlanService", () => {
         const room = yield* plans.start(owner.id, fridayNight.id);
         expect(room.plan).toBeUndefined();
         expect(room.mode).toBe("quiz");
-        const [call] = yield* Ref.get(calls);
+        const [call] = yield* setupCalls(calls);
         expect(call).toMatchObject({ action: "start", request: { pack: { gameId: "quiz" } } });
         const queued = yield* QueueService.use((queue) => queue.list(room));
         expect(queued.map((game) => game.gameId)).toEqual(["board", "who-am-i"]);
@@ -129,7 +134,7 @@ describe("RoomPlanService", () => {
         const room = yield* plans.start(owner.id, fridayNight.id);
         const next = yield* plans.next(owner.id, room);
         expect(next.mode).toBe("board");
-        expect((yield* Ref.get(calls)).at(-1)).toMatchObject({
+        expect(yield* lastCall(calls)).toMatchObject({
           action: "start",
           request: { opening: { mode: "board" }, pack: { gameId: "board" } },
         });
@@ -143,7 +148,7 @@ describe("RoomPlanService", () => {
   );
 
   it.effect("queues any game with its own pack, in the order the host sets", () =>
-    withPlans((plans) =>
+    withPlans((plans, calls) =>
       Effect.gen(function* () {
         const quiz = yield* plans.queueGame(owner.id, lobbyRoom, {
           gameId: "quiz",
@@ -159,6 +164,9 @@ describe("RoomPlanService", () => {
         yield* plans.removeQueued(owner.id, lobbyRoom, board.id);
         const left = yield* QueueService.use((queue) => queue.list(lobbyRoom));
         expect(left.map((game) => game.gameId)).toEqual(["quiz"]);
+        // Two games queued, one reorder, one removal: the room heard of each.
+        const announced = (yield* Ref.get(calls)).filter((call) => call.action === "announce");
+        expect(announced).toHaveLength(4);
       }),
     ),
   );
@@ -170,7 +178,7 @@ describe("RoomPlanService", () => {
         const room: Room = { ...lobbyRoom, plan: fridayPlan };
         const next = yield* plans.next(owner.id, room);
         expect(next).toMatchObject({ mode: "board", plan: { _tag: "Playing", index: 1 } });
-        expect((yield* Ref.get(calls)).at(-1)).toMatchObject({
+        expect(yield* lastCall(calls)).toMatchObject({
           action: "start",
           request: { opening: { mode: "board" }, move: { leaving: 0, entering: 1 } },
         });
@@ -270,7 +278,7 @@ describe("RoomPlanService", () => {
         yield* plans.startSession(owner.id, room, { gameId: "who-am-i" });
         const call = yield* lastCall(calls);
         expect(call?.request).not.toHaveProperty("pack");
-        expect(call?.request.opening.settings.pack).toBeUndefined();
+        expect(call?.request?.opening.settings.pack).toBeUndefined();
       }),
     ),
   );
