@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   clockLabel,
   Eyebrow,
-  Material,
+  materialShadow,
   nativeTokens,
   Prop,
   QrCode,
@@ -65,12 +65,7 @@ type ScreenCodeProps = {
 function ScreenCode({ code, host, expiresIn }: ScreenCodeProps) {
   const copy = useTvCopy().pairing;
   return (
-    <Material
-      name="surface"
-      radius={nativeTokens.radius.surface}
-      fill={stageColors.cardRaised}
-      contentStyle={styles.codePanel}
-    >
+    <View style={styles.codePanel}>
       <Eyebrow label={copy.codeTitle} dot={stageColors.textFaint} />
       <StageText role="lead">{copy.codeNote}</StageText>
       <StageText role="label" mono numberOfLines={1} style={styles.code}>
@@ -82,7 +77,7 @@ function ScreenCode({ code, host, expiresIn }: ScreenCodeProps) {
       <StageText role="body" color={stageColors.textMuted}>
         {expiresIn}
       </StageText>
-    </Material>
+    </View>
   );
 }
 
@@ -111,7 +106,16 @@ const styles = StyleSheet.create({
   layout: { flex: 1, flexDirection: "row", alignItems: "center", gap: COLUMN_GAP },
   scanColumn: { flex: 1, gap: 24 },
   side: { width: SIDE_WIDTH, alignItems: "center", gap: 24 },
-  codePanel: { padding: 32, gap: 12, width: SIDE_WIDTH },
+  // The surface material as a single view sized to its content: Material's inner box grows to
+  // fill, which stretched this panel to the foot of the screen.
+  codePanel: {
+    width: SIDE_WIDTH,
+    padding: 32,
+    gap: 12,
+    borderRadius: nativeTokens.radius.surface,
+    backgroundColor: stageColors.cardRaised,
+    boxShadow: materialShadow("surface"),
+  },
   code: {
     fontSize: CODE_FONT_SIZE,
     lineHeight: CODE_FONT_SIZE * 1.1,
