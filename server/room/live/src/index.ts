@@ -13,7 +13,7 @@ export {
 } from "./host/room-connections";
 export { AdmissionDenied, PackRefused, RoomNotOpened, RoomStoreError } from "./host/room-errors";
 export { steer } from "./host/host-steer";
-export { loadPack, switchGame } from "./host/room-setup";
+export { endSession, loadPack, startSession } from "./host/room-setup";
 export { RoomStore, type StoredRoom } from "./host/room-store";
 export { isDisplay, readAttachment, SocketAttachment, viewerOf } from "./host/socket-attachment";
 export {
