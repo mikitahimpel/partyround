@@ -26,7 +26,7 @@ const CARD_RADIUS = 36;
 // under the question only left the key and the label far apart on an empty face.
 const CARD_HEIGHT = 240;
 // Two rows of answers are one line each, the key beside the label, so both rows fit the stage.
-const ROW_CARD_HEIGHT = 132;
+const ROW_CARD_HEIGHT = 112;
 // Four answers stand side by side like the mockup; five or six wrap into rows of three.
 const FOUR_ACROSS = 4;
 const CARD_GAP = 24;
@@ -163,7 +163,7 @@ export function ChoiceCards({ items }: Items) {
     ? { flexBasis: items.length <= FOUR_ACROSS ? 0 : "30%" }
     : { flexBasis: cellWidth, flexGrow: 0 };
   return (
-    <View style={pictures ? styles.pictureCards : styles.cards}>
+    <View style={[pictures ? styles.pictureCards : styles.cards, rows && styles.rowCards]}>
       {items.map((choice, position) => (
         <Arrive
           key={choice.id}
@@ -233,22 +233,26 @@ const styles = StyleSheet.create({
   cards: { flexDirection: "row", flexWrap: "wrap", gap: CARD_GAP },
   pictureCards: { flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 24 },
   cardCell: { flexGrow: 1 },
-  dimmed: { flex: 1 },
+  // Grows with its cell but keeps its content's height: a zero basis (flex: 1) measured a
+  // wrapped row at no height, and the next row drew over it.
+  dimmed: { flexGrow: 1 },
   // Every label starts at the same place, right under its key, whatever its length.
   card: {
-    flex: 1,
+    flexGrow: 1,
     minHeight: CARD_HEIGHT,
     gap: 16,
     paddingHorizontal: CARD_PADDING,
     paddingVertical: 30,
   },
+  // Two rows keep the stage inside the safe area: tighter than a card standing alone.
   rowCard: {
     minHeight: ROW_CARD_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     gap: 28,
-    paddingVertical: 24,
+    paddingVertical: 14,
   },
+  rowCards: { rowGap: 14 },
   rowLabel: { flex: 1 },
   key: { alignItems: "center", justifyContent: "center" },
   keyLetter: { fontWeight: "900" },

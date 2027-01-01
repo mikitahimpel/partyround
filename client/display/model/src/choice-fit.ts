@@ -53,9 +53,9 @@ export const fitChoices = (input: ChoiceFitInput): ChoiceFit => {
 
 // A question reads from the sofa down to this; it shrinks to fit its box, as far as this.
 export const TITLE_MIN_SIZE = 48;
-// Prose runs narrower than a single word's widest glyphs: an average line of mixed letters,
-// erring wide. A space is about a third of an em.
-const PROSE_GLYPH_EM = 0.58;
+// A line of the heavy title face runs about 0.58 em a letter; this errs wide, since a line
+// estimated to fit by a point came out a word too long on the TV.
+const PROSE_GLYPH_EM = 0.62;
 const SPACE_EM = 0.3;
 
 export interface TitleFitInput {
