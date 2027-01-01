@@ -266,7 +266,12 @@ export class OpenRoomRepository extends Context.Service<OpenRoomRepository>()(
         return Option.map(Option.fromNullishOr(rows[0]), (row) => row.roomCode);
       });
 
-      return { record, find };
+      // The host has no room open any more: their linked TVs go back to the list.
+      const clear = Effect.fn("OpenRoomRepository.clear")(function* (userId: string) {
+        yield* database.use((db) => db.delete(hostOpenRoom).where(eq(hostOpenRoom.userId, userId)));
+      });
+
+      return { record, find, clear };
     }),
   },
 ) {

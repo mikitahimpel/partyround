@@ -102,6 +102,26 @@ describe("DisplayService linking", () => {
     }).pipe(Effect.provide(service())),
   );
 
+  it.effect("steps a linked TV back from its room to the host's list", () =>
+    Effect.gen(function* () {
+      const displays = yield* DisplayService;
+      const tv = yield* linkedTv;
+      yield* displays.chooseRoom(tv.displayId, tv.token, BOARD.code);
+      const left = yield* displays.leaveRoom(tv.displayId, tv.token);
+      expect(left).toMatchObject({ _tag: "Linked" });
+      expect(yield* displays.pairing(tv.displayId, tv.token)).toMatchObject({ _tag: "Linked" });
+    }).pipe(Effect.provide(service())),
+  );
+
+  it.effect("keeps a TV that was never linked from leaving a room it never had", () =>
+    Effect.gen(function* () {
+      const displays = yield* DisplayService;
+      const tv = yield* displays.register();
+      const refused = yield* Effect.flip(displays.leaveRoom(tv.displayId, tv.token));
+      expect(refused).toMatchObject({ reason: "NotLinked" });
+    }).pipe(Effect.provide(service())),
+  );
+
   it.effect("keeps a TV that was never linked out of the host's rooms", () =>
     Effect.gen(function* () {
       const displays = yield* DisplayService;

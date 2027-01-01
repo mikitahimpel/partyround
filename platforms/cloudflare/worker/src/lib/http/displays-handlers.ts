@@ -109,6 +109,11 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
           .chooseRoom(params.displayId, headers[DISPLAY_TOKEN_HEADER], payload.roomCode)
           .pipe(Effect.catch(toApiError)),
       )
+      .handle("leaveRoom", ({ params, headers }) =>
+        displays
+          .leaveRoom(params.displayId, headers[DISPLAY_TOKEN_HEADER])
+          .pipe(Effect.catch(toApiError)),
+      )
       .handle("steer", ({ params, headers, payload }) =>
         steerAnswer(params.displayId, headers[DISPLAY_TOKEN_HEADER], payload),
       )
