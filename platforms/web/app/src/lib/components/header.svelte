@@ -120,31 +120,35 @@
 
   /* Solid in every state, the safe area above it included: a translucent bar let the room's
      code and its buttons show through the logo in a web view that draws no backdrop blur
-     (Telegram). Nothing about its box changes on scroll. */
+     (Telegram). Fixed to the window's top, not sticky: a sticky bar jumped in iPhone web views
+     while their toolbars collapsed. The layout holding it keeps --app-header-height free. */
   .app-topbar {
-    position: sticky;
+    position: fixed;
     top: 0;
+    right: 0;
+    left: 0;
     z-index: 30;
     padding-top: var(--safe-top);
     background: var(--color-background);
-    box-shadow: var(--chrome-shadow);
   }
 
-  /* Only the shadow follows the scroll: it paints below the bar and moves nothing. A browser
-     without scroll timelines keeps it. */
-  @supports (animation-timeline: scroll()) {
-    .app-topbar {
-      animation: app-topbar-scrolled linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 var(--space-6);
-    }
-
-    @keyframes app-topbar-scrolled {
-      from {
-        box-shadow: none;
+  /* With a mouse, a shadow follows the first pixels of scroll; it paints below the bar and
+     moves nothing. A phone gets no scroll-driven animation on its bar at all. */
+  @media (hover: hover) and (pointer: fine) {
+    @supports (animation-timeline: scroll()) {
+      .app-topbar {
+        animation: app-topbar-scrolled linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 var(--space-6);
       }
-      to {
-        box-shadow: var(--chrome-shadow);
+
+      @keyframes app-topbar-scrolled {
+        from {
+          box-shadow: none;
+        }
+        to {
+          box-shadow: var(--chrome-shadow);
+        }
       }
     }
   }
