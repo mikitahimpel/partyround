@@ -1,4 +1,4 @@
-import { Match } from "effect";
+import { Match, Option } from "effect";
 import type { DisplayEvent } from "@partyround/game-sdk";
 import { initialConnection, transitionConnection } from "../connection/connection-machine";
 import { CloseReason, ConnectionEvent } from "../connection/connection-state";
@@ -10,6 +10,7 @@ import {
 } from "./display-session-state";
 
 const revoked = <View>(state: DisplaySessionState<View>): DisplaySessionState<View> => ({
+  ...state,
   connection: transitionConnection(
     state.connection,
     ConnectionEvent.Close({ reason: CloseReason.Revoked() }),
@@ -27,6 +28,7 @@ const withEvent = <View>(
     Snapshot: ({ view }) => ({ ...state, screen: DisplayScreen.Showing({ view }) }),
     Revoked: () => revoked(state),
     Switched: ({ mode }) => ({ ...state, screen: DisplayScreen.Switched({ mode }) }),
+    Room: ({ room }) => ({ ...state, lobby: Option.some(room) }),
   });
 };
 
@@ -53,4 +55,5 @@ export const endsDisplayLink = <View>(input: DisplaySessionInput<View>) =>
 export const initialDisplaySession = <View>(): DisplaySessionState<View> => ({
   connection: initialConnection,
   screen: DisplayScreen.Waiting(),
+  lobby: Option.none(),
 });

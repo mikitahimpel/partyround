@@ -48,7 +48,7 @@ describe("display session atoms", () => {
     const release = registry.mount(whoAmIDisplay.screen(key));
     await flush();
     expect(fakes.latest().url).toBe(
-      "wss://party.test/api/ws/room/ABC/display?displayId=d-1&token=s3cret",
+      "wss://party.test/api/ws/room/ABC/display?displayId=d-1&token=s3cret&v=2",
     );
     fakes.latest().open();
     fakes.latest().receive(JSON.stringify({ _tag: "Snapshot", view: guessing }));

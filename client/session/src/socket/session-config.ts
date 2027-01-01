@@ -1,4 +1,5 @@
 import { Context } from "effect";
+import { ROOM_PROTOCOL_VERSION } from "@partyround/game-sdk";
 import type { DisplayKey } from "../display/display-credentials";
 import type { RoomKey } from "../room/room-key";
 
@@ -37,4 +38,6 @@ export const displaySocketUrl = (config: SessionConfigShape, key: DisplayKey): s
   socketUrl(config, `/ws/room/${encodeURIComponent(key.roomCode)}/display`, [
     ["displayId", key.displayId],
     ["token", key.token],
+    // Protocol 2: the room's own message comes beside the game's.
+    ["v", String(ROOM_PROTOCOL_VERSION)],
   ]);

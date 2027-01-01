@@ -12,6 +12,7 @@ export * from "./links.ts";
 export * from "./live-display.ts";
 export * from "./pictures.ts";
 export * from "./project-screen.ts";
+export * from "./room/evening.ts";
 export * from "./room/finished-scene.ts";
 export * from "./room/lobby-seats.ts";
 export * from "./room/room-header-model.ts";

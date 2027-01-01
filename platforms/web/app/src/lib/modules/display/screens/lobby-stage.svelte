@@ -11,10 +11,12 @@
     playerSeatsOf,
     SeatSlot,
     seatSlotsOf,
+    type Evening,
     type RoomCard,
   } from "@partyround/client-display";
   import type { UiLocale } from "@partyround/schema";
   import Eyebrow from "../kit/eyebrow.svelte";
+  import EveningCard from "./evening-card.svelte";
   import HeroCard from "../kit/hero-card.svelte";
   import { itemIn } from "../kit/motion";
   import QrPlate from "../kit/qr-plate.svelte";
@@ -27,7 +29,8 @@
   const CODE_TRACKING = 6;
   const BADGE_COUNT_SIZE = 56;
 
-  let { room, seats, locale }: { room: RoomCard; seats: Seats; locale: UiLocale } = $props();
+  type Props = { room: RoomCard; seats: Seats; evening?: Evening; locale: UiLocale };
+  let { room, seats, evening, locale }: Props = $props();
 
   // The screen speaks the room's language, which may differ from the page's.
   const inRoom = $derived({ locale });
@@ -88,7 +91,11 @@
         <QrPlate value={room.joinUrl} size={QR_SIZE} label={m.display_lobby_qr_label({ code: room.code }, inRoom)} />
       </div>
     </div>
-    <HeroCard prop="game-room-hero" badge={seatsTaken} />
+    {#if evening}
+      <EveningCard {evening} nextTitle={room.gameTitle[locale]} {locale} />
+    {:else}
+      <HeroCard prop="game-room-hero" badge={seatsTaken} />
+    {/if}
   </div>
   <div class="seats">
     {#each slots as slot, index (slotKey(slot, index))}

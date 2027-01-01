@@ -1,3 +1,4 @@
+import { Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { AsyncResult, AtomRegistry } from "effect/reactivity";
 import {
@@ -21,6 +22,7 @@ const room = { code: "ABCD", name: "Friday night", mode: "quiz", maxPlayers: 8 }
 const switchedTo = (mode: string) => ({
   connection: ConnectionState.Open(),
   screen: SessionScreen.Switched({ mode }),
+  lobby: Option.none(),
 });
 
 const switchWith = (initialValues: Iterable<readonly [never, unknown]>) => {

@@ -1,3 +1,4 @@
+import { Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { AsyncResult, AtomRegistry } from "effect/reactivity";
 import {
@@ -56,6 +57,7 @@ describe("live display", () => {
       screen: SessionScreen.Showing({
         view: { room: { _tag: "Playing", seats: demoSeats, game: choosing }, timerEndsAt: null },
       }),
+      lobby: Option.none(),
     };
     const screen = screenWith([
       [displayPairingAtom as never, paired],
