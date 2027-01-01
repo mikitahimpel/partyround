@@ -1571,6 +1571,6 @@
   "game_quiz_planning_ai_description": "Name a theme for quick questions, or talk it through in the chat.",
   "display_evening_next": "NEXT",
   "display_evening_last_game": "LAST GAME",
-  "display_evening_score": "EVENING SCORE · {count} GAMES",
+  "display_evening_score": "OVERALL SCORE · {count} GAMES",
   "display_evening_online": "In the room · {count}"
 }
