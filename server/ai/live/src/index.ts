@@ -9,6 +9,6 @@ export {
 } from "./model";
 export { PackInterviewService } from "./pack-interview/pack-interview";
 export { QuizChatService } from "./quiz-chat";
-export { hashQuestion, QuizGeneratorService } from "./quiz-generator";
-export { QuizRepository } from "./quiz-repository";
+export { QuizGeneratorService } from "./quiz-generator";
+export { QuestionIndexLive } from "./question-index/question-index-live";
 export { RoleSuggesterService } from "./role-suggester";

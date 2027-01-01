@@ -31,6 +31,7 @@ import {
   type Lineup,
   type NightMove,
 } from "@partyround/server-room-contract";
+import { QuestionIndex } from "@partyround/server-ai-contract";
 
 // A night can switch to any game, so its room seats no more than the tightest of them: a board
 // game's contestants and its host.
@@ -110,6 +111,15 @@ export const RoomPlanServiceLive = Layer.effect(
     const gateway = yield* RoomGateway;
     const packs = yield* PackService;
     const nights = yield* GameNightService;
+    const questionIndex = yield* QuestionIndex;
+
+    // A pack loaded into a room is what the group plays, built-in packs included.
+    const rememberPlayed = (room: Room, pack: Pack) =>
+      questionIndex.record(
+        { ownerId: room.createdBy, roomId: room.id },
+        contentFor(pack.gameId).questionsOf(pack.content),
+        "played",
+      );
 
     const planOf = Effect.fn("RoomPlanService.planOf")(function* (
       ownerId: string,
@@ -142,6 +152,7 @@ export const RoomPlanServiceLive = Layer.effect(
       };
       yield* gateway.loadPack(room.code, request);
       yield* sessions.loadPack(room, packOf(pack, round));
+      yield* rememberPlayed(room, pack);
       return yield* rooms.update(room.code, { settings });
     });
 
@@ -164,6 +175,7 @@ export const RoomPlanServiceLive = Layer.effect(
         ...(next.round === undefined ? {} : { round: next.round }),
         ...(next.move === undefined ? {} : { move: next.move }),
       });
+      if (next.pack !== undefined) yield* rememberPlayed(updated, next.pack);
       return { room: updated, session };
     });
 

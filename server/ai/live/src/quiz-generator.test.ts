@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer, Stream } from "effect";
 import { LanguageModel } from "effect/ai";
-import { QuizGeneratorService, hashQuestion } from "./quiz-generator";
+import { EMPTY_AVOID_LIST } from "@partyround/server-ai-contract";
+import { buildPrompt, QuizGeneratorService } from "./quiz-generator";
 import { textResponseParts } from "./model";
 
 const MockLanguageModelLayer = Layer.effect(
@@ -89,33 +90,22 @@ const BrokenQuestionModelLayer = Layer.effect(
 );
 
 describe("quiz-generator pure functions", () => {
-  describe("hashQuestion", () => {
-    it("returns a string", () => {
-      expect(typeof hashQuestion("What is 2+2?")).toBe("string");
-    });
+  const config = {
+    primaryTheme: "Space",
+    category: "science",
+    difficulty: "easy",
+    teamMode: "ffa",
+    questionCount: 5,
+  } as const;
 
-    it("same input produces same hash", () => {
-      const a = hashQuestion("What is the capital of France?");
-      const b = hashQuestion("What is the capital of France?");
-      expect(a).toBe(b);
-    });
+  it("asks the model to stay off the answers and themes the group has met", () => {
+    const prompt = buildPrompt(config, { themes: ["Planets"], answers: ["Mars", "Gagarin"] }, "en");
+    expect(prompt).toContain("Mars; Gagarin");
+    expect(prompt).toContain("Planets");
+  });
 
-    it("different inputs produce different hashes", () => {
-      const a = hashQuestion("What is the capital of France?");
-      const b = hashQuestion("What is the capital of Germany?");
-      expect(a).not.toBe(b);
-    });
-
-    it("empty string produces a hash", () => {
-      const result = hashQuestion("");
-      expect(typeof result).toBe("string");
-      expect(result).toBe("0");
-    });
-
-    it("hash is base-36 encoded", () => {
-      const result = hashQuestion("Test question");
-      expect(/^[0-9a-z]+$/.test(result)).toBe(true);
-    });
+  it("says nothing about repeats when the group has met no questions", () => {
+    expect(buildPrompt(config, EMPTY_AVOID_LIST, "en")).not.toContain("already");
   });
 
   it("uses the injected Effect language model", () =>
@@ -129,7 +119,7 @@ describe("quiz-generator pure functions", () => {
           teamMode: "ffa",
           questionCount: 1,
         },
-        excludeHashes: [],
+        avoid: EMPTY_AVOID_LIST,
       });
 
       expect(result.questions[0]?.question).toBe("Who wrote the first computer program?");
@@ -150,7 +140,7 @@ describe("quiz-generator pure functions", () => {
           teamMode: "ffa",
           questionCount: 2,
         },
-        excludeHashes: [],
+        avoid: EMPTY_AVOID_LIST,
         locale: "ru",
       });
 
@@ -172,7 +162,7 @@ describe("quiz-generator pure functions", () => {
             teamMode: "ffa",
             questionCount: 1,
           },
-          excludeHashes: [],
+          avoid: EMPTY_AVOID_LIST,
         })
         .pipe(Effect.flip);
 

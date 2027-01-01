@@ -7,8 +7,9 @@ import {
 } from "@partyround/server-library-contract";
 import { Pack, type CreatePackPayload, type PackDraft } from "@partyround/protocol-library";
 import { imageIdsIn } from "@partyround/game-sdk";
-import { builtInPacks, isBuiltInPackId } from "@partyround/games";
+import { builtInPacks, contentFor, isBuiltInPackId } from "@partyround/games";
 import type { GameModeId } from "@partyround/schema";
+import { QuestionIndex } from "@partyround/server-ai-contract";
 import { ImageStore } from "@partyround/server-images-contract";
 import { PackRepository } from "./pack-repository";
 
@@ -32,6 +33,15 @@ export const PackServiceLive = Layer.effect(
   Effect.gen(function* () {
     const repository = yield* PackRepository;
     const images = yield* ImageStore;
+    const questionIndex = yield* QuestionIndex;
+
+    // A saved pack's questions are the owner's: the AI generators stay off them from now on.
+    const remember = (pack: Pack) =>
+      questionIndex.record(
+        { ownerId: pack.ownerId },
+        contentFor(pack.gameId).questionsOf(pack.content),
+        "pack",
+      );
 
     // The packs the games ship with, checked once as stored packs; a broken one is a bug.
     const shipped = yield* Effect.forEach(builtInPacks, (pack) =>
@@ -90,7 +100,9 @@ export const PackServiceLive = Layer.effect(
       const fields = { ...draft, id: crypto.randomUUID(), ownerId, source };
       const pack = yield* assemble({ ...fields, createdAt: now, updatedAt: now });
       yield* checkPictures(ownerId, pack.content);
-      return yield* repository.insert(pack);
+      const stored = yield* repository.insert(pack);
+      yield* remember(stored);
+      return stored;
     });
 
     const update = Effect.fn("PackService.update")(function* (
@@ -111,6 +123,7 @@ export const PackServiceLive = Layer.effect(
       yield* checkPictures(ownerId, next.content);
       const stored = yield* repository.replace(next);
       if (stored === undefined) return yield* new PackNotFoundError({ id });
+      yield* remember(stored);
       return stored;
     });
 

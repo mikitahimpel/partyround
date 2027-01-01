@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { defineContent } from "@partyround/game-sdk";
+import { defineContent, type ContentQuestion } from "@partyround/game-sdk";
 import {
   MAX_QUESTIONS_PER_THEME,
   MAX_ROUNDS,
@@ -31,6 +31,22 @@ const summarize = (content: BoardPackContent) => ({
   count: questionCountOf(sizeOfSet(content.set)),
   unit: "questions",
 });
+
+/** Every question on the boards, theme by theme, and the final. */
+export const questionsOf = (content: BoardPackContent): ReadonlyArray<ContentQuestion> => {
+  const onBoards = content.set.rounds.flatMap((round) =>
+    round.themes.flatMap((theme) =>
+      theme.questions.map((cell) => ({
+        question: cell.question,
+        answer: cell.answer,
+        theme: theme.title,
+      })),
+    ),
+  );
+  const final = content.set.final;
+  if (final === undefined) return onBoards;
+  return [...onBoards, { question: final.question, answer: final.answer, theme: final.theme }];
+};
 
 const DEFAULT_SHAPE = `${ROUNDS} rounds of ${THEMES_PER_ROUND} themes of ${QUESTIONS_PER_THEME} questions`;
 const SIZE_RANGE =
@@ -67,4 +83,5 @@ export const BoardContent = defineContent({
   authoringGuide,
   toConfigure,
   summarize,
+  questionsOf,
 });
