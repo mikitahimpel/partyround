@@ -99,7 +99,7 @@ export function SignInPage({ display, owner }: SignInPageProps) {
 }
 
 const styles = StyleSheet.create({
-  page: { gap: 28 },
+  page: { gap: 24 },
   // The code to type stands on a cream face, as the pairing code stands on its tile.
   codeFace: {
     alignSelf: "flex-start",

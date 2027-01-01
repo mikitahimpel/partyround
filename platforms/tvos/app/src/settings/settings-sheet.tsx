@@ -38,7 +38,7 @@ const PANEL_WIDTH = 860;
 // The panel stands on the stage as a hero card, inside the safe area, not as an edge-to-edge
 // slab: the same raised material and corner as the room's main card.
 const PANEL_INSET = 40;
-const PANEL_PADDING = 48;
+const PANEL_PADDING = 40;
 const SLIDE_MS = 260;
 // Long enough to read who signed in before the list comes back.
 const SIGNED_IN_NOTICE_MS = 2_500;
@@ -243,11 +243,18 @@ function OpenSheet({ pairedRoom, account, onClose, onPairAgain, onSignOut }: Ope
           style={styles.card}
           contentStyle={styles.cardContent}
         >
-          <TVFocusGuideView autoFocus trapFocusUp trapFocusDown trapFocusLeft trapFocusRight>
+          <TVFocusGuideView
+            autoFocus
+            trapFocusUp
+            trapFocusDown
+            trapFocusLeft
+            trapFocusRight
+            style={styles.fill}
+          >
             <StageText role="title" style={styles.title}>
               {titleOf(page, tvCopy)}
             </StageText>
-            <ScrollView contentContainerStyle={styles.list}>
+            <ScrollView style={styles.fill} contentContainerStyle={styles.list}>
               {page === "settings" ? (
                 <MainPage
                   pairedRoom={pairedRoom}
@@ -281,17 +288,23 @@ export function SettingsSheet({ visible, ...sheet }: SettingsSheetProps) {
 const styles = StyleSheet.create({
   // Transparent on purpose: the room stays as bright as it was, only the panel covers it.
   backdrop: { ...StyleSheet.absoluteFill, flexDirection: "row", justifyContent: "flex-end" },
+  // The card keeps the safe area on every side, so all four corners show; a list longer than
+  // the card scrolls inside it.
   panel: {
-    width: PANEL_WIDTH,
-    paddingTop: tvSafeArea.top,
-    paddingBottom: tvSafeArea.bottom,
-    paddingRight: tvSafeArea.horizontal,
+    position: "absolute",
+    top: tvSafeArea.top,
+    bottom: tvSafeArea.bottom,
+    right: tvSafeArea.horizontal,
+    width: PANEL_WIDTH - tvSafeArea.horizontal - PANEL_INSET,
   },
-  card: { flex: 1, marginLeft: PANEL_INSET },
-  cardContent: { padding: PANEL_PADDING },
-  title: { marginBottom: 32 },
+  // A flex item's minimum height is its content's by default; zero lets the card stay the
+  // panel's height and hand the rest to the scroll view.
+  card: { flex: 1, minHeight: 0 },
+  cardContent: { padding: PANEL_PADDING, minHeight: 0 },
+  fill: { flex: 1, minHeight: 0 },
+  title: { marginBottom: 20 },
   // Room at the ends for a focused row's lift, so it is never clipped by the scroll view.
-  list: { gap: 40, paddingVertical: 12, paddingHorizontal: 8 },
+  list: { gap: 28, paddingVertical: 8, paddingHorizontal: 8 },
   website: { flexDirection: "row", alignItems: "center", gap: 32 },
   websiteNote: { flex: 1 },
 });
