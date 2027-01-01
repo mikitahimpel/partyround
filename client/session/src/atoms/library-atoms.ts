@@ -53,6 +53,8 @@ export const updateNightAtom = ApiClient.mutation("library", "updateNight");
 export const deleteNightAtom = ApiClient.mutation("library", "deleteNight");
 export const startNightAtom = ApiClient.mutation("library", "startNight");
 export const loadPackAtom = ApiClient.mutation("library", "loadPack");
+// The room's next game: any mode and pack, the table still seated.
+export const startSessionAtom = ApiClient.mutation("library", "startSession");
 export const nextGameAtom = ApiClient.mutation("library", "nextGame");
 export const previousGameAtom = ApiClient.mutation("library", "previousGame");
 

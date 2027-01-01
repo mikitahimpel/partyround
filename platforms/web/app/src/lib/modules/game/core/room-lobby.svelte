@@ -18,7 +18,7 @@
   import { gameFor } from "@partyround/games";
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display/host";
-  import { GameSetupDialog, NewQuizSheet } from "$lib/modules/library";
+  import { NewQuizSheet, NextGameDialog } from "$lib/modules/library";
   import { canShareInvite, copyInvite, roomKeyOf, shareInvite } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
   import LobbyPhase from "./lobby-phase.svelte";
@@ -112,7 +112,7 @@
   {#snippet setupAction()}
     {#if room}
       {#if room.mode === "quiz"}<NewQuizSheet {room} />{/if}
-      <GameSetupDialog {room} />
+      <NextGameDialog {room} />
     {/if}
   {/snippet}
 </LobbyPhase>
