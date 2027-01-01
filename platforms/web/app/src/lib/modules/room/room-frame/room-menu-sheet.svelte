@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import LogOut from "@lucide/svelte/icons/log-out";
+  import Trophy from "@lucide/svelte/icons/trophy";
   import { Button } from "@partyround/ui/button";
   import * as Dialog from "@partyround/ui/dialog";
   import * as m from "$lib/paraglide/messages";
@@ -10,11 +11,13 @@
     name: string;
     meta: ReadonlyArray<string>;
     leaveHref: string;
+    /** The evening's summary, once the room's games are over. */
+    summaryHref?: string;
     /** The host's steps for the room, when the viewer runs it. */
     children?: Snippet;
   };
 
-  let { open = $bindable(), name, meta, leaveHref, children }: Props = $props();
+  let { open = $bindable(), name, meta, leaveHref, summaryHref, children }: Props = $props();
 </script>
 
 <!-- The room's own sheet, from ⋯ or a tap on its name: the whole name the bar shortens, what the
@@ -27,6 +30,12 @@
     </Dialog.Header>
     <Dialog.Body>
       <div class="room-menu__steps">
+        {#if summaryHref}
+          <Button href={summaryHref} onclick={() => (open = false)}>
+            <Trophy aria-hidden="true" />
+            {m.room_menu_summary()}
+          </Button>
+        {/if}
         {@render children?.()}
         <Button variant="secondary" href={leaveHref} onclick={() => (open = false)}>
           <LogOut aria-hidden="true" />

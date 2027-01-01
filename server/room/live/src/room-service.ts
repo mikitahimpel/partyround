@@ -12,6 +12,9 @@ import { startOfMode } from "./session-service";
 
 const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ROOM_CODE_LENGTH = 6;
+// A room made without a game still names one in `mode` for clients that know only games; it has
+// no session until the host picks its first game.
+const PLACEHOLDER_MODE = "quiz";
 
 const encodePlan = Schema.encodeSync(RoomPlan);
 
@@ -37,14 +40,20 @@ export const RoomServiceLive = Layer.effect(
     const repository = yield* RoomRepository;
     const sessions = yield* SessionService;
 
-    // A room is made playing its first game.
+    const getByCode = Effect.fn("RoomService.getByCode")(function* (code: string) {
+      const room = yield* repository.findByCode(code);
+      if (!room) return yield* new RoomNotFoundError({ code });
+      return room;
+    });
+
+    // A room is made for its first game, or for none yet.
     const create = Effect.fn("RoomService.create")(function* (room: RoomCreate) {
       const now = new Date();
       const created = yield* repository.insert({
         id: crypto.randomUUID(),
         code: generateRoomCode(),
         name: room.name,
-        mode: room.mode,
+        mode: room.mode ?? PLACEHOLDER_MODE,
         status: "created",
         maxPlayers: room.settings.maxPlayers,
         createdBy: room.createdBy,
@@ -53,16 +62,11 @@ export const RoomServiceLive = Layer.effect(
         createdAt: now,
         updatedAt: now,
       });
+      if (room.mode === undefined) return { ...created, gamesPlayed: 0 };
       const nightIndex = room.nightIndex;
       const first = startOfMode(created);
       yield* sessions.start(created, nightIndex === undefined ? first : { ...first, nightIndex });
-      return created;
-    });
-
-    const getByCode = Effect.fn("RoomService.getByCode")(function* (code: string) {
-      const room = yield* repository.findByCode(code);
-      if (!room) return yield* new RoomNotFoundError({ code });
-      return room;
+      return (yield* repository.findByCode(created.code)) ?? created;
     });
 
     const listByUser = Effect.fn("RoomService.listByUser")(function* (userId: string) {

@@ -14,12 +14,13 @@
     roomAtom,
     roomViewAtom,
   } from "@partyround/client-session";
-  import type { GameModeId } from "@partyround/schema";
+  import { hasGameChosen, type GameModeId, type Room } from "@partyround/schema";
   import {
     RoomFrame,
     RoomLoadError,
     RoomLoadingState,
     RoomMenuSheet,
+    RoomTopicsSwitch,
     rememberedRoomLayout,
     rememberRoomLayout,
     roomCapacityLabel,
@@ -110,17 +111,41 @@
   // The room's sheet, from ⋯ or a tap on the room's name.
   let menuOpen = $state(false);
 
-  const meta = $derived(
-    room && !inLobby
-      ? [modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]
-      : [modeLabel],
-  );
+  // The bar speaks for the room, not for one of its games: where the room stands, and the game
+  // on its table only as part of that.
+  const roomStatus = $derived(roomStatusLabel(room, knownPhase, modeLabel));
+  const meta = $derived([roomStatus]);
+  const ended = $derived(room !== null && isRoomOver(room));
 
   function signalLabel(value: RoomSignal) {
     if (value === "live") return m.room_layout_signal_live();
     if (value === "reconnecting") return m.room_layout_reconnecting();
     if (value === "offline") return m.room_layout_signal_offline();
     return m.room_layout_signal_syncing();
+  }
+
+  // A game decides whether its host takes a seat of their own; before one is chosen the room
+  // holds its plain seats.
+  function capacityOf(current: Room) {
+    if (!hasGameChosen(current)) return m.room_layout_players_max({ count: current.maxPlayers });
+    return roomCapacityLabel(current.mode, current.maxPlayers);
+  }
+
+  function isRoomOver(current: Room) {
+    return current.status === "completed" || current.status === "archived";
+  }
+
+  function roomStatusLabel(current: Room | null, phase: string | null, game: string) {
+    if (current === null) return m.room_layout_mode_loading();
+    if (isRoomOver(current)) return m.room_status_over();
+    const queued = current.queue?.[0];
+    const waiting = !hasGameChosen(current) || current.currentSession?.endedAt !== undefined;
+    if (waiting && queued) return m.room_status_lobby({ game: roomModeLabel(queued.gameId) });
+    if (!hasGameChosen(current)) return m.room_status_pick_game();
+    if (phase === "Playing" || phase === "Starting") return m.room_status_playing({ game });
+    if (phase === "Finished") return m.room_status_results({ game });
+    // The chosen game's own lobby: the players ready up for it.
+    return m.room_status_game_lobby({ game });
   }
 
   function roomModeLabel(mode: GameModeId | undefined) {
@@ -133,7 +158,7 @@
 
 <RoomFrame
   name={room?.name ?? roomCode}
-  mark={room?.mode}
+  mark="partyround"
   markPending={room === null}
   stage={inLobby}
   host={isOwner}
@@ -174,9 +199,15 @@
   <RoomMenuSheet
     bind:open={menuOpen}
     name={room.name}
-    meta={[modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]}
+    meta={[roomStatus, capacityOf(room)]}
     leaveHref={backHref}
+    summaryHref={ended ? `/app/room/${room.code}/summary` : undefined}
   >
+    {#if isOwner && roomKey}
+      {#key `${room.mode}:${roomKey.roomCode}`}
+        <RoomTopicsSwitch mode={room.mode} {roomKey} />
+      {/key}
+    {/if}
     {#if isOwner && !inLobby && roomKey}
       {#key `${room.mode}:${roomKey.roomCode}`}
         <RoomHostBar {room} {roomKey} placement="sheet" />

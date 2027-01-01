@@ -61,20 +61,22 @@ describe("DashboardRooms", () => {
   test("the empty state walks a first-time host from a pack to a room", () => {
     render(DashboardRooms, { props: { view: RoomsView.Empty(), onRetry: () => {} } });
 
-    expect(screen.getByRole("heading", { name: "Your first game night" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Your first room of games" })).toBeTruthy();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByRole("link", { name: "Open the Library" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Create room" })).toBeTruthy();
   });
 
-  test("open rooms link to the room, closed rooms do not", () => {
+  test("open rooms link to the room, ended rooms to their summary", () => {
     const rooms = [room("1", "active"), room("2", "archived")];
     render(DashboardRooms, { props: { view: listOf(rooms), onRetry: () => {} } });
 
     expect(screen.getByRole("link", { name: /Room 1/ }).getAttribute("href")).toBe(
       "/app/room/CODE1",
     );
-    expect(screen.queryByRole("link", { name: /Room 2/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /Room 2/ }).getAttribute("href")).toBe(
+      "/app/room/CODE2/summary",
+    );
     // One chip beside the row and one under it; CSS shows one of them for the width.
     expect(screen.getAllByText("Ended").length).toBeGreaterThan(0);
   });
@@ -88,6 +90,24 @@ describe("DashboardRooms", () => {
     expect(screen.getAllByText("Not started").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Playing").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Ended · Jan 1").length).toBeGreaterThan(0);
+  });
+
+  test("a room says how many games it played, never which game it is", () => {
+    const rooms = [{ ...room("1", "open"), gamesPlayed: 3 }, room("2", "created")];
+    render(DashboardRooms, { props: { view: listOf(rooms), onRetry: () => {} } });
+
+    expect(screen.getByText("3 games played")).toBeTruthy();
+    expect(screen.getByText("No games yet")).toBeTruthy();
+    expect(screen.queryByText("Quiz")).toBeNull();
+  });
+
+  test("a room playing its first game says so, not that it has played none", () => {
+    const session = { id: "s1", gameId: "quiz" as const, position: 0, startedAt: 0 };
+    const rooms = [{ ...room("1", "active"), gamesPlayed: 0, currentSession: session }];
+    render(DashboardRooms, { props: { view: listOf(rooms), onRetry: () => {} } });
+
+    expect(screen.getByText("First game on")).toBeTruthy();
+    expect(screen.queryByText("No games yet")).toBeNull();
   });
 
   test("ended rooms sit under their own heading, after the ones still to play", () => {

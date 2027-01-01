@@ -1,4 +1,4 @@
-import { Data, Effect, Match, Stream } from "effect";
+import { Data, Effect, Match, type Option, Stream } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {
   ClientMessage,
@@ -8,7 +8,9 @@ import {
   type GameClient,
   type GameEvent,
   type GamePlayerView,
+  type RoomAction,
   type RoomCommand,
+  type RoomLobbyView,
   type RoomState,
 } from "@partyround/game-sdk";
 import type { ConnectionState } from "../connection/connection-state";
@@ -112,6 +114,17 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     Atom.map(session(key), (state) => state.loadedPack),
   );
 
+  // The room beside its games, as it last told this player.
+  const lobby = Atom.family((key: RoomKey) =>
+    Atom.map(session(key), (state): Option.Option<RoomLobbyView> => state.lobby),
+  );
+
+  const sendRoomAction = Atom.family((key: RoomKey) =>
+    sessionRuntime.fn((action: RoomAction, get) =>
+      get.result(link(key)).pipe(Effect.flatMap((opened) => opened.tell(action))),
+    ),
+  );
+
   // Sends over the room's open socket; any atom runtime may call it, the socket's own runs it.
   const send = (key: RoomKey, message: ClientMessage<GameAction<G>>, get: Atom.FnContext) =>
     get.result(link(key)).pipe(Effect.flatMap((opened) => opened.request(message)));
@@ -139,6 +152,8 @@ export const makeRoomSessionAtoms = <G extends AnyGameDefinition, Model>(
     send,
     sendGame,
     sendRoom,
+    lobby,
+    sendRoomAction,
   };
 };
 

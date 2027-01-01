@@ -22,7 +22,7 @@ const MODULE_ROUTES: ReadonlyArray<readonly [RegExp, ReadonlyArray<string>]> = [
   [/modules\/game\/core\//, ["dev/room", "app/room"]],
   [/modules\/dev-preview\//, ["dev/room"]],
   [/modules\/dashboard\//, ["dashboard"]],
-  [/modules\/library\//, ["library", "nights"]],
+  [/modules\/library\//, ["library"]],
   [
     /modules\/landing\//,
     ["landing", "online-party-games", "quiz-game", "who-am-i-game", "category"],

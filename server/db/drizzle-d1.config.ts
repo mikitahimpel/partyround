@@ -5,6 +5,7 @@ export default defineConfig({
     "./src/schema/user.ts",
     "./src/schema/room.ts",
     "./src/schema/room-session.ts",
+    "./src/schema/room-queue.ts",
     "./src/schema/used-questions.ts",
     "./src/schema/display-pairing.ts",
     "./src/schema/library.ts",

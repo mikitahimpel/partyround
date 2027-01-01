@@ -15,7 +15,14 @@ export type PreviewBody = Data.TaggedEnum<{
   /** `inGame`: a running room reloading, which loads in the game's layout. */
   Loading: { readonly inGame: boolean };
   LoadError: {};
-  Lobby: { readonly isAdmin: boolean; readonly isStarting: boolean };
+  Lobby: {
+    readonly isAdmin: boolean;
+    readonly isStarting: boolean;
+    // No game on the room's table yet: the lobby offers the first one.
+    readonly betweenGames?: boolean;
+    // Games waiting in the room's queue.
+    readonly queued?: boolean;
+  };
   WhoAmI: {
     readonly status: WhoAmIStatus;
     readonly model: WhoAmIModel;
@@ -109,6 +116,27 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     mode: "Who Am I",
     signal: "offline",
     body: PreviewBody.LoadError(),
+  },
+  {
+    id: "lobby-first-game",
+    title: "Lobby, host, no game chosen yet",
+    mode: "Who Am I",
+    signal: "live",
+    body: PreviewBody.Lobby({ isAdmin: true, isStarting: false, betweenGames: true }),
+  },
+  {
+    id: "lobby-queue",
+    title: "Lobby, host, games queued",
+    mode: "Who Am I",
+    signal: "live",
+    body: PreviewBody.Lobby({ isAdmin: true, isStarting: false, betweenGames: true, queued: true }),
+  },
+  {
+    id: "lobby-first-game-guest",
+    title: "Lobby, guest, no game chosen yet",
+    mode: "Who Am I",
+    signal: "live",
+    body: PreviewBody.Lobby({ isAdmin: false, isStarting: false, betweenGames: true }),
   },
   {
     id: "lobby-host",

@@ -14,12 +14,6 @@
       body: () => m.dashboard_prepare_library_body({ name: boardName() }),
     },
     {
-      href: "/app/nights",
-      prop: "game-props-collage",
-      title: m.nights_title,
-      body: m.dashboard_prepare_nights_body,
-    },
-    {
       href: "/display",
       prop: "invite-code-tile",
       title: m.dashboard_prepare_screen_title,

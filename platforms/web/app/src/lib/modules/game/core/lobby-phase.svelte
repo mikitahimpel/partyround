@@ -18,6 +18,14 @@
     inviteActions: Snippet;
     /** The host's "Change game setup". */
     setupAction?: Snippet;
+    /**
+     * The room has no game on its table (none chosen yet, or the last one ended): the lobby
+     * shows `betweenGames` (the next game) instead of readying up for one.
+     */
+    isBetweenGames?: boolean;
+    betweenGames?: Snippet;
+    /** What the room adds under the game ahead: the players' topics. */
+    extra?: Snippet;
     onReady: () => void;
     onStart: () => void;
   };
@@ -30,6 +38,9 @@
     busy,
     inviteActions,
     setupAction,
+    isBetweenGames = false,
+    betweenGames,
+    extra,
     onReady,
     onStart,
   }: Props = $props();
@@ -39,23 +50,26 @@
      how it is played under it, and what to do next in the bar along the bottom. -->
 <div class="lobby">
   <LobbyHero {roomCode} {site} {view} actions={inviteActions} />
-  {#if setup}
+  {#if isBetweenGames && betweenGames}
+    {@render betweenGames()}
+  {:else if setup}
     <GameSetupRow {setup} isHost={view.isHost} action={setupAction} />
     <GameGuideRow gameId={setup.gameId} />
   {:else}
     <div class="lobby__setup-slot" aria-hidden="true"></div>
     <div class="lobby__setup-slot" aria-hidden="true"></div>
   {/if}
-  <LobbyActionBar {view} {busy} {onReady} {onStart} />
+  {@render extra?.()}
+  {#if !isBetweenGames}<LobbyActionBar {view} {busy} {onReady} {onStart} />{/if}
 </div>
 
 <style>
-  /* The invite, the table, the setup row and "How to play" take a row each; the bar takes the
-     last one, so it rests on the window's bottom edge (see RoomFrame). */
+  /* The invite, the table, the setup row, "How to play" and the players' topics stack; the bar
+     comes last and rests on the window's bottom edge (see RoomFrame). */
   .lobby {
-    display: grid;
+    display: flex;
     flex: 1;
-    grid-template-rows: auto auto auto auto 1fr;
+    flex-direction: column;
     gap: var(--space-3_5);
   }
 

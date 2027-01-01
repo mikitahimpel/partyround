@@ -16,7 +16,7 @@ import type {
   RoomNotFoundError,
   RoomPackRefusedError,
 } from "@partyround/server-room-contract";
-import type { GameModeId, Room, RoomSession } from "@partyround/schema";
+import type { GameModeId, QueuedGame, Room, RoomSession } from "@partyround/schema";
 import type {
   GameNightNotFoundError,
   LibraryRejectedError,
@@ -125,6 +125,27 @@ export type RoomPlanServiceShape = {
     ownerId: string,
     room: Room,
     request: SessionRequest,
+  ) => Effect.Effect<
+    RoomSession,
+    PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored
+  >;
+  /** Adds a game (and its pack) at the end of the room's queue. */
+  readonly queueGame: (
+    ownerId: string,
+    room: Room,
+    request: SessionRequest,
+  ) => Effect.Effect<QueuedGame, PackNotFoundError | LibraryRejectedError | Stored>;
+  readonly removeQueued: (ownerId: string, room: Room, id: string) => Effect.Effect<void, Stored>;
+  /** Puts the room's queue in the order of `ids`. */
+  readonly reorderQueue: (
+    ownerId: string,
+    room: Room,
+    ids: ReadonlyArray<string>,
+  ) => Effect.Effect<ReadonlyArray<QueuedGame>, Stored>;
+  /** Starts the first game of the room's queue, with the table seated. */
+  readonly startNext: (
+    ownerId: string,
+    room: Room,
   ) => Effect.Effect<
     RoomSession,
     PackNotFoundError | LibraryRejectedError | RoomNotFoundError | RoomReached | Stored

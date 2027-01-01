@@ -1,4 +1,5 @@
 import { Context } from "effect";
+import { ROOM_PROTOCOL_VERSION } from "@partyround/game-sdk";
 import type { DisplayKey } from "../display/display-credentials";
 import type { RoomKey } from "../room/room-key";
 
@@ -30,6 +31,8 @@ export const roomSocketUrl = (config: SessionConfigShape, key: RoomKey): string 
     ["userId", key.playerId],
     ["mode", key.mode],
     ["token", key.token || null],
+    // Protocol 2: the room's own message comes beside the game's.
+    ["v", String(ROOM_PROTOCOL_VERSION)],
   ]);
 
 // Browsers cannot set headers on a WebSocket handshake, so the token rides in the query string.

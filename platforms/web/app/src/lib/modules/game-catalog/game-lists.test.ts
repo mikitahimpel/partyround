@@ -2,10 +2,8 @@ import { afterEach, describe, expect, test } from "vitest";
 import { gameIds, gamePages } from "@partyround/games";
 import { publicGameLinks } from "$lib/components/layout";
 import { paletteSections } from "$lib/modules/command-palette";
-import { quickCreateModes } from "$lib/modules/dashboard";
 import { landingGames, sitemapRoutes } from "$lib/modules/landing";
 import { ALL_GAMES, libraryFilterOptions, libraryStarters } from "$lib/modules/library";
-import { createModes } from "$lib/modules/room";
 import { getLocale, overwriteGetLocale, type Locale } from "$lib/paraglide/runtime";
 import { gameCatalog } from ".";
 
@@ -30,8 +28,6 @@ const listsIn = (locale: Locale) => {
     .flatMap((section) => section.commands)
     .filter((command) => command.id.startsWith(NEW_GAME_PREFIX));
   return {
-    "quick create": quickCreateModes().map((mode) => ({ id: mode.value, label: mode.label })),
-    "create room tiles": createModes().map((mode) => ({ id: mode.id, label: mode.title })),
     "⌘K create room": paletteGames.map((command) => ({
       id: command.id.slice(NEW_GAME_PREFIX.length),
       label: command.label,

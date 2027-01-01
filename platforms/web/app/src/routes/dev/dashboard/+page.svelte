@@ -5,10 +5,10 @@
   import { DashboardView, type RoomsResult } from "$lib/modules/dashboard";
 
   const FIXTURE_ROOMS: ReadonlyArray<Room> = [
-    fixture("r1", "FRI42K", "Friday night", "who-am-i", "open", 8),
-    fixture("r2", "QZ7M2P", "Office trivia", "quiz", "active", 12),
-    fixture("r3", "SIG9TQ", "Board game club", "who-am-i", "completed", 6),
-    fixture("r4", "OLD3XZ", "Birthday quiz", "quiz", "archived", 10),
+    fixture("r1", "FRI42K", "Friday night", "who-am-i", "open", 8, 0),
+    fixture("r2", "QZ7M2P", "Office trivia", "quiz", "active", 12, 2),
+    fixture("r3", "SIG9TQ", "Board game club", "who-am-i", "completed", 6, 4),
+    fixture("r4", "OLD3XZ", "Birthday quiz", "quiz", "archived", 10, 3),
   ];
 
   const RESULTS: Record<string, RoomsResult> = {
@@ -25,6 +25,7 @@
     mode: Room["mode"],
     status: Room["status"],
     maxPlayers: number,
+    gamesPlayed: number,
   ): Room {
     return {
       id,
@@ -36,6 +37,7 @@
       createdBy: "u1",
       coverImageUrl: null,
       settings: { maxPlayers },
+      gamesPlayed,
       // An ended room's chip names this day.
       updatedAt: "2026-12-28T20:00:00Z",
     };

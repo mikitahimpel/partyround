@@ -1,7 +1,7 @@
 import { Context, type Effect } from "effect";
 import type { DatabaseError } from "@partyround/server-db";
 import type { RoundSettingsBody } from "@partyround/games";
-import type { GameModeId, Room, RoomPack, RoomSession } from "@partyround/schema";
+import type { GameModeId, Room, RoomPack, RoomSession, SessionScore } from "@partyround/schema";
 
 /** The pack a session plays, as the lobby names it, with the round it was loaded with. */
 export type SessionPack = {
@@ -30,6 +30,11 @@ export type SessionServiceShape = {
   readonly end: (room: Room) => Effect.Effect<RoomSession, DatabaseError>;
   /** Names the pack the current session plays. */
   readonly loadPack: (room: Room, pack: SessionPack) => Effect.Effect<RoomSession, DatabaseError>;
+  /** Keeps the final scores of the game on the table, once it finished. */
+  readonly recordScores: (
+    room: Room,
+    scores: ReadonlyArray<SessionScore>,
+  ) => Effect.Effect<void, DatabaseError>;
 };
 
 /** The games a room plays, one after another, each a session. */

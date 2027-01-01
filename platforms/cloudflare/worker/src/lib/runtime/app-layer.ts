@@ -31,6 +31,8 @@ import {
 import {
   RoomRepository,
   RoomServiceLive,
+  QueueRepository,
+  QueueServiceLive,
   SessionRepository,
   SessionServiceLive,
 } from "@partyround/server-room";
@@ -52,6 +54,7 @@ const DatabaseLive = Layer.unwrap(WorkerEnv.useSync((env) => databaseFromD1(env.
 const RepositoriesLive = Layer.mergeAll(
   RoomRepository.layer,
   SessionRepository.layer,
+  QueueRepository.layer,
   UserRepository.layer,
   QuestionIndexLive,
   DisplayRepository.layer,
@@ -81,7 +84,9 @@ const ImagesLive = ImageStoreLive.pipe(
 );
 
 // A room and the games it plays: the room service keeps the room's sessions in step with it.
-const RoomServicesLive = RoomServiceLive.pipe(Layer.provideMerge(SessionServiceLive));
+const RoomServicesLive = RoomServiceLive.pipe(
+  Layer.provideMerge(Layer.mergeAll(SessionServiceLive, QueueServiceLive)),
+);
 
 const LibraryServicesLive = GameNightServiceLive.pipe(Layer.provideMerge(PackServiceLive));
 

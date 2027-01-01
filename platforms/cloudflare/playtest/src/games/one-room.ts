@@ -48,6 +48,7 @@ type RoomFrame = {
   readonly room: {
     readonly members: ReadonlyArray<{ readonly name: string }>;
     readonly game?: { readonly gameId: string; readonly phase: string };
+    readonly revision?: number;
   };
 };
 
@@ -127,6 +128,19 @@ export const playOneRoom = (host: Account) =>
       yield* newTv.until(`${stage.gameId} finished`, isRoomAt(stage.gameId, "Finished"), mark);
     }
 
+    // A game queued from outside the room reaches its protocol 2 clients at once, so a
+    // connected phone reloads the room's queue without the page.
+    const beforeQueue = yield* newTv.heard;
+    yield* api.library.queueGame({
+      params: { code: room.code },
+      payload: { gameId: "board", packId: packs[2]!.id },
+    });
+    yield* newTv.until(
+      "the queue's change",
+      (frame) => frame._tag === "Room" && roomOf(frame).revision !== undefined,
+      beforeQueue,
+    );
+
     const mark = yield* newTv.heard;
     const ended = yield* api.library.endSession({ params: { code: room.code } });
     yield* check(ended.endedAt !== undefined, "the last game did not end");
@@ -148,5 +162,16 @@ export const playOneRoom = (host: Account) =>
     );
     const history = yield* api.rooms.get({ params: { code: room.code } });
     yield* check(history.mode === "quiz", `the room reads as ${history.mode}`);
+    // Each quiz finished with everyone's scores, kept in the room's sessions.
+    const played = yield* api.rooms.sessions({ params: { code: room.code } });
+    const scoredQuizzes = played.filter((session) => session.gameId === "quiz" && session.scores);
+    yield* check(
+      played.length === STAGES.length && scoredQuizzes.length === 2,
+      `the room kept ${played.length} games, ${scoredQuizzes.length} quizzes with scores`,
+    );
+    yield* check(
+      (history.gamesPlayed ?? 0) >= scoredQuizzes.length,
+      `the room counts ${history.gamesPlayed} games played`,
+    );
     return { roomCode: room.code };
   }).pipe(during("playing every game in one room"));
