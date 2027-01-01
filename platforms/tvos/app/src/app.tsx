@@ -1,4 +1,5 @@
 import { RegistryProvider } from "@effect/atom-react";
+import { useKeepAwake } from "expo-keep-awake";
 import { sessionConfigAtom, storedDisplayAtom } from "@partyround/client-session";
 
 import { appConfig } from "./config/app-config.ts";
@@ -16,6 +17,10 @@ const initialValues = [
 const resolvePicture = picturesFor({ apiUrl: appConfig.apiUrl });
 
 export function App() {
+  // A game on the TV can sit still for minutes (a question read out, players typing), so tvOS
+  // must not start the screen saver while the app is open. expo-keep-awake sets
+  // isIdleTimerDisabled and clears it while the app is in the background.
+  useKeepAwake();
   return (
     <RegistryProvider initialValues={initialValues}>
       <PicturesProvider resolve={resolvePicture}>
