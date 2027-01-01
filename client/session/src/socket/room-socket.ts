@@ -1,12 +1,14 @@
-import { Context, Effect, Layer, PubSub, Ref, Stream } from "effect";
+import { Context, Effect, Layer, PubSub, Ref, Schema, Stream } from "effect";
 import { Socket } from "effect/socket";
-import type {
-  AnyGameDefinition,
-  ClientMessage,
-  GameAction,
-  GameEvent,
-  GamePlayerView,
-  ServerMessage,
+import {
+  RoomActionMessage,
+  type AnyGameDefinition,
+  type ClientMessage,
+  type GameAction,
+  type GameEvent,
+  type GamePlayerView,
+  type RoomAction,
+  type ServerMessage,
 } from "@partyround/game-sdk";
 import type { RoomKey } from "../room/room-key";
 import type { SessionInput } from "../room/room-session-state";
@@ -23,7 +25,11 @@ export const ACTION_REPLY_TIMEOUT_MS = 10_000;
 export interface RoomLink<G extends AnyGameDefinition> {
   readonly inputs: Stream.Stream<SessionInput<GamePlayerView<G>, GameEvent<G>>>;
   readonly request: (message: ClientMessage<GameAction<G>>) => Effect.Effect<void, ActionError>;
+  // An action on the room itself; the room answers with its next Room message, not a reply.
+  readonly tell: (action: RoomAction) => Effect.Effect<void>;
 }
+
+const encodeRoomAction = Schema.encodeSync(Schema.fromJsonString(RoomActionMessage));
 
 type Reply<View, Event> = Extract<ServerMessage<View, Event>, { _tag: "Accepted" | "Rejected" }>;
 
@@ -92,7 +98,10 @@ export class RoomSocket extends Context.Service<RoomSocket>()("RoomSocket", {
           Effect.flatMap(settle),
         );
 
-      return { inputs, request } satisfies RoomLink<G>;
+      const tell = (action: RoomAction) =>
+        writer.write(encodeRoomAction(RoomActionMessage.make({ action }))).pipe(Effect.orDie);
+
+      return { inputs, request, tell } satisfies RoomLink<G>;
     });
 
     return { connect };

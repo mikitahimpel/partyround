@@ -16,7 +16,7 @@ describe("socket URLs", () => {
   it("dials a local API over ws and leaves out a missing token", () => {
     const key = new RoomKey({ roomCode: "ABC", playerId: "ana", mode: "quiz", token: null });
     expect(roomSocketUrl({ apiUrl: "http://localhost:5173/api" }, key)).toBe(
-      "ws://localhost:5173/api/ws/room/ABC?userId=ana&mode=quiz",
+      "ws://localhost:5173/api/ws/room/ABC?userId=ana&mode=quiz&v=2",
     );
   });
 

@@ -24,6 +24,7 @@ import {
   fireDueTimers,
   forgetGames,
   getAdmission,
+  receiveRoomAction,
   IDLE_TIMEOUT_MS,
   isDisplay,
   readAttachment,
@@ -460,7 +461,11 @@ export class RoomDO extends DurableObject {
     const attachment = attachmentOf(ws);
     if (Option.isNone(attachment) || attachment.value._tag !== "Player") return;
 
-    const exit = await this.#runtime.runPromiseExit(receive(attachment.value.userId, message));
+    const userId = attachment.value.userId;
+    const roomAction = await this.#runtime.runPromiseExit(receiveRoomAction(userId, message));
+    if (Exit.isSuccess(roomAction) && roomAction.value) return;
+
+    const exit = await this.#runtime.runPromiseExit(receive(userId, message));
     if (Exit.isFailure(exit)) {
       console.error("Room message failed:", Cause.pretty(exit.cause));
       return;

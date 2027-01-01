@@ -1,5 +1,9 @@
-import { Effect, Option, Schema } from "effect";
+import { Effect, Option, Result, Schema } from "effect";
 import {
+  applyTopicAction,
+  RoomActionMessage,
+  topicsOf,
+  withTopics,
   emptyRoomMeta,
   enterGame,
   everyoneAway,
@@ -115,4 +119,32 @@ export const forgetGames = Effect.fn("forgetGames")(function* (wipe: Effect.Effe
   if (Option.isNone(meta)) return;
   const { game: _forgotten, ...kept } = everyoneAway(meta.value);
   yield* store.saveMeta(kept);
+});
+
+const decodeRoomAction = Schema.decodeUnknownOption(Schema.fromJsonString(RoomActionMessage));
+
+const isHostOf = (meta: RoomMeta, playerId: string) =>
+  meta.members.some((member) => member.playerId === playerId && member.role === "host");
+
+/**
+ * Takes a player's frame if it is an action on the room itself (its topics) rather than on the
+ * game, and answers whether it was. A refused action changes nothing: the room the player sees
+ * stays as it was.
+ */
+export const receiveRoomAction = Effect.fn("receiveRoomAction")(function* (
+  playerId: string,
+  frame: string,
+) {
+  const decoded = decodeRoomAction(frame);
+  if (Option.isNone(decoded)) return false;
+  const meta = yield* loadMeta;
+  const actor = { playerId, isHost: isHostOf(meta, playerId) };
+  const action = decoded.value.action;
+  const topics = applyTopicAction(topicsOf(meta), actor, action, crypto.randomUUID());
+  if (Result.isFailure(topics)) {
+    yield* Effect.logInfo("Room action refused", topics.failure);
+    return true;
+  }
+  yield* saveAndAnnounce(withTopics(meta, topics.success));
+  return true;
 });

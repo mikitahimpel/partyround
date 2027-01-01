@@ -1,5 +1,5 @@
 import { Match, Option } from "effect";
-import type { RoomEvent, RoomState, ServerMessage } from "@partyround/game-sdk";
+import type { RoomEvent, RoomLobbyView, RoomState, ServerMessage } from "@partyround/game-sdk";
 import type { RoomPack } from "@partyround/schema";
 import { initialConnection, transitionConnection } from "../connection/connection-machine";
 import { RoomSessionState, SessionInput, type SessionState } from "./room-session-state";
@@ -48,6 +48,7 @@ export const transitionRoomSession = <View, Event>(
     // Settles the sender's request in RoomSocket; the room itself arrived in the snapshot.
     Accepted: () => state,
     PackLoaded: () => state,
+    Room: () => state,
   });
 };
 
@@ -55,6 +56,11 @@ const loadedPackAfter = <View, Event>(
   current: Option.Option<RoomPack>,
   message: ServerMessage<View, Event>,
 ): Option.Option<RoomPack> => (message._tag === "PackLoaded" ? Option.some(message.pack) : current);
+
+const lobbyAfter = <View, Event>(
+  current: Option.Option<RoomLobbyView>,
+  message: ServerMessage<View, Event>,
+): Option.Option<RoomLobbyView> => (message._tag === "Room" ? Option.some(message.room) : current);
 
 export const transitionSession = <View, Event>(
   state: SessionState<View, Event>,
@@ -69,6 +75,7 @@ export const transitionSession = <View, Event>(
       ...state,
       room: transitionRoomSession(state.room, message),
       loadedPack: loadedPackAfter(state.loadedPack, message),
+      lobby: lobbyAfter(state.lobby, message),
     }),
   });
 
@@ -76,4 +83,5 @@ export const initialSession = <View, Event>(): SessionState<View, Event> => ({
   connection: initialConnection,
   room: RoomSessionState.Joining(),
   loadedPack: Option.none(),
+  lobby: Option.none(),
 });

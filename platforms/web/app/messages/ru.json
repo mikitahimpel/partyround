@@ -1585,5 +1585,13 @@
   "ready_packs_play": "Играть",
   "ready_packs_preview_subtitle": "{size} · ответы скрыты, пока ты их не откроешь",
   "game_quiz_planning_ai_title": "Или собери с ИИ",
-  "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате."
+  "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате.",
+  "room_topics_title": "Темы от игроков",
+  "room_topics_description": "Предложите тему для следующей викторины и лайкните те, что нравятся.",
+  "room_topics_like": "Нравится «{topic}»",
+  "room_topics_placeholder": "Предложить тему",
+  "room_topics_send": "Предложить",
+  "room_topics_enough": "Вы предложили три темы. Лайкайте темы других.",
+  "room_topics_switch": "Игроки предлагают темы",
+  "room_topics_suggested": "Предложили игроки"
 }

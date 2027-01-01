@@ -20,6 +20,7 @@
     RoomLoadError,
     RoomLoadingState,
     RoomMenuSheet,
+    RoomTopicsSwitch,
     rememberedRoomLayout,
     rememberRoomLayout,
     roomCapacityLabel,
@@ -178,6 +179,11 @@
     meta={[modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]}
     leaveHref={backHref}
   >
+    {#if isOwner && roomKey}
+      {#key `${room.mode}:${roomKey.roomCode}`}
+        <RoomTopicsSwitch mode={room.mode} {roomKey} />
+      {/key}
+    {/if}
     {#if isOwner && !inLobby && roomKey}
       {#key `${room.mode}:${roomKey.roomCode}`}
         <RoomHostBar {room} {roomKey} placement="sheet" />
