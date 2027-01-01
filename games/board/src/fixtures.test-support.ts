@@ -2,7 +2,7 @@ import { Result } from "effect";
 import { Actor, type GameContext } from "@partyround/game-sdk";
 import { Board } from "./definition";
 import { BoardAction } from "./schema/action";
-import type { BoardState, Cell } from "./schema/state";
+import { BoardState, type Cell } from "./schema/state";
 
 export const HOST = "host";
 export const CONTESTANTS = ["ana", "ben", "cleo"] as const;
@@ -70,6 +70,11 @@ export const act = {
   bid: (amount: number) => cases.PlaceBid.make({ amount }),
   wager: (wager: number) => cases.Wager.make({ wager }),
   answerFinal: (response: string) => cases.AnswerFinal.make({ response }),
+  setHost: (host: "person" | "none") => cases.SetHost.make({ host }),
+  submit: (text: string) => cases.SubmitAnswer.make({ text }),
+  vote: (accept: boolean) => cases.Vote.make({ accept }),
+  judged: (id: string, verdict: "yes" | "no" | "unsure") =>
+    cases.JudgeAnswered.make({ id, verdict }),
 };
 
 // Cells of the built-in English set, round one.
@@ -99,6 +104,32 @@ export const answering = (playerId: string = CONTESTANTS[0], cell: Cell = PLAIN)
   expectPhase(applyOk(buzzing(cell), playerId, act.buzz), "Answering");
 
 export const revealed = () => expectPhase(applyOk(answering(), HOST, act.judge(true)), "Revealed");
+
+// The typed-answer phases of a game without a host, built by hand from a buzzed question until
+// the engine reaches them itself.
+const typedFrom = (playerId: string) => {
+  const { _tag, table, ...rest } = answering(playerId);
+  return { ...rest, table: { ...table, hosted: false } };
+};
+
+export const typing = (playerId: string = CONTESTANTS[0]): BoardState =>
+  BoardState.cases.Typing.make({ ...typedFrom(playerId), closesAt: NOW + 20_000 });
+
+export const checking = (playerId: string = CONTESTANTS[0]): BoardState =>
+  BoardState.cases.Checking.make({
+    ...typedFrom(playerId),
+    response: "Fridge",
+    requestId: "check-1",
+  });
+
+export const voting = (playerId: string = CONTESTANTS[0]): BoardState =>
+  BoardState.cases.Voting.make({
+    ...typedFrom(playerId),
+    response: "Cold box",
+    voters: othersThan(playerId),
+    votes: [],
+    closesAt: NOW + 15_000,
+  });
 
 export const gifting = () => expectPhase(applyOk(picking(), HOST, act.pick(GIFT)), "Gifting");
 

@@ -27,10 +27,44 @@ export type Score = typeof Score.Type;
 export const Standing = Schema.Struct({ playerId: PlayerId, points: Schema.Int, rank: Rank });
 export type Standing = typeof Standing.Type;
 
+/**
+ * Who judges: a person who presents and hears spoken answers, or nobody, when every player
+ * types the answer and the game checks it (docs/board-hostless.md).
+ */
+export const HostMode = Schema.Literals(["person", "none"]);
+export type HostMode = typeof HostMode.Type;
+
+/** How a typed answer was settled: matched against the answers, by the AI judge, or by vote. */
+export const VerdictSource = Schema.Literals(["match", "ai", "vote"]);
+export type VerdictSource = typeof VerdictSource.Type;
+
+/** The AI judge's call on a typed answer; "unsure" goes to a vote. */
+export const JudgeCall = Schema.Literals(["yes", "no", "unsure"]);
+export type JudgeCall = typeof JudgeCall.Type;
+
+/** One player's vote on a typed answer the judge could not settle. */
+export const Vote = Schema.Struct({ playerId: PlayerId, accept: Schema.Boolean });
+export type Vote = typeof Vote.Type;
+
+export const Tally = Schema.Struct({ accept: Schema.Int, reject: Schema.Int });
+export type Tally = typeof Tally.Type;
+
+/** A typed answer as it was settled, shown with the revealed answer. */
+export const AnswerVerdict = Schema.Struct({
+  playerId: PlayerId,
+  response: Schema.String,
+  correct: Schema.Boolean,
+  by: VerdictSource,
+  tally: Schema.optional(Tally),
+});
+export type AnswerVerdict = typeof AnswerVerdict.Type;
+
 /** What the game carries from question to question. */
 export const Table = Schema.Struct({
   set: QuestionSet,
   hostId: PlayerId,
+  // False when nobody presents; a game stored before the choice existed had a host.
+  hosted: Schema.optional(Schema.Boolean),
   order: Schema.Array(PlayerId),
   scores: Schema.Array(Score),
   round: RoundNumber,
@@ -79,8 +113,28 @@ const Lockouts = Schema.Array(Lockout);
 const Wagers = Schema.Array(Wager);
 const Responses = Schema.Array(FinalResponse);
 
+// The typed-answer phases of a game without a host share these.
+const typedAnswer = {
+  table: Table,
+  cell: Cell,
+  responderId: PlayerId,
+  stake: Amount,
+  solo: Schema.Boolean,
+  attempts: Attempts,
+};
+
+/** A final answer the judge could not settle, put to the other players' vote. */
+export const FinalBallot = Schema.Struct({
+  playerId: PlayerId,
+  response: Schema.String,
+  voters: Schema.Array(PlayerId),
+  votes: Schema.Array(Vote),
+  closesAt: Schema.Number,
+});
+export type FinalBallot = typeof FinalBallot.Type;
+
 export const BoardState = Schema.TaggedUnion({
-  Setup: { set: QuestionSet },
+  Setup: { set: QuestionSet, host: Schema.optional(HostMode) },
   Picking: { table: Table },
   Gifting: { table: Table, cell: Cell },
   Bidding: { table: Table, cell: Cell, bids: Schema.Array(Bid), closesAt: Schema.Number },
@@ -100,8 +154,25 @@ export const BoardState = Schema.TaggedUnion({
     solo: Schema.Boolean,
     attempts: Attempts,
   },
+  // A game without a host: the responder types, the game checks, the table votes on a close call.
+  Typing: { ...typedAnswer, closesAt: Schema.Number },
+  Checking: { ...typedAnswer, response: Schema.String, requestId: Schema.String },
+  Voting: {
+    ...typedAnswer,
+    response: Schema.String,
+    voters: Schema.Array(PlayerId),
+    votes: Schema.Array(Vote),
+    closesAt: Schema.Number,
+  },
   Unanswered: { table: Table, cell: Cell, attempts: Attempts },
-  Revealed: { table: Table, cell: Cell, attempts: Attempts },
+  Revealed: {
+    table: Table,
+    cell: Cell,
+    attempts: Attempts,
+    // A game without a host: how the last answer was settled, and when the board comes back.
+    verdict: Schema.optional(AnswerVerdict),
+    holdsUntil: Schema.optional(Schema.Number),
+  },
   FinalWagers: {
     table: Table,
     finalists: Schema.Array(PlayerId),
@@ -121,6 +192,9 @@ export const BoardState = Schema.TaggedUnion({
     wagers: Wagers,
     responses: Responses,
     verdicts: Schema.Array(Verdict),
+    // A game without a host: the judge's open request, or the answer being voted on.
+    requestIds: Schema.optional(Schema.Array(Schema.String)),
+    ballot: Schema.optional(FinalBallot),
   },
   GameOver: {
     set: QuestionSet,
@@ -137,6 +211,9 @@ export type Bidding = typeof BoardState.cases.Bidding.Type;
 export type Reading = typeof BoardState.cases.Reading.Type;
 export type Buzzing = typeof BoardState.cases.Buzzing.Type;
 export type Answering = typeof BoardState.cases.Answering.Type;
+export type Typing = typeof BoardState.cases.Typing.Type;
+export type Checking = typeof BoardState.cases.Checking.Type;
+export type Voting = typeof BoardState.cases.Voting.Type;
 export type Unanswered = typeof BoardState.cases.Unanswered.Type;
 export type Revealed = typeof BoardState.cases.Revealed.Type;
 export type FinalWagers = typeof BoardState.cases.FinalWagers.Type;
@@ -145,4 +222,14 @@ export type FinalJudging = typeof BoardState.cases.FinalJudging.Type;
 export type GameOver = typeof BoardState.cases.GameOver.Type;
 
 /** Every phase with a question on the board. */
-export type OnCell = Gifting | Bidding | Reading | Buzzing | Answering | Unanswered | Revealed;
+export type OnCell =
+  | Gifting
+  | Bidding
+  | Reading
+  | Buzzing
+  | Answering
+  | Typing
+  | Checking
+  | Voting
+  | Unanswered
+  | Revealed;

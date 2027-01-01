@@ -18,6 +18,7 @@ import {
 import { BID_NAME, GIFT_NAME } from "../name";
 import type { Special } from "../schema/question-set";
 import type { Attempt, Cell } from "../schema/state";
+import { asAnsweringView } from "../view/project";
 import { BoardView, type CellIntro, type Prompt, type PublicBoard } from "../view/view-schema";
 import { boardStandings } from "./standings";
 
@@ -144,6 +145,9 @@ export const boardEyebrow = (view: BoardView, locale: UiLocale): string => {
     Reading: ({ board, prompt }) => onCell(board, prompt),
     Buzzing: ({ board, prompt }) => onCell(board, prompt),
     Answering: ({ board, prompt }) => onCell(board, prompt),
+    Typing: ({ board, prompt }) => onCell(board, prompt),
+    Checking: ({ board, prompt }) => onCell(board, prompt),
+    Voting: ({ board, prompt }) => onCell(board, prompt),
     Unanswered: ({ board, prompt }) => onCell(board, prompt),
     Revealed: ({ board, prompt }) => onCell(board, prompt),
     FinalWagers: () => text.final,
@@ -401,6 +405,9 @@ export const boardScreen = (view: BoardView, scene: Scene): StageScreen => {
     Reading: (reading) => readingScreen(reading, scene),
     Buzzing: (buzzing) => buzzingScreen(buzzing, scene),
     Answering: (answering) => answeringScreen(answering, scene),
+    Typing: (typing) => answeringScreen(asAnsweringView(typing), scene),
+    Checking: (checking) => answeringScreen(asAnsweringView(checking), scene),
+    Voting: (voting) => answeringScreen(asAnsweringView(voting), scene),
     Unanswered: (unanswered) => unansweredScreen(unanswered, scene),
     Revealed: (revealed) => revealedScreen(revealed, scene),
     FinalWagers: (wagers) => finalWagersScreen(wagers, scene),

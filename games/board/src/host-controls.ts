@@ -107,6 +107,11 @@ export const boardHostControls = (view: BoardView): HostControls<BoardAction> =>
       return controls([reveal("secondary")], BUZZING);
     case "Answering":
       return controls(verdicts((correct) => BoardAction.cases.Judge.make({ correct })));
+    // Nobody presents a game that types its answers; the game and the table judge them.
+    case "Typing":
+    case "Checking":
+    case "Voting":
+      return controls([]);
     case "Unanswered":
       return controls([reveal("primary")]);
     case "Revealed":

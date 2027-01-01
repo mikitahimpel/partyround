@@ -31,6 +31,10 @@ export const ThemeTitle = text(THEME_MAX_LENGTH);
 export const QuestionText = text(QUESTION_MAX_LENGTH);
 export const AnswerText = text(ANSWER_MAX_LENGTH);
 
+// Other spellings a game without a host accepts as the answer ("Da Vinci", "Леонардо").
+export const MAX_ALIASES = 8;
+export const Aliases = Schema.Array(AnswerText).check(Schema.isMaxLength(MAX_ALIASES));
+
 const fold = (value: string) => value.trim().toLocaleLowerCase();
 
 type RoundShape = {
@@ -100,6 +104,7 @@ const makeSetSchemas = <Image extends Schema.Top>(image: Image) => {
   const question = Schema.Struct({
     question: QuestionText,
     answer: AnswerText,
+    aliases: Schema.optional(Aliases),
     image: Schema.optional(image),
     special: Schema.optional(Special),
   });
@@ -118,6 +123,7 @@ const makeSetSchemas = <Image extends Schema.Top>(image: Image) => {
     theme: ThemeTitle,
     question: QuestionText,
     answer: AnswerText,
+    aliases: Schema.optional(Aliases),
     image: Schema.optional(image),
   });
   const set = Schema.Struct({

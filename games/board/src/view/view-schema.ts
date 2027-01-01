@@ -3,9 +3,11 @@ import { PlayerId } from "@partyround/game-sdk";
 import { ImageRef } from "@partyround/schema";
 import { SetLocale, SetSummary, Special } from "../schema/question-set";
 import {
+  AnswerVerdict,
   Attempt,
   Cell,
   FinalResult,
+  HostMode,
   Lockout,
   RoundNumber,
   Score,
@@ -70,20 +72,46 @@ const Finalists = Schema.Array(PlayerId);
 // The set's language, so the big screen speaks the language its questions are written in.
 const spoken = { language: SetLocale };
 
-// What every moment on the board shares.
+// What every moment on the board shares. `hosted` is false when nobody presents: the creator
+// plays, answers are typed and checked, and no phone sees an answer before it is revealed.
 const onBoard = {
   ...spoken,
   board: PublicBoard,
   scores: Scores,
   hostId: PlayerId,
+  hosted: Schema.Boolean,
   chooserId: PlayerId,
 };
+
+// The typed-answer phases of a game without a host share these.
+const typedAnswer = {
+  ...onBoard,
+  prompt: Prompt,
+  responderId: PlayerId,
+  stake: Schema.Int,
+  solo: Schema.Boolean,
+  attempts: Attempts,
+};
+
+/**
+ * A final answer put to the vote: everyone sees whose and what; a voter also sees the right
+ * answer, and the finalist whose answer it is sees only the count.
+ */
+export const FinalBallotView = Schema.Struct({
+  playerId: PlayerId,
+  response: Schema.String,
+  voters: Finalists,
+  voted: Finalists,
+  closesAt: Schema.Number,
+  answer: Schema.optional(Schema.String),
+});
+export type FinalBallotView = typeof FinalBallotView.Type;
 
 // `answer` is present only in the host's view until the question is revealed.
 const hostAnswer = { answer: Schema.optional(Schema.String) };
 
 export const BoardView = Schema.TaggedUnion({
-  Setup: { set: SetSummary },
+  Setup: { set: SetSummary, host: HostMode },
   Picking: onBoard,
   Gifting: { ...onBoard, intro: CellIntro },
   Bidding: {
@@ -117,12 +145,32 @@ export const BoardView = Schema.TaggedUnion({
     attempts: Attempts,
     ...hostAnswer,
   },
+  // A game without a host. Only the responder types; the response is public once sent.
+  Typing: { ...typedAnswer, closesAt: Schema.Number },
+  Checking: { ...typedAnswer, response: Schema.String },
+  // `answer` goes to the voters only, so they judge against it; the responder sees the count.
+  Voting: {
+    ...typedAnswer,
+    response: Schema.String,
+    voters: Schema.Array(PlayerId),
+    voted: Schema.Array(PlayerId),
+    closesAt: Schema.Number,
+    answer: Schema.optional(Schema.String),
+  },
   Unanswered: { ...onBoard, prompt: Prompt, attempts: Attempts, ...hostAnswer },
-  Revealed: { ...onBoard, prompt: Prompt, answer: Schema.String, attempts: Attempts },
+  Revealed: {
+    ...onBoard,
+    prompt: Prompt,
+    answer: Schema.String,
+    attempts: Attempts,
+    verdict: Schema.optional(AnswerVerdict),
+    holdsUntil: Schema.optional(Schema.Number),
+  },
   FinalWagers: {
     ...spoken,
     scores: Scores,
     hostId: PlayerId,
+    hosted: Schema.Boolean,
     intro: FinalIntro,
     finalists: Finalists,
     wagered: Finalists,
@@ -133,6 +181,7 @@ export const BoardView = Schema.TaggedUnion({
     ...spoken,
     scores: Scores,
     hostId: PlayerId,
+    hosted: Schema.Boolean,
     prompt: FinalPrompt,
     finalists: Finalists,
     answered: Finalists,
@@ -144,9 +193,13 @@ export const BoardView = Schema.TaggedUnion({
     ...spoken,
     scores: Scores,
     hostId: PlayerId,
+    hosted: Schema.Boolean,
     prompt: FinalPrompt,
     finalists: Finalists,
     verdicts: Schema.Array(Verdict),
+    // A game without a host: true while the AI judge looks at the answers, then the vote.
+    checking: Schema.optional(Schema.Boolean),
+    ballot: Schema.optional(FinalBallotView),
     // The host reads the next answer out; a finalist sees their own.
     upcoming: Schema.optional(Submission),
     own: Schema.optional(Submission),
