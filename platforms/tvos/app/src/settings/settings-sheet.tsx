@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { QrCode, stageColors, stageType, tvSafeArea } from "@partyround/tvos-ui";
+import { QrCode, stageColors, stageType, tvSafeArea, TV_QR_SIZE } from "@partyround/tvos-ui";
 import { uiLocales } from "@partyround/schema";
 import Constants from "expo-constants";
 import { useCallback, useEffect, useState } from "react";
@@ -28,7 +28,6 @@ import { type LanguageChoice, systemLocaleOf } from "./tv-settings.ts";
 const WEBSITE_URL = "https://partyround.day";
 // Wide enough for the longest Russian row; the game stays in view to its left.
 const PANEL_WIDTH = 860;
-const WEBSITE_QR_SIZE = 200;
 const SLIDE_MS = 260;
 // Long enough to read who signed in before the list comes back.
 const SIGNED_IN_NOTICE_MS = 2_500;
@@ -165,7 +164,7 @@ function MainPage(props: MainPageProps) {
         <SettingsRow label={copy.website} value={hostOf(WEBSITE_URL)} />
       </SettingsSection>
       <View style={styles.website}>
-        <QrCode value={WEBSITE_URL} size={WEBSITE_QR_SIZE} />
+        <QrCode value={WEBSITE_URL} size={TV_QR_SIZE} />
         <Text style={styles.websiteNote}>{copy.websiteFooter}</Text>
       </View>
     </>

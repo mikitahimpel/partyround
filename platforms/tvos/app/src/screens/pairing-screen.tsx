@@ -11,6 +11,7 @@ import {
   stageColors,
   stageEnter,
   StageText,
+  TV_QR_SIZE,
 } from "@partyround/tvos-ui";
 import { AsyncResult } from "effect/reactivity";
 import type { ReactNode } from "react";
@@ -26,8 +27,6 @@ const CODE_PROP = "invite-code-tile";
 // Half of the 1740 pt between the 90 pt safe-area sides, less half the gap between the columns.
 const CODE_PROP_BOX: Size = { width: 840, height: 610 };
 const COLUMN_GAP = 60;
-// Big enough for a phone to read from the sofa, about 3 m from a 55-65" screen.
-const QR_SIZE = 260;
 // The design's size for a short code; longer ones shrink to stay inside the board's face.
 const CODE_FONT_SIZE = 150;
 // Wide tracking keeps similar glyphs (8/B, 0/O) apart when read from the sofa.
@@ -98,7 +97,7 @@ function ScanBlock({ pairUrl }: { readonly pairUrl: string }) {
   const copy = useTvCopy().pairing;
   return (
     <View style={styles.scan}>
-      <QrCode value={pairUrl} size={QR_SIZE} />
+      <QrCode value={pairUrl} size={TV_QR_SIZE} />
       <View style={styles.scanText}>
         <StageText role="label">{copy.scanTitle}</StageText>
         <StageText role="lead" color={stageColors.textMuted}>
