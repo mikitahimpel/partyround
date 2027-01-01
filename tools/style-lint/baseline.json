@@ -295,9 +295,6 @@
   "platforms/web/app/src/lib/modules/library/room/pack-picker.svelte": {
     "content-sized-track": 1
   },
-  "platforms/web/app/src/lib/modules/library/room/room-host-tools.svelte": {
-    "content-sized-track": 1
-  },
   "platforms/web/app/src/lib/modules/room/room-create-form/mode-tiles.svelte": {
     "content-sized-track": 3
   },
