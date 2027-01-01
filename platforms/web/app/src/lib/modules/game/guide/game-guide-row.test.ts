@@ -10,7 +10,8 @@ describe("GameGuideRow", () => {
     render(GameGuideRow, { props: { gameId: "quiz" } });
 
     expect(screen.getByText("How to play Quiz")).toBeTruthy();
-    expect(screen.getByText(guide.summary)).toBeTruthy();
+    // The closed row's one line, and the same text in full at the open card's width.
+    expect(screen.getAllByText(guide.summary)).toHaveLength(2);
     expect(screen.getByText(guide.host)).toBeTruthy();
     expect(screen.getByText(guide.scoring)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Full rules" })).toBeTruthy();

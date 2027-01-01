@@ -103,6 +103,19 @@
 
   .row.has-leading {
     grid-template-columns: var(--row-media-size) minmax(0, 1fr) auto;
+    /* The icon and the trailing controls stay with the title's first lines: a short text is
+       centred on the icon, a long one runs on below it, never pulling the icon down to its
+       middle. */
+    align-items: start;
+  }
+
+  .row.has-leading > .row__text,
+  .row.has-leading > .row__trailing {
+    min-height: var(--row-media-size);
+  }
+
+  .row.has-leading > .row__text {
+    align-content: center;
   }
 
   /* A stacking row measures its own width, so it stacks wherever it is narrow, in a phone's

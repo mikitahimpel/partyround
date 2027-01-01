@@ -14,9 +14,14 @@
     busy: boolean;
     onPlay: (pack: Pack) => void;
     onClose: () => void;
+    /**
+     * Set when the sheet ends in a choice for another sheet ("Pick this one"): the action then
+     * spans the foot instead of standing beside the title.
+     */
+    actionLabel?: string;
   };
 
-  let { pack, size, busy, onPlay, onClose }: Props = $props();
+  let { pack, size, busy, onPlay, onClose, actionLabel }: Props = $props();
 
   function changeOpen(open: boolean) {
     if (!open) onClose();
@@ -31,20 +36,32 @@
       <Dialog.Header>
         <div class="preview__title-row">
           <Dialog.Title>{pack.title}</Dialog.Title>
-          <Button size="sm" disabled={busy} onclick={() => onPlay(pack)}>
-            {m.ready_packs_play()}
-          </Button>
+          {#if actionLabel === undefined}
+            <Button size="sm" disabled={busy} onclick={() => onPlay(pack)}>
+              {m.ready_packs_play()}
+            </Button>
+          {/if}
         </div>
         <Dialog.Description>{m.ready_packs_preview_subtitle({ size })}</Dialog.Description>
       </Dialog.Header>
       <Dialog.Body>
         <PackQuestions questions={previewQuestionsOf(pack)} surface="sheet" />
       </Dialog.Body>
+      {#if actionLabel !== undefined}
+        <Dialog.Footer class="preview__footer">
+          <Button size="lg" disabled={busy} onclick={() => onPlay(pack)}>{actionLabel}</Button>
+        </Dialog.Footer>
+      {/if}
     {/if}
   </Dialog.Content>
 </Dialog.Root>
 
 <style>
+  :global(.preview__footer > .btn) {
+    --btn-height: var(--control-height-xl);
+    flex: 1;
+  }
+
   .preview__title-row {
     display: flex;
     align-items: center;
