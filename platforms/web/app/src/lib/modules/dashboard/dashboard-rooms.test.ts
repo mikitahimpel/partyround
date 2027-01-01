@@ -101,6 +101,15 @@ describe("DashboardRooms", () => {
     expect(screen.queryByText("Quiz")).toBeNull();
   });
 
+  test("a room playing its first game says so, not that it has played none", () => {
+    const session = { id: "s1", gameId: "quiz" as const, position: 0, startedAt: 0 };
+    const rooms = [{ ...room("1", "active"), gamesPlayed: 0, currentSession: session }];
+    render(DashboardRooms, { props: { view: listOf(rooms), onRetry: () => {} } });
+
+    expect(screen.getByText("First game on")).toBeTruthy();
+    expect(screen.queryByText("No games yet")).toBeNull();
+  });
+
   test("ended rooms sit under their own heading, after the ones still to play", () => {
     const rooms = [room("1", "completed"), room("2", "open")];
     render(DashboardRooms, { props: { view: listOf(rooms), onRetry: () => {} } });

@@ -140,7 +140,8 @@
     if (!hasGameChosen(current)) return m.room_status_pick_game();
     if (phase === "Playing" || phase === "Starting") return m.room_status_playing({ game });
     if (phase === "Finished") return m.room_status_results({ game });
-    return m.room_status_lobby({ game });
+    // The chosen game's own lobby: the players ready up for it.
+    return m.room_status_game_lobby({ game });
   }
 
   function roomModeLabel(mode: GameModeId | undefined) {

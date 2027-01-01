@@ -47,7 +47,7 @@
     if (!screen) return "";
     const game = MODE_LABELS[screen.mode]();
     if (screen.body._tag === "Lobby" && screen.body.betweenGames) return m.room_status_pick_game();
-    return inLobby ? m.room_status_lobby({ game }) : m.room_status_playing({ game });
+    return inLobby ? m.room_status_game_lobby({ game }) : m.room_status_playing({ game });
   });
 </script>
 
