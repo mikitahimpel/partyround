@@ -1,6 +1,7 @@
 export * from "./schema/user";
 export * from "./schema/room";
 export * from "./schema/room-session";
+export * from "./schema/room-queue";
 export * from "./schema/used-questions";
 
 export { Database, DatabaseError, type SqliteDatabase } from "./database";

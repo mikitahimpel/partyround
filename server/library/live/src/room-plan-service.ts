@@ -27,6 +27,7 @@ import {
   RoomGateway,
   RoomPackRefusedError,
   RoomService,
+  QueueService,
   SessionService,
   type Lineup,
   type NightMove,
@@ -108,6 +109,7 @@ export const RoomPlanServiceLive = Layer.effect(
   Effect.gen(function* () {
     const rooms = yield* RoomService;
     const sessions = yield* SessionService;
+    const queue = yield* QueueService;
     const gateway = yield* RoomGateway;
     const packs = yield* PackService;
     const nights = yield* GameNightService;
@@ -184,22 +186,67 @@ export const RoomPlanServiceLive = Layer.effect(
         ? Effect.undefined
         : nights.get(ownerId, plan.night.gameNightId).pipe(Effect.orElseSucceed(() => undefined));
 
+    const packFor = Effect.fn("RoomPlanService.packFor")(function* (
+      ownerId: string,
+      gameId: GameModeId,
+      packId: string | undefined,
+    ) {
+      if (packId === undefined) return undefined;
+      const pack = yield* packs.get(ownerId, packId);
+      if (pack.gameId !== gameId) {
+        const message = `"${pack.title}" is a ${pack.gameId} pack, not ${gameId}`;
+        return yield* new LibraryRejectedError({ message });
+      }
+      return pack;
+    });
+
+    // The first game in the room's queue starts; it leaves the queue only once it has.
+    const startNext = Effect.fn("RoomPlanService.startNext")(function* (
+      ownerId: string,
+      room: Room,
+    ) {
+      const [first] = yield* queue.list(room);
+      if (first === undefined) {
+        return yield* new LibraryRejectedError({ message: "The room has no game queued" });
+      }
+      const pack = yield* packFor(ownerId, first.gameId, first.packId);
+      yield* ensureSeats(first.gameId, yield* gateway.lineup(room.code));
+      const started = yield* startGame(room, {
+        gameId: first.gameId,
+        ...(pack === undefined ? {} : { pack }),
+        ...(first.round === undefined ? {} : { round: first.round }),
+      });
+      yield* queue.remove(room, first.id);
+      return started.session;
+    });
+
+    const queueGame = Effect.fn("RoomPlanService.queueGame")(function* (
+      ownerId: string,
+      room: Room,
+      request: SessionRequest,
+    ) {
+      yield* packFor(ownerId, request.gameId, request.packId);
+      return yield* queue.add(room, request);
+    });
+
+    // A saved game night opens as what it always meant: a room with its games queued, the first
+    // one started.
     const start = Effect.fn("RoomPlanService.start")(function* (ownerId: string, nightId: string) {
       const night = yield* nights.get(ownerId, nightId);
-      const begin = PlanEvent.cases.Begin.make({ night: yield* planOf(ownerId, night) });
-      const plan = yield* advancePlan(noPlan, begin);
-      const first = Option.getOrThrow(currentGame(plan));
-      const settings = { maxPlayers: NIGHT_MAX_PLAYERS };
       const created = yield* rooms.create({
         name: night.title,
-        mode: first.gameId,
-        settings,
+        settings: { maxPlayers: NIGHT_MAX_PLAYERS },
         createdBy: ownerId,
-        nightIndex: 0,
       });
-      const room = yield* rooms.update(created.code, { plan });
-      const pack = yield* packs.get(ownerId, first.packId);
-      return yield* loadInto(room, pack, roundSettings(night, 0, first));
+      for (const round of night.rounds) {
+        yield* queueGame(ownerId, created, {
+          gameId: round.gameId,
+          packId: round.packId,
+          round,
+        });
+      }
+      yield* startNext(ownerId, created);
+      return yield* rooms.getByCode(created.code);
     });
 
     // Finishing the night switches nothing: the last game stays on the table, and stepping back
@@ -230,22 +277,16 @@ export const RoomPlanServiceLive = Layer.effect(
       return started.room;
     });
 
-    const next = (ownerId: string, room: Room) => move(ownerId, room, ADVANCE);
-    const previous = (ownerId: string, room: Room) => move(ownerId, room, BACK);
-
-    const packFor = Effect.fn("RoomPlanService.packFor")(function* (
-      ownerId: string,
-      gameId: GameModeId,
-      packId: string | undefined,
-    ) {
-      if (packId === undefined) return undefined;
-      const pack = yield* packs.get(ownerId, packId);
-      if (pack.gameId !== gameId) {
-        const message = `"${pack.title}" is a ${pack.gameId} pack, not ${gameId}`;
-        return yield* new LibraryRejectedError({ message });
+    // A room that follows a saved night's plan (made before queues) keeps moving through it;
+    // any other room starts the next game of its queue.
+    const next = Effect.fn("RoomPlanService.next")(function* (ownerId: string, room: Room) {
+      if (room.plan !== undefined && room.plan._tag !== "NoPlan") {
+        return yield* move(ownerId, room, ADVANCE);
       }
-      return pack;
+      yield* startNext(ownerId, room);
+      return yield* rooms.getByCode(room.code);
     });
+    const previous = (ownerId: string, room: Room) => move(ownerId, room, BACK);
 
     const startSession = Effect.fn("RoomPlanService.startSession")(function* (
       ownerId: string,
@@ -300,6 +341,33 @@ export const RoomPlanServiceLive = Layer.effect(
       });
     });
 
-    return RoomPlanService.of({ start, next, previous, loadPack, startSession, endSession });
+    const removeQueued = Effect.fn("RoomPlanService.removeQueued")(function* (
+      _ownerId: string,
+      room: Room,
+      id: string,
+    ) {
+      yield* queue.remove(room, id);
+    });
+
+    const reorderQueue = Effect.fn("RoomPlanService.reorderQueue")(function* (
+      _ownerId: string,
+      room: Room,
+      ids: ReadonlyArray<string>,
+    ) {
+      return yield* queue.reorder(room, ids);
+    });
+
+    return RoomPlanService.of({
+      start,
+      next,
+      previous,
+      loadPack,
+      startSession,
+      endSession,
+      queueGame,
+      removeQueued,
+      reorderQueue,
+      startNext,
+    });
   }),
 );

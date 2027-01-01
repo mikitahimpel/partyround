@@ -2,6 +2,8 @@ export { RoomRepository } from "./room-repository";
 export { RoomServiceLive } from "./room-service";
 export { SessionRepository } from "./session-repository";
 export { SessionServiceLive } from "./session-service";
+export { QueueRepository } from "./queue-repository";
+export { QueueServiceLive } from "./queue-service";
 export { connectDisplay, DISPLAY_REVOKED_MESSAGE } from "./host/display-socket";
 export { IDLE_TIMEOUT_MS } from "./host/room-apply";
 export {

@@ -153,9 +153,8 @@ describe("library over HTTP", () => {
         userId: owner.id,
       });
       expect(started.status).toBe(200);
-      expect(started.body).toMatchObject({
-        plan: { _tag: "Playing", index: 0, night: { title: "Friday" } },
-      });
+      // A night opens as a room named after it, its first game started from the queue.
+      expect(started.body).toMatchObject({ name: "Friday", mode: "who-am-i" });
     }),
   );
 

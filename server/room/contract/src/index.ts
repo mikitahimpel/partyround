@@ -15,6 +15,12 @@ export {
   RoomSetupRequest,
 } from "./room-setup-request";
 export {
+  QueueService,
+  type QueueEntry,
+  type QueueRequest,
+  type QueueServiceShape,
+} from "./queue-service";
+export {
   SessionService,
   type SessionPack,
   type SessionServiceShape,

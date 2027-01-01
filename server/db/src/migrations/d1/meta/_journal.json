@@ -85,6 +85,13 @@
       "when": 1798831483291,
       "tag": "0011_session_scores",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798833025205,
+      "tag": "0012_room_queue",
+      "breakpoints": true
     }
   ]
 }

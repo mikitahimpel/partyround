@@ -5,6 +5,7 @@ import { RoomNotFoundError } from "../room-errors";
 import { Admission, RoomGateway } from "../room-gateway";
 import { RoomService } from "../room-service";
 import { SessionService, type SessionStart } from "../session-service";
+import { QueueService, type QueueEntry } from "../queue-service";
 import { lobbyRoom } from "./fixtures";
 
 // Keeps each update, as the real service does, so a second change sees the first. Its sessions
@@ -15,7 +16,7 @@ export const fakeRoomService = (rooms: ReadonlyArray<Room> = [lobbyRoom]) => {
     const current = stored.get(room.code) ?? room;
     stored.set(room.code, { ...current, mode: gameId });
   };
-  return Layer.merge(roomServiceOver(stored), fakeSessionService(nameGame));
+  return Layer.mergeAll(roomServiceOver(stored), fakeSessionService(nameGame), fakeQueueService());
 };
 
 const roomServiceOver = (stored: Map<string, Room>) => {
@@ -95,5 +96,44 @@ export const fakeSessionService = (
       Effect.sync(() => void replaceCurrent(room, { ...current(room), scores })),
     loadPack: (room, { pack }) =>
       Effect.sync(() => replaceCurrent(room, { ...current(room), packId: pack.packId, pack })),
+  });
+};
+
+// Keeps each room's queue in memory, first to last.
+export const fakeQueueService = () => {
+  const byRoom = new Map<string, Array<QueueEntry>>();
+  const queueOf = (room: Room) => byRoom.get(room.id) ?? [];
+  let added = 0;
+  return Layer.succeed(QueueService, {
+    list: (room) => Effect.sync(() => queueOf(room)),
+    add: (room, request) =>
+      Effect.sync(() => {
+        added += 1;
+        const entry: QueueEntry = { ...request, id: `queued-${added}` };
+        byRoom.set(room.id, [...queueOf(room), entry]);
+        return entry;
+      }),
+    remove: (room, id) =>
+      Effect.sync(
+        () =>
+          void byRoom.set(
+            room.id,
+            queueOf(room).filter((entry) => entry.id !== id),
+          ),
+      ),
+    reorder: (room, ids) =>
+      Effect.sync(() => {
+        const queued = queueOf(room);
+        const named = ids.flatMap((id) => queued.filter((entry) => entry.id === id));
+        const ordered = [...named, ...queued.filter((entry) => !ids.includes(entry.id))];
+        byRoom.set(room.id, ordered);
+        return ordered;
+      }),
+    takeNext: (room) =>
+      Effect.sync(() => {
+        const [first, ...rest] = queueOf(room);
+        byRoom.set(room.id, rest);
+        return first;
+      }),
   });
 };
