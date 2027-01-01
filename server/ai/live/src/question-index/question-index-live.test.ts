@@ -106,6 +106,25 @@ describe("replaceRepeats", () => {
     }).pipe(Effect.provide(index())),
   );
 
+  it.effect("leaves a repeat out without asking the model once time is short", () =>
+    Effect.gen(function* () {
+      const questions = yield* QuestionIndex;
+      yield* questions.record(ANA, [{ question: MONA.question, answer: "Leonardo" }], "played");
+      const model = regenerating([[SCREAM]]);
+      const noTime = Effect.succeed(false);
+      const kept = yield* replaceRepeats(
+        questions,
+        ANA,
+        EMPTY,
+        [MONA, STARRY],
+        model.regenerate,
+        noTime,
+      );
+      expect(kept).toEqual([STARRY]);
+      expect(model.counts).toEqual([]);
+    }).pipe(Effect.provide(index())),
+  );
+
   it.effect("gives up after a bounded number of rounds and leaves the repeat out", () =>
     Effect.gen(function* () {
       const questions = yield* QuestionIndex;

@@ -23,9 +23,10 @@
       <span class="guide-row__title">{m.game_guide_title({ game: guide.title })}</span>
       <span class="guide-row__line">{guide.summary}</span>
     </span>
-    <ChevronDown aria-hidden="true" class="guide-row__chevron" />
+    <span class="guide-row__end" aria-hidden="true"><ChevronDown /></span>
   </summary>
   <div class="guide-row__body">
+    <p class="guide-row__about">{guide.summary}</p>
     <GuideRoles {guide} />
     <div class="guide-row__more"><GameRulesDialog {gameId} /></div>
   </div>
@@ -38,9 +39,10 @@
     box-shadow: var(--card-elevation);
   }
 
+  /* The icon and the chevron keep to the title's lines, not the middle of a taller block. */
   .guide-row__summary {
     display: flex;
-    align-items: center;
+    align-items: start;
     gap: var(--space-3);
     min-height: var(--row-height);
     padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
@@ -68,8 +70,10 @@
   .guide-row__text {
     display: grid;
     flex: 1;
+    align-content: center;
     gap: var(--space-0_5);
     min-width: 0;
+    min-height: var(--space-11);
   }
 
   .guide-row__title {
@@ -87,17 +91,29 @@
     line-height: var(--text-callout--line-height);
   }
 
+  /* Open, the summary leaves the row for the body, where it runs the card's full width. */
   .guide-row[open] .guide-row__line {
-    white-space: normal;
+    display: none;
   }
 
-  .guide-row :global(.guide-row__chevron) {
+  .guide-row__about {
+    margin: 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-callout);
+    line-height: var(--text-callout--line-height);
+  }
+
+  /* The chevron sits in a box of the icon's height, so it lines up with the icon. */
+  .guide-row__end {
+    display: grid;
     flex-shrink: 0;
+    place-items: center;
+    height: var(--space-11);
     color: var(--color-foreground-muted);
     transition: transform var(--duration-fast) var(--ease-standard);
   }
 
-  .guide-row[open] :global(.guide-row__chevron) {
+  .guide-row[open] .guide-row__end {
     transform: rotate(180deg);
   }
 

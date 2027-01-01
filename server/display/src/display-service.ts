@@ -181,6 +181,11 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
       return next;
     });
 
+    const isPairingCode = Effect.fn("DisplayService.isPairingCode")(function* (code: string) {
+      const found = yield* repository.findOpenByCode(code);
+      return Option.isSome(found);
+    });
+
     const pair = Effect.fn("DisplayService.pair")(function* (roomCode: string, code: string) {
       const found = yield* repository.findOpenByCode(code);
       if (Option.isNone(found)) return yield* new PairingCodeNotFoundError({ code });
@@ -339,6 +344,7 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
     return {
       register,
       pairing,
+      isPairingCode,
       pair,
       list,
       revoke,
