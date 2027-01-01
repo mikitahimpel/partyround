@@ -1,0 +1,378 @@
+<script lang="ts">
+  import { Exit } from "effect";
+  import { AsyncResult } from "effect/reactivity";
+  import { Minus, Plus, RotateCcw, Sparkles } from "@lucide/svelte";
+  import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
+  import {
+    createPackAtom,
+    generateQuizAtom,
+    loadPackAtom,
+    roomAtom,
+  } from "@partyround/client-session";
+  import type { QuizQuestion, Room } from "@partyround/schema";
+  import { Button } from "@partyround/ui/button";
+  import * as Dialog from "@partyround/ui/dialog";
+  import { Input } from "@partyround/ui/input";
+  import { SegmentedControl } from "@partyround/ui/segmented-control";
+  import { toast } from "@partyround/ui/toast";
+  import { causeMessage } from "$lib/core";
+  import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
+  import { quizTopicsFor } from "./new-quiz-topics";
+  import { packQuestionOf } from "./new-quiz";
+
+  type Props = { room: Room };
+
+  let { room }: Props = $props();
+
+  // The server makes 3–30 questions; a dozen is a good round for a party.
+  const MIN_QUESTIONS = 3;
+  const MAX_QUESTIONS = 30;
+  const DEFAULT_QUESTIONS = 12;
+  // A pack's title holds 80 characters; a longer theme is cut for the title only.
+  const TITLE_MAX = 80;
+  // The preview shows this many questions in full and counts the rest.
+  const PREVIEW_COUNT = 4;
+
+  type Difficulty = "easy" | "medium" | "hard";
+
+  const registry = getAtomRegistry();
+  const generate = useAtomAction(generateQuizAtom);
+  const createPack = useAtomAction(createPackAtom);
+  const loadPack = useAtomAction(loadPackAtom);
+
+  const locale = getLocale();
+  const topics = quizTopicsFor(locale);
+
+  let open = $state(false);
+  let topic = $state("");
+  let difficulty = $state<Difficulty>("medium");
+  let questionCount = $state(DEFAULT_QUESTIONS);
+  let questions = $state<ReadonlyArray<QuizQuestion> | null>(null);
+
+  const difficulties = $derived([
+    { value: "easy", label: m.game_quiz_difficulty_easy() },
+    { value: "medium", label: m.game_quiz_difficulty_medium() },
+    { value: "hard", label: m.game_quiz_difficulty_hard() },
+  ]);
+  const difficultyName = $derived(
+    difficulties.find((option) => option.value === difficulty)?.label ?? "",
+  );
+  const saving = $derived(createPack.isRunning || loadPack.isRunning);
+  const canGenerate = $derived(topic.trim() !== "" && !generate.isRunning);
+  const failed = $derived(AsyncResult.isFailure(generate.result));
+  const shown = $derived(questions?.slice(0, PREVIEW_COUNT) ?? []);
+  const hidden = $derived(Math.max(0, (questions?.length ?? 0) - PREVIEW_COUNT));
+
+  function chooseDifficulty(value: string) {
+    if (value === "easy" || value === "medium" || value === "hard") difficulty = value;
+  }
+
+  function changeCount(step: number) {
+    questionCount = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, questionCount + step));
+  }
+
+  async function makeQuiz() {
+    if (!canGenerate) return;
+    const exit = await generate.trigger({
+      params: { code: room.code },
+      payload: {
+        config: {
+          primaryTheme: topic.trim(),
+          category: "general",
+          difficulty,
+          teamMode: "ffa",
+          questionCount,
+        },
+        locale,
+      },
+    });
+    if (Exit.isSuccess(exit)) questions = exit.value.questions;
+  }
+
+  // The questions become an ordinary pack in the host's library, so the room loads it the way
+  // it loads any pack, and the host finds it there afterwards.
+  async function savePack() {
+    if (!questions) return null;
+    const exit = await createPack.trigger({
+      payload: {
+        gameId: "quiz",
+        title: topic.trim().slice(0, TITLE_MAX),
+        language: locale,
+        source: "ai",
+        content: { questions: questions.map(packQuestionOf) },
+      },
+    });
+    if (Exit.isFailure(exit)) {
+      toast.error(causeMessage(exit.cause, m.library_request_failed()));
+      return null;
+    }
+    return exit.value;
+  }
+
+  async function play() {
+    const pack = await savePack();
+    if (!pack) return;
+    const exit = await loadPack.trigger({
+      params: { code: room.code },
+      payload: { packId: pack.id, round: { gameId: "quiz", settings: { topicGrid: false } } },
+    });
+    if (Exit.isFailure(exit)) {
+      toast.error(causeMessage(exit.cause, m.library_request_failed()));
+      return;
+    }
+    registry.refresh(roomAtom(room.code));
+    close();
+  }
+
+  async function keep() {
+    const pack = await savePack();
+    if (!pack) return;
+    toast.success(m.room_new_quiz_saved());
+    close();
+  }
+
+  function close() {
+    open = false;
+    questions = null;
+  }
+
+  const isCorrect = (question: QuizQuestion, optionId: string) =>
+    question.correctAnswers.includes(optionId);
+</script>
+
+<Dialog.Root bind:open onOpenChange={(next) => (next ? null : (questions = null))}>
+  <Dialog.Trigger>
+    {#snippet child({ props })}
+      <Button {...props} variant="outline">
+        <Sparkles aria-hidden="true" />{m.room_new_quiz_open()}
+      </Button>
+    {/snippet}
+  </Dialog.Trigger>
+  <Dialog.Content size="md" closeLabel={m.ui_close()}>
+    {#if questions}
+      <Dialog.Header>
+        <Dialog.Title>{topic.trim()}</Dialog.Title>
+        <Dialog.Description>
+          {m.room_new_quiz_preview_meta({ count: questions.length, difficulty: difficultyName })}
+        </Dialog.Description>
+      </Dialog.Header>
+      <Dialog.Body>
+        <ol class="preview">
+          {#each shown as question (question.id)}
+            <li class="preview__item">
+              <p class="preview__question">{question.question}</p>
+              <p class="preview__answers">
+                {#if question.options.length > 0}
+                  {#each question.options as option, index (option.id)}
+                    {#if index > 0}<span aria-hidden="true"> · </span>{/if}
+                    <span class={{ "is-correct": isCorrect(question, option.id) }}>
+                      {option.label}
+                    </span>
+                  {/each}
+                {:else}
+                  <span class="is-correct">{question.correctAnswers[0]}</span>
+                {/if}
+              </p>
+            </li>
+          {/each}
+        </ol>
+        {#if hidden > 0}
+          <p class="preview__more">{m.room_new_quiz_more({ count: hidden })}</p>
+        {/if}
+        <Button
+          variant="ghost"
+          class="preview__again"
+          disabled={generate.isRunning || saving}
+          onclick={makeQuiz}
+        >
+          <RotateCcw aria-hidden="true" />
+          {generate.isRunning ? m.room_new_quiz_making() : m.room_new_quiz_again()}
+        </Button>
+      </Dialog.Body>
+      <Dialog.Footer>
+        <Button variant="secondary" size="lg" disabled={saving} onclick={keep}>
+          {m.room_new_quiz_to_library()}
+        </Button>
+        <Button size="lg" disabled={saving || generate.isRunning} onclick={play}>
+          {m.room_new_quiz_play()}
+        </Button>
+      </Dialog.Footer>
+    {:else}
+      <Dialog.Header>
+        <Dialog.Title>{m.room_new_quiz_title()}</Dialog.Title>
+      </Dialog.Header>
+      <Dialog.Body>
+        <form
+          id="new-quiz-form"
+          class="form"
+          onsubmit={(event) => {
+            event.preventDefault();
+            void makeQuiz();
+          }}
+        >
+          <div class="group">
+            <span class="group__label" id="new-quiz-topics">{m.room_new_quiz_topics()}</span>
+            <div class="chips" role="group" aria-labelledby="new-quiz-topics">
+              {#each topics as suggestion (suggestion)}
+                <Button
+                  size="sm"
+                  variant={topic === suggestion ? "default" : "secondary"}
+                  aria-pressed={topic === suggestion}
+                  onclick={() => (topic = suggestion)}
+                >
+                  {suggestion}
+                </Button>
+              {/each}
+            </div>
+          </div>
+          <label class="group">
+            <span class="group__label">{m.game_quiz_config_theme_label()}</span>
+            <Input
+              bind:value={topic}
+              placeholder={m.game_quiz_config_theme_placeholder()}
+              required
+            />
+          </label>
+          <div class="group">
+            <span class="group__label">{m.game_quiz_config_difficulty_label()}</span>
+            <SegmentedControl
+              options={difficulties}
+              value={difficulty}
+              width="fill"
+              label={m.game_quiz_config_difficulty_label()}
+              onValueChange={chooseDifficulty}
+            />
+          </div>
+          <div class="count">
+            <span class="group__label">{m.room_new_quiz_count()}</span>
+            <div class="count__stepper">
+              <Button
+                size="icon"
+                variant="secondary"
+                aria-label={m.room_new_quiz_fewer()}
+                disabled={questionCount <= MIN_QUESTIONS}
+                onclick={() => changeCount(-1)}
+              >
+                <Minus aria-hidden="true" />
+              </Button>
+              <output class="count__value" aria-live="polite">{questionCount}</output>
+              <Button
+                size="icon"
+                variant="secondary"
+                aria-label={m.room_new_quiz_more_questions()}
+                disabled={questionCount >= MAX_QUESTIONS}
+                onclick={() => changeCount(1)}
+              >
+                <Plus aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+          {#if failed && !generate.isRunning}
+            <p class="form__error" role="alert">{m.game_quiz_config_error()}</p>
+          {/if}
+        </form>
+      </Dialog.Body>
+      <Dialog.Footer>
+        <Button type="submit" form="new-quiz-form" size="lg" disabled={!canGenerate}>
+          <Sparkles aria-hidden="true" />
+          {generate.isRunning ? m.room_new_quiz_making() : m.room_new_quiz_make()}
+        </Button>
+      </Dialog.Footer>
+    {/if}
+  </Dialog.Content>
+</Dialog.Root>
+
+<style>
+  .form {
+    display: grid;
+    gap: var(--form-gap);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--field-gap);
+  }
+
+  .group__label {
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .count__stepper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .count__value {
+    font-size: var(--text-title);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .form__error {
+    margin: 0;
+    color: var(--color-destructive);
+    font-size: var(--text-caption);
+  }
+
+  .preview {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .preview__item {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-sunken);
+    border-radius: var(--card-radius);
+  }
+
+  .preview__question {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .preview__answers {
+    margin: 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
+  }
+
+  .preview__answers .is-correct {
+    color: var(--color-success);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .preview__more {
+    margin: var(--space-3) 0 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-caption);
+    text-align: center;
+  }
+
+  :global(.preview__again) {
+    justify-self: center;
+    margin-top: var(--space-2);
+  }
+</style>
