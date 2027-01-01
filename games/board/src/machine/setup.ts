@@ -5,6 +5,7 @@ import type { BoardConfig } from "../schema/config";
 import { BoardEvent } from "../schema/event";
 import { summarizeSet, type QuestionSet } from "../schema/question-set";
 import { BoardState, type GameOver, type Setup, type Table } from "../schema/state";
+import { offerBoard } from "./picking";
 import { zeroScores, type BoardTransition } from "./table";
 
 const DEFAULT_LOCALE = "en";
@@ -52,9 +53,8 @@ export const begin = (state: Setup, hostId: string, context: GameContext): Board
     played: [],
     chooserId,
   };
-  return step(BoardState.cases.Picking.make({ table }), [
-    BoardEvent.cases.GameBegan.make({ contestants: contestants.length, chooserId }),
-  ]);
+  const began = BoardEvent.cases.GameBegan.make({ contestants: contestants.length, chooserId });
+  return offerBoard(table, [began], context);
 };
 
 export const playAgain = (state: GameOver): BoardTransition =>

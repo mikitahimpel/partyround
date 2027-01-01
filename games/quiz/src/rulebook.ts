@@ -52,7 +52,8 @@ export const QuizRulebook = defineRulebook({
               "has a theme and a price, and the host's screen and the TV show the grid: a column " +
               "per theme, a square per price.",
             "One side has the pick: a team, or a player when there are no teams. Any player of " +
-              "that side picks a square on their phone; the host can pick for anyone.",
+              "that side picks a square on their phone; the host can pick for anyone. The last " +
+              "square of a grid is no choice and opens by itself.",
             "The question opens to everyone and is answered as usual, one answer per team.",
             "A correct answer from the side that picked scores the full price; from any other " +
               "side, half of it, rounded down. A wrong answer scores nothing, so everyone answers.",
@@ -126,7 +127,8 @@ export const QuizRulebook = defineRulebook({
               "Тогда у каждого вопроса есть тема и цена, а на экране ведущего и на ТВ видна " +
               "сетка: столбец на тему, клетка на цену.",
             "Выбор за одной стороной: командой или игроком, если команд нет. Любой игрок этой " +
-              "стороны выбирает клетку на телефоне; ведущий может выбрать за любого.",
+              "стороны выбирает клетку на телефоне; ведущий может выбрать за любого. Последняя " +
+              "клетка сетки открывается сама: выбирать уже не из чего.",
             "Вопрос открывается всем, и на него отвечают как обычно, один ответ на команду.",
             "Верный ответ стороны, выбравшей клетку, приносит полную цену; любой другой стороны " +
               "— половину, с округлением вниз. Неверный не стоит ничего, так что отвечают все.",

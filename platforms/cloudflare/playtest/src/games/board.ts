@@ -276,3 +276,86 @@ export const playBoard = (host: Account) =>
     yield* finishGame({ ...table, guests: [ari, bo, cyBack] });
     return { roomCode: room.code };
   }).pipe(during("playing a board"));
+
+const SMALL_SIDE = 3;
+
+const smallTheme = (theme: number) => ({
+  title: `Small ${theme}`,
+  questions: Array.from({ length: SMALL_SIDE }, (_, row) => ({
+    question: `S${theme}.${row}?`,
+    answer: `S${theme}.${row}`,
+  })),
+});
+
+const SMALL_PACK: CreatePackPayload = {
+  title: "Playtest small board",
+  language: "en",
+  gameId: "board",
+  content: {
+    set: {
+      id: "playtest-small",
+      title: "Playtest small board",
+      locale: "en",
+      rounds: [{ themes: Array.from({ length: SMALL_SIDE }, (_, theme) => smallTheme(theme)) }],
+    },
+  },
+};
+
+const SMALL_CELLS = Array.from({ length: SMALL_SIDE * SMALL_SIDE }, (_, index) => ({
+  theme: Math.floor(index / SMALL_SIDE),
+  row: index % SMALL_SIDE,
+}));
+
+const isReadingCell =
+  (cell: { readonly theme: number; readonly row: number }) => (room: RoomState<BoardView>) => {
+    const view = viewOf(room);
+    if (view?._tag !== "Reading" && view?._tag !== "Buzzing") return false;
+    return view.prompt.question === `S${cell.theme}.${cell.row}?`;
+  };
+
+/** The host picks a cell, shows its answer at once and goes back to the board. */
+const skipCell = (
+  table: BoardTable,
+  seats: ReadonlyArray<BoardSeat>,
+  cell: { readonly theme: number; readonly row: number },
+) =>
+  Effect.gen(function* () {
+    yield* inPhase(seats, "the board", "Picking");
+    yield* table.host.play({ _tag: "PickCell", ...cell });
+    yield* inPhase(seats, "the question read out", "Reading", "Buzzing");
+    yield* table.host.play({ _tag: "Reveal" });
+    yield* inPhase(seats, "the answer", "Revealed");
+    yield* table.host.play({ _tag: "Continue" });
+  });
+
+/**
+ * «Табло» on a 3 × 3 board without a final: after eight picks the ninth cell is no choice, so it
+ * is read out on every phone and the TV without anyone picking it.
+ */
+export const playBoardLastCell = (host: Account) =>
+  Effect.gen(function* () {
+    const room = yield* openRoom(host, {
+      name: "Playtest small board",
+      mode: "board",
+      settings: { maxPlayers: 6 },
+    });
+    const pack = yield* createPack(host, SMALL_PACK);
+    yield* loadPack(host, room.code, pack.id);
+    const table = yield* gather(Board, host, room, ["Ari", "Bo"]);
+    yield* startGame(table);
+    yield* table.host.until("the set", phaseIs("Setup"));
+    yield* table.host.play({ _tag: "Begin" });
+    const everyone = [table.host, ...table.guests];
+    for (const cell of SMALL_CELLS.slice(0, -1)) yield* skipCell(table, everyone, cell);
+
+    const last = SMALL_CELLS.at(-1);
+    if (last === undefined) return yield* failWith("the small board has no cells");
+    for (const seat of everyone) yield* seat.until("the last cell, unpicked", isReadingCell(last));
+    yield* table.screen.until("the last cell", (view) => isReadingCell(last)(view.room));
+    yield* table.host.play({ _tag: "Reveal" });
+    yield* inPhase(everyone, "the answer", "Revealed");
+    yield* table.host.play({ _tag: "Continue" });
+    yield* inPhase(everyone, "the standings", "GameOver");
+    yield* finishGame(table);
+    return { roomCode: room.code };
+  }).pipe(during("playing a board's last cell"));

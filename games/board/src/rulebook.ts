@@ -54,8 +54,8 @@ export const BoardRulebook = defineRulebook({
               `of ${THEMES_PER_ROUND} themes × ${QUESTIONS_PER_THEME} and a final.`,
             `Every round is worth more: with ${QUESTIONS_PER_THEME} questions a theme, round ` +
               `one is worth ${values(1)} and round two ${values(2)}.`,
-            "The player in control picks a cell. The first pick of the game goes to a random " +
-              "player.",
+            "The player in control picks a cell; the last cell of a round opens by itself. The " +
+              "first pick of the game goes to a random player.",
             "The question appears on every screen while the host reads it out. The buzzers " +
               "open after a short pause; pressing before they open locks that player out for " +
               `${lockoutSeconds} second.`,
@@ -123,8 +123,8 @@ export const BoardRulebook = defineRulebook({
               `по ${THEMES_PER_ROUND} тем × ${QUESTIONS_PER_THEME} и финал.`,
             `Каждый раунд дороже прошлого: при ${QUESTIONS_PER_THEME} вопросах в теме цены ` +
               `первого раунда ${values(1)}, второго — ${values(2)}.`,
-            "Игрок, у которого ход, выбирает клетку. Первый выбор в игре достаётся случайному " +
-              "игроку.",
+            "Игрок, у которого ход, выбирает клетку; последняя клетка раунда открывается сама. " +
+              "Первый выбор в игре достаётся случайному игроку.",
             "Вопрос появляется на всех экранах, пока ведущий читает его вслух. Кнопки " +
               "открываются после короткой паузы; кто нажал раньше, выбывает на " +
               `${lockoutSeconds} секунду.`,

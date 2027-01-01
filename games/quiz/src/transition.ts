@@ -19,6 +19,7 @@ import {
   sidesOf,
   stageHasCells,
   stageOf,
+  stageQuestions,
 } from "./board";
 import { closedQuestion, openQuestion, revealQuestion, timeUp } from "./reveal";
 import { keepRound, scoreAnswer, teamScores } from "./scoring";
@@ -62,13 +63,56 @@ const placeQuestions = (questions: ReadonlyArray<QuizQuestion>, round: number) =
 const placeOnBoard = (questions: ReadonlyArray<QuizQuestion>) =>
   questions.map((question, position) => ({ ...question, round: stageOf(question), position }));
 
+const canPickFor = (state: Choosing, actor: Actor, playerId: string) =>
+  isHost(actor) || sideOf(state.teams, playerId) === state.board.chooser;
+
+const openCell = (
+  state: Choosing,
+  index: number,
+  questionId: string,
+  events: ReadonlyArray<QuizEvent>,
+  context: GameContext,
+): QuizTransition => {
+  const { _tag: _choosing, board, ...rest } = state;
+  const opened = QuizState.cases.Answering.make({
+    ...rest,
+    index,
+    board: { ...board, played: [...board.played, questionId] },
+  });
+  const picked = QuizEvent.cases.CellPicked.make({ questionId, chooser: board.chooser });
+  return openQuestion(opened, [...events, picked], context);
+};
+
+const cellsLeft = (state: Choosing): ReadonlyArray<QuizQuestion> => {
+  const stage = currentStage(state.questions, state.board.played);
+  if (stage === undefined) return [];
+  return stageQuestions(state.questions, stage).filter(
+    (question) => !state.board.played.includes(question.id),
+  );
+};
+
+// A pick among one cell is no choice: the last question on the board opens by itself, for the
+// side whose turn it is, so nobody has to tap it.
+const offerBoard = (
+  state: Choosing,
+  events: ReadonlyArray<QuizEvent>,
+  context: GameContext,
+): QuizTransition => {
+  const left = cellsLeft(state);
+  const [only] = left;
+  if (left.length !== 1 || only === undefined) return step(state, events);
+  const index = state.questions.findIndex((question) => question.id === only.id);
+  return openCell(state, index, only.id, events, context);
+};
+
 const startBoard = (
   state: Extract<QuizState, { _tag: "Planning" }>,
   questions: ReadonlyArray<QuizQuestion>,
+  events: ReadonlyArray<QuizEvent>,
   context: GameContext,
-): QuizState => {
+): QuizTransition => {
   const sides = sidesOf(state.teams, context.players);
-  return QuizState.cases.Choosing.make({
+  const choosing = QuizState.cases.Choosing.make({
     round: state.round,
     teams: state.teams,
     questions: placeOnBoard(questions),
@@ -76,6 +120,7 @@ const startBoard = (
     board: { chooser: sides[0] ?? "", played: [] },
     ...withEarlier(state.earlier),
   });
+  return offerBoard(choosing, events, context);
 };
 
 const configure = (
@@ -86,7 +131,7 @@ const configure = (
 ): QuizTransition => {
   if (state._tag !== "Planning") return reject("WrongPhase", "The quiz is already running");
   const started = QuizEvent.cases.QuizStarted.make({ questionCount: questions.length });
-  if (board) return step(startBoard(state, questions, context), [started]);
+  if (board) return startBoard(state, questions, [started], context);
   const answering = QuizState.cases.Answering.make({
     round: state.round,
     teams: state.teams,
@@ -97,9 +142,6 @@ const configure = (
   });
   return openQuestion(answering, [started], context);
 };
-
-const canPickFor = (state: Choosing, actor: Actor, playerId: string) =>
-  isHost(actor) || sideOf(state.teams, playerId) === state.board.chooser;
 
 const pickCell = (
   state: QuizState,
@@ -119,14 +161,7 @@ const pickCell = (
     return reject("Invalid", "That question is not on the board yet");
   }
   if (!canPickFor(state, actor, playerId)) return reject("NotYourTurn", "It is not your pick");
-  const { _tag: _choosing, board, ...rest } = state;
-  const opened = QuizState.cases.Answering.make({
-    ...rest,
-    index,
-    board: { ...board, played: [...board.played, questionId] },
-  });
-  const picked = QuizEvent.cases.CellPicked.make({ questionId, chooser: board.chooser });
-  return openQuestion(opened, [picked], context);
+  return openCell(state, index, questionId, [], context);
 };
 
 const endRound = (
@@ -170,7 +205,7 @@ const closeCell = (
     return endRound(state, passed, events);
   }
   const { _tag: _answering, index: _closed, board: _board, ...rest } = state;
-  return step(QuizState.cases.Choosing.make({ ...rest, board: passed }), events);
+  return offerBoard(QuizState.cases.Choosing.make({ ...rest, board: passed }), events, context);
 };
 
 /** Once a question is done: a board goes back to picking, a plain quiz to the next question. */
@@ -244,13 +279,14 @@ const timerOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
 
 // A board pack with a pack round still to play goes on to it, its answers still counting. Otherwise
 // the host plans anew and the finished round's points are kept in `earlier`.
-const nextRound = (state: QuizState): QuizTransition => {
+const nextRound = (state: QuizState, context: GameContext): QuizTransition => {
   if (state._tag !== "RoundOver") return reject("WrongPhase", "The round is still running");
   const round = state.round + 1;
   const started = QuizEvent.cases.RoundStarted.make({ round });
   const { _tag: _over, board, ...rest } = state;
   if (board !== undefined && currentStage(state.questions, board.played) !== undefined) {
-    return step(QuizState.cases.Choosing.make({ ...rest, round, board }), [started]);
+    const choosing = QuizState.cases.Choosing.make({ ...rest, round, board });
+    return offerBoard(choosing, [started], context);
   }
   const earlier = keepRound(state.earlier, state.questions, state.answers);
   return step(planRound(round, state.teams, earlier), [started]);
@@ -274,7 +310,7 @@ export const transition = (
     PickCell: ({ questionId }) => pickCell(state, intent.actor, playerId, questionId, context),
     SubmitAnswer: (submission) => submitAnswer(state, playerId, submission, context),
     NextQuestion: () => hostOnly(intent.actor, () => nextQuestion(state, context)),
-    NextRound: () => hostOnly(intent.actor, () => nextRound(state)),
+    NextRound: () => hostOnly(intent.actor, () => nextRound(state, context)),
     CloseQuestion: () => hostOnly(intent.actor, () => closeQuestion(state)),
   });
 };
