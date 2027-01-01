@@ -18,6 +18,7 @@ import type { GameModeId, RoomSettings } from "@partyround/schema";
 import { codecsFor } from "./game-codecs";
 import { applyInput, encodeAcceptance, encodeRejection } from "./room-apply";
 import { AdmissionDenied, RoomNotOpened } from "./room-errors";
+import { reannounceRoom } from "./room-meta-sync";
 import { RoomStore, type StoredRoom } from "./room-store";
 
 export interface RoomOpening {
@@ -71,6 +72,9 @@ export const connect = Effect.fn("connect")(function* (opening: RoomOpening, arr
   const role = arrival.playerId === arrival.ownerId ? "host" : "guest";
   const input = { _tag: "Join", playerId: arrival.playerId, name: arrival.name, role } as const;
   yield* applyInput(stored, input);
+  // A player back on a seat that never went offline changes nothing in the room; the socket
+  // that just opened still has to hear it.
+  yield* reannounceRoom;
 });
 
 // The sender hears how its message went, after the snapshot every player gets. A message that

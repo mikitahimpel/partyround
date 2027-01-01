@@ -20,6 +20,7 @@ import {
   disconnect,
   DISPLAY_REVOKED_MESSAGE,
   fireDueTimers,
+  forgetGames,
   getAdmission,
   IDLE_TIMEOUT_MS,
   isDisplay,
@@ -32,6 +33,7 @@ import {
   RoomStoreError,
   shouldMarkPlayerDisconnected,
   steer,
+  versionOf,
   viewerOf,
   type RoomOpening,
   type SocketAttachment,
@@ -48,6 +50,10 @@ const FORBIDDEN = 403;
 const BAD_REQUEST = 400;
 const SERVER_ERROR = 500;
 const NO_CONTENT = 204;
+// A display that opens with the room's code alone, not a pairing; it shows what the room's TV
+// shows and answers nothing.
+const CODE_DISPLAY_PREFIX = "room-code:";
+const FIRST_PROTOCOL_VERSION = 1;
 const HEARTBEAT_PING = "ping";
 const HEARTBEAT_PONG = "pong";
 
@@ -98,6 +104,12 @@ const setupOf = (action: SetupAction, body: unknown) => {
   return Exit.map(decodeSetup(body), (request): RoomSetup => loadPack(request));
 };
 
+// A client asks for the room's protocol with `?v=2`; anything else, or nothing, is protocol 1.
+const protocolVersionOf = (url: URL) => {
+  const asked = Number(url.searchParams.get("v"));
+  return Number.isInteger(asked) && asked > FIRST_PROTOCOL_VERSION ? asked : FIRST_PROTOCOL_VERSION;
+};
+
 const openingFor = (room: Room): RoomOpening => ({ mode: room.mode, settings: room.settings });
 
 // A room plays games of different sizes: it seats no more than the game on the table does.
@@ -143,6 +155,7 @@ export class RoomDO extends DurableObject {
       {
         viewer: viewerOf(attachment.value),
         connectionId: attachment.value.connectionId,
+        version: versionOf(attachment.value),
         send: (message: string) => socket.send(message),
       },
     ];
@@ -182,7 +195,8 @@ export class RoomDO extends DurableObject {
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    attach(server, { _tag: "Player", userId: user.id, connectionId: crypto.randomUUID() });
+    const version = protocolVersionOf(url);
+    attach(server, { _tag: "Player", userId: user.id, connectionId: crypto.randomUUID(), version });
     this.ctx.acceptWebSocket(server);
 
     const arrival = { playerId: user.id, name: user.name, ...admissionRequestFor(room) };
@@ -215,19 +229,25 @@ export class RoomDO extends DurableObject {
 
   // Browsers cannot set headers on a WebSocket handshake, so the display's id and token come in
   // the query string, like the player's token.
+  // A paired TV names itself and its token; a screen opened with the room's code alone (the one
+  // code a room has) is let in too: displays see only what the room's TV shows.
   async #acceptDisplay(url: URL, room: Room): Promise<Response> {
-    const displayId = url.searchParams.get("displayId") ?? "";
-    const token = url.searchParams.get("token") ?? "";
-    const authorized = await this.#authorizeDisplay(room.code, displayId, token);
-    if (!authorized) return new Response("Display not paired to this room", { status: 403 });
+    const pairedId = url.searchParams.get("displayId");
+    const displayId = pairedId ?? `${CODE_DISPLAY_PREFIX}${crypto.randomUUID()}`;
+    if (pairedId !== null) {
+      const token = url.searchParams.get("token") ?? "";
+      const authorized = await this.#authorizeDisplay(room.code, pairedId, token);
+      if (!authorized) return new Response("Display not paired to this room", { status: 403 });
+    }
 
-    const exit = await this.#runtime.runPromiseExit(connectDisplay(openingFor(room)));
+    const version = protocolVersionOf(url);
+    const exit = await this.#runtime.runPromiseExit(connectDisplay(openingFor(room), version));
     if (Exit.isFailure(exit)) return new Response(Cause.pretty(exit.cause), { status: 500 });
 
     const [client, server] = Object.values(new WebSocketPair());
-    attach(server, { _tag: "Display", displayId, connectionId: crypto.randomUUID() });
+    attach(server, { _tag: "Display", displayId, connectionId: crypto.randomUUID(), version });
     this.ctx.acceptWebSocket(server);
-    server.send(exit.value);
+    for (const message of exit.value) server.send(message);
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -412,7 +432,10 @@ export class RoomDO extends DurableObject {
     const fired = Exit.isSuccess(exit) ? exit.value : 0;
     if (fired > 0) return;
     if (this.#sockets().length === 0) {
-      await this.ctx.storage.deleteAll();
+      const wipe = Effect.promise(() => this.ctx.storage.deleteAll());
+      const forgot = await this.#runtime.runPromiseExit(forgetGames(wipe));
+      if (Exit.isFailure(forgot))
+        console.error("Forgetting idle games failed:", Cause.pretty(forgot.cause));
       return;
     }
     this.ctx.storage.setAlarm(Date.now() + IDLE_TIMEOUT_MS);

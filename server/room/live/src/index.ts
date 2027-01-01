@@ -15,7 +15,14 @@ export { AdmissionDenied, PackRefused, RoomNotOpened, RoomStoreError } from "./h
 export { steer } from "./host/host-steer";
 export { endSession, loadPack, startSession } from "./host/room-setup";
 export { RoomStore, type StoredRoom } from "./host/room-store";
-export { isDisplay, readAttachment, SocketAttachment, viewerOf } from "./host/socket-attachment";
+export {
+  isDisplay,
+  readAttachment,
+  SocketAttachment,
+  versionOf,
+  viewerOf,
+} from "./host/socket-attachment";
+export { forgetGames, roomMessageOf } from "./host/room-meta-sync";
 export {
   connect,
   disconnect,

@@ -20,6 +20,7 @@ import {
 } from "@partyround/game-sdk";
 import { codecsFor, type RoomRecord } from "./game-codecs";
 import { RoomAlarm, RoomConnections, Viewer } from "./room-connections";
+import { followTable } from "./room-meta-sync";
 import { RoomStore, type StoredRoom } from "./room-store";
 
 // A room with no activity for a day is deleted by the alarm.
@@ -143,6 +144,7 @@ export const commitRoom = Effect.fn("commitRoom")(function* (
   const store = yield* RoomStore;
   yield* store.save(next);
   yield* broadcast(next, events);
+  yield* followTable(next);
   yield* scheduleAlarm(next);
   return next;
 });

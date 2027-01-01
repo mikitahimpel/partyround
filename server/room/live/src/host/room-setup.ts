@@ -18,6 +18,7 @@ import type { RoomRecord } from "./game-codecs";
 import { broadcast, commitRoom, roomContext, scheduleAlarm } from "./room-apply";
 import { RoomConnections, Viewer } from "./room-connections";
 import { PackRefused } from "./room-errors";
+import { enterTable } from "./room-meta-sync";
 import { RoomStore, type StoredRoom } from "./room-store";
 import { openRoom, type RoomOpening } from "./ws-handler";
 
@@ -188,6 +189,7 @@ export const startSession = Effect.fn("startSession")(function* (request: RoomSe
   const sameGame = Option.isSome(current) && current.value.definition.id === next.definition.id;
   if (sameGame) yield* broadcast(next, []);
   else yield* announceSwitch(next.definition.id);
+  yield* enterTable(next, move?.entering);
 });
 
 // Ends the game on the table: the players stay seated in a lobby of the same game, with no pack
@@ -203,4 +205,5 @@ export const endSession = Effect.fn("endSession")(function* (opening: RoomOpenin
   yield* store.save(next);
   yield* scheduleAlarm(next);
   yield* broadcast(next, []);
+  yield* enterTable(next, undefined);
 });
