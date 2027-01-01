@@ -56,7 +56,7 @@
       <div class="dashboard-rooms__rows">
         <RowList>
           {#each { length: skeleton.count }, index (index)}
-            <RowSkeleton />
+            <RowSkeleton badge badgeBelowOnPhone />
           {/each}
         </RowList>
       </div>
