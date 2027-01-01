@@ -304,6 +304,14 @@
       box-shadow: 0 0 0 var(--space-0_5) var(--color-background);
     }
 
+    /* Every control in the bar is one round 44px target, centred in its 52px: back, TV, ⋯. */
+    .room-band :global(.btn) {
+      --btn-height: var(--control-height-lg);
+      width: var(--btn-height);
+      padding: 0;
+      border-radius: var(--pill-radius);
+    }
+
     .room-band__dot[data-signal="live"] {
       background: var(--color-success);
     }
