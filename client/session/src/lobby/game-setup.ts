@@ -5,6 +5,7 @@ import {
   planProgress,
   type Room,
   type RoomPack,
+  type RoomPlan,
 } from "@partyround/schema";
 
 /**
@@ -31,9 +32,13 @@ export type GameSetup = typeof GameSetup.Type;
 
 const { NightGame, Pack, NoPack } = GameSetup.cases;
 
+// A night of one game is just that game: its lobby names the pack, not "game 1 of 1".
+const isNightOfSeveral = (plan: RoomPlan) =>
+  Option.exists(planProgress(plan), (progress) => progress.total > 1);
+
 const nightGameOf = (room: Room): Option.Option<GameSetup> => {
   const plan = room.plan;
-  if (plan === undefined) return Option.none();
+  if (plan === undefined || !isNightOfSeveral(plan)) return Option.none();
   return Option.zipWith(currentGame(plan), planProgress(plan), (game, progress) =>
     NightGame.make({
       gameId: game.gameId,

@@ -13,11 +13,15 @@
   let { columns, disabled, pickedKey = null, onPick }: Props = $props();
 </script>
 
-<!-- One grid on the phone for every game played on themes and values (Board, «Сетка тем»). -->
+<!-- One grid on the phone for every game played on themes and values (Board, «Сетка тем»).
+     A phone reads it by theme: each theme is a row, its full name over its values. A wider
+     screen lays the themes out as columns, as the TV does. -->
 <div class="grid" style="--columns: {columns.length}">
   {#each columns as column (column.key)}
-    <div class="grid__column">
-      <h3 class="grid__theme"><span class="grid__theme-text">{column.title}</span></h3>
+    <div class="grid__column" style="--cells: {column.cells.length}">
+      <h3 class="grid__theme" title={column.title}>
+        <span class="grid__theme-text">{column.title}</span>
+      </h3>
       {#each column.cells as cell (cell.key)}
         <button
           type="button"
@@ -26,7 +30,7 @@
           disabled={disabled || cell.played}
           onclick={() => onPick(cell)}
         >
-          {#if !cell.played}{cell.value}{/if}
+          <span class="grid__value">{cell.value}</span>
         </button>
       {/each}
     </div>
@@ -55,20 +59,21 @@
     min-width: 0;
   }
 
-  /* Every theme takes a two-line slot so the squares line up across columns, and sits at its
-     foot, so a one-line theme doesn't float above its column. A long word hyphenates rather
-     than splitting at any letter; a little inset keeps neighbouring themes apart. */
+  /* As columns, every theme takes a three-line slot in a smaller size, so the squares line up
+     across columns, and sits at its foot, so a short theme doesn't float above its column.
+     Lines break between words, never with a hyphen inside one; the full name is in its title
+     for a longer one. */
   .grid__theme {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: calc(2 * 1.25em);
+    min-height: calc(3 * 1.2em);
     margin: 0;
     padding-inline: var(--space-0_5);
     color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
+    font-size: var(--text-xs);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.2;
     text-align: center;
   }
 
@@ -77,10 +82,10 @@
     overflow: hidden;
     text-wrap: balance;
     overflow-wrap: break-word;
-    hyphens: auto;
+    hyphens: manual;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   .grid__cell {
@@ -116,14 +121,58 @@
     cursor: default;
   }
 
-  /* A played tile keeps its place in the grid, finished and quiet: the same tile, faded. */
+  /* A played tile keeps its place in the grid, finished and quiet: the same tile, faded, its
+     value gone from a column and kept, dimmed, in a phone's row. */
   .grid__cell.is-played {
     opacity: 0.4;
+  }
+
+  .grid__cell.is-played .grid__value {
+    visibility: hidden;
   }
 
   .grid__cell.is-picked {
     color: var(--color-accent-foreground);
     background: var(--color-accent);
+  }
+
+  /* A phone reads the board by theme: one row each, the theme's full name (two lines at most,
+     at body size, from the row's leading edge) over a row of its values as capsules. */
+  @media (max-width: 639px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .grid__column {
+      --cell-width: calc((100cqi - (var(--cells) - 1) * var(--grid-gap)) / var(--cells));
+      --value-fit: calc(var(--cell-width) / 4);
+      grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+    }
+
+    .grid__theme {
+      grid-column: 1 / -1;
+      min-height: 0;
+      padding-inline: 0;
+      color: var(--color-foreground);
+      font-size: var(--text-callout);
+      line-height: var(--text-callout--line-height);
+      text-align: start;
+    }
+
+    .grid__theme-text {
+      text-wrap: pretty;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .grid__cell {
+      border-radius: var(--pill-radius);
+    }
+
+    .grid__cell.is-played .grid__value {
+      visibility: visible;
+    }
   }
 
   @media (min-width: 768px) {

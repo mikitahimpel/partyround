@@ -1,90 +1,84 @@
 <script lang="ts">
-  import {
-    clockLabel,
-    fitCodeSize,
-    heroFaceWidth,
-    secondsUntil,
-    stageColors,
-  } from "@partyround/display-model";
+  import { clockLabel, secondsUntil, stageColors, TV_QR_SIZE } from "@partyround/display-model";
+  import { nativeTokens } from "@partyround/tokens";
   import { HeaderSide, hostOf } from "@partyround/client-display";
   import * as m from "$lib/paraglide/messages";
   import Eyebrow from "../kit/eyebrow.svelte";
-  import HeroCard from "../kit/hero-card.svelte";
+  import { materialCss } from "../kit/material";
   import { stageIn } from "../kit/motion";
+  import Prop from "../kit/prop.svelte";
   import QrPlate from "../kit/qr-plate.svelte";
   import ScreenFrame from "../kit/screen-frame.svelte";
   import StageText from "../kit/stage-text.svelte";
   import RoomHeader from "./room-header.svelte";
 
-  const QR_SIZE = 220;
-  // The code fills about half the tile's screen height, like a label on a real tile.
-  const CODE_FONT_SIZE = 150;
-  // Wide tracking keeps similar glyphs (8/B, 0/O) apart when read from the sofa.
-  const CODE_TRACKING = 8;
+  // A phone beside a TV: the picture says "pair me", and it carries no code a guest could
+  // misread as the room's.
+  const SCENE_BOX = { width: 560, height: 400 };
+  // The screen's code reads as a label, not the room-code display face.
+  const CODE_FONT_SIZE = 64;
+  const CODE_TRACKING = 6;
 
   type Props = { code: string; pairUrl: string; expiresAt: number; now: number; demoUrl: string | null };
   let { code, pairUrl, expiresAt, now, demoUrl }: Props = $props();
 
-  // A longer pairing code shrinks to stay on the tile's face.
-  const codeSize = $derived(
-    fitCodeSize({
-      code,
-      width: heroFaceWidth("invite-code-tile"),
-      size: CODE_FONT_SIZE,
-      tracking: CODE_TRACKING,
-    }),
-  );
-
+  const host = $derived(hostOf(pairUrl));
   const pairingHeader = {
     left: HeaderSide.Brand(),
     right: HeaderSide.Label({ label: m.display_surface_label(), dot: "game" }),
   };
 </script>
 
-{#snippet pairingCode()}
-  <StageText
-    role="hero"
-    mono
-    color={stageColors.ink}
-    lines={1}
-    style="font-size: {codeSize}px; line-height: {codeSize}px; font-weight: 700;
-      letter-spacing: {CODE_TRACKING}px"
-  >
-    <span aria-label={m.display_pairing_code_aria({ code })}>{code}</span>
-  </StageText>
-{/snippet}
-
+<!--
+  Pairing speaks to the host. Guests read a big pairing code as the room's and tried to join with
+  it, so the QR leads, and the screen's code sits small beside it, marked as the host's.
+-->
 <ScreenFrame>
   {#snippet header()}
     <RoomHeader header={pairingHeader} />
   {/snippet}
   <div class="layout" in:stageIn>
-    <div class="copy">
+    <div class="scan">
       <Eyebrow label={m.display_pairing_eyebrow()} dot={stageColors.live} />
-      <!-- One line of markup: pre-line keeps the message's own break and nothing else. -->
-      <StageText role="headline" style="white-space: pre-line"
-        >{m.display_pairing_headline()}</StageText
-      >
+      <StageText role="headline" lines={2}>{m.display_pairing_headline()}</StageText>
       <StageText role="lead" color={stageColors.textMuted}>
-        {m.display_pairing_lead({ host: hostOf(pairUrl) })}
+        {m.display_pairing_lead({ host })}
       </StageText>
-      <div class="scan">
-        <QrPlate value={pairUrl} size={QR_SIZE} label={m.display_pairing_qr_label()} />
-        <div class="notes">
-          <StageText role="body" color={stageColors.textMuted}>
-            {m.display_pairing_expires_in({ time: clockLabel(secondsUntil(expiresAt, now)) })}
-          </StageText>
-          {#if demoUrl !== null}
-            <a class="demo" href={demoUrl} style="color: {stageColors.textMuted}">
-              <StageText role="body" inline color={stageColors.textMuted}>
-                {m.display_pairing_demo()}
-              </StageText>
-            </a>
-          {/if}
-        </div>
+      <QrPlate value={pairUrl} size={TV_QR_SIZE} label={m.display_pairing_qr_label()} />
+    </div>
+    <div class="side">
+      <Prop name="phone-tv" box={SCENE_BOX} />
+      <div
+        class="code-panel"
+        style="background: {stageColors.cardRaised}; box-shadow: {materialCss('surface')};
+          border-radius: {nativeTokens.radius.surface}px"
+      >
+        <Eyebrow label={m.display_pairing_code_title()} dot={stageColors.textFaint} />
+        <StageText role="lead">{m.display_pairing_code_note()}</StageText>
+        <StageText
+          role="label"
+          mono
+          lines={1}
+          style="font-size: {CODE_FONT_SIZE}px; line-height: {CODE_FONT_SIZE * 1.1}px;
+            font-weight: 700; letter-spacing: {CODE_TRACKING}px"
+        >
+          <span aria-label={m.display_pairing_code_aria({ code })}>{code}</span>
+        </StageText>
+        <StageText role="body" color={stageColors.textMuted}>
+          {m.display_pairing_manual({ host })}
+        </StageText>
+        <StageText role="body" color={stageColors.textMuted}>
+          {m.display_pairing_expires_in({ time: clockLabel(secondsUntil(expiresAt, now)) })}
+        </StageText>
+        {#if demoUrl !== null}
+          <a class="demo" href={demoUrl} style="color: {stageColors.textMuted}">
+            <StageText role="body" inline color={stageColors.textMuted}>
+              {m.display_pairing_demo()}
+            </StageText>
+          </a>
+        {/if}
       </div>
     </div>
-    <HeroCard prop="invite-code-tile" face={pairingCode} />
   </div>
 </ScreenFrame>
 
@@ -92,29 +86,34 @@
   .layout {
     display: flex;
     flex: 1;
-    gap: 48px;
+    align-items: center;
+    gap: 60px;
     height: 100%;
-  }
-
-  .copy {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: 28px;
   }
 
   .scan {
     display: flex;
-    align-items: center;
-    gap: 40px;
-    margin-top: 12px;
+    flex: 1;
+    flex-direction: column;
+    gap: 24px;
   }
 
-  .notes {
+  .side {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+    width: min(100%, 700px);
+  }
+
+  .code-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 32px;
   }
 
   .demo {

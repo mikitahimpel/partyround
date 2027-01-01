@@ -4,6 +4,7 @@
   import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import {
     createPackAtom,
+    generatePackAtom,
     generateQuizAtom,
     loadPackAtom,
     roomAtom,
@@ -12,15 +13,15 @@
   import type { QuizQuestion, Room } from "@partyround/schema";
   import { Button } from "@partyround/ui/button";
   import * as Dialog from "@partyround/ui/dialog";
-  import { Input } from "@partyround/ui/input";
   import { SegmentedControl } from "@partyround/ui/segmented-control";
   import { toast } from "@partyround/ui/toast";
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
   import { quizTopicsFor } from "./new-quiz-topics";
-  import { packQuestionOf } from "./new-quiz";
+  import { gridQuestionsOf, packQuestionOf, themesTopic } from "./new-quiz";
   import { makeInParts, type PartOutcome } from "./new-quiz-batches";
+  import ThemePicker from "./theme-picker.svelte";
 
   type Props = {
     room: Room;
@@ -39,11 +40,20 @@
   const TITLE_MAX = 80;
   // The preview shows this many questions in full and counts the rest.
   const PREVIEW_COUNT = 4;
+  // Questions in a row share up to five themes evenly.
+  const ROW_THEMES_MAX = 5;
+  // A topic grid («Сетка тем») is 4–6 themes × 4–5 prices; 6 × 4 fills a TV.
+  const GRID_THEMES_MIN = 4;
+  const GRID_THEMES_MAX = 6;
+  const GRID_PRICES_MIN = 4;
+  const GRID_PRICES_MAX = 5;
 
   type Difficulty = "easy" | "medium" | "hard";
+  type Format = "questions" | "grid";
 
   const registry = getAtomRegistry();
   const generate = useAtomAction(generateQuizAtom);
+  const generateGrid = useAtomAction(generatePackAtom);
   const createPack = useAtomAction(createPackAtom);
   const loadPack = useAtomAction(loadPackAtom);
   const startSession = useAtomAction(startSessionAtom);
@@ -52,9 +62,12 @@
   const topics = quizTopicsFor(locale);
 
   // The first theme is chosen when the sheet opens, so its main action is ready at once.
-  let topic = $state(topics[0] ?? "");
+  let themes = $state<ReadonlyArray<string>>(topics.slice(0, 1));
+  let format = $state<Format>("questions");
   let difficulty = $state<Difficulty>("medium");
   let questionCount = $state(DEFAULT_QUESTIONS);
+  let gridThemes = $state(GRID_THEMES_MAX);
+  let gridPrices = $state(GRID_PRICES_MIN);
   let questions = $state<ReadonlyArray<QuizQuestion> | null>(null);
   // The quiz as it grows part by part, and what a failed try left, kept for the next try.
   let making = $state(false);
@@ -71,8 +84,16 @@
   const difficultyName = $derived(
     difficulties.find((option) => option.value === difficulty)?.label ?? "",
   );
-  const saving = $derived(createPack.isRunning || loadPack.isRunning);
-  const canGenerate = $derived(topic.trim() !== "" && !making);
+  const formats = $derived([
+    { value: "questions", label: m.new_quiz_format_questions() },
+    { value: "grid", label: m.new_quiz_format_grid() },
+  ]);
+  const isGrid = $derived(format === "grid");
+  const themesMax = $derived(isGrid ? gridThemes : ROW_THEMES_MAX);
+  const topic = $derived(themes.length > 0 ? themes.join(", ") : m.room_new_quiz_title());
+  const saving = $derived(createPack.isRunning || loadPack.isRunning || startSession.isRunning);
+  // A grid's open columns are filled by AI, so it needs no theme; questions in a row need one.
+  const canGenerate = $derived((isGrid || themes.length > 0) && !making);
   // "Making questions…" until the first part lands, then how many are ready.
   const progressLabel = $derived(
     made.length === 0
@@ -86,17 +107,26 @@
     if (value === "easy" || value === "medium" || value === "hard") difficulty = value;
   }
 
-  function changeCount(step: number) {
-    questionCount = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, questionCount + step));
+  function chooseFormat(value: string) {
+    format = value === "grid" ? "grid" : "questions";
+    themes = themes.slice(0, themesMax);
   }
 
-  // One part of the quiz; the sheet shows no cover, so the server draws none.
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+  function setGridThemes(next: number) {
+    gridThemes = next;
+    themes = themes.slice(0, next);
+  }
+
+  // One part of the quiz; the sheet shows no cover, so the server draws none. The chosen themes
+  // share the questions evenly.
   async function askPart(count: number): Promise<PartOutcome<QuizQuestion>> {
     const exit = await generate.trigger({
       params: { code: room.code },
       payload: {
         config: {
-          primaryTheme: topic.trim(),
+          primaryTheme: `${themesTopic(themes)}${themes.length > 1 ? m.new_quiz_even_split() : ""}`,
           category: "general",
           difficulty,
           teamMode: "ffa",
@@ -118,8 +148,7 @@
 
   // A retry after a failure keeps the questions already made for the same theme and count;
   // "Make another" (from the preview) starts afresh.
-  async function makeQuiz(fresh = false) {
-    if (!canGenerate) return;
+  async function makeQuestions(fresh: boolean) {
     const kept = !fresh && failed && sameRequest() ? made : [];
     madeFor = { topic: topic.trim(), difficulty, count: questionCount };
     made = kept;
@@ -143,6 +172,39 @@
     questions = null;
   }
 
+  // A topic grid: the board generator draws the themes × prices, and every cell becomes a typed
+  // quiz question worth its row's price.
+  async function makeGrid() {
+    const difficultyWords = m.new_pack_difficulty_words({ difficulty: difficultyName });
+    const exit = await generateGrid.trigger({
+      payload: {
+        gameId: "board",
+        topic: `${themesTopic(themes, gridThemes)} (${difficultyWords})`.slice(0, 200),
+        language: locale,
+        board: { rounds: 1, themes: gridThemes, questions: gridPrices, final: false },
+      },
+    });
+    const content = Exit.isSuccess(exit) ? exit.value.content : null;
+    if (content === null || !("set" in content)) {
+      failed = true;
+      return;
+    }
+    const boardThemes = content.set.rounds.flatMap((round) => round.themes);
+    questions = gridQuestionsOf(boardThemes, difficulty);
+  }
+
+  async function makeQuiz(fresh = false) {
+    if (!canGenerate) return;
+    if (!isGrid) {
+      await makeQuestions(fresh);
+      return;
+    }
+    failed = false;
+    making = true;
+    await makeGrid();
+    making = false;
+  }
+
   // The questions become an ordinary pack in the host's library, so the room loads it the way
   // it loads any pack, and the host finds it there afterwards.
   async function savePack() {
@@ -150,7 +212,7 @@
     const exit = await createPack.trigger({
       payload: {
         gameId: "quiz",
-        title: topic.trim().slice(0, TITLE_MAX),
+        title: topic.slice(0, TITLE_MAX),
         language: locale,
         source: "ai",
         content: { questions: questions.map(packQuestionOf) },
@@ -165,7 +227,7 @@
 
   // A quiz room loads the pack; a room playing another game starts a quiz as its next game.
   async function putInRoom(packId: string) {
-    const round = { gameId: "quiz" as const, settings: { topicGrid: false } };
+    const round = { gameId: "quiz" as const, settings: { topicGrid: isGrid } };
     const params = { code: room.code };
     if (room.mode === "quiz") {
       return (await loadPack.trigger({ params, payload: { packId, round } })).pipe(Exit.asVoid);
@@ -202,6 +264,39 @@
     question.correctAnswers.includes(optionId);
 </script>
 
+{#snippet stepper(
+  label: string,
+  value: number,
+  min: number,
+  max: number,
+  set: (next: number) => void,
+)}
+  <div class="count">
+    <span class="group__label">{label}</span>
+    <div class="count__stepper">
+      <Button
+        size="icon"
+        variant="secondary"
+        aria-label={`${label} −`}
+        disabled={value <= min}
+        onclick={() => set(clamp(value - 1, min, max))}
+      >
+        <Minus aria-hidden="true" />
+      </Button>
+      <output class="count__value" aria-live="polite">{value}</output>
+      <Button
+        size="icon"
+        variant="secondary"
+        aria-label={`${label} +`}
+        disabled={value >= max}
+        onclick={() => set(clamp(value + 1, min, max))}
+      >
+        <Plus aria-hidden="true" />
+      </Button>
+    </div>
+  </div>
+{/snippet}
+
 <Dialog.Root bind:open onOpenChange={(next) => (next ? null : (questions = null))}>
   {#if withTrigger}
     <Dialog.Trigger>
@@ -212,12 +307,21 @@
       {/snippet}
     </Dialog.Trigger>
   {/if}
-  <Dialog.Content size="md" closeLabel={m.ui_close()}>
+  <Dialog.Content size="md" closeLabel={m.ui_close()} class="new-quiz-sheet">
     {#if questions}
       <Dialog.Header>
-        <Dialog.Title>{topic.trim()}</Dialog.Title>
+        <Dialog.Title>{topic}</Dialog.Title>
         <Dialog.Description>
-          {m.room_new_quiz_preview_meta({ count: questions.length, difficulty: difficultyName })}
+          {isGrid
+            ? m.new_pack_board_meta({
+                themes: gridThemes,
+                prices: gridPrices,
+                difficulty: difficultyName,
+              })
+            : m.room_new_quiz_preview_meta({
+                count: questions.length,
+                difficulty: difficultyName,
+              })}
         </Dialog.Description>
       </Dialog.Header>
       <Dialog.Body>
@@ -275,28 +379,22 @@
           }}
         >
           <div class="group">
-            <span class="group__label" id="new-quiz-topics">{m.room_new_quiz_topics()}</span>
-            <div class="chips" role="group" aria-labelledby="new-quiz-topics">
-              {#each topics as suggestion (suggestion)}
-                <Button
-                  size="sm"
-                  variant={topic === suggestion ? "default" : "secondary"}
-                  aria-pressed={topic === suggestion}
-                  onclick={() => (topic = suggestion)}
-                >
-                  {suggestion}
-                </Button>
-              {/each}
-            </div>
-          </div>
-          <label class="group">
-            <span class="group__label">{m.game_quiz_config_theme_label()}</span>
-            <Input
-              bind:value={topic}
-              placeholder={m.game_quiz_config_theme_placeholder()}
-              required
+            <span class="group__label">{m.new_quiz_format()}</span>
+            <SegmentedControl
+              options={formats}
+              value={format}
+              width="fill"
+              label={m.new_quiz_format()}
+              onValueChange={chooseFormat}
             />
-          </label>
+          </div>
+          <ThemePicker
+            suggestions={topics}
+            selected={themes}
+            max={themesMax}
+            exact={isGrid ? gridThemes : undefined}
+            onChange={(next) => (themes = next)}
+          />
           <div class="group">
             <span class="group__label">{m.game_quiz_config_difficulty_label()}</span>
             <SegmentedControl
@@ -307,30 +405,16 @@
               onValueChange={chooseDifficulty}
             />
           </div>
-          <div class="count">
-            <span class="group__label">{m.room_new_quiz_count()}</span>
-            <div class="count__stepper">
-              <Button
-                size="icon"
-                variant="secondary"
-                aria-label={m.room_new_quiz_fewer()}
-                disabled={questionCount <= MIN_QUESTIONS}
-                onclick={() => changeCount(-1)}
-              >
-                <Minus aria-hidden="true" />
-              </Button>
-              <output class="count__value" aria-live="polite">{questionCount}</output>
-              <Button
-                size="icon"
-                variant="secondary"
-                aria-label={m.room_new_quiz_more_questions()}
-                disabled={questionCount >= MAX_QUESTIONS}
-                onclick={() => changeCount(1)}
-              >
-                <Plus aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
+          {#if isGrid}
+            {@render stepper(m.new_pack_themes(), gridThemes, GRID_THEMES_MIN, GRID_THEMES_MAX, setGridThemes)}
+            {@render stepper(m.new_pack_prices(), gridPrices, GRID_PRICES_MIN, GRID_PRICES_MAX, (next) => {
+              gridPrices = next;
+            })}
+          {:else}
+            {@render stepper(m.room_new_quiz_count(), questionCount, MIN_QUESTIONS, MAX_QUESTIONS, (next) => {
+              questionCount = next;
+            })}
+          {/if}
           {#if failed && !making}
             <p class="form__error" role="alert">{m.room_new_quiz_failed()}</p>
           {/if}
@@ -350,6 +434,14 @@
 </Dialog.Root>
 
 <style>
+  /* On a phone the sheet keeps one height from form to preview, so its top and its footer
+     never move; only the body scrolls. */
+  @media (max-width: 479px) {
+    :global(.ui-dialog.new-quiz-sheet) {
+      height: 88svh;
+    }
+  }
+
   /* The sheet's actions span its foot, as the room's bar does: one full-width primary, or a
      quieter secondary beside it. */
   :global(.new-quiz__footer) {
@@ -382,11 +474,6 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
 
   .count {
     display: flex;
