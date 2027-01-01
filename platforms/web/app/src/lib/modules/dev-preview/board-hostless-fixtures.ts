@@ -5,13 +5,11 @@ import {
   VOTE_WINDOW_MS,
   type HostlessQuestion,
 } from "$lib/modules/game/board";
-import { boardBuzzing, boardReading, boardSetup } from "./board-fixtures";
+import { boardBuzzing, boardReading, boardReadingHost, boardSetup } from "./board-fixtures";
 
 // A game without a host, until the engine plays one: the real question of the preview game, in
 // the stages docs/board-hostless.md gives it. Bob views; Cara answered.
 const STARTED_AT = Date.now();
-const STAKE = 400;
-const RESPONSE = "Mercury";
 
 type Question = Extract<BoardModel, { readonly _tag: "Question" }>;
 
@@ -21,6 +19,11 @@ const question = (model: BoardModel): Question => {
 };
 
 const reading = question(boardReading);
+const STAKE = reading.prompt.value;
+// The set's own answer, as the host would see it; the table typed it loosely.
+const ANSWER = question(boardReadingHost).answer ?? "";
+const RESPONSE = `${ANSWER.toLowerCase()}!`;
+const WRONG_RESPONSE = "Seven";
 const buzzing = question(boardBuzzing);
 const personOf = (name: string, isYou: boolean): Person => ({ id: name, name, isYou });
 const you = personOf("Bob", true);
@@ -79,7 +82,7 @@ export const boardCheckingHostless = hostless(
   reading,
   HostlessStage.Checking({ responder: cara, stake: STAKE, response: RESPONSE }),
 );
-export const boardVotingHostless = hostless(reading, voting(cara, true), "Mercury (planet)");
+export const boardVotingHostless = hostless(reading, voting(cara, true), ANSWER);
 export const boardVotedHostless = hostless(reading, voting(you, false));
 export const boardVerdictHostless = hostless(
   reading,
@@ -94,14 +97,14 @@ export const boardVerdictHostless = hostless(
     },
     holdsUntil: STARTED_AT + 5_000,
   }),
-  "Mercury (planet)",
+  ANSWER,
 );
 export const boardVerdictWrongHostless = hostless(
   reading,
   HostlessStage.Verdict({
     verdict: {
       player: cara,
-      response: "Venus",
+      response: WRONG_RESPONSE,
       correct: false,
       points: -STAKE,
       by: "ai",
@@ -109,5 +112,5 @@ export const boardVerdictWrongHostless = hostless(
     },
     holdsUntil: STARTED_AT + 5_000,
   }),
-  "Mercury (planet)",
+  ANSWER,
 );

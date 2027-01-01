@@ -1238,6 +1238,7 @@
   "game_board_round_host": "Round {number} · you can pick for them",
   "game_board_setup_title_host": "Ready to open the board?",
   "game_board_setup_copy_host": "Players pick questions from “{set}”. You read them out and judge the answers; you don't play.",
+  "game_board_setup_copy_hostless": "Everyone picks from “{set}”, you included. Answers are typed and checked; the table settles a close call.",
   "game_board_setup_language": "Questions in",
   "game_board_setup_begin": "Open the board",
   "game_board_setup_needs": "The board needs 2 players besides you.",

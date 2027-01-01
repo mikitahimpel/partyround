@@ -62,9 +62,13 @@
       {model.isHost ? m.game_board_setup_title_host() : m.game_board_setup_title_guest()}
     </h2>
     <p class="setup-scene__copy">
-      {model.isHost
-        ? m.game_board_setup_copy_host({ set: model.set.title })
-        : m.game_board_setup_copy_guest()}
+      {#if !model.isHost}
+        {m.game_board_setup_copy_guest()}
+      {:else if model.host === "none"}
+        {m.game_board_setup_copy_hostless({ set: model.set.title })}
+      {:else}
+        {m.game_board_setup_copy_host({ set: model.set.title })}
+      {/if}
     </p>
   </div>
 
