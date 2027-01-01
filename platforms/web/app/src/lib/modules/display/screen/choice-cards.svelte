@@ -1,6 +1,12 @@
 <script lang="ts">
   import type { Choice } from "@partyround/game-sdk/screen";
-  import { answerColor, stageColors } from "@partyround/display-model";
+  import {
+    answerColor,
+    fitChoices,
+    stageColors,
+    stageType,
+    tvSafeArea,
+  } from "@partyround/display-model";
   import FacePill from "../kit/face-pill.svelte";
   import { itemIn } from "../kit/motion";
   import StagePicture from "../kit/stage-picture.svelte";
@@ -8,24 +14,42 @@
 
   const KEY_SIZE = 72;
   const CARD_RADIUS = 36;
-  // Four answers stand side by side like the mockup; five or six wrap into rows of three.
-  const FOUR_ACROSS = 4;
+  const CARD_GAP = 24;
+  const CARD_PADDING = 36;
+  // The stage between the safe-area sides of the 1920 canvas, as on the Apple TV.
+  const STAGE_WIDTH = 1920 - tvSafeArea.horizontal * 2;
   const ARRIVE_STAGGER_MS = 60;
   const PICTURE_RADIUS = 24;
   const PICTURE_KEY_SIZE = 56;
   // A revealed answer stands out by the others fading, as the pills do.
   const FADED_OPACITY = 0.35;
+  // Every label starts at the same place, right under its key; in two rows, beside it.
   const CARD_STYLE =
-    "display: flex; flex-direction: column; justify-content: space-between; height: 100%;" +
-    " padding: 30px 36px";
+    "display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 30px 36px";
+  const ROW_CARD_STYLE =
+    "display: flex; align-items: center; gap: 28px; height: 100%; padding: 24px 36px";
   // A picture answer: the picture fills the card and the key and label sit under it.
   const PICTURE_CARD_STYLE =
     "display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 16px 16px 20px";
 
   let { items }: { items: ReadonlyArray<Choice> } = $props();
 
-  const wraps = $derived(items.length > FOUR_ACROSS);
   const pictures = $derived(items.some((item) => item.picture !== undefined));
+  // One size for every answer, the largest that keeps the longest word whole, and as many
+  // columns as keep it large (fitChoices, shared with the Apple TV). Words never break.
+  const fit = $derived(
+    fitChoices({
+      labels: items.map((item) => item.label),
+      width: STAGE_WIDTH,
+      gap: CARD_GAP,
+      padding: CARD_PADDING,
+      size: stageType.title.fontSize,
+    }),
+  );
+  const rows = $derived(!pictures && fit.columns < items.length && fit.columns <= 2);
+  const basis = $derived(
+    `calc((100% - ${CARD_GAP * (fit.columns - 1)}px) / ${fit.columns})`,
+  );
 </script>
 
 {#snippet key(choice: Choice, size: number)}
@@ -42,8 +66,8 @@
 <div class="grid">
   {#each items as choice, position (choice.id)}
     <div
-      class={["cell", { wraps }]}
-      style="opacity: {choice.state === 'faded' ? FADED_OPACITY : 1}"
+      class="cell"
+      style="opacity: {choice.state === 'faded' ? FADED_OPACITY : 1}; flex: 0 0 {basis}"
       in:itemIn={position * ARRIVE_STAGGER_MS}
     >
       {#if pictures}
@@ -62,12 +86,17 @@
           </div>
         </FacePill>
       {:else}
-        <FacePill
-          radius={CARD_RADIUS}
-          style={CARD_STYLE}
-        >
+        <FacePill radius={CARD_RADIUS} style={rows ? ROW_CARD_STYLE : CARD_STYLE}>
           {@render key(choice, KEY_SIZE)}
-          <StageText role="title" color={stageColors.ink} lines={2}>{choice.label}</StageText>
+          <StageText
+            role="title"
+            color={stageColors.ink}
+            lines={3}
+            style="font-size: {fit.fontSize}px; line-height: {Math.round(fit.fontSize * 1.1)}px;
+              overflow-wrap: normal; word-break: keep-all; hyphens: none"
+          >
+            {choice.label}
+          </StageText>
         </FacePill>
       {/if}
     </div>
@@ -84,12 +113,7 @@
   }
 
   .cell {
-    flex: 1 1 0;
     min-width: 0;
-  }
-
-  .wraps {
-    flex-basis: 30%;
   }
 
   .caption {

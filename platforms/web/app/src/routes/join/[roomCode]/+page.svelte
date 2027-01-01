@@ -5,7 +5,8 @@
   import { page } from "$app/state";
   import { Clock3, Users } from "@lucide/svelte";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
-  import { roomAtom } from "@partyround/client-session";
+  import { pairingCodeCheckAtom, roomAtom } from "@partyround/client-session";
+  import { AsyncResult } from "effect/reactivity";
   import Seo from "$lib/components/seo.svelte";
   import { PublicStage } from "$lib/components/layout";
   import { sessionCredentialsAtom, signedInAccount, localeHref } from "$lib/core";
@@ -22,21 +23,50 @@
   const roomCode = $derived(page.params.roomCode ?? "");
   const registry = getAtomRegistry();
   const readSession = useAtomAction(sessionCredentialsAtom);
-  // The guest form waits until the browser is known to hold no account.
-  let guestOnly = $state(false);
-  // The code is checked before the seat form shows, so a wrong or finished one says so.
+  // Who is joining, once the browser's session is read: a guest takes the seat form here, a
+  // signed-in player goes to the room under their own account.
+  let viewer = $state<"unknown" | "guest" | "member">("unknown");
+  // The code is checked before anything shows, so a wrong, finished or TV's code says so.
   const roomResult = $derived(fromAtom(roomAtom(roomCode)));
-  const view = $derived(guestOnly ? joinAvailability(roomResult.current) : "checking");
+  const roomMissing = $derived(AsyncResult.isFailure(roomResult.current));
+  // Only a code that is no room's is asked about: it may be the TV's pairing code.
+  const pairingResult = $derived(roomMissing ? fromAtom(pairingCodeCheckAtom(roomCode)) : null);
+  const availability = $derived(
+    joinAvailability(roomResult.current, pairingResult?.current ?? AsyncResult.initial()),
+  );
+  const view = $derived(viewer === "unknown" ? "checking" : availability);
+  // A signed-in player is told about a wrong or TV's code here too; a room that exists opens
+  // under their account.
+  const redirectsMember = $derived(view === "open" || view === "ended");
+  const showsSeatForm = $derived(viewer === "guest" && view === "open");
+  const showsNoRoom = $derived(
+    view === "missing" || view === "tv-code" || (viewer === "guest" && view === "ended"),
+  );
 
-  // A signed-in player takes their seat under their own account and name, not as a guest.
   onMount(async () => {
     const account = await signedInAccount(() => readSession.trigger(undefined), registry);
-    if (Option.isSome(account)) {
-      await goto(`/app/room/${encodeURIComponent(roomCode)}`, { replaceState: true });
-      return;
-    }
-    guestOnly = true;
+    viewer = Option.isSome(account) ? "member" : "guest";
   });
+
+  $effect(() => {
+    if (viewer !== "member" || !redirectsMember) return;
+    void goto(`/app/room/${encodeURIComponent(roomCode)}`, { replaceState: true });
+  });
+
+  const noRoomTitle = $derived(
+    view === "tv-code"
+      ? m.auth_guest_join_tv_code_title()
+      : view === "missing"
+        ? m.auth_guest_join_missing_title()
+        : m.auth_guest_join_ended_title(),
+  );
+  const noRoomSubtitle = $derived(
+    view === "tv-code"
+      ? m.auth_guest_join_tv_code_subtitle()
+      : view === "missing"
+        ? m.auth_guest_join_missing_subtitle({ roomCode })
+        : m.auth_guest_join_ended_subtitle({ roomCode }),
+  );
 </script>
 
 <Seo
@@ -47,16 +77,12 @@
 />
 
 <!-- Blank while the session and the code are checked, as before any guest form. -->
-{#if view === "missing" || view === "ended"}
+{#if showsNoRoom}
 <PublicStage variant="auth">
   <AuthHero
     kicker={m.auth_guest_join_kicker()}
-    title={view === "missing"
-      ? m.auth_guest_join_missing_title()
-      : m.auth_guest_join_ended_title()}
-    subtitle={view === "missing"
-      ? m.auth_guest_join_missing_subtitle({ roomCode })
-      : m.auth_guest_join_ended_subtitle({ roomCode })}
+    title={noRoomTitle}
+    subtitle={noRoomSubtitle}
     sceneSrc="/images/props/lobby-invite-stage.png"
   >
     {#snippet panel()}
@@ -72,7 +98,7 @@
     {/snippet}
   </AuthHero>
 </PublicStage>
-{:else if view === "open"}
+{:else if showsSeatForm}
 <PublicStage variant="auth">
   <AuthHero
     kicker={m.auth_guest_join_kicker()}

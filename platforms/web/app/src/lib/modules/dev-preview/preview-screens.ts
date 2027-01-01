@@ -177,6 +177,7 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   boardScreen("board-setup-guest", "Board: player waits", board.boardSetupGuest),
   boardScreen("board-picking", "Board: your pick", board.boardPicking),
   boardScreen("board-picking-host", "Board: host watches the pick", board.boardPickingHost),
+  boardScreen("board-picking-long", "Board: long themes, one played", board.boardPickingLongThemes),
   boardScreen(
     "board-picking-round-2",
     "Board: the second round's grid",

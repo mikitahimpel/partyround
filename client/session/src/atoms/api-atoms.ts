@@ -34,6 +34,11 @@ export const roomSessionsAtom = keptFamily((code: string) =>
   ),
 );
 
+/** Whether a code is a TV's pairing code: the join page's answer to a code that is no room's. */
+export const pairingCodeCheckAtom = keptFamily((code: string) =>
+  ApiClient.query("displays", "isPairingCode", { params: { code }, ...keptQuery }),
+);
+
 export const createRoomAtom = ApiClient.mutation("rooms", "create");
 
 /** The room a create just answered with, kept so its page can open without asking again. */

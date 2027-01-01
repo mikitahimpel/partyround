@@ -57,4 +57,20 @@ describe("gameSetupOf", () => {
       total: 2,
     });
   });
+
+  it("names a night of one game by its pack alone, not as a night", () => {
+    const night = {
+      gameNightId: "night-2",
+      title: "New Year's night: round 2",
+      games: [{ gameId: "quiz" as const, packId: "pack-1", packTitle: "Office trivia" }],
+    };
+    const playing = { ...room, plan: { _tag: "Playing" as const, night, index: 0 } };
+    expect(gameSetupOf({ ...playing, settings: { maxPlayers: 8, pack } })).toEqual({
+      _tag: "Pack",
+      gameId: "quiz",
+      title: "Office trivia",
+      count: 12,
+      unit: "questions",
+    });
+  });
 });

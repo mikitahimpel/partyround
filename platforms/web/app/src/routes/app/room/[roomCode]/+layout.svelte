@@ -161,7 +161,6 @@
   mark="partyround"
   markPending={room === null}
   stage={inLobby}
-  night={room?.plan !== undefined}
   host={isOwner}
   {meta}
   {signal}

@@ -76,7 +76,8 @@ const HEARTBEAT_PONG = "pong";
 
 const AI_QUOTAS = {
   "suggest-roles": { limit: 10, windowMs: 10 * 60 * 1000 },
-  "generate-quiz": { limit: 5, windowMs: 10 * 60 * 1000 },
+  // The room's New quiz sheet asks in parts of four questions, so a 12-question quiz is three.
+  "generate-quiz": { limit: 20, windowMs: 10 * 60 * 1000 },
   "quiz-chat": { limit: 20, windowMs: 10 * 60 * 1000 },
   // A few questions and a handful of revisions per pack, two or three packs in ten minutes.
   "pack-interview": { limit: 30, windowMs: 10 * 60 * 1000 },

@@ -45,6 +45,7 @@ export const AiHandlersLive = HttpApiBuilder.group(PartyRoundApi, "ai", (handler
             roomId: room.id,
             config: payload.config,
             locale: payload.locale ?? DEFAULT_LOCALE,
+            ...(payload.cover === undefined ? {} : { cover: payload.cover }),
           });
         }).pipe(Effect.catch(toApiError)),
       )

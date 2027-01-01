@@ -75,6 +75,12 @@ export const DisplaysHandlersLive = HttpApiBuilder.group(PartyRoundApi, "display
           .pairing(params.displayId, headers[DISPLAY_TOKEN_HEADER])
           .pipe(Effect.catch(toApiError)),
       )
+      .handle("isPairingCode", ({ params }) =>
+        displays.isPairingCode(params.code).pipe(
+          Effect.map((pairing) => ({ pairing })),
+          Effect.catch(toApiError),
+        ),
+      )
       .handle("pair", ({ params, payload }) =>
         Effect.gen(function* () {
           yield* requireOwnedRoom(rooms, params.code);

@@ -25,6 +25,8 @@ export const SuggestRolesPayload = Schema.Struct({
 export const GenerateQuizPayload = Schema.Struct({
   config: QuizConfigInput,
   locale: Schema.optional(Locale),
+  // A caller that shows no cover asks for none: drawing one is slow and costs an image.
+  cover: Schema.optional(Schema.Boolean),
 });
 
 export const QuizChatMessage = Schema.Struct({
