@@ -2,7 +2,9 @@
   import { GameSetup, lobbyView } from "@partyround/client-session";
   import { Button } from "@partyround/ui/button";
   import { BoardGame } from "$lib/modules/game/board";
+  import type { Room } from "@partyround/schema";
   import { LobbyPhase } from "$lib/modules/game/core";
+  import { NextGameCard } from "$lib/modules/library";
   import * as m from "$lib/paraglide/messages";
   import { QuizGame } from "$lib/modules/game/quiz";
   import { WhoAmIGame } from "$lib/modules/game/who-am-i";
@@ -41,6 +43,20 @@
       starting,
     });
 
+  // A room with no game chosen: no current session.
+  const previewRoom: Room = {
+    id: "preview-room",
+    code: PREVIEW_ROOM_CODE,
+    name: "Friday night",
+    mode: "quiz",
+    status: "open",
+    maxPlayers: PREVIEW_MAX_PLAYERS,
+    createdBy: PREVIEW_VIEWER,
+    coverImageUrl: null,
+    settings: { maxPlayers: PREVIEW_MAX_PLAYERS },
+    gamesPlayed: 0,
+  };
+
   function noop() {}
 </script>
 
@@ -57,7 +73,11 @@
     busy={false}
     onReady={noop}
     onStart={noop}
+    isBetweenGames={body.betweenGames ?? false}
   >
+    {#snippet betweenGames()}
+      <NextGameCard room={previewRoom} isHost={body.isAdmin} played={false} />
+    {/snippet}
     {#snippet inviteActions()}
       <Button size="lg">{m.lobby_copy_invite()}</Button>
       {#if body.isAdmin}<Button size="lg" variant="outline">{m.lobby_show_on_tv()}</Button>{/if}
