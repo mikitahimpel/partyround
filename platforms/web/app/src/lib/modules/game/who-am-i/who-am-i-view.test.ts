@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Result } from "effect";
+import { RESULTS_HOLD_MS } from "@partyround/game-sdk";
 import { projectWhoAmIClient, WhoAmI, type WhoAmIModel } from "@partyround/game-who-am-i";
 import type { Player, Role } from "@partyround/schema";
 import { displayRound, finalStandings, makeTable } from "./who-am-i-view";
@@ -83,7 +84,9 @@ describe("displayRound", () => {
     }
     expect(state._tag).toBe("RoundOver");
     expect(displayRound(viewOf(state))).toBe(1);
-    const next = WhoAmI.transition(state, { actor: host, action: { _tag: "NextRound" } }, context);
+    const afterResults = { ...context, now: context.now + RESULTS_HOLD_MS };
+    const nextRound = { actor: host, action: { _tag: "NextRound" } } as const;
+    const next = WhoAmI.transition(state, nextRound, afterResults);
     expect(displayRound(viewOf(Result.getOrThrow(next).state))).toBe(2);
   });
 });

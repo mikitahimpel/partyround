@@ -48,7 +48,8 @@ const scored = (() => {
   const open = read._tag === "Reading" ? tick(read, buzzersOpen(read.opensAt)) : read;
   const answering = act(open, "cara", boardActions.buzz());
   const revealed = act(answering, HOST, boardActions.judge(true));
-  return act(revealed, HOST, boardActions.continue());
+  // The preview moves on at once, as a host holding the button down does.
+  return act(revealed, HOST, boardActions.continueEarly());
 })();
 
 const reading = act(scored, HOST, boardActions.pick({ theme: 4, row: 2 }));
