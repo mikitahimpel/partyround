@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema } from "effect/http-api";
-import { Room, RoomSession } from "@partyround/schema";
+import { QueuedGame, Room, RoomSession } from "@partyround/schema";
 import { ApiErrors, STRICT_PARSE_OPTIONS, strictPayload } from "@partyround/protocol-http";
 import {
   CreatePackPayload,
@@ -17,6 +17,8 @@ import {
   PackId,
   PackInterviewReply,
   PackInterviewTurn,
+  QueuedGameId,
+  ReorderQueuePayload,
   StartSessionPayload,
 } from "./library";
 import { RoomCodeParams } from "@partyround/protocol-room";
@@ -129,6 +131,29 @@ const roomEndpoints = [
   HttpApiEndpoint.post("startSession", "/rooms/:code/sessions", {
     params: RoomCodeParams,
     payload: StartSessionPayload,
+    success: RoomSession,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  // The room's queue: the games it plays next, in order.
+  HttpApiEndpoint.post("queueGame", "/rooms/:code/queue", {
+    params: RoomCodeParams,
+    payload: StartSessionPayload,
+    success: QueuedGame,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.put("reorderQueue", "/rooms/:code/queue", {
+    params: RoomCodeParams,
+    payload: ReorderQueuePayload,
+    success: Schema.Array(QueuedGame),
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.delete("removeQueued", "/rooms/:code/queue/:id", {
+    params: { ...RoomCodeParams, id: QueuedGameId },
+    success: HttpApiSchema.NoContent,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  HttpApiEndpoint.post("startNext", "/rooms/:code/queue/next", {
+    params: RoomCodeParams,
     success: RoomSession,
     error: ApiErrors,
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),

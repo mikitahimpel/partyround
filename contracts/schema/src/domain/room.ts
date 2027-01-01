@@ -41,6 +41,15 @@ export const RoomCurrentSession = Schema.Struct({
 });
 export type RoomCurrentSession = typeof RoomCurrentSession.Type;
 
+/** A game waiting its turn in a room's queue, with the pack it will be played with. */
+export const QueuedGame = Schema.Struct({
+  id: Schema.String,
+  gameId: GameModeId,
+  packId: Schema.optional(Schema.String),
+  packTitle: Schema.optional(Schema.String),
+});
+export type QueuedGame = typeof QueuedGame.Type;
+
 export const Room = Schema.Struct({
   id: Schema.String,
   code: Schema.String,
@@ -60,6 +69,8 @@ export const Room = Schema.Struct({
   currentSession: Schema.optional(RoomCurrentSession),
   // How many of its games the room finished, each with its scores.
   gamesPlayed: Schema.optional(Schema.Int),
+  // The games the room plays next, first to last; the host starts them one by one.
+  queue: Schema.optional(Schema.Array(QueuedGame)),
 });
 export type Room = typeof Room.Type;
 

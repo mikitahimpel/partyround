@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Effect, Layer } from "effect";
 import { Database, user } from "@partyround/server-db";
 import { memoryDatabase } from "@partyround/server-db/testing";
+import { builtInPacks } from "@partyround/games";
 import { RoomPlan, type NightPlan, type RoomPack } from "@partyround/schema";
 import { RoomService, SessionService } from "@partyround/server-room-contract";
 import { owner } from "@partyround/server-room-contract/testing";
@@ -9,6 +10,9 @@ import { RoomRepository } from "./room-repository";
 import { RoomServiceLive } from "./room-service";
 import { SessionRepository } from "./session-repository";
 import { SessionServiceLive } from "./session-service";
+import { QueueRepository } from "./queue-repository";
+import { QueueServiceLive } from "./queue-service";
+import { QueueService } from "@partyround/server-room-contract";
 
 const AT = 1_000;
 
@@ -30,8 +34,14 @@ const playing = (index: number) => RoomPlan.cases.Playing.make({ night, index })
 // Each test gets its own database with the room's owner in it.
 const services = () => {
   const database = memoryDatabase();
-  const repositories = Layer.mergeAll(RoomRepository.layer, SessionRepository.layer);
-  const sessions = SessionServiceLive.pipe(Layer.provide(repositories));
+  const repositories = Layer.mergeAll(
+    RoomRepository.layer,
+    SessionRepository.layer,
+    QueueRepository.layer,
+  );
+  const sessions = Layer.mergeAll(SessionServiceLive, QueueServiceLive).pipe(
+    Layer.provide(repositories),
+  );
   return RoomServiceLive.pipe(
     Layer.provideMerge(sessions),
     Layer.provideMerge(repositories),
@@ -48,7 +58,11 @@ const storeOwner = Effect.gen(function* () {
 });
 
 const run = <A, E>(
-  effect: Effect.Effect<A, E, RoomService | SessionService | RoomRepository | Database>,
+  effect: Effect.Effect<
+    A,
+    E,
+    RoomService | SessionService | QueueService | RoomRepository | Database
+  >,
 ) => Effect.runPromise(Effect.provide(Effect.andThen(storeOwner, effect), services()));
 
 const createQuizRoom = Effect.gen(function* () {
@@ -210,6 +224,36 @@ describe("room sessions", () => {
         });
         const history = yield* sessions.history(room);
         expect(history.map((session) => session.scores)).toEqual([scores, undefined]);
+      }),
+    ));
+
+  it("keeps a room's queue in the order the host sets and reads it with the room", () =>
+    run(
+      Effect.gen(function* () {
+        const rooms = yield* RoomService;
+        const queue = yield* QueueService;
+        const room = yield* createQuizRoom;
+        const board = yield* queue.add(room, { gameId: "board" });
+        const roles = yield* queue.add(room, { gameId: "who-am-i" });
+        yield* queue.reorder(room, [roles.id]);
+        const loaded = yield* rooms.getByCode(room.code);
+        expect(loaded.queue?.map((game) => game.gameId)).toEqual(["who-am-i", "board"]);
+        const next = yield* queue.takeNext(room);
+        expect(next?.id).toBe(roles.id);
+        yield* queue.remove(room, board.id);
+        expect(yield* queue.list(room)).toEqual([]);
+      }),
+    ));
+
+  it("names a queued built-in pack by its title, as a saved one", () =>
+    run(
+      Effect.gen(function* () {
+        const queue = yield* QueueService;
+        const room = yield* createQuizRoom;
+        const builtIn = builtInPacks.find((pack) => pack.gameId === "quiz")!;
+        yield* queue.add(room, { gameId: "quiz", packId: builtIn.id });
+        const [queued] = yield* queue.list(room);
+        expect(queued?.packTitle).toBe(builtIn.title);
       }),
     ));
 });

@@ -19,6 +19,7 @@ import {
 import type { RoomPhase } from "@partyround/game-sdk";
 import {
   connect,
+  announceChange,
   connectDisplay,
   currentPhase,
   endSession,
@@ -48,7 +49,7 @@ import {
   type SocketAttachment,
 } from "@partyround/server-room";
 import { EndSessionRequest, RoomSetupRequest } from "@partyround/server-room-contract";
-import { HOST_STEP_PATH } from "./lib/platform/room/room-gateway";
+import { ANNOUNCE_PATH, HOST_STEP_PATH } from "./lib/platform/room/room-gateway";
 import { runWithLayer } from "./lib/run-effect";
 import { statusToSave, statusWhenEmptied } from "./lib/platform/room/room-status";
 
@@ -196,6 +197,8 @@ export class RoomDO extends DurableObject {
     if (setup) return this.#setUpRoom(request, setup[1] as SetupAction);
 
     if (url.pathname === HOST_STEP_PATH) return this.#takeHostStep(request);
+
+    if (url.pathname === ANNOUNCE_PATH) return this.#announceChange(request);
 
     if (url.pathname.startsWith("/internal/ai-quota/")) {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -348,6 +351,14 @@ export class RoomDO extends DurableObject {
       onNone: () => new Response(null, { status: NO_CONTENT }),
       onSome: ({ reason, message }) => Response.json({ reason, message }, { status: CONFLICT }),
     });
+  }
+
+  // The worker changed the room outside it (its queue); its clients of protocol 2 hear so.
+  async #announceChange(request: Request): Promise<Response> {
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+    const exit = await this.#runtime.runPromiseExit(announceChange);
+    if (Exit.isSuccess(exit)) return new Response(null, { status: NO_CONTENT });
+    return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
   }
 
   async #admission(room: Room): Promise<Response> {
