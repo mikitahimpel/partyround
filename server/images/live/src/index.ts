@@ -10,3 +10,5 @@ export {
 export { placeholderPng, PLACEHOLDER_SIZE } from "./image-placeholder";
 export { ImageRepository, type ImageRecord } from "./image-repository";
 export { ImageStoreLive } from "./image-store";
+export { OpenPicturesLive } from "./open-pictures/open-pictures";
+export { commonsLicense, openverseLicense } from "./open-pictures/open-licenses";

@@ -14,10 +14,33 @@ export const ImageAlt = Schema.Trim.check(
   Schema.isMaxLength(ALT_MAX_LENGTH),
 );
 
+// Room for "Photographer Name (User:Handle)" from Commons without cutting real names.
+const CREDIT_AUTHOR_MAX_LENGTH = 120;
+// The longest licence label is "CC BY-SA 4.0"; this leaves room for future spellings.
+const CREDIT_LICENSE_MAX_LENGTH = 40;
+// Commons file pages with long titles stay well under this once percent-encoded.
+const CREDIT_URL_MAX_LENGTH = 500;
+
+// Who made a picture from an open collection and under which licence, shown beside it.
+export const ImageCredit = Schema.Struct({
+  author: Schema.optional(
+    Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(CREDIT_AUTHOR_MAX_LENGTH)),
+  ),
+  license: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(CREDIT_LICENSE_MAX_LENGTH)),
+  sourceUrl: Schema.String.check(
+    Schema.isPattern(/^https:\/\//),
+    Schema.isMaxLength(CREDIT_URL_MAX_LENGTH),
+  ),
+});
+export type ImageCredit = typeof ImageCredit.Type;
+
 // A picture in a pack or in game state: an opaque id served by the API, never an outside URL.
 export const ImageRef = Schema.Struct({
   imageId: ImageId.annotate({ description: "An id from upload_image or the editor's upload" }),
   alt: Schema.optional(ImageAlt.annotate({ description: "What the picture shows, for alt text" })),
+  credit: Schema.optional(
+    ImageCredit.annotate({ description: "Author, licence and page of an open-licence picture" }),
+  ),
 });
 export type ImageRef = typeof ImageRef.Type;
 
