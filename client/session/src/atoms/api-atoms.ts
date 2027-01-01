@@ -20,6 +20,20 @@ export const roomAtom = keptFamily((code: string) =>
   ),
 );
 
+// Invalidated when a game of the room finishes, so its played games and scores reload.
+export const ROOM_SESSIONS_KEY = "room-sessions";
+
+/** The games a room played, first to last, each with its scores once it finished. */
+export const roomSessionsAtom = keptFamily((code: string) =>
+  forViewer(
+    ApiClient.query("rooms", "sessions", {
+      params: { code },
+      reactivityKeys: [ROOMS_KEY, ROOM_SESSIONS_KEY],
+      ...keptQuery,
+    }),
+  ),
+);
+
 export const createRoomAtom = ApiClient.mutation("rooms", "create");
 
 /** The room a create just answered with, kept so its page can open without asking again. */

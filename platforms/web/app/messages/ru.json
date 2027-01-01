@@ -1585,5 +1585,16 @@
   "ready_packs_play": "Играть",
   "ready_packs_preview_subtitle": "{size} · ответы скрыты, пока ты их не откроешь",
   "game_quiz_planning_ai_title": "Или собери с ИИ",
-  "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате."
+  "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате.",
+  "room_evening_table": "Счёт по играм",
+  "room_evening_player": "Игрок",
+  "room_evening_total": "Всего",
+  "room_evening_title": "Итоги вечера",
+  "room_evening_games": "Игр: {count}",
+  "room_evening_minutes": "{count} мин",
+  "room_evening_share": "Поделиться",
+  "room_evening_home": "На главную",
+  "room_evening_missing": "Не удалось загрузить итоги.",
+  "room_evening_loading": "Подводим итоги…",
+  "room_evening_empty": "Ни одна игра здесь не закончилась со счётом"
 }
