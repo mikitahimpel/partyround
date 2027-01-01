@@ -17,12 +17,6 @@
   // The previews seat the same players as a room does, so their avatars wear seat colours.
   providePlayerSeats(() => previewSeats.map((seat) => seat.name));
 
-  const MARKS = {
-    "Who Am I": "who-am-i",
-    Quiz: "quiz",
-    Board: "board",
-  } as const;
-
   // The band in the words a real room uses, so a preview in Russian is Russian throughout.
   const MODE_LABELS = {
     "Who Am I": m.room_layout_mode_whoami,
@@ -47,6 +41,13 @@
   const inLobby = $derived(
     screen?.body._tag === "Lobby" || (screen?.body._tag === "Loading" && !screen.body.inGame),
   );
+  // The bar speaks for the room, as the room page's does: where it stands, and its game as part
+  // of that.
+  const roomStatus = $derived.by(() => {
+    if (!screen) return "";
+    const game = MODE_LABELS[screen.mode]();
+    return inLobby ? m.room_status_lobby({ game }) : m.room_status_playing({ game });
+  });
 </script>
 
 <svelte:head>
@@ -58,8 +59,8 @@
   {#if screen}
     <RoomFrame
       name="Friday night"
-      mark={MARKS[screen.mode]}
-      meta={[MODE_LABELS[screen.mode](), m.room_layout_players_max({ count: PREVIEW_MAX_PLAYERS })]}
+      mark="partyround"
+      meta={[roomStatus]}
       signal={screen.signal}
       signalLabel={SIGNAL_LABELS[screen.signal]()}
       stage={inLobby}
@@ -86,7 +87,7 @@
     <RoomMenuSheet
       bind:open={menuOpen}
       name="Friday night"
-      meta={[MODE_LABELS[screen.mode](), m.room_layout_players_max({ count: PREVIEW_MAX_PLAYERS })]}
+      meta={[roomStatus, m.room_layout_players_max({ count: PREVIEW_MAX_PLAYERS })]}
       leaveHref="/dev/room"
     />
   {:else}
