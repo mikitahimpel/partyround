@@ -4,6 +4,7 @@ import {
   hostNightStep,
   hostRoomStep,
   primaryControl,
+  reviewStep,
   secondaryControl,
   type HostControls,
 } from "@partyround/game-sdk";
@@ -28,6 +29,21 @@ describe("host bar", () => {
       "next-game",
       "close-question",
       "end-game",
+    ]);
+  });
+
+  it("keeps the steps through a finished game's review, which no game draws", () => {
+    const controls: HostControls<unknown> = {
+      actions: [
+        primaryControl("review-next", label, reviewStep(1)),
+        secondaryControl("review-back", label, reviewStep(null)),
+      ],
+      picks: [],
+      note: null,
+    };
+    expect(barControls(controls).map((control) => control.id)).toEqual([
+      "review-next",
+      "review-back",
     ]);
   });
 

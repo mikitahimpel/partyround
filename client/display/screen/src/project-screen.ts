@@ -10,7 +10,7 @@ import { gameFor } from "@partyround/games";
 import type { Localized, Room } from "@partyround/schema";
 
 import type { DisplayLinks } from "./links.ts";
-import { type GameStage, type RoomCard, RoomStage, TvScreen } from "./tv-screen.ts";
+import { type GameStage, type RoomCard, reviewStageOf, RoomStage, TvScreen } from "./tv-screen.ts";
 
 export type ToGameStage<View> = (view: View) => GameStage;
 
@@ -65,7 +65,10 @@ export const stageOfRoom = <View>(
     Lobby: ({ seats }) => RoomStage.Lobby({ seats }),
     Starting: ({ seats, startsAt }) => RoomStage.Starting({ seats, startsAt }),
     Playing: ({ seats, game }) => RoomStage.Playing({ seats, game: toGame(game), timerEndsAt }),
-    Finished: ({ seats, game }) => RoomStage.Finished({ seats, game: toGame(game) }),
+    Finished: ({ seats, game, review }) =>
+      review === undefined
+        ? RoomStage.Finished({ seats, game: toGame(game) })
+        : RoomStage.Finished({ seats, game: reviewStageOf(toGame(game), review), reviewing: true }),
   });
 
 const stageOfSession = <View>(screen: SessionScreen<View>, toGame: ToGameStage<View>) => {

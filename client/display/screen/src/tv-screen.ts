@@ -25,6 +25,27 @@ export const gameStageOf = <View extends TaggedView>(
   view: View,
 ): GameStage => ({ mode, moment: view._tag, show: (read) => read(bigScreen, view) });
 
+// The game's review at one question: the big screen draws that question and names it above.
+const reviewScreenOf = <View extends TaggedView>(
+  bigScreen: BigScreen<View>,
+  index: number,
+): BigScreen<View> => {
+  const review = bigScreen.review;
+  if (review === undefined) return bigScreen;
+  return {
+    ...bigScreen,
+    eyebrow: (view, locale) => review.eyebrow(view, index, locale),
+    screen: (view, scene) => review.screen(view, index, scene),
+  };
+};
+
+/** A finished game's stage showing the played question at `index`, as the host steps through. */
+export const reviewStageOf = (stage: GameStage, index: number): GameStage => ({
+  mode: stage.mode,
+  moment: `Review:${index}`,
+  show: (read) => stage.show((bigScreen, view) => read(reviewScreenOf(bigScreen, index), view)),
+});
+
 /** Where the room is, as the TV last heard it. */
 export type RoomStage = Data.TaggedEnum<{
   Waiting: {};
@@ -33,7 +54,12 @@ export type RoomStage = Data.TaggedEnum<{
   Lobby: { readonly seats: Seats };
   Starting: { readonly seats: Seats; readonly startsAt: number };
   Playing: { readonly seats: Seats; readonly game: GameStage; readonly timerEndsAt: number | null };
-  Finished: { readonly seats: Seats; readonly game: GameStage };
+  Finished: {
+    readonly seats: Seats;
+    readonly game: GameStage;
+    /** The host is stepping through the game's questions; `game` shows the current one. */
+    readonly reviewing?: boolean;
+  };
 }>;
 export const RoomStage = Data.taggedEnum<RoomStage>();
 

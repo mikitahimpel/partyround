@@ -56,6 +56,7 @@ interface BoardCopy {
   readonly verdictNote: (correct: boolean, wager: number) => string;
   readonly bidCell: (theme: string, value: number) => string;
   readonly emptyResponse: string;
+  readonly review: (current: number, total: number) => string;
 }
 
 const copy: Localized<BoardCopy> = {
@@ -89,6 +90,7 @@ const copy: Localized<BoardCopy> = {
       `${correct ? "Right" : "Wrong"} · ${signedFor(correct, wager)}`,
     bidCell: (theme, value) => `${theme} · worth ${value}`,
     emptyResponse: "No answer",
+    review: (current, total) => `Going through the answers · ${current} of ${total}`,
   },
   ru: {
     gettingReady: "Готовимся",
@@ -120,13 +122,14 @@ const copy: Localized<BoardCopy> = {
       `${correct ? "Верно" : "Неверно"} · ${signedFor(correct, wager)}`,
     bidCell: (theme, value) => `${theme} · стоимость ${value}`,
     emptyResponse: "Без ответа",
+    review: (current, total) => `Разбор · ${current} из ${total}`,
   },
 };
 
 const specialName = (special: Special, locale: UiLocale) =>
   special === "gift" ? GIFT_NAME[locale] : BID_NAME[locale];
 
-const cellLine = (intro: CellIntro, locale: UiLocale) => {
+const cellLine = (intro: Omit<CellIntro, "cell">, locale: UiLocale) => {
   const special = intro.special === null ? "" : ` · ${specialName(intro.special, locale)}`;
   return `${intro.theme} · ${intro.value}${special}`;
 };
@@ -197,7 +200,7 @@ const heading = (
 
 const timer = (endsAt: number) => HeadingAside.Timer({ endsAt, size: "medium" });
 
-const pictureOf = (prompt: Prompt) =>
+const pictureOf = (prompt: Omit<Prompt, "cell">) =>
   prompt.image === undefined ? [] : [HeadingAside.Picture({ image: prompt.image, size: "medium" })];
 
 const tokensOf = (
@@ -212,7 +215,7 @@ const contestantsOf = (view: { readonly scores: ReadonlyArray<{ readonly playerI
 const awardsOf = (attempts: ReadonlyArray<Attempt>, locale: UiLocale) =>
   Footer.Awards({ awards: attempts, empty: copy[locale].nobodyScored });
 
-const questionHeading = (prompt: Prompt, locale: UiLocale, aside: Heading["aside"]) =>
+const questionHeading = (prompt: Omit<Prompt, "cell">, locale: UiLocale, aside: Heading["aside"]) =>
   heading(
     prompt.question,
     cellLine(prompt, locale),
@@ -292,6 +295,27 @@ const unansweredScreen = (view: View<"Unanswered">, scene: Scene) =>
     body: [Block.Placard({ text: copy[scene.locale].timeUp })],
     footer: awardsOf(view.attempts, scene.locale),
   });
+
+const reviewOf = (view: BoardView) => (view._tag === "Setup" ? [] : (view.review ?? []));
+
+/** How many cells the game showed, for the host to go back through once it is over. */
+export const boardReviewCount = (view: BoardView): number => reviewOf(view).length;
+
+export const boardReviewEyebrow = (view: BoardView, index: number, locale: UiLocale): string =>
+  copy[locale].review(index + 1, boardReviewCount(view));
+
+/** A played cell as it was revealed: the question, its answer and who scored. */
+export const boardReviewScreen = (view: BoardView, index: number, scene: Scene): StageScreen => {
+  const cell = reviewOf(view)[index];
+  // An index past the review (a game that kept fewer cells) shows the game as it ended.
+  if (cell === undefined) return boardScreen(view, scene);
+  const prompt = { ...cell, special: null };
+  return StageScreen.Play({
+    heading: questionHeading(prompt, scene.locale, []),
+    body: [Block.Placard({ text: cell.answer })],
+    footer: awardsOf(cell.attempts, scene.locale),
+  });
+};
 
 const revealedScreen = (view: View<"Revealed">, scene: Scene) =>
   StageScreen.Play({

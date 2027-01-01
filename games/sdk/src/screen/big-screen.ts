@@ -40,11 +40,23 @@ export interface BigScreen<View extends TaggedView> {
   readonly demo: ReadonlyArray<DemoBeat<View>>;
   /** What the host can do in this moment, from a TV linked to them or their phone. */
   readonly host: (view: View) => HostControls<unknown>;
+  /** The played questions, for the host to step through once the game is over. */
+  readonly review?: BigScreenReview<View>;
   /**
    * The language the game's questions are written in, when the view knows it. The TV then
    * speaks it too, so a Russian board never sits under an English frame.
    */
   readonly language?: (view: View) => UiLocale | undefined;
+}
+
+/** How a game's played questions look on the big screen, one at a time, after the game. */
+export interface BigScreenReview<View> {
+  /** How many questions there are to go through. */
+  readonly count: (view: View) => number;
+  /** What the stage is about: "Review · 3 of 12". */
+  readonly eyebrow: (view: View, index: number, locale: UiLocale) => string;
+  /** The question at `index`, oldest first, with its answer and who got it. */
+  readonly screen: (view: View, index: number, scene: Scene) => StageScreen;
 }
 
 export const defineBigScreen = <View extends TaggedView>(bigScreen: BigScreen<View>) => bigScreen;

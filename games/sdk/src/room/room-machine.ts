@@ -6,7 +6,7 @@ import type { RoomState } from "./room-state";
 import type { RoomContext, RoomTransition } from "./room-step";
 import { play } from "./play-transition";
 import { join, leave, markReady, markWaiting } from "./seat-transitions";
-import { beginGame, finish, resume, start } from "./start-transitions";
+import { beginGame, finish, resume, review, start } from "./start-transitions";
 
 const actorFor = <Game>(state: RoomState<Game>, playerId: string): Actor =>
   Actor.cases.Player.make({
@@ -28,6 +28,7 @@ export const transitionRoom = <Config, Game, Action, Event>(
     Start: ({ playerId }) => start<Game, Action, Event>(state, playerId, definition, context.now),
     End: ({ playerId }) => finish<Game, Action, Event>(state, playerId),
     Resume: ({ playerId }) => resume<Game, Action, Event>(state, playerId),
+    Review: ({ playerId, index }) => review<Game, Action, Event>(state, playerId, index),
     Countdown: () => beginGame(definition, state, context),
     Play: ({ actor, action }) => play(definition, state, { actor, action }, context),
   });

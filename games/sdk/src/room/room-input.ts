@@ -1,5 +1,6 @@
 import { Data, Schema } from "effect";
 import { Actor, PlayerId, SeatRole } from "../seat";
+import { ReviewIndex } from "./room-state";
 
 export const makeRoomInputSchema = <S extends Schema.Top>(action: S) =>
   Schema.TaggedUnion({
@@ -10,6 +11,7 @@ export const makeRoomInputSchema = <S extends Schema.Top>(action: S) =>
     Start: { playerId: PlayerId },
     End: { playerId: PlayerId },
     Resume: { playerId: PlayerId },
+    Review: { playerId: PlayerId, index: Schema.NullOr(ReviewIndex) },
     Countdown: {},
     Play: { actor: Actor, action },
   });
@@ -22,6 +24,8 @@ export type RoomInput<Action> = Data.TaggedEnum<{
   Start: { readonly playerId: string };
   End: { readonly playerId: string };
   Resume: { readonly playerId: string };
+  /** The host shows a played question on the big screens, or goes back to the results (null). */
+  Review: { readonly playerId: string; readonly index: number | null };
   Countdown: {};
   Play: { readonly actor: Actor; readonly action: Action };
 }>;

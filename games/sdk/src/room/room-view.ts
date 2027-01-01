@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import type { GameDefinition } from "../game-definition";
 import { Seat } from "../seat";
-import type { RoomState } from "./room-state";
+import { ReviewIndex, type RoomState } from "./room-state";
 
 const Seats = Schema.Array(Seat);
 
@@ -10,7 +10,7 @@ export const makeRoomViewSchema = <S extends Schema.Top>(game: S) =>
     Lobby: { seats: Seats },
     Starting: { seats: Seats, startsAt: Schema.Number },
     Playing: { seats: Seats, game },
-    Finished: { seats: Seats, game },
+    Finished: { seats: Seats, game, review: Schema.optional(ReviewIndex) },
   });
 
 const projectRoom = <Game, View>(

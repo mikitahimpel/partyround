@@ -76,6 +76,23 @@ export const finish = <Game, Action, Event>(
   ]);
 };
 
+/**
+ * After the game the host steps through its questions on the big screens, and back to the
+ * results with null. Phones read the review at their own pace; only the screens follow this.
+ */
+export const review = <Game, Action, Event>(
+  state: RoomState<Game>,
+  playerId: string,
+  index: number | null,
+): RoomTransition<Game, Action, Event> => {
+  if (state._tag !== "Finished") return reject("WrongPhase", "The game has not ended");
+  if (findSeat(state.seats, playerId)?.role !== "host") {
+    return reject("NotHost", "Only the host steps through the review");
+  }
+  const { review: _shown, ...finished } = state;
+  return roomStep(index === null ? finished : { ...finished, review: index });
+};
+
 // The game is kept whole when it ends, so the host can take back an End pressed by mistake for as
 // long as the room lives. The host shifts the timers that were pending forward by the pause.
 export const resume = <Game, Action, Event>(

@@ -6,6 +6,7 @@ import {
   emptyRoom,
   onlineSeats,
   playerInput,
+  roomInputOf,
   type AdmissionRequest,
   type ClientMessage,
   type ProtocolError,
@@ -57,7 +58,7 @@ const toInput = (
   message: ClientMessage<unknown>,
 ): RoomInput<unknown> => {
   if (message._tag === "Game") return playerInput(room, playerId, message.action);
-  return { _tag: message.command._tag, playerId };
+  return roomInputOf(message.command, playerId);
 };
 
 const ensureAdmitted = (stored: StoredRoom, request: AdmissionRequest) => {

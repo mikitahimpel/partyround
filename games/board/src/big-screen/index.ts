@@ -3,7 +3,13 @@ import { boardHostControls } from "../host-controls";
 import { BOARD_NAME } from "../name";
 import type { BoardView } from "../view/view-schema";
 import { boardDemo } from "./demo";
-import { boardEyebrow, boardScreen } from "./screen";
+import {
+  boardEyebrow,
+  boardReviewCount,
+  boardReviewEyebrow,
+  boardReviewScreen,
+  boardScreen,
+} from "./screen";
 import { boardStandings } from "./standings";
 
 // Setup and the end name their set; every other moment carries its language.
@@ -24,4 +30,5 @@ export const boardBigScreen = defineBigScreen<BoardView>({
   demo: boardDemo,
   host: boardHostControls,
   language: languageOf,
+  review: { count: boardReviewCount, eyebrow: boardReviewEyebrow, screen: boardReviewScreen },
 });

@@ -2,7 +2,15 @@ import { defineBigScreen } from "@partyround/game-sdk/screen";
 import { quizHostControls } from "../host-controls";
 import type { QuizView } from "../view";
 import { quizDemo } from "./demo";
-import { quizEyebrow, quizPicturesAhead, quizScreen, quizTitle } from "./screen";
+import {
+  quizEyebrow,
+  quizPicturesAhead,
+  quizReviewCount,
+  quizReviewEyebrow,
+  quizReviewScreen,
+  quizScreen,
+  quizTitle,
+} from "./screen";
 import { quizStandings } from "./standings";
 
 export const quizBigScreen = defineBigScreen<QuizView>({
@@ -13,4 +21,5 @@ export const quizBigScreen = defineBigScreen<QuizView>({
   picturesAhead: quizPicturesAhead,
   demo: quizDemo,
   host: quizHostControls,
+  review: { count: quizReviewCount, eyebrow: quizReviewEyebrow, screen: quizReviewScreen },
 });

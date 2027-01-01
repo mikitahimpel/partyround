@@ -48,13 +48,14 @@ const night = (index: number): RoomPlan => ({
   },
 });
 
-const controlsOf = (room: RoomState<View>, plan?: RoomPlan) =>
+const controlsOf = (room: RoomState<View>, plan?: RoomPlan, reviewCount = 0) =>
   roomHostControls({
     room,
     plan,
     lineup: { minPlayers: 2, host: "plays" },
     game: gameControls,
     gameTitle: (id) => ({ en: id, ru: id }),
+    reviewCount: () => reviewCount,
   });
 
 const ids = (controls: HostControls<unknown>) => controls.actions.map((control) => control.id);
@@ -132,6 +133,43 @@ describe("roomHostControls", () => {
     expect(resume?.step).toEqual({ _tag: "Room", command: { _tag: "Resume" } });
     expect(resume?.emphasis).toBe("secondary");
     expect(playPauseControl(controls)?.id).toBe("next-game");
+  });
+
+  it("offers the review once a game with questions is over, primary with no next game", () => {
+    const finished: RoomState<View> = { _tag: "Finished", seats, game: { _tag: "Over" } };
+    const alone = controlsOf(finished, undefined, 3);
+    expect(ids(alone)).toEqual(["review", "resume-game"]);
+    expect(playPauseControl(alone)?.step).toEqual({
+      _tag: "Room",
+      command: { _tag: "Review", index: 0 },
+    });
+    const inNight = controlsOf(finished, night(0), 3);
+    expect(ids(inNight)).toEqual(["next-game", "review", "resume-game"]);
+    expect(playPauseControl(inNight)?.id).toBe("next-game");
+  });
+
+  it("steps through the review and leads back to the results from the last question", () => {
+    const at = (review: number): RoomState<View> => ({
+      _tag: "Finished",
+      seats,
+      game: { _tag: "Over" },
+      review,
+    });
+    const first = controlsOf(at(0), night(0), 3);
+    expect(ids(first)).toEqual(["review-next", "review-back"]);
+    expect(first.actions[0]?.step).toEqual({
+      _tag: "Room",
+      command: { _tag: "Review", index: 1 },
+    });
+    const middle = controlsOf(at(1), undefined, 3);
+    expect(ids(middle)).toEqual(["review-next", "review-previous", "review-back"]);
+    const last = controlsOf(at(2), undefined, 3);
+    expect(ids(last)).toEqual(["review-next", "review-previous"]);
+    expect(last.actions[0]?.label.en).toBe("Back to the results");
+    expect(last.actions[0]?.step).toEqual({
+      _tag: "Room",
+      command: { _tag: "Review", index: null },
+    });
   });
 
   it("goes back to the night's previous game behind a confirmation, not from the first", () => {
