@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { BoardAction, BoardModel } from "@partyround/game-board";
+  import type { BoardAction, BoardModel, BoardReviewEntry } from "@partyround/game-board";
+  import PastCells from "./parts/past-cells.svelte";
   import BiddingPhase from "./phases/bidding-phase.svelte";
   import FinalAnswerPhase from "./phases/final-answer-phase.svelte";
   import FinalJudgingPhase from "./phases/final-judging-phase.svelte";
@@ -15,9 +16,22 @@
     playerCount: number;
     isSending: boolean;
     onAction: (action: BoardAction) => void;
+    /** Every cell shown so far, the latest first, to look back at from any moment. */
+    review?: ReadonlyArray<BoardReviewEntry>;
+    /** Opens the past questions sheet on arrival; /dev previews show it this way. */
+    historyOpen?: boolean;
   };
 
-  let { model, playerCount, isSending, onAction }: Props = $props();
+  let {
+    model,
+    playerCount,
+    isSending,
+    onAction,
+    review = [],
+    historyOpen = false,
+  }: Props = $props();
+
+  const isHost = $derived("role" in model && model.role === "host");
 
   // A new question, bid or wager starts with fresh drafts, so typed amounts never carry over.
   const stageKey = $derived(
@@ -46,3 +60,10 @@
     <FinishedPhase {model} {isSending} {onAction} />
   {/if}
 {/key}
+
+<!-- Outside the moments, so the sheet stays open while the next question is read. A shown
+     answer is the latest cell itself, and the end of the game goes through every cell on its own
+     screen, so neither needs the pill. -->
+{#if model._tag !== "Finished" && !(model._tag === "Question" && model.stage._tag === "Revealed")}
+  <PastCells {review} {isHost} initiallyOpen={historyOpen} />
+{/if}

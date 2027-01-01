@@ -7,6 +7,7 @@
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import BoardPhase from "./board-phase/board-phase.svelte";
+  import PastQuestions from "./past-questions/past-questions.svelte";
   import PlanningPhase from "./planning-phase/planning-phase.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
   import RevealPhase from "./reveal-phase/reveal-phase.svelte";
@@ -25,10 +26,21 @@
     currentUserId: string;
     teamMode: QuizTeamMode;
     onAction: (action: QuizAction) => void | Promise<void>;
+    /** Opens the past questions sheet on arrival; /dev previews show it this way. */
+    historyOpen?: boolean;
   };
 
-  let { status, model, players, roomCode, isAdmin, currentUserId, teamMode, onAction }: Props =
-    $props();
+  let {
+    status,
+    model,
+    players,
+    roomCode,
+    isAdmin,
+    currentUserId,
+    teamMode,
+    onAction,
+    historyOpen = false,
+  }: Props = $props();
 
   const registry = getAtomRegistry();
 
@@ -197,3 +209,14 @@
     {/if}
   {/if}
 {/key}
+
+<!-- Outside the phases, so the sheet stays open from one question to the next. A shown answer
+     is the latest question itself, and the finished game goes through every question on its own
+     screen, so neither needs the pill. -->
+{#if status !== "finished" && status !== "revealed"}
+  <PastQuestions
+    history={model.history}
+    roundResults={model.roundResults}
+    initiallyOpen={historyOpen}
+  />
+{/if}

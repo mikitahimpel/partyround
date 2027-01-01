@@ -8,4 +8,5 @@ export {
   PACK_LIST_STATES,
 } from "./library-fixtures";
 export * as boardFixtures from "./board-fixtures";
+export * as quizFixtures from "./quiz-fixtures";
 export { previewSeats } from "./preview-players";

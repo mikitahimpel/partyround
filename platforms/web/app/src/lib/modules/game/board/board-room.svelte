@@ -59,6 +59,7 @@
     {:else}
       <BoardGame
         model={room.game}
+        review={room.game.review}
         playerCount={onlineSeats(room.seats).length}
         isSending={gameAction.isRunning}
         onAction={play}

@@ -79,7 +79,14 @@
     onAction={noop}
   />
 {:else if body._tag === "Board"}
-  <BoardGame model={body.model} playerCount={PREVIEW_PLAYERS} isSending={false} onAction={noop} />
+  <BoardGame
+    model={body.model}
+    review={body.model.review}
+    historyOpen={body.historyOpen}
+    playerCount={PREVIEW_PLAYERS}
+    isSending={false}
+    onAction={noop}
+  />
 {:else}
   <QuizGame
     status={body.status}
@@ -89,6 +96,7 @@
     isAdmin={body.isAdmin}
     currentUserId={PREVIEW_VIEWER}
     teamMode={body.teamMode}
+    historyOpen={body.historyOpen}
     onAction={noop}
   />
 {/if}

@@ -162,6 +162,63 @@ export const quizRoundOverHeld: QuizModel = projectQuizClient(
   context,
 );
 
+const reviewAnswer = (
+  questionId: string,
+  userId: string,
+  isCorrect: boolean,
+  points: number,
+  chosen: ReadonlyArray<string>,
+): PublicQuizAnswer => ({
+  ...answer(questionId, userId, isCorrect, points),
+  // What a player chose stays theirs: the preview's viewer sees only their own.
+  ...(userId === PREVIEW_VIEWER ? { selectedOptionIds: chosen } : {}),
+});
+
+/** Round two's first question open, after a whole round one and its results. */
+export const quizWithHistory: QuizModel = projectQuizClient(
+  {
+    _tag: "Answering",
+    round: 2,
+    teams: [],
+    questions,
+    answers: [],
+    index: 1,
+    review: [
+      {
+        round: 1,
+        question: questions[0],
+        accepted: ["a"],
+        explanation: "A day on Jupiter lasts under ten hours.",
+        answers: [
+          reviewAnswer("q1", PREVIEW_VIEWER, true, 10, ["a"]),
+          reviewAnswer("q1", "bob", false, 0, ["b"]),
+          reviewAnswer("q1", "cara", true, 10, ["a"]),
+        ],
+      },
+      {
+        round: 1,
+        question: questions[2],
+        accepted: ["Voyager 1", "Voyager 2"],
+        answers: [
+          { ...reviewAnswer("q3", PREVIEW_VIEWER, false, 0, []), textAnswer: "Pioneer 10" },
+          reviewAnswer("q3", "cara", true, 30, []),
+        ],
+      },
+      {
+        round: 2,
+        question: questions[1],
+        accepted: ["a", "c", "d"],
+        explanation: "Lensing, tidal locking and tides all come from gravity between masses.",
+        answers: [
+          reviewAnswer("q2", PREVIEW_VIEWER, true, 20, ["a", "c", "d"]),
+          reviewAnswer("q2", "dan", false, 0, ["b"]),
+        ],
+      },
+    ],
+  },
+  context,
+);
+
 export const quizTeamsRoundOver: QuizModel = projectQuizClient(
   { _tag: "RoundOver", round: 1, teams, questions, answers: scoredAnswers },
   context,

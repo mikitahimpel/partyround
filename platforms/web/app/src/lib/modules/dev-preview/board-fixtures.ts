@@ -4,9 +4,9 @@ import {
   Board,
   BoardAction as BoardActionSchema,
   boardActions,
-  projectBoard,
+  BoardClient,
   type BoardAction,
-  type BoardModel,
+  type BoardPhoneModel,
   type BoardState,
 } from "@partyround/game-board";
 import { previewSeats } from "./preview-players";
@@ -37,8 +37,8 @@ const act = (state: BoardState, playerId: string, action: BoardAction, offset = 
 const tick = (state: BoardState, action: BoardAction) =>
   Result.getOrThrow(Board.transition(state, { actor: CLOCK, action }, contextAt(0))).state;
 
-const modelFor = (state: BoardState, viewer: string): BoardModel =>
-  projectBoard(Board.projectPlayer(state, viewer), { viewer, seats: previewSeats });
+const modelFor = (state: BoardState, viewer: string): BoardPhoneModel =>
+  BoardClient.project(Board.projectPlayer(state, viewer), { viewer, seats: previewSeats });
 
 const setup = Board.initial({}, contextAt(0));
 const picking = act(setup, HOST, boardActions.begin());
@@ -85,7 +85,7 @@ const LONG_THEMES = [
   "Слова, которые мы произносим неправильно",
   "Спорт",
 ];
-const withLongThemes = (model: BoardModel): BoardModel => {
+const withLongThemes = (model: BoardPhoneModel): BoardPhoneModel => {
   if (model._tag !== "Picking") return model;
   const themes = model.grid.themes.map((theme, index) => ({
     ...theme,
@@ -95,6 +95,8 @@ const withLongThemes = (model: BoardModel): BoardModel => {
 };
 export const boardPickingLongThemes = withLongThemes(boardPickingHost);
 export const boardPickingSecondRound = modelFor(secondRound, BOARD_PLAYER);
+/** Back on the board after one cell, as the player who answered it right. */
+export const boardPickingAfterCell = modelFor(scored, "cara");
 export const boardReading = modelFor(reading, BOARD_PLAYER);
 export const boardReadingHost = modelFor(reading, HOST);
 export const boardOpenHost = modelFor(buzzing, HOST);

@@ -1,5 +1,5 @@
 import { Data } from "effect";
-import type { BoardModel } from "@partyround/game-board";
+import type { BoardPhoneModel } from "@partyround/game-board";
 import type { QuizModel } from "@partyround/game-quiz";
 import type { WhoAmIModel } from "@partyround/game-who-am-i";
 import type { QuizTeamMode } from "@partyround/schema";
@@ -26,8 +26,10 @@ export type PreviewBody = Data.TaggedEnum<{
     readonly model: QuizModel;
     readonly isAdmin: boolean;
     readonly teamMode: QuizTeamMode;
+    /** Opens the past questions sheet on arrival, to preview it. */
+    readonly historyOpen: boolean;
   };
-  Board: { readonly model: BoardModel };
+  Board: { readonly model: BoardPhoneModel; readonly historyOpen: boolean };
 }>;
 
 export const PreviewBody = Data.taggedEnum<PreviewBody>();
@@ -59,7 +61,11 @@ const quizScreen = (
   title: string,
   status: QuizStatus,
   model: QuizModel,
-  options: { readonly isAdmin?: boolean; readonly teamMode?: QuizTeamMode } = {},
+  options: {
+    readonly isAdmin?: boolean;
+    readonly teamMode?: QuizTeamMode;
+    readonly historyOpen?: boolean;
+  } = {},
 ): PreviewScreen => ({
   id,
   title,
@@ -70,15 +76,21 @@ const quizScreen = (
     model,
     isAdmin: options.isAdmin ?? true,
     teamMode: options.teamMode ?? "ffa",
+    historyOpen: options.historyOpen ?? false,
   }),
 });
 
-const boardScreen = (id: string, title: string, model: BoardModel): PreviewScreen => ({
+const boardScreen = (
+  id: string,
+  title: string,
+  model: BoardPhoneModel,
+  historyOpen = false,
+): PreviewScreen => ({
   id,
   title,
   mode: "Board",
   signal: "live",
-  body: PreviewBody.Board({ model }),
+  body: PreviewBody.Board({ model, historyOpen }),
 });
 
 export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
@@ -172,6 +184,10 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     teamMode: "teams",
   }),
   quizScreen("quiz-finished", "Quiz: podium", "finished", quiz.quizRoundOver),
+  quizScreen("quiz-past-pill", "Quiz: past questions pill", "playing", quiz.quizWithHistory),
+  quizScreen("quiz-past-sheet", "Quiz: past questions sheet", "playing", quiz.quizWithHistory, {
+    historyOpen: true,
+  }),
   boardScreen("board-setup-host", "Board: host opens the board", board.boardSetup),
   boardScreen("board-setup-guest", "Board: player waits", board.boardSetupGuest),
   boardScreen("board-picking", "Board: your pick", board.boardPicking),
@@ -196,6 +212,8 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   boardScreen("board-final-answer", "Board: final answer", board.boardFinalAnswer),
   boardScreen("board-final-judging", "Board: host judges the final", board.boardFinalJudging),
   boardScreen("board-finished", "Board: final scores", board.boardFinished),
+  boardScreen("board-past-pill", "Board: past questions pill", board.boardPickingAfterCell),
+  boardScreen("board-past-sheet", "Board: past questions sheet", board.boardPickingAfterCell, true),
 ];
 
 export const previewScreenById = (id: string): PreviewScreen | undefined =>
