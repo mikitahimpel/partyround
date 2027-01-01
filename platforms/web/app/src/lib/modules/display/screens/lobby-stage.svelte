@@ -44,6 +44,10 @@
   );
   const slotKey = (slot: SeatSlot, index: number) =>
     slot._tag === "Taken" ? slot.seat.playerId : `slot-${index}`;
+
+  // A name this short keeps its whole chip; a longer one gives way first, with an ellipsis.
+  const SHORT_NAME = 10;
+  const slotLabelLength = (slot: SeatSlot) => (slot._tag === "Taken" ? slot.seat.name.length : 0);
 </script>
 
 {#snippet seatsTaken()}
@@ -92,7 +96,7 @@
   </div>
   <div class="seats">
     {#each slots as slot, index (slotKey(slot, index))}
-      <div in:itemIn>
+      <div class={["seat", { long: slotLabelLength(slot) > SHORT_NAME }]} in:itemIn>
         {#if slot._tag === "Taken"}
           <SeatChip
             label={slot.seat.name}
@@ -163,5 +167,14 @@
     flex: none;
     align-items: center;
     gap: 18px;
+  }
+
+  .seat {
+    flex: none;
+  }
+
+  .long {
+    flex: 0 1 auto;
+    min-width: 0;
   }
 </style>

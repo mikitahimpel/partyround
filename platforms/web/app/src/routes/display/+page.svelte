@@ -29,6 +29,7 @@
   <DisplayScreen {origin} mode={data.mode}
     beat={data.beat}
     {pairRoom}
+    watchRoom={data.watchRoom}
     {onSelfPaired}
     demoUrl={data.demoUrl} liveUrl={data.liveUrl} />
 </div>
