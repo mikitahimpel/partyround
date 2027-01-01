@@ -167,14 +167,14 @@ html {
 
 /* A long word (a name, a link, a compound in a question) breaks rather than widening its
    column: `anywhere`, unlike `break-word`, also lowers the text's minimum width, so a grid
-   or flex column sized by its content cannot grow past the window. Running text hyphenates
-   first where the language allows; headings only break, since a hyphenated headline reads
-   badly. */
+   or flex column sized by its content cannot grow past the window. Text never hyphenates by
+   itself: a hint or a label split as «затянул-ся» reads badly, so lines break between words
+   and only a soft hyphen the text carries can split one. */
 :where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption, label, legend) {
   overflow-wrap: anywhere;
 }
 :where(p, li, dd, blockquote, figcaption) {
-  hyphens: auto;
+  hyphens: manual;
 }
 
 :root[data-theme="light"] {

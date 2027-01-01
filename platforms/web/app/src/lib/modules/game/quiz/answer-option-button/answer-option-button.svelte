@@ -172,7 +172,7 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     overflow-wrap: break-word;
-    hyphens: auto;
+    hyphens: manual;
   }
 
   .answer-option__mark {
