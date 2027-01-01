@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Effect, Layer } from "effect";
 import { Database, user } from "@partyround/server-db";
 import { memoryDatabase } from "@partyround/server-db/testing";
+import { builtInPacks } from "@partyround/games";
 import { RoomPlan, type NightPlan, type RoomPack } from "@partyround/schema";
 import { RoomService, SessionService } from "@partyround/server-room-contract";
 import { owner } from "@partyround/server-room-contract/testing";
@@ -241,6 +242,18 @@ describe("room sessions", () => {
         expect(next?.id).toBe(roles.id);
         yield* queue.remove(room, board.id);
         expect(yield* queue.list(room)).toEqual([]);
+      }),
+    ));
+
+  it("names a queued built-in pack by its title, as a saved one", () =>
+    run(
+      Effect.gen(function* () {
+        const queue = yield* QueueService;
+        const room = yield* createQuizRoom;
+        const builtIn = builtInPacks.find((pack) => pack.gameId === "quiz")!;
+        yield* queue.add(room, { gameId: "quiz", packId: builtIn.id });
+        const [queued] = yield* queue.list(room);
+        expect(queued?.packTitle).toBe(builtIn.title);
       }),
     ));
 });

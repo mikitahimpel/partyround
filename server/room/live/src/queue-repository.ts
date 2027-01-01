@@ -3,7 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { Database, type SqliteDatabase } from "@partyround/server-db";
 import { packs } from "@partyround/server-db/schema/library";
 import { roomQueue } from "@partyround/server-db/schema/room-queue";
-import { RoundSettingsBody } from "@partyround/games";
+import { builtInPack, RoundSettingsBody } from "@partyround/games";
 import { GameModeId } from "@partyround/schema";
 import type { QueueEntry, QueueRequest } from "@partyround/server-room-contract";
 
@@ -12,9 +12,17 @@ type QueueRow = typeof roomQueue.$inferSelect;
 const isOfferedGame = Schema.is(GameModeId);
 const decodeRound = Schema.decodeUnknownOption(RoundSettingsBody);
 
+// The games' built-in packs live in the app, not in the library's table, so their titles come
+// from the registry.
+const titleOf = (packId: string | null, saved: string | null) => {
+  if (saved !== null || packId === null) return saved;
+  return builtInPack(packId)?.title ?? null;
+};
+
 // A queued game of a game the app no longer offers stays in the table and reads as missing.
-const entryOf = (row: QueueRow, packTitle: string | null): QueueEntry | undefined => {
+const entryOf = (row: QueueRow, savedTitle: string | null): QueueEntry | undefined => {
   if (!isOfferedGame(row.gameId)) return undefined;
+  const packTitle = titleOf(row.packId, savedTitle);
   const round = Option.getOrUndefined(decodeRound(row.round));
   return {
     id: row.id,
