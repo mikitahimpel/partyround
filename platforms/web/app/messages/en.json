@@ -1100,6 +1100,7 @@
   "new_quiz_format_questions": "Questions in a row",
   "new_quiz_format_grid": "Topic grid",
   "new_quiz_even_split": " (split the questions evenly between these themes)",
+  "new_quiz_more_themes": "{count} more distinct themes, not these: {taken}",
   "theme_picker_label": "Themes",
   "theme_picker_count": "{count} of {max}",
   "theme_picker_from_ai": "+{count} from AI",

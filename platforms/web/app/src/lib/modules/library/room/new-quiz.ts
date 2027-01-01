@@ -67,3 +67,20 @@ export const gridQuestionsOf = (
       points: (row + 1) * PRICE_STEP,
     })),
   );
+
+/**
+ * A topic grid in the shape the host asked for: the first `themes` themes that carry at least
+ * `prices` questions, each cut to `prices`. A theme with fewer questions can't fill its column,
+ * so it is left out and counted in `missing`, for the generator to be asked again.
+ */
+export const fitGrid = <Theme extends BoardTheme>(
+  drawn: ReadonlyArray<Theme>,
+  themes: number,
+  prices: number,
+): { readonly themes: ReadonlyArray<Theme>; readonly missing: number } => {
+  const full = drawn
+    .filter((theme) => theme.questions.length >= prices)
+    .slice(0, themes)
+    .map((theme) => ({ ...theme, questions: theme.questions.slice(0, prices) }));
+  return { themes: full, missing: themes - full.length };
+};
