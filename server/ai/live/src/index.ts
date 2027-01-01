@@ -1,4 +1,5 @@
 export { AiGatewayLive, AiGatewayUnavailable } from "./ai-gateway";
+export { AnswerJudgeService } from "./answer-judge";
 export { CoverImageService } from "./cover-image";
 export {
   DEFAULT_AI_MODELS,

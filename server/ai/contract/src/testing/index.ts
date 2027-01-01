@@ -19,6 +19,7 @@ export const fakeAiOperations = (overrides: Partial<AiOperations> = {}): AiOpera
   suggestRoles: () => Effect.succeed(["Albert Einstein"]),
   draftQuiz: () => Effect.succeed({ questions: [sampleQuestion] }),
   chat: () => Effect.succeed({ reply: "Done" }),
+  judgeAnswer: () => Effect.succeed("unsure"),
   interviewPack: () =>
     Effect.succeed(
       PackInterviewReply.cases.Reply.make({

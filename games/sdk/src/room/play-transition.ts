@@ -27,6 +27,7 @@ const liftStep = <Game, Action, Event>(
       action,
     })),
   ),
+  ...(gameStep.requests === undefined ? {} : { requests: gameStep.requests }),
 });
 
 export const play = <Config, Game, Action, Event>(

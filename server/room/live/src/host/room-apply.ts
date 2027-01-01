@@ -16,6 +16,7 @@ import {
   type RoomContext,
   type RoomInput,
   type RoomStep,
+  type JudgeRequest,
   ServerMessage,
 } from "@partyround/game-sdk";
 import { codecsFor, type RoomRecord } from "./game-codecs";
@@ -84,11 +85,13 @@ export const encodeRejection = (
 export const encodeAcceptance = (stored: StoredRoom, requestId: RequestId) =>
   encodeFor(stored)(ServerMessage.Accepted({ requestId }));
 
+// Answers waiting for the judge are handed over at once, by an alarm that fires right away.
 export const scheduleAlarm = Effect.fn("scheduleAlarm")(function* (stored: StoredRoom) {
   const alarm = yield* RoomAlarm;
   const now = yield* Clock.currentTimeMillis;
   const idleAt = now + IDLE_TIMEOUT_MS;
-  alarm.scheduleAt(Math.min(nextTimerAt(stored.record.timers) ?? idleAt, idleAt));
+  const judgeAt = (stored.record.judging ?? []).length > 0 ? now : idleAt;
+  alarm.scheduleAt(Math.min(nextTimerAt(stored.record.timers) ?? idleAt, idleAt, judgeAt));
 });
 
 type Step = RoomStep<unknown, unknown, unknown>;
@@ -119,7 +122,14 @@ const chainSteps = (first: Step, second: Step): Step => ({
   state: second.state,
   events: [...first.events, ...second.events],
   timers: [...first.timers, ...second.timers],
+  requests: [...(first.requests ?? []), ...(second.requests ?? [])],
 });
+
+const withJudging = (record: RoomRecord, requests: ReadonlyArray<JudgeRequest>): RoomRecord => {
+  const judging = [...(record.judging ?? []), ...requests];
+  const { judging: _previous, ...rest } = record;
+  return judging.length === 0 ? rest : { ...rest, judging };
+};
 
 // A pack loaded in the lobby is applied the moment the game starts. If the game refuses it, the
 // host sets the game up by hand as usual.
@@ -162,6 +172,6 @@ export const applyInput = Effect.fn("applyInput")(function* (
   const settled = settleSetup(stored, yield* Effect.fromResult(result), context);
   const timers = settleTimers(stored, settled.step, context.now);
   const playing = withTimers({ ...stored.record, room: settled.step.state }, timers);
-  const record = withSetup(playing, settled.setup);
+  const record = withJudging(withSetup(playing, settled.setup), settled.step.requests ?? []);
   return yield* commitRoom({ definition: stored.definition, record }, settled.step.events);
 });

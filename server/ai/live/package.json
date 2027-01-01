@@ -12,6 +12,7 @@
   "dependencies": {
     "@partyround/game-board": "workspace:*",
     "@partyround/game-quiz": "workspace:*",
+    "@partyround/game-sdk": "workspace:*",
     "@partyround/game-who-am-i": "workspace:*",
     "@partyround/games": "workspace:*",
     "@partyround/protocol-http": "workspace:*",

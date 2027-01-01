@@ -1,6 +1,8 @@
 import { Effect, Layer } from "effect";
 import type { Room, RoomSession } from "@partyround/schema";
+import type { JudgeRequest, JudgeVerdict } from "@partyround/game-sdk";
 import { AiQuota } from "../ai-quota";
+import { AnswerJudge } from "../answer-judge";
 import { RoomNotFoundError } from "../room-errors";
 import { Admission, RoomGateway } from "../room-gateway";
 import { RoomService } from "../room-service";
@@ -39,6 +41,19 @@ export const fakeRoomGateway = (overrides: Partial<RoomGateway["Service"]> = {})
 
 export const fakeAiQuota = (overrides: Partial<AiQuota["Service"]> = {}) =>
   Layer.succeed(AiQuota, { consume: () => Effect.void, ...overrides });
+
+/** A judge that gives `verdict` to every answer and keeps the requests it was asked. */
+export const fakeAnswerJudge = (verdict: JudgeVerdict = "unsure") => {
+  const asked: Array<{ readonly request: JudgeRequest; readonly ownerId: string }> = [];
+  const layer = Layer.succeed(AnswerJudge, {
+    judge: (request, ownerId) =>
+      Effect.sync(() => {
+        asked.push({ request, ownerId });
+        return verdict;
+      }),
+  });
+  return { layer, asked };
+};
 
 const FAKE_SESSION_TIME = 0;
 

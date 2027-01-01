@@ -6,10 +6,16 @@ import { SqliteClient } from "@effect/sql-sqlite-do";
 import type { Room } from "@partyround/schema";
 import type { Env } from "./env";
 import { requireAuth } from "./lib/core";
-import { buildWorkerLayer } from "./lib/layers";
+import { buildAnswerJudgeLayer, buildWorkerLayer } from "./lib/layers";
 import { DisplayService } from "@partyround/server-display";
 import { recordHostArrival } from "./lib/core/host-arrival";
-import { consumeQuota, RoomService, type AiQuotaState } from "@partyround/server-room-contract";
+import {
+  AnswerJudge,
+  consumeQuota,
+  RoomService,
+  type AiQuotaState,
+} from "@partyround/server-room-contract";
+import type { JudgeRequest, JudgeVerdict } from "@partyround/game-sdk";
 import {
   connect,
   connectDisplay,
@@ -21,6 +27,7 @@ import {
   getAdmission,
   IDLE_TIMEOUT_MS,
   isDisplay,
+  judgeWaitingAnswers,
   readAttachment,
   receive,
   RoomAlarm,
@@ -55,6 +62,8 @@ const AI_QUOTAS = {
   "pack-interview": { limit: 30, windowMs: 10 * 60 * 1000 },
   // Enough to illustrate a full 50-question quiz in one go, not enough to run a picture farm.
   "generate-image": { limit: 60, windowMs: 10 * 60 * 1000 },
+  // A typed answer that matches no accepted spelling: a busy Board game asks a few a minute.
+  "judge-answer": { limit: 120, windowMs: 10 * 60 * 1000 },
 } as const;
 
 type AiQuotaAction = keyof typeof AI_QUOTAS;
@@ -82,7 +91,12 @@ const admissionRequestFor = (room: Room) => ({
 
 export class RoomDO extends DurableObject {
   readonly #env: Env;
-  readonly #runtime: ManagedRuntime.ManagedRuntime<RoomStore | RoomConnections | RoomAlarm, never>;
+  readonly #runtime: ManagedRuntime.ManagedRuntime<
+    RoomStore | RoomConnections | RoomAlarm | AnswerJudge,
+    never
+  >;
+  // The judge's calls in this room, so the same answer typed again costs no model call.
+  readonly #verdicts = new Map<string, JudgeVerdict>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -100,9 +114,24 @@ export class RoomDO extends DurableObject {
     const alarm = Layer.succeed(RoomAlarm, {
       scheduleAt: (at: number) => void this.ctx.storage.setAlarm(at),
     });
-    return Layer.mergeAll(RoomStore.layer.pipe(Layer.provide(sql)), connections, alarm).pipe(
+    const judge = Layer.succeed(AnswerJudge, {
+      judge: (request, ownerId) => Effect.promise(() => this.#judge(request, ownerId)),
+    });
+    const store = RoomStore.layer.pipe(Layer.provide(sql));
+    return Layer.mergeAll(store, connections, alarm, judge).pipe(
       Layer.provideMerge(SyncSchedulerLive),
     );
+  }
+
+  // The judge reaches the AI and the owner's quota through the worker's services, as the
+  // display checks do; it never fails, so a broken run still reads as "unsure".
+  async #judge(request: JudgeRequest, ownerId: string): Promise<JudgeVerdict> {
+    const verdict = AnswerJudge.use((judge) => judge.judge(request, ownerId)).pipe(
+      Effect.provide(buildAnswerJudgeLayer(this.#env, this.#verdicts)),
+      Effect.provideService(Scheduler.Scheduler, syncScheduler),
+    );
+    const exit = await Effect.runPromiseExit(verdict);
+    return Exit.isSuccess(exit) ? exit.value : "unsure";
   }
 
   #sockets() {
@@ -384,7 +413,8 @@ export class RoomDO extends DurableObject {
   async alarm(): Promise<void> {
     const exit = await this.#runtime.runPromiseExit(fireDueTimers());
     const fired = Exit.isSuccess(exit) ? exit.value : 0;
-    if (fired > 0) return;
+    const judged = await this.#runtime.runPromiseExit(judgeWaitingAnswers());
+    if (fired > 0 || (Exit.isSuccess(judged) && judged.value > 0)) return;
     if (this.#sockets().length === 0) {
       await this.ctx.storage.deleteAll();
       return;

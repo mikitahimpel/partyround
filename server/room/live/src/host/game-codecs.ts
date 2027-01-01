@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 import {
+  JudgeRequest,
   makeClientMessageSchema,
   makeDisplayEventSchema,
   makeHostStepSchema,
@@ -29,6 +30,8 @@ export interface RoomRecord {
   readonly setup?: ReadonlyArray<unknown>;
   // The timers of a game that ended or was set aside, given back when it resumes.
   readonly paused?: PausedTimers<RoomInput<unknown>>;
+  // Typed answers waiting for the AI judge; the alarm hands them over.
+  readonly judging?: ReadonlyArray<JudgeRequest>;
 }
 
 export interface GameCodecs {
@@ -52,6 +55,7 @@ const makeCodecs = (definition: AnyGameDefinition): GameCodecs => {
       timers: Schema.Array(timer),
       setup: Schema.optional(Schema.Array(schemas.action)),
       paused: Schema.optional(makePausedTimers(roomInput)),
+      judging: Schema.optional(Schema.Array(JudgeRequest)),
     }),
     clientMessage: makeClientMessageSchema(schemas.action),
     serverMessage: makeServerMessageSchema({ view: schemas.playerView, event: schemas.event }),

@@ -1,6 +1,6 @@
 import { Result, type Schema } from "effect";
 import type { Rejected } from "./rejection";
-import type { JudgeRequest } from "./judge-request";
+import type { JudgeRequest, JudgeVerdict } from "./judge-request";
 import type { Actor, HostRole, PlayerId } from "./seat";
 import type { TimerCommand } from "./timer";
 
@@ -56,6 +56,8 @@ export interface GameDefinition<
   ) => Transition<State, Event, Action>;
   readonly projectPlayer: (state: State, playerId: PlayerId) => PlayerView;
   readonly projectDisplay: (state: State) => DisplayView;
+  /** The game's action for the AI judge's verdict on one of its `Step.requests`. */
+  readonly judged?: (id: string, verdict: JudgeVerdict) => Action;
 }
 
 // `any` is the existential here: a registry holds games whose types differ per entry.
@@ -92,6 +94,7 @@ export const defineGame = <
   ) => Transition<NoInfer<State>, NoInfer<Event>, NoInfer<Action>>;
   readonly projectPlayer: (state: NoInfer<State>, playerId: PlayerId) => NoInfer<PlayerView>;
   readonly projectDisplay: (state: NoInfer<State>) => NoInfer<DisplayView>;
+  readonly judged?: (id: string, verdict: JudgeVerdict) => NoInfer<Action>;
 }): GameDefinition<Id, Config, State, Action, Event, PlayerView, DisplayView> => definition;
 
 export const step = <State, Event, Action>(
