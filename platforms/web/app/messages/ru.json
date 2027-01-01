@@ -1590,11 +1590,11 @@
   "room_evening_loading": "Подводим итоги…",
   "room_evening_empty": "Ни одна игра здесь не закончилась со счётом",
   "room_topics_title": "Темы от игроков",
-  "room_topics_description": "Предложите тему для следующей викторины и лайкните те, что нравятся.",
+  "room_topics_description": "Предложи тему для следующей викторины и лайкни те, что нравятся.",
   "room_topics_like": "Нравится «{topic}»",
   "room_topics_placeholder": "Предложить тему",
   "room_topics_send": "Предложить",
-  "room_topics_enough": "Вы предложили три темы. Лайкайте темы других.",
+  "room_topics_enough": "Три темы от тебя уже в списке. Лайкай темы других.",
   "room_topics_switch": "Игроки предлагают темы",
   "room_topics_suggested": "Предложили игроки"
 }
