@@ -1,6 +1,7 @@
 import { Data, Schema } from "effect";
 import { RoomPack } from "@partyround/schema";
 import { RejectionReason } from "../rejection";
+import { RoomLobbyView } from "../room/room-meta";
 import { makeRoomEventSchema, type RoomEvent } from "../room/room-event";
 import type { RoomState } from "../room/room-state";
 import { makeRoomViewSchema } from "../room/room-view";
@@ -28,6 +29,7 @@ export const makeServerMessageSchema = <
     Accepted: { requestId: RequestId },
     Switched: { mode: Schema.String },
     PackLoaded: { pack: RoomPack },
+    Room: { room: RoomLobbyView },
   });
 
 export type ServerMessage<View, Event> = Data.TaggedEnum<{
@@ -45,6 +47,8 @@ export type ServerMessage<View, Event> = Data.TaggedEnum<{
   Switched: { readonly mode: string };
   // The host loaded a pack for the next game: the lobby names it without reloading the room.
   PackLoaded: { readonly pack: RoomPack };
+  // The room beside its games, only at protocol 2: who is in it, its scores, its topics.
+  Room: { readonly room: RoomLobbyView };
 }>;
 
 interface ServerMessageDefinition extends Data.TaggedEnum.WithGenerics<2> {

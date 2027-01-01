@@ -20,6 +20,7 @@
     RoomLoadError,
     RoomLoadingState,
     RoomMenuSheet,
+    RoomTopicsSwitch,
     rememberedRoomLayout,
     rememberRoomLayout,
     roomCapacityLabel,
@@ -203,6 +204,11 @@
     leaveHref={backHref}
     summaryHref={ended ? `/app/room/${room.code}/summary` : undefined}
   >
+    {#if isOwner && roomKey}
+      {#key `${room.mode}:${roomKey.roomCode}`}
+        <RoomTopicsSwitch mode={room.mode} {roomKey} />
+      {/key}
+    {/if}
     {#if isOwner && !inLobby && roomKey}
       {#key `${room.mode}:${roomKey.roomCode}`}
         <RoomHostBar {room} {roomKey} placement="sheet" />

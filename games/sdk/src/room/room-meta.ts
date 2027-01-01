@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { findSeat, PlayerId, Presence, SeatRole, type Seat } from "../seat";
 import type { RoomPhase } from "./room-state";
+import { rankTopics, TopicSuggestion, type RoomTopics } from "./room-topics";
 
 /**
  * Someone who came to the room. They stay a member across every game it plays, online or not;
@@ -52,6 +53,10 @@ export const RoomMeta = Schema.Struct({
   // Counts the changes made outside the room's socket (its queue): a client that sees it move
   // reloads the room.
   revision: Schema.optional(Schema.Int),
+  // Players suggest topics for the next quiz once the host opens them; both are kept for rooms
+  // saved before topics existed as optional.
+  topicsOpen: Schema.optional(Schema.Boolean),
+  topics: Schema.optional(Schema.Array(TopicSuggestion)),
 });
 export type RoomMeta = typeof RoomMeta.Type;
 
@@ -67,6 +72,9 @@ export const RoomLobbyView = Schema.Struct({
   gamesFinished: Schema.Int,
   game: Schema.optional(RoomGame),
   revision: Schema.optional(Schema.Int),
+  // Whether players may suggest topics, and theirs, the most liked first.
+  topicsOpen: Schema.optional(Schema.Boolean),
+  topics: Schema.optional(Schema.Array(TopicSuggestion)),
 });
 export type RoomLobbyView = typeof RoomLobbyView.Type;
 
@@ -169,6 +177,8 @@ export const lobbyView = (meta: RoomMeta): RoomLobbyView => {
     gamesFinished: meta.results.length,
     ...(meta.game === undefined ? {} : { game: meta.game }),
     ...(meta.revision === undefined ? {} : { revision: meta.revision }),
+    topicsOpen: meta.topicsOpen ?? false,
+    topics: rankTopics(meta.topics ?? []),
   };
 };
 
@@ -176,6 +186,17 @@ export const lobbyView = (meta: RoomMeta): RoomLobbyView => {
 export const touchRoom = (meta: RoomMeta): RoomMeta => ({
   ...meta,
   revision: (meta.revision ?? 0) + 1,
+});
+
+export const topicsOf = (meta: RoomMeta): RoomTopics => ({
+  open: meta.topicsOpen ?? false,
+  topics: meta.topics ?? [],
+});
+
+export const withTopics = (meta: RoomMeta, topics: RoomTopics): RoomMeta => ({
+  ...meta,
+  topicsOpen: topics.open,
+  topics: topics.topics,
 });
 
 export const roomGameOf = (gameId: string, phase: RoomPhase): RoomGame => ({ gameId, phase });

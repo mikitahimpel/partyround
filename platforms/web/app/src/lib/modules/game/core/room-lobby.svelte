@@ -4,7 +4,12 @@
   import { Option } from "effect";
   import { AsyncResult } from "effect/reactivity";
   import { Check, Link, Share, Tv } from "@lucide/svelte";
-  import { fromAtom, useAtomAction, type AtomAction } from "@partyround/atom-svelte";
+  import {
+    fromAtom,
+    getAtomRegistry,
+    useAtomAction,
+    type AtomAction,
+  } from "@partyround/atom-svelte";
   import {
     copiedAtom,
     copiedNoticeAtom,
@@ -12,6 +17,8 @@
     gameSetupOf,
     loadedPackFor,
     lobbyView,
+    anyRoomSession,
+    roomAtom,
     roomSessionsAtom,
     roomViewAtom,
   } from "@partyround/client-session";
@@ -28,6 +35,7 @@
     EveningScoreTable,
     eveningSummaryOf,
     roomKeyOf,
+    RoomTopics,
     shareInvite,
   } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
@@ -56,6 +64,7 @@
   const pushedPack = $derived(
     room ? fromAtom(loadedPackFor(room.mode)(roomKeyOf(room, credentials.current))) : null,
   );
+  const roomKey = $derived(room ? roomKeyOf(room, credentials.current) : null);
   const copied = fromAtom(copiedAtom(`invite:${code}`));
   const copiedNotice = useAtomAction(copiedNoticeAtom(`invite:${code}`));
 
@@ -79,6 +88,27 @@
     !hasGameChosen(current) || current.currentSession?.endedAt !== undefined;
   const noGameOnTable = $derived(room !== null && isBetweenGames(room));
   const sessions = fromAtom(roomSessionsAtom(code));
+
+  // The room says over its socket when something outside it changed (its queue: a new
+  // revision) or the game on its table did; every player's lobby then reads the room again,
+  // so a guest follows the host's queue and the next game without reloading the page.
+  const registry = getAtomRegistry();
+  const roomNews = $derived(
+    room && roomKey ? fromAtom(anyRoomSession(room.mode).lobby(roomKey)) : null,
+  );
+  let heardNews = "";
+  $effect(() => {
+    const news = roomNews?.current;
+    if (news === undefined || Option.isNone(news)) return;
+    const { revision, game } = news.value;
+    const key = JSON.stringify({ revision, game });
+    if (key === heardNews) return;
+    const first = heardNews === "";
+    heardNews = key;
+    if (first) return;
+    registry.refresh(roomAtom(code));
+    registry.refresh(roomSessionsAtom(code));
+  });
   const summary = $derived(
     eveningSummaryOf(AsyncResult.isSuccess(sessions.current) ? sessions.current.value : []),
   );
@@ -141,6 +171,14 @@
           <EveningScoreTable {summary} viewerId={userId} />
         </Section>
       {/if}
+    {/if}
+  {/snippet}
+  {#snippet extra()}
+    <!-- The host meets the players' topics in the New quiz sheet, not here. -->
+    {#if room && roomKey && !view.isHost}
+      {#key `${room.mode}:${roomKey.roomCode}:${roomKey.playerId}`}
+        <RoomTopics mode={room.mode} {roomKey} />
+      {/key}
     {/if}
   {/snippet}
 </LobbyPhase>

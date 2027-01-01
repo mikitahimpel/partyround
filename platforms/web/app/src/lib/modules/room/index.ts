@@ -25,3 +25,6 @@ export {
 export { default as EveningScreen } from "./evening/evening-screen.svelte";
 export { eveningFactsOf, type EveningFacts } from "./evening/evening-facts";
 export { shareEvening } from "./evening/evening-share";
+export { default as RoomTopics } from "./room-topics/room-topics.svelte";
+export { default as RoomTopicsCard } from "./room-topics/room-topics-card.svelte";
+export { default as RoomTopicsSwitch } from "./room-topics/room-topics-switch.svelte";

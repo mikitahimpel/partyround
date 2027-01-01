@@ -58,7 +58,7 @@ describe("RoomSocket", () => {
     return Effect.gen(function* () {
       const { state } = yield* session;
       expect(fakes.latest().url).toBe(
-        "wss://party.test/api/ws/room/ABC?userId=ana&mode=who-am-i&token=t0k",
+        "wss://party.test/api/ws/room/ABC?userId=ana&mode=who-am-i&token=t0k&v=2",
       );
       expect(yield* connectionOf(state)).toEqual(ConnectionState.Connecting({ attempt: 0 }));
       fakes.latest().open();

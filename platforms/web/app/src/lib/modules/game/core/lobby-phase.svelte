@@ -24,6 +24,8 @@
      */
     isBetweenGames?: boolean;
     betweenGames?: Snippet;
+    /** What the room adds under the game ahead: the players' topics. */
+    extra?: Snippet;
     onReady: () => void;
     onStart: () => void;
   };
@@ -38,6 +40,7 @@
     setupAction,
     isBetweenGames = false,
     betweenGames,
+    extra,
     onReady,
     onStart,
   }: Props = $props();
@@ -56,16 +59,17 @@
     <div class="lobby__setup-slot" aria-hidden="true"></div>
     <div class="lobby__setup-slot" aria-hidden="true"></div>
   {/if}
+  {@render extra?.()}
   {#if !isBetweenGames}<LobbyActionBar {view} {busy} {onReady} {onStart} />{/if}
 </div>
 
 <style>
-  /* The invite, the table, the setup row and "How to play" take a row each; the bar takes the
-     last one, so it rests on the window's bottom edge (see RoomFrame). */
+  /* The invite, the table, the setup row, "How to play" and the players' topics stack; the bar
+     comes last and rests on the window's bottom edge (see RoomFrame). */
   .lobby {
-    display: grid;
+    display: flex;
     flex: 1;
-    grid-template-rows: auto auto auto auto 1fr;
+    flex-direction: column;
     gap: var(--space-3_5);
   }
 

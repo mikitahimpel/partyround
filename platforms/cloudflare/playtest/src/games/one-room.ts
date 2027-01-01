@@ -48,6 +48,7 @@ type RoomFrame = {
   readonly room: {
     readonly members: ReadonlyArray<{ readonly name: string }>;
     readonly game?: { readonly gameId: string; readonly phase: string };
+    readonly revision?: number;
   };
 };
 
@@ -126,6 +127,19 @@ export const playOneRoom = (host: Account) =>
       yield* playStage(stage, room.code, people);
       yield* newTv.until(`${stage.gameId} finished`, isRoomAt(stage.gameId, "Finished"), mark);
     }
+
+    // A game queued from outside the room reaches its protocol 2 clients at once, so a
+    // connected phone reloads the room's queue without the page.
+    const beforeQueue = yield* newTv.heard;
+    yield* api.library.queueGame({
+      params: { code: room.code },
+      payload: { gameId: "board", packId: packs[2]!.id },
+    });
+    yield* newTv.until(
+      "the queue's change",
+      (frame) => frame._tag === "Room" && roomOf(frame).revision !== undefined,
+      beforeQueue,
+    );
 
     const mark = yield* newTv.heard;
     const ended = yield* api.library.endSession({ params: { code: room.code } });
