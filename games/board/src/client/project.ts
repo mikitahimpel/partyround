@@ -1,6 +1,7 @@
 import { Array as Arr, Order } from "effect";
 import { defineClient, findSeat, type ClientContext } from "@partyround/game-sdk";
 import { Board } from "../definition";
+import { boardReviewOf, type BoardReviewEntry } from "./review";
 import type { Attempt, Lockout, Score, Verdict } from "../schema/state";
 import {
   BoardView,
@@ -342,4 +343,10 @@ export const projectBoard = (view: BoardView, context: ClientContext): BoardMode
     },
   });
 
-export const BoardClient = defineClient(Board, projectBoard);
+/** What a phone draws: the moment, and every cell shown so far to look back at. */
+export type BoardPhoneModel = BoardModel & { readonly review: ReadonlyArray<BoardReviewEntry> };
+
+export const BoardClient = defineClient(Board, (view, context): BoardPhoneModel => ({
+  ...projectBoard(view, context),
+  review: boardReviewOf(view, context),
+}));
