@@ -61,6 +61,8 @@
   "auth_guest_join_subtitle": "Выбери имя и займи место. Если игра уже идёт, зайти можно, когда ведущий подготовит следующую.",
   "auth_guest_join_missing_title": "Комнаты с таким кодом нет",
   "auth_guest_join_missing_subtitle": "Код {roomCode} не подходит ни к одной комнате. Сверь его с ведущим и введи ещё раз.",
+  "auth_guest_join_tv_code_title": "Это код телевизора, а не комнаты",
+  "auth_guest_join_tv_code_subtitle": "Спроси код комнаты у ведущего — он на экране лобби и на TV сверху.",
   "auth_guest_join_ended_title": "Эта комната закрыта",
   "auth_guest_join_ended_subtitle": "Игры в комнате {roomCode} закончились. Попроси у ведущего код новой комнаты.",
   "auth_guest_join_code_label": "Код комнаты",

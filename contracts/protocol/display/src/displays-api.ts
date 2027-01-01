@@ -57,6 +57,10 @@ export class StepRefused extends Schema.TaggedError<StepRefused>()(
 const displayParams = { displayId: DisplayId };
 const displayToken = { [DISPLAY_TOKEN_HEADER]: Schema.String };
 
+/** Whether a typed code is a TV's pairing code, so a join page can say so. */
+export const PairingCodeCheck = Schema.Struct({ pairing: Schema.Boolean });
+export type PairingCodeCheck = typeof PairingCodeCheck.Type;
+
 export const DisplaysApi = HttpApiGroup.make("displays").add(
   HttpApiEndpoint.post("register", "/displays", {
     success: DisplayRegistration,
@@ -66,6 +70,13 @@ export const DisplaysApi = HttpApiGroup.make("displays").add(
     params: displayParams,
     headers: displayToken,
     success: DisplayPairing,
+    error: ApiErrors,
+  }),
+  // Open to guests: a guest who typed the TV's code on the join page is told it is the TV's,
+  // not the room's. It answers yes or no only; pairing still needs the host's account.
+  HttpApiEndpoint.get("isPairingCode", "/display-codes/:code", {
+    params: RoomCodeParams,
+    success: PairingCodeCheck,
     error: ApiErrors,
   }),
   HttpApiEndpoint.post("pair", "/rooms/:code/displays", {

@@ -61,6 +61,8 @@
   "auth_guest_join_subtitle": "Pick a name and take a seat. If a game is already running, you can join when the host sets up the next one.",
   "auth_guest_join_missing_title": "No room with this code",
   "auth_guest_join_missing_subtitle": "{roomCode} doesn't match any room. Check the code with your host and type it again.",
+  "auth_guest_join_tv_code_title": "That's the TV's code, not the room's",
+  "auth_guest_join_tv_code_subtitle": "Ask your host for the room's code: it's on the lobby screen and at the top of the TV.",
   "auth_guest_join_ended_title": "This room has closed",
   "auth_guest_join_ended_subtitle": "The games in room {roomCode} are over. Ask your host for the code of a new room.",
   "auth_guest_join_code_label": "Room code",
