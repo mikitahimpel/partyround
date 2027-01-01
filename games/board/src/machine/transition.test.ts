@@ -22,6 +22,7 @@ import {
   PLAIN,
   reading,
   revealed,
+  SERVICE,
   setup,
   typing,
   checking,
@@ -77,9 +78,9 @@ const actions: Record<ActionTag, { readonly by: string; readonly action: BoardAc
   BidsClosed: { by: "clock", action: cases.BidsClosed.make({ at: 0 }) },
   WagersClosed: { by: "clock", action: cases.WagersClosed.make({ at: 0 }) },
   FinalAnswersClosed: { by: "clock", action: cases.FinalAnswersClosed.make({ at: 0 }) },
-  SubmitAnswer: { by: "cleo", action: act.submit("Fridge") },
+  SubmitAnswer: { by: "ana", action: act.submit("Fridge") },
   Vote: { by: "ben", action: act.vote(true) },
-  JudgeAnswered: { by: "clock", action: act.judged("check-1", "yes") },
+  JudgeAnswered: { by: "service", action: act.judged("", "yes") },
   AnswerClosed: { by: "clock", action: cases.AnswerClosed.make({ at: 0 }) },
   JudgeTimedOut: { by: "clock", action: cases.JudgeTimedOut.make({ at: 0 }) },
   VotesClosed: { by: "clock", action: cases.VotesClosed.make({ at: 0 }) },
@@ -92,8 +93,13 @@ const deadlineOf = (state: BoardState): number => {
   return 0;
 };
 
-const withDeadline = (action: BoardAction, state: BoardState): BoardAction =>
-  "at" in action ? { ...action, at: deadlineOf(state) } : action;
+// A verdict names the request it answers; the table sends the one the state waits on.
+const withDeadline = (action: BoardAction, state: BoardState): BoardAction => {
+  if (action._tag === "JudgeAnswered" && state._tag === "Checking") {
+    return { ...action, id: state.requestId };
+  }
+  return "at" in action ? { ...action, at: deadlineOf(state) } : action;
+};
 
 // The phase in which each action is accepted; Buzz is also an early press while reading, and
 // Reveal skips a question that is being read, is open to the buzzers, or ran out of time.
@@ -119,13 +125,13 @@ const acceptedIn: Record<ActionTag, ReadonlyArray<Phase>> = {
   BidsClosed: ["Bidding"],
   WagersClosed: ["FinalWagers"],
   FinalAnswersClosed: ["FinalAnswers"],
-  // A game without a host: accepted once its engine lands.
-  SubmitAnswer: [],
-  Vote: [],
-  JudgeAnswered: [],
-  AnswerClosed: [],
-  JudgeTimedOut: [],
-  VotesClosed: [],
+  // A game without a host; the table's Revealed has a host, so nothing holds it.
+  SubmitAnswer: ["Typing"],
+  Vote: ["Voting"],
+  JudgeAnswered: ["Checking"],
+  AnswerClosed: ["Typing"],
+  JudgeTimedOut: ["Checking"],
+  VotesClosed: ["Voting"],
   RevealHeld: [],
 };
 
@@ -138,7 +144,12 @@ describe("Board phase × action table", () => {
     const state = phases[phase]();
     const { by, action } = actions[tag];
     const sent = withDeadline(action, state);
-    const result = by === "clock" ? applyAs(state, CLOCK, sent) : apply(state, by, sent);
+    const result =
+      by === "clock"
+        ? applyAs(state, CLOCK, sent)
+        : by === "service"
+          ? applyAs(state, SERVICE, sent)
+          : apply(state, by, sent);
     const expected = acceptedIn[tag].includes(phase) ? "Accepted" : "WrongPhase";
     expect(outcomeOf(result)).toBe(expected);
   });

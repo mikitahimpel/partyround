@@ -60,7 +60,18 @@ export const FINAL_RESPONSE_MAX_LENGTH = 120;
 export const FINAL_WAGER_WINDOW_MS = 30_000;
 export const FINAL_ANSWER_WINDOW_MS = 60_000;
 
+// A game without a host (docs/board-hostless.md): time to type an answer, for the AI judge to
+// answer before the table votes instead, for the vote itself, and to read the verdict.
+export const ANSWER_WINDOW_MS = 20_000;
+export const JUDGE_TIMEOUT_MS = 8_000;
+export const VOTE_WINDOW_MS = 15_000;
+export const REVEAL_HOLD_MS = 5_000;
+
 export const OPEN_TIMER_ID = "board:open";
+export const ANSWER_TIMER_ID = "board:answer";
+export const JUDGE_TIMER_ID = "board:judge";
+export const VOTE_TIMER_ID = "board:vote";
+export const CONTINUE_TIMER_ID = "board:continue";
 export const BUZZ_TIMER_ID = "board:buzz";
 export const BID_TIMER_ID = "board:bid";
 export const WAGER_TIMER_ID = "board:wager";

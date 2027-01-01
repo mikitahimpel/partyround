@@ -105,31 +105,33 @@ export const answering = (playerId: string = CONTESTANTS[0], cell: Cell = PLAIN)
 
 export const revealed = () => expectPhase(applyOk(answering(), HOST, act.judge(true)), "Revealed");
 
-// The typed-answer phases of a game without a host, built by hand from a buzzed question until
-// the engine reaches them itself.
-const typedFrom = (playerId: string) => {
-  const { _tag, table, ...rest } = answering(playerId);
-  return { ...rest, table: { ...table, hosted: false } };
+// A game without a host: the creator plays, answers are typed and checked.
+export const SERVICE: Actor = Actor.cases.Service.make({});
+export const UNMATCHED = "Cold box";
+
+export const hostlessPicking = () => {
+  const chosen = applyOk(setup(), HOST, act.setHost("none"));
+  return expectPhase(applyOk(chosen, HOST, act.begin), "Picking");
 };
 
-export const typing = (playerId: string = CONTESTANTS[0]): BoardState =>
-  BoardState.cases.Typing.make({ ...typedFrom(playerId), closesAt: NOW + 20_000 });
+export const hostlessBuzzing = (cell: Cell = PLAIN) => {
+  const read = expectPhase(applyOk(hostlessPicking(), HOST, act.pick(cell)), "Reading");
+  return expectPhase(tickOk(read, cases.BuzzersOpen.make({ at: read.opensAt })), "Buzzing");
+};
 
-export const checking = (playerId: string = CONTESTANTS[0]): BoardState =>
-  BoardState.cases.Checking.make({
-    ...typedFrom(playerId),
-    response: "Fridge",
-    requestId: "check-1",
-  });
+export const typing = (playerId: string = CONTESTANTS[0], cell: Cell = PLAIN) =>
+  expectPhase(applyOk(hostlessBuzzing(cell), playerId, act.buzz), "Typing");
 
-export const voting = (playerId: string = CONTESTANTS[0]): BoardState =>
-  BoardState.cases.Voting.make({
-    ...typedFrom(playerId),
-    response: "Cold box",
-    voters: othersThan(playerId),
-    votes: [],
-    closesAt: NOW + 15_000,
-  });
+export const checking = (playerId: string = CONTESTANTS[0], response: string = UNMATCHED) =>
+  expectPhase(applyOk(typing(playerId), playerId, act.submit(response)), "Checking");
+
+export const judgedOk = (state: BoardState, verdict: "yes" | "no" | "unsure") => {
+  const requestId = expectPhase(state, "Checking").requestId;
+  return Result.getOrThrow(applyAs(state, SERVICE, act.judged(requestId, verdict))).state;
+};
+
+export const voting = (playerId: string = CONTESTANTS[0]) =>
+  expectPhase(judgedOk(checking(playerId), "unsure"), "Voting");
 
 export const gifting = () => expectPhase(applyOk(picking(), HOST, act.pick(GIFT)), "Gifting");
 

@@ -10,6 +10,7 @@ import {
   fewestPointsFirst,
   isBoardCleared,
   isLastRound,
+  isHosted,
   isPlayed,
   openCells,
   questionAt,
@@ -82,6 +83,13 @@ const nextRound = (table: Table, context: GameContext): BoardTransition => {
 /** The host ends the round early, as a show ends a round when its time is up. */
 export const endRound = (state: Picking, context: GameContext): BoardTransition =>
   nextRound(state.table, context);
+
+/** Without a host the answer shows for a moment, then the board comes back by itself. */
+export const revealHeld = (state: Revealed, at: number, context: GameContext): BoardTransition => {
+  if (isHosted(state.table)) return reject("WrongPhase", "The host moves the game on");
+  if (at !== state.holdsUntil) return reject("Invalid", "A stale reveal timer fired");
+  return continueGame(state, context);
+};
 
 export const continueGame = (state: Revealed, context: GameContext): BoardTransition => {
   if (isBoardCleared(state.table)) return nextRound(state.table, context);

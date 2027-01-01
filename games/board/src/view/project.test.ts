@@ -23,6 +23,7 @@ import {
   typing,
   checking,
   voting,
+  UNMATCHED,
   setup,
 } from "../fixtures.test-support";
 
@@ -133,7 +134,7 @@ describe("A game without a host", () => {
   it("shows everyone the response once it is sent", () => {
     expect(Board.projectDisplay(checking(ana))).toMatchObject({
       _tag: "Checking",
-      response: "Fridge",
+      response: UNMATCHED,
     });
   });
 

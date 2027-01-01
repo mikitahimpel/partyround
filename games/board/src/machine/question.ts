@@ -9,14 +9,17 @@ import {
 import {
   BUZZ_TIMER_ID,
   BUZZ_WINDOW_MS,
+  CONTINUE_TIMER_ID,
   EARLY_PRESS_LOCKOUT_MS,
   OPEN_TIMER_ID,
   readingTimeFor,
+  REVEAL_HOLD_MS,
 } from "../rules";
 import { BoardAction } from "../schema/action";
 import { BoardEvent } from "../schema/event";
 import {
   BoardState,
+  type AnswerVerdict,
   type Answering,
   type Attempt,
   type Buzzing,
@@ -26,7 +29,15 @@ import {
   type Table,
   type Unanswered,
 } from "../schema/state";
-import { addPoints, isContestant, questionAt, valueAt, type BoardTransition } from "./table";
+import {
+  addPoints,
+  isContestant,
+  isHosted,
+  questionAt,
+  valueAt,
+  type BoardTransition,
+} from "./table";
+import { startTyping } from "./typed-answer";
 
 type Timers = ReadonlyArray<TimerCommand<BoardAction>>;
 
@@ -44,20 +55,21 @@ export const startReading = (
   ]);
 };
 
-const openBuzzers = (
+export const openBuzzers = (
   table: Table,
   cell: Cell,
   lockouts: ReadonlyArray<Lockout>,
   attempts: ReadonlyArray<Attempt>,
   context: GameContext,
   events: ReadonlyArray<BoardEvent> = [],
+  timers: Timers = [],
 ): BoardTransition => {
   const closesAt = context.now + BUZZ_WINDOW_MS;
   const close = BoardAction.cases.BuzzWindowClosed.make({ at: closesAt });
   return step(
     BoardState.cases.Buzzing.make({ table, cell, closesAt, lockouts, attempts }),
     [...events, BoardEvent.cases.BuzzersOpened.make({ closesAt })],
-    [schedule(BUZZ_TIMER_ID, closesAt, close)],
+    [...timers, schedule(BUZZ_TIMER_ID, closesAt, close)],
   );
 };
 
@@ -67,7 +79,9 @@ export const buzzersOpen = (state: Reading, at: number, context: GameContext): B
 };
 
 const rejectBuzzer = (table: Table, playerId: string) => {
-  if (playerId === table.hostId) return reject("NotYourTurn", "The host judges the answers");
+  if (isHosted(table) && playerId === table.hostId) {
+    return reject("NotYourTurn", "The host judges the answers");
+  }
   if (!isContestant(table, playerId)) return reject("NotSeated", "You joined mid-game");
   return undefined;
 };
@@ -88,13 +102,13 @@ export const pressEarly = (
   ]);
 };
 
-const hasAttempted = (attempts: ReadonlyArray<Attempt>, playerId: string) =>
+export const hasAttempted = (attempts: ReadonlyArray<Attempt>, playerId: string) =>
   attempts.some((attempt) => attempt.playerId === playerId);
 
 const isLockedOut = (lockouts: ReadonlyArray<Lockout>, playerId: string, now: number) =>
   lockouts.some((lockout) => lockout.playerId === playerId && lockout.until > now);
 
-/** The first press after the buzzers open answers aloud. */
+/** The first press after the buzzers open answers: aloud to a host, or typed without one. */
 export const buzz = (state: Buzzing, playerId: string, context: GameContext): BoardTransition => {
   const rejection = rejectBuzzer(state.table, playerId);
   if (rejection !== undefined) return rejection;
@@ -104,23 +118,62 @@ export const buzz = (state: Buzzing, playerId: string, context: GameContext): Bo
   if (isLockedOut(state.lockouts, playerId, context.now)) {
     return reject("Invalid", "You pressed too early; wait a moment");
   }
-  const answering = BoardState.cases.Answering.make({
+  const answer = {
     table: state.table,
     cell: state.cell,
     responderId: playerId,
     stake: valueAt(state.table, state.cell),
     solo: false,
     attempts: state.attempts,
-  });
-  return step(answering, [BoardEvent.cases.Buzzed.make({ playerId })], [cancel(BUZZ_TIMER_ID)]);
+  };
+  const buzzed = [BoardEvent.cases.Buzzed.make({ playerId })];
+  if (!isHosted(state.table)) {
+    return startTyping(answer, context, buzzed, [cancel(BUZZ_TIMER_ID)]);
+  }
+  const answering = BoardState.cases.Answering.make(answer);
+  return step(answering, buzzed, [cancel(BUZZ_TIMER_ID)]);
 };
 
-export const buzzWindowClosed = (state: Buzzing, at: number): BoardTransition => {
+// With nobody to press Reveal, a question nobody took shows its answer at once.
+export const buzzWindowClosed = (
+  state: Buzzing,
+  at: number,
+  context: GameContext,
+): BoardTransition => {
   if (at !== state.closesAt) return reject("Invalid", "A stale buzzer timer fired");
   const { table, cell, attempts } = state;
-  return step(BoardState.cases.Unanswered.make({ table, cell, attempts }), [
-    BoardEvent.cases.TimeUp.make({}),
-  ]);
+  const timeUp = [BoardEvent.cases.TimeUp.make({})];
+  if (!isHosted(table)) return revealOnTable(table, cell, attempts, timeUp, context, []);
+  return step(BoardState.cases.Unanswered.make({ table, cell, attempts }), timeUp);
+};
+
+/**
+ * The answer shown in a game without a host: with the verdict, if there was one, until the
+ * board comes back on its own.
+ */
+export const revealOnTable = (
+  table: Table,
+  cell: Cell,
+  attempts: ReadonlyArray<Attempt>,
+  events: ReadonlyArray<BoardEvent>,
+  context: GameContext,
+  timers: Timers,
+  verdict?: AnswerVerdict,
+): BoardTransition => {
+  const holdsUntil = context.now + REVEAL_HOLD_MS;
+  const held = BoardAction.cases.RevealHeld.make({ at: holdsUntil });
+  const shown = BoardState.cases.Revealed.make({
+    table,
+    cell,
+    attempts,
+    holdsUntil,
+    ...(verdict === undefined ? {} : { verdict }),
+  });
+  return step(
+    shown,
+    [...events, BoardEvent.cases.AnswerRevealed.make({ cell })],
+    [...timers, schedule(CONTINUE_TIMER_ID, holdsUntil, held)],
+  );
 };
 
 const revealed = (
@@ -136,7 +189,7 @@ const revealed = (
     timers,
   );
 
-const everyoneTried = (table: Table, attempts: ReadonlyArray<Attempt>) =>
+export const everyoneTried = (table: Table, attempts: ReadonlyArray<Attempt>) =>
   table.order.every((playerId) => hasAttempted(attempts, playerId));
 
 const afterWrongAnswer = (

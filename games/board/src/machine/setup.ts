@@ -44,15 +44,20 @@ const firstChooser = (contestants: ReadonlyArray<string>, seed: number) => {
   return contestants[index] ?? contestants[0] ?? "";
 };
 
-// The host presents and judges; everyone else online when the host begins plays.
+// The host presents and judges; everyone else online when the host begins plays. Without a host
+// the creator plays too.
 export const begin = (state: Setup, hostId: string, context: GameContext): BoardTransition => {
-  const contestants = context.players.filter((playerId) => playerId !== hostId);
+  const hosted = state.host !== "none";
+  const contestants = hosted
+    ? context.players.filter((playerId) => playerId !== hostId)
+    : context.players;
   const rejection = rejectContestantCount(contestants);
   if (rejection !== undefined) return rejection;
   const chooserId = firstChooser(contestants, context.seed);
   const table: Table = {
     set: state.set,
     hostId,
+    hosted,
     order: contestants,
     scores: zeroScores(contestants),
     round: FIRST_ROUND,

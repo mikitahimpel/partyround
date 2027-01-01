@@ -13,7 +13,15 @@ import {
   type Typing,
   type Voting,
 } from "../schema/state";
-import { finalOf, isPlayed, questionAt, themesOf, themeTitleAt, valueAt } from "../machine/table";
+import {
+  finalOf,
+  isHosted,
+  isPlayed,
+  questionAt,
+  themesOf,
+  themeTitleAt,
+  valueAt,
+} from "../machine/table";
 import { nextToJudge } from "../machine/final";
 import {
   BoardView,
@@ -28,9 +36,6 @@ type Audience = Data.TaggedEnum<{
   Display: {};
 }>;
 const Audience = Data.taggedEnum<Audience>();
-
-/** A game stored before the choice existed had a host. */
-export const isHosted = (table: Table) => table.hosted !== false;
 
 // Only a host who presents judges; without one the creator plays and sees what everyone sees.
 const isHostOf = (table: Table, audience: Audience) =>

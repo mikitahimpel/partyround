@@ -21,9 +21,11 @@ export const Seat = Schema.Struct({
 });
 export type Seat = typeof Seat.Type;
 
+// `Service` is the server answering a game's own request, such as the AI judge's verdict.
 export const Actor = Schema.TaggedUnion({
   Player: { playerId: PlayerId, role: SeatRole },
   Timer: {},
+  Service: {},
 });
 export type Actor = typeof Actor.Type;
 

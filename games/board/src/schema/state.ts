@@ -156,7 +156,12 @@ export const BoardState = Schema.TaggedUnion({
   },
   // A game without a host: the responder types, the game checks, the table votes on a close call.
   Typing: { ...typedAnswer, closesAt: Schema.Number },
-  Checking: { ...typedAnswer, response: Schema.String, requestId: Schema.String },
+  Checking: {
+    ...typedAnswer,
+    response: Schema.String,
+    requestId: Schema.String,
+    closesAt: Schema.Number,
+  },
   Voting: {
     ...typedAnswer,
     response: Schema.String,
@@ -192,8 +197,11 @@ export const BoardState = Schema.TaggedUnion({
     wagers: Wagers,
     responses: Responses,
     verdicts: Schema.Array(Verdict),
-    // A game without a host: the judge's open request, or the answer being voted on.
+    // A game without a host: the judge's open requests and when it stops waiting, the answers
+    // it was unsure of, and the one being voted on.
     requestIds: Schema.optional(Schema.Array(Schema.String)),
+    judgeClosesAt: Schema.optional(Schema.Number),
+    undecided: Schema.optional(Schema.Array(PlayerId)),
     ballot: Schema.optional(FinalBallot),
   },
   GameOver: {
