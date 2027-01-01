@@ -27,6 +27,21 @@ export type Score = typeof Score.Type;
 export const Standing = Schema.Struct({ playerId: PlayerId, points: Schema.Int, rank: Rank });
 export type Standing = typeof Standing.Type;
 
+/** One answer given to the question in play and the points it moved. */
+export const Attempt = Schema.Struct({ playerId: PlayerId, points: Schema.Int });
+export type Attempt = typeof Attempt.Type;
+
+/** A cell once its answer was shown: where it was and who answered it for how much. */
+export const PlayedCell = Schema.Struct({
+  round: RoundNumber,
+  cell: Cell,
+  attempts: Schema.Array(Attempt),
+});
+export type PlayedCell = typeof PlayedCell.Type;
+
+/** Every shown cell of the game, in the order played; absent in games saved before it was kept. */
+const Log = Schema.optional(Schema.Array(PlayedCell));
+
 /** What the game carries from question to question. */
 export const Table = Schema.Struct({
   set: QuestionSet,
@@ -36,16 +51,13 @@ export const Table = Schema.Struct({
   round: RoundNumber,
   played: Schema.Array(Cell),
   chooserId: PlayerId,
+  log: Log,
 });
 export type Table = typeof Table.Type;
 
 /** A player who pressed before the buzzers opened, kept out until `until`. */
 export const Lockout = Schema.Struct({ playerId: PlayerId, until: Schema.Number });
 export type Lockout = typeof Lockout.Type;
-
-/** One answer given to the question in play and the points it moved. */
-export const Attempt = Schema.Struct({ playerId: PlayerId, points: Schema.Int });
-export type Attempt = typeof Attempt.Type;
 
 /** A sealed bid for a "bid" cell; `amount` is null for a pass. */
 export const Bid = Schema.Struct({ playerId: PlayerId, amount: Schema.NullOr(Amount) });
@@ -134,6 +146,7 @@ export const BoardState = Schema.TaggedUnion({
     hostId: PlayerId,
     standings: Schema.Array(Standing),
     final: Schema.NullOr(FinalResult),
+    log: Log,
   },
 });
 export type BoardState = typeof BoardState.Type;

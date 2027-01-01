@@ -1,10 +1,11 @@
 import { Data } from "effect";
 import { valueOf } from "../rules";
-import { summarizeSet } from "../schema/question-set";
+import { summarizeSet, type QuestionSet } from "../schema/question-set";
 import {
   BoardState,
   type Bidding,
   type Cell,
+  type PlayedCell,
   type FinalAnswers,
   type FinalJudging,
   type FinalWagers,
@@ -17,6 +18,7 @@ import {
   type CellIntro,
   type Prompt,
   type PublicBoard,
+  type ReviewCell,
   type Submission,
 } from "./view-schema";
 
@@ -42,12 +44,33 @@ const publicBoard = (table: Table): PublicBoard => ({
   })),
 });
 
+// A log entry names the round it was played in, so its question is looked up in that round.
+const reviewCellOf = (set: QuestionSet, played: PlayedCell): ReviewCell => {
+  const theme = set.rounds[played.round - 1]?.themes[played.cell.theme];
+  const question = theme?.questions[played.cell.row];
+  const image = question?.image === undefined ? {} : { image: question.image };
+  return {
+    round: played.round,
+    theme: theme?.title ?? "",
+    value: valueOf(played.round, played.cell.row),
+    question: question?.question ?? "",
+    ...image,
+    answer: question?.answer ?? "",
+    attempts: played.attempts,
+  };
+};
+
+// Only cells already shown are logged, so the review never holds an answer still in play.
+const reviewOf = (set: QuestionSet, log: ReadonlyArray<PlayedCell> | undefined) =>
+  log === undefined ? {} : { review: log.map((played) => reviewCellOf(set, played)) };
+
 const onBoard = (table: Table) => ({
   language: table.set.locale,
   board: publicBoard(table),
   scores: table.scores,
   hostId: table.hostId,
   chooserId: table.chooserId,
+  ...reviewOf(table.set, table.log),
 });
 
 const introOf = (table: Table, cell: Cell): CellIntro => ({
@@ -165,6 +188,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
     FinalWagers: (wagers) =>
       BoardView.cases.FinalWagers.make({
         language: wagers.table.set.locale,
+        ...reviewOf(wagers.table.set, wagers.table.log),
         scores: wagers.table.scores,
         hostId: wagers.table.hostId,
         intro: { theme: finalOf(wagers.table).theme },
@@ -176,6 +200,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
     FinalAnswers: (answers) =>
       BoardView.cases.FinalAnswers.make({
         language: answers.table.set.locale,
+        ...reviewOf(answers.table.set, answers.table.log),
         scores: answers.table.scores,
         hostId: answers.table.hostId,
         prompt: finalPrompt(answers.table),
@@ -188,6 +213,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
     FinalJudging: (judging) =>
       BoardView.cases.FinalJudging.make({
         language: judging.table.set.locale,
+        ...reviewOf(judging.table.set, judging.table.log),
         scores: judging.table.scores,
         hostId: judging.table.hostId,
         prompt: finalPrompt(judging.table),
@@ -203,6 +229,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         hostId: over.hostId,
         standings: over.standings,
         final: over.final,
+        ...reviewOf(over.set, over.log),
       }),
   });
 

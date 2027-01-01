@@ -62,6 +62,21 @@ export const Submission = Schema.Struct({
 });
 export type Submission = typeof Submission.Type;
 
+/** A cell already shown, as anyone may look back at it: the question, its answer, who tried. */
+export const ReviewCell = Schema.Struct({
+  round: RoundNumber,
+  theme: Schema.String,
+  value: Schema.Int,
+  question: Schema.String,
+  image: Schema.optional(ImageRef),
+  answer: Schema.String,
+  attempts: Schema.Array(Attempt),
+});
+export type ReviewCell = typeof ReviewCell.Type;
+
+// Every cell shown so far in the game, in the order played.
+const review = { review: Schema.optional(Schema.Array(ReviewCell)) };
+
 const Scores = Schema.Array(Score);
 const Attempts = Schema.Array(Attempt);
 const Lockouts = Schema.Array(Lockout);
@@ -77,6 +92,7 @@ const onBoard = {
   scores: Scores,
   hostId: PlayerId,
   chooserId: PlayerId,
+  ...review,
 };
 
 // `answer` is present only in the host's view until the question is revealed.
@@ -127,6 +143,7 @@ export const BoardView = Schema.TaggedUnion({
   },
   FinalWagers: {
     ...spoken,
+    ...review,
     scores: Scores,
     hostId: PlayerId,
     intro: FinalIntro,
@@ -137,6 +154,7 @@ export const BoardView = Schema.TaggedUnion({
   },
   FinalAnswers: {
     ...spoken,
+    ...review,
     scores: Scores,
     hostId: PlayerId,
     prompt: FinalPrompt,
@@ -148,6 +166,7 @@ export const BoardView = Schema.TaggedUnion({
   },
   FinalJudging: {
     ...spoken,
+    ...review,
     scores: Scores,
     hostId: PlayerId,
     prompt: FinalPrompt,
@@ -163,6 +182,7 @@ export const BoardView = Schema.TaggedUnion({
     hostId: PlayerId,
     standings: Schema.Array(Standing),
     final: Schema.NullOr(FinalResult),
+    ...review,
   },
 });
 export type BoardView = typeof BoardView.Type;

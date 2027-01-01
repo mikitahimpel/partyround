@@ -42,7 +42,13 @@ export const endGame = (
 ): BoardTransition => {
   const standings = rankStandings(table.scores);
   return step(
-    BoardState.cases.GameOver.make({ set: table.set, hostId: table.hostId, standings, final }),
+    BoardState.cases.GameOver.make({
+      set: table.set,
+      hostId: table.hostId,
+      standings,
+      final,
+      ...(table.log === undefined ? {} : { log: table.log }),
+    }),
     [...events, BoardEvent.cases.GameEnded.make({ standings })],
   );
 };

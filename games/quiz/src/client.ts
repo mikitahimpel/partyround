@@ -4,6 +4,12 @@ import { boardColumns, currentStage, pointsOf, sideOf, stageOf, stageQuestions }
 import { Quiz } from "./definition";
 import type { Earlier } from "./schema";
 import { revealModelOf, type RevealModel } from "./reveal-model";
+import {
+  reviewEntriesOf,
+  roundResultsOf,
+  type ReviewEntry,
+  type RoundResult,
+} from "./review-model";
 import type { BoardView, QuizView } from "./view";
 
 export interface PlayerScore {
@@ -64,6 +70,10 @@ export interface QuizModel {
   readonly board: BoardModel | undefined;
   /** The answer to the question just closed, while it is shown; undefined otherwise. */
   readonly reveal: RevealModel | undefined;
+  /** Every question already shown in this game, the latest first. */
+  readonly history: ReadonlyArray<ReviewEntry>;
+  /** The results of every round already over, the latest first. */
+  readonly roundResults: ReadonlyArray<RoundResult>;
 }
 
 const byPosition = (left: PublicQuizQuestion, right: PublicQuizQuestion) =>
@@ -173,6 +183,9 @@ const boardOf = (
   };
 };
 
+// A round is over once its results are up, and stays over while the next one plans and plays.
+const lastRoundOver = (view: QuizView) => (view._tag === "RoundOver" ? view.round : view.round - 1);
+
 export const projectQuizClient = (view: QuizView, context: ClientContext): QuizModel => {
   const questions = view._tag === "Planning" ? [] : [...view.questions].sort(byPosition);
   const answers = view._tag === "Planning" ? [] : view.answers;
@@ -184,6 +197,7 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
   const totalCount = (view.earlier?.questions ?? 0) + questions.length;
   const score = (id: string) => scoreOf(answers, context.seats, totalCount, view.earlier, id);
   const scores = seated.map(score);
+  const review = view.review ?? [];
   return {
     phase: view._tag,
     round: view.round,
@@ -202,6 +216,8 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
       view._tag === "Revealed" && currentQuestion !== undefined
         ? revealModelOf(view.reveal, currentQuestion, view.teams, answers, context)
         : undefined,
+    history: reviewEntriesOf(review, view.teams, context),
+    roundResults: roundResultsOf(review, view.teams, context, lastRoundOver(view)),
   };
 };
 
