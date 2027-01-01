@@ -75,6 +75,24 @@ export const boardSetup = modelFor(setup, HOST);
 export const boardSetupGuest = modelFor(setup, BOARD_PLAYER);
 export const boardPicking = modelFor(picking, chooser);
 export const boardPickingHost = modelFor(scored, HOST);
+// The longest theme names a real board has (40 characters), so the grid shows how it carries
+// them: whole in a phone's rows, three lines in a wider screen's columns.
+const LONG_THEMES = [
+  "История Нового времени и великих открытий",
+  "Кино и сериалы девяностых и нулевых годов",
+  "Кухни народов мира: от Японии до Перу",
+  "Слова, которые мы произносим неправильно",
+  "Спорт",
+];
+const withLongThemes = (model: BoardModel): BoardModel => {
+  if (model._tag !== "Picking") return model;
+  const themes = model.grid.themes.map((theme, index) => ({
+    ...theme,
+    title: LONG_THEMES[index] ?? theme.title,
+  }));
+  return { ...model, grid: { ...model.grid, themes } };
+};
+export const boardPickingLongThemes = withLongThemes(boardPickingHost);
 export const boardPickingSecondRound = modelFor(secondRound, BOARD_PLAYER);
 export const boardReading = modelFor(reading, BOARD_PLAYER);
 export const boardReadingHost = modelFor(reading, HOST);
