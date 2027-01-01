@@ -228,15 +228,20 @@
   /* The name as a button keeps the heading's look; the text, not the button, takes the
      ellipsis, so the focus ring (drawn inside) is never cut. It opens the room's sheet. */
   .room-band__name:has(.room-band__name-button) {
+    display: flex;
+    min-width: 0;
     overflow: visible;
   }
 
   .room-band__name-button {
     --focus-ring-offset: var(--focus-ring-inset);
     display: inline-flex;
+    flex: 0 1 auto;
     align-items: center;
     gap: var(--space-1);
-    max-width: 100%;
+    /* Its plate reaches past the text's edge by its padding, so it may be that much wider. */
+    min-width: 0;
+    max-width: calc(100% + 2 * var(--space-1_5));
     margin-inline: calc(-1 * var(--space-1_5));
     padding: 0 var(--space-1_5);
     border: 0;
@@ -331,9 +336,11 @@
       line-height: var(--space-4);
     }
 
+    /* The name and the game take the text column's whole width: the name shortens only when
+       it doesn't fit beside the controls. */
     .room-band__text {
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
       row-gap: 0;
     }
 
