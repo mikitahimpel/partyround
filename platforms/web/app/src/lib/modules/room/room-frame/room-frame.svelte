@@ -78,16 +78,20 @@
     min-width: 0;
   }
 
-  /* A phone's room is the room's bar alone at the top: it docks at the screen's top, under the
-     status bar's safe area, on the page's colour. */
+  /* A phone's room is the room's bar alone at the top, fixed to the window (a sticky bar
+     jumped in iPhone web views while their toolbars collapsed): the safe area is its own padding,
+     on the page's colour, and the page starts below it. */
   @media (max-width: 639px) {
     .room-page {
       gap: var(--space-3);
+      padding-top: calc(var(--room-bar-height) + var(--safe-top) + var(--space-3));
     }
 
     .room-page__band {
+      position: fixed;
       top: 0;
-      margin-inline: calc(-1 * var(--page-gutter));
+      right: 0;
+      left: 0;
       padding: var(--safe-top) var(--page-gutter) 0;
       background: var(--color-background);
     }

@@ -126,4 +126,12 @@
   .app-main {
     min-width: 0;
   }
+
+  /* A phone's room hides the app's bar (header.svelte), so the page keeps no room for it; the
+     room's own fixed bar takes the top instead. */
+  @media (max-width: 639px) {
+    .app-shell:has(:global(.room-page)) {
+      padding-top: 0;
+    }
+  }
 </style>
