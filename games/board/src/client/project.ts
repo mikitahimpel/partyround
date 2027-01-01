@@ -1,6 +1,7 @@
 import { Array as Arr, Order } from "effect";
 import { defineClient, findSeat, type ClientContext } from "@partyround/game-sdk";
 import { Board } from "../definition";
+import { asAnsweringView } from "../view/project";
 import type { Attempt, Lockout, Score, Verdict } from "../schema/state";
 import {
   BoardView,
@@ -258,6 +259,9 @@ export const projectBoard = (view: BoardView, context: ClientContext): BoardMode
     Reading: (question) => questionModel(context, question),
     Buzzing: (question) => questionModel(context, question),
     Answering: (question) => questionModel(context, question),
+    Typing: (question) => questionModel(context, asAnsweringView(question)),
+    Checking: (question) => questionModel(context, asAnsweringView(question)),
+    Voting: (question) => questionModel(context, asAnsweringView(question)),
     Unanswered: (question) => questionModel(context, question),
     Revealed: (question) => questionModel(context, question),
     FinalWagers: (wagers) => {

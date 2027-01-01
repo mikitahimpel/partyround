@@ -10,7 +10,7 @@ const scoresOf = (view: BoardView): ReadonlyArray<Score> => {
 
 /** Who holds the turn: the player answering, or else the player in control of the board. */
 const turnOf = (view: BoardView): string | null => {
-  if (view._tag === "Answering") return view.responderId;
+  if ("responderId" in view) return view.responderId;
   return "chooserId" in view ? view.chooserId : null;
 };
 
@@ -27,6 +27,9 @@ const doneOf = (view: BoardView): ReadonlyArray<string> =>
     Reading: () => [],
     Buzzing: () => [],
     Answering: () => [],
+    Typing: () => [],
+    Checking: () => [],
+    Voting: ({ voted }) => voted,
     Unanswered: () => [],
     Revealed: () => [],
     GameOver: () => [],

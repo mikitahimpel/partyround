@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { PlayerId } from "@partyround/game-sdk";
 import { SetSummary, Special } from "./question-set";
-import { Cell, RoundNumber, Standing } from "./state";
+import { Cell, HostMode, RoundNumber, Standing, VerdictSource } from "./state";
 
 // Events reach every player, so none carries an answer, a bid or a wager before it is public.
 export const BoardEvent = Schema.TaggedUnion({
@@ -24,5 +24,16 @@ export const BoardEvent = Schema.TaggedUnion({
   FinalJudged: { playerId: PlayerId, correct: Schema.Boolean, points: Schema.Int },
   GameEnded: { standings: Schema.Array(Standing) },
   GameReset: {},
+  // A game without a host.
+  HostChosen: { host: HostMode },
+  AnswerSubmitted: { playerId: PlayerId, response: Schema.String },
+  AnswerChecked: {
+    playerId: PlayerId,
+    correct: Schema.Boolean,
+    by: VerdictSource,
+    points: Schema.Int,
+  },
+  VoteOpened: { playerId: PlayerId, voters: Schema.Array(PlayerId), closesAt: Schema.Number },
+  VoteCast: { playerId: PlayerId },
 });
 export type BoardEvent = typeof BoardEvent.Type;

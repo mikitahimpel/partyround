@@ -14,16 +14,24 @@ import {
 } from "./rules";
 import { BoardAction } from "./schema/action";
 import { QuestionSet, QuestionSetInput, sizeOfSet } from "./schema/question-set";
+import { HostMode } from "./schema/state";
 
 export const BoardPackContent = Schema.Struct({ set: QuestionSet });
 export const BoardPackInput = Schema.Struct({ set: QuestionSetInput });
 export type BoardPackContent = typeof BoardPackContent.Type;
 
-export const BoardRoundSettings = Schema.Struct({});
+// Who judges this round: a person (the default) or nobody (docs/board-hostless.md).
+export const BoardRoundSettings = Schema.Struct({ host: Schema.optional(HostMode) });
 export type BoardRoundSettings = typeof BoardRoundSettings.Type;
 
-export const toConfigure = (content: BoardPackContent): ReadonlyArray<BoardAction> => [
-  BoardAction.cases.PickSet.make({ set: content.set }),
+export const toConfigure = (
+  content: BoardPackContent,
+  settings: BoardRoundSettings = {},
+): ReadonlyArray<BoardAction> => [
+  BoardAction.cases.PickSet.make({
+    set: content.set,
+    ...(settings.host === undefined ? {} : { host: settings.host }),
+  }),
 ];
 
 /** How many questions a pack holds, the final included. */

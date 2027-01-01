@@ -12,7 +12,7 @@ import type { BoardState } from "../schema/state";
 import { answerFinal, finalAnswersClosed, judgeFinal, wager, wagersClosed } from "./final";
 import { continueGame, endRound, mayPick, pickCell } from "./picking";
 import { buzz, buzzersOpen, buzzWindowClosed, judge, pressEarly, reveal } from "./question";
-import { begin, pickSet, playAgain } from "./setup";
+import { begin, pickSet, playAgain, setHost } from "./setup";
 import { bidsClosed, gift, passBid, placeBid } from "./specials";
 import type { BoardTransition } from "./table";
 
@@ -70,6 +70,8 @@ const revealAny = (state: BoardState): BoardTransition => {
   return reject("WrongPhase", "There is no question to reveal");
 };
 
+const notYet: BoardTransition = reject("WrongPhase", "A game without a host is not playable yet");
+
 export const transition = (
   state: BoardState,
   intent: Intent<BoardAction>,
@@ -77,7 +79,9 @@ export const transition = (
 ): BoardTransition => {
   const { actor } = intent;
   return Match.valueTags(intent.action, {
-    PickSet: ({ set }) => asHost(actor, () => inPhase(state, "Setup", (s) => pickSet(s, set))),
+    PickSet: ({ set, host }) =>
+      asHost(actor, () => inPhase(state, "Setup", (s) => pickSet(s, set, host))),
+    SetHost: ({ host }) => asHost(actor, () => inPhase(state, "Setup", (s) => setHost(s, host))),
     Begin: () =>
       asHost(actor, (hostId) => inPhase(state, "Setup", (s) => begin(s, hostId, context))),
     PickCell: (cell) =>
@@ -122,5 +126,13 @@ export const transition = (
       asClock(actor, () => inPhase(state, "FinalWagers", (s) => wagersClosed(s, at, context))),
     FinalAnswersClosed: ({ at }) =>
       asClock(actor, () => inPhase(state, "FinalAnswers", (s) => finalAnswersClosed(s, at))),
+    // A game without a host plays these; its engine lands next (docs/board-hostless.md).
+    SubmitAnswer: () => notYet,
+    Vote: () => notYet,
+    JudgeAnswered: () => notYet,
+    AnswerClosed: () => notYet,
+    JudgeTimedOut: () => notYet,
+    VotesClosed: () => notYet,
+    RevealHeld: () => notYet,
   });
 };

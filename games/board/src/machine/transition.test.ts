@@ -23,6 +23,9 @@ import {
   reading,
   revealed,
   setup,
+  typing,
+  checking,
+  voting,
   unanswered,
 } from "../fixtures.test-support";
 
@@ -37,6 +40,9 @@ const phases: Record<Phase, () => BoardState> = {
   Reading: () => reading(),
   Buzzing: () => buzzing(),
   Answering: () => answering(),
+  Typing: () => typing(),
+  Checking: () => checking(),
+  Voting: () => voting(),
   Unanswered: unanswered,
   Revealed: revealed,
   FinalWagers: finalWagers,
@@ -51,6 +57,7 @@ const { cases } = BoardAction;
 // the state at hand below, so only the phase decides the outcome.
 const actions: Record<ActionTag, { readonly by: string; readonly action: BoardAction }> = {
   PickSet: { by: HOST, action: cases.PickSet.make({ set: builtInSet("ru") }) },
+  SetHost: { by: HOST, action: act.setHost("none") },
   Begin: { by: HOST, action: act.begin },
   PickCell: { by: HOST, action: act.pick({ theme: 4, row: 4 }) },
   Gift: { by: HOST, action: act.gift("cleo") },
@@ -70,6 +77,13 @@ const actions: Record<ActionTag, { readonly by: string; readonly action: BoardAc
   BidsClosed: { by: "clock", action: cases.BidsClosed.make({ at: 0 }) },
   WagersClosed: { by: "clock", action: cases.WagersClosed.make({ at: 0 }) },
   FinalAnswersClosed: { by: "clock", action: cases.FinalAnswersClosed.make({ at: 0 }) },
+  SubmitAnswer: { by: "cleo", action: act.submit("Fridge") },
+  Vote: { by: "ben", action: act.vote(true) },
+  JudgeAnswered: { by: "clock", action: act.judged("check-1", "yes") },
+  AnswerClosed: { by: "clock", action: cases.AnswerClosed.make({ at: 0 }) },
+  JudgeTimedOut: { by: "clock", action: cases.JudgeTimedOut.make({ at: 0 }) },
+  VotesClosed: { by: "clock", action: cases.VotesClosed.make({ at: 0 }) },
+  RevealHeld: { by: "clock", action: cases.RevealHeld.make({ at: 0 }) },
 };
 
 const deadlineOf = (state: BoardState): number => {
@@ -85,6 +99,7 @@ const withDeadline = (action: BoardAction, state: BoardState): BoardAction =>
 // Reveal skips a question that is being read, is open to the buzzers, or ran out of time.
 const acceptedIn: Record<ActionTag, ReadonlyArray<Phase>> = {
   PickSet: ["Setup"],
+  SetHost: ["Setup"],
   Begin: ["Setup"],
   PickCell: ["Picking"],
   Gift: ["Gifting"],
@@ -104,6 +119,14 @@ const acceptedIn: Record<ActionTag, ReadonlyArray<Phase>> = {
   BidsClosed: ["Bidding"],
   WagersClosed: ["FinalWagers"],
   FinalAnswersClosed: ["FinalAnswers"],
+  // A game without a host: accepted once its engine lands.
+  SubmitAnswer: [],
+  Vote: [],
+  JudgeAnswered: [],
+  AnswerClosed: [],
+  JudgeTimedOut: [],
+  VotesClosed: [],
+  RevealHeld: [],
 };
 
 const pairs = (Object.keys(phases) as Array<Phase>).flatMap((phase) =>

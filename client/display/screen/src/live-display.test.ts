@@ -32,7 +32,10 @@ const room = {
   coverImageUrl: null,
   settings: {},
 } as unknown as Room;
-const choosing = BoardView.cases.Setup.make({ set: summarizeSet(builtInSet("en")) });
+const choosing = BoardView.cases.Setup.make({
+  set: summarizeSet(builtInSet("en")),
+  host: "person",
+});
 
 const screenWith = (initialValues: Iterable<readonly [never, unknown]>) => {
   const registry = AtomRegistry.make({ initialValues });

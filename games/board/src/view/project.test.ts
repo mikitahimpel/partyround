@@ -20,6 +20,10 @@ import {
   reading,
   revealed,
   unanswered,
+  typing,
+  checking,
+  voting,
+  setup,
 } from "../fixtures.test-support";
 
 const SET = builtInSet("en");
@@ -114,5 +118,36 @@ describe("Board projections", () => {
   it("shows every final answer and the right one when the game is over", () => {
     const view = Board.projectDisplay(gameOver());
     expect(view).toMatchObject({ _tag: "GameOver", final: { answer: FINAL_ANSWER } });
+  });
+});
+
+describe("A game without a host", () => {
+  const [ana = "", ben = "", cleo = ""] = CONTESTANTS;
+
+  it("shows the creator no answer while a typed answer is open", () => {
+    const view = Board.projectPlayer(typing(ana), HOST);
+    expect(view).toMatchObject({ _tag: "Typing", hosted: false, responderId: ana });
+    expect(JSON.stringify(view)).not.toContain(PLAIN_ANSWER);
+  });
+
+  it("shows everyone the response once it is sent", () => {
+    expect(Board.projectDisplay(checking(ana))).toMatchObject({
+      _tag: "Checking",
+      response: "Fridge",
+    });
+  });
+
+  it("gives the voters the right answer, and the responder and the TV only the count", () => {
+    const state = voting(ana);
+    expect(Board.projectPlayer(state, ben)).toMatchObject({ answer: PLAIN_ANSWER });
+    expect(Board.projectPlayer(state, cleo)).toMatchObject({ voted: [] });
+    expect(Board.projectPlayer(state, ana)).not.toHaveProperty("answer");
+    expect(Board.projectDisplay(state)).not.toHaveProperty("answer");
+  });
+
+  it("names who judges on the setup screen", () => {
+    expect(Board.projectPlayer(setup(), HOST)).toMatchObject({ _tag: "Setup", host: "person" });
+    const chosen = applyOk(setup(), HOST, act.setHost("none"));
+    expect(Board.projectPlayer(chosen, HOST)).toMatchObject({ _tag: "Setup", host: "none" });
   });
 });

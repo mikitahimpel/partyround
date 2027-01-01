@@ -5,10 +5,13 @@ import {
   BoardState,
   type Bidding,
   type Cell,
+  type Checking,
   type FinalAnswers,
   type FinalJudging,
   type FinalWagers,
   type Table,
+  type Typing,
+  type Voting,
 } from "../schema/state";
 import { finalOf, isPlayed, questionAt, themesOf, themeTitleAt, valueAt } from "../machine/table";
 import { nextToJudge } from "../machine/final";
@@ -26,8 +29,12 @@ type Audience = Data.TaggedEnum<{
 }>;
 const Audience = Data.taggedEnum<Audience>();
 
+/** A game stored before the choice existed had a host. */
+export const isHosted = (table: Table) => table.hosted !== false;
+
+// Only a host who presents judges; without one the creator plays and sees what everyone sees.
 const isHostOf = (table: Table, audience: Audience) =>
-  audience._tag === "Player" && audience.playerId === table.hostId;
+  isHosted(table) && audience._tag === "Player" && audience.playerId === table.hostId;
 
 const viewerId = (audience: Audience) => (audience._tag === "Player" ? audience.playerId : null);
 
@@ -47,8 +54,26 @@ const onBoard = (table: Table) => ({
   board: publicBoard(table),
   scores: table.scores,
   hostId: table.hostId,
+  hosted: isHosted(table),
   chooserId: table.chooserId,
 });
+
+const typedAnswerOf = (state: Typing | Checking | Voting) => ({
+  ...onBoard(state.table),
+  prompt: promptOf(state.table, state.cell),
+  responderId: state.responderId,
+  stake: state.stake,
+  solo: state.solo,
+  attempts: state.attempts,
+});
+
+const isVoter = (voters: ReadonlyArray<string>, audience: Audience) => {
+  const playerId = viewerId(audience);
+  return playerId !== null && voters.includes(playerId);
+};
+
+const voterAnswer = (state: Voting, audience: Audience) =>
+  isVoter(state.voters, audience) ? { answer: answerOf(state.table, state.cell) } : {};
 
 const introOf = (table: Table, cell: Cell): CellIntro => ({
   cell,
@@ -100,6 +125,25 @@ const ownSubmission = (state: FinalWagers | FinalAnswers | FinalJudging, audienc
   return sent ? { own: submissionOf(state, playerId) } : {};
 };
 
+const finalBallotOf = (state: FinalJudging, audience: Audience) => {
+  const ballot = state.ballot;
+  if (ballot === undefined) return {};
+  const answer = isVoter(ballot.voters, audience) ? { answer: finalOf(state.table).answer } : {};
+  return {
+    ballot: {
+      playerId: ballot.playerId,
+      response: ballot.response,
+      voters: ballot.voters,
+      voted: ballot.votes.map((vote) => vote.playerId),
+      closesAt: ballot.closesAt,
+      ...answer,
+    },
+  };
+};
+
+const finalChecking = (state: FinalJudging) =>
+  state.requestIds === undefined || state.requestIds.length === 0 ? {} : { checking: true };
+
 const upcomingFor = (state: FinalJudging, audience: Audience) => {
   const next = nextToJudge(state);
   if (next === undefined || !isHostOf(state.table, audience)) return {};
@@ -108,7 +152,8 @@ const upcomingFor = (state: FinalJudging, audience: Audience) => {
 
 const project = (state: BoardState, audience: Audience): BoardView =>
   BoardState.match(state, {
-    Setup: ({ set }) => BoardView.cases.Setup.make({ set: summarizeSet(set) }),
+    Setup: ({ set, host }) =>
+      BoardView.cases.Setup.make({ set: summarizeSet(set), host: host ?? "person" }),
     Picking: ({ table }) => BoardView.cases.Picking.make(onBoard(table)),
     Gifting: ({ table, cell }) =>
       BoardView.cases.Gifting.make({ ...onBoard(table), intro: introOf(table, cell) }),
@@ -147,6 +192,19 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         attempts,
         ...hostAnswer(table, cell, audience),
       }),
+    Typing: (typing) =>
+      BoardView.cases.Typing.make({ ...typedAnswerOf(typing), closesAt: typing.closesAt }),
+    Checking: (checking) =>
+      BoardView.cases.Checking.make({ ...typedAnswerOf(checking), response: checking.response }),
+    Voting: (voting) =>
+      BoardView.cases.Voting.make({
+        ...typedAnswerOf(voting),
+        response: voting.response,
+        voters: voting.voters,
+        voted: voting.votes.map((vote) => vote.playerId),
+        closesAt: voting.closesAt,
+        ...voterAnswer(voting, audience),
+      }),
     Unanswered: ({ table, cell, attempts }) =>
       BoardView.cases.Unanswered.make({
         ...onBoard(table),
@@ -154,18 +212,21 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         attempts,
         ...hostAnswer(table, cell, audience),
       }),
-    Revealed: ({ table, cell, attempts }) =>
+    Revealed: ({ table, cell, attempts, verdict, holdsUntil }) =>
       BoardView.cases.Revealed.make({
         ...onBoard(table),
         prompt: promptOf(table, cell),
         answer: answerOf(table, cell),
         attempts,
+        ...(verdict === undefined ? {} : { verdict }),
+        ...(holdsUntil === undefined ? {} : { holdsUntil }),
       }),
     FinalWagers: (wagers) =>
       BoardView.cases.FinalWagers.make({
         language: wagers.table.set.locale,
         scores: wagers.table.scores,
         hostId: wagers.table.hostId,
+        hosted: isHosted(wagers.table),
         intro: { theme: finalOf(wagers.table).theme },
         finalists: wagers.finalists,
         wagered: wagers.wagers.map((entry) => entry.playerId),
@@ -177,6 +238,7 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         language: answers.table.set.locale,
         scores: answers.table.scores,
         hostId: answers.table.hostId,
+        hosted: isHosted(answers.table),
         prompt: finalPrompt(answers.table),
         finalists: answers.finalists,
         answered: answers.responses.map((entry) => entry.playerId),
@@ -189,9 +251,12 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         language: judging.table.set.locale,
         scores: judging.table.scores,
         hostId: judging.table.hostId,
+        hosted: isHosted(judging.table),
         prompt: finalPrompt(judging.table),
         finalists: judging.finalists,
         verdicts: judging.verdicts,
+        ...finalChecking(judging),
+        ...finalBallotOf(judging, audience),
         ...upcomingFor(judging, audience),
         ...ownSubmission(judging, audience),
         ...finalHostAnswer(judging.table, audience),
@@ -203,6 +268,27 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         standings: over.standings,
         final: over.final,
       }),
+  });
+
+type TypedAnswerView = Extract<BoardView, { readonly _tag: "Typing" | "Checking" | "Voting" }>;
+
+/**
+ * A typed-answer moment drawn as the spoken one: someone is answering for a stake. The phone and
+ * the TV use it until they draw typing, checking and voting as their own moments.
+ */
+export const asAnsweringView = (view: TypedAnswerView) =>
+  BoardView.cases.Answering.make({
+    language: view.language,
+    board: view.board,
+    scores: view.scores,
+    hostId: view.hostId,
+    hosted: view.hosted,
+    chooserId: view.chooserId,
+    prompt: view.prompt,
+    responderId: view.responderId,
+    stake: view.stake,
+    solo: view.solo,
+    attempts: view.attempts,
   });
 
 export const projectPlayer = (state: BoardState, playerId: string): BoardView =>

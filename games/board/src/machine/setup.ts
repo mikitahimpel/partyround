@@ -4,7 +4,7 @@ import { builtInSet } from "../sets";
 import type { BoardConfig } from "../schema/config";
 import { BoardEvent } from "../schema/event";
 import { summarizeSet, type QuestionSet } from "../schema/question-set";
-import { BoardState, type GameOver, type Setup, type Table } from "../schema/state";
+import { BoardState, type GameOver, type HostMode, type Setup, type Table } from "../schema/state";
 import { offerBoard } from "./picking";
 import { zeroScores, type BoardTransition } from "./table";
 
@@ -17,9 +17,15 @@ export const initialState = (config: BoardConfig): BoardState =>
     set: builtInSet(config.locale ?? config.language ?? DEFAULT_LOCALE),
   });
 
-export const pickSet = (state: Setup, set: QuestionSet): BoardTransition =>
-  step(BoardState.cases.Setup.make({ ...state, set }), [
+// A pack's round settings may say who judges; otherwise the choice made so far stands.
+export const pickSet = (state: Setup, set: QuestionSet, host?: HostMode): BoardTransition =>
+  step(BoardState.cases.Setup.make({ ...state, set, ...(host === undefined ? {} : { host }) }), [
     BoardEvent.cases.SetPicked.make({ set: summarizeSet(set) }),
+  ]);
+
+export const setHost = (state: Setup, host: HostMode): BoardTransition =>
+  step(BoardState.cases.Setup.make({ ...state, host }), [
+    BoardEvent.cases.HostChosen.make({ host }),
   ]);
 
 const rejectContestantCount = (contestants: ReadonlyArray<string>) => {
