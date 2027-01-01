@@ -14,3 +14,6 @@ export { default as RoomCreateScreen } from "./room-create-screen.svelte";
 export { createModes, type CreateMode } from "./room-create-form/create-modes";
 export { roomCapacityLabel } from "./room-create-form/seat-bounds";
 export { default as RoomMenuSheet } from "./room-frame/room-menu-sheet.svelte";
+export { default as RoomTopics } from "./room-topics/room-topics.svelte";
+export { default as RoomTopicsCard } from "./room-topics/room-topics-card.svelte";
+export { default as RoomTopicsSwitch } from "./room-topics/room-topics-switch.svelte";

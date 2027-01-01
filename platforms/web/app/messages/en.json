@@ -1602,5 +1602,13 @@
   "ready_packs_play": "Play",
   "ready_packs_preview_subtitle": "{size} · answers stay hidden until you open one",
   "game_quiz_planning_ai_title": "Or make one with AI",
-  "game_quiz_planning_ai_description": "Name a theme for quick questions, or talk it through in the chat."
+  "game_quiz_planning_ai_description": "Name a theme for quick questions, or talk it through in the chat.",
+  "room_topics_title": "Topics from players",
+  "room_topics_description": "Suggest a topic for the next quiz and like the ones you want.",
+  "room_topics_like": "Like “{topic}”",
+  "room_topics_placeholder": "Suggest a topic",
+  "room_topics_send": "Suggest",
+  "room_topics_enough": "You've suggested three topics. Like the others' ones.",
+  "room_topics_switch": "Players suggest topics",
+  "room_topics_suggested": "Suggested by players"
 }

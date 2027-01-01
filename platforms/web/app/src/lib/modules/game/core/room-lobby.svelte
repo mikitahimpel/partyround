@@ -19,7 +19,13 @@
   import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display/host";
   import { NextGameDialog } from "$lib/modules/library";
-  import { canShareInvite, copyInvite, roomKeyOf, shareInvite } from "$lib/modules/room";
+  import {
+    canShareInvite,
+    copyInvite,
+    roomKeyOf,
+    RoomTopics,
+    shareInvite,
+  } from "$lib/modules/room";
   import * as m from "$lib/paraglide/messages";
   import LobbyPhase from "./lobby-phase.svelte";
 
@@ -46,6 +52,7 @@
   const pushedPack = $derived(
     room ? fromAtom(loadedPackFor(room.mode)(roomKeyOf(room, credentials.current))) : null,
   );
+  const roomKey = $derived(room ? roomKeyOf(room, credentials.current) : null);
   const copied = fromAtom(copiedAtom(`invite:${code}`));
   const copiedNotice = useAtomAction(copiedNoticeAtom(`invite:${code}`));
 
@@ -111,5 +118,13 @@
   {/snippet}
   {#snippet setupAction()}
     {#if room}<NextGameDialog {room} />{/if}
+  {/snippet}
+  {#snippet extra()}
+    <!-- The host meets the players' topics in the New quiz sheet, not here. -->
+    {#if room && roomKey && !view.isHost}
+      {#key `${room.mode}:${roomKey.roomCode}:${roomKey.playerId}`}
+        <RoomTopics mode={room.mode} {roomKey} />
+      {/key}
+    {/if}
   {/snippet}
 </LobbyPhase>
