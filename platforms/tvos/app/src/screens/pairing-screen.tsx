@@ -2,8 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   clockLabel,
   Eyebrow,
-  faceSizeIn,
-  fitCodeOnFace,
+  Material,
+  nativeTokens,
   Prop,
   QrCode,
   secondsUntil,
@@ -14,7 +14,6 @@ import {
   TV_QR_SIZE,
 } from "@partyround/tvos-ui";
 import { AsyncResult } from "effect/reactivity";
-import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
@@ -23,17 +22,15 @@ import { useTvCopy } from "../i18n/use-tv-copy.ts";
 import { Brand } from "../room/room-header.tsx";
 import { ScreenFrame } from "../ui/screen-frame.tsx";
 
-const CODE_PROP = "invite-code-tile";
-// Half of the 1740 pt between the 90 pt safe-area sides, less half the gap between the columns.
-const CODE_PROP_BOX: Size = { width: 840, height: 610 };
+// A phone beside a TV: the picture says "pair me", and it carries no code a guest could misread.
+const SCENE_PROP = "phone-tv";
+const SCENE_BOX: Size = { width: 560, height: 400 };
+const SIDE_WIDTH = 700;
 const COLUMN_GAP = 60;
-// The design's size for a short code; longer ones shrink to stay inside the board's face.
-const CODE_FONT_SIZE = 150;
-// Wide tracking keeps similar glyphs (8/B, 0/O) apart when read from the sofa.
-const CODE_TRACKING = 8;
-// The address is the one thing to type on the phone, so it reads as large as a title.
-const ADDRESS_FONT_SIZE = 56;
-const STEP_NUMBER_WIDTH = 56;
+// The screen's code reads as a label, not the room-code display face: a guest must not take it
+// for the code to join the game with.
+const CODE_FONT_SIZE = 64;
+const CODE_TRACKING = 6;
 
 type PairingScreenProps = {
   readonly code: string;
@@ -41,97 +38,57 @@ type PairingScreenProps = {
   readonly expiresAt: number;
 };
 
-const CODE_FACE = faceSizeIn(CODE_PROP, CODE_PROP_BOX) ?? { width: 0, height: 0 };
+/** The host's way in, and the main thing on screen: the QR their phone's camera opens. */
+function HostScan({ pairUrl }: { readonly pairUrl: string }) {
+  const copy = useTvCopy().pairing;
+  return (
+    <View style={styles.scanColumn}>
+      <Eyebrow label={copy.eyebrow} dot={stageColors.live} />
+      <StageText role="headline" numberOfLines={2}>
+        {copy.headline}
+      </StageText>
+      <StageText role="lead" color={stageColors.textMuted}>
+        {copy.scanDetail(hostOf(pairUrl))}
+      </StageText>
+      <QrCode value={pairUrl} size={TV_QR_SIZE} />
+    </View>
+  );
+}
 
-// Sized from the measured face, so any code keeps even room around it on the board.
-const codeStyle = (code: string) => {
-  const size = fitCodeOnFace({
-    code,
-    face: CODE_FACE,
-    size: CODE_FONT_SIZE,
-    tracking: CODE_TRACKING,
-  });
-  return {
-    fontSize: size,
-    lineHeight: size,
-    fontWeight: "700",
-    letterSpacing: CODE_TRACKING,
-    // Tracking also follows the last glyph; the same space before the first keeps it centred.
-    paddingLeft: CODE_TRACKING,
-  } as const;
+type ScreenCodeProps = {
+  readonly code: string;
+  readonly host: string;
+  readonly expiresIn: string;
 };
 
-function Step({ number, children }: { readonly number: number; readonly children: ReactNode }) {
+/** The screen's code, small and marked as the host's, for a phone without a camera. */
+function ScreenCode({ code, host, expiresIn }: ScreenCodeProps) {
+  const copy = useTvCopy().pairing;
   return (
-    <View style={styles.step}>
-      <StageText role="label" color={stageColors.coral} style={styles.stepNumber}>
-        {number}
+    <Material
+      name="surface"
+      radius={nativeTokens.radius.surface}
+      fill={stageColors.cardRaised}
+      contentStyle={styles.codePanel}
+    >
+      <Eyebrow label={copy.codeTitle} dot={stageColors.textFaint} />
+      <StageText role="lead">{copy.codeNote}</StageText>
+      <StageText role="label" mono numberOfLines={1} style={styles.code}>
+        {code}
       </StageText>
-      <View style={styles.stepText}>{children}</View>
-    </View>
-  );
-}
-
-function Steps({ pairUrl }: { readonly pairUrl: string }) {
-  const copy = useTvCopy().pairing;
-  return (
-    <View style={styles.steps}>
-      <Step number={1}>
-        <StageText role="lead">{copy.openOnPhone}</StageText>
-        <StageText role="hero" numberOfLines={1} style={styles.address}>
-          {hostOf(pairUrl)}
-        </StageText>
-      </Step>
-      <Step number={2}>
-        <StageText role="lead">{copy.chooseTv}</StageText>
-      </Step>
-      <Step number={3}>
-        <StageText role="lead">{copy.enterCode}</StageText>
-      </Step>
-    </View>
-  );
-}
-
-/** The other way in, as one unit: the code to scan, and beside it what scanning does. */
-function ScanBlock({ pairUrl }: { readonly pairUrl: string }) {
-  const copy = useTvCopy().pairing;
-  return (
-    <View style={styles.scan}>
-      <QrCode value={pairUrl} size={TV_QR_SIZE} />
-      <View style={styles.scanText}>
-        <StageText role="label">{copy.scanTitle}</StageText>
-        <StageText role="lead" color={stageColors.textMuted}>
-          {copy.scanDetail(hostOf(pairUrl))}
-        </StageText>
-      </View>
-    </View>
-  );
-}
-
-function CodeTile({ code, expiresIn }: { readonly code: string; readonly expiresIn: string }) {
-  return (
-    <View style={styles.codeColumn}>
-      <Prop name={CODE_PROP} box={CODE_PROP_BOX}>
-        <StageText
-          role="hero"
-          mono
-          color={stageColors.ink}
-          numberOfLines={1}
-          style={codeStyle(code)}
-        >
-          {code}
-        </StageText>
-      </Prop>
+      <StageText role="body" color={stageColors.textMuted}>
+        {copy.manual(host)}
+      </StageText>
       <StageText role="body" color={stageColors.textMuted}>
         {expiresIn}
       </StageText>
-    </View>
+    </Material>
   );
 }
 
 /**
- * What to do, in order, on the left; the code to type on the right. The address and the code are
- * the two largest things on screen, as they are the two things a phone needs.
+ * Pairing speaks to the host. Guests read a big pairing code as the room's and tried to join
+ * with it, so the QR leads, and the screen's code sits small beside it, marked as the host's.
  */
 export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) {
   const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
@@ -140,13 +97,11 @@ export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) 
   return (
     <ScreenFrame header={<Brand />}>
       <Animated.View entering={stageEnter} style={styles.layout}>
-        <View style={styles.copy}>
-          <Eyebrow label={copy.eyebrow} dot={stageColors.live} />
-          <StageText role="title">{copy.headline}</StageText>
-          <Steps pairUrl={pairUrl} />
-          <ScanBlock pairUrl={pairUrl} />
+        <HostScan pairUrl={pairUrl} />
+        <View style={styles.side}>
+          <Prop name={SCENE_PROP} box={SCENE_BOX} />
+          <ScreenCode code={code} host={hostOf(pairUrl)} expiresIn={expiresIn} />
         </View>
-        <CodeTile code={code} expiresIn={expiresIn} />
       </Animated.View>
     </ScreenFrame>
   );
@@ -154,18 +109,13 @@ export function PairingScreen({ code, pairUrl, expiresAt }: PairingScreenProps) 
 
 const styles = StyleSheet.create({
   layout: { flex: 1, flexDirection: "row", alignItems: "center", gap: COLUMN_GAP },
-  copy: { flex: 1, gap: 32 },
-  steps: { gap: 22, marginTop: 8 },
-  step: { flexDirection: "row", alignItems: "flex-start" },
-  stepNumber: { width: STEP_NUMBER_WIDTH },
-  stepText: { flex: 1, gap: 4 },
-  address: {
-    fontSize: ADDRESS_FONT_SIZE,
-    lineHeight: ADDRESS_FONT_SIZE * 1.1,
-    fontWeight: "800",
+  scanColumn: { flex: 1, gap: 24 },
+  side: { width: SIDE_WIDTH, alignItems: "center", gap: 24 },
+  codePanel: { padding: 32, gap: 12, width: SIDE_WIDTH },
+  code: {
+    fontSize: CODE_FONT_SIZE,
+    lineHeight: CODE_FONT_SIZE * 1.1,
+    fontWeight: "700",
+    letterSpacing: CODE_TRACKING,
   },
-  scan: { flexDirection: "row", gap: 36, marginTop: 12 },
-  // The title starts level with the code's top edge and the sentence ends inside its height.
-  scanText: { flex: 1, gap: 12 },
-  codeColumn: { width: CODE_PROP_BOX.width, alignItems: "center", gap: 16 },
 });
