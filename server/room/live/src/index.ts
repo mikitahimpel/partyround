@@ -25,6 +25,7 @@ export {
 export { forgetGames, roomMessageOf } from "./host/room-meta-sync";
 export {
   connect,
+  currentPhase,
   disconnect,
   fireDueTimers,
   getAdmission,

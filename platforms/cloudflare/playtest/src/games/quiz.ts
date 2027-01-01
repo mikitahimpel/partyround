@@ -5,6 +5,7 @@ import { NOBODY } from "@partyround/game-sdk/screen";
 import type { CreatePackPayload } from "@partyround/protocol-library";
 import {
   archiveRoom,
+  savedStatusBecomes,
   createPack,
   deletePack,
   loadPack,
@@ -176,7 +177,10 @@ export const playQuiz = (host: Account) =>
       return yield* failWith("three guests should be seated");
     }
     const hana = table.host;
+    // The host's saved rooms list follows the room: its lobby, the game on, the game over.
+    yield* savedStatusBecomes(host, room.code, "open");
     yield* startGame(table);
+    yield* savedStatusBecomes(host, room.code, "active");
 
     // Question one: everyone answers; the last answer closes it.
     for (const seat of everyone(table)) {
@@ -233,6 +237,7 @@ export const playQuiz = (host: Account) =>
 
     const final = { ...table, guests: [ari, bo, cyBack] };
     yield* finishGame(final);
+    yield* savedStatusBecomes(host, room.code, "completed");
     yield* checkScores(players, totals);
     yield* checkScreenScores(table, totals);
     return { roomCode: room.code };

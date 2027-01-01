@@ -36,6 +36,8 @@
       createdBy: "u1",
       coverImageUrl: null,
       settings: { maxPlayers },
+      // An ended room's chip names this day.
+      updatedAt: "2026-12-28T20:00:00Z",
     };
   }
 

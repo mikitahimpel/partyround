@@ -32,6 +32,9 @@ const makeMockDrizzle = (initialRooms: any[] = []) => {
   } as any);
 };
 
+// Every stored room has one; the repository hands it on as the room's updatedAt.
+const updatedAt = new Date("2027-01-01T12:00:00Z");
+
 describe("RoomRepository", () => {
   it("insert stores and returns a room", () =>
     Effect.gen(function* () {
@@ -76,6 +79,7 @@ describe("RoomRepository", () => {
                 status: "open",
                 maxPlayers: 6,
                 createdBy: "user-1",
+                updatedAt: new Date("2027-01-01T12:00:00Z"),
               },
             ]),
           ),
@@ -119,10 +123,24 @@ describe("RoomRepository", () => {
         RoomRepository.layer.pipe(
           Layer.provide(
             makeMockDrizzle([
-              { id: "r1", code: "A", name: "Room A", mode: "quiz", createdBy: "user-1" },
-              { id: "r2", code: "B", name: "Room B", mode: "board", createdBy: "user-1" },
+              { id: "r1", code: "A", name: "Room A", mode: "quiz", createdBy: "user-1", updatedAt },
+              {
+                id: "r2",
+                code: "B",
+                name: "Room B",
+                mode: "board",
+                createdBy: "user-1",
+                updatedAt,
+              },
               // A game the app no longer offers: the row stays, the list leaves it out.
-              { id: "r3", code: "C", name: "Room C", mode: "signal", createdBy: "user-1" },
+              {
+                id: "r3",
+                code: "C",
+                name: "Room C",
+                mode: "signal",
+                createdBy: "user-1",
+                updatedAt,
+              },
             ]),
           ),
         ),

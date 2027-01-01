@@ -52,6 +52,7 @@ const mapRow = (row: RoomRow): Room => ({
   coverImageUrl: row.coverImageUrl ?? null,
   settings: (row.settings as RoomSettings) ?? { maxPlayers: row.maxPlayers },
   ...withPlan(planOf(row.plan)),
+  updatedAt: row.updatedAt.toISOString(),
 });
 
 export class RoomRepository extends Context.Service<RoomRepository>()("RoomRepository", {

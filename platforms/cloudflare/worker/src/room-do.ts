@@ -11,9 +11,11 @@ import { buildWorkerLayer } from "./lib/layers";
 import { DisplayService } from "@partyround/server-display";
 import { recordHostArrival } from "./lib/core/host-arrival";
 import { consumeQuota, RoomService, type AiQuotaState } from "@partyround/server-room-contract";
+import type { RoomPhase } from "@partyround/game-sdk";
 import {
   connect,
   connectDisplay,
+  currentPhase,
   endSession,
   loadPack,
   startSession,
@@ -41,6 +43,12 @@ import {
 import { EndSessionRequest, RoomSetupRequest } from "@partyround/server-room-contract";
 import { HOST_STEP_PATH } from "./lib/platform/room/room-gateway";
 import { runWithLayer } from "./lib/run-effect";
+import { statusToSave, statusWhenEmptied } from "./lib/platform/room/room-status";
+
+// Kept in the object's storage for the saved rooms list: the room it serves (its record holds
+// no code) and whether a game has started in it since it last emptied.
+const ROOM_CODE_KEY = "savedStatus:roomCode";
+const PLAYED_KEY = "savedStatus:played";
 
 const DISPLAY_SOCKET_SUFFIX = "/display";
 const DISPLAY_REVOCATION_PATH = /^\/internal\/displays\/([^/]+)\/revoke$/;
@@ -122,6 +130,8 @@ const admissionRequestFor = (room: Room) => ({
 export class RoomDO extends DurableObject {
   readonly #env: Env;
   readonly #runtime: ManagedRuntime.ManagedRuntime<RoomStore | RoomConnections | RoomAlarm, never>;
+  // The phase last written to the room's row, so only a change of phase reaches the database.
+  #syncedPhase: RoomPhase | undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -206,6 +216,8 @@ export class RoomDO extends DurableObject {
       return new Response(Cause.pretty(exit.cause), { status: 403 });
     }
     this.ctx.waitUntil(this.#recordArrival(room, user.id));
+    await this.ctx.storage.put(ROOM_CODE_KEY, room.code);
+    this.ctx.waitUntil(this.#syncStatus());
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -282,7 +294,10 @@ export class RoomDO extends DurableObject {
       return Response.json({ message: Cause.pretty(run.cause) }, { status: BAD_REQUEST });
     }
     const exit = await this.#runtime.runPromiseExit(run.value);
-    if (Exit.isSuccess(exit)) return new Response(null, { status: NO_CONTENT });
+    if (Exit.isSuccess(exit)) {
+      this.ctx.waitUntil(this.#syncStatus());
+      return new Response(null, { status: NO_CONTENT });
+    }
     const refused = Cause.findErrorOption(exit.cause);
     if (Option.isSome(refused) && refused.value._tag === "PackRefused") {
       return Response.json({ message: refused.value.message }, { status: CONFLICT });
@@ -313,6 +328,7 @@ export class RoomDO extends DurableObject {
       }
       return Response.json({ message: Cause.pretty(exit.cause) }, { status: SERVER_ERROR });
     }
+    this.ctx.waitUntil(this.#syncStatus());
     return Option.match(exit.value, {
       onNone: () => new Response(null, { status: NO_CONTENT }),
       onSome: ({ reason, message }) => Response.json({ reason, message }, { status: CONFLICT }),
@@ -394,6 +410,51 @@ export class RoomDO extends DurableObject {
     return new Response(null, { status: 204 });
   }
 
+  // The host's saved rooms list reads each room's state from its row (room.status); the room
+  // keeps that row in step with its phase. Only a change of phase reaches the database, and a
+  // failure only leaves the list behind, so it is logged, never thrown at a player.
+  async #syncStatus(): Promise<void> {
+    const code = await this.ctx.storage.get<string>(ROOM_CODE_KEY);
+    if (code === undefined) return;
+    const phase = await this.#runtime.runPromiseExit(currentPhase());
+    if (Exit.isFailure(phase) || Option.isNone(phase.value)) return;
+    const now = phase.value.value;
+    if (now === this.#syncedPhase) return;
+    this.#syncedPhase = now;
+    if (now !== "Lobby") await this.ctx.storage.put(PLAYED_KEY, true);
+    await this.#saveStatus(code, (saved) => statusToSave(saved, now));
+  }
+
+  // Everyone has gone and the object forgets the room: a live row is closed, or it would say
+  // "lobby" or "game on" for good.
+  async #closeStatus(): Promise<void> {
+    const code = await this.ctx.storage.get<string>(ROOM_CODE_KEY);
+    if (code === undefined) return;
+    const played = (await this.ctx.storage.get<boolean>(PLAYED_KEY)) === true;
+    await this.#saveStatus(code, (saved) => statusWhenEmptied(saved, played));
+  }
+
+  async #saveStatus(
+    code: string,
+    decide: (saved: Room["status"]) => Room["status"] | undefined,
+  ): Promise<void> {
+    const save = Effect.gen(function* () {
+      const rooms = yield* RoomService;
+      const room = yield* rooms.getByCode(code);
+      const next = decide(room.status);
+      if (next !== undefined) yield* rooms.update(code, { status: next });
+    });
+    const exit = await Effect.runPromiseExit(
+      save.pipe(
+        Effect.provide(buildWorkerLayer(this.#env)),
+        Effect.provideService(Scheduler.Scheduler, syncScheduler),
+      ),
+    );
+    if (Exit.isFailure(exit)) {
+      console.error(`Saving room ${code}'s status failed:`, Cause.pretty(exit.cause));
+    }
+  }
+
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (typeof message !== "string") return;
     const attachment = attachmentOf(ws);
@@ -404,6 +465,7 @@ export class RoomDO extends DurableObject {
       console.error("Room message failed:", Cause.pretty(exit.cause));
       return;
     }
+    this.ctx.waitUntil(this.#syncStatus());
     Option.map(exit.value, (reply) => ws.send(reply));
   }
 
@@ -421,6 +483,7 @@ export class RoomDO extends DurableObject {
     if (!lastConnection) return;
 
     await this.#runtime.runPromiseExit(disconnect(userId));
+    this.ctx.waitUntil(this.#syncStatus());
   }
 
   async webSocketError(_ws: WebSocket, error: unknown): Promise<void> {
@@ -430,12 +493,18 @@ export class RoomDO extends DurableObject {
   async alarm(): Promise<void> {
     const exit = await this.#runtime.runPromiseExit(fireDueTimers());
     const fired = Exit.isSuccess(exit) ? exit.value : 0;
-    if (fired > 0) return;
+    if (fired > 0) {
+      await this.#syncStatus();
+      return;
+    }
     if (this.#sockets().length === 0) {
+      // The row is closed first: it reads the room's code from the storage the wipe clears.
+      await this.#closeStatus();
       const wipe = Effect.promise(() => this.ctx.storage.deleteAll());
       const forgot = await this.#runtime.runPromiseExit(forgetGames(wipe));
       if (Exit.isFailure(forgot))
         console.error("Forgetting idle games failed:", Cause.pretty(forgot.cause));
+      this.#syncedPhase = undefined;
       return;
     }
     this.ctx.storage.setAlarm(Date.now() + IDLE_TIMEOUT_MS);
