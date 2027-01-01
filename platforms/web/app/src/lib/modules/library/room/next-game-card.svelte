@@ -88,11 +88,14 @@
     </Button>
   {/if}
   {#if isHost}<NextGameDialog {room} bind:open withTrigger={false} />{/if}
-  {#if later.length > 0}
-    <h3 class="next-game__later">{m.room_queue_later()}</h3>
-    <RoomQueue {room} games={later} {isHost} />
-  {/if}
 </Section>
+
+<!-- The games after the next one, on a card of their own so their rows line up with its title. -->
+{#if later.length > 0}
+  <Section title={m.room_queue_later()}>
+    <RoomQueue {room} games={later} {isHost} />
+  </Section>
+{/if}
 
 <style>
   .next-game {
@@ -130,11 +133,4 @@
     width: 100%;
   }
 
-  .next-game__later {
-    margin: 0;
-    color: var(--color-foreground-muted);
-    font-size: var(--text-caption);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--text-caption--line-height);
-  }
 </style>
