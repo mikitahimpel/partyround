@@ -59,7 +59,7 @@
 <RowList>
   {#each games as game, index (game.id)}
     <Row title={gameName(game)} detail={game.packTitle ?? m.room_queue_no_pack()}>
-      {#snippet leading()}<Mark name={game.gameId} size="var(--space-8)" />{/snippet}
+      {#snippet leading()}<Mark name={game.gameId} size="var(--row-media-size)" />{/snippet}
       {#snippet trailing()}
         {#if isHost}
           <span class="queue__actions">
