@@ -15,7 +15,6 @@ import {
   PlanEvent,
   transitionPlan,
   type GameModeId,
-  type NightPlan,
   type PlannedGame,
   type Room,
   type RoomPack,
@@ -122,22 +121,6 @@ export const RoomPlanServiceLive = Layer.effect(
         contentFor(pack.gameId).questionsOf(pack.content),
         "played",
       );
-
-    const planOf = Effect.fn("RoomPlanService.planOf")(function* (
-      ownerId: string,
-      night: GameNight,
-    ) {
-      const games = yield* Effect.forEach(night.rounds, (round) =>
-        packs.get(ownerId, round.packId).pipe(
-          Effect.map((pack) => ({
-            gameId: round.gameId,
-            packId: pack.id,
-            packTitle: pack.title,
-          })),
-        ),
-      );
-      return { gameNightId: night.id, title: night.title, games } satisfies NightPlan;
-    });
 
     // The pack waits in the lobby of the game on the table; the room keeps its name for the
     // lobby, and the session keeps it with its round.
