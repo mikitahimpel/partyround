@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { Attachment } from "svelte/attachments";
   import { Skeleton } from "@partyround/ui/skeleton";
+  import { tileLayout } from "./tile-layout";
 
   type Props = {
     /** Smallest tile width before the grid drops a column. */
@@ -12,6 +14,10 @@
     /** A fixed set of tiles (the empty state's games) spreads across the whole row; a list keeps
         empty columns so one tile stays tile-sized. */
     stretch?: boolean;
+    /** How many tiles the list holds: with it, a lone last tile shares the last two rows
+        instead (7 packs three across: 3 + 2 + 2, not 3 + 3 + 1); two across, it keeps its
+        column. */
+    count?: number;
     children?: Snippet;
   };
 
@@ -22,15 +28,57 @@
     loading = false,
     skeletonCount = SKELETON_TILES,
     stretch = false,
+    count,
     children,
   }: Props = $props();
+
+  // The columns that fit at the tile's smallest width, measured from the grid itself. Without
+  // a measurement (before it mounts, or in a test DOM) the grid fills columns on its own.
+  let fitting = $state(0);
+  let grid = $state<HTMLElement | null>(null);
+  const tiles = $derived(loading ? skeletonCount : count);
+  const layout = $derived(
+    tiles !== undefined && fitting > 1 ? tileLayout(tiles, fitting) : null,
+  );
+
+  // The tiles are the caller's list items, so each one's span is set on it once it is drawn.
+  $effect(() => {
+    if (grid === null) return;
+    const items = [...grid.children] as Array<HTMLElement>;
+    items.forEach((item, index) => {
+      const span = layout?.spans[index];
+      item.style.gridColumn = span !== undefined ? `span ${span}` : "";
+    });
+  });
+
+  const measureColumns: Attachment<HTMLElement> = (node) => {
+    if (typeof ResizeObserver === "undefined") return;
+    const probe = document.createElement("li");
+    probe.style.cssText = "position:absolute;visibility:hidden;width:var(--tile-min)";
+    grid = node;
+    const observer = new ResizeObserver(() => {
+      node.appendChild(probe);
+      const tileWidth = probe.getBoundingClientRect().width;
+      probe.remove();
+      const gap = Number.parseFloat(getComputedStyle(node).columnGap) || 0;
+      const width = node.getBoundingClientRect().width;
+      fitting = tileWidth > 0 ? Math.max(1, Math.floor((width + gap) / (tileWidth + gap))) : 0;
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      grid = null;
+    };
+  };
 </script>
 
 <!-- Library and game-night tiles: one grid, and a skeleton of the same tiles while loading. -->
 <ul
-  class={["tile-grid", { "is-stretched": stretch }]}
+  class={["tile-grid", { "is-stretched": stretch, "is-balanced": layout !== null }]}
   style:--tile-min={minTile}
+  style:--tile-units={layout?.units}
   aria-hidden={loading || undefined}
+  {@attach measureColumns}
 >
   {#if loading}
     {#each { length: skeletonCount }, index (index)}
@@ -69,6 +117,10 @@
 
   .tile-grid.is-stretched {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min)), 1fr));
+  }
+
+  .tile-grid.is-balanced {
+    grid-template-columns: repeat(var(--tile-units), minmax(0, 1fr));
   }
 
   .tile-grid__skeleton {

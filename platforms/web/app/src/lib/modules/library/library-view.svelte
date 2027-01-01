@@ -113,7 +113,7 @@
         </TileGrid>
       </Section>
     {/snippet}
-    <TileGrid minTile="20rem">
+    <TileGrid minTile="20rem" count={list.length}>
       {#each list as pack (pack.id)}
         <li><PackCard {pack} /></li>
       {/each}

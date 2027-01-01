@@ -82,6 +82,12 @@ const boardPack = decodePack({
 });
 
 const FIXTURE_PACKS: ReadonlyArray<Pack> = [quizPack, whoAmIPack, boardPack];
+// A library of seven: a count no three-wide grid divides, for the grid that balances its rows.
+const MANY_PACK_COUNT = 7;
+const MANY_PACKS: ReadonlyArray<Pack> = Array.from({ length: MANY_PACK_COUNT }, (_, index) => {
+  const pack = FIXTURE_PACKS[index % FIXTURE_PACKS.length];
+  return { ...pack, id: `${pack.id}-${index}`, title: `${pack.title} ${index + 1}` };
+});
 
 export type PacksResult = AsyncResult.AsyncResult<ReadonlyArray<Pack>, unknown>;
 
@@ -90,6 +96,7 @@ export const PACK_LIST_STATES: Readonly<Record<string, PacksResult>> = {
   error: AsyncResult.fail("Network error"),
   empty: AsyncResult.success([]),
   filled: AsyncResult.success(FIXTURE_PACKS),
+  many: AsyncResult.success(MANY_PACKS),
 };
 
 const FILLED_PACKS: Readonly<Record<GameModeId, Pack>> = {
