@@ -1,13 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="720" viewBox="0 0 1920 720">
-  <rect width="1920" height="720" fill="#0f0d0b"/>
-  <ellipse cx="1300" cy="610" rx="560" ry="110" fill="#171411"/>
-  <image href="brand-mark.svg" x="200" y="300" width="120" height="120"/>
-  <text x="352" y="400" font-family="system-ui" font-weight="700" font-size="112"
-    letter-spacing="-2" fill="#f6f2ea">PartyRound</text>
-  <image href="game-room-hero.png" x="1000" y="40" width="600" height="600"
-    preserveAspectRatio="xMidYMid meet"/>
-  <image href="mystery-role-token.png" x="880" y="430" width="210" height="210"
-    preserveAspectRatio="xMidYMid meet"/>
-  <image href="timer-puck.png" x="1560" y="450" width="190" height="190"
-    preserveAspectRatio="xMidYMid meet"/>
+  <!-- Top Shelf: the wordmark and the logo's three domes on the logo's dark tile. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#1d1d25"/><stop offset="0.5" stop-color="#101014"/><stop offset="1" stop-color="#09090c"/></linearGradient>
+    <radialGradient id="coral" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#ffa686"/><stop offset="0.45" stop-color="#ff6a3d"/><stop offset="0.85" stop-color="#e04a1d"/><stop offset="1" stop-color="#a7330f"/></radialGradient>
+    <radialGradient id="cyan" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#86def0"/><stop offset="0.45" stop-color="#23b7d2"/><stop offset="0.85" stop-color="#178fa8"/><stop offset="1" stop-color="#0c6477"/></radialGradient>
+    <radialGradient id="yellow" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fff1b8"/><stop offset="0.45" stop-color="#f5d75c"/><stop offset="0.85" stop-color="#d6b22e"/><stop offset="1" stop-color="#9f7f13"/></radialGradient>
+    <filter id="contact" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.6"/></filter>
+  </defs>
+  <rect width="1920" height="720" fill="url(#tile)"/>
+  <text x="200" y="410" font-family="system-ui" font-weight="700" font-size="128" letter-spacing="-2" fill="#f6f2ea">PartyRound</text>
+  <g transform="translate(883.4 -154.7) scale(6.6)">
+    <ellipse cx="67" cy="71" rx="19.4" ry="15.52" fill="#000" opacity="0.55" filter="url(#contact)"/>
+    <circle cx="64" cy="64" r="19.4" fill="url(#coral)"/>
+    <ellipse cx="57.5" cy="56" rx="6.5" ry="4.2" fill="#fff" opacity="0.6" transform="rotate(-30 57.5 56)"/>
+    <ellipse cx="101.6" cy="71" rx="19.4" ry="15.52" fill="#000" opacity="0.55" filter="url(#contact)"/>
+    <circle cx="98.6" cy="64" r="19.4" fill="url(#cyan)"/>
+    <ellipse cx="92.1" cy="56" rx="6.5" ry="4.2" fill="#fff" opacity="0.6" transform="rotate(-30 92.1 56)"/>
+    <ellipse cx="84.2" cy="102" rx="19.4" ry="15.52" fill="#000" opacity="0.55" filter="url(#contact)"/>
+    <circle cx="81.2" cy="95" r="19.4" fill="url(#yellow)"/>
+    <ellipse cx="74.7" cy="87" rx="6.5" ry="4.2" fill="#fff" opacity="0.6" transform="rotate(-30 74.7 87)"/>
+  </g>
 </svg>

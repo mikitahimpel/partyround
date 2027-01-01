@@ -26,6 +26,13 @@ PROPS=(
   lobby-invite-stage
   host-pass-stage-cutout
   landing-how-run-round
+  board-stage
+  buzzer-tiles
+  bid-paddle
+  forehead-card
+  phone-tv
+  keypad-door
+  scored-card
 )
 
 visible_crop() {

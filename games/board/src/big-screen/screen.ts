@@ -8,7 +8,9 @@ import {
   StageScreen,
   type GridColumn,
   type Heading,
+  type HeadingProp,
   type PlayerToken,
+  type PropName,
   type ResultRow,
   type Scene,
   type Standings,
@@ -174,7 +176,18 @@ export const gridOf = (board: PublicBoard, picked: Cell | null, standings?: Stan
     })),
   });
 
-const heading = (title: string, detail: string, aside: Heading["aside"]): Heading => ({
+// Board's props: its own board, the buzzer while a question is up, the paddle for a stake.
+const BOARD_PROP: PropName = "board-stage";
+const QUESTION_PROP: HeadingProp = { name: "buzzer-tiles", size: "compact" };
+const STAKE_PROP: HeadingProp = { name: "bid-paddle", size: "compact" };
+
+const heading = (
+  title: string,
+  detail: string,
+  aside: Heading["aside"],
+  prop?: HeadingProp,
+): Heading => ({
+  prop,
   title,
   scale: "headline",
   lines: 3,
@@ -200,7 +213,12 @@ const awardsOf = (attempts: ReadonlyArray<Attempt>, locale: UiLocale) =>
   Footer.Awards({ awards: attempts, empty: copy[locale].nobodyScored });
 
 const questionHeading = (prompt: Prompt, locale: UiLocale, aside: Heading["aside"]) =>
-  heading(prompt.question, cellLine(prompt, locale), [...pictureOf(prompt), ...aside]);
+  heading(
+    prompt.question,
+    cellLine(prompt, locale),
+    [...pictureOf(prompt), ...aside],
+    QUESTION_PROP,
+  );
 
 const pickingScreen = (view: View<"Picking">, scene: Scene) => {
   const text = copy[scene.locale];
@@ -226,7 +244,7 @@ const biddingScreen = (view: View<"Bidding">, scene: Scene) => {
   const text = copy[scene.locale];
   const contestants = contestantsOf(view);
   return StageScreen.Play({
-    heading: heading(text.bidTitle, text.bidDetail, [timer(view.closesAt)]),
+    heading: heading(text.bidTitle, text.bidDetail, [timer(view.closesAt)], STAKE_PROP),
     // The bidders' tokens fill the footer, so the cell stands alone rather than the whole board.
     body: [Block.Placard({ text: text.bidCell(view.intro.theme, view.intro.value) })],
     footer: Footer.Tokens({
@@ -285,7 +303,12 @@ const revealedScreen = (view: View<"Revealed">, scene: Scene) =>
 const finalWagersScreen = (view: View<"FinalWagers">, scene: Scene) => {
   const text = copy[scene.locale];
   return StageScreen.Play({
-    heading: heading(text.wagerTitle(view.intro.theme), text.wagerDetail, [timer(view.closesAt)]),
+    heading: heading(
+      text.wagerTitle(view.intro.theme),
+      text.wagerDetail,
+      [timer(view.closesAt)],
+      STAKE_PROP,
+    ),
     body: [],
     footer: Footer.Tokens({
       tokens: tokensOf(view.finalists, view.wagered),
@@ -354,7 +377,7 @@ const gameOverScreen = (view: View<"GameOver">, scene: Scene) => {
     };
   });
   return StageScreen.Results({
-    prop: "quiz-podium-stage-cutout",
+    prop: BOARD_PROP,
     title: text.finalScores,
     lead,
     rows,
@@ -368,7 +391,7 @@ export const boardScreen = (view: BoardView, scene: Scene): StageScreen => {
   return BoardView.match(view, {
     Setup: ({ set }) =>
       StageScreen.Moment({
-        prop: "question-card-stack",
+        prop: BOARD_PROP,
         title: text.setTitle(set.title),
         detail: text.setDetail,
       }),

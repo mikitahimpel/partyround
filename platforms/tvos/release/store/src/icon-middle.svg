@@ -1,4 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="768" viewBox="0 0 1280 768">
-  <image href="game-room-hero.png" x="330" y="60" width="620" height="620"
-    preserveAspectRatio="xMidYMid meet"/>
+  <!-- Middle layer: the logo's coral and cyan domes, behind the yellow one. -->
+  <defs>
+    <radialGradient id="coral" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#ffa686"/><stop offset="0.45" stop-color="#ff6a3d"/><stop offset="0.85" stop-color="#e04a1d"/><stop offset="1" stop-color="#a7330f"/></radialGradient>
+    <radialGradient id="cyan" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#86def0"/><stop offset="0.45" stop-color="#23b7d2"/><stop offset="0.85" stop-color="#178fa8"/><stop offset="1" stop-color="#0c6477"/></radialGradient>
+    <filter id="contact" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.6"/></filter>
+  </defs>
+  <g transform="translate(119.7 -124.8) scale(6.4)">
+    <ellipse cx="67" cy="71" rx="19.4" ry="15.52" fill="#000" opacity="0.55" filter="url(#contact)"/>
+    <circle cx="64" cy="64" r="19.4" fill="url(#coral)"/>
+    <ellipse cx="57.5" cy="56" rx="6.5" ry="4.2" fill="#fff" opacity="0.6" transform="rotate(-30 57.5 56)"/>
+    <ellipse cx="101.6" cy="71" rx="19.4" ry="15.52" fill="#000" opacity="0.55" filter="url(#contact)"/>
+    <circle cx="98.6" cy="64" r="19.4" fill="url(#cyan)"/>
+    <ellipse cx="92.1" cy="56" rx="6.5" ry="4.2" fill="#fff" opacity="0.6" transform="rotate(-30 92.1 56)"/>
+  </g>
 </svg>
