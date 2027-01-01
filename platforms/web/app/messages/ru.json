@@ -1110,6 +1110,7 @@
   "new_quiz_format_questions": "Вопросы подряд",
   "new_quiz_format_grid": "Сетка тем",
   "new_quiz_even_split": " (вопросы поровну между этими темами)",
+  "new_quiz_more_themes": "ещё {count} разных тем, кроме этих: {taken}",
   "theme_picker_label": "Темы",
   "theme_picker_count": "{count} из {max}",
   "theme_picker_from_ai": "+{count} от ИИ",

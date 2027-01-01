@@ -19,7 +19,7 @@
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
   import { quizTopicsFor } from "./new-quiz-topics";
-  import { gridQuestionsOf, packQuestionOf, themesTopic } from "./new-quiz";
+  import { fitGrid, gridQuestionsOf, packQuestionOf, themesTopic } from "./new-quiz";
   import { makeInParts, type PartOutcome } from "./new-quiz-batches";
   import ThemePicker from "./theme-picker.svelte";
 
@@ -68,6 +68,8 @@
   let questionCount = $state(DEFAULT_QUESTIONS);
   let gridThemes = $state(GRID_THEMES_MAX);
   let gridPrices = $state(GRID_PRICES_MIN);
+  // How many columns the last grid came with, for its preview.
+  let gridDrawn = $state(0);
   let questions = $state<ReadonlyArray<QuizQuestion> | null>(null);
   // The quiz as it grows part by part, and what a failed try left, kept for the next try.
   let making = $state(false);
@@ -172,25 +174,47 @@
     questions = null;
   }
 
-  // A topic grid: the board generator draws the themes × prices, and every cell becomes a typed
-  // quiz question worth its row's price.
-  async function makeGrid() {
+  // The board generator's smallest board has two themes.
+  const MIN_DRAWN_THEMES = 2;
+
+  // One board of `count` themes × the grid's prices from the board generator, as its themes.
+  async function drawThemes(topic: string, count: number) {
     const difficultyWords = m.new_pack_difficulty_words({ difficulty: difficultyName });
     const exit = await generateGrid.trigger({
       payload: {
         gameId: "board",
-        topic: `${themesTopic(themes, gridThemes)} (${difficultyWords})`.slice(0, 200),
+        topic: `${topic} (${difficultyWords})`.slice(0, 200),
         language: locale,
-        board: { rounds: 1, themes: gridThemes, questions: gridPrices, final: false },
+        board: {
+          rounds: 1,
+          themes: Math.max(MIN_DRAWN_THEMES, count),
+          questions: gridPrices,
+          final: false,
+        },
       },
     });
-    const content = Exit.isSuccess(exit) ? exit.value.content : null;
-    if (content === null || !("set" in content)) {
+    if (Exit.isFailure(exit)) return null;
+    const content = exit.value.content;
+    if (!("set" in content)) return null;
+    return content.set.rounds.flatMap((round) => round.themes);
+  }
+
+  // A topic grid in exactly the shape the host set: what the generator drew, cut to N themes ×
+  // M prices; a column it left short is asked for once more, as a theme of its own.
+  async function makeGrid() {
+    const drawn = await drawThemes(themesTopic(themes, gridThemes), gridThemes);
+    if (drawn === null) {
       failed = true;
       return;
     }
-    const boardThemes = content.set.rounds.flatMap((round) => round.themes);
-    questions = gridQuestionsOf(boardThemes, difficulty);
+    let grid = fitGrid(drawn, gridThemes, gridPrices);
+    if (grid.missing > 0) {
+      const taken = grid.themes.map((theme) => theme.title).join("; ");
+      const more = await drawThemes(m.new_quiz_more_themes({ count: grid.missing, taken }), grid.missing);
+      if (more !== null) grid = fitGrid([...grid.themes, ...more], gridThemes, gridPrices);
+    }
+    gridDrawn = grid.themes.length;
+    questions = gridQuestionsOf(grid.themes, difficulty);
   }
 
   async function makeQuiz(fresh = false) {
@@ -314,7 +338,7 @@
         <Dialog.Description>
           {isGrid
             ? m.new_pack_board_meta({
-                themes: gridThemes,
+                themes: gridDrawn,
                 prices: gridPrices,
                 difficulty: difficultyName,
               })
