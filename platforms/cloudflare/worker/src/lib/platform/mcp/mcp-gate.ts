@@ -29,7 +29,8 @@ const quote = (value: string) => `"${value.replaceAll('"', "'")}"`;
 
 /**
  * Admits an MCP request: a valid access token for the MCP resource (better-auth), a grant the
- * user has not revoked in "Connected apps", and room in the user's quota.
+ * user has not revoked in "Connected apps", and room in the user's quota. An admitted request
+ * marks its app as used, for "Connected apps".
  */
 export class McpGate extends Context.Service<McpGate>()("McpGate", {
   make: Effect.gen(function* () {
@@ -58,6 +59,7 @@ export class McpGate extends Context.Service<McpGate>()("McpGate", {
         return yield* new McpAccessDenied({ message: "Access to PartyRound was revoked" });
       }
       yield* quota.consume("requests");
+      yield* apps.recordUse(userId, clientId);
       return principal.value;
     });
 

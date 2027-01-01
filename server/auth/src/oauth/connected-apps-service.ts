@@ -6,6 +6,10 @@ import { type OAuthGrant, OAuthGrantRepository } from "./oauth-grant-repository"
 // A client that registered without a name still needs a label in "Connected apps".
 const UNNAMED_CLIENT = "Unnamed app";
 
+// "Last used" is read in minutes and days, so a client busy with a game night needs one write a
+// minute, not one per MCP request.
+const LAST_USED_PRECISION_MS = 60 * 1000;
+
 const toConnectedApp = (grant: OAuthGrant): ConnectedApp => ({
   clientId: grant.clientId,
   name: grant.clientName ?? UNNAMED_CLIENT,
@@ -13,6 +17,7 @@ const toConnectedApp = (grant: OAuthGrant): ConnectedApp => ({
   icon: grant.clientIcon,
   scopes: grant.scopes,
   connectedAt: grant.grantedAt,
+  lastUsedAt: grant.lastUsedAt,
 });
 
 export class ConnectedAppsService extends Context.Service<ConnectedAppsService>()(
@@ -42,7 +47,15 @@ export class ConnectedAppsService extends Context.Service<ConnectedAppsService>(
         return yield* grants.hasGrant(userId, clientId);
       });
 
-      return { list, revoke, isConnected };
+      const recordUse = Effect.fn("ConnectedAppsService.recordUse")(function* (
+        userId: string,
+        clientId: string,
+      ) {
+        const now = yield* Clock.currentTimeMillis;
+        yield* grants.recordUse(userId, clientId, now, LAST_USED_PRECISION_MS);
+      });
+
+      return { list, revoke, isConnected, recordUse };
     }),
   },
 ) {

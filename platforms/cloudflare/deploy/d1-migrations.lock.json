@@ -44,6 +44,10 @@
     {
       "name": "0010_drop_question_history.sql",
       "sha256": "c0865e9ffaca8acc34faa04f613980bfbf5e2d189c7fbf009b72d83e4ae76c67"
+    },
+    {
+      "name": "0011_oauth_client_usage.sql",
+      "sha256": "5ffc7e9021d499bee13dffbc1d9956a30c2e06e57aacb8c6dbfbe5dd42340e10"
     }
   ]
 }

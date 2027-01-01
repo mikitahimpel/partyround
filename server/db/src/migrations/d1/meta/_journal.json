@@ -78,6 +78,13 @@
       "when": 1798826937185,
       "tag": "0010_drop_question_history",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798831623985,
+      "tag": "0011_oauth_client_usage",
+      "breakpoints": true
     }
   ]
 }

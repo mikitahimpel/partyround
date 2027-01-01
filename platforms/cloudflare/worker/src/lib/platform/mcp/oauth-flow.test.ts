@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { createHash, randomBytes } from "node:crypto";
 import { Effect, Layer, Option, Redacted } from "effect";
+import { TestClock } from "effect/testing";
 import { memoryDatabase } from "@partyround/server-db/testing";
 import { AuthAdapter, AuthAdapterLive } from "../auth/auth-adapter";
 import { mailerUnavailable } from "../email/mailer";
@@ -249,6 +250,88 @@ describe("OAuth for MCP clients", { timeout: OAUTH_TEST_TIMEOUT_MS }, () => {
 
       expect(error._tag).toBe("ConnectedAppNotFoundError");
       expect(response.status).toBe(204);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.effect("keeps two devices of one user connected side by side, and revokes only one", () =>
+    Effect.gen(function* () {
+      const flow = yield* makeFlow;
+      const apps = yield* ConnectedAppsService;
+      const cookie = yield* flow.signUp("kai@example.com");
+      const connectDevice = Effect.fn("connectDevice")(function* () {
+        const clientId = yield* flow.register;
+        const { verifier, location } = yield* flow.authorize(clientId, cookie);
+        const callback = yield* flow.consent(true, location, cookie);
+        const code = callback.searchParams.get("code") ?? "";
+        const tokens = yield* flow.token(clientId, code, verifier);
+        return { clientId, tokens };
+      });
+      const desktop = yield* connectDevice();
+      const phone = yield* connectDevice();
+      const userId = (yield* callMcp(phone.tokens.access_token)).admitted?.userId ?? "";
+
+      expect(desktop.clientId).not.toBe(phone.clientId);
+      expect((yield* callMcp(desktop.tokens.access_token)).response.status).toBe(204);
+      expect((yield* flow.refresh(desktop.clientId, desktop.tokens.refresh_token)).status).toBe(
+        200,
+      );
+      expect((yield* flow.refresh(phone.clientId, phone.tokens.refresh_token)).status).toBe(200);
+      const listed = yield* apps.list(userId);
+      expect(listed.map((app) => app.clientId)).toEqual([desktop.clientId, phone.clientId]);
+      expect(listed.every((app) => app.lastUsedAt !== null)).toBe(true);
+
+      yield* apps.revoke(userId, desktop.clientId);
+
+      expect((yield* callMcp(desktop.tokens.access_token)).response.status).toBe(401);
+      expect((yield* callMcp(phone.tokens.access_token)).response.status).toBe(204);
+      expect((yield* apps.list(userId)).map((app) => app.clientId)).toEqual([phone.clientId]);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.effect("keeps earlier tokens when the same client authorizes again", () =>
+    Effect.gen(function* () {
+      const flow = yield* makeFlow;
+      const apps = yield* ConnectedAppsService;
+      const cookie = yield* flow.signUp("rio@example.com");
+      const clientId = yield* flow.register;
+      const authorizeOnce = Effect.fn("authorizeOnce")(function* () {
+        const { verifier, location } = yield* flow.authorize(clientId, cookie);
+        // Once consented, better-auth sends the client straight back with a code.
+        const returned = location.searchParams.get("code");
+        const callback = returned === null ? yield* flow.consent(true, location, cookie) : location;
+        return yield* flow.token(clientId, callback.searchParams.get("code") ?? "", verifier);
+      });
+      const first = yield* authorizeOnce();
+      const second = yield* authorizeOnce();
+      const { response, admitted } = yield* callMcp(first.access_token);
+
+      expect(response.status).toBe(204);
+      expect((yield* callMcp(second.access_token)).response.status).toBe(204);
+      expect((yield* flow.refresh(clientId, first.refresh_token)).status).toBe(200);
+      expect((yield* flow.refresh(clientId, second.refresh_token)).status).toBe(200);
+      expect((yield* apps.list(admitted?.userId ?? "")).length).toBe(1);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.effect("marks an app used by its MCP requests, at most once a minute", () =>
+    Effect.gen(function* () {
+      const flow = yield* makeFlow;
+      const apps = yield* ConnectedAppsService;
+      const { tokens } = yield* flow.connect("noa@example.com");
+      const lastUsed = (userId: string) =>
+        apps.list(userId).pipe(Effect.map((listed) => listed[0]?.lastUsedAt));
+      yield* TestClock.setTime(1_000_000);
+
+      const userId = (yield* callMcp(tokens.access_token)).admitted?.userId ?? "";
+      expect(yield* lastUsed(userId)).toBe(1_000_000);
+
+      yield* TestClock.adjust("30 seconds");
+      yield* callMcp(tokens.access_token);
+      expect(yield* lastUsed(userId)).toBe(1_000_000);
+
+      yield* TestClock.adjust("1 minute");
+      yield* callMcp(tokens.access_token);
+      expect(yield* lastUsed(userId)).toBe(1_090_000);
     }).pipe(Effect.provide(services)),
   );
 });
