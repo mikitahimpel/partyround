@@ -9,21 +9,37 @@ import { QueueService, type QueueEntry } from "../queue-service";
 import { lobbyRoom } from "./fixtures";
 
 // Keeps each update, as the real service does, so a second change sees the first. Its sessions
-// name the room's game as the real ones do.
+// name the room's game and its queue is read with the room, as the real ones are.
 export const fakeRoomService = (rooms: ReadonlyArray<Room> = [lobbyRoom]) => {
   const stored = new Map(rooms.map((room) => [room.code, room]));
-  const nameGame = (room: Room, gameId: Room["mode"]) => {
+  const queues = new Map<string, Array<QueueEntry>>();
+  const nameGame = (room: Room, gameId: Room["mode"], position: number) => {
     const current = stored.get(room.code) ?? room;
-    stored.set(room.code, { ...current, mode: gameId });
+    const session = { id: `${room.id}:${position}`, gameId, position, startedAt: 0 };
+    stored.set(room.code, { ...current, mode: gameId, currentSession: session });
   };
-  return Layer.mergeAll(roomServiceOver(stored), fakeSessionService(nameGame), fakeQueueService());
+  return Layer.mergeAll(
+    roomServiceOver(stored, queues),
+    fakeSessionService(nameGame),
+    fakeQueueService(queues),
+  );
 };
 
-const roomServiceOver = (stored: Map<string, Room>) => {
-  const findRoom = (code: string) => {
-    const room = stored.get(code);
-    return room ? Effect.succeed(room) : Effect.fail(new RoomNotFoundError({ code }));
+const roomServiceOver = (
+  stored: Map<string, Room>,
+  queues: ReadonlyMap<string, ReadonlyArray<QueueEntry>>,
+) => {
+  // A room reads with its queue once it has one, so rooms that never queued read as before.
+  const withQueue = (room: Room): Room => {
+    const queue = queues.get(room.id);
+    return queue === undefined ? room : { ...room, queue };
   };
+  // Read when it runs, not when it is built, as a database read is.
+  const findRoom = (code: string) =>
+    Effect.suspend(() => {
+      const room = stored.get(code);
+      return room ? Effect.succeed(withQueue(room)) : Effect.fail(new RoomNotFoundError({ code }));
+    });
   const save = (room: Room) => {
     stored.set(room.code, room);
     return room;
@@ -33,8 +49,11 @@ const roomServiceOver = (stored: Map<string, Room>) => {
       Effect.sync(() => save({ ...lobbyRoom, ...input, code: "NEW123" })),
     getByCode: findRoom,
     listByUser: (userId) =>
-      Effect.sync(() => [...stored.values()].filter((room) => room.createdBy === userId)),
-    update: (code, changes) => Effect.map(findRoom(code), (room) => save({ ...room, ...changes })),
+      Effect.sync(() =>
+        [...stored.values()].filter((room) => room.createdBy === userId).map(withQueue),
+      ),
+    update: (code, changes) =>
+      Effect.map(findRoom(code), (room) => withQueue(save({ ...room, ...changes }))),
   });
 };
 
@@ -56,9 +75,9 @@ export const fakeAiQuota = (overrides: Partial<AiQuota["Service"]> = {}) =>
 const FAKE_SESSION_TIME = 0;
 
 // Keeps each room's sessions in memory, first to last, as the real service does. `onStart`
-// hears the game each new session plays.
+// hears the game each new session plays and its place in the room.
 export const fakeSessionService = (
-  onStart: (room: Room, gameId: Room["mode"]) => void = () => undefined,
+  onStart: (room: Room, gameId: Room["mode"], position: number) => void = () => undefined,
 ) => {
   const byRoom = new Map<string, Array<RoomSession>>();
   const sessionsOf = (room: Room) => byRoom.get(room.id) ?? [];
@@ -78,7 +97,7 @@ export const fakeSessionService = (
       startedAt: FAKE_SESSION_TIME,
     };
     byRoom.set(room.id, [...played, session]);
-    onStart(room, start.gameId);
+    onStart(room, start.gameId, session.position);
     return session;
   };
   const current = (room: Room) => sessionsOf(room).at(-1) ?? open(room, { gameId: room.mode });
@@ -100,8 +119,7 @@ export const fakeSessionService = (
 };
 
 // Keeps each room's queue in memory, first to last.
-export const fakeQueueService = () => {
-  const byRoom = new Map<string, Array<QueueEntry>>();
+export const fakeQueueService = (byRoom = new Map<string, Array<QueueEntry>>()) => {
   const queueOf = (room: Room) => byRoom.get(room.id) ?? [];
   let added = 0;
   return Layer.succeed(QueueService, {
