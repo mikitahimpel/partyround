@@ -1,4 +1,5 @@
 import {
+  ANSWER_HOLD_MS,
   cancel,
   reject,
   schedule,
@@ -35,14 +36,16 @@ export const openQuestion = (
   return step(state, events, [deadline]);
 };
 
-/** The question closes and its answer is shown until the host moves on. */
+/** The question closes and its answer is shown until the host moves on, for a while at least. */
 export const revealQuestion = (
   state: Answering,
   events: ReadonlyArray<QuizEvent>,
   closedBy: ClosedBy,
+  now: number,
 ): QuizTransition => {
   const { _tag: _open, ...question } = state;
-  const revealed = QuizState.cases.Revealed.make(question);
+  const heldUntil = now + ANSWER_HOLD_MS;
+  const revealed = QuizState.cases.Revealed.make({ ...question, heldUntil });
   const questionId = questionAt(state)?.id ?? "";
   return step(
     revealed,
@@ -52,15 +55,15 @@ export const revealQuestion = (
 };
 
 // A clock that fires after its question closed (everyone answered just before) is stale.
-export const timeUp = (state: QuizState, questionId: string): QuizTransition => {
+export const timeUp = (state: QuizState, questionId: string, now: number): QuizTransition => {
   if (state._tag !== "Answering") return reject("WrongPhase", "No question is open");
   if (questionAt(state)?.id !== questionId)
     return reject("Invalid", "A stale question clock fired");
-  return revealQuestion(state, [], "time");
+  return revealQuestion(state, [], "time", now);
 };
 
 /** The revealed question as it was while open, for the step that follows it. */
 export const closedQuestion = (state: Revealed): Answering => {
-  const { _tag: _revealed, ...question } = state;
+  const { _tag: _revealed, heldUntil: _heldUntil, ...question } = state;
   return QuizState.cases.Answering.make(question);
 };

@@ -2,13 +2,14 @@ import { Match } from "effect";
 import {
   actingPlayerId,
   isHost,
+  isTooSoon,
   reject,
   type Actor,
   type GameContext,
   type Intent,
 } from "@partyround/game-sdk";
 import type { BoardAction } from "../schema/action";
-import type { BoardState } from "../schema/state";
+import type { BoardState, Revealed } from "../schema/state";
 import { answerFinal, finalAnswersClosed, judgeFinal, wager, wagersClosed } from "./final";
 import { continueGame, endRound, mayPick, pickCell } from "./picking";
 import { buzz, buzzersOpen, buzzWindowClosed, judge, pressEarly, reveal } from "./question";
@@ -63,12 +64,23 @@ const buzzAny = (state: BoardState, playerId: string, context: GameContext) => {
   return inPhase(state, "Buzzing", (buzzing) => buzz(buzzing, playerId, context));
 };
 
-const revealAny = (state: BoardState): BoardTransition => {
+const revealAny = (state: BoardState, context: GameContext): BoardTransition => {
   if (isPhase(state, "Reading") || isPhase(state, "Buzzing") || isPhase(state, "Unanswered")) {
-    return reveal(state);
+    return reveal(state, context);
   }
   return reject("WrongPhase", "There is no question to reveal");
 };
+
+const STILL_SHOWN = "Players are still reading the answer; hold the button to move on now";
+
+const continueAfterHold = (
+  state: Revealed,
+  early: boolean | undefined,
+  context: GameContext,
+): BoardTransition =>
+  isTooSoon(state.heldUntil, early, context.now)
+    ? reject("Invalid", STILL_SHOWN)
+    : continueGame(state, context);
 
 export const transition = (
   state: BoardState,
@@ -105,9 +117,9 @@ export const transition = (
       ),
     Judge: ({ correct }) =>
       asHost(actor, () => inPhase(state, "Answering", (s) => judge(s, correct, context))),
-    Reveal: () => asHost(actor, () => revealAny(state)),
-    Continue: () =>
-      asHost(actor, () => inPhase(state, "Revealed", (s) => continueGame(s, context))),
+    Reveal: () => asHost(actor, () => revealAny(state, context)),
+    Continue: ({ early }) =>
+      asHost(actor, () => inPhase(state, "Revealed", (s) => continueAfterHold(s, early, context))),
     EndRound: () => asHost(actor, () => inPhase(state, "Picking", (s) => endRound(s, context))),
     JudgeFinal: ({ correct }) =>
       asHost(actor, () => inPhase(state, "FinalJudging", (s) => judgeFinal(s, correct))),

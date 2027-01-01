@@ -49,7 +49,13 @@ export const WhoAmIState = Schema.TaggedUnion({
     turn: Schema.Number,
     lastGuess: Schema.optional(LastGuess),
   },
-  RoundOver: { round: Schema.Number, cards: Cards, lastGuess: Schema.optional(LastGuess) },
+  // `heldUntil`: the round's results stay up until then before a plain Next round goes.
+  RoundOver: {
+    round: Schema.Number,
+    cards: Cards,
+    lastGuess: Schema.optional(LastGuess),
+    heldUntil: Schema.optional(Schema.Number),
+  },
 });
 export type WhoAmIState = typeof WhoAmIState.Type;
 
@@ -62,7 +68,8 @@ export const WhoAmIAction = Schema.TaggedUnion({
     roles: Schema.Array(DealtRole).check(Schema.isBetweenLength(1, MAX_DEALT_ROLES)),
   },
   Guess: { guess: RoleName },
-  NextRound: {},
+  // `early`: the host held the button down to skip the time players get to read the results.
+  NextRound: { early: Schema.optional(Schema.Boolean) },
 });
 export type WhoAmIAction = typeof WhoAmIAction.Type;
 

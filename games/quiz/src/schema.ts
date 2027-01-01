@@ -66,6 +66,8 @@ export const QuizState = Schema.TaggedUnion({
     index: Schema.Number,
     board: Schema.optional(Board),
     earlier: Schema.optional(Earlier),
+    /** Until when the answer stays up before a plain Next goes; absent in older saved games. */
+    heldUntil: Schema.optional(Schema.Number),
   },
   RoundOver: {
     round: Schema.Number,
@@ -74,6 +76,8 @@ export const QuizState = Schema.TaggedUnion({
     answers: Answers,
     board: Schema.optional(Board),
     earlier: Schema.optional(Earlier),
+    /** Until when the round's results stay up before a plain Next round goes. */
+    heldUntil: Schema.optional(Schema.Number),
   },
 });
 export type QuizState = typeof QuizState.Type;
@@ -91,8 +95,9 @@ export const QuizAction = Schema.TaggedUnion({
     textAnswer: Schema.optional(Schema.String.check(Schema.isMaxLength(TEXT_ANSWER_MAX_LENGTH))),
   },
   CloseQuestion: {},
-  NextQuestion: {},
-  NextRound: {},
+  // `early`: the host held the button down to skip the time players get to read the moment.
+  NextQuestion: { early: Schema.optional(Schema.Boolean) },
+  NextRound: { early: Schema.optional(Schema.Boolean) },
   // Sent by the question's clock when its time limit runs out; a player cannot send it.
   TimeUp: { questionId: Schema.String },
 });

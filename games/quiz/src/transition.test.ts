@@ -1,8 +1,11 @@
 import { Result } from "effect";
+import { ANSWER_HOLD_MS } from "@partyround/game-sdk";
 import { describe, expect, it } from "vitest";
 import { Quiz } from "./definition";
 import type { QuizAction, QuizState } from "./schema";
 import {
+  AFTER_ANSWER_HOLD,
+  AFTER_RESULTS_HOLD,
   answering,
   answerAll,
   context,
@@ -20,6 +23,9 @@ import {
   roundOver,
 } from "./fixtures.test-support";
 import { DEADLINE_TIMER_ID } from "./reveal";
+
+const afterAnswer = { now: AFTER_ANSWER_HOLD };
+const afterResults = { now: AFTER_RESULTS_HOLD };
 
 const phases: Record<QuizState["_tag"], () => QuizState> = {
   Planning: planning,
@@ -78,7 +84,8 @@ const expectedOutcome: Record<QuizState["_tag"], Record<QuizAction["_tag"], stri
     PickCell: "WrongPhase",
     SubmitAnswer: "WrongPhase",
     CloseQuestion: "WrongPhase",
-    NextQuestion: "Accepted",
+    // Sent the moment the answer shows: it stays up a while first (see the hold tests below).
+    NextQuestion: "Invalid",
     NextRound: "WrongPhase",
     TimeUp: "Invalid",
   },
@@ -89,7 +96,7 @@ const expectedOutcome: Record<QuizState["_tag"], Record<QuizAction["_tag"], stri
     SubmitAnswer: "WrongPhase",
     CloseQuestion: "WrongPhase",
     NextQuestion: "WrongPhase",
-    NextRound: "Accepted",
+    NextRound: "Invalid",
     TimeUp: "Invalid",
   },
 };
@@ -151,7 +158,7 @@ describe("Quiz transition", () => {
   it("keeps teams and points into the next round and clears the questions", () => {
     const withTeams = applyOk(planning(), HOST, actions.CreateTeams);
     expect(withTeams).toMatchObject({ teams: [{ id: "t1" }] });
-    expect(applyOk(roundOver(), HOST, actions.NextRound)).toEqual({
+    expect(applyOk(roundOver(), HOST, actions.NextRound, afterResults)).toEqual({
       _tag: "Planning",
       round: 2,
       teams: [],
@@ -224,7 +231,7 @@ describe("Quiz transition", () => {
     const text = { _tag: "SubmitAnswer", questionId: "q2", textAnswer: "paris" } as const;
     const second = nextQuestion(first);
     const shown = applyOk(applyOk(second, HOST, text), "ben", text);
-    const last = Result.getOrThrow(apply(shown, HOST, { _tag: "NextQuestion" }));
+    const last = Result.getOrThrow(apply(shown, HOST, { _tag: "NextQuestion" }, afterAnswer));
     expect(last.events.at(-1)).toEqual({
       _tag: "RoundEnded",
       round: 1,
@@ -248,9 +255,35 @@ describe("Quiz transition", () => {
   });
 
   it("moves on from a shown answer to the next question only when the host says so", () => {
-    const step = Result.getOrThrow(apply(revealed(), HOST, actions.NextQuestion));
+    const step = Result.getOrThrow(apply(revealed(), HOST, actions.NextQuestion, afterAnswer));
     expect(step.state).toMatchObject({ _tag: "Answering", index: 1 });
     expect(step.events).toEqual([{ _tag: "QuestionAdvanced", index: 1 }]);
+  });
+
+  it("keeps a shown answer up for the hold, unless the host holds the button down", () => {
+    const shown = revealed();
+    expect(shown).toMatchObject({ _tag: "Revealed", heldUntil: NOW + ANSWER_HOLD_MS });
+    const justBefore = { now: NOW + ANSWER_HOLD_MS - 1 };
+    expect(rejectionOf(shown, HOST, actions.NextQuestion, justBefore)).toBe("Invalid");
+    const early = { _tag: "NextQuestion", early: true } as const;
+    expect(applyOk(shown, HOST, early)).toMatchObject({ _tag: "Answering", index: 1 });
+    expect(applyOk(shown, HOST, actions.NextQuestion, afterAnswer)).not.toHaveProperty("heldUntil");
+  });
+
+  it("keeps a round's results up longer than an answer", () => {
+    const over = roundOver();
+    expect(over).toMatchObject({ _tag: "RoundOver", heldUntil: AFTER_RESULTS_HOLD });
+    const afterAnAnswerHold = { now: AFTER_ANSWER_HOLD + ANSWER_HOLD_MS };
+    expect(rejectionOf(over, HOST, actions.NextRound, afterAnAnswerHold)).toBe("Invalid");
+    const early = { _tag: "NextRound", early: true } as const;
+    expect(applyOk(over, HOST, early)).toMatchObject({ _tag: "Planning", round: 2 });
+  });
+
+  it("moves on at once from a game saved before answers were held", () => {
+    const shown = revealed();
+    if (shown._tag !== "Revealed") throw new Error("expected Revealed");
+    const { heldUntil: _heldUntil, ...saved } = shown;
+    expect(rejectionOf(saved, HOST, actions.NextQuestion)).toBe("Accepted");
   });
 
   it("lets the host close a question nobody can finish", () => {
@@ -301,7 +334,7 @@ describe("Quiz question clock", () => {
 
   it("starts the next question's clock when the host moves on", () => {
     const shown = answerAll(configureTimed().state, actions.SubmitAnswer);
-    const step = Result.getOrThrow(apply(shown, HOST, actions.NextQuestion));
+    const step = Result.getOrThrow(apply(shown, HOST, actions.NextQuestion, afterAnswer));
     expect(step.timers).toMatchObject([{ _tag: "Schedule", input: timeUp("q2") }]);
   });
 });

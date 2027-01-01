@@ -59,7 +59,10 @@ export const act = {
   begin: cases.Begin.make({}),
   buzz: cases.Buzz.make({}),
   reveal: cases.Reveal.make({}),
-  continue: cases.Continue.make({}),
+  // Flows move on without waiting out the answer's hold, as a host holding the button down does;
+  // the hold itself is tested with `waitOn`.
+  continue: cases.Continue.make({ early: true }),
+  waitOn: cases.Continue.make({}),
   endRound: cases.EndRound.make({}),
   passBid: cases.PassBid.make({}),
   playAgain: cases.PlayAgain.make({}),

@@ -2,6 +2,8 @@ import { Match } from "effect";
 import {
   actingPlayerId,
   isHost,
+  isTooSoon,
+  RESULTS_HOLD_MS,
   reject,
   step,
   type Actor,
@@ -168,9 +170,15 @@ const endRound = (
   state: Answering,
   board: Board | undefined,
   events: ReadonlyArray<QuizEvent>,
+  context: GameContext,
 ): QuizTransition => {
   const { _tag: _answering, index: _finished, board: _board, ...rest } = state;
-  const over = QuizState.cases.RoundOver.make({ ...rest, ...(board ? { board } : {}) });
+  const heldUntil = context.now + RESULTS_HOLD_MS;
+  const over = QuizState.cases.RoundOver.make({
+    ...rest,
+    ...(board ? { board } : {}),
+    heldUntil,
+  });
   const ended = QuizEvent.cases.RoundEnded.make({
     round: state.round,
     teamScores: teamScores(state.teams, state.answers),
@@ -188,7 +196,7 @@ const advance = (
     const advanced = QuizEvent.cases.QuestionAdvanced.make({ index });
     return openQuestion({ ...state, index }, [...events, advanced], context);
   }
-  return endRound(state, undefined, events);
+  return endRound(state, undefined, events, context);
 };
 
 // The cell goes dark and the pick passes on; an empty board ends the round.
@@ -202,7 +210,7 @@ const closeCell = (
   const passed: Board = { ...board, chooser: nextSide(sides, board.chooser) };
   const closed = state.questions[state.index];
   if (closed === undefined || !stageHasCells(state.questions, board.played, stageOf(closed))) {
-    return endRound(state, passed, events);
+    return endRound(state, passed, events, context);
   }
   const { _tag: _answering, index: _closed, board: _board, ...rest } = state;
   return offerBoard(QuizState.cases.Choosing.make({ ...rest, board: passed }), events, context);
@@ -260,17 +268,24 @@ const submitAnswer = (
   const answered = { ...state, answers: [...state.answers, answer] };
   const submitted = QuizEvent.cases.AnswerSubmitted.make({ playerId, questionId: question.id });
   if (!everyoneAnswered(answered, question.id, context.players)) return step(answered, [submitted]);
-  return revealQuestion(answered, [submitted], "answered");
+  return revealQuestion(answered, [submitted], "answered", context.now);
 };
 
 // The host may close a question early, for a player who dropped out without answering.
-const closeQuestion = (state: QuizState): QuizTransition => {
+const closeQuestion = (state: QuizState, context: GameContext): QuizTransition => {
   if (state._tag !== "Answering") return reject("WrongPhase", "No question is open");
-  return revealQuestion(state, [], "host");
+  return revealQuestion(state, [], "host", context.now);
 };
 
-const nextQuestion = (state: QuizState, context: GameContext): QuizTransition => {
+const STILL_SHOWN = "Players are still reading; hold the button to move on now";
+
+const nextQuestion = (
+  state: QuizState,
+  early: boolean | undefined,
+  context: GameContext,
+): QuizTransition => {
   if (state._tag !== "Revealed") return reject("WrongPhase", "No answer is being shown");
+  if (isTooSoon(state.heldUntil, early, context.now)) return reject("Invalid", STILL_SHOWN);
   return afterQuestion(closedQuestion(state), [], context);
 };
 
@@ -279,11 +294,16 @@ const timerOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
 
 // A board pack with a pack round still to play goes on to it, its answers still counting. Otherwise
 // the host plans anew and the finished round's points are kept in `earlier`.
-const nextRound = (state: QuizState, context: GameContext): QuizTransition => {
+const nextRound = (
+  state: QuizState,
+  early: boolean | undefined,
+  context: GameContext,
+): QuizTransition => {
   if (state._tag !== "RoundOver") return reject("WrongPhase", "The round is still running");
+  if (isTooSoon(state.heldUntil, early, context.now)) return reject("Invalid", STILL_SHOWN);
   const round = state.round + 1;
   const started = QuizEvent.cases.RoundStarted.make({ round });
-  const { _tag: _over, board, ...rest } = state;
+  const { _tag: _over, board, heldUntil: _heldUntil, ...rest } = state;
   if (board !== undefined && currentStage(state.questions, board.played) !== undefined) {
     const choosing = QuizState.cases.Choosing.make({ ...rest, round, board });
     return offerBoard(choosing, [started], context);
@@ -299,7 +319,7 @@ export const transition = (
 ): QuizTransition => {
   const action = intent.action;
   if (action._tag === "TimeUp") {
-    return timerOnly(intent.actor, () => timeUp(state, action.questionId));
+    return timerOnly(intent.actor, () => timeUp(state, action.questionId, context.now));
   }
   const playerId = actingPlayerId(intent.actor);
   if (playerId === undefined) return reject("Invalid", "The clock only closes questions");
@@ -309,8 +329,8 @@ export const transition = (
       hostOnly(intent.actor, () => configure(state, questions, board === true, context)),
     PickCell: ({ questionId }) => pickCell(state, intent.actor, playerId, questionId, context),
     SubmitAnswer: (submission) => submitAnswer(state, playerId, submission, context),
-    NextQuestion: () => hostOnly(intent.actor, () => nextQuestion(state, context)),
-    NextRound: () => hostOnly(intent.actor, () => nextRound(state, context)),
-    CloseQuestion: () => hostOnly(intent.actor, () => closeQuestion(state)),
+    NextQuestion: ({ early }) => hostOnly(intent.actor, () => nextQuestion(state, early, context)),
+    NextRound: ({ early }) => hostOnly(intent.actor, () => nextRound(state, early, context)),
+    CloseQuestion: () => hostOnly(intent.actor, () => closeQuestion(state, context)),
   });
 };

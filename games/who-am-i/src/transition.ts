@@ -2,6 +2,8 @@ import { Match } from "effect";
 import {
   actingPlayerId,
   isHost,
+  isTooSoon,
+  RESULTS_HOLD_MS,
   reject,
   step,
   type Actor,
@@ -68,7 +70,12 @@ const dealRoles = (
   return toGuessing(state, cards, [{ _tag: "RolesDealt", count: dealt }]);
 };
 
-const guess = (state: WhoAmIState, playerId: string, attempt: string): WhoAmITransition => {
+const guess = (
+  state: WhoAmIState,
+  playerId: string,
+  attempt: string,
+  context: GameContext,
+): WhoAmITransition => {
   if (state._tag !== "Guessing") return reject("WrongPhase", "Guessing has not started");
   const card = cardHeldBy(state.cards, playerId);
   if (!card || card.secret._tag !== "Written") return reject("NotFound", "No role to guess");
@@ -84,7 +91,8 @@ const guess = (state: WhoAmIState, playerId: string, attempt: string): WhoAmITra
   const lastGuess = { number, playerId, guess: attempt, isRight: true };
   const guessed: WhoAmIEvent = { _tag: "RoleGuessed", playerId, name };
   if (unguessedCards(cards).length === 0) {
-    return step({ _tag: "RoundOver", round: state.round, cards, lastGuess }, [
+    const heldUntil = context.now + RESULTS_HOLD_MS;
+    return step({ _tag: "RoundOver", round: state.round, cards, lastGuess, heldUntil }, [
       guessed,
       { _tag: "RoundEnded", round: state.round },
     ]);
@@ -103,8 +111,15 @@ const passTurn = (
   return step({ ...state, cards, turn, lastGuess }, [outcome, { _tag: "TurnPassed", turn }]);
 };
 
-const nextRound = (state: WhoAmIState, context: GameContext): WhoAmITransition => {
+const STILL_SHOWN = "Players are still reading the results; hold the button to move on now";
+
+const nextRound = (
+  state: WhoAmIState,
+  early: boolean | undefined,
+  context: GameContext,
+): WhoAmITransition => {
   if (state._tag !== "RoundOver") return reject("WrongPhase", "The round is still running");
+  if (isTooSoon(state.heldUntil, early, context.now)) return reject("Invalid", STILL_SHOWN);
   if (context.players.length < MIN_PLAYERS) return reject("NotEnoughPlayers", "Not enough players");
   const round = state.round + 1;
   return step(startRound(round, context), [{ _tag: "RoundStarted", round }]);
@@ -120,10 +135,10 @@ export const transition = (
   return Match.valueTags(intent.action, {
     WriteRole: ({ name }) => writeRole(state, playerId, name),
     DealRoles: ({ roles }) => dealRoles(state, intent.actor, roles, context),
-    Guess: ({ guess: attempt }) => guess(state, playerId, attempt),
-    NextRound: () =>
+    Guess: ({ guess: attempt }) => guess(state, playerId, attempt, context),
+    NextRound: ({ early }) =>
       isHost(intent.actor)
-        ? nextRound(state, context)
+        ? nextRound(state, early, context)
         : reject("NotHost", "Only the host starts the next round"),
   });
 };

@@ -30,7 +30,12 @@ export const WhoAmIView = Schema.TaggedUnion({
     turn: Schema.Number,
     lastGuess: Schema.optional(SeenGuess),
   },
-  RoundOver: { round: Schema.Number, roles: Roles, lastGuess: Schema.optional(SeenGuess) },
+  RoundOver: {
+    round: Schema.Number,
+    roles: Roles,
+    lastGuess: Schema.optional(SeenGuess),
+    heldUntil: Schema.optional(Schema.Number),
+  },
 });
 export type WhoAmIView = typeof WhoAmIView.Type;
 
@@ -97,11 +102,12 @@ const project = (state: WhoAmIState, isVisible: CardVisibility): WhoAmIView => {
       roles: roles(cards, round),
       ...seenGuess(lastGuess, cards, isVisible),
     }),
-    RoundOver: ({ round, cards, lastGuess }) => ({
+    RoundOver: ({ round, cards, lastGuess, heldUntil }) => ({
       _tag: "RoundOver" as const,
       round,
       roles: cards.map((card) => toRole(round, card, true)),
       ...seenGuess(lastGuess, cards, isVisible),
+      ...(heldUntil === undefined ? {} : { heldUntil }),
     }),
   });
 };

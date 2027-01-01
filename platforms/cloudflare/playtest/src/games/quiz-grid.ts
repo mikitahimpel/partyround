@@ -98,7 +98,8 @@ const answerCell = (
     for (const seat of seats) {
       yield* seat.until(`cell ${questionId} closed`, phaseIs("Revealed", questionId));
     }
-    yield* table.host.play({ _tag: "NextQuestion" });
+    // The host holds the button down: a playtest does not wait out the time players get to read.
+    yield* table.host.play({ _tag: "NextQuestion", early: true });
   });
 
 /** The chooser opens a cell, the given players answer, and the question closes. */

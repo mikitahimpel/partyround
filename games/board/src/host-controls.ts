@@ -1,5 +1,6 @@
 import {
   gridCellKey,
+  heldControl,
   hostGameStep,
   type HostControl,
   type HostControls,
@@ -109,10 +110,11 @@ export const boardHostControls = (view: BoardView): HostControls<BoardAction> =>
       return controls(verdicts((correct) => BoardAction.cases.Judge.make({ correct })));
     case "Unanswered":
       return controls([reveal("primary")]);
-    case "Revealed":
-      return controls([
-        primaryControl("continue", CONTINUE, step(BoardAction.cases.Continue.make({}))),
-      ]);
+    case "Revealed": {
+      const next = primaryControl("continue", CONTINUE, step(BoardAction.cases.Continue.make({})));
+      const skip = step(BoardAction.cases.Continue.make({ early: true }));
+      return controls([heldControl(next, view.heldUntil, skip)]);
+    }
     case "FinalWagers":
       return waitingOn(WAGERS);
     case "FinalAnswers":

@@ -2,7 +2,14 @@ import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import type { QuizQuestion, QuizTeam } from "@partyround/schema";
 import { boardColumns, boardPoints, currentStage, nextSide, sidesOf } from "./board";
-import { apply, HOST, planning } from "./fixtures.test-support";
+import {
+  AFTER_ANSWER_HOLD,
+  AFTER_RESULTS_HOLD,
+  apply,
+  HOST,
+  NOW,
+  planning,
+} from "./fixtures.test-support";
 import type { QuizAction, QuizState } from "./schema";
 
 const question = (
@@ -47,8 +54,15 @@ const right = (questionId: string): QuizAction => ({
 const pick = (questionId: string): QuizAction => ({ _tag: "PickCell", questionId });
 const NEXT: QuizAction = { _tag: "NextQuestion" };
 
+// Every other move is made at NOW, so the host moving on then comes after the hold it ends.
+const momentOf = (action: QuizAction) => {
+  if (action._tag === "NextQuestion") return AFTER_ANSWER_HOLD;
+  if (action._tag === "NextRound") return AFTER_RESULTS_HOLD;
+  return NOW;
+};
+
 const run = (state: QuizState, playerId: string, action: QuizAction, players = TABLE) =>
-  Result.getOrThrow(apply(state, playerId, action, { players }));
+  Result.getOrThrow(apply(state, playerId, action, { players, now: momentOf(action) }));
 
 const play = (state: QuizState, playerId: string, action: QuizAction, players = TABLE) =>
   run(state, playerId, action, players).state;

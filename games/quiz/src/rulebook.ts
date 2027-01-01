@@ -35,7 +35,8 @@ export const QuizRulebook = defineRulebook({
             "Questions come one at a time. A question closes when every side has answered, its " +
               "time runs out or the host presses **Show the answer**.",
             "Then every screen shows the right answer, the explanation and who got it right, " +
-              "and the host moves on with **Next question**.",
+              "and the host moves on with **Next question**. The button opens after a few " +
+              "seconds, so everyone has time to read; the host can hold it down to go at once.",
             "A correct answer scores for the player, or for their team when teams are on.",
             "**A team answers once.** The first of its players to answer answers for the whole " +
               "team, and the others' phones show that their team has answered. A team scores a " +
@@ -110,7 +111,8 @@ export const QuizRulebook = defineRulebook({
             "Вопросы идут по одному. Вопрос закрывается, когда ответили все, вышло время или " +
               "ведущий нажал **Показать ответ**.",
             "Тогда на всех экранах видны верный ответ, пояснение и кто ответил верно, а ведущий " +
-              "переходит дальше кнопкой **Следующий вопрос**.",
+              "переходит дальше кнопкой **Следующий вопрос**. Кнопка открывается через несколько " +
+              "секунд, чтобы все успели прочитать; если удержать её, ведущий перейдёт сразу.",
             "Верный ответ приносит очки игроку, а с командами — его команде.",
             "**Команда отвечает один раз.** Первый ответивший отвечает за всю команду, а у " +
               "остальных на телефоне видно, что команда уже ответила. Команда получает очки за " +
