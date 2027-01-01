@@ -283,6 +283,18 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
       return yield* linkedPairing(display, ownerUserId);
     });
 
+    /** The TV leaves the room it shows for its host's list, until a room is opened again. */
+    const leaveRoom = Effect.fn("DisplayService.leaveRoom")(function* (
+      displayId: string,
+      token: string,
+    ) {
+      const display = yield* authenticated(displayId, token);
+      const ownerUserId = display.ownerUserId;
+      if (ownerUserId === null || isOver(display)) return yield* rejection("NotLinked");
+      yield* openRooms.clear(ownerUserId);
+      return yield* linkedPairing(display, ownerUserId);
+    });
+
     const endLink = Effect.fn("DisplayService.endLink")(function* (display: StoredDisplay) {
       if (isOver(display)) return;
       const now = yield* Clock.currentTimeMillis;
@@ -335,6 +347,7 @@ export class DisplayService extends Context.Service<DisplayService>()("DisplaySe
       startLink,
       confirmLink,
       chooseRoom,
+      leaveRoom,
       signOut,
       linked,
       unlink,

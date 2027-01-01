@@ -84,6 +84,18 @@ export const chooseDisplayRoomAtom = ApiClient.runtime.fn(
 );
 
 /**
+ * A linked display leaves the room it shows for the host's list. The pairing loop starts over,
+ * so the list is on screen at once rather than at the next poll.
+ */
+export const leaveDisplayRoomAtom = ApiClient.runtime.fn(
+  Effect.fnUntraced(function* (display: DisplayCredentials, get: Atom.FnContext) {
+    const client = yield* ApiClient;
+    yield* client.displays.leaveRoom(asDisplay(display));
+    get.refresh(pairingResult);
+  }),
+);
+
+/**
  * Ends this display's link to an account and starts again as a new, unlinked display. The host
  * app clears its own copy of the credentials too.
  */
