@@ -69,6 +69,22 @@ describe("Quiz on a display", () => {
     });
   });
 
+  it("lets everyone look back at shown questions, but keeps each player's choice theirs", () => {
+    const shown = onSecond();
+    const [played] = Quiz.projectDisplay(shown).review ?? [];
+    expect(played).toMatchObject({ round: 1, accepted: ["a"], explanation: "A comes first." });
+    expect(
+      played?.answers.map((answer) => [answer.userId, answer.isCorrect, answer.points]),
+    ).toEqual([
+      [HOST, true, 20],
+      ["ben", true, 20],
+    ]);
+    expect(wireKeys(displayWireFor(Quiz, shown))).not.toContain("selectedOptionIds");
+    const mine = Quiz.projectPlayer(shown, "ben").review?.[0]?.answers;
+    expect(mine?.find((answer) => answer.userId === "ben")?.selectedOptionIds).toEqual(["a"]);
+    expect(mine?.find((answer) => answer.userId === HOST)).not.toHaveProperty("selectedOptionIds");
+  });
+
   it("reveals correctness once the round is over", () => {
     const keys = wireKeys(displayWireFor(Quiz, roundOver()));
     expect(keys).toContain("isCorrect");

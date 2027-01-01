@@ -40,6 +40,18 @@ const audienceViews = (state: BoardState) => [
 
 const leaks = (view: unknown, secret: string) => JSON.stringify(view).includes(secret);
 
+// Answers to cells already shown may travel in the review; every other answer may not.
+const shownAnswers = (state: BoardState) => {
+  if (!("table" in state)) return [];
+  return (state.table.log ?? []).map(
+    (played) =>
+      SET.rounds[played.round - 1]?.themes[played.cell.theme]?.questions[played.cell.row]?.answer,
+  );
+};
+
+const unshownAnswers = (state: BoardState) =>
+  EVERY_ANSWER.filter((answer) => !shownAnswers(state).includes(answer));
+
 const beforeReveal: ReadonlyArray<readonly [string, () => BoardState]> = [
   ["picking", picking],
   ["gifting", gifting],
@@ -56,8 +68,24 @@ describe("Board projections", () => {
   it.each(beforeReveal)("show no answer to players or the screen while %s", (_, make) => {
     const state = make();
     for (const view of audienceViews(state)) {
-      expect(EVERY_ANSWER.filter((answer) => leaks(view, `"${answer}"`))).toEqual([]);
+      expect(unshownAnswers(state).filter((answer) => leaks(view, `"${answer}"`))).toEqual([]);
     }
+  });
+
+  it("lets everyone look back at the cells already shown, with their answers", () => {
+    const back = applyOk(revealed(), HOST, act.continue);
+    for (const view of audienceViews(back)) {
+      expect(view).toMatchObject({
+        _tag: "Picking",
+        review: [{ round: 1, value: 100, answer: PLAIN_ANSWER }],
+      });
+    }
+  });
+
+  it("keeps the log to the end of the game", () => {
+    const over = Board.projectDisplay(gameOver());
+    if (over._tag !== "GameOver") throw new Error("expected GameOver");
+    expect(over.review?.length).toBeGreaterThan(0);
   });
 
   it("never shows a question before it is picked", () => {

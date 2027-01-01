@@ -38,8 +38,27 @@ export const Earlier = Schema.Struct({
 });
 export type Earlier = typeof Earlier.Type;
 
+/**
+ * A question once its answer was shown, with the round it was played in and every answer given
+ * to it. The game keeps them all, across rounds, so players can look back at any of them.
+ */
+export const Played = Schema.Struct({
+  round: Schema.Number,
+  question: QuizQuestion,
+  answers: Answers,
+});
+export type Played = typeof Played.Type;
+
+// Absent in games saved before questions were kept.
+const History = Schema.optional(Schema.Array(Played));
+
 export const QuizState = Schema.TaggedUnion({
-  Planning: { round: Schema.Number, teams: Teams, earlier: Schema.optional(Earlier) },
+  Planning: {
+    round: Schema.Number,
+    teams: Teams,
+    earlier: Schema.optional(Earlier),
+    history: History,
+  },
   Choosing: {
     round: Schema.Number,
     teams: Teams,
@@ -47,6 +66,7 @@ export const QuizState = Schema.TaggedUnion({
     answers: Answers,
     board: Board,
     earlier: Schema.optional(Earlier),
+    history: History,
   },
   Answering: {
     round: Schema.Number,
@@ -56,6 +76,7 @@ export const QuizState = Schema.TaggedUnion({
     index: Schema.Number,
     board: Schema.optional(Board),
     earlier: Schema.optional(Earlier),
+    history: History,
   },
   // The question at `index` is closed and its answer shown, until the host moves on.
   Revealed: {
@@ -66,6 +87,7 @@ export const QuizState = Schema.TaggedUnion({
     index: Schema.Number,
     board: Schema.optional(Board),
     earlier: Schema.optional(Earlier),
+    history: History,
     /** Until when the answer stays up before a plain Next goes; absent in older saved games. */
     heldUntil: Schema.optional(Schema.Number),
   },
@@ -76,6 +98,7 @@ export const QuizState = Schema.TaggedUnion({
     answers: Answers,
     board: Schema.optional(Board),
     earlier: Schema.optional(Earlier),
+    history: History,
     /** Until when the round's results stay up before a plain Next round goes. */
     heldUntil: Schema.optional(Schema.Number),
   },

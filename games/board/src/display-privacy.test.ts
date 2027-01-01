@@ -15,8 +15,13 @@ const SECRET_KEYS: Readonly<Record<string, ReadonlyArray<BoardState["_tag"]>>> =
   upcoming: [],
 };
 
+// The review holds only cells already shown (see project.test.ts), so its answers are checked
+// there; here every other answer is.
+const withoutReview = (wire: unknown): unknown =>
+  JSON.parse(JSON.stringify(wire, (key, value) => (key === "review" ? undefined : value)));
+
 const leaksNothing = (state: BoardState) => {
-  const keys = wireKeys(displayWireFor(Board, state));
+  const keys = wireKeys(withoutReview(displayWireFor(Board, state)));
   return Object.entries(SECRET_KEYS).every(
     ([key, allowed]) => allowed.includes(state._tag) || !keys.includes(key),
   );

@@ -30,6 +30,7 @@ import {
   QuizState,
   type Board,
   type Earlier,
+  type Played,
   type QuizAction,
   type SubmitAnswer,
 } from "./schema";
@@ -42,11 +43,16 @@ export const MIN_PLAYERS = 2;
 
 const withEarlier = (earlier: Earlier | undefined) => (earlier === undefined ? {} : { earlier });
 
+const withHistory = (history: ReadonlyArray<Played> | undefined) =>
+  history === undefined ? {} : { history };
+
 export const planRound = (
   round: number,
   teams: ReadonlyArray<QuizTeam>,
   earlier?: Earlier,
-): QuizState => QuizState.cases.Planning.make({ round, teams, ...withEarlier(earlier) });
+  history?: ReadonlyArray<Played>,
+): QuizState =>
+  QuizState.cases.Planning.make({ round, teams, ...withEarlier(earlier), ...withHistory(history) });
 
 const hostOnly = (actor: Actor, run: () => QuizTransition): QuizTransition =>
   isHost(actor) ? run() : reject("NotHost", "Only the host can do this");
@@ -121,6 +127,7 @@ const startBoard = (
     answers: [],
     board: { chooser: sides[0] ?? "", played: [] },
     ...withEarlier(state.earlier),
+    ...withHistory(state.history),
   });
   return offerBoard(choosing, events, context);
 };
@@ -141,6 +148,7 @@ const configure = (
     answers: [],
     index: 0,
     ...withEarlier(state.earlier),
+    ...withHistory(state.history),
   });
   return openQuestion(answering, [started], context);
 };
@@ -309,7 +317,7 @@ const nextRound = (
     return offerBoard(choosing, [started], context);
   }
   const earlier = keepRound(state.earlier, state.questions, state.answers);
-  return step(planRound(round, state.teams, earlier), [started]);
+  return step(planRound(round, state.teams, earlier, state.history), [started]);
 };
 
 export const transition = (

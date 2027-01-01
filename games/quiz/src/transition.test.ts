@@ -25,6 +25,11 @@ import {
 import { DEADLINE_TIMER_ID } from "./reveal";
 
 const afterAnswer = { now: AFTER_ANSWER_HOLD };
+
+const expectTag = <Tag extends QuizState["_tag"]>(state: QuizState, tag: Tag) => {
+  if (state._tag !== tag) throw new Error(`expected ${tag}, got ${state._tag}`);
+  return state as Extract<QuizState, { _tag: Tag }>;
+};
 const afterResults = { now: AFTER_RESULTS_HOLD };
 
 const phases: Record<QuizState["_tag"], () => QuizState> = {
@@ -158,7 +163,11 @@ describe("Quiz transition", () => {
   it("keeps teams and points into the next round and clears the questions", () => {
     const withTeams = applyOk(planning(), HOST, actions.CreateTeams);
     expect(withTeams).toMatchObject({ teams: [{ id: "t1" }] });
-    expect(applyOk(roundOver(), HOST, actions.NextRound, afterResults)).toEqual({
+    const { history, ...planned } = expectTag(
+      applyOk(roundOver(), HOST, actions.NextRound, afterResults),
+      "Planning",
+    );
+    expect(planned).toEqual({
       _tag: "Planning",
       round: 2,
       teams: [],
@@ -170,6 +179,29 @@ describe("Quiz transition", () => {
         ],
       },
     });
+    expect(history?.map((played) => played.question.id)).toEqual(["q1", "q2"]);
+  });
+
+  it("keeps every shown question with its round and its answers, across rounds", () => {
+    const shown = expectTag(revealed(), "Revealed");
+    expect(shown.history).toEqual([
+      { round: 1, question: { ...QUESTIONS[0], round: 1, position: 0 }, answers: shown.answers },
+    ]);
+    const next = applyOk(roundOver(), HOST, actions.NextRound, afterResults);
+    const second = applyOk(next, HOST, actions.Configure);
+    const again = applyOk(second, HOST, { _tag: "CloseQuestion" });
+    const kept = expectTag(again, "Revealed").history ?? [];
+    expect(kept.map((played) => [played.round, played.question.id])).toEqual([
+      [1, "q1"],
+      [1, "q2"],
+      [2, "q1"],
+    ]);
+    expect(kept.at(-1)?.answers).toEqual([]);
+  });
+
+  it("keeps nothing for a question still open", () => {
+    expect(expectTag(answering(), "Answering").history).toBeUndefined();
+    expect(expectTag(onSecond(), "Answering").history).toHaveLength(1);
   });
 
   it("scores a correct answer with the question's points and a wrong one with 0", () => {

@@ -124,6 +124,12 @@ export const buzzWindowClosed = (state: Buzzing, at: number): BoardTransition =>
   ]);
 };
 
+// Once shown, the cell joins the game's log, so players can look back at it later.
+const logged = (table: Table, cell: Cell, attempts: ReadonlyArray<Attempt>): Table => ({
+  ...table,
+  log: [...(table.log ?? []), { round: table.round, cell, attempts }],
+});
+
 // The answer stays up for a while before the host can move on, so everyone can read it.
 const revealed = (
   table: Table,
@@ -135,7 +141,7 @@ const revealed = (
 ): BoardTransition =>
   step(
     BoardState.cases.Revealed.make({
-      table,
+      table: logged(table, cell, attempts),
       cell,
       attempts,
       heldUntil: context.now + ANSWER_HOLD_MS,

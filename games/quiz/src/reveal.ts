@@ -7,7 +7,7 @@ import {
   type GameContext,
   type Transition,
 } from "@partyround/game-sdk";
-import { QuizAction, QuizEvent, QuizState, type ClosedBy } from "./schema";
+import { QuizAction, QuizEvent, QuizState, type ClosedBy, type Played } from "./schema";
 
 type QuizTransition = Transition<QuizState, QuizEvent, QuizAction>;
 type Answering = Extract<QuizState, { _tag: "Answering" }>;
@@ -36,6 +36,14 @@ export const openQuestion = (
   return step(state, events, [deadline]);
 };
 
+// The closed question joins the game's history with the answers it got, which no longer change.
+const playedOf = (state: Answering): ReadonlyArray<Played> => {
+  const question = questionAt(state);
+  if (question === undefined) return [];
+  const answers = state.answers.filter((answer) => answer.questionId === question.id);
+  return [{ round: state.round, question, answers }];
+};
+
 /** The question closes and its answer is shown until the host moves on, for a while at least. */
 export const revealQuestion = (
   state: Answering,
@@ -45,7 +53,8 @@ export const revealQuestion = (
 ): QuizTransition => {
   const { _tag: _open, ...question } = state;
   const heldUntil = now + ANSWER_HOLD_MS;
-  const revealed = QuizState.cases.Revealed.make({ ...question, heldUntil });
+  const history = [...(state.history ?? []), ...playedOf(state)];
+  const revealed = QuizState.cases.Revealed.make({ ...question, history, heldUntil });
   const questionId = questionAt(state)?.id ?? "";
   return step(
     revealed,
