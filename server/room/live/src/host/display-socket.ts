@@ -16,6 +16,6 @@ export const connectDisplay = Effect.fn("connectDisplay")(function* (
   version: number,
 ) {
   const stored = yield* openRoom(opening);
-  const room = yield* roomMessageFor(version);
+  const room = yield* roomMessageFor(stored, version);
   return [encodeDisplaySnapshot(stored), ...Option.toArray(room)];
 });

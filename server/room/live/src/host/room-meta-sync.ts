@@ -89,10 +89,19 @@ export const reannounceRoom = Effect.gen(function* () {
   yield* announceRoom(yield* loadMeta);
 });
 
-/** The room's message for one client of `version`, or none for an older client. */
-export const roomMessageFor = Effect.fn("roomMessageFor")(function* (version: number) {
+/**
+ * The room's message for one client of `version` arriving at `stored`, or none for an older
+ * client. It names the game on the table even before anyone has taken a step in it.
+ */
+export const roomMessageFor = Effect.fn("roomMessageFor")(function* (
+  stored: StoredRoom,
+  version: number,
+) {
   if (version < ROOM_PROTOCOL_VERSION) return Option.none<string>();
-  return Option.some(roomMessageOf(yield* loadMeta));
+  const meta = yield* loadMeta;
+  const seated = seatMembers(meta, stored.record.room.seats);
+  const shown = followGame(seated, tableOf(stored), () => undefined);
+  return Option.some(roomMessageOf(shown));
 });
 
 /**

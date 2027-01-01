@@ -104,7 +104,10 @@ describe("display connections", () => {
     );
     expect(messages.map((message) => JSON.parse(message)._tag)).toEqual(["Snapshot", "Room"]);
     expect(JSON.parse(messages[1]!)).toMatchObject({
-      room: { members: [{ playerId: "ana", role: "host", presence: "online" }] },
+      room: {
+        members: [{ playerId: "ana", role: "host", presence: "online" }],
+        game: { gameId: "who-am-i", phase: "Lobby" },
+      },
     });
   });
 
