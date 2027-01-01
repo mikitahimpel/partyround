@@ -227,10 +227,11 @@
 
   /* The name as a button keeps the heading's look; the text, not the button, takes the
      ellipsis, so the focus ring (drawn inside) is never cut. It opens the room's sheet. */
+  /* The heading still clips: anything past its edge (the audit's long words) never widens
+     the page. The button sits inside it, its ring drawn inside, so nothing of it is cut. */
   .room-band__name:has(.room-band__name-button) {
     display: flex;
     min-width: 0;
-    overflow: visible;
   }
 
   .room-band__name-button {
@@ -239,10 +240,8 @@
     flex: 0 1 auto;
     align-items: center;
     gap: var(--space-1);
-    /* Its plate reaches past the text's edge by its padding, so it may be that much wider. */
     min-width: 0;
-    max-width: calc(100% + 2 * var(--space-1_5));
-    margin-inline: calc(-1 * var(--space-1_5));
+    max-width: 100%;
     padding: 0 var(--space-1_5);
     border: 0;
     border-radius: var(--control-inner-radius);
@@ -334,6 +333,11 @@
     .room-band__meta {
       font-size: var(--text-xs);
       line-height: var(--space-4);
+    }
+
+    /* Under a name that is a button, the game's line starts where the name's text does. */
+    .room-band__text:has(.room-band__name-button) .room-band__meta {
+      padding-inline-start: var(--space-1_5);
     }
 
     /* The name and the game take the text column's whole width: the name shortens only when
