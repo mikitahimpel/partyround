@@ -50,99 +50,96 @@ export type SessionOpening = SessionStart & {
   readonly at: number;
 };
 
-export class SessionRepository extends Context.Service<SessionRepository>()(
-  "SessionRepository",
-  {
-    make: Effect.gen(function* () {
-      const database = yield* Database;
+export class SessionRepository extends Context.Service<SessionRepository>()("SessionRepository", {
+  make: Effect.gen(function* () {
+    const database = yield* Database;
 
-      const byRoom = Effect.fn("SessionRepository.byRoom")(function* (roomId: string) {
-        return yield* database.use(async (db) => {
-          const rows = await db
-            .select()
-            .from(roomSession)
-            .where(eq(roomSession.roomId, roomId))
-            .orderBy(asc(roomSession.position));
-          return mapRows(rows);
-        });
-      });
-
-      const current = Effect.fn("SessionRepository.current")(function* (roomId: string) {
-        return yield* database.use(async (db) => {
-          const rows = await db
-            .select({ session: roomSession })
-            .from(room)
-            .innerJoin(roomSession, eq(roomSession.id, room.currentSessionId))
-            .where(eq(room.id, roomId));
-          const [found] = rows;
-          return found === undefined ? undefined : mapRow(found.session);
-        });
-      });
-
-      const nextPosition = async (db: SqliteDatabase, roomId: string) => {
+    const byRoom = Effect.fn("SessionRepository.byRoom")(function* (roomId: string) {
+      return yield* database.use(async (db) => {
         const rows = await db
-          .select({ position: roomSession.position })
+          .select()
           .from(roomSession)
           .where(eq(roomSession.roomId, roomId))
-          .orderBy(desc(roomSession.position))
-          .limit(1);
-        return (rows[0]?.position ?? -1) + 1;
-      };
-
-      // D1 has no interactive transactions, so the writes go in the order that leaves the room
-      // readable if one fails: the old session ends, the new one is written, and only then does
-      // the room point at it and name its game.
-      const open = Effect.fn("SessionRepository.open")(function* (opening: SessionOpening) {
-        return yield* database.use(async (db) => {
-          const stillOpen = and(eq(roomSession.roomId, opening.roomId), isNull(roomSession.endedAt));
-          await db.update(roomSession).set({ endedAt: opening.at }).where(stillOpen);
-          const position = await nextPosition(db, opening.roomId);
-          const [row] = await db
-            .insert(roomSession)
-            .values({
-              id: opening.id,
-              roomId: opening.roomId,
-              position,
-              gameId: opening.gameId,
-              ...packColumns(opening.pack),
-              nightIndex: opening.nightIndex ?? null,
-              startedAt: opening.at,
-            })
-            .returning();
-          await db
-            .update(room)
-            .set({ currentSessionId: opening.id, mode: opening.gameId, updatedAt: new Date() })
-            .where(eq(room.id, opening.roomId));
-          return mapRow(row!)!;
-        });
+          .orderBy(asc(roomSession.position));
+        return mapRows(rows);
       });
+    });
 
-      const end = Effect.fn("SessionRepository.end")(function* (sessionId: string, at: number) {
-        return yield* database.use(async (db) => {
-          const open = and(eq(roomSession.id, sessionId), isNull(roomSession.endedAt));
-          await db.update(roomSession).set({ endedAt: at }).where(open);
-          const rows = await db.select().from(roomSession).where(eq(roomSession.id, sessionId));
-          return rows[0] === undefined ? undefined : mapRow(rows[0]);
-        });
+    const current = Effect.fn("SessionRepository.current")(function* (roomId: string) {
+      return yield* database.use(async (db) => {
+        const rows = await db
+          .select({ session: roomSession })
+          .from(room)
+          .innerJoin(roomSession, eq(roomSession.id, room.currentSessionId))
+          .where(eq(room.id, roomId));
+        const [found] = rows;
+        return found === undefined ? undefined : mapRow(found.session);
       });
+    });
 
-      const setPack = Effect.fn("SessionRepository.setPack")(function* (
-        sessionId: string,
-        pack: SessionPack,
-      ) {
-        return yield* database.use(async (db) => {
-          const [row] = await db
-            .update(roomSession)
-            .set(packColumns(pack))
-            .where(eq(roomSession.id, sessionId))
-            .returning();
-          return row === undefined ? undefined : mapRow(row);
-        });
+    const nextPosition = async (db: SqliteDatabase, roomId: string) => {
+      const rows = await db
+        .select({ position: roomSession.position })
+        .from(roomSession)
+        .where(eq(roomSession.roomId, roomId))
+        .orderBy(desc(roomSession.position))
+        .limit(1);
+      return (rows[0]?.position ?? -1) + 1;
+    };
+
+    // D1 has no interactive transactions, so the writes go in the order that leaves the room
+    // readable if one fails: the old session ends, the new one is written, and only then does
+    // the room point at it and name its game.
+    const open = Effect.fn("SessionRepository.open")(function* (opening: SessionOpening) {
+      return yield* database.use(async (db) => {
+        const stillOpen = and(eq(roomSession.roomId, opening.roomId), isNull(roomSession.endedAt));
+        await db.update(roomSession).set({ endedAt: opening.at }).where(stillOpen);
+        const position = await nextPosition(db, opening.roomId);
+        const [row] = await db
+          .insert(roomSession)
+          .values({
+            id: opening.id,
+            roomId: opening.roomId,
+            position,
+            gameId: opening.gameId,
+            ...packColumns(opening.pack),
+            nightIndex: opening.nightIndex ?? null,
+            startedAt: opening.at,
+          })
+          .returning();
+        await db
+          .update(room)
+          .set({ currentSessionId: opening.id, mode: opening.gameId, updatedAt: new Date() })
+          .where(eq(room.id, opening.roomId));
+        return mapRow(row!)!;
       });
+    });
 
-      return { byRoom, current, open, end, setPack };
-    }),
-  },
-) {
+    const end = Effect.fn("SessionRepository.end")(function* (sessionId: string, at: number) {
+      return yield* database.use(async (db) => {
+        const open = and(eq(roomSession.id, sessionId), isNull(roomSession.endedAt));
+        await db.update(roomSession).set({ endedAt: at }).where(open);
+        const rows = await db.select().from(roomSession).where(eq(roomSession.id, sessionId));
+        return rows[0] === undefined ? undefined : mapRow(rows[0]);
+      });
+    });
+
+    const setPack = Effect.fn("SessionRepository.setPack")(function* (
+      sessionId: string,
+      pack: SessionPack,
+    ) {
+      return yield* database.use(async (db) => {
+        const [row] = await db
+          .update(roomSession)
+          .set(packColumns(pack))
+          .where(eq(roomSession.id, sessionId))
+          .returning();
+        return row === undefined ? undefined : mapRow(row);
+      });
+    });
+
+    return { byRoom, current, open, end, setPack };
+  }),
+}) {
   static readonly layer = Layer.effect(SessionRepository, SessionRepository.make);
 }

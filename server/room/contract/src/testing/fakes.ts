@@ -55,7 +55,9 @@ export const fakeSessionService = () => {
       roomId: room.id,
       position: played.length,
       gameId: start.gameId,
-      ...(start.pack === undefined ? {} : { packId: start.pack.pack.packId, pack: start.pack.pack }),
+      ...(start.pack === undefined
+        ? {}
+        : { packId: start.pack.pack.packId, pack: start.pack.pack }),
       ...(start.nightIndex === undefined ? {} : { nightIndex: start.nightIndex }),
       startedAt: FAKE_SESSION_TIME,
     };

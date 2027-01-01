@@ -39,10 +39,7 @@ const makeSessionService = Effect.gen(function* () {
     return ended ?? session;
   });
 
-  const loadPack = Effect.fn("SessionService.loadPack")(function* (
-    room: Room,
-    pack: SessionPack,
-  ) {
+  const loadPack = Effect.fn("SessionService.loadPack")(function* (room: Room, pack: SessionPack) {
     const session = yield* current(room);
     const loaded = yield* repository.setPack(session.id, pack);
     return loaded ?? { ...session, packId: pack.pack.packId, pack: pack.pack };
