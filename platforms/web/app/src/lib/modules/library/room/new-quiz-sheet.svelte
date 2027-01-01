@@ -45,7 +45,8 @@
   const topics = quizTopicsFor(locale);
 
   let open = $state(false);
-  let topic = $state("");
+  // The first theme is chosen when the sheet opens, so its main action is ready at once.
+  let topic = $state(topics[0] ?? "");
   let difficulty = $state<Difficulty>("medium");
   let questionCount = $state(DEFAULT_QUESTIONS);
   let questions = $state<ReadonlyArray<QuizQuestion> | null>(null);
@@ -190,7 +191,7 @@
           {generate.isRunning ? m.room_new_quiz_making() : m.room_new_quiz_again()}
         </Button>
       </Dialog.Body>
-      <Dialog.Footer>
+      <Dialog.Footer class="new-quiz__footer">
         <Button variant="secondary" size="lg" disabled={saving} onclick={keep}>
           {m.room_new_quiz_to_library()}
         </Button>
@@ -273,7 +274,7 @@
           {/if}
         </form>
       </Dialog.Body>
-      <Dialog.Footer>
+      <Dialog.Footer class="new-quiz__footer">
         <Button type="submit" form="new-quiz-form" size="lg" disabled={!canGenerate}>
           <Sparkles aria-hidden="true" />
           {generate.isRunning ? m.room_new_quiz_making() : m.room_new_quiz_make()}
@@ -284,6 +285,22 @@
 </Dialog.Root>
 
 <style>
+  /* The sheet's actions span its foot, as the room's bar does: one full-width primary, or a
+     quieter secondary beside it. */
+  :global(.new-quiz__footer) {
+    flex-wrap: nowrap;
+  }
+
+  /* The sheet's one decision, at the docked bar's button height. */
+  :global(.new-quiz__footer > .btn) {
+    --btn-height: var(--control-height-xl);
+    flex: 1;
+  }
+
+  :global(.new-quiz__footer > .btn.variant-default) {
+    flex-grow: 2;
+  }
+
   .form {
     display: grid;
     gap: var(--form-gap);
