@@ -1,11 +1,13 @@
 import { Schema } from "effect";
 import type { Localized } from "@partyround/schema";
+import { ReviewIndex } from "../room/room-state";
 
 /** The room steps a host takes; readiness stays each player's own. */
 export const HostRoomCommand = Schema.TaggedUnion({
   Start: {},
   End: {},
   Resume: {},
+  Review: { index: Schema.NullOr(ReviewIndex) },
 });
 export type HostRoomCommand = typeof HostRoomCommand.Type;
 
@@ -140,6 +142,9 @@ export const hostNightStep = (move: NightMove): HostStep<never> =>
 export const startStep = hostRoomStep(HostRoomCommand.cases.Start.make({}));
 export const endStep = hostRoomStep(HostRoomCommand.cases.End.make({}));
 export const resumeStep = hostRoomStep(HostRoomCommand.cases.Resume.make({}));
+/** Show a played question on the big screens, or go back to the results with null. */
+export const reviewStep = (index: number | null) =>
+  hostRoomStep(HostRoomCommand.cases.Review.make({ index }));
 
 export const primaryControl = <Action>(
   id: string,

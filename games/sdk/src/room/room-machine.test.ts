@@ -189,6 +189,24 @@ describe("room machine", () => {
     expect(resumed.events).toEqual([{ _tag: "GameResumed" }]);
   });
 
+  it("lets the host step the big screens through the review, and back to the results", () => {
+    const finished = applyAll([...startedRoom, { _tag: "End", playerId: "host" }]);
+    const review = (index: number | null, playerId = "host"): CounterInput => ({
+      _tag: "Review",
+      playerId,
+      index,
+    });
+    expect(rejection(finished, review(0, "guest"))).toBe("NotHost");
+    expect(rejection(applyAll(startedRoom), review(0))).toBe("WrongPhase");
+    const shown = Result.getOrThrow(apply(finished, review(2)));
+    expect(shown.state).toEqual({ ...finished, review: 2 });
+    expect(shown.events).toEqual([]);
+    const back = Result.getOrThrow(apply(shown.state, review(null))).state;
+    expect(back).toEqual(finished);
+    const resumed = Result.getOrThrow(apply(shown.state, { _tag: "Resume", playerId: "host" }));
+    expect(resumed.state).not.toHaveProperty("review");
+  });
+
   it("resumes only a finished game", () => {
     expect(rejection(applyAll(startedRoom), { _tag: "Resume", playerId: "host" })).toBe(
       "WrongPhase",

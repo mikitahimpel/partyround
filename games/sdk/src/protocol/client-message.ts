@@ -1,4 +1,6 @@
-import { Data, Schema } from "effect";
+import { Data, Match, Schema } from "effect";
+import { RoomInput } from "../room/room-input";
+import { ReviewIndex } from "../room/room-state";
 
 export const RoomCommand = Schema.TaggedUnion({
   Ready: {},
@@ -6,8 +8,20 @@ export const RoomCommand = Schema.TaggedUnion({
   Start: {},
   End: {},
   Resume: {},
+  Review: { index: Schema.NullOr(ReviewIndex) },
 });
 export type RoomCommand = typeof RoomCommand.Type;
+
+/** What a room command asks of the room, from the player who sent it. */
+export const roomInputOf = <Action>(command: RoomCommand, playerId: string): RoomInput<Action> =>
+  Match.valueTags(command, {
+    Ready: () => RoomInput.Ready({ playerId }),
+    Unready: () => RoomInput.Unready({ playerId }),
+    Start: () => RoomInput.Start({ playerId }),
+    End: () => RoomInput.End({ playerId }),
+    Resume: () => RoomInput.Resume({ playerId }),
+    Review: ({ index }) => RoomInput.Review({ playerId, index }),
+  });
 
 const REQUEST_ID_MAX_LENGTH = 64;
 

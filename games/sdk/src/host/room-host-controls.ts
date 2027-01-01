@@ -18,6 +18,7 @@ import {
   noHostControls,
   primaryControl,
   resumeStep,
+  reviewStep,
   secondaryControl,
   startStep,
   waitingOn,
@@ -31,9 +32,15 @@ export interface RoomHostInput<View> {
   readonly game: (view: View) => HostControls<unknown>;
   /** A game's name, for "Next: Quiz". */
   readonly gameTitle: (gameId: GameModeId) => Localized;
+  /** How many played questions the game can go back through once it is over; none if absent. */
+  readonly reviewCount?: (view: View) => number;
 }
 
 const START: Localized = { en: "Start", ru: "Начать" };
+const REVIEW: Localized = { en: "Go through the answers", ru: "Разбор" };
+const NEXT_IN_REVIEW: Localized = { en: "Next question", ru: "Следующий вопрос" };
+const PREVIOUS_IN_REVIEW: Localized = { en: "Previous question", ru: "Предыдущий вопрос" };
+const BACK_TO_RESULTS: Localized = { en: "Back to the results", ru: "К итогам" };
 const END_GAME: Localized = { en: "End game", ru: "Завершить игру" };
 const RESUME_GAME: Localized = { en: "Resume game", ru: "Продолжить игру" };
 const FINISH_NIGHT: Localized = { en: "Finish the night", ru: "Завершить вечер" };
@@ -192,6 +199,52 @@ const playingControls = <View>(input: RoomHostInput<View>, view: View): HostCont
   return { ...game, actions };
 };
 
+// The host walks the big screens through the game's questions one by one; the last one leads
+// back to the results, and Back to the results is there all along.
+const reviewingControls = (index: number, count: number): HostControls<never> => {
+  const isLast = index + 1 >= count;
+  const next = isLast
+    ? primaryControl("review-next", BACK_TO_RESULTS, reviewStep(null))
+    : primaryControl("review-next", NEXT_IN_REVIEW, reviewStep(index + 1));
+  const previous =
+    index > 0
+      ? [secondaryControl("review-previous", PREVIOUS_IN_REVIEW, reviewStep(index - 1))]
+      : [];
+  const back = isLast ? [] : [secondaryControl("review-back", BACK_TO_RESULTS, reviewStep(null))];
+  return { actions: [next, ...previous, ...back], picks: [], note: null };
+};
+
+// The way into the review is what the room waits for unless a night has a game to go on to.
+const reviewEntry = (
+  count: number,
+  night: ReadonlyArray<HostControl<never>>,
+): ReadonlyArray<HostControl<never>> => {
+  if (count === 0) return [];
+  const step = reviewStep(0);
+  const hasPrimary = night.some((control) => control.emphasis === "primary");
+  return [
+    hasPrimary ? secondaryControl("review", REVIEW, step) : primaryControl("review", REVIEW, step),
+  ];
+};
+
+const finishedControls = <View>(
+  input: RoomHostInput<View>,
+  finished: Extract<RoomState<View>, { readonly _tag: "Finished" }>,
+): HostControls<unknown> => {
+  const count = input.reviewCount?.(finished.game) ?? 0;
+  if (finished.review !== undefined && count > 0) {
+    return reviewingControls(Math.min(finished.review, count - 1), count);
+  }
+  const night = nightWhenFinished(input.plan, input.gameTitle);
+  const actions = [
+    ...night,
+    ...reviewEntry(count, night),
+    resumeGame,
+    ...nightBack(input.plan, input.gameTitle),
+  ];
+  return { actions, picks: [], note: null };
+};
+
 /**
  * Everything the host can do with the room as the screen sees it: the room's own steps (start,
  * end), the game's for its phase, and the game night's. The phone and every TV draw this list.
@@ -201,10 +254,5 @@ export const roomHostControls = <View>(input: RoomHostInput<View>): HostControls
   if (room._tag === "Lobby") return lobbyControls(input, room.seats);
   if (room._tag === "Starting") return noHostControls;
   if (room._tag === "Playing") return playingControls(input, room.game);
-  const actions = [
-    ...nightWhenFinished(input.plan, input.gameTitle),
-    resumeGame,
-    ...nightBack(input.plan, input.gameTitle),
-  ];
-  return { actions, picks: [], note: null };
+  return finishedControls(input, room);
 };

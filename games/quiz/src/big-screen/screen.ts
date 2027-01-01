@@ -46,6 +46,7 @@ interface QuizCopy {
   readonly nobodyRight: string;
   readonly teamResult: (name: string, points: number) => string;
   readonly teamMissed: (name: string) => string;
+  readonly review: (current: number, total: number) => string;
 }
 
 const copy: Localized<QuizCopy> = {
@@ -65,6 +66,7 @@ const copy: Localized<QuizCopy> = {
     nobodyRight: "Nobody got this one",
     teamResult: (name, points) => `${name} +${points}`,
     teamMissed: (name) => `${name} 0`,
+    review: (current, total) => `Going through the answers · ${current} of ${total}`,
   },
   ru: {
     round: (round) => `Раунд ${round}`,
@@ -82,6 +84,7 @@ const copy: Localized<QuizCopy> = {
     nobodyRight: "Никто не угадал",
     teamResult: (name, points) => `${name} +${points}`,
     teamMissed: (name) => `${name} 0`,
+    review: (current, total) => `Разбор · ${current} из ${total}`,
   },
 };
 
@@ -324,6 +327,56 @@ const resultRows = (view: RoundOver, scene: Scene): ReadonlyArray<ResultRow> =>
       text: question.question,
       note: rightLabel(view, question.id, scene.seats.length, scene.locale),
     }));
+
+const reviewOf = (view: QuizView) => view.review ?? [];
+
+/** How many questions the game showed, for the host to go back through once it is over. */
+export const quizReviewCount = (view: QuizView): number => reviewOf(view).length;
+
+export const quizReviewEyebrow = (view: QuizView, index: number, locale: UiLocale): string =>
+  copy[locale].review(index + 1, quizReviewCount(view));
+
+// The model lists the latest first; the big screen goes through the game from its start.
+const entryAt = (view: QuizView, scene: Scene, index: number) => {
+  const history = watcherModel(view, scene.seats).history;
+  return history[history.length - 1 - index];
+};
+
+/** A played question as it was revealed: its answer, its explanation and who got it. */
+export const quizReviewScreen = (view: QuizView, index: number, scene: Scene): StageScreen => {
+  const entry = entryAt(view, scene, index);
+  // An index past the review (a game that kept fewer questions) shows the game as it ended.
+  if (entry === undefined) return quizScreen(view, scene);
+  const { reveal } = entry;
+  const question = reveal.question;
+  const teams = teamLine(reveal, scene.locale);
+  const picture =
+    question.image === undefined
+      ? []
+      : [HeadingAside.Picture({ image: question.image, size: "medium" })];
+  const scorers = (reviewOf(view)[index]?.answers ?? [])
+    .filter((answer) => answer.isCorrect === true)
+    .map((answer) => ({ playerId: answer.userId, points: answer.points ?? 0 }));
+  return StageScreen.Play({
+    heading: {
+      prop: {
+        name: "question-card-stack",
+        size: hasPictureOptions(question) ? "compact" : "large",
+        counter: { current: index + 1, total: quizReviewCount(view) },
+      },
+      title: question.question,
+      scale: questionScale(question),
+      lines: 3,
+      detail: reveal.explanation,
+      aside: picture,
+    },
+    body: [
+      revealedAnswer(reveal, scene.locale),
+      ...(teams === "" ? [] : [Block.Placard({ text: teams })]),
+    ],
+    footer: Footer.Awards({ awards: scorers, empty: copy[scene.locale].nobodyRight }),
+  });
+};
 
 /** A question, its answers and who has locked in; the round's results once it is over. */
 export const quizScreen = (view: QuizView, scene: Scene): StageScreen =>

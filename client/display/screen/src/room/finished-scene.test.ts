@@ -3,7 +3,8 @@ import { demoSeats, demoPlayerIds } from "@partyround/display-model";
 
 import { boardBigScreen, BoardView, builtInSet, summarizeSet } from "@partyround/game-board";
 import { whoAmIBigScreen } from "@partyround/game-who-am-i";
-import { gameStageOf, type GameStage, RoomStage } from "../tv-screen.ts";
+import { gameStageOf, type GameStage, reviewStageOf, RoomStage } from "../tv-screen.ts";
+import { gameEyebrowOf } from "../games.ts";
 import { finishedSceneOf } from "./finished-scene.ts";
 
 const finished = (game: GameStage) =>
@@ -24,6 +25,31 @@ describe("finishedSceneOf", () => {
     });
     const game = gameStageOf("board", boardBigScreen, over);
     expect(finishedSceneOf(finished(game))._tag).toBe("Podium");
+  });
+
+  it("shows the question the host is on while they step through the review", () => {
+    const over = BoardView.cases.GameOver.make({
+      set: summarizeSet(builtInSet("en")),
+      hostId: "host",
+      standings: [],
+      final: null,
+      review: [
+        {
+          round: 1,
+          theme: "Kitchen",
+          value: 100,
+          question: "Cold box?",
+          answer: "A fridge",
+          attempts: [],
+        },
+      ],
+    });
+    const game = reviewStageOf(gameStageOf("board", boardBigScreen, over), 0);
+    const reviewing = RoomStage.Finished({ seats: demoSeats, game, reviewing: true });
+    const scene = finishedSceneOf(reviewing as Extract<RoomStage, { _tag: "Finished" }>);
+    expect(scene._tag).toBe("LastView");
+    expect(game.moment).toBe("Review:0");
+    expect(gameEyebrowOf(game, "en")).toBe("Going through the answers · 1 of 1");
   });
 
   it("ends Who Am I on its last view", () => {

@@ -50,6 +50,7 @@ export const hostControlsFor = (
       lineup: game,
       game: bigScreen.host,
       gameTitle: titleOfGame,
+      ...(bigScreen.review === undefined ? {} : { reviewCount: bigScreen.review.count }),
     }),
   );
 

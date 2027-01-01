@@ -1,5 +1,11 @@
 import { Effect, Option, Schema } from "effect";
-import { Actor, ProtocolError, type HostStep, type Rejected } from "@partyround/game-sdk";
+import {
+  Actor,
+  ProtocolError,
+  roomInputOf,
+  type HostStep,
+  type Rejected,
+} from "@partyround/game-sdk";
 import { codecsFor, type GameCodecs } from "./game-codecs";
 import { applyInput } from "./room-apply";
 import { RoomNotOpened } from "./room-errors";
@@ -13,7 +19,7 @@ const NIGHT_IS_NOT_HERE = "The game night moves through the library, not the roo
 const inputOf = (codecs: GameCodecs, hostId: string, step: HostStep) => {
   const inputs = codecs.roomInput.cases;
   if (step._tag === "Room") {
-    return Effect.succeed(inputs[step.command._tag].make({ playerId: hostId }));
+    return Effect.succeed(roomInputOf<unknown>(step.command, hostId));
   }
   if (step._tag === "Game") {
     const actor = Actor.cases.Player.make({ playerId: hostId, role: "host" });

@@ -57,7 +57,12 @@ const leftOf = (
     Lobby: () => HeaderSide.Brand(),
     Starting: () => gameLabel(room, copy.getReady[locale], locale),
     Playing: ({ game }) => gameLabel(room, eyebrowOf(game, locale), locale),
-    Finished: () => gameLabel(room, copy.finalStandings[locale], locale),
+    Finished: ({ game, reviewing }) =>
+      gameLabel(
+        room,
+        reviewing === true ? eyebrowOf(game, locale) : copy.finalStandings[locale],
+        locale,
+      ),
   });
 
 const joinOf = (room: RoomCard, locale: UiLocale) =>
