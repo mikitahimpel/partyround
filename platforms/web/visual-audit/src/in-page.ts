@@ -821,8 +821,24 @@ export const inspectFocus = (): FocusStop | null => {
     }
     return parts.join(" > ");
   };
-  const style = getComputedStyle(element);
-  const rect = element.getBoundingClientRect();
+  // A field inside a capsule (a Composer) shows focus on the capsule, through `:has()`: the
+  // ring that counts is the nearest ancestor's within a few levels that draws one.
+  const RING_HOST_DEPTH = 2;
+  const drawsRing = (target: Element) => {
+    const own = getComputedStyle(target);
+    return own.outlineStyle !== "none" && (parseFloat(own.outlineWidth) || 0) > 0;
+  };
+  const ringHost = (() => {
+    if (drawsRing(element)) return element;
+    let node = element.parentElement;
+    for (let depth = 0; node !== null && depth < RING_HOST_DEPTH; depth += 1) {
+      if (drawsRing(node)) return node;
+      node = node.parentElement;
+    }
+    return element;
+  })();
+  const style = getComputedStyle(ringHost);
+  const rect = ringHost.getBoundingClientRect();
   const box = {
     x: Math.round(rect.x + window.scrollX),
     y: Math.round(rect.y + window.scrollY),
@@ -858,7 +874,7 @@ export const inspectFocus = (): FocusStop | null => {
   if (ring.left < -1 || ring.right > window.innerWidth + 1) {
     return stop("focus-ring-clipped", "past the window's edge");
   }
-  for (let node = element.parentElement; node !== null; node = node.parentElement) {
+  for (let node = ringHost.parentElement; node !== null; node = node.parentElement) {
     if (node === document.documentElement) break;
     const ancestor = getComputedStyle(node);
     const clipsX = ancestor.overflowX !== "visible";
@@ -875,7 +891,7 @@ export const inspectFocus = (): FocusStop | null => {
   const ownRadius = parseFloat(style.borderTopLeftRadius) || 0;
   if (ownRadius === 0) {
     const area = rect.width * rect.height;
-    const rounded = [...element.children].find((child) => {
+    const rounded = [...ringHost.children].find((child) => {
       const inner = child.getBoundingClientRect();
       const covers = inner.width * inner.height >= area * 0.9;
       return covers && (parseFloat(getComputedStyle(child).borderTopLeftRadius) || 0) > 0;

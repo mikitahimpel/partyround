@@ -3,6 +3,7 @@
   import Settings from "@lucide/svelte/icons/settings-2";
   import { Badge, LiveBadge, StatusBadge } from "@partyround/ui/badge";
   import { Button, type ButtonVariant } from "@partyround/ui/button";
+  import { Composer } from "@partyround/ui/composer";
   import { Input } from "@partyround/ui/input";
   import { Kbd } from "@partyround/ui/kbd";
   import { Label } from "@partyround/ui/label";
@@ -31,6 +32,12 @@
 
   let mode = $state("who-am-i");
   let teamMode = $state("ffa");
+  // An empty field with its short hint, and a message of several lines: the field grows with
+  // the text, five lines at most.
+  let message = $state(
+    "Make the third round harder, add a topic about space travel, keep the tone playful " +
+      "and friendly, and swap the last question for one about the Moon landing.",
+  );
 </script>
 
 <CatalogSection title="Controls" description="Press feedback on every control; focus rings in the accent.">
@@ -56,6 +63,14 @@
       <Label for="catalog-code">Room code</Label>
       <Input id="catalog-code" value="ABC12" aria-invalid="true" />
     </div>
+  </Specimen>
+  <Specimen label="Composer">
+    <Composer
+      placeholder="What to change?"
+      sendLabel="Send"
+      onSend={() => {}}
+    />
+    <Composer placeholder="What to change?" sendLabel="Send" bind:value={message} onSend={() => {}} />
   </Specimen>
   <Specimen label="Segmented control">
     <SegmentedControl label="Game" options={modes} bind:value={mode} />

@@ -23,8 +23,6 @@
     night?: boolean;
     /** The viewer runs the room. */
     host?: boolean;
-    /** A tap on the room's name, which opens the room's sheet. */
-    onNameTap?: () => void;
     children: Snippet;
   };
 

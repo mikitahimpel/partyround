@@ -168,7 +168,6 @@
   {backHref}
   {backLabel}
   statusLabel={m.room_layout_status_aria()}
-  onNameTap={() => (menuOpen = true)}
 >
   {#snippet actions()}
     {#if room && isOwner}
