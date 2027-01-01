@@ -24,7 +24,6 @@ const question = (stage: HostlessQuestion["stage"], answer: string | null = null
     answer,
     attempts: [],
     buzzer: Buzzer.Off(),
-    isCreator: false,
   }) satisfies HostlessQuestion;
 
 const voting = (responder: Person, canVote: boolean) =>

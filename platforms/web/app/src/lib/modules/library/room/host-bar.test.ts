@@ -7,7 +7,7 @@ import {
   secondaryControl,
   type HostControls,
 } from "@partyround/game-sdk";
-import { barControls, confirmText } from "./host-bar";
+import { barControls } from "./host-bar";
 
 const label = { en: "Label", ru: "Метка" };
 
@@ -29,14 +29,5 @@ describe("host bar", () => {
       "close-question",
       "end-game",
     ]);
-  });
-
-  it("asks in the reader's language", () => {
-    const confirm = {
-      title: { en: "End this game?", ru: "Завершить игру?" },
-      message: { en: "You can resume it.", ru: "Её можно продолжить." },
-      action: label,
-    };
-    expect(confirmText(confirm, "ru")).toBe("Завершить игру?\n\nЕё можно продолжить.");
   });
 });

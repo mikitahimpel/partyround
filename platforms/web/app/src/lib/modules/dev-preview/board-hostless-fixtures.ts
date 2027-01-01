@@ -42,7 +42,6 @@ const hostless = (
   answer,
   attempts: base.attempts,
   buzzer: base.buzzer,
-  isCreator: false,
 });
 
 const voting = (responder: Person, canVote: boolean) =>
@@ -58,7 +57,7 @@ const voting = (responder: Person, canVote: boolean) =>
   });
 
 export const boardSetupHostless = { ...boardSetup, host: "none" as const };
-export const boardReadingHostless = { ...hostless(reading, reading.stage), isCreator: true };
+export const boardReadingHostless = hostless(reading, reading.stage);
 export const boardBuzzingHostless = hostless(buzzing, buzzing.stage);
 export const boardTypingHostless = hostless(
   reading,

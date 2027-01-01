@@ -74,8 +74,6 @@ export interface HostlessQuestion {
   readonly answer: string | null;
   readonly attempts: ReadonlyArray<AttemptLine>;
   readonly buzzer: Buzzer;
-  /** The room's creator plays, and keeps the room's powers in a menu. */
-  readonly isCreator: boolean;
 }
 
 /** The setup screen, with the host setting the room's creator chooses before Begin. */

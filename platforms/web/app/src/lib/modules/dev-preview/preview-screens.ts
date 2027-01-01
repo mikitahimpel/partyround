@@ -172,7 +172,7 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   boardScreen("board-hostless-setup", "Board, no host: setup", hostless.boardSetupHostless),
   boardScreen(
     "board-hostless-reading",
-    "Board, no host: creator reads",
+    "Board, no host: question read",
     hostless.boardReadingHostless,
   ),
   boardScreen("board-hostless-buzzing", "Board, no host: buzz", hostless.boardBuzzingHostless),

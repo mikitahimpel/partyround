@@ -13,7 +13,6 @@
   import BuzzerButton from "../parts/buzzer.svelte";
   import PhaseFrame from "../parts/phase-frame.svelte";
   import QuestionCard from "../parts/question-card.svelte";
-  import CreatorMenu from "./creator-menu.svelte";
   import {
     ANSWER_WINDOW_MS,
     hostlessActions,
@@ -98,7 +97,6 @@
 
 <PhaseFrame {title} isHost={false} scores={model.scores}>
   {#snippet aside()}
-    {#if model.isCreator}<CreatorMenu {isSending} {onAction} />{/if}
     {#if stage._tag === "Reading"}
       <Countdown
         deadline={stage.opensAt}

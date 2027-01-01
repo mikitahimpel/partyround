@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 import { BoardModel, boardActions } from "@partyround/game-board";
 import PickingPhase from "./picking-phase.svelte";
 
@@ -45,17 +45,19 @@ describe("Board picking phase", () => {
   test("ends the round only once the host confirms, naming the questions left", async () => {
     const onAction = vi.fn();
     const host = { ...picking(false), role: "host" as const, canEndRound: true };
-    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false);
     render(PickingPhase, { props: { model: host, isSending: false, onAction } });
     const end = screen.getByRole("button", { name: "End round" });
+
     await fireEvent.click(end);
-    expect(confirm).toHaveBeenCalledWith(
-      "End this round?\n1 question left on the board will be skipped.",
-    );
+    const asked = await screen.findByRole("dialog");
+    expect(within(asked).getByText("End this round?")).toBeTruthy();
+    expect(within(asked).getByText("1 question left on the board will be skipped.")).toBeTruthy();
+    await fireEvent.click(within(asked).getByRole("button", { name: "Cancel" }));
     expect(onAction).not.toHaveBeenCalled();
-    confirm.mockReturnValueOnce(true);
+
     await fireEvent.click(end);
-    expect(onAction).toHaveBeenCalledWith(boardActions.endRound());
-    confirm.mockRestore();
+    const again = await screen.findByRole("dialog");
+    await fireEvent.click(within(again).getByRole("button", { name: "End the round" }));
+    await waitFor(() => expect(onAction).toHaveBeenCalledWith(boardActions.endRound()));
   });
 });

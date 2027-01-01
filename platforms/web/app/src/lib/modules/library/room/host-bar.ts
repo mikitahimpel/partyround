@@ -1,5 +1,4 @@
-import type { HostConfirm, HostControl, HostControls } from "@partyround/game-sdk";
-import type { UiLocale } from "@partyround/schema";
+import type { HostControl, HostControls } from "@partyround/game-sdk";
 
 /**
  * The controls the room's host bar shows. The page already draws each moment's main step where
@@ -10,7 +9,3 @@ export const barControls = (controls: HostControls<unknown>): ReadonlyArray<Host
   controls.actions.filter(
     (control) => control.emphasis === "secondary" || control.step._tag === "Night",
   );
-
-/** The system alert's text: its title over its message, in the reader's language. */
-export const confirmText = (confirm: HostConfirm, locale: UiLocale): string =>
-  `${confirm.title[locale]}\n\n${confirm.message[locale]}`;
