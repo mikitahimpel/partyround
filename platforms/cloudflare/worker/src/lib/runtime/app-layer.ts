@@ -114,3 +114,9 @@ export const AppServicesLive = PlanningLive.pipe(
   Layer.provideMerge(CoreServicesLive),
   Layer.provideMerge(AiConfig.layer),
 );
+
+/** What the room's AI judge needs: the model, when one is configured, and the AI quota. */
+export const JudgeServicesLive = Layer.mergeAll(AiGatewayFromConfig, AiQuotaLive).pipe(
+  Layer.provideMerge(CoreServicesLive),
+  Layer.provideMerge(AiConfig.layer),
+);

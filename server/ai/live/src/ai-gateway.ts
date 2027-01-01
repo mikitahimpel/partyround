@@ -1,5 +1,6 @@
 import { Effect, Layer, Option } from "effect";
 import { AiGateway, type QuizDraftRequest } from "@partyround/server-ai-contract";
+import { AnswerJudgeService } from "./answer-judge";
 import { CoverImageService } from "./cover-image";
 import { PackInterviewService } from "./pack-interview/pack-interview";
 import { QuizChatService } from "./quiz-chat";
@@ -18,6 +19,7 @@ export const AiGatewayLive = Layer.effect(
     const coverImages = yield* CoverImageService;
     const quizRepository = yield* QuizRepository;
     const interviews = yield* PackInterviewService;
+    const answers = yield* AnswerJudgeService;
 
     const coverFor = (ownerId: string, prompt: string | undefined) =>
       prompt === undefined ? Effect.undefined : coverImages.generate(ownerId, prompt);
@@ -46,6 +48,7 @@ export const AiGatewayLive = Layer.effect(
         suggestRoles: roleSuggester.suggest,
         draftQuiz,
         chat: quizChat.chat,
+        judgeAnswer: answers.judge,
         interviewPack: interviews.turn,
       }),
     });

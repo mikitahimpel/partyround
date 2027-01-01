@@ -1149,6 +1149,9 @@ importers:
 
   server/ai/contract:
     dependencies:
+      '@partyround/game-sdk':
+        specifier: workspace:*
+        version: link:../../../games/sdk
       '@partyround/protocol-library':
         specifier: workspace:*
         version: link:../../../contracts/protocol/library
@@ -1174,6 +1177,9 @@ importers:
       '@partyround/game-quiz':
         specifier: workspace:*
         version: link:../../../games/quiz
+      '@partyround/game-sdk':
+        specifier: workspace:*
+        version: link:../../../games/sdk
       '@partyround/game-who-am-i':
         specifier: workspace:*
         version: link:../../../games/who-am-i

@@ -1,4 +1,5 @@
 export { AiQuota, type AiQuotaAction, type AiQuotaShape } from "./ai-quota";
+export { AnswerJudge, type AnswerJudgeShape } from "./answer-judge";
 export { consumeQuota, type AiQuotaDecision, type AiQuotaState } from "./room-ai-quota";
 export * from "./room-errors";
 export { Admission, RoomGateway, type RoomGatewayShape } from "./room-gateway";

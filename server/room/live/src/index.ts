@@ -25,3 +25,4 @@ export {
   type Arrival,
   type RoomOpening,
 } from "./host/ws-handler";
+export { judgeWaitingAnswers } from "./host/judge-answers";

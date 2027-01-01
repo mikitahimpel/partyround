@@ -15,3 +15,7 @@ export const JudgeRequest = Schema.Struct({
   locale: Schema.Literals(["en", "ru"]),
 });
 export type JudgeRequest = typeof JudgeRequest.Type;
+
+/** The judge's call: right, wrong, or too close to call (the players then vote). */
+export const JudgeVerdict = Schema.Literals(["yes", "no", "unsure"]);
+export type JudgeVerdict = typeof JudgeVerdict.Type;

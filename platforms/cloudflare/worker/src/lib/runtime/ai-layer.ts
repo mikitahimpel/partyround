@@ -2,6 +2,7 @@ import { Layer, Option } from "effect";
 import {
   AiGatewayLive,
   AiGatewayUnavailable,
+  AnswerJudgeService,
   type AiModelConfig,
   CoverImageService,
   PackInterviewService,
@@ -20,6 +21,7 @@ const configuredGateway = (model: AiModelConfig) =>
         QuizGeneratorService.layer,
         QuizChatService.layer,
         PackInterviewService.layer,
+        AnswerJudgeService.layer,
       ).pipe(Layer.provide(makeAiModelLayer(model))),
     ),
     Layer.provide(CoverImageService.layer),

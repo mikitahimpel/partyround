@@ -359,3 +359,93 @@ export const playBoardLastCell = (host: Account) =>
     yield* finishGame(table);
     return { roomCode: room.code };
   }).pipe(during("playing a board's last cell"));
+
+const isTyping = (seat: BoardSeat) => (room: RoomState<BoardView>) => {
+  const view = viewOf(room);
+  return view?._tag === "Typing" && view.responderId === seat.key.playerId;
+};
+
+const verdictOf = (room: RoomState<BoardView>) => {
+  const view = viewOf(room);
+  return view?._tag === "Revealed" ? view.verdict : undefined;
+};
+
+/** Someone picks a cell; once the buzzers open `responder` buzzes and the phone asks to type. */
+const buzzToType = (table: BoardTable, seats: ReadonlyArray<BoardSeat>, responder: BoardSeat) =>
+  Effect.gen(function* () {
+    const picking = yield* table.host.until("the board", phaseIs("Picking"));
+    const view = viewOf(picking);
+    const chooserId = view !== undefined && "chooserId" in view ? view.chooserId : "";
+    const chooser = seats.find((seat) => seat.key.playerId === chooserId) ?? table.host;
+    const cell = firstOpenCellOf(view);
+    yield* chooser.play({ _tag: "PickCell", ...cell });
+    yield* responder.until("the buzzers open", phaseIs("Buzzing"));
+    yield* responder.play({ _tag: "Buzz" });
+    yield* responder.until("typing the answer", isTyping(responder));
+    const typing = viewOf(yield* responder.room);
+    return typing?._tag === "Typing" ? typing.prompt.question : "";
+  });
+
+const firstOpenCellOf = (view: BoardView | undefined) => {
+  const themes = view !== undefined && "board" in view ? view.board.themes : [];
+  for (const [theme, column] of themes.entries()) {
+    const row = column.cells.findIndex((cell) => !cell.played);
+    if (row >= 0) return { theme, row };
+  }
+  return { theme: 0, row: 0 };
+};
+
+// The pack's answer to each question, as the playtest wrote it: "Q1.0.0?" answers "A1.0.0".
+const answerTo = (question: string) => question.replace(/^Q/, "A").replace(/\?$/, "");
+
+/**
+ * «Табло» without a host: the creator plays too. An exact answer is settled at once; a near
+ * miss goes to the judge, which is unsure without an AI model, so the table votes it through.
+ */
+export const playHostlessBoard = (host: Account) =>
+  Effect.gen(function* () {
+    const room = yield* openRoom(host, {
+      name: "Playtest hostless board",
+      mode: "board",
+      settings: { maxPlayers: 6 },
+    });
+    const pack = yield* createPack(host, BOARD_PACK);
+    yield* loadPack(host, room.code, pack.id);
+    const table = yield* gather(Board, host, room, ["Ari", "Bo"]);
+    const [ari, bo] = table.guests;
+    if (ari === undefined || bo === undefined) return yield* failWith("two guests should sit");
+    const everyone = [table.host, ari, bo];
+    yield* startGame(table);
+    yield* table.host.until("the set", phaseIs("Setup"));
+    yield* table.host.play({ _tag: "SetHost", host: "none" });
+    yield* table.host.play({ _tag: "Begin" });
+    yield* inPhase(everyone, "the board", "Picking");
+
+    // An exact answer, typed by the creator: no judge, the points and the board are theirs.
+    const first = yield* buzzToType(table, everyone, table.host);
+    yield* table.host.play({ _tag: "SubmitAnswer", text: answerTo(first) });
+    const exact = yield* table.screen.until(
+      "the verdict",
+      (view) => verdictOf(view.room) !== undefined,
+    );
+    yield* check(
+      verdictOf(exact.room)?.by === "match" && verdictOf(exact.room)?.correct === true,
+      `the exact answer was settled as ${JSON.stringify(verdictOf(exact.room))}`,
+    );
+
+    // A near miss from Ari: the judge is unsure without a model, so Bo and the creator vote.
+    yield* buzzToType(table, everyone, ari);
+    yield* ari.play({ _tag: "SubmitAnswer", text: "something close" });
+    for (const voter of [table.host, bo]) {
+      yield* voter.until("the vote", phaseIs("Voting"));
+      yield* voter.play({ _tag: "Vote", accept: true });
+    }
+    const voted = yield* ari.until("the verdict", (current) => verdictOf(current) !== undefined);
+    yield* check(
+      verdictOf(voted)?.by === "vote" && verdictOf(voted)?.correct === true,
+      `the voted answer was settled as ${JSON.stringify(verdictOf(voted))}`,
+    );
+    yield* inPhase(everyone, "the board again", "Picking");
+    yield* finishGame(table);
+    return { roomCode: room.code };
+  }).pipe(during("playing a board without a host"));

@@ -6,7 +6,8 @@ export type AiQuotaAction =
   | "generate-quiz"
   | "quiz-chat"
   | "pack-interview"
-  | "generate-image";
+  | "generate-image"
+  | "judge-answer";
 
 export type AiQuotaShape = {
   readonly consume: (

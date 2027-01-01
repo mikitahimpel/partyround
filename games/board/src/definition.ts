@@ -26,4 +26,5 @@ export const Board = defineGame({
   transition,
   projectPlayer,
   projectDisplay,
+  judged: (id, verdict) => BoardAction.cases.JudgeAnswered.make({ id, verdict }),
 });

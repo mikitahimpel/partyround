@@ -2,6 +2,7 @@ import { Context, type Effect, type Option, Schema } from "effect";
 import type { DatabaseError } from "@partyround/server-db";
 import { type QuizConfig, QuizQuestion } from "@partyround/schema";
 import type { PackInterviewReply, PackInterviewTurn } from "@partyround/protocol-library";
+import type { JudgeRequest, JudgeVerdict } from "@partyround/game-sdk";
 import type { AiGenerationError } from "./ai-errors";
 
 export type QuizDraftRequest = {
@@ -45,6 +46,8 @@ export type AiOperations = {
     request: QuizDraftRequest,
   ) => Effect.Effect<QuizDraft, AiGenerationError | DatabaseError>;
   readonly chat: (request: QuizChatRequest) => Effect.Effect<QuizChatReplySpec, AiGenerationError>;
+  /** A typed answer a game could not match: yes, no, or unsure (the players then vote). */
+  readonly judgeAnswer: (request: JudgeRequest) => Effect.Effect<JudgeVerdict, AiGenerationError>;
   // A plan in the reply always decodes as its game's `PackDraft`.
   readonly interviewPack: (
     turn: PackInterviewTurn,
