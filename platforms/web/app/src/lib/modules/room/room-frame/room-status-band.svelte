@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import { BackButton } from "$lib/components/layout";
   import { LiveBadge, StatusBadge, type BadgeVariant } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
@@ -65,7 +66,11 @@
   <div class="room-band__text">
     <h1 class="room-band__name" title={name}>
       {#if onNameTap}
-        <button type="button" class="room-band__name-button" onclick={onNameTap}>{name}</button>
+        <!-- Pressable at a glance: a chevron beside the name and a plate under the pointer. -->
+        <button type="button" class="room-band__name-button" onclick={onNameTap}>
+          <span class="room-band__name-text">{name}</span>
+          <ChevronDown class="room-band__name-chevron" aria-hidden="true" />
+        </button>
       {:else}
         {name}
       {/if}
@@ -220,20 +225,48 @@
     line-height: var(--text-callout--line-height);
   }
 
-  /* The name as a button keeps the heading's look and its ellipsis; it opens the room's sheet. */
+  /* The name as a button keeps the heading's look; the text, not the button, takes the
+     ellipsis, so the focus ring (drawn inside) is never cut. It opens the room's sheet. */
+  .room-band__name:has(.room-band__name-button) {
+    overflow: visible;
+  }
+
   .room-band__name-button {
-    display: block;
+    --focus-ring-offset: var(--focus-ring-inset);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
     max-width: 100%;
-    overflow: hidden;
-    padding: 0;
+    margin-inline: calc(-1 * var(--space-1_5));
+    padding: 0 var(--space-1_5);
     border: 0;
+    border-radius: var(--control-inner-radius);
     color: inherit;
     font: inherit;
     text-align: start;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     background: none;
     cursor: pointer;
+    transition: background-color var(--duration-fast) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .room-band__name-button:hover {
+      background: var(--color-fill-hover);
+    }
+  }
+
+  .room-band__name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .room-band__name-button :global(.room-band__name-chevron) {
+    flex-shrink: 0;
+    width: var(--space-4);
+    height: var(--space-4);
+    color: var(--color-foreground-muted);
   }
 
   .room-band__mark {
