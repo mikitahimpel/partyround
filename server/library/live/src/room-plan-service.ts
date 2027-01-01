@@ -200,8 +200,14 @@ export const RoomPlanServiceLive = Layer.effect(
         ...(first.round === undefined ? {} : { round: first.round }),
       });
       yield* queue.remove(room, first.id);
+      yield* announceQueue(room);
       return started.session;
     });
+
+    // Clients reload the room when it says its queue changed; a room that does not answer
+    // only misses that live update, which is no reason to fail the host's change.
+    const announceQueue = (room: Room) =>
+      gateway.announceChange(room.code).pipe(Effect.catch(() => Effect.void));
 
     const queueGame = Effect.fn("RoomPlanService.queueGame")(function* (
       ownerId: string,
@@ -209,7 +215,9 @@ export const RoomPlanServiceLive = Layer.effect(
       request: SessionRequest,
     ) {
       yield* packFor(ownerId, request.gameId, request.packId);
-      return yield* queue.add(room, request);
+      const queued = yield* queue.add(room, request);
+      yield* announceQueue(room);
+      return queued;
     });
 
     // A saved game night opens as what it always meant: a room with its games queued, the first
@@ -330,6 +338,7 @@ export const RoomPlanServiceLive = Layer.effect(
       id: string,
     ) {
       yield* queue.remove(room, id);
+      yield* announceQueue(room);
     });
 
     const reorderQueue = Effect.fn("RoomPlanService.reorderQueue")(function* (
@@ -337,7 +346,9 @@ export const RoomPlanServiceLive = Layer.effect(
       room: Room,
       ids: ReadonlyArray<string>,
     ) {
-      return yield* queue.reorder(room, ids);
+      const reordered = yield* queue.reorder(room, ids);
+      yield* announceQueue(room);
+      return reordered;
     });
 
     return RoomPlanService.of({

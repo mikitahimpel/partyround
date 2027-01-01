@@ -3,7 +3,7 @@ import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
 import { emptyRoomMeta, START_COUNTDOWN_MS } from "@partyround/game-sdk";
 import { makeRoomHost, room, runIn } from "./room-host.test-support";
-import { forgetGames } from "./room-meta-sync";
+import { announceChange, forgetGames } from "./room-meta-sync";
 import { startSession } from "./room-setup";
 import { RoomStore } from "./room-store";
 import { connect, disconnect, fireDueTimers, receive } from "./ws-handler";
@@ -102,5 +102,22 @@ describe("the room beside its games", () => {
         { playerId: "ben", name: "BEN" },
       ]),
     );
+  });
+
+  it("tells clients of protocol 2, and only them, that the room changed outside its socket", async () => {
+    const host = makeRoomHost(["ana", "ben"], [], ["ben"]);
+    await runIn(
+      host.layer,
+      Effect.gen(function* () {
+        yield* arrive("ana");
+        yield* announceChange;
+        yield* announceChange;
+      }),
+    );
+    const revisions = (host.outbox.get("ben") ?? [])
+      .filter((message) => (message as { _tag: string })._tag === "Room")
+      .map((message) => (message as { room: { revision?: number } }).room.revision);
+    expect(revisions.slice(-2)).toEqual([1, 2]);
+    expect(rooms(host.outbox.get("ana") ?? [])).toEqual([]);
   });
 });

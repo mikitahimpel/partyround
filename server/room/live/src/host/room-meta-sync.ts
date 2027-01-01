@@ -10,6 +10,7 @@ import {
   RoomMessage,
   ROOM_PROTOCOL_VERSION,
   seatMembers,
+  touchRoom,
   type PlayerScore,
   type RoomMeta,
 } from "@partyround/game-sdk";
@@ -131,4 +132,9 @@ export const forgetGames = Effect.fn("forgetGames")(function* (wipe: Effect.Effe
   if (Option.isNone(meta)) return;
   const { game: _forgotten, ...kept } = everyoneAway(meta.value);
   yield* store.saveMeta(kept);
+});
+
+/** Tells clients of protocol 2 that the room changed outside its socket (its queue). */
+export const announceChange = Effect.gen(function* () {
+  yield* saveAndAnnounce(touchRoom(yield* loadMeta));
 });
