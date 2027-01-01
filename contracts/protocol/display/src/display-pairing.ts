@@ -1,5 +1,5 @@
 import { Schema, SchemaTransformation } from "effect";
-import { GameModeId } from "@partyround/schema";
+import { GameModeId, RoomStatus } from "@partyround/schema";
 
 export const PAIRING_CODE_LENGTH = 6;
 // No 0/O, 1/I/L: the code is read off a TV across a room and typed on a phone.
@@ -25,11 +25,15 @@ export type DisplayId = typeof DisplayId.Type;
 export const LinkedOwner = Schema.Struct({ name: Schema.String });
 export type LinkedOwner = typeof LinkedOwner.Type;
 
-/** One of the linked host's rooms, for the TV to offer. */
+/**
+ * One of the linked host's rooms, for the TV to offer. `status` is optional so a TV that is
+ * newer than the server still reads its list; a room without one reads as not started.
+ */
 export const OwnedRoom = Schema.Struct({
   code: Schema.String,
   name: Schema.String,
   mode: GameModeId,
+  status: Schema.optional(RoomStatus),
 });
 export type OwnedRoom = typeof OwnedRoom.Type;
 

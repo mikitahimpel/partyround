@@ -86,4 +86,6 @@ export const WhoAmIContent = defineContent({
   authoringGuide,
   toConfigure,
   summarize: (content) => ({ count: content.roles.length, unit: "roles" }),
+  // Roles are names to guess, not questions: nothing to check for repeats.
+  questionsOf: () => [],
 });

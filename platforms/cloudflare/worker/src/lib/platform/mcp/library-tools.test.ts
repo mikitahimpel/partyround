@@ -551,6 +551,53 @@ describe("start_game_night", () => {
   );
 });
 
+describe("check_questions", () => {
+  const paris = { question: "What is the capital of France?", answer: "Paris" };
+  const madrid = { question: "What is the capital of Spain?", answer: "Madrid" };
+
+  it.effect("finds a question the owner saved in a pack, and only for the owner", () =>
+    asUsers((asOwner, asOther) =>
+      Effect.gen(function* () {
+        const pack = {
+          gameId: "quiz",
+          title: "Capitals",
+          language: "en",
+          content: {
+            questions: [
+              {
+                id: "q1",
+                question: paris.question,
+                controlType: "text-input",
+                options: [],
+                correctAnswers: ["Paris"],
+                difficulty: "easy",
+                category: "Cities",
+              },
+            ],
+          },
+        };
+        expect((yield* asOwner("create_pack", { pack })).isError).toBe(false);
+        const checked = yield* asOwner("check_questions", { questions: [madrid, paris] });
+        expect(checked.isError).toBe(false);
+        expect(checked.data).toEqual({
+          repeats: [{ index: 1, reason: "same-question", repeats: paris.question }],
+          avoid: { themes: ["Cities"], answers: ["Paris"] },
+        });
+        const theirs = yield* asOther("check_questions", { questions: [paris] });
+        expect(theirs.data.repeats).toEqual([]);
+      }),
+    ),
+  );
+
+  it.effect("refuses an empty list", () =>
+    asUsers((asOwner) =>
+      Effect.gen(function* () {
+        expect((yield* asOwner("check_questions", { questions: [] })).isError).toBe(true);
+      }),
+    ),
+  );
+});
+
 describe("library tool scopes", () => {
   it.effect("offers a read-only token the read tools and none of the write tools", () =>
     Effect.gen(function* () {
@@ -558,7 +605,13 @@ describe("library tool scopes", () => {
       const names = (yield* client.listTools()).tools.map((tool) => tool.name);
 
       expect(names).toEqual(
-        expect.arrayContaining(["list_packs", "get_pack", "list_game_nights", "get_game_night"]),
+        expect.arrayContaining([
+          "list_packs",
+          "get_pack",
+          "list_game_nights",
+          "get_game_night",
+          "check_questions",
+        ]),
       );
       expect(names).not.toContain("create_pack");
       expect(names).not.toContain("start_game_night");

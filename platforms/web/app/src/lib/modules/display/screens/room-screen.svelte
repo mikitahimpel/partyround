@@ -28,9 +28,8 @@
   };
   let { room, connection, stage, now, looks, remote }: Props = $props();
 
-  // A game on screen speaks the language of its questions, a room before it its own; the
-  // page's language is the last resort.
-  const locale = $derived(screenLocaleOf(stage, room.language, getLocale()));
+  // The room's language in every stage, a pack's included; the page's is the last resort.
+  const locale = $derived(screenLocaleOf(room.language, getLocale()));
   const roomHeader = $derived(roomHeaderOf(room, connection, stage, gameEyebrowOf, locale));
 </script>
 

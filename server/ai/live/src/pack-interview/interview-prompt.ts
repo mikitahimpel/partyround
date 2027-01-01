@@ -1,5 +1,7 @@
 import type { InterviewMessage } from "@partyround/protocol-library";
 import type { Locale } from "@partyround/protocol-http";
+import type { AvoidList } from "@partyround/server-ai-contract";
+import { avoidLines } from "../question-index/avoid-prompt";
 
 const LANGUAGE_NAMES: Record<Locale, string> = { en: "English", ru: "Russian" };
 // The owner asked for "a few questions": past this many answers the model writes the plan.
@@ -21,6 +23,10 @@ export interface InterviewPromptInput {
   readonly writeNow: boolean;
   // What was wrong with the model's last plan, when this is a second try.
   readonly feedback: string | undefined;
+  // That plan, as JSON, when only some of its questions are to change.
+  readonly lastPlan?: string | undefined;
+  // The answers and themes the group has already met.
+  readonly avoid?: AvoidList | undefined;
 }
 
 const conversationRules = (input: InterviewPromptInput) => {
@@ -75,6 +81,7 @@ const planRules = (input: InterviewPromptInput) => [
   "- No pictures.",
   "- Before you answer, reread every question as a player would: it is one grammatical",
   "  sentence, it asks exactly what its answer answers, and it does not contain its answer.",
+  ...(input.avoid === undefined ? [] : avoidLines(input.avoid)),
 ];
 
 const OPENING =
@@ -99,6 +106,7 @@ const nudges = (input: InterviewPromptInput) => {
   } else if (input.currentPlan === undefined && enoughAsked) {
     lines.push("You have asked enough questions: write the plan now.");
   }
+  if (input.lastPlan !== undefined) lines.push("Your last plan:", input.lastPlan);
   if (input.feedback !== undefined) {
     lines.push("Your last plan broke these rules. Return the whole plan again with them fixed:");
     lines.push(input.feedback);

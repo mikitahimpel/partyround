@@ -34,6 +34,7 @@ import { settingsOpenAtom } from "../settings/settings-atoms.ts";
 import { SettingsSheet, type TvAccount } from "../settings/settings-sheet.tsx";
 import { displayModeAtom, liveScreenAtom } from "../state/display-atoms.ts";
 import { HostPicks } from "../remote/host-picks.tsx";
+import { useBackToRooms } from "../room/back-to-rooms.ts";
 import { HostRemoteContext } from "../remote/host-remote.tsx";
 import { TvScreenView } from "./tv-screen-view.tsx";
 
@@ -72,6 +73,10 @@ function useFollowGameSwitch() {
 
 const pairedRoomOf = (pairing: PairingState): string | null =>
   pairing._tag === "Paired" ? pairing.roomCode : null;
+
+// A room the TV's host chose, as opposed to one it was paired to with a code.
+const inHostsRoom = (pairing: PairingState): boolean =>
+  pairing._tag === "Paired" && pairing.owner !== undefined;
 
 const ownerOf = (pairing: PairingState) => {
   if (pairing._tag === "Paired") return pairing.owner ?? null;
@@ -135,6 +140,7 @@ function LiveDisplay() {
   const account = accountOf(pairing);
   const pairAgain = usePairAgain();
   const signOut = useSignOut(account.display);
+  useBackToRooms(account.display, inHostsRoom(pairing));
   useDemoSwitch(demoEntryOf(screen));
   const remote = useAtomValue(hostRemoteAtom);
   return (

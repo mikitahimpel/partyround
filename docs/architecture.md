@@ -122,7 +122,7 @@ feature, its contracts and test Layers for its neighbours.
 **A contract package is split out only when someone else needs it.** A feature starts as one
 package. It gets a `contract` package when a second feature depends on it. Today that is `room`
 (used by library and MCP), `library` (used by MCP), `images` (used by library, AI and MCP) and
-`ai` (used by library). `display`, `auth` and `mcp` have no consumer but the worker, and a split
+`ai` (used by library and MCP). `display`, `auth` and `mcp` have no consumer but the worker, and a split
 would only double the package files. `server/db` is shared infrastructure, not a feature: the
 Drizzle tables and the `Database` tag, with the D1 migrations beside the schema they come from.
 The platform supplies the driver (`databaseFromD1`).

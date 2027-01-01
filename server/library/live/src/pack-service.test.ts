@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
+import { recordingQuestionIndex } from "@partyround/server-ai-contract/testing";
 import { ImageStore } from "@partyround/server-images-contract";
 import { imageServices, pngSample } from "@partyround/server-images/testing";
 import { memoryPackRepository } from "./testing/library-fakes";
@@ -12,10 +13,14 @@ import { PackServiceLive } from "./pack-service";
 const ownedOnly = (packs: ReadonlyArray<Pack>) =>
   packs.filter((pack) => pack.source !== "built-in");
 
-const service = (planned: ReadonlySet<string> = new Set()) =>
+const service = (
+  planned: ReadonlySet<string> = new Set(),
+  questionIndex = recordingQuestionIndex().layer,
+) =>
   PackServiceLive.pipe(
     Layer.provideMerge(imageServices()),
     Layer.provide(memoryPackRepository([rolesPack, quizPack], (id) => planned.has(id))),
+    Layer.provide(questionIndex),
   );
 
 const draft = {
@@ -37,6 +42,30 @@ describe("PackService", () => {
       expect(ownedOnly(yield* packs.list(owner.id, "quiz"))).toHaveLength(1);
     }).pipe(Effect.provide(service())),
   );
+
+  it.effect("remembers a saved pack's questions as its owner's, on create and on edit", () => {
+    const index = recordingQuestionIndex();
+    return Effect.gen(function* () {
+      const packs = yield* PackService;
+      const { id: _id, ownerId: _o, source: _s, createdAt: _c, updatedAt: _u, ...quiz } = quizPack;
+      const saved = yield* packs.create(owner.id, quiz);
+      yield* packs.update(owner.id, saved.id, quiz);
+      yield* packs.create(owner.id, draft);
+      expect(index.recorded).toEqual([
+        {
+          scope: { ownerId: owner.id },
+          questions: [{ question: "Capital of France?", answer: "Paris", theme: undefined }],
+          source: "pack",
+        },
+        {
+          scope: { ownerId: owner.id },
+          questions: [{ question: "Capital of France?", answer: "Paris", theme: undefined }],
+          source: "pack",
+        },
+        { scope: { ownerId: owner.id }, questions: [], source: "pack" },
+      ]);
+    }).pipe(Effect.provide(service(new Set(), index.layer)));
+  });
 
   it.effect("hides another user's packs as missing", () =>
     Effect.gen(function* () {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
+import { recordingQuestionIndex } from "@partyround/server-ai-contract/testing";
 import { imageServices } from "@partyround/server-images/testing";
 import { memoryGameNightRepository, memoryPackRepository } from "./testing/library-fakes";
 import { boardPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
@@ -14,6 +15,7 @@ const service = () =>
     Layer.provide(memoryPackRepository([rolesPack, quizPack, boardPack])),
     Layer.provide(memoryGameNightRepository()),
     Layer.provide(imageServices()),
+    Layer.provide(recordingQuestionIndex().layer),
   );
 
 const { id: _id, ownerId: _owner, createdAt: _c, updatedAt: _u, ...draft } = fridayNight;

@@ -11,7 +11,8 @@ import { pressControl, useHostPress, useHostRemote, usePlayPause } from "./host-
 const FOCUSED_SCALE = 1.08;
 const RESTING_SCALE = 1;
 const BUTTON_HEIGHT = 64;
-const LABEL_FONT_SIZE = 26;
+// The secondary size read from the sofa (TV_SECONDARY_MIN_SIZE).
+const LABEL_FONT_SIZE = 28;
 const BAR_HEIGHT = 88;
 const BUTTON_GAP = 24;
 

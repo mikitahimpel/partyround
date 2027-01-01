@@ -75,7 +75,19 @@ describe("DashboardRooms", () => {
       "/app/room/CODE1",
     );
     expect(screen.queryByRole("link", { name: /Room 2/ })).toBeNull();
-    expect(screen.getByText("Archived")).toBeTruthy();
+    // One chip beside the row and one under it; CSS shows one of them for the width.
+    expect(screen.getAllByText("Ended").length).toBeGreaterThan(0);
+  });
+
+  test("every room says where it stands, an ended one with the day it ended", () => {
+    const ended = { ...room("1", "completed"), updatedAt: "2027-01-01T12:00:00Z" };
+    const rooms = [room("2", "open"), room("3", "created"), room("4", "active"), ended];
+    render(DashboardRooms, { props: { view: listOf(rooms), onRetry: () => {} } });
+
+    expect(screen.getAllByText("Lobby").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Not started").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Playing").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Ended · Jan 1").length).toBeGreaterThan(0);
   });
 
   test("ended rooms sit under their own heading, after the ones still to play", () => {

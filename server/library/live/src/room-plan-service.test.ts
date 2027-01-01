@@ -13,6 +13,10 @@ import {
   lobbyRoom,
   owner,
 } from "@partyround/server-room-contract/testing";
+import {
+  recordingQuestionIndex,
+  type RecordedQuestions,
+} from "@partyround/server-ai-contract/testing";
 import { imageServices } from "@partyround/server-images/testing";
 import { memoryGameNightRepository, memoryPackRepository } from "./testing/library-fakes";
 import { boardPack, fridayNight, quizPack, rolesPack } from "./testing/library-fixtures";
@@ -34,6 +38,7 @@ const LOBBY: Lineup = { players: 3, phase: "Lobby" };
 const setup = (lineup: Lineup) =>
   Effect.gen(function* () {
     const calls = yield* Ref.make<ReadonlyArray<Call>>([]);
+    const index = recordingQuestionIndex();
     const record =
       (action: Call["action"]) => (_code: string, request: RoomSetupRequest | EndSessionRequest) =>
         Ref.update(calls, (all) => [...all, { action, request }]);
@@ -51,26 +56,45 @@ const setup = (lineup: Lineup) =>
       Layer.provide(imageServices()),
       Layer.provideMerge(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: CREATED_CODE }])),
       Layer.provide(gateway),
+      Layer.provide(index.layer),
     );
-    return { calls, layer };
+    return { calls, layer, recorded: index.recorded };
   });
 
 const withPlans = <A, E>(
   run: (
     plans: RoomPlanService["Service"],
     calls: Ref.Ref<ReadonlyArray<Call>>,
+    recorded: ReadonlyArray<RecordedQuestions>,
   ) => Effect.Effect<A, E, SessionService>,
   lineup: Lineup = LOBBY,
 ) =>
   Effect.gen(function* () {
-    const { calls, layer } = yield* setup(lineup);
-    return yield* RoomPlanService.use((plans) => run(plans, calls)).pipe(Effect.provide(layer));
+    const { calls, layer, recorded } = yield* setup(lineup);
+    return yield* RoomPlanService.use((plans) => run(plans, calls, recorded)).pipe(
+      Effect.provide(layer),
+    );
   });
 
 const lastCall = (calls: Ref.Ref<ReadonlyArray<Call>>) =>
   Ref.get(calls).pipe(Effect.map((all) => all.at(-1)));
 
 describe("RoomPlanService", () => {
+  it.effect("remembers a loaded pack's questions as played by the owner and in the room", () =>
+    withPlans((plans, _calls, recorded) =>
+      Effect.gen(function* () {
+        const room = yield* plans.start(owner.id, fridayNight.id);
+        expect(recorded).toEqual([
+          {
+            scope: { ownerId: owner.id, roomId: room.id },
+            questions: [{ question: "Capital of France?", answer: "Paris", theme: undefined }],
+            source: "played",
+          },
+        ]);
+      }),
+    ),
+  );
+
   it.effect("starts a night in a room on its first game with the first pack loaded", () =>
     withPlans((plans, calls) =>
       Effect.gen(function* () {

@@ -3,23 +3,34 @@
   import type { Room } from "@partyround/schema";
   import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
+  import { getLocale } from "$lib/paraglide/runtime";
 
-  // An enterable lobby is the default; its action says so, so only notable states get a badge.
+  // Every saved room says where it stands. A running game is the live badge (green dot); the
+  // rest are quiet chips. "active" is the game on, "open" the lobby, "created" never started.
   const STATUS_BADGE = {
-    created: null,
-    open: null,
+    created: "outline",
+    open: "neutral",
     active: "success",
     completed: "neutral",
-    archived: "outline",
-  } as const satisfies Record<Room["status"], BadgeVariant | null>;
+    archived: "neutral",
+  } as const satisfies Record<Room["status"], BadgeVariant>;
 
   const STATUS_LABEL = {
-    created: m.room_card_status_ready,
-    open: m.room_card_status_open,
-    active: m.room_card_status_live,
-    completed: m.room_card_status_completed,
-    archived: m.room_card_status_archived,
+    created: m.room_row_status_not_started,
+    open: m.room_row_status_lobby,
+    active: m.room_row_status_playing,
+    completed: m.room_row_status_ended,
+    archived: m.room_row_status_ended,
   } as const satisfies Record<Room["status"], () => string>;
+
+  // A finished room names the day it ended, from when it last changed.
+  function endedLabel(updatedAt: string | undefined): string {
+    if (updatedAt === undefined) return m.room_row_status_ended();
+    const date = new Date(updatedAt);
+    if (Number.isNaN(date.getTime())) return m.room_row_status_ended();
+    const formatted = date.toLocaleDateString(getLocale(), { day: "numeric", month: "short" });
+    return m.room_row_status_ended_on({ date: formatted });
+  }
 
   const MODE_LABEL = {
     "who-am-i": m.room_layout_mode_whoami,
@@ -29,6 +40,10 @@
 
   function isClosed(status: Room["status"]) {
     return status === "completed" || status === "archived";
+  }
+
+  function statusLabel(room: Room): string {
+    return isClosed(room.status) ? endedLabel(room.updatedAt) : STATUS_LABEL[room.status]();
   }
 </script>
 
@@ -44,14 +59,18 @@
   let { room }: Props = $props();
 
   const closed = $derived(isClosed(room.status));
+  // A room whose last game ended is still there: its host can open it and play again. Only a
+  // room put away in the archive stops being a link.
+  const enterable = $derived(room.status !== "archived");
   const badge = $derived(STATUS_BADGE[room.status]);
+  const label = $derived(statusLabel(room));
   const actionLabel = $derived(room.status === "active" ? m.room_row_rejoin() : m.room_row_open());
 </script>
 
 <!-- A saved room: a link while it can be entered, a dimmed line once it has ended. -->
 <Row
   title={room.name}
-  href={closed ? undefined : `/app/room/${room.code}`}
+  href={enterable ? `/app/room/${room.code}` : undefined}
   muted={closed}
 >
   {#snippet leading()}<Mark name={room.mode} size="var(--space-10)" muted={closed} />{/snippet}
@@ -61,16 +80,11 @@
     <span>{MODE_LABEL[room.mode]()}</span>
     <span class="room-row__sep" aria-hidden="true">·</span>
     <span>{m.room_row_seats({ count: room.maxPlayers })}</span>
+    <span class="room-row__status room-row__status--below">{@render status()}</span>
   {/snippet}
   {#snippet trailing()}
-    {#if badge}
-      {#if room.status === "active"}
-        <LiveBadge>{STATUS_LABEL[room.status]()}</LiveBadge>
-      {:else}
-        <Badge variant={badge}>{STATUS_LABEL[room.status]()}</Badge>
-      {/if}
-    {/if}
-    {#if !closed}
+    <span class="room-row__status room-row__status--beside">{@render status()}</span>
+    {#if enterable}
       <span class="room-row__action">
         <span class="room-row__action-label">{actionLabel}</span>
         <ChevronRight aria-hidden="true" />
@@ -78,6 +92,16 @@
     {/if}
   {/snippet}
 </Row>
+
+<!-- One chip, drawn beside the row on a wide screen and under its details on a phone; the one
+     not shown is display: none, so a screen reader hears it once. -->
+{#snippet status()}
+  {#if room.status === "active"}
+    <LiveBadge>{label}</LiveBadge>
+  {:else}
+    <Badge variant={badge}>{label}</Badge>
+  {/if}
+{/snippet}
 
 <style>
   .room-row__code {
@@ -105,7 +129,21 @@
     height: var(--space-4);
   }
 
+  .room-row__status--below {
+    display: none;
+  }
+
   @media (max-width: 639px) {
+    .room-row__status--beside {
+      display: none;
+    }
+
+    .room-row__status--below {
+      display: flex;
+      flex-basis: 100%;
+      margin-top: var(--space-1);
+    }
+
     .room-row__action-label {
       position: absolute;
       width: 1px;

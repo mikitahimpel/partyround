@@ -3,11 +3,14 @@ import type { DatabaseError } from "@partyround/server-db";
 import { type QuizConfig, QuizQuestion } from "@partyround/schema";
 import type { PackInterviewReply, PackInterviewTurn } from "@partyround/protocol-library";
 import type { AiGenerationError } from "./ai-errors";
+import type { QuestionScope } from "./question-index";
 
 export type QuizDraftRequest = {
   readonly userId: string;
   readonly config: QuizConfig;
   readonly locale: string;
+  /** The room the quiz is for, whose games count as played as well as the owner's. */
+  readonly roomId?: string | undefined;
 };
 
 export type QuizDraft = {
@@ -45,9 +48,11 @@ export type AiOperations = {
     request: QuizDraftRequest,
   ) => Effect.Effect<QuizDraft, AiGenerationError | DatabaseError>;
   readonly chat: (request: QuizChatRequest) => Effect.Effect<QuizChatReplySpec, AiGenerationError>;
-  // A plan in the reply always decodes as its game's `PackDraft`.
+  // A plan in the reply always decodes as its game's `PackDraft`. With a scope, the plan is
+  // kept clear of the questions that scope has already met.
   readonly interviewPack: (
     turn: PackInterviewTurn,
+    scope?: QuestionScope,
   ) => Effect.Effect<PackInterviewReply, AiGenerationError>;
 };
 

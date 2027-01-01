@@ -3,6 +3,8 @@ import { type DisplayCredentials, startDisplayLinkAtom } from "@partyround/clien
 import type { LinkCode, LinkedOwner } from "@partyround/protocol-display";
 import {
   clockLabel,
+  materialShadow,
+  nativeTokens,
   QrCode,
   secondsUntil,
   stageColors,
@@ -37,9 +39,11 @@ function CodeToEnter({ link }: { readonly link: LinkCode }) {
           {copy.enterCode}
         </StageText>
       </View>
-      <StageText role="hero" mono numberOfLines={1} style={styles.code}>
-        {link.code}
-      </StageText>
+      <View style={styles.codeFace}>
+        <StageText role="hero" mono color={stageColors.ink} numberOfLines={1} style={styles.code}>
+          {link.code}
+        </StageText>
+      </View>
       <View style={styles.scan}>
         <QrCode value={tvLinks.linkUrlOf(link.code)} size={TV_QR_SIZE} />
         <StageText role="body" color={stageColors.textMuted} style={styles.scanNote}>
@@ -95,7 +99,16 @@ export function SignInPage({ display, owner }: SignInPageProps) {
 }
 
 const styles = StyleSheet.create({
-  page: { gap: 28, paddingHorizontal: 28 },
+  page: { gap: 24 },
+  // The code to type stands on a cream face, as the pairing code stands on its tile.
+  codeFace: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 36,
+    paddingVertical: 14,
+    borderRadius: nativeTokens.radius.tile,
+    backgroundColor: stageColors.cream,
+    boxShadow: materialShadow("face"),
+  },
   lines: { gap: 6 },
   code: {
     fontSize: CODE_FONT_SIZE,

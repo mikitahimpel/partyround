@@ -29,6 +29,13 @@ export interface TvCopy {
     readonly title: string;
     readonly detail: string;
     readonly empty: (host: string) => string;
+    /** Where a room stands, on its card. */
+    readonly status: {
+      readonly playing: string;
+      readonly lobby: string;
+      readonly notStarted: string;
+      readonly ended: string;
+    };
   };
   /** The settings page that links the TV to an account. */
   readonly signIn: {
@@ -97,9 +104,15 @@ const en: TvCopy = {
   startsIn: (game) => `${game} starts in`,
   linked: {
     eyebrow: (name) => `Signed in as ${name}`,
-    title: "Choose a room to show",
-    detail: "Or open one of your rooms on your phone: this TV follows it.",
+    title: "My rooms",
+    detail: "Choose one to show, or open it on your phone. In a room, Menu brings you back here.",
     empty: (host) => `You have no rooms yet. Create one on ${host} and it shows up here.`,
+    status: {
+      playing: "Playing",
+      lobby: "Lobby",
+      notStarted: "Not started",
+      ended: "Ended",
+    },
   },
   signIn: {
     title: "Sign In",
@@ -169,9 +182,15 @@ const ru: TvCopy = {
   startsIn: (game) => `${game}: старт через`,
   linked: {
     eyebrow: (name) => `Вход: ${name}`,
-    title: "Выбери комнату для показа",
-    detail: "Или открой свою комнату на телефоне — телевизор переключится сам.",
+    title: "Мои комнаты",
+    detail: "Выбери комнату или открой её на телефоне. В комнате кнопка «Меню» вернёт сюда.",
     empty: (host) => `Комнат пока нет. Создай комнату на ${host}, и она появится здесь.`,
+    status: {
+      playing: "Идёт игра",
+      lobby: "Лобби",
+      notStarted: "Не начиналась",
+      ended: "Закончилась",
+    },
   },
   signIn: {
     title: "Вход",

@@ -110,6 +110,13 @@ export const DisplaysApi = HttpApiGroup.make("displays").add(
     success: DisplayPairing,
     error: ApiErrors,
   }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
+  // A linked TV steps back from the room it shows to its host's list of rooms.
+  HttpApiEndpoint.delete("leaveRoom", "/displays/:displayId/room", {
+    params: displayParams,
+    headers: displayToken,
+    success: DisplayPairing,
+    error: ApiErrors,
+  }).annotate(strictPayload, STRICT_PARSE_OPTIONS),
   // A TV linked to the room owner's account steers the room as its host. Any other TV, a guest
   // TV paired with a code included, is refused with 403.
   HttpApiEndpoint.post("steer", "/displays/:displayId/host", {

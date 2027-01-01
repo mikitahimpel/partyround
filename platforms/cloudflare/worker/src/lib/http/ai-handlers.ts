@@ -25,9 +25,9 @@ export const AiHandlersLive = HttpApiBuilder.group(PartyRoundApi, "ai", (handler
         onNone: () => Effect.fail(notConfigured),
         onSome: Effect.succeed,
       });
-      const { user } = yield* requireOwnedRoom(rooms, code);
+      const { user, room } = yield* requireOwnedRoom(rooms, code);
       yield* quota.consume(user.id, action);
-      return { operations, user };
+      return { operations, user, room };
     });
 
     return handlers
@@ -39,9 +39,10 @@ export const AiHandlersLive = HttpApiBuilder.group(PartyRoundApi, "ai", (handler
       )
       .handle("generateQuiz", ({ params, payload }) =>
         Effect.gen(function* () {
-          const { operations, user } = yield* authorize(params.code, "generate-quiz");
+          const { operations, user, room } = yield* authorize(params.code, "generate-quiz");
           return yield* operations.draftQuiz({
             userId: user.id,
+            roomId: room.id,
             config: payload.config,
             locale: payload.locale ?? DEFAULT_LOCALE,
           });

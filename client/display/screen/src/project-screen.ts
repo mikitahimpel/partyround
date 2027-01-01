@@ -40,8 +40,9 @@ const seatsOf = (room: Room) => {
   return { seatLimit, hostPresents };
 };
 
+// The host's language, set for the room; a pack in another language changes only its content.
 const languageOf = (room: Room) => {
-  const language = room.settings.pack?.language ?? room.settings.language;
+  const language = room.settings.language;
   return language === undefined ? {} : { language };
 };
 

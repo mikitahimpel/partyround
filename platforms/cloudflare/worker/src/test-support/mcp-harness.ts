@@ -7,6 +7,8 @@ import { McpPrincipal, type McpPrincipalShape, McpQuota } from "@partyround/serv
 import { PublicUrls, publicUrlsFrom } from "../lib/runtime/public-urls";
 import { fakeAiGateway, fakeAiQuota, fakeRoomGateway, fakeRoomService } from "./fakes";
 import { lobbyRoom } from "./fixtures";
+import { QuestionIndexLive } from "@partyround/server-ai";
+import { memoryDatabase } from "@partyround/server-db/testing";
 import { imageServices } from "@partyround/server-images/testing";
 import { libraryServices } from "@partyround/server-library/testing";
 
@@ -31,13 +33,13 @@ const linksLive = McpLinksLive.pipe(
 // The fake room service hands every new room this code.
 export const STARTED_ROOM_CODE = "NEW123";
 
-/** The real library services over in-memory stores, with fake rooms. */
+/** The real library services and question index over in-memory stores, with fake rooms. */
 export const mcpLibrary = (
   packs: ReadonlyArray<Pack> = [],
   nights: ReadonlyArray<GameNight> = [],
   images = imageServices(),
 ) =>
-  libraryServices(packs, nights).pipe(
+  libraryServices(packs, nights, QuestionIndexLive.pipe(Layer.provide(memoryDatabase()))).pipe(
     Layer.provideMerge(images),
     Layer.provide(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: STARTED_ROOM_CODE }])),
     Layer.provide(fakeRoomGateway()),
