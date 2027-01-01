@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Renders the Apple TV store art (layered app icon and Top Shelf images) from the SVG sources
-# in src/ and the website's 3D props. app.config.ts hands the results to config-tv, which
-# writes them into the asset catalog on `expo prebuild`.
+# in src/: the PartyRound logo's three domes (from client/display/model/src/marks/marks.ts) on
+# the logo's dark tile. app.config.ts hands the results to config-tv, which writes them into
+# the asset catalog on `expo prebuild`.
 #
 # Needs rsvg-convert and ffmpeg. macOS only: the wordmark is set in the system font (SF), as
 # on the TV itself. Run from the repo root: platforms/tvos/release/store/build-store-assets.sh
@@ -10,13 +11,6 @@ set -euo pipefail
 STORE_DIR="platforms/tvos/release/store"
 SOURCE_DIR="$STORE_DIR/src"
 OUTPUT_DIR="$STORE_DIR/images"
-PROP_DIR="platforms/web/app/static/images/props"
-BRAND_MARK="platforms/web/app/static/images/brand-mark.svg"
-# Alpha below this (of 255) counts as empty when trimming: soft shadows fade out around it.
-ALPHA_FLOOR=12
-
-PROPS=(game-room-hero mystery-role-token timer-puck)
-
 # name source width height fill, where fill is "opaque" for layers App Store validation
 # rejects with transparency (the icon's back layer and the Top Shelf images).
 TARGETS=(
@@ -35,22 +29,10 @@ TARGETS=(
   "top-shelf-wide-4640x1440 top-shelf-wide 4640 1440 opaque"
 )
 
-visible_crop() {
-  local source="$1"
-  ffmpeg -hide_banner -i "$source" \
-    -vf "alphaextract,format=gray,cropdetect=limit=${ALPHA_FLOOR}:round=2:reset=0:skip=0" \
-    -f null - 2>&1 | grep -o 'crop=[0-9:]*' | tail -1
-}
-
-# librsvg only loads images next to the SVG, so sources and props meet in one folder.
+# librsvg only loads images next to the SVG (the wide Top Shelf embeds the standard one).
 stage_sources() {
   local stage="$1"
-  cp "$SOURCE_DIR"/*.svg "$BRAND_MARK" "$stage/"
-  local prop
-  for prop in "${PROPS[@]}"; do
-    local source="$PROP_DIR/$prop.png"
-    ffmpeg -loglevel error -y -i "$source" -vf "$(visible_crop "$source")" "$stage/$prop.png"
-  done
+  cp "$SOURCE_DIR"/*.svg "$stage/"
 }
 
 render_target() {

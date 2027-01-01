@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="768" viewBox="0 0 1280 768">
-  <image href="mystery-role-token.png" x="170" y="420" width="250" height="250"
-    preserveAspectRatio="xMidYMid meet"/>
-  <image href="timer-puck.png" x="870" y="440" width="230" height="230"
-    preserveAspectRatio="xMidYMid meet"/>
+  <!-- Front layer: the logo's yellow dome, in front as in the logo, so parallax lifts it. -->
+  <defs>
+    <radialGradient id="yellow" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fff1b8"/><stop offset="0.45" stop-color="#f5d75c"/><stop offset="0.85" stop-color="#d6b22e"/><stop offset="1" stop-color="#9f7f13"/></radialGradient>
+    <filter id="contact" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.6"/></filter>
+  </defs>
+  <g transform="translate(119.7 -124.8) scale(6.4)">
+    <ellipse cx="84.2" cy="102" rx="19.4" ry="15.52" fill="#000" opacity="0.55" filter="url(#contact)"/>
+    <circle cx="81.2" cy="95" r="19.4" fill="url(#yellow)"/>
+    <ellipse cx="74.7" cy="87" rx="6.5" ry="4.2" fill="#fff" opacity="0.6" transform="rotate(-30 74.7 87)"/>
+  </g>
 </svg>
