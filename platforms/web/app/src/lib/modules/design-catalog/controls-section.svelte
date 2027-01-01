@@ -32,8 +32,8 @@
 
   let mode = $state("who-am-i");
   let teamMode = $state("ffa");
-  // A long hint and a message of several lines: the field keeps the hint on one line and grows
-  // with the text, five lines at most.
+  // An empty field with its short hint, and a message of several lines: the field grows with
+  // the text, five lines at most.
   let message = $state(
     "Make the third round harder, add a topic about space travel, keep the tone playful " +
       "and friendly, and swap the last question for one about the Moon landing.",
@@ -66,11 +66,11 @@
   </Specimen>
   <Specimen label="Composer">
     <Composer
-      placeholder="Ask for changes, add a topic, set a vibe, or anything else you need"
+      placeholder="What to change?"
       sendLabel="Send"
       onSend={() => {}}
     />
-    <Composer placeholder="What should change?" sendLabel="Send" bind:value={message} onSend={() => {}} />
+    <Composer placeholder="What to change?" sendLabel="Send" bind:value={message} onSend={() => {}} />
   </Specimen>
   <Specimen label="Segmented control">
     <SegmentedControl label="Game" options={modes} bind:value={mode} />
