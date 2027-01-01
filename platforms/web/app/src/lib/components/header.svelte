@@ -149,6 +149,14 @@
     }
   }
 
+  /* In a room a phone has one bar, the room's: the app's navigation steps aside (the room's
+     back button leaves it), so the question and its answers start near the top. */
+  @media (max-width: 639px) {
+    :global(body:has(.room-page)) .app-topbar {
+      display: none;
+    }
+  }
+
   .app-topbar__inner {
     display: flex;
     align-items: center;

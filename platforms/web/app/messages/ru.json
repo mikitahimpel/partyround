@@ -288,6 +288,8 @@
   "room_loading_slow_copy": "Обычно это занимает пару секунд. Проверь соединение, если ожидание затянулось.",
   "room_layout_back_to_dashboard": "Назад на панель",
   "room_layout_back_home": "На главную",
+  "room_menu_leave": "Выйти из комнаты",
+  "room_menu_open": "Комната: название, действия и выход",
   "room_create_head_title": "Создать комнату · PartyRound",
   "room_create_head_description": "Настрой новую комнату PartyRound, режим игры и количество мест.",
   "room_create_back_to_dashboard": "Назад на панель",
@@ -408,6 +410,48 @@
   "game_quiz_planning_attendee_title": "Ведущий собирает викторину.",
   "game_quiz_planning_attendee_copy": "Генерация вопросов может занять пару секунд. Оставайся на этом экране — раунд начнётся автоматически, когда ведущий стартует.",
   "game_quiz_playing_submit_answer": "Отправить ответ",
+  "game_quiz_submit_pick": "Выбери вариант, чтобы отправить",
+  "game_quiz_submit_send": "Отправить",
+  "game_quiz_quote_open": "«",
+  "game_quiz_quote_close": "»",
+  "game_quiz_submitted_named": "Ответ «{answer}» отправлен",
+  "game_quiz_everyone_answered": "Все ответили",
+  "game_quiz_submit_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Отправить {count} ответ",
+        "countPlural=few": "Отправить {count} ответа",
+        "countPlural=many": "Отправить {count} ответов",
+        "countPlural=*": "Отправить {count} ответа"
+      }
+    }
+  ],
+  "game_quiz_submitted_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Отправлен {count} ответ",
+        "countPlural=few": "Отправлено {count} ответа",
+        "countPlural=many": "Отправлено {count} ответов",
+        "countPlural=*": "Отправлено {count} ответа"
+      }
+    }
+  ],
+  "game_quiz_waiting_more": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ждём ещё {count} игрока",
+        "countPlural=few": "Ждём ещё {count} игроков",
+        "countPlural=many": "Ждём ещё {count} игроков",
+        "countPlural=*": "Ждём ещё {count} игроков"
+      }
+    }
+  ],
   "game_quiz_playing_progress_submitted": "Ответ отправлен",
   "game_quiz_playing_progress_waiting": "Ждём твой ответ",
   "game_quiz_playing_submit_ready_hint": "Можно зафиксировать ответ.",

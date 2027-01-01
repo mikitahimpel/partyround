@@ -4,7 +4,9 @@
   import Header from "$lib/components/header.svelte";
   import { PreviewBody, previewScreenById, previewSeats } from "$lib/modules/dev-preview";
   import { PairDisplayDialog } from "$lib/modules/display/host";
-  import { RoomFrame } from "$lib/modules/room";
+  import Ellipsis from "@lucide/svelte/icons/ellipsis";
+  import { Button } from "@partyround/ui/button";
+  import { RoomFrame, RoomMenuSheet } from "$lib/modules/room";
   import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
 
@@ -37,6 +39,8 @@
 
   const PREVIEW_MAX_PLAYERS = 8;
   const PREVIEW_ROOM_CODE = "FRI42K";
+  // ?menu=1 opens the room's sheet, as a tap on ⋯ or on the room's name does.
+  let menuOpen = $state(page.url.searchParams.get("menu") === "1");
 
   // The lobby shows the TV in its own card; every other phase keeps it in the band, as the
   // room page does for its host.
@@ -64,12 +68,27 @@
       backHref="/dev/room"
       backLabel="All previews"
       statusLabel="Room status"
+      onNameTap={() => (menuOpen = true)}
     >
       {#snippet actions()}
-        {#if !inLobby}<PairDisplayDialog roomCode={PREVIEW_ROOM_CODE} />{/if}
+        <PairDisplayDialog roomCode={PREVIEW_ROOM_CODE} />
+        <Button
+          variant="secondary"
+          size="chrome"
+          aria-label={m.room_menu_open()}
+          onclick={() => (menuOpen = true)}
+        >
+          <Ellipsis aria-hidden="true" />
+        </Button>
       {/snippet}
       <PreviewBody body={screen.body} />
     </RoomFrame>
+    <RoomMenuSheet
+      bind:open={menuOpen}
+      name="Friday night"
+      meta={[MODE_LABELS[screen.mode](), m.room_layout_players_max({ count: PREVIEW_MAX_PLAYERS })]}
+      leaveHref="/dev/room"
+    />
   {:else}
     <p>No preview named “{page.params.screen}”. <a href="/dev/room">See all previews</a>.</p>
   {/if}

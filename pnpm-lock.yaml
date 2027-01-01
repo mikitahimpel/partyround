@@ -117,6 +117,9 @@ catalogs:
     expo-constants:
       specifier: ~59.0.1
       version: 59.0.1
+    expo-keep-awake:
+      specifier: ~59.0.0
+      version: 59.0.0
     jsdom:
       specifier: ^31.3.0
       version: 31.3.0
@@ -813,6 +816,9 @@ importers:
       expo-constants:
         specifier: 'catalog:'
         version: 59.0.1(expo@59.0.7)(react-native-tvos@0.89.0-0)(supports-color@10.2.2)(typescript@7.1.2)
+      expo-keep-awake:
+        specifier: 'catalog:'
+        version: 59.0.0(expo@59.0.7)(react@19.3.0)
       react:
         specifier: 'catalog:'
         version: 19.3.0

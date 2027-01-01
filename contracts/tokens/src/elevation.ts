@@ -5,6 +5,8 @@ export type ElevationLevel = "xs" | "sm" | "md" | "lg" | "xl";
 type ThemeElevation = {
   readonly shadows: Readonly<Record<ElevationLevel, string>>;
   readonly edgeHighlight: string;
+  /** A bar docked to the screen's foot casts its shadow upwards, over the content it rests on. */
+  readonly dockShadow: string;
 };
 
 // Dark surfaces separate by lightness plus a lit top edge; shadows only add depth below.
@@ -17,6 +19,7 @@ const dark: ThemeElevation = {
     xl: "0 24px 64px oklch(0 0 0 / 0.52), 0 4px 12px oklch(0 0 0 / 0.32)",
   },
   edgeHighlight: "inset 0 1px 0 oklch(1 0 0 / 0.06)",
+  dockShadow: "0 -10px 30px -10px oklch(0 0 0 / 0.5), 0 -1px 3px oklch(0 0 0 / 0.3)",
 };
 
 const light: ThemeElevation = {
@@ -28,6 +31,7 @@ const light: ThemeElevation = {
     xl: "0 24px 64px oklch(0.2 0.01 75 / 0.18), 0 4px 12px oklch(0.2 0.01 75 / 0.08)",
   },
   edgeHighlight: "inset 0 1px 0 oklch(1 0 0 / 0.7)",
+  dockShadow: "0 -10px 30px -12px oklch(0.2 0.01 75 / 0.22), 0 -1px 3px oklch(0.2 0.01 75 / 0.06)",
 };
 
 export const elevation: Readonly<Record<ThemeName, ThemeElevation>> = { dark, light };

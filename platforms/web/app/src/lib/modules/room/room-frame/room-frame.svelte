@@ -23,6 +23,8 @@
     night?: boolean;
     /** The viewer runs the room. */
     host?: boolean;
+    /** A tap on the room's name, which opens the room's sheet. */
+    onNameTap?: () => void;
     children: Snippet;
   };
 
@@ -74,6 +76,25 @@
 
   .room-stage {
     min-width: 0;
+  }
+
+  /* A phone's room is the room's bar alone at the top: it docks at the screen's top, under the
+     status bar's safe area, on the page's colour. */
+  @media (max-width: 639px) {
+    .room-page {
+      gap: var(--space-3);
+    }
+
+    .room-page__band {
+      top: 0;
+      margin-inline: calc(-1 * var(--page-gutter));
+      padding: var(--safe-top) var(--page-gutter) 0;
+      background: var(--color-background);
+    }
+
+    .room-page__band::before {
+      display: none;
+    }
   }
 
   /* The lobby fills the window down to its bar, which rests on the bottom edge even when the

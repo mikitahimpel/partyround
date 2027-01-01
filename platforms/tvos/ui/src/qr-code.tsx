@@ -7,14 +7,17 @@ import { qrRuns } from "@partyround/display-model";
 // Phones scan a TV across a room more reliably with stronger error correction.
 const QR_ERROR_CORRECTION = "Q";
 const QR_BORDER_MODULES = 0;
-// Warm cream and near-black, as on the mockups; the contrast still scans from across a room.
-const QR_LIGHT = "#f6f2ea";
+// The standard quiet zone: four modules of white on every side, so a phone finds the code's
+// edges from the sofa. The white plate is that zone.
+const QUIET_ZONE_MODULES = 4;
+const QR_LIGHT = "#ffffff";
 const QR_DARK = "#151311";
-const PLATE_PADDING = 18;
+// Rounded well inside the quiet zone, so the corners never touch a module.
 const PLATE_RADIUS = 24;
 
 type QrCodeProps = {
   readonly value: string;
+  /** The whole white plate, quiet zone included. */
   readonly size: number;
 };
 
@@ -24,12 +27,13 @@ export function QrCode({ value, size }: QrCodeProps) {
     [value],
   );
   // Whole-point modules keep rows from leaving hairline gaps between them.
-  const module = Math.floor((size - PLATE_PADDING * 2) / qr.size);
+  const module = Math.floor(size / (qr.size + QUIET_ZONE_MODULES * 2));
   const side = module * qr.size;
+  const quietZone = module * QUIET_ZONE_MODULES;
   const runs = useMemo(() => qrRuns(qr.data), [qr]);
 
   return (
-    <View style={styles.plate}>
+    <View style={[styles.plate, { padding: quietZone }]}>
       <View style={{ width: side, height: side }}>
         {runs.map((run) => (
           <View
@@ -53,7 +57,6 @@ const styles = StyleSheet.create({
   plate: {
     alignSelf: "flex-start",
     backgroundColor: QR_LIGHT,
-    padding: PLATE_PADDING,
     borderRadius: PLATE_RADIUS,
   },
 });

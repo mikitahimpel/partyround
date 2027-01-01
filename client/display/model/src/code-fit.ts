@@ -7,9 +7,15 @@ const MONO_ADVANCE_EM = 0.62;
 /** The prop box of the showcase card that pairing and lobby screens stand their prop in. */
 export const HERO_PROP_BOX: Size = { width: 720, height: 680 };
 
+/**
+ * How big a QR code stands on a 1920x1080 pt TV screen, quiet zone included: large enough for a
+ * phone to read from a sofa about 3 m from a 55-65" set.
+ */
+export const TV_QR_SIZE = 380;
+
 // The lobby's code column on the 1920 pt canvas: the frame less its safe-area sides, the 820 pt
-// hero card and its 48 pt gap, then the 220 pt QR code and its 40 pt gap.
-export const LOBBY_CODE_WIDTH = 1920 - tvSafeArea.horizontal * 2 - 820 - 48 - 220 - 40;
+// hero card and its 48 pt gap, then the QR code and its 40 pt gap.
+export const LOBBY_CODE_WIDTH = 1920 - tvSafeArea.horizontal * 2 - 820 - 48 - TV_QR_SIZE - 40;
 
 export interface CodeFit {
   readonly code: string;

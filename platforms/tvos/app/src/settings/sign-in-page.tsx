@@ -1,7 +1,14 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { type DisplayCredentials, startDisplayLinkAtom } from "@partyround/client-session";
 import type { LinkCode, LinkedOwner } from "@partyround/protocol-display";
-import { clockLabel, QrCode, secondsUntil, stageColors, StageText } from "@partyround/tvos-ui";
+import {
+  clockLabel,
+  QrCode,
+  secondsUntil,
+  stageColors,
+  StageText,
+  TV_QR_SIZE,
+} from "@partyround/tvos-ui";
 import { AsyncResult } from "effect/reactivity";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
@@ -10,7 +17,6 @@ import { nowAtom } from "@partyround/client-display";
 import { useTvCopy } from "../i18n/use-tv-copy.ts";
 import { tvLinks } from "../state/display-atoms.ts";
 
-const QR_SIZE = 220;
 const CODE_FONT_SIZE = 96;
 // Wide tracking keeps similar glyphs apart when read from the sofa, as on the pairing tile.
 const CODE_TRACKING = 10;
@@ -35,7 +41,7 @@ function CodeToEnter({ link }: { readonly link: LinkCode }) {
         {link.code}
       </StageText>
       <View style={styles.scan}>
-        <QrCode value={tvLinks.linkUrlOf(link.code)} size={QR_SIZE} />
+        <QrCode value={tvLinks.linkUrlOf(link.code)} size={TV_QR_SIZE} />
         <StageText role="body" color={stageColors.textMuted} style={styles.scanNote}>
           {copy.scan}
         </StageText>

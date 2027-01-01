@@ -22,6 +22,7 @@
     "effect": "catalog:",
     "expo": "catalog:",
     "expo-constants": "catalog:",
+    "expo-keep-awake": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
     "react-native-reanimated": "catalog:",

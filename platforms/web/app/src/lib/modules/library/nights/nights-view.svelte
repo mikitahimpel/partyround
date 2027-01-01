@@ -87,7 +87,7 @@
         </EmptyState>
       </Section>
     {/snippet}
-    <TileGrid minTile="18rem">
+    <TileGrid minTile="18rem" count={list.length}>
       {#each list as night (night.id)}
         <li><NightCard {night} /></li>
       {/each}

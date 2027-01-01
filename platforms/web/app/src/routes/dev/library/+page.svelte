@@ -26,8 +26,9 @@
   import { Section } from "@partyround/ui/section";
   import * as m from "$lib/paraglide/messages";
 
-  // /dev/library?state=loading|error|empty|filled previews the packs list, and with
-  // &view=nights the game nights list, &view=new the New pack game chooser, &view=night a saved night's plan, &view=picker the room's
+  // /dev/library?state=loading|error|empty|filled|many previews the packs list, and with
+  // &view=nights the game nights list, &view=new the New pack game chooser, &view=night a saved
+  // night's plan, &view=picker the room's
   // pack row, &view=ready a host's ready packs (&open=1 with the quiz pack's preview open);
   // /dev/library?game=quiz|who-am-i|board&fill=blank|filled previews that game's editor.
 

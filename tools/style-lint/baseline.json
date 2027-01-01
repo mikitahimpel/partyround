@@ -202,8 +202,7 @@
     "raw-size": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/submit-bar/submit-bar.svelte": {
-    "content-sized-track": 2,
-    "fixed-width": 1
+    "content-sized-track": 1
   },
   "platforms/web/app/src/lib/modules/game/quiz/team-list/team-list.svelte": {
     "content-sized-track": 1

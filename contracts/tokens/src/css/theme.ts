@@ -19,7 +19,7 @@ function playerDeclarations(): ReadonlyArray<Declaration> {
 }
 
 function elevationDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
-  const { shadows, edgeHighlight } = elevation[theme];
+  const { shadows, edgeHighlight, dockShadow } = elevation[theme];
   const levels = Object.entries(shadows).map(([level, shadow]): Declaration => [
     `shadow-${level}`,
     shadow,
@@ -29,6 +29,7 @@ function elevationDeclarations(theme: ThemeName): ReadonlyArray<Declaration> {
     ["shadow-edge", edgeHighlight],
     ["shadow-popover", `${edgeHighlight}, ${shadows.lg}`],
     ["shadow-dialog", `${edgeHighlight}, ${shadows.xl}`],
+    ["shadow-dock", `${edgeHighlight}, ${dockShadow}`],
   ];
 }
 
