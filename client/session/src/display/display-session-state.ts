@@ -1,5 +1,10 @@
-import { Data } from "effect";
-import type { AnyGameDefinition, DisplayEvent, DisplayView } from "@partyround/game-sdk";
+import { Data, type Option } from "effect";
+import type {
+  AnyGameDefinition,
+  DisplayEvent,
+  DisplayView,
+  RoomLobbyView,
+} from "@partyround/game-sdk";
 import type { ConnectionState } from "../connection/connection-state";
 import type { LinkInput } from "../socket/link-input";
 
@@ -22,6 +27,8 @@ export type DisplaySessionInput<View> = LinkInput<DisplayEvent<View>>;
 export interface DisplaySessionState<View> {
   readonly connection: ConnectionState;
   readonly screen: DisplayScreen<View>;
+  // The room beside its games (who is in, the evening's scores), once it first told the display.
+  readonly lobby: Option.Option<RoomLobbyView>;
 }
 
 export type GameDisplayView<G extends AnyGameDefinition> = G["schemas"]["displayView"]["Type"];

@@ -30,7 +30,7 @@
 {:else if stage._tag === "SwitchingGame"}
   <StatusStage look={looks.switchingGame} />
 {:else if stage._tag === "Lobby"}
-  <LobbyStage {room} seats={stage.seats} {locale} />
+  <LobbyStage {room} seats={stage.seats} evening={stage.evening} {locale} />
 {:else if stage._tag === "Starting"}
   <CountdownStage
     gameTitle={room.gameTitle[locale]}

@@ -9,7 +9,7 @@ describe("socket URLs", () => {
   it("dials the display socket over wss with its credentials in the query", () => {
     const key = new DisplayKey({ roomCode: "AB CD", displayId: "d-1", token: "a+b/c=" });
     expect(displaySocketUrl(config, key)).toBe(
-      "wss://party.test/api/ws/room/AB%20CD/display?displayId=d-1&token=a%2Bb%2Fc%3D",
+      "wss://party.test/api/ws/room/AB%20CD/display?displayId=d-1&token=a%2Bb%2Fc%3D&v=2",
     );
   });
 
@@ -25,7 +25,7 @@ describe("socket URLs", () => {
     try {
       const key = new DisplayKey({ roomCode: "ABC", displayId: "d-1", token: "t" });
       expect(displaySocketUrl(config, key)).toBe(
-        "wss://party.test/api/ws/room/ABC/display?displayId=d-1&token=t",
+        "wss://party.test/api/ws/room/ABC/display?displayId=d-1&token=t&v=2",
       );
     } finally {
       vi.unstubAllGlobals();

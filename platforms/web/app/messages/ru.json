@@ -1595,5 +1595,9 @@
   "ready_packs_play": "Играть",
   "ready_packs_preview_subtitle": "{size} · ответы скрыты, пока ты их не откроешь",
   "game_quiz_planning_ai_title": "Или собери с ИИ",
-  "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате."
+  "game_quiz_planning_ai_description": "Назови тему для быстрых вопросов или обсуди викторину в чате.",
+  "display_evening_next": "ДАЛЬШЕ",
+  "display_evening_last_game": "ПРОШЛАЯ ИГРА",
+  "display_evening_score": "ОБЩИЙ СЧЁТ · ИГР: {count}",
+  "display_evening_online": "В комнате · {count}"
 }

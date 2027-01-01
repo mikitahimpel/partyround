@@ -1,3 +1,4 @@
+import { Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { AsyncResult, AtomRegistry } from "effect/reactivity";
 import {
@@ -40,6 +41,7 @@ const showing = (game: BoardView) => ({
   screen: SessionScreen.Showing({
     view: { room: { _tag: "Playing", seats: demoSeats, game }, timerEndsAt: null },
   }),
+  lobby: Option.none(),
 });
 
 const remoteWith = (pairing: PairingState) => {

@@ -3,13 +3,13 @@ import {
   PairingState,
   type DisplayCredentials,
   type DisplaySessionState,
-  type DisplayScreen as SessionScreen,
 } from "@partyround/client-session";
 import type { RoomState } from "@partyround/game-sdk";
 import { gameFor } from "@partyround/games";
 import type { Localized, Room } from "@partyround/schema";
 
 import type { DisplayLinks } from "./links.ts";
+import { eveningOf, type Evening } from "./room/evening.ts";
 import { type GameStage, type RoomCard, RoomStage, TvScreen } from "./tv-screen.ts";
 
 export type ToGameStage<View> = (view: View) => GameStage;
@@ -60,17 +60,20 @@ export const stageOfRoom = <View>(
   room: RoomState<View>,
   timerEndsAt: number | null,
   toGame: ToGameStage<View>,
+  evening?: Evening,
 ): RoomStage =>
   Match.valueTags(room, {
-    Lobby: ({ seats }) => RoomStage.Lobby({ seats }),
+    Lobby: ({ seats }) => RoomStage.Lobby(evening === undefined ? { seats } : { seats, evening }),
     Starting: ({ seats, startsAt }) => RoomStage.Starting({ seats, startsAt }),
     Playing: ({ seats, game }) => RoomStage.Playing({ seats, game: toGame(game), timerEndsAt }),
     Finished: ({ seats, game }) => RoomStage.Finished({ seats, game: toGame(game) }),
   });
 
-const stageOfSession = <View>(screen: SessionScreen<View>, toGame: ToGameStage<View>) => {
+const stageOfSession = <View>(session: DisplaySessionState<View>, toGame: ToGameStage<View>) => {
+  const screen = session.screen;
   if (screen._tag === "Showing") {
-    return stageOfRoom(screen.view.room, screen.view.timerEndsAt, toGame);
+    const evening = eveningOf(session.lobby);
+    return stageOfRoom(screen.view.room, screen.view.timerEndsAt, toGame, evening);
   }
   if (screen._tag === "Switched") {
     return RoomStage.SwitchingGame();
@@ -87,6 +90,6 @@ export const screenOfSession = <View>(
   if (session.screen._tag === "Revoked") {
     return TvScreen.Revoked();
   }
-  const stage = stageOfSession(session.screen, toGame);
+  const stage = stageOfSession(session, toGame);
   return TvScreen.InRoom({ room, connection: session.connection, stage });
 };

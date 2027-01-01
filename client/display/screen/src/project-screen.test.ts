@@ -1,3 +1,4 @@
+import { Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import {
   ConnectionState,
@@ -36,6 +37,7 @@ const sessionShowing = (connection: ConnectionState): DisplaySessionState<QuizVi
   screen: SessionScreen.Showing({
     view: { room: { _tag: "Playing", seats: demoSeats, game: planning }, timerEndsAt: 9_000 },
   }),
+  lobby: Option.none(),
 });
 
 describe("screen projection", () => {
@@ -86,13 +88,18 @@ describe("screen projection", () => {
     const waiting = {
       connection: ConnectionState.Connecting({ attempt: 1 }),
       screen: SessionScreen.Waiting(),
+      lobby: Option.none(),
     };
     const first = screenOfSession(room, waiting, toGame);
     expect(first._tag === "InRoom" && first.stage._tag).toBe("Waiting");
   });
 
   it("leaves the room as soon as the host revokes the TV", () => {
-    const revoked = { connection: ConnectionState.Open(), screen: SessionScreen.Revoked() };
+    const revoked = {
+      connection: ConnectionState.Open(),
+      screen: SessionScreen.Revoked(),
+      lobby: Option.none(),
+    };
     expect(screenOfSession(room, revoked, toGame)).toEqual(TvScreen.Revoked());
   });
 
@@ -100,6 +107,7 @@ describe("screen projection", () => {
     const switched = {
       connection: ConnectionState.Open(),
       screen: SessionScreen.Switched({ mode: "board" }),
+      lobby: Option.none(),
     };
     const screen = screenOfSession(room, switched, toGame);
     expect(screen._tag === "InRoom" && screen.stage._tag).toBe("SwitchingGame");

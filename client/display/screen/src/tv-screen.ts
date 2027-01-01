@@ -1,3 +1,4 @@
+import type { Evening } from "./room/evening.ts";
 import { Data } from "effect";
 import type { ConnectionState } from "@partyround/client-session";
 import type { Seat } from "@partyround/game-sdk";
@@ -30,7 +31,8 @@ export type RoomStage = Data.TaggedEnum<{
   Waiting: {};
   /** The host moved the room on to its next game; the display reloads it. */
   SwitchingGame: {};
-  Lobby: { readonly seats: Seats };
+  /** Between games the lobby also shows the evening so far, once a game has finished. */
+  Lobby: { readonly seats: Seats; readonly evening?: Evening };
   Starting: { readonly seats: Seats; readonly startsAt: number };
   Playing: { readonly seats: Seats; readonly game: GameStage; readonly timerEndsAt: number | null };
   Finished: { readonly seats: Seats; readonly game: GameStage };
