@@ -37,7 +37,7 @@ export interface RoomHostInput<View> {
 }
 
 const START: Localized = { en: "Start", ru: "Начать" };
-const REVIEW: Localized = { en: "Go through the answers", ru: "Разбор" };
+const REVIEW: Localized = { en: "Answers on the screen", ru: "Разбор на экране" };
 const NEXT_IN_REVIEW: Localized = { en: "Next question", ru: "Следующий вопрос" };
 const PREVIOUS_IN_REVIEW: Localized = { en: "Previous question", ru: "Предыдущий вопрос" };
 const BACK_TO_RESULTS: Localized = { en: "Back to the results", ru: "К итогам" };

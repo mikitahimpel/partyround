@@ -1447,6 +1447,19 @@
   "game_history_nobody_right": "Nobody",
   "game_history_board_cell": "Round {round} · {theme} · {value}",
   "game_history_no_attempts": "Nobody answered",
+  "game_walkthrough_title": "Going through the answers",
+  "game_walkthrough_open": "Open",
+  "game_walkthrough_copy": "Every question of the game with its answer. The host can step through them on the TV.",
+  "game_walkthrough_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} question",
+        "countPlural=*": "{count} questions"
+      }
+    }
+  ],
   "game_quiz_reveal_waiting": "The host moves on when everyone has seen it.",
   "nav_account": "Account",
   "account_head_title": "Account · PartyRound",
