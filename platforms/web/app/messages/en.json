@@ -1572,12 +1572,12 @@
   "room_evening_table": "Score by game",
   "room_evening_player": "Player",
   "room_evening_total": "Total",
-  "room_evening_title": "The evening is over",
+  "room_evening_title": "Evening results",
   "room_evening_games": "Games: {count}",
   "room_evening_minutes": "{count} min",
   "room_evening_share": "Share",
   "room_evening_home": "Home",
-  "room_evening_missing": "Couldn't load the evening's results.",
-  "room_evening_loading": "Counting up the evening…",
-  "room_evening_empty": "No game of this evening ended with scores"
+  "room_evening_missing": "Couldn't load the results.",
+  "room_evening_loading": "Adding up the scores…",
+  "room_evening_empty": "No game here ended with scores"
 }
