@@ -179,6 +179,20 @@
     .action-bar__primary > :global(*) {
       flex: 1;
     }
+    /* A side with nothing in it this moment (no hint once an answer is picked, no button once
+       it is sent) takes no room, so the other side has the whole bar. */
+    .action-bar__secondary:not(:has(> :global(*))),
+    .action-bar__primary:not(:has(> :global(*))) {
+      display: none;
+    }
+    /* A status (a hint, a confirmation) is a line of its own across the bar, and the main step
+       spans the full row under it: never two half-width columns. */
+    .action-bar__secondary:has(> :global(:not(button, a, input))) {
+      flex: 1 1 100%;
+    }
+    .action-bar__secondary:has(> :global(:not(button, a, input))) + .action-bar__primary {
+      flex-basis: 100%;
+    }
     /* Every button of a docked bar is the main step's height: neighbours share one height. */
     /* Any .btn, whatever data-slot a library gives it (a menu's trigger says its own). */
     .action-bar-slot > .action-bar :global(.btn) {
