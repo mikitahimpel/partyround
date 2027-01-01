@@ -13,19 +13,21 @@ type ScreenFrameProps = {
   readonly header?: ReactNode;
   /** A row under the stage, such as the host's controls. */
   readonly footer?: ReactNode;
+  /** The settings button at the end of the top row; a game in play leaves it out. */
+  readonly settings?: boolean;
   readonly children: ReactNode;
 };
 
 /**
- * The 1920×1080 canvas: the warm ground, inset by the tvOS safe area. Every screen's top row
- * ends in the settings button, so it is in the same place whatever the TV shows.
+ * The 1920×1080 canvas: the warm ground, inset by the tvOS safe area. The top row ends in the
+ * settings button, in the same place on every screen, except while a game is in play.
  */
-export function ScreenFrame({ header, footer, children }: ScreenFrameProps) {
+export function ScreenFrame({ header, footer, settings = true, children }: ScreenFrameProps) {
   return (
     <View style={styles.screen}>
       <View style={styles.top}>
         <View style={styles.header}>{header}</View>
-        <SettingsButton />
+        {settings ? <SettingsButton /> : null}
       </View>
       <View style={styles.body}>{children}</View>
       {footer}

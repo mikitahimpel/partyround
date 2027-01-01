@@ -1,6 +1,7 @@
 export * from "./board.ts";
 export * from "./clock.ts";
 export * from "./code-fit.ts";
+export * from "./choice-fit.ts";
 export * from "./standings-board.ts";
 // Every big screen plays its demo at the SDK's table, with the SDK's sample pictures.
 export {

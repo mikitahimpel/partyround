@@ -25,6 +25,10 @@ type RoomScreenProps = {
   readonly stage: RoomStage;
 };
 
+// Settings wait for the lobby or a pause: during a game the button only takes a header slot.
+const settingsShownIn = (stage: RoomStage): boolean =>
+  stage._tag !== "Playing" && stage._tag !== "Starting";
+
 export function RoomScreen({ room, connection, stage }: RoomScreenProps) {
   const now = AsyncResult.getOrElse(useAtomValue(nowAtom), () => Date.now());
   // The room's language, set by its host, in every stage: a pack in another language changes
@@ -35,7 +39,11 @@ export function RoomScreen({ room, connection, stage }: RoomScreenProps) {
   const header = roomHeaderOf(room, connection, stage, gameEyebrowOf, locale);
   return (
     <RoomLocaleProvider value={locale}>
-      <ScreenFrame header={<RoomHeader header={header} />} footer={<HostBar />}>
+      <ScreenFrame
+        header={<RoomHeader header={header} />}
+        footer={<HostBar />}
+        settings={settingsShownIn(stage)}
+      >
         <Animated.View
           key={stageKeyOf(stage)}
           entering={stageEnter}

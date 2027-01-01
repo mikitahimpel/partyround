@@ -1,6 +1,7 @@
 import { HeadingAside, type Heading, type PropSize } from "@partyround/game-sdk/screen";
-import { stageColors } from "@partyround/display-model";
-import { StyleSheet, View } from "react-native";
+import { fitTitle, stageColors, stageType } from "@partyround/display-model";
+import { useState } from "react";
+import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
 
 import { StagePicture } from "../pictures/stage-picture.tsx";
 import { Prop } from "../props/prop.tsx";
@@ -20,7 +21,6 @@ const PUCKS = { large: 260, medium: 200 };
 // A picture beside a prop shares its rounder corner; beside plain copy it is a touch tighter.
 const PROP_PICTURE_RADIUS = 32;
 const PLAIN_PICTURE_RADIUS = 28;
-const TITLE_SHRINK = 0.7;
 const COUNTER_SIZE = 96;
 const COUNTER_TOTAL_SIZE = 36;
 const COUNTER_INK = "#1d3a3c";
@@ -62,15 +62,27 @@ function Aside({ aside, now, beside }: { aside: HeadingAside; now: number; besid
 export function HeadingRow({ heading, now }: { readonly heading: Heading; readonly now: number }) {
   const prop = heading.prop;
   const hero = prop?.size === "hero";
+  // A title given lines fits them (fitTitle, shared with the web's /display): the largest size
+  // whose lines hold it with its longest word whole, down to 48 pt, then a line or two more
+  // rather than an ellipsis. Measured once laid out; the design size until then.
+  const [titleWidth, setTitleWidth] = useState(0);
+  const onTitleLayout = (event: LayoutChangeEvent) =>
+    setTitleWidth(Math.round(event.nativeEvent.layout.width));
+  const design = stageType[heading.scale].fontSize;
+  const fit =
+    heading.lines === undefined
+      ? { fontSize: design, lines: undefined }
+      : fitTitle({ text: heading.title, width: titleWidth, lines: heading.lines, size: design });
   const title = (
-    <StageText
-      role={heading.scale}
-      numberOfLines={heading.lines}
-      shrinkTo={heading.lines === undefined ? undefined : TITLE_SHRINK}
-      style={heading.detail === undefined && styles.grow}
-    >
-      {heading.title}
-    </StageText>
+    <View style={heading.detail === undefined && styles.grow} onLayout={onTitleLayout}>
+      <StageText
+        role={heading.scale}
+        numberOfLines={fit.lines}
+        style={{ fontSize: fit.fontSize, lineHeight: Math.round(fit.fontSize * 1.06) }}
+      >
+        {heading.title}
+      </StageText>
+    </View>
   );
   return (
     <View style={[styles.row, hero ? styles.heroRow : prop ? styles.propRow : styles.plainRow]}>
