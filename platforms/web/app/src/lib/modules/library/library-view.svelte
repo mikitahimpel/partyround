@@ -62,7 +62,6 @@
     backLabel={m.room_layout_back_to_dashboard()}
   >
     {#snippet actions()}
-      <Button href="/app/nights" variant="secondary">{m.nights_title()}</Button>
       <Button href="/app/library/new{filter ? `?game=${filter}` : ''}">
         <Plus aria-hidden="true" />
         {m.library_new_pack()}

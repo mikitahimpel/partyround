@@ -281,9 +281,6 @@
   "platforms/web/app/src/lib/modules/library/library-view.svelte": {
     "border": 1
   },
-  "platforms/web/app/src/lib/modules/library/nights/night-builder.svelte": {
-    "content-sized-track": 2
-  },
   "platforms/web/app/src/lib/modules/library/questions/outline-question.svelte": {
     "content-sized-track": 1,
     "fixed-width": 1,

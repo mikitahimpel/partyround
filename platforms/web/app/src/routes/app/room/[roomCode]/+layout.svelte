@@ -137,6 +137,9 @@
   function roomStatusLabel(current: Room | null, phase: string | null, game: string) {
     if (current === null) return m.room_layout_mode_loading();
     if (isRoomOver(current)) return m.room_status_over();
+    const queued = current.queue?.[0];
+    const waiting = !hasGameChosen(current) || current.currentSession?.endedAt !== undefined;
+    if (waiting && queued) return m.room_status_lobby({ game: roomModeLabel(queued.gameId) });
     if (!hasGameChosen(current)) return m.room_status_pick_game();
     if (phase === "Playing" || phase === "Starting") return m.room_status_playing({ game });
     if (phase === "Finished") return m.room_status_results({ game });

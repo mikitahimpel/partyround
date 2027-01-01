@@ -20,6 +20,8 @@ export type PreviewBody = Data.TaggedEnum<{
     readonly isStarting: boolean;
     // No game on the room's table yet: the lobby offers the first one.
     readonly betweenGames?: boolean;
+    // Games waiting in the room's queue.
+    readonly queued?: boolean;
   };
   WhoAmI: {
     readonly status: WhoAmIStatus;
@@ -121,6 +123,13 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     mode: "Who Am I",
     signal: "live",
     body: PreviewBody.Lobby({ isAdmin: true, isStarting: false, betweenGames: true }),
+  },
+  {
+    id: "lobby-queue",
+    title: "Lobby, host, games queued",
+    mode: "Who Am I",
+    signal: "live",
+    body: PreviewBody.Lobby({ isAdmin: true, isStarting: false, betweenGames: true, queued: true }),
   },
   {
     id: "lobby-first-game-guest",

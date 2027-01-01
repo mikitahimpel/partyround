@@ -57,6 +57,16 @@
     gamesPlayed: 0,
   };
 
+  // The same room with three games queued, the first one up next.
+  const queuedRoom: Room = {
+    ...previewRoom,
+    queue: [
+      { id: "q1", gameId: "quiz", packId: "p-quiz", packTitle: "Office trivia" },
+      { id: "q2", gameId: "board", packId: "p-board", packTitle: "Pub board" },
+      { id: "q3", gameId: "who-am-i", packId: "p-whoami", packTitle: "Office legends" },
+    ],
+  };
+
   function noop() {}
 </script>
 
@@ -76,7 +86,11 @@
     isBetweenGames={body.betweenGames ?? false}
   >
     {#snippet betweenGames()}
-      <NextGameCard room={previewRoom} isHost={body.isAdmin} played={false} />
+      <NextGameCard
+        room={body.queued ? queuedRoom : previewRoom}
+        isHost={body.isAdmin}
+        played={false}
+      />
     {/snippet}
     {#snippet inviteActions()}
       <Button size="lg">{m.lobby_copy_invite()}</Button>

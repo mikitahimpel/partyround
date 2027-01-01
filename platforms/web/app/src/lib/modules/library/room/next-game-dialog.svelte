@@ -2,7 +2,12 @@
   import { Exit } from "effect";
   import { AsyncResult } from "effect/reactivity";
   import { fromAtom, getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
-  import { packsAtom, roomAtom, startSessionAtom } from "@partyround/client-session";
+  import {
+    packsAtom,
+    queueGameAtom,
+    roomAtom,
+    startSessionAtom,
+  } from "@partyround/client-session";
   import type { GameModeId, Room } from "@partyround/schema";
   import { Button } from "@partyround/ui/button";
   import * as Dialog from "@partyround/ui/dialog";
@@ -27,6 +32,8 @@
 
   const registry = getAtomRegistry();
   const startSession = useAtomAction(startSessionAtom);
+  const queueGame = useAtomAction(queueGameAtom);
+  const busy = $derived(startSession.isRunning || queueGame.isRunning);
 
   let newQuizOpen = $state(false);
   // svelte-ignore state_referenced_locally
@@ -55,6 +62,21 @@
   async function start() {
     if (packId === null || startSession.isRunning) return;
     const exit = await startSession.trigger({
+      params: { code: room.code },
+      payload: { gameId, packId },
+    });
+    if (Exit.isFailure(exit)) {
+      toast.error(causeMessage(exit.cause, m.library_request_failed()));
+      return;
+    }
+    registry.refresh(roomAtom(room.code));
+    open = false;
+  }
+
+  // The game waits its turn at the end of the room's queue instead of starting now.
+  async function addToQueue() {
+    if (packId === null || busy) return;
+    const exit = await queueGame.trigger({
       params: { code: room.code },
       payload: { gameId, packId },
     });
@@ -121,7 +143,10 @@
       {/if}
     </Dialog.Body>
     <Dialog.Footer class="next-game__footer">
-      <Button size="lg" disabled={packId === null || startSession.isRunning} onclick={start}>
+      <Button variant="secondary" size="lg" disabled={packId === null || busy} onclick={addToQueue}>
+        {m.next_game_queue()}
+      </Button>
+      <Button size="lg" disabled={packId === null || busy} onclick={start}>
         {m.next_game_start()}
       </Button>
     </Dialog.Footer>
