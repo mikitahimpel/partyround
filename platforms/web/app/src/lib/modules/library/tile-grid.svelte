@@ -57,7 +57,7 @@
     probe.style.cssText = "position:absolute;visibility:hidden;width:var(--tile-min)";
     grid = node;
     const observer = new ResizeObserver(() => {
-      node.append(probe);
+      node.appendChild(probe);
       const tileWidth = probe.getBoundingClientRect().width;
       probe.remove();
       const gap = Number.parseFloat(getComputedStyle(node).columnGap) || 0;
