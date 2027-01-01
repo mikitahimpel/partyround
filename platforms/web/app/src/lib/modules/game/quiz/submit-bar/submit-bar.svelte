@@ -8,6 +8,8 @@
     submitted: boolean;
     /** The picked answer as the player reads it, named in the button and the confirmation. */
     answerLabel?: string;
+    /** How many answers are picked; several are counted, not named. */
+    answerCount?: number;
     /** Players still to answer, said under the confirmation. */
     waitingCount: number;
     canSubmit?: boolean;
@@ -18,18 +20,20 @@
   let {
     submitted,
     answerLabel,
+    answerCount = 1,
     waitingCount,
     canSubmit = false,
     doneTitle,
     onSubmit,
   }: Props = $props();
 
-  const confirmation = $derived(
-    doneTitle ??
-      (answerLabel
-        ? m.game_quiz_submitted_named({ answer: answerLabel })
-        : m.game_quiz_playing_progress_submitted()),
-  );
+  const several = $derived(answerCount > 1);
+  const confirmation = $derived.by(() => {
+    if (doneTitle) return doneTitle;
+    if (several) return m.game_quiz_submitted_count({ count: answerCount });
+    if (answerLabel) return m.game_quiz_submitted_named({ answer: answerLabel });
+    return m.game_quiz_playing_progress_submitted();
+  });
   const waiting = $derived(
     waitingCount > 0
       ? m.game_quiz_waiting_more({ count: waitingCount })
@@ -59,16 +63,20 @@
   {#if !submitted}
     <Button
       size="lg"
+      class="submit-bar__button"
       disabled={!canSubmit}
       aria-describedby={canSubmit ? undefined : "quiz-submit-hint"}
       onclick={onSubmit}
     >
-      {#if canSubmit && answerLabel}
+      {#if canSubmit && several}
+        {m.game_quiz_submit_count({ count: answerCount })}
+      {:else if canSubmit && answerLabel}
         <!-- The answer's name shortens inside its quotes, so the quotes always close. -->
         <span class="submit-bar__send">
           {m.game_quiz_submit_send()}
           <span class="submit-bar__quoted"
-            >{m.game_quiz_quote_open()}<span class="submit-bar__answer">{answerLabel}</span
+            >{m.game_quiz_quote_open()}<span class="submit-bar__answer" title={answerLabel}
+              >{answerLabel}</span
             >{m.game_quiz_quote_close()}</span
           >
         </span>
@@ -120,19 +128,42 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* The button is as wide as the bar allows, never wider: a long answer shortens inside its
+     quotes, and the closing quote stays. */
+  :global(.submit-bar .submit-bar__button) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :global(.submit-bar .action-bar__primary) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Beside the hint on a wider screen, the button stays a button's width; the answer shortens. */
+  @media (min-width: 480px) {
+    :global(.submit-bar .submit-bar__button) {
+      max-width: 22rem;
+    }
+  }
+
   .submit-bar__send {
     display: inline-flex;
     gap: var(--space-1);
     min-width: 0;
     max-width: 100%;
+    overflow: hidden;
   }
 
   .submit-bar__quoted {
     display: inline-flex;
+    flex: 0 1 auto;
     min-width: 0;
   }
 
   .submit-bar__answer {
+    flex: 0 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

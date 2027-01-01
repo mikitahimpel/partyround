@@ -410,6 +410,26 @@
   "game_quiz_quote_close": "”",
   "game_quiz_submitted_named": "Answer “{answer}” sent",
   "game_quiz_everyone_answered": "Everyone has answered",
+  "game_quiz_submit_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Send {count} answer",
+        "countPlural=*": "Send {count} answers"
+      }
+    }
+  ],
+  "game_quiz_submitted_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} answer sent",
+        "countPlural=*": "{count} answers sent"
+      }
+    }
+  ],
   "game_quiz_waiting_more": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

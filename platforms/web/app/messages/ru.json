@@ -414,6 +414,30 @@
   "game_quiz_quote_close": "»",
   "game_quiz_submitted_named": "Ответ «{answer}» отправлен",
   "game_quiz_everyone_answered": "Все ответили",
+  "game_quiz_submit_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Отправить {count} ответ",
+        "countPlural=few": "Отправить {count} ответа",
+        "countPlural=many": "Отправить {count} ответов",
+        "countPlural=*": "Отправить {count} ответа"
+      }
+    }
+  ],
+  "game_quiz_submitted_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Отправлен {count} ответ",
+        "countPlural=few": "Отправлено {count} ответа",
+        "countPlural=many": "Отправлено {count} ответов",
+        "countPlural=*": "Отправлено {count} ответа"
+      }
+    }
+  ],
   "game_quiz_waiting_more": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

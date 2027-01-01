@@ -67,6 +67,10 @@
     return labels.length > 0 ? labels.join(", ") : undefined;
   });
   const waitingCount = $derived(Math.max(0, totalPlayers - answeredCount));
+  // Several picked answers are counted rather than named.
+  const answerCount = $derived(
+    currentQuestion?.controlType === "multi-select" ? displaySelectedOptions.length : 1,
+  );
   const hasAnswer = $derived(answerPresent());
   const isTyped = $derived(currentQuestion?.controlType === "text-input");
   const doneTitle = $derived(
@@ -118,9 +122,10 @@
     submitted={isSubmitted}
     {doneTitle}
     {answerLabel}
+    {answerCount}
     {waitingCount}
     canSubmit={hasAnswer}
-    onSubmit={submitChoice}
+    onSubmit={isTyped ? submitTextInput : submitChoice}
   />
 {/snippet}
 
@@ -157,12 +162,13 @@
         bind:value={textAnswer}
         onSubmit={submitTextInput}
         disabled={isSubmitted}
+        withButton={false}
       />
     {/if}
 
   </QuestionCard>
-  <!-- A typed answer sends from its own field; every other answer has the step bar. -->
-  {#if !isTyped || isSubmitted}{@render submitFooter()}{/if}
+  <!-- Every answer sends from the step bar; a typed one also sends on Enter. -->
+  {@render submitFooter()}
 {:else}
   <LoadingState>{m.game_quiz_playing_waiting_questions()}</LoadingState>
 {/if}
