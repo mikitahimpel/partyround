@@ -19,6 +19,7 @@
     RoomFrame,
     RoomLoadError,
     RoomLoadingState,
+    RoomMenuSheet,
     rememberedRoomLayout,
     rememberRoomLayout,
     roomCapacityLabel,
