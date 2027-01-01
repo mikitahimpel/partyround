@@ -25,6 +25,8 @@ export const ConnectedApp = Schema.Struct({
   icon: Schema.NullOr(Schema.String),
   scopes: Schema.Array(Schema.String),
   connectedAt: Schema.Number,
+  // The last MCP request the app made; null until its first one.
+  lastUsedAt: Schema.NullOr(Schema.Number),
 });
 export type ConnectedApp = typeof ConnectedApp.Type;
 

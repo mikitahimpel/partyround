@@ -100,6 +100,7 @@
           </li>
           <li>{m.claude_connect_code_step_2()}</li>
         </ol>
+        <p class="claude-connect__note">{m.claude_connect_code_note()}</p>
       </PublicPanel>
     </div>
   </PublicSection>

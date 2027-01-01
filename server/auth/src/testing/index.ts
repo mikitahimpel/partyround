@@ -33,6 +33,7 @@ export const fakeConnectedApps = (overrides: Partial<ConnectedAppsService["Servi
     list: () => Effect.succeed([]),
     revoke: () => Effect.succeed(undefined),
     isConnected: () => Effect.succeed(true),
+    recordUse: () => Effect.succeed(undefined),
     ...overrides,
   });
 

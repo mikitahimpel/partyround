@@ -12,6 +12,7 @@ const claude = {
   icon: null,
   scopes: ["library:read"],
   connectedAt: 1_798_000_000_000,
+  lastUsedAt: null,
 };
 
 describe("connected apps over HTTP", () => {

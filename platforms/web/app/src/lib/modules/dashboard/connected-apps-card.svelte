@@ -7,6 +7,7 @@
     connectedAppsAtom,
     revokeConnectedAppAtom,
   } from "@partyround/client-session";
+  import type { ConnectedApp } from "@partyround/protocol-auth";
   import { Button } from "@partyround/ui/button";
   import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
@@ -18,12 +19,32 @@
   const revoke = useAtomAction(revokeConnectedAppAtom);
   const mcpUrl = $derived(mcpUrlFor(globalThis.location?.origin ?? ""));
 
-  const connectedOn = (at: number) =>
+  const dayOf = (at: number) =>
     new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-  function handleRevoke(clientId: string) {
+  const timeOf = (at: number) =>
+    new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
+  // A use from today reads better as its time: several devices are often used the same day.
+  const usedOn = (at: number) =>
+    dayOf(at) === dayOf(Date.now()) ? timeOf(at) : dayOf(at);
+
+  const lastUsed = (app: ConnectedApp) =>
+    app.lastUsedAt === null
+      ? m.dashboard_connected_apps_unused()
+      : m.dashboard_connected_apps_used({ date: usedOn(app.lastUsedAt) });
+
+  const detailOf = (app: ConnectedApp) =>
+    `${m.dashboard_connected_apps_since({ date: dayOf(app.connectedAt) })} · ${lastUsed(app)}`;
+
+  function handleRevoke(app: ConnectedApp) {
     if (revoke.isRunning) return;
-    revoke.trigger({ params: { clientId }, reactivityKeys: [CONNECTED_APPS_KEY] });
+    const confirmed = window.confirm(
+      m.dashboard_connected_apps_disconnect_confirm({ name: app.name }),
+    );
+    if (!confirmed) return;
+    const params = { clientId: app.clientId };
+    revoke.trigger({ params, reactivityKeys: [CONNECTED_APPS_KEY] });
   }
 </script>
 
@@ -38,7 +59,7 @@
       {#each connected as app (app.clientId)}
         <Row
           title={app.name}
-          detail={m.dashboard_connected_apps_since({ date: connectedOn(app.connectedAt) })}
+          detail={detailOf(app)}
           indented
         >
           {#snippet trailing()}
@@ -46,7 +67,7 @@
               variant="secondary"
               size="sm"
               disabled={revoke.isRunning}
-              onclick={() => handleRevoke(app.clientId)}
+              onclick={() => handleRevoke(app)}
             >
               {m.dashboard_connected_apps_disconnect()}
             </Button>
