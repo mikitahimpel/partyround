@@ -249,7 +249,7 @@
   "dashboard_quick_mode_whoami_meta": "3–10 · ~12 min",
   "dashboard_quick_mode_quiz_meta": "3–12 · ~15 min",
   "dashboard_quick_mode_board_meta": "{min}–{max} + host · ~30 min",
-  "dashboard_quick_open_lobby": "Review settings",
+  "dashboard_quick_open_lobby": "Next",
   "dashboard_stats_rooms_hosted_label": "Rooms hosted",
   "dashboard_stats_rooms_hosted_sub": "{count} active",
   "dashboard_stats_players_seated_label": "Players seated",

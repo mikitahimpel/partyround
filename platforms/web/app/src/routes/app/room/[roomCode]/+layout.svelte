@@ -123,6 +123,13 @@
     return m.room_layout_signal_syncing();
   }
 
+  // A game decides whether its host takes a seat of their own; before one is chosen the room
+  // holds its plain seats.
+  function capacityOf(current: Room) {
+    if (!hasGameChosen(current)) return m.room_layout_players_max({ count: current.maxPlayers });
+    return roomCapacityLabel(current.mode, current.maxPlayers);
+  }
+
   function isRoomOver(current: Room) {
     return current.status === "completed" || current.status === "archived";
   }
@@ -188,7 +195,7 @@
   <RoomMenuSheet
     bind:open={menuOpen}
     name={room.name}
-    meta={[roomStatus, roomCapacityLabel(room.mode, room.maxPlayers)]}
+    meta={[roomStatus, capacityOf(room)]}
     leaveHref={backHref}
     summaryHref={ended ? `/app/room/${room.code}/summary` : undefined}
   >

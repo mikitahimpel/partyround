@@ -69,7 +69,6 @@
 <Row
   title={room.name}
   {href}
-  muted={closed}
 >
   {#snippet leading()}<Mark name="partyround" size="var(--space-10)" muted={closed} />{/snippet}
   {#snippet detail()}
