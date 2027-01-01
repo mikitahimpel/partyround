@@ -20,6 +20,8 @@
     mark?: MarkName;
     /** The room has not arrived yet: the mark's place is held by a placeholder. */
     markPending?: boolean;
+    /** A tap on the name opens the room's sheet, where the whole name stands. */
+    onNameTap?: () => void;
   };
 
   let {
@@ -33,6 +35,7 @@
     actions,
     mark,
     markPending = false,
+    onNameTap,
   }: Props = $props();
 
   const SIGNAL_BADGE = {
@@ -60,7 +63,13 @@
     <span class="room-band__dot" data-signal={signal} aria-hidden="true"></span>
   </span>
   <div class="room-band__text">
-    <h1 class="room-band__name" title={name}>{name}</h1>
+    <h1 class="room-band__name" title={name}>
+      {#if onNameTap}
+        <button type="button" class="room-band__name-button" onclick={onNameTap}>{name}</button>
+      {:else}
+        {name}
+      {/if}
+    </h1>
     <p class="room-band__meta">
       {#each meta as item, index (index)}
         <span class="room-band__item"
@@ -211,6 +220,22 @@
     line-height: var(--text-callout--line-height);
   }
 
+  /* The name as a button keeps the heading's look and its ellipsis; it opens the room's sheet. */
+  .room-band__name-button {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: none;
+    cursor: pointer;
+  }
+
   .room-band__mark {
     position: relative;
     display: grid;
@@ -261,16 +286,16 @@
       pointer-events: none;
     }
 
-    /* Two lines of the name fit the bar's height. */
+    /* The bar's one exception to two-line titles: the name on one line with an ellipsis and
+       the game under it, which is what fits 52px; a tap on the name shows it whole. */
     .room-band__name {
       font-size: var(--text-base);
       line-height: var(--space-5);
-      text-wrap: balance;
     }
 
-    /* The mark says the game; the name gets the bar's height. */
     .room-band__meta {
-      display: none;
+      font-size: var(--text-xs);
+      line-height: var(--space-4);
     }
 
     .room-band__text {
@@ -283,18 +308,6 @@
       max-width: 100%;
     }
 
-    /* On a phone the name sits beside three round controls: it keeps every word, breaking onto
-       a second line between words (never with a hyphen). */
-    .room-band__name {
-      display: -webkit-box;
-      white-space: normal;
-      overflow-wrap: break-word;
-      hyphens: manual;
-      text-overflow: clip;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-    }
 
     /* The meta keeps only its first item, the game's name, which always fits; the seats and the
        rest wait for a wider screen instead of ending in an ellipsis. */

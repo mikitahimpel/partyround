@@ -288,6 +288,8 @@
   "room_loading_slow_copy": "Обычно это занимает пару секунд. Проверь соединение, если ожидание затянулось.",
   "room_layout_back_to_dashboard": "Назад на панель",
   "room_layout_back_home": "На главную",
+  "room_menu_leave": "Выйти из комнаты",
+  "room_menu_open": "Комната: название, действия и выход",
   "room_create_head_title": "Создать комнату · PartyRound",
   "room_create_head_description": "Настрой новую комнату PartyRound, режим игры и количество мест.",
   "room_create_back_to_dashboard": "Назад на панель",

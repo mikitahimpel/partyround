@@ -26,6 +26,8 @@
     signalOf,
     type RoomSignal,
   } from "$lib/modules/room";
+  import Ellipsis from "@lucide/svelte/icons/ellipsis";
+  import { Button } from "@partyround/ui/button";
   import { PairDisplayDialog } from "$lib/modules/display";
   import { RoomHostBar } from "$lib/modules/library";
   import { DelayedLoading } from "$lib/components/delayed-loading";
@@ -104,6 +106,9 @@
     sessionSettled = true;
   });
 
+  // The room's sheet, from ⋯ or a tap on the room's name.
+  let menuOpen = $state(false);
+
   const meta = $derived(
     room && !inLobby
       ? [modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]
@@ -138,16 +143,21 @@
   {backHref}
   {backLabel}
   statusLabel={m.room_layout_status_aria()}
+  onNameTap={() => (menuOpen = true)}
 >
   {#snippet actions()}
-    {#if room && isOwner && !inLobby}
+    {#if room && isOwner}
       <PairDisplayDialog roomCode={room.code} />
-      {#if roomKey}
-        {#key `${room.mode}:${roomKey.roomCode}`}
-          <RoomHostBar {room} {roomKey} placement="menu" />
-        {/key}
-      {/if}
     {/if}
+    <Button
+      variant="secondary"
+      size="chrome"
+      class="room-menu__trigger"
+      aria-label={m.room_menu_open()}
+      onclick={() => (menuOpen = true)}
+    >
+      <Ellipsis aria-hidden="true" />
+    </Button>
   {/snippet}
   {#if loadFailed}
     <RoomLoadError {backHref} onRetry={() => registry.refresh(roomAtom(roomCode))} />
@@ -159,3 +169,18 @@
     {@render children()}
   {/if}
 </RoomFrame>
+
+{#if room}
+  <RoomMenuSheet
+    bind:open={menuOpen}
+    name={room.name}
+    meta={[modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]}
+    leaveHref={backHref}
+  >
+    {#if isOwner && !inLobby && roomKey}
+      {#key `${room.mode}:${roomKey.roomCode}`}
+        <RoomHostBar {room} {roomKey} placement="sheet" />
+      {/key}
+    {/if}
+  </RoomMenuSheet>
+{/if}
