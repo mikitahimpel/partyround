@@ -30,7 +30,9 @@
   {/snippet}
   <div class="missing" style="gap: {GAP}px" in:stageIn>
     <Eyebrow label={m.display_room_code_missing_eyebrow()} dot={stageColors.warning} />
-    <StageText role="headline">{m.display_room_code_missing_title({ code })}</StageText>
+    <StageText role="headline" style="text-wrap: balance">
+      {m.display_room_code_missing_title({ code })}
+    </StageText>
     <StageText role="lead" color={stageColors.textMuted}>
       {m.display_room_code_missing_body()}
     </StageText>
