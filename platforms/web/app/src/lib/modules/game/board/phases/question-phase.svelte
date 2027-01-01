@@ -2,12 +2,13 @@
   import Check from "@lucide/svelte/icons/check";
   import X from "@lucide/svelte/icons/x";
   import { boardActions, BUZZ_WINDOW_MS, type BoardAction, type BoardModel } from "@partyround/game-board";
+  import { ANSWER_HOLD_MS } from "@partyround/game-sdk";
   import { Button } from "@partyround/ui/button";
   import { Score } from "@partyround/ui/score";
   import { signedPoints } from "@partyround/display-model";
   import { Row, RowList } from "@partyround/ui/row";
   import { Section } from "@partyround/ui/section";
-  import { Countdown, haptic } from "$lib/modules/game/core";
+  import { Countdown, haptic, HoldButton } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import BuzzerButton from "../parts/buzzer.svelte";
   import PhaseFrame from "../parts/phase-frame.svelte";
@@ -61,10 +62,7 @@
     model.stage._tag === "Reading" ? Math.max(model.stage.opensAt - Date.now(), 1) : 1,
   );
 
-  function goOn() {
-    haptic("commit");
-    onAction(boardActions.continue());
-  }
+  const heldUntil = $derived(model.stage._tag === "Revealed" ? model.stage.heldUntil : undefined);
 </script>
 
 <PhaseFrame {title} isHost={model.role === "host"} scores={model.scores}>
@@ -122,7 +120,15 @@
         {m.game_board_skip()}
       </Button>
     {:else if model.canContinue}
-      <Button size="lg" disabled={isSending} onclick={goOn}>{m.game_board_continue()}</Button>
+      <HoldButton
+        until={heldUntil}
+        holdMs={ANSWER_HOLD_MS}
+        disabled={isSending}
+        onPress={() => onAction(boardActions.continue())}
+        onSkip={() => onAction(boardActions.continueEarly())}
+      >
+        {m.game_board_continue()}
+      </HoldButton>
     {/if}
   {/snippet}
 </PhaseFrame>

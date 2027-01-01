@@ -8,6 +8,7 @@ import {
 } from "@partyround/client-session";
 import {
   firstFocusedControl,
+  isHeld,
   type HostControls,
   type HostPress,
   playPauseControl,
@@ -42,10 +43,14 @@ export const hostRemoteAtom: Atom.Atom<HostRemote | null> = Atom.make((get) => {
   return { display: pairing.display, roomCode: pairing.roomCode, controls };
 });
 
-/** Play/Pause on the remote, Space in a browser: the moment's primary step, never a risky one. */
-export const playPausePress = (controls: HostControls<unknown>): HostPress | null => {
+/**
+ * Play/Pause on the remote, Space in a browser: the moment's primary step, never a risky one, and
+ * nothing while that step still counts down (a long press on it skips the wait).
+ */
+export const playPausePress = (controls: HostControls<unknown>, now: number): HostPress | null => {
   const control = playPauseControl(controls);
-  return control === undefined ? null : pressOf(control);
+  if (control === undefined || isHeld(control, now)) return null;
+  return pressOf(control);
 };
 
 /** The control focus starts on in each moment. */
@@ -53,5 +58,5 @@ export const preferredControlId = (controls: HostControls<unknown>): string | nu
   firstFocusedControl(controls)?.id ?? null;
 
 export type { HostControl, HostControls, HostStep } from "@partyround/game-sdk";
-export { HostPress, pressOf } from "@partyround/game-sdk";
+export { HostPress, isHeld, pressOf, skipPressOf } from "@partyround/game-sdk";
 export type { HostDialogShape } from "@partyround/client-session";

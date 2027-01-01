@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Button } from "@partyround/ui/button";
+  import { RESULTS_HOLD_MS } from "@partyround/game-sdk";
   import type { QuizTeamMode } from "@partyround/schema";
   import type { TeamStanding } from "@partyround/game-quiz";
   import * as m from "$lib/paraglide/messages";
-  import { ResultsBar } from "$lib/modules/game/core";
+  import { HoldButton, ResultsBar } from "$lib/modules/game/core";
   import Scoreboard, { type ScoreEntry } from "../scoreboard/scoreboard.svelte";
   import TeamScoreboard from "../team-scoreboard/team-scoreboard.svelte";
 
@@ -15,9 +15,23 @@
     isAdmin: boolean;
     /** The round just played, counted from one. */
     round: number;
+    /** Until when the results stay up before a plain Next round goes. */
+    heldUntil?: number;
     onNextRound: () => void;
+    /** Next round marked early, for a host who holds the button down. */
+    onSkip?: () => void;
   };
-  let { entries, teams, teamMode, viewerId, isAdmin, round, onNextRound }: Props = $props();
+  let {
+    entries,
+    teams,
+    teamMode,
+    viewerId,
+    isAdmin,
+    round,
+    heldUntil,
+    onNextRound,
+    onSkip = onNextRound,
+  }: Props = $props();
 
   const showTeams = $derived(teamMode === "teams" && teams.length > 0);
 </script>
@@ -42,7 +56,9 @@
 
   {#if isAdmin}
     <ResultsBar status={m.game_quiz_round_done({ round })} label={m.game_next_round_button()}>
-      <Button size="lg" onclick={onNextRound}>{m.game_next_round_button()}</Button>
+      <HoldButton until={heldUntil} holdMs={RESULTS_HOLD_MS} onPress={onNextRound} {onSkip}>
+        {m.game_next_round_button()}
+      </HoldButton>
     </ResultsBar>
   {:else}
     <p class="round-over__waiting">{m.game_quiz_ended_waiting_host()}</p>

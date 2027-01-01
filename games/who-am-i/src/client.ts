@@ -15,6 +15,8 @@ export interface WhoAmIModel {
   readonly writers: ReadonlyArray<string>;
   /** How the guess just made went, to show under the guessing field; undefined before any. */
   readonly lastGuess: GuessOutcome | undefined;
+  /** Until when the round's results stay up before the host's plain Next round goes. */
+  readonly heldUntil?: number | undefined;
 }
 
 export interface GuessOutcome {
@@ -66,6 +68,7 @@ export const projectWhoAmIClient = (view: WhoAmIView, context: ClientContext): W
     hasWritten: writers.includes(context.viewer),
     writers,
     lastGuess: outcomeOf(view, context),
+    heldUntil: view._tag === "RoundOver" ? view.heldUntil : undefined,
   };
 };
 

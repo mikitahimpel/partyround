@@ -2,7 +2,8 @@
   import Check from "@lucide/svelte/icons/check";
   import X from "@lucide/svelte/icons/x";
   import type { RevealModel } from "@partyround/game-quiz";
-  import { Button } from "@partyround/ui/button";
+  import { ANSWER_HOLD_MS } from "@partyround/game-sdk";
+  import { HoldButton } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import MultiSelectControl from "../multi-select-control/multi-select-control.svelte";
   import QuestionCard from "../question-card/question-card.svelte";
@@ -17,11 +18,24 @@
     mySelection: ReadonlyArray<string>;
     isAdmin: boolean;
     nextStep: NextStep;
+    /** Until when the answer stays up before a plain Next goes. */
+    heldUntil?: number;
     onNext: () => void;
+    /** Next marked early, for a host who holds the button down. */
+    onSkip?: () => void;
   };
 
-  let { reveal, questionNumber, totalQuestions, mySelection, isAdmin, nextStep, onNext }: Props =
-    $props();
+  let {
+    reveal,
+    questionNumber,
+    totalQuestions,
+    mySelection,
+    isAdmin,
+    nextStep,
+    heldUntil,
+    onNext,
+    onSkip = onNext,
+  }: Props = $props();
 
   const question = $derived(reveal.question);
   const verdict = $derived(verdictOf(reveal.viewerOutcome));
@@ -128,7 +142,15 @@
 
   <div class="reveal__action">
     {#if isAdmin}
-      <Button size="lg" class="reveal__next" onclick={onNext}>{nextLabel}</Button>
+      <HoldButton
+        class="reveal__next"
+        until={heldUntil}
+        holdMs={ANSWER_HOLD_MS}
+        onPress={onNext}
+        {onSkip}
+      >
+        {nextLabel}
+      </HoldButton>
     {:else}
       <p class="reveal__waiting">{m.game_quiz_reveal_waiting()}</p>
     {/if}

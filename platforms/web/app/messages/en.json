@@ -1422,6 +1422,17 @@
   "game_quiz_reveal_next": "Next question",
   "game_quiz_reveal_results": "Round results",
   "game_quiz_reveal_board": "Back to the topic grid",
+  "game_hold_skip_hint": "Players are still reading. Hold the button to go on now.",
+  "game_hold_seconds": [
+    {
+      "declarations": ["input seconds", "local secondsPlural = seconds: plural"],
+      "selectors": ["secondsPlural"],
+      "match": {
+        "secondsPlural=one": "{seconds} second left",
+        "secondsPlural=*": "{seconds} seconds left"
+      }
+    }
+  ],
   "game_quiz_reveal_waiting": "The host moves on when everyone has seen it.",
   "nav_account": "Account",
   "account_head_title": "Account · PartyRound",

@@ -1,9 +1,12 @@
+import { ANSWER_HOLD_MS, RESULTS_HOLD_MS } from "@partyround/game-sdk";
 import { projectQuizClient, type QuizModel } from "@partyround/game-quiz";
 import type { PublicQuizAnswer, PublicQuizQuestion, QuizTeam } from "@partyround/schema";
 import { PREVIEW_VIEWER, previewSeats } from "./preview-players";
 
 // A fixed clock keeps the screenshots identical between runs.
 const ANSWERED_AT = 1_767_000_000_000;
+// Held moments count down from when the preview loads, so the ring shows running.
+const LOADED_AT = Date.now();
 
 const questions: ReadonlyArray<PublicQuizQuestion> = [
   {
@@ -122,6 +125,40 @@ export const quizTextInput: QuizModel = projectQuizClient(
 
 export const quizRoundOver: QuizModel = projectQuizClient(
   { _tag: "RoundOver", round: 1, teams: [], questions, answers: scoredAnswers },
+  context,
+);
+
+const reveal = {
+  questionId: "q1",
+  accepted: ["b"],
+  explanation: "A day on Jupiter lasts under ten hours.",
+};
+
+/** The first question's answer just shown; the host's Next still counts down. */
+export const quizRevealedHeld: QuizModel = projectQuizClient(
+  {
+    _tag: "Revealed",
+    round: 1,
+    teams: [],
+    questions,
+    answers: scoredAnswers.filter((scored) => scored.questionId === "q1"),
+    index: 0,
+    reveal,
+    heldUntil: LOADED_AT + ANSWER_HOLD_MS,
+  },
+  context,
+);
+
+/** The round's results just up; the host's Next round still counts down. */
+export const quizRoundOverHeld: QuizModel = projectQuizClient(
+  {
+    _tag: "RoundOver",
+    round: 1,
+    teams: [],
+    questions,
+    answers: scoredAnswers,
+    heldUntil: LOADED_AT + RESULTS_HOLD_MS,
+  },
   context,
 );
 

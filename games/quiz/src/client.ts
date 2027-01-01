@@ -70,6 +70,8 @@ export interface QuizModel {
   readonly board: BoardModel | undefined;
   /** The answer to the question just closed, while it is shown; undefined otherwise. */
   readonly reveal: RevealModel | undefined;
+  /** Until when the shown answer or the round's results stay up before the host's plain Next. */
+  readonly heldUntil: number | undefined;
   /** Every question already shown in this game, the latest first. */
   readonly history: ReadonlyArray<ReviewEntry>;
   /** The results of every round already over, the latest first. */
@@ -216,6 +218,7 @@ export const projectQuizClient = (view: QuizView, context: ClientContext): QuizM
       view._tag === "Revealed" && currentQuestion !== undefined
         ? revealModelOf(view.reveal, currentQuestion, view.teams, answers, context)
         : undefined,
+    heldUntil: view._tag === "Revealed" || view._tag === "RoundOver" ? view.heldUntil : undefined,
     history: reviewEntriesOf(review, view.teams, context),
     roundResults: roundResultsOf(review, view.teams, context, lastRoundOver(view)),
   };

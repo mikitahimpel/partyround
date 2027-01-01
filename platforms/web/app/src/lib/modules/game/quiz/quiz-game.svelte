@@ -158,7 +158,9 @@
           mySelection={model.myAnswer?.selectedOptionIds ?? []}
           {isAdmin}
           nextStep={nextStepOf(model)}
+          heldUntil={model.heldUntil}
           onNext={() => onAction({ _tag: "NextQuestion" })}
+          onSkip={() => onAction({ _tag: "NextQuestion", early: true })}
         />
         {#snippet rail()}
           {#if boardHasTeams}
@@ -178,7 +180,9 @@
         viewerId={currentUserId}
         {isAdmin}
         round={model.round}
+        heldUntil={model.heldUntil}
         onNextRound={() => onAction({ _tag: "NextRound" })}
+        onSkip={() => onAction({ _tag: "NextRound", early: true })}
       />
     </GamePhase>
   {:else if status === "finished"}

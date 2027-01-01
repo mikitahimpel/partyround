@@ -148,7 +148,7 @@ const stageOf = (context: ClientContext, view: QuestionView): Stage => {
     case "Unanswered":
       return Stage.Unanswered();
     case "Revealed":
-      return Stage.Revealed();
+      return Stage.Revealed({ heldUntil: view.heldUntil });
   }
 };
 
