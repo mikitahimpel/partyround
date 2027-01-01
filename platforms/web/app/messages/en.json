@@ -1586,5 +1586,16 @@
   "ready_packs_play": "Play",
   "ready_packs_preview_subtitle": "{size} · answers stay hidden until you open one",
   "game_quiz_planning_ai_title": "Or make one with AI",
-  "game_quiz_planning_ai_description": "Name a theme for quick questions, or talk it through in the chat."
+  "game_quiz_planning_ai_description": "Name a theme for quick questions, or talk it through in the chat.",
+  "room_evening_table": "Score by game",
+  "room_evening_player": "Player",
+  "room_evening_total": "Total",
+  "room_evening_title": "The evening is over",
+  "room_evening_games": "Games: {count}",
+  "room_evening_minutes": "{count} min",
+  "room_evening_share": "Share",
+  "room_evening_home": "Home",
+  "room_evening_missing": "Couldn't load the evening's results.",
+  "room_evening_loading": "Counting up the evening…",
+  "room_evening_empty": "No game of this evening ended with scores"
 }
