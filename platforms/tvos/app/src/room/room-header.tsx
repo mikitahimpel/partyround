@@ -43,17 +43,28 @@ const renderSide = HeaderSide.$match({
   ),
 });
 
+/**
+ * The header's right side (how to join, with the room code) never shrinks; a long eyebrow on the
+ * left gives way first, on one line.
+ */
 export function RoomHeader({ header }: { readonly header: RoomHeaderModel }) {
   return (
     <View style={styles.header}>
-      {renderSide(header.left)}
-      {renderSide(header.right)}
+      <View style={styles.left}>{renderSide(header.left)}</View>
+      <View style={styles.right}>{renderSide(header.right)}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 32,
+  },
+  left: { flexShrink: 1, minWidth: 0 },
+  right: { flexShrink: 0 },
   brand: { flexDirection: "row", alignItems: "center", gap: 12 },
   code: { fontWeight: "700" },
 });

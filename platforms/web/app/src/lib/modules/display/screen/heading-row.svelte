@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Heading, PropSize } from "@partyround/game-sdk/screen";
-  import { stageColors } from "@partyround/display-model";
+  import { fitTitle, stageColors, stageType } from "@partyround/display-model";
   import Prop from "../kit/prop.svelte";
   import StagePicture from "../kit/stage-picture.svelte";
   import StageText from "../kit/stage-text.svelte";
@@ -30,6 +30,23 @@
   const kind = $derived(prop === undefined ? "plain" : prop.size === "hero" ? "hero" : "prop");
   const pictureRadius = $derived(prop === undefined ? PLAIN_PICTURE_RADIUS : PROP_PICTURE_RADIUS);
   const shown = $derived(prop?.counter);
+
+  // A title given lines fits them by shrinking, as the TV's does natively: measured here, it
+  // takes the largest size whose lines hold it and whose longest word fits whole, down to 48.
+  let titleWidth = $state(0);
+  const titleFit = $derived(
+    heading.lines === undefined
+      ? { fontSize: stageType[heading.scale].fontSize, lines: undefined }
+      : fitTitle({
+          text: heading.title,
+          width: titleWidth,
+          lines: heading.lines,
+          size: stageType[heading.scale].fontSize,
+        }),
+  );
+  const titleStyle = $derived(
+    `font-size: ${titleFit.fontSize}px; line-height: ${Math.round(titleFit.fontSize * 1.06)}px`,
+  );
 </script>
 
 {#snippet counter(current: number, total: number)}
@@ -66,12 +83,16 @@
     {/if}
   {/if}
   {#if heading.detail === undefined}
-    <StageText role={heading.scale} lines={heading.lines} style="flex: 1; min-width: 0">
-      {heading.title}
-    </StageText>
+    <div class="title" bind:clientWidth={titleWidth}>
+      <StageText role={heading.scale} lines={titleFit.lines} style={titleStyle}>
+        {heading.title}
+      </StageText>
+    </div>
   {:else}
-    <div class="copy">
-      <StageText role={heading.scale} lines={heading.lines}>{heading.title}</StageText>
+    <div class="copy" bind:clientWidth={titleWidth}>
+      <StageText role={heading.scale} lines={titleFit.lines} style={titleStyle}>
+        {heading.title}
+      </StageText>
       <StageText role="lead" color={stageColors.textMuted}>{heading.detail}</StageText>
     </div>
   {/if}
@@ -85,6 +106,11 @@
 </div>
 
 <style>
+  .title {
+    flex: 1;
+    min-width: 0;
+  }
+
   .row {
     display: flex;
     flex: none;

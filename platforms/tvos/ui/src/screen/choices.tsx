@@ -1,5 +1,13 @@
 import type { Choice } from "@partyround/game-sdk/screen";
-import { answerColor, answerInk, stageColors } from "@partyround/display-model";
+import {
+  answerColor,
+  answerInk,
+  type ChoiceFit,
+  fitChoices,
+  stageColors,
+  stageType,
+  tvSafeArea,
+} from "@partyround/display-model";
 import { nativeTokens } from "@partyround/tokens";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -17,9 +25,17 @@ const CARD_RADIUS = 36;
 // A text answer is as tall as its key over two lines of its label: growing into the space
 // under the question only left the key and the label far apart on an empty face.
 const CARD_HEIGHT = 240;
+// Two rows of answers are one line each, the key beside the label, so both rows fit the stage.
+const ROW_CARD_HEIGHT = 132;
 // Four answers stand side by side like the mockup; five or six wrap into rows of three.
 const FOUR_ACROSS = 4;
-const LABEL_SHRINK = 0.55;
+const CARD_GAP = 24;
+const CARD_PADDING = 36;
+// The stage between the safe-area sides of the 1920 pt canvas.
+const STAGE_WIDTH = 1920 - tvSafeArea.horizontal * 2;
+// A label never breaks inside a word: its size is chosen so the longest word fits whole, and
+// more lines than this end in an ellipsis rather than shrink one card on its own.
+const LABEL_LINES = 3;
 const ARRIVE_STAGGER_MS = 60;
 const PICTURE_RADIUS = 24;
 const PICTURE_KEY_SIZE = 56;
@@ -74,11 +90,29 @@ function Dimmed({ faded, children }: { readonly faded: boolean; readonly childre
   return <Animated.View style={[styles.dimmed, style]}>{children}</Animated.View>;
 }
 
-function TextCard({ choice }: { readonly choice: Choice }) {
+type TextCardProps = {
+  readonly choice: Choice;
+  readonly fit: ChoiceFit;
+  /** In two rows a card is one line, its key beside its label. */
+  readonly rows: boolean;
+};
+
+/** A text answer: its key, and under it (or beside it, in rows) its label at the set's size. */
+function TextCard({ choice, fit, rows }: TextCardProps) {
+  const size = { fontSize: fit.fontSize, lineHeight: Math.round(fit.fontSize * 1.1) };
   return (
-    <FacePill radius={CARD_RADIUS} fill={faceFill(choice)} style={styles.card}>
+    <FacePill
+      radius={CARD_RADIUS}
+      fill={faceFill(choice)}
+      style={[styles.card, rows && styles.rowCard]}
+    >
       <Key choice={choice} size={KEY_SIZE} />
-      <StageText role="title" color={labelInk(choice)} numberOfLines={2} shrinkTo={LABEL_SHRINK}>
+      <StageText
+        role="title"
+        color={labelInk(choice)}
+        numberOfLines={LABEL_LINES}
+        style={[size, rows && styles.rowLabel]}
+      >
         {choice.label}
       </StageText>
     </FacePill>
@@ -113,18 +147,35 @@ function PictureCard({ choice }: { readonly choice: Choice }) {
  * one lights up in that colour and the rest fade.
  */
 export function ChoiceCards({ items }: Items) {
-  const basis = items.length <= FOUR_ACROSS ? 0 : "30%";
   const pictures = items.some((item) => item.picture !== undefined);
+  // One size for every answer, the largest that keeps the longest word whole, and as many
+  // columns as keep it large (fitChoices, shared with the web's /display).
+  const fit = fitChoices({
+    labels: items.map((item) => item.label),
+    width: STAGE_WIDTH,
+    gap: CARD_GAP,
+    padding: CARD_PADDING,
+    size: stageType.title.fontSize,
+  });
+  const rows = !pictures && fit.columns < items.length && fit.columns <= 2;
+  const cellWidth = (STAGE_WIDTH - CARD_GAP * (fit.columns - 1)) / fit.columns;
+  const cell = pictures
+    ? { flexBasis: items.length <= FOUR_ACROSS ? 0 : "30%" }
+    : { flexBasis: cellWidth, flexGrow: 0 };
   return (
     <View style={pictures ? styles.pictureCards : styles.cards}>
       {items.map((choice, position) => (
         <Arrive
           key={choice.id}
           delayMs={position * ARRIVE_STAGGER_MS}
-          style={[styles.cardCell, { flexBasis: basis }]}
+          style={[styles.cardCell, cell]}
         >
           <Dimmed faded={choice.state === "faded"}>
-            {pictures ? <PictureCard choice={choice} /> : <TextCard choice={choice} />}
+            {pictures ? (
+              <PictureCard choice={choice} />
+            ) : (
+              <TextCard choice={choice} fit={fit} rows={rows} />
+            )}
           </Dimmed>
         </Arrive>
       ))}
@@ -179,17 +230,26 @@ export function Placard({ text }: { readonly text: string }) {
 }
 
 const styles = StyleSheet.create({
-  cards: { flexDirection: "row", flexWrap: "wrap", gap: 24 },
+  cards: { flexDirection: "row", flexWrap: "wrap", gap: CARD_GAP },
   pictureCards: { flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 24 },
   cardCell: { flexGrow: 1 },
   dimmed: { flex: 1 },
+  // Every label starts at the same place, right under its key, whatever its length.
   card: {
     flex: 1,
     minHeight: CARD_HEIGHT,
-    justifyContent: "space-between",
-    paddingHorizontal: 36,
+    gap: 16,
+    paddingHorizontal: CARD_PADDING,
     paddingVertical: 30,
   },
+  rowCard: {
+    minHeight: ROW_CARD_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 28,
+    paddingVertical: 24,
+  },
+  rowLabel: { flex: 1 },
   key: { alignItems: "center", justifyContent: "center" },
   keyLetter: { fontWeight: "900" },
   pictureCard: { flex: 1, gap: 16, padding: 16, paddingBottom: 20 },
