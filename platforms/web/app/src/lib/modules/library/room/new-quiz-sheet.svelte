@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Exit } from "effect";
-  import { AsyncResult } from "effect/reactivity";
   import { Minus, Plus, RotateCcw, Sparkles } from "@lucide/svelte";
   import { getAtomRegistry, useAtomAction } from "@partyround/atom-svelte";
   import {
@@ -21,6 +20,7 @@
   import { getLocale } from "$lib/paraglide/runtime";
   import { quizTopicsFor } from "./new-quiz-topics";
   import { packQuestionOf } from "./new-quiz";
+  import { makeInParts, type PartOutcome } from "./new-quiz-batches";
 
   type Props = {
     room: Room;
@@ -56,6 +56,12 @@
   let difficulty = $state<Difficulty>("medium");
   let questionCount = $state(DEFAULT_QUESTIONS);
   let questions = $state<ReadonlyArray<QuizQuestion> | null>(null);
+  // The quiz as it grows part by part, and what a failed try left, kept for the next try.
+  let making = $state(false);
+  let made = $state<ReadonlyArray<QuizQuestion>>([]);
+  let failed = $state(false);
+  // The count the questions so far were made for; a new count starts afresh.
+  let madeFor = $state({ topic: "", difficulty: "", count: 0 });
 
   const difficulties = $derived([
     { value: "easy", label: m.game_quiz_difficulty_easy() },
@@ -66,8 +72,13 @@
     difficulties.find((option) => option.value === difficulty)?.label ?? "",
   );
   const saving = $derived(createPack.isRunning || loadPack.isRunning);
-  const canGenerate = $derived(topic.trim() !== "" && !generate.isRunning);
-  const failed = $derived(AsyncResult.isFailure(generate.result));
+  const canGenerate = $derived(topic.trim() !== "" && !making);
+  // "Making questions…" until the first part lands, then how many are ready.
+  const progressLabel = $derived(
+    made.length === 0
+      ? m.room_new_quiz_making()
+      : m.room_new_quiz_progress({ made: made.length, total: questionCount }),
+  );
   const shown = $derived(questions?.slice(0, PREVIEW_COUNT) ?? []);
   const hidden = $derived(Math.max(0, (questions?.length ?? 0) - PREVIEW_COUNT));
 
@@ -79,8 +90,8 @@
     questionCount = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, questionCount + step));
   }
 
-  async function makeQuiz() {
-    if (!canGenerate) return;
+  // One part of the quiz; the sheet shows no cover, so the server draws none.
+  async function askPart(count: number): Promise<PartOutcome<QuizQuestion>> {
     const exit = await generate.trigger({
       params: { code: room.code },
       payload: {
@@ -89,12 +100,47 @@
           category: "general",
           difficulty,
           teamMode: "ffa",
-          questionCount,
+          questionCount: count,
         },
         locale,
+        cover: false,
       },
     });
-    if (Exit.isSuccess(exit)) questions = exit.value.questions;
+    return Exit.isSuccess(exit)
+      ? { _tag: "Made", questions: exit.value.questions }
+      : { _tag: "Failed" };
+  }
+
+  const sameRequest = () =>
+    madeFor.topic === topic.trim() &&
+    madeFor.difficulty === difficulty &&
+    madeFor.count === questionCount;
+
+  // A retry after a failure keeps the questions already made for the same theme and count;
+  // "Make another" (from the preview) starts afresh.
+  async function makeQuiz(fresh = false) {
+    if (!canGenerate) return;
+    const kept = !fresh && failed && sameRequest() ? made : [];
+    madeFor = { topic: topic.trim(), difficulty, count: questionCount };
+    made = kept;
+    failed = false;
+    making = true;
+    const outcome = await makeInParts({
+      total: questionCount,
+      kept,
+      ask: askPart,
+      cancel: generate.reset,
+      keyOf: (question) => question.question.trim().toLowerCase(),
+      onProgress: (sofar) => (made = sofar),
+    });
+    making = false;
+    if (outcome._tag === "Done" && outcome.questions.length > 0) {
+      questions = outcome.questions;
+      return;
+    }
+    made = outcome.questions;
+    failed = true;
+    questions = null;
   }
 
   // The questions become an ordinary pack in the host's library, so the room loads it the way
@@ -200,18 +246,18 @@
         <Button
           variant="ghost"
           class="preview__again"
-          disabled={generate.isRunning || saving}
-          onclick={makeQuiz}
+          disabled={making || saving}
+          onclick={() => makeQuiz(true)}
         >
           <RotateCcw aria-hidden="true" />
-          {generate.isRunning ? m.room_new_quiz_making() : m.room_new_quiz_again()}
+          {making ? progressLabel : m.room_new_quiz_again()}
         </Button>
       </Dialog.Body>
       <Dialog.Footer class="new-quiz__footer">
         <Button variant="secondary" size="lg" disabled={saving} onclick={keep}>
           {m.room_new_quiz_to_library()}
         </Button>
-        <Button size="lg" disabled={saving || generate.isRunning} onclick={play}>
+        <Button size="lg" disabled={saving || making} onclick={play}>
           {m.room_new_quiz_play()}
         </Button>
       </Dialog.Footer>
@@ -285,15 +331,18 @@
               </Button>
             </div>
           </div>
-          {#if failed && !generate.isRunning}
-            <p class="form__error" role="alert">{m.game_quiz_config_error()}</p>
+          {#if failed && !making}
+            <p class="form__error" role="alert">{m.room_new_quiz_failed()}</p>
           {/if}
         </form>
       </Dialog.Body>
       <Dialog.Footer class="new-quiz__footer">
         <Button type="submit" form="new-quiz-form" size="lg" disabled={!canGenerate}>
-          <Sparkles aria-hidden="true" />
-          {generate.isRunning ? m.room_new_quiz_making() : m.room_new_quiz_make()}
+          {#if failed}
+            <RotateCcw aria-hidden="true" />{m.room_new_quiz_retry()}
+          {:else}
+            <Sparkles aria-hidden="true" />{making ? progressLabel : m.room_new_quiz_make()}
+          {/if}
         </Button>
       </Dialog.Footer>
     {/if}

@@ -68,13 +68,16 @@ export const replaceRepeats = Effect.fnUntraced(function* <E, R>(
   avoid: AvoidList,
   questions: ReadonlyArray<QuizQuestion>,
   regenerate: Regenerate<E, R>,
+  // Whether there is still time for another model call; without it the repeats are left out.
+  mayRegenerate: Effect.Effect<boolean> = Effect.succeed(true),
 ) {
   let current = questions;
   for (let round = 0; round <= MAX_REPLACEMENT_ROUNDS; round++) {
     const repeats = yield* index.repeats(scope, current.map(contentOfQuiz));
     if (repeats.length === 0) return current;
     const places = new Set(repeats.map((repeat) => repeat.index));
-    if (round === MAX_REPLACEMENT_ROUNDS) {
+    const inTime = yield* mayRegenerate;
+    if (round === MAX_REPLACEMENT_ROUNDS || !inTime) {
       return current.filter((_question, position) => !places.has(position));
     }
     const fresh = yield* regenerate(places.size, withAnswers(avoid, current));
