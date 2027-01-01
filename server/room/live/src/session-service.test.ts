@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+import { Effect, Layer } from "effect";
+import { Database, user } from "@partyround/server-db";
+import { memoryDatabase } from "@partyround/server-db/testing";
+import { RoomPlan, type NightPlan, type RoomPack } from "@partyround/schema";
+import { RoomService, SessionService } from "@partyround/server-room-contract";
+import { owner } from "@partyround/server-room-contract/testing";
+import { RoomRepository } from "./room-repository";
+import { RoomServiceLive } from "./room-service";
+import { SessionRepository } from "./session-repository";
+import { SessionServiceLive } from "./session-service";
+
+const AT = 1_000;
+
+const quizPack: RoomPack = { packId: "pack-quiz", title: "Capitals", count: 10, unit: "questions" };
+const rolesPack: RoomPack = { packId: "pack-roles", title: "Films", count: 12, unit: "roles" };
+
+const night: NightPlan = {
+  gameNightId: "night-1",
+  title: "Friday",
+  games: [
+    { gameId: "quiz", packId: quizPack.packId, packTitle: quizPack.title },
+    { gameId: "who-am-i", packId: rolesPack.packId, packTitle: rolesPack.title },
+    { gameId: "quiz", packId: "pack-quiz-2", packTitle: "Rivers" },
+  ],
+};
+
+const playing = (index: number) => RoomPlan.cases.Playing.make({ night, index });
+
+// Each test gets its own database with the room's owner in it.
+const services = () => {
+  const database = memoryDatabase();
+  const repositories = Layer.mergeAll(RoomRepository.layer, SessionRepository.layer);
+  const sessions = SessionServiceLive.pipe(Layer.provide(repositories));
+  return RoomServiceLive.pipe(
+    Layer.provideMerge(sessions),
+    Layer.provideMerge(repositories),
+    Layer.provideMerge(database),
+  );
+};
+
+const storeOwner = Effect.gen(function* () {
+  const database = yield* Database;
+  const now = new Date(AT);
+  yield* database.use((db) =>
+    db.insert(user).values({ id: owner.id, name: "Owner", createdAt: now, updatedAt: now }),
+  );
+});
+
+const run = <A, E>(
+  effect: Effect.Effect<A, E, RoomService | SessionService | RoomRepository | Database>,
+) => Effect.runPromise(Effect.provide(Effect.andThen(storeOwner, effect), services()));
+
+const createQuizRoom = Effect.gen(function* () {
+  const rooms = yield* RoomService;
+  return yield* rooms.create({
+    name: "Friday",
+    mode: "quiz",
+    settings: { maxPlayers: 8 },
+    createdBy: owner.id,
+  });
+});
+
+const summary = (session: { gameId: string; position: number; nightIndex?: number }) => ({
+  gameId: session.gameId,
+  position: session.position,
+  nightIndex: session.nightIndex,
+});
+
+describe("room sessions", () => {
+  it("opens a room's first session for the game it was made for", () =>
+    run(
+      Effect.gen(function* () {
+        const sessions = yield* SessionService;
+        const room = yield* createQuizRoom;
+        const current = yield* sessions.current(room);
+        expect(current).toMatchObject({ roomId: room.id, position: 0, gameId: "quiz" });
+        expect(current.endedAt).toBeUndefined();
+      }),
+    ));
+
+  it("follows a game night through the room: each game a session, each pack on its game", () =>
+    run(
+      Effect.gen(function* () {
+        const rooms = yield* RoomService;
+        const sessions = yield* SessionService;
+        const room = yield* createQuizRoom;
+        yield* rooms.update(room.code, { plan: playing(0) });
+        yield* rooms.update(room.code, { settings: { maxPlayers: 8, pack: quizPack } });
+        yield* rooms.update(room.code, { plan: playing(1), mode: "who-am-i" });
+        yield* rooms.update(room.code, { settings: { maxPlayers: 8, pack: rolesPack } });
+        // The night's third game is a quiz again, with another pack: still a game of its own.
+        const third = yield* rooms.update(room.code, { plan: playing(2), mode: "quiz" });
+
+        const history = yield* sessions.history(third);
+        expect(history.map(summary)).toEqual([
+          { gameId: "quiz", position: 0, nightIndex: undefined },
+          { gameId: "who-am-i", position: 1, nightIndex: 1 },
+          { gameId: "quiz", position: 2, nightIndex: 2 },
+        ]);
+        expect(history.map((session) => session.packId)).toEqual([
+          quizPack.packId,
+          rolesPack.packId,
+          undefined,
+        ]);
+        expect(history.map((session) => session.endedAt === undefined)).toEqual([
+          false,
+          false,
+          true,
+        ]);
+        expect((yield* sessions.current(third)).position).toBe(2);
+      }),
+    ));
+
+  it("moves the room's mode with the session it starts, so a reloaded room finds the game", () =>
+    run(
+      Effect.gen(function* () {
+        const rooms = yield* RoomService;
+        const sessions = yield* SessionService;
+        const room = yield* createQuizRoom;
+        yield* sessions.start(room, { gameId: "board", pack: { pack: quizPack } });
+        const reloaded = yield* rooms.getByCode(room.code);
+        expect(reloaded.mode).toBe("board");
+        expect(yield* sessions.current(reloaded)).toMatchObject({
+          gameId: "board",
+          position: 1,
+          pack: quizPack,
+        });
+      }),
+    ));
+
+  it("ends the current session and keeps it current until the next one starts", () =>
+    run(
+      Effect.gen(function* () {
+        const sessions = yield* SessionService;
+        const room = yield* createQuizRoom;
+        const ended = yield* sessions.end(room);
+        expect(ended.endedAt).toBeDefined();
+        expect((yield* sessions.current(room)).id).toBe(ended.id);
+      }),
+    ));
+
+  it("gives a room made before sessions one for the game and pack it plays", () =>
+    run(
+      Effect.gen(function* () {
+        const repository = yield* RoomRepository;
+        const sessions = yield* SessionService;
+        const now = new Date(AT);
+        const room = yield* repository.insert({
+          id: "old-room",
+          code: "OLD123",
+          name: "Old",
+          mode: "who-am-i",
+          status: "open",
+          maxPlayers: 8,
+          createdBy: owner.id,
+          coverImageUrl: null,
+          settings: { maxPlayers: 8, pack: rolesPack },
+          createdAt: now,
+          updatedAt: now,
+        });
+        const current = yield* sessions.current(room);
+        expect(current).toMatchObject({ gameId: "who-am-i", position: 0, pack: rolesPack });
+        expect((yield* sessions.current(room)).id).toBe(current.id);
+      }),
+    ));
+});

@@ -32,6 +32,10 @@
     {
       "name": "0007_display_links.sql",
       "sha256": "eaa2b57f1591ebb6823275c47ef5ef3438e4df8f4034be19d825fa01fc1ea124"
+    },
+    {
+      "name": "0008_room_sessions.sql",
+      "sha256": "7cd684ab65e18258110934800f013a31dfa3c6246a63623d88063b9ae1402f30"
     }
   ]
 }

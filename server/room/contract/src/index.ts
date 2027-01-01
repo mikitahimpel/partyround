@@ -9,3 +9,9 @@ export {
   type RoomServiceShape,
 } from "./room-service";
 export { NightMove, RoomSetupRequest } from "./room-setup-request";
+export {
+  SessionService,
+  type SessionPack,
+  type SessionServiceShape,
+  type SessionStart,
+} from "./session-service";

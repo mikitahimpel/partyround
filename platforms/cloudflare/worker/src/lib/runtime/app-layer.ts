@@ -28,7 +28,12 @@ import {
   PackServiceLive,
   RoomPlanServiceLive,
 } from "@partyround/server-library";
-import { RoomRepository, RoomServiceLive } from "@partyround/server-room";
+import {
+  RoomRepository,
+  RoomServiceLive,
+  SessionRepository,
+  SessionServiceLive,
+} from "@partyround/server-room";
 import { AccountStoreLive } from "../platform/auth/account-store-live";
 import { AuthAdapterLive } from "../platform/auth/auth-adapter";
 import { MailerLive } from "../platform/email/mailer";
@@ -46,6 +51,7 @@ const DatabaseLive = Layer.unwrap(WorkerEnv.useSync((env) => databaseFromD1(env.
 
 const RepositoriesLive = Layer.mergeAll(
   RoomRepository.layer,
+  SessionRepository.layer,
   UserRepository.layer,
   QuizRepository.layer,
   DisplayRepository.layer,
@@ -74,17 +80,20 @@ const ImagesLive = ImageStoreLive.pipe(
   Layer.provide(Layer.mergeAll(ImageBucketLive, ImageGeneratorLive, imageFetcherLive)),
 );
 
+// A room and the games it plays: the room service keeps the room's sessions in step with it.
+const RoomServicesLive = RoomServiceLive.pipe(Layer.provideMerge(SessionServiceLive));
+
 const LibraryServicesLive = GameNightServiceLive.pipe(Layer.provideMerge(PackServiceLive));
 
 // A linked TV asks for its host's name and rooms, which the room and user services know.
 const DisplayServiceLive = DisplayService.layer.pipe(
   Layer.provide(LinkedHostsLive),
-  Layer.provide(Layer.mergeAll(RoomServiceLive, UserService.layer)),
+  Layer.provide(Layer.mergeAll(RoomServicesLive, UserService.layer)),
 );
 
 export const CoreServicesLive = Layer.mergeAll(
   AuthServiceLive,
-  RoomServiceLive,
+  RoomServicesLive,
   UserService.layer,
   DisplayServiceLive,
   LibraryServicesLive,
