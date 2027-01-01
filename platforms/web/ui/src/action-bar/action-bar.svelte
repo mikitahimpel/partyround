@@ -180,7 +180,8 @@
     .action-bar__primary > :global(*) {
       flex: 1;
     }
-    .action-bar-slot > .action-bar .action-bar__primary :global(.btn[data-slot="button"]) {
+    /* Every button of a docked bar is the main step's height: neighbours share one height. */
+    .action-bar-slot > .action-bar :global(.btn[data-slot="button"]) {
       --btn-height: var(--control-height-xl);
     }
     /* Two or more quieter buttons (Delete, Save) share a row of their own in equal parts, and
