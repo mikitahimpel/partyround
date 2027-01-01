@@ -181,7 +181,8 @@
       flex: 1;
     }
     /* Every button of a docked bar is the main step's height: neighbours share one height. */
-    .action-bar-slot > .action-bar :global(.btn[data-slot="button"]) {
+    /* Any .btn, whatever data-slot a library gives it (a menu's trigger says its own). */
+    .action-bar-slot > .action-bar :global(.btn) {
       --btn-height: var(--control-height-xl);
     }
     /* Two or more quieter buttons (Delete, Save) share a row of their own in equal parts, and
