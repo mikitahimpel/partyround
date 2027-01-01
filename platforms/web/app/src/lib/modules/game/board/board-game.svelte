@@ -1,5 +1,7 @@
 <script lang="ts">
-  import type { BoardAction, BoardModel } from "@partyround/game-board";
+  import type { BoardAction } from "@partyround/game-board";
+  import HostlessQuestionPhase from "./hostless/hostless-question-phase.svelte";
+  import type { BoardScreenModel, HostlessAction } from "./hostless/model";
   import BiddingPhase from "./phases/bidding-phase.svelte";
   import FinalAnswerPhase from "./phases/final-answer-phase.svelte";
   import FinalJudgingPhase from "./phases/final-judging-phase.svelte";
@@ -11,17 +13,18 @@
   import SetupPhase from "./phases/setup-phase.svelte";
 
   type Props = {
-    model: BoardModel;
+    model: BoardScreenModel;
     playerCount: number;
     isSending: boolean;
-    onAction: (action: BoardAction) => void;
+    onAction: (action: BoardAction | HostlessAction) => void;
   };
 
   let { model, playerCount, isSending, onAction }: Props = $props();
 
   // A new question, bid or wager starts with fresh drafts, so typed amounts never carry over.
   const stageKey = $derived(
-    model._tag === "Question" ? `Question:${model.prompt.theme}:${model.prompt.value}` : model._tag,
+    model._tag === "Question" || model._tag === "HostlessQuestion"
+      ? `Question:${model.prompt.theme}:${model.prompt.value}` : model._tag,
   );
 </script>
 
@@ -36,6 +39,8 @@
     <BiddingPhase {model} {isSending} {onAction} />
   {:else if model._tag === "Question"}
     <QuestionPhase {model} {isSending} {onAction} />
+  {:else if model._tag === "HostlessQuestion"}
+    <HostlessQuestionPhase {model} {isSending} {onAction} />
   {:else if model._tag === "FinalWager"}
     <FinalWagerPhase {model} {isSending} {onAction} />
   {:else if model._tag === "FinalAnswer"}

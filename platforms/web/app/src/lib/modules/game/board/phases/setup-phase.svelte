@@ -1,22 +1,17 @@
 <script lang="ts">
-  import {
-    boardActions,
-    builtInSet,
-    MIN_PLAYERS,
-    type BoardAction,
-    type BoardModel,
-  } from "@partyround/game-board";
+  import { boardActions, builtInSet, MIN_PLAYERS, type BoardAction } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
   import { SegmentedControl, type SegmentedOption } from "@partyround/ui/segmented-control";
   import { Mark } from "$lib/components/mark";
   import { haptic } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
+  import { hostlessActions, type HostlessAction, type SetupWithHost } from "../hostless/model";
 
   type Props = {
-    model: Extract<BoardModel, { readonly _tag: "Setup" }>;
+    model: SetupWithHost;
     playerCount: number;
     isSending: boolean;
-    onAction: (action: BoardAction) => void;
+    onAction: (action: BoardAction | HostlessAction) => void;
   };
 
   let { model, playerCount, isSending, onAction }: Props = $props();
@@ -25,6 +20,19 @@
     { value: "en", label: "English" },
     { value: "ru", label: "Русский" },
   ];
+
+  const hostModes: ReadonlyArray<SegmentedOption> = [
+    { value: "person", label: m.game_board_setup_host_person() },
+    { value: "none", label: m.game_board_setup_host_none() },
+  ];
+
+  // The host setting shows once the engine reports it; a game without it has a presenter.
+  function pickHost(value: string) {
+    if (value !== "person" && value !== "none") return;
+    if (model.host === value) return;
+    haptic("select");
+    onAction(hostlessActions.setHost(value));
+  }
 
   const enoughPlayers = $derived(playerCount >= MIN_PLAYERS);
 
@@ -71,6 +79,18 @@
         onValueChange={pickLanguage}
       />
     </div>
+    {#if model.host !== undefined}
+      <div class="setup-scene__language">
+        <span class="setup-scene__label">{m.game_board_setup_host()}</span>
+        <SegmentedControl
+          options={hostModes}
+          size="sm"
+          label={m.game_board_setup_host()}
+          value={model.host}
+          onValueChange={pickHost}
+        />
+      </div>
+    {/if}
     <div class="setup-scene__action">
       <Button size="lg" disabled={isSending || !enoughPlayers} onclick={begin}>
         {m.game_board_setup_begin()}
