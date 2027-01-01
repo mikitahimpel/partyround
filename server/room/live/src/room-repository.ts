@@ -3,6 +3,7 @@ import { Database, type SqliteDatabase } from "@partyround/server-db";
 import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
 import { room } from "@partyround/server-db/schema/room";
 import { roomSession } from "@partyround/server-db/schema/room-session";
+import { queuesOf } from "./queue-repository";
 import {
   GameModeId,
   RoomPlan,
@@ -102,12 +103,14 @@ const withSessions = async (
     .from(roomSession)
     .where(and(inArray(roomSession.roomId, roomIds), isNotNull(roomSession.scores)))
     .groupBy(roomSession.roomId);
+  const queues = await queuesOf(db, roomIds);
   const currentById = new Map(sessions.map((session) => [session.id, session]));
   const playedByRoom = new Map(finished.map((entry) => [entry.roomId, entry.games]));
   return rows.map((row) => {
     const session = row.currentSessionId ? currentById.get(row.currentSessionId) : undefined;
     const current = session === undefined ? undefined : currentOf(session);
-    return withSession(mapRow(row), current, playedByRoom.get(row.id) ?? 0);
+    const room = withSession(mapRow(row), current, playedByRoom.get(row.id) ?? 0);
+    return { ...room, queue: queues.get(row.id) ?? [] };
   });
 };
 

@@ -254,3 +254,13 @@ export const StartSessionPayload = Schema.Struct({
   round: Schema.optional(RoundSettingsBody),
 });
 export type StartSessionPayload = typeof StartSessionPayload.Type;
+
+const QUEUE_MAX = 50;
+
+export const QueuedGameId = boundedText(1, 100);
+
+// The queue's new order: the ids of its games, first to last.
+export const ReorderQueuePayload = Schema.Struct({
+  ids: Schema.Array(QueuedGameId).check(Schema.isMaxLength(QUEUE_MAX)),
+});
+export type ReorderQueuePayload = typeof ReorderQueuePayload.Type;
