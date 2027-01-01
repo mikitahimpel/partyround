@@ -2,15 +2,17 @@ import { type Localized, pluralOf, type UiLocale } from "@partyround/schema";
 
 /** Every line the TV app prints itself; games and status screens bring their own. */
 export interface TvCopy {
+  /**
+   * Pairing speaks to the host: guests read a big code as the room's and try to join with it,
+   * so the QR leads and the screen's code stays small, marked as the host's.
+   */
   readonly pairing: {
     readonly eyebrow: string;
     readonly headline: string;
-    /** Followed by the web address on a line of its own. */
-    readonly openOnPhone: string;
-    readonly chooseTv: string;
-    readonly enterCode: string;
-    readonly scanTitle: string;
     readonly scanDetail: (host: string) => string;
+    readonly codeTitle: string;
+    readonly codeNote: string;
+    readonly manual: (host: string) => string;
     readonly expiresIn: (clock: string) => string;
   };
   readonly lobby: {
@@ -82,14 +84,13 @@ export const languageNames: Localized = { en: "English", ru: "Русский" };
 
 const en: TvCopy = {
   pairing: {
-    eyebrow: "Ready to pair",
-    headline: "Pair this TV with your room",
-    openOnPhone: "On your phone, open",
-    chooseTv: "Open your room and choose TV",
-    enterCode: "Enter this code",
-    scanTitle: "Or scan with your phone",
+    eyebrow: "For the host",
+    headline: "Host: point your phone's camera here",
     scanDetail: (host) =>
       `Your phone opens ${host} with your rooms. Tap Show here on the one for this TV.`,
+    codeTitle: "Screen code",
+    codeNote: "For the host only, not for joining the game.",
+    manual: (host) => `No camera? On ${host}, open your room, choose TV and enter this code.`,
     expiresIn: (clock) => `Code expires in ${clock}`,
   },
   lobby: {
@@ -154,14 +155,13 @@ const en: TvCopy = {
 
 const ru: TvCopy = {
   pairing: {
-    eyebrow: "Готов к подключению",
-    headline: "Подключи телевизор к\u00a0комнате",
-    openOnPhone: "На телефоне открой",
-    chooseTv: "Открой комнату и выбери «ТВ»",
-    enterCode: "Введи этот код",
-    scanTitle: "Или отсканируй телефоном",
+    eyebrow: "Для ведущего",
+    headline: "Ведущий: наведи камеру телефона",
     scanDetail: (host) =>
       `Откроется ${host} со списком твоих комнат. Нажми «Показать здесь» у нужной.`,
+    codeTitle: "Код экрана",
+    codeNote: "Только для ведущего, не для входа в игру.",
+    manual: (host) => `Без камеры: на ${host} открой комнату, выбери «ТВ» и введи код.`,
     expiresIn: (clock) => `Код действует ещё ${clock}`,
   },
   lobby: {
