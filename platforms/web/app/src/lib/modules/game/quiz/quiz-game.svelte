@@ -2,11 +2,18 @@
   import { rankByScore } from "@partyround/game-sdk";
   import { getAtomRegistry } from "@partyround/atom-svelte";
   import { imageSrcAtom } from "@partyround/client-session";
-  import { FinishedPhase, GamePhase, PresenceRail, preloadImages } from "$lib/modules/game/core";
+  import {
+    FinishedPhase,
+    GamePhase,
+    PresenceRail,
+    preloadImages,
+    WalkthroughEntry,
+  } from "$lib/modules/game/core";
   import { upcomingPictures, type QuizAction, type QuizModel } from "@partyround/game-quiz";
   import type { Player, QuizQuestion, QuizTeamMode } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import BoardPhase from "./board-phase/board-phase.svelte";
+  import PastQuestionCard from "./past-questions/past-question-card.svelte";
   import PastQuestions from "./past-questions/past-questions.svelte";
   import PlanningPhase from "./planning-phase/planning-phase.svelte";
   import QuizPlayingPhase from "./quiz-playing-phase.svelte";
@@ -78,6 +85,8 @@
     model.board ? boardCells.filter((cell) => cell.played).length : model.questionIndex + 1,
   );
   const totalQuestions = $derived(model.board ? boardCells.length : model.questions.length);
+  // The walkthrough goes through the game from its first question.
+  const gameOrder = $derived([...model.history].reverse());
   const draftTeams = $derived(model.teams.length > 0 ? model.teams : buildBalancedTeams(players));
 
   const answeredRailItems = $derived(
@@ -198,10 +207,19 @@
       />
     </GamePhase>
   {:else if status === "finished"}
-    {#if showTeams}
+    {#if showTeams || model.history.length > 0}
       <FinishedPhase {standings}>
         {#snippet body()}
-          <TeamScoreboard teams={model.teamStandings} />
+          {#if showTeams}
+            <TeamScoreboard teams={model.teamStandings} />
+          {/if}
+          {#if model.history.length > 0}
+            <WalkthroughEntry count={model.history.length} initiallyOpen={historyOpen}>
+              {#each gameOrder as entry (entry.key)}
+                <PastQuestionCard {entry} />
+              {/each}
+            </WalkthroughEntry>
+          {/if}
         {/snippet}
       </FinishedPhase>
     {:else}

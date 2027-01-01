@@ -1,8 +1,20 @@
 <script lang="ts">
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
-  import { boardActions, type BoardAction, type BoardModel, type Placing } from "@partyround/game-board";
+  import {
+    boardActions,
+    type BoardAction,
+    type BoardModel,
+    type BoardReviewEntry,
+    type Placing,
+  } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
-  import { FinishedPhase, haptic, type RankedStanding } from "$lib/modules/game/core";
+  import {
+    FinishedPhase,
+    haptic,
+    type RankedStanding,
+    WalkthroughEntry,
+  } from "$lib/modules/game/core";
+  import PastCellCard from "../parts/past-cell-card.svelte";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
   import { boardName } from "../name";
@@ -11,9 +23,16 @@
     model: Extract<BoardModel, { readonly _tag: "Finished" }>;
     isSending: boolean;
     onAction: (action: BoardAction) => void;
+    /** Every cell shown in the game, the latest first. */
+    review?: ReadonlyArray<BoardReviewEntry>;
+    /** Opens the walkthrough on arrival; /dev previews show it this way. */
+    walkthroughOpen?: boolean;
   };
 
-  let { model, isSending, onAction }: Props = $props();
+  let { model, isSending, onAction, review = [], walkthroughOpen = false }: Props = $props();
+
+  // The walkthrough goes through the game from its first cell.
+  const gameOrder = $derived([...review].reverse());
 
   // "Bob and Cara", «Bob и Cara»: the page's language joins the names.
   const namesOf = (names: ReadonlyArray<string>) =>
@@ -51,8 +70,17 @@
   {title}
   {subtitle}
   standings={model.standings.map(toStanding)}
+  body={gameOrder.length > 0 ? walkthrough : undefined}
   actions={model.isHost ? playAgainAction : undefined}
 />
+
+{#snippet walkthrough()}
+  <WalkthroughEntry count={gameOrder.length} initiallyOpen={walkthroughOpen}>
+    {#each gameOrder as entry (entry.key)}
+      <PastCellCard {entry} />
+    {/each}
+  </WalkthroughEntry>
+{/snippet}
 
 {#snippet playAgainAction()}
   <Button size="lg" disabled={isSending} onclick={playAgain}>

@@ -57,7 +57,7 @@
   {:else if model._tag === "FinalJudging"}
     <FinalJudgingPhase {model} {isSending} {onAction} />
   {:else}
-    <FinishedPhase {model} {isSending} {onAction} />
+    <FinishedPhase {model} {isSending} {onAction} {review} walkthroughOpen={historyOpen} />
   {/if}
 {/key}
 

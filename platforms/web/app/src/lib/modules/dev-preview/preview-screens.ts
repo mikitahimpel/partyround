@@ -184,6 +184,19 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
     teamMode: "teams",
   }),
   quizScreen("quiz-finished", "Quiz: podium", "finished", quiz.quizRoundOver),
+  quizScreen(
+    "quiz-walkthrough",
+    "Quiz: podium with the walkthrough",
+    "finished",
+    quiz.quizWithHistory,
+  ),
+  quizScreen(
+    "quiz-walkthrough-sheet",
+    "Quiz: the walkthrough sheet",
+    "finished",
+    quiz.quizWithHistory,
+    { historyOpen: true },
+  ),
   quizScreen("quiz-past-pill", "Quiz: past questions pill", "playing", quiz.quizWithHistory),
   quizScreen("quiz-past-sheet", "Quiz: past questions sheet", "playing", quiz.quizWithHistory, {
     historyOpen: true,
@@ -212,6 +225,7 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   boardScreen("board-final-answer", "Board: final answer", board.boardFinalAnswer),
   boardScreen("board-final-judging", "Board: host judges the final", board.boardFinalJudging),
   boardScreen("board-finished", "Board: final scores", board.boardFinished),
+  boardScreen("board-walkthrough-sheet", "Board: the walkthrough sheet", board.boardFinished, true),
   boardScreen("board-past-pill", "Board: past questions pill", board.boardPickingAfterCell),
   boardScreen("board-past-sheet", "Board: past questions sheet", board.boardPickingAfterCell, true),
 ];

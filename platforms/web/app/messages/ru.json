@@ -1466,6 +1466,21 @@
   "game_history_nobody_right": "Никто",
   "game_history_board_cell": "Раунд {round} · {theme} · {value}",
   "game_history_no_attempts": "Никто не отвечал",
+  "game_walkthrough_title": "Разбор",
+  "game_walkthrough_open": "Открыть",
+  "game_walkthrough_copy": "Все вопросы игры с ответами. Ведущий может листать их на ТВ.",
+  "game_walkthrough_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} вопрос",
+        "countPlural=few": "{count} вопроса",
+        "countPlural=many": "{count} вопросов",
+        "countPlural=*": "{count} вопроса"
+      }
+    }
+  ],
   "game_quiz_reveal_waiting": "Ведущий продолжит, когда все посмотрят.",
   "nav_account": "Аккаунт",
   "account_head_title": "Аккаунт · PartyRound",
