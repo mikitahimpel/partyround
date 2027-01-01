@@ -74,7 +74,8 @@ export type Stage = Data.TaggedEnum<{
   Open: { readonly closesAt: number };
   Answering: { readonly responder: Person; readonly stake: number; readonly solo: boolean };
   Unanswered: {};
-  Revealed: {};
+  /** `heldUntil`: the answer stays up until then before the host's plain Continue goes. */
+  Revealed: { readonly heldUntil: number | undefined };
 }>;
 export const Stage = Data.taggedEnum<Stage>();
 

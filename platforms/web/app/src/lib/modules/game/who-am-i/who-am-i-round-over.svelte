@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ArrowRight } from "@lucide/svelte";
   import { ActionBar } from "@partyround/ui/action-bar";
-  import { Button } from "@partyround/ui/button";
-  import { PresenceRail } from "$lib/modules/game/core";
+  import { RESULTS_HOLD_MS } from "@partyround/game-sdk";
+  import { HoldButton, PresenceRail } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import RoleGrid from "./role-tile/role-grid.svelte";
   import WhoAmIHeader from "./who-am-i-header.svelte";
@@ -14,9 +14,11 @@
     isAdmin: boolean;
     isSending: boolean;
     onNextRound: () => void;
+    /** Next round marked early, for a host who holds the button down. */
+    onSkip?: () => void;
   };
 
-  let { table, isAdmin, isSending, onNextRound }: Props = $props();
+  let { table, isAdmin, isSending, onNextRound, onSkip = onNextRound }: Props = $props();
 
   const model = $derived(table.model);
   const progress = $derived(
@@ -51,10 +53,16 @@
       {#snippet secondary()}
         <p class="round-over__text">{m.game_whoami_ended_reveal_copy()}</p>
       {/snippet}
-      <Button size="lg" disabled={isSending} onclick={onNextRound}>
+      <HoldButton
+        until={model.heldUntil}
+        holdMs={RESULTS_HOLD_MS}
+        disabled={isSending}
+        onPress={onNextRound}
+        {onSkip}
+      >
         {m.game_whoami_next_round()}
         <ArrowRight aria-hidden="true" />
-      </Button>
+      </HoldButton>
     </ActionBar>
   {/if}
 

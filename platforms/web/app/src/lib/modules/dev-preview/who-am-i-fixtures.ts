@@ -1,3 +1,4 @@
+import { RESULTS_HOLD_MS } from "@partyround/game-sdk";
 import type { WhoAmIModel } from "@partyround/game-who-am-i";
 import type { Role } from "@partyround/schema";
 
@@ -117,4 +118,10 @@ export const whoAmIRoundOver: WhoAmIModel = {
   hasWritten: true,
   writers: roundOverRoles.map((entry) => entry.createdBy),
   lastGuess: undefined,
+};
+
+/** The round just over; the host's Next round still counts down from when the preview loads. */
+export const whoAmIRoundOverHeld: WhoAmIModel = {
+  ...whoAmIRoundOver,
+  heldUntil: Date.now() + RESULTS_HOLD_MS,
 };

@@ -47,6 +47,7 @@
     {isAdmin}
     {isSending}
     onNextRound={() => onAction({ _tag: "NextRound" })}
+    onSkip={() => onAction({ _tag: "NextRound", early: true })}
   />
 {:else}
   <FinishedPhase {standings}>

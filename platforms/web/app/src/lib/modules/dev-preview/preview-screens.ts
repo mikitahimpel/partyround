@@ -9,7 +9,7 @@ import * as quiz from "./quiz-fixtures";
 import * as whoAmI from "./who-am-i-fixtures";
 
 type WhoAmIStatus = "planning" | "playing" | "round-ended" | "finished";
-type QuizStatus = "planning" | "playing" | "round-ended" | "finished";
+type QuizStatus = "planning" | "playing" | "revealed" | "round-ended" | "finished";
 
 export type PreviewBody = Data.TaggedEnum<{
   /** `inGame`: a running room reloading, which loads in the game's layout. */
@@ -131,6 +131,12 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   whoAmIScreen("whoami-missed", "Who Am I: a miss passes the turn", "playing", whoAmI.whoAmIMissed),
   whoAmIScreen("whoami-hit", "Who Am I: you guessed your role", "playing", whoAmI.whoAmIHit),
   whoAmIScreen("whoami-round-over", "Who Am I: round over", "round-ended", whoAmI.whoAmIRoundOver),
+  whoAmIScreen(
+    "whoami-round-over-held",
+    "Who Am I: round over, Next round counts down",
+    "round-ended",
+    whoAmI.whoAmIRoundOverHeld,
+  ),
   whoAmIScreen("whoami-finished", "Who Am I: podium", "finished", whoAmI.whoAmIRoundOver),
   quizScreen("quiz-planning-host", "Quiz: host builds the quiz", "planning", quiz.quizPlanning),
   quizScreen("quiz-planning-guest", "Quiz: guest waits", "planning", quiz.quizPlanning, {
@@ -140,7 +146,28 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   quizScreen("quiz-answered", "Quiz: answer sent", "playing", quiz.quizAnswered),
   quizScreen("quiz-multi", "Quiz: multiple choice", "playing", quiz.quizMultiSelect),
   quizScreen("quiz-text", "Quiz: typed answer", "playing", quiz.quizTextInput),
+  quizScreen(
+    "quiz-revealed-held",
+    "Quiz: answer shown, Next counts down",
+    "revealed",
+    quiz.quizRevealedHeld,
+  ),
+  quizScreen(
+    "quiz-revealed-guest",
+    "Quiz: answer shown, guest",
+    "revealed",
+    quiz.quizRevealedHeld,
+    {
+      isAdmin: false,
+    },
+  ),
   quizScreen("quiz-round-over", "Quiz: round standings", "round-ended", quiz.quizRoundOver),
+  quizScreen(
+    "quiz-round-over-held",
+    "Quiz: round standings, Next round counts down",
+    "round-ended",
+    quiz.quizRoundOverHeld,
+  ),
   quizScreen("quiz-teams", "Quiz: team standings", "round-ended", quiz.quizTeamsRoundOver, {
     teamMode: "teams",
   }),

@@ -1,8 +1,10 @@
 <script lang="ts">
   import {
+    isHeld,
     playPausePress,
     preferredControlId,
     pressOf,
+    skipPressOf,
     type HostControl,
     type HostRemote,
   } from "@partyround/client-display";
@@ -12,6 +14,8 @@
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
   import { materialCss } from "../kit/material";
+  import { Clock } from "$lib/modules/game/core";
+  import HoldRing from "./hold-ring.svelte";
 
   // Keys a TV browser's remote sends besides the arrows and OK (Enter): Play/Pause, and Space
   // on a keyboard. Back and Escape belong to the browser's own dialogs, which cancel on them.
@@ -39,7 +43,7 @@
     }
     if (!PLAY_PAUSE_KEYS.has(event.key)) return;
     event.preventDefault();
-    const primary = playPausePress(remote.controls);
+    const primary = playPausePress(remote.controls, Date.now());
     if (primary !== null) press(primary);
   };
 
@@ -73,6 +77,33 @@
 
   const isPrimary = (control: HostControl<unknown>) =>
     control.emphasis === "primary" && control.waiting === null;
+
+  // While a moment is held the control counts down; holding OK (or the mouse) this long skips it.
+  const LONG_PRESS_MS = 600;
+  const clock = new Clock();
+  // Read through the clock, so the bar redraws as a hold runs out.
+  const heldNow = (control: HostControl<unknown>) => isHeld(control, clock.now);
+  let skipTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const startSkip = (control: HostControl<unknown>) => {
+    const skip = skipPressOf(control);
+    if (skip === null || !isHeld(control, Date.now())) return;
+    clearTimeout(skipTimer);
+    skipTimer = setTimeout(() => press(skip), LONG_PRESS_MS);
+  };
+
+  const endSkip = () => clearTimeout(skipTimer);
+
+  const pressUnlessHeld = (control: HostControl<unknown>) => {
+    if (isHeld(control, Date.now())) return;
+    press(pressOf(control));
+  };
+
+  const onControlKey = (event: KeyboardEvent, control: HostControl<unknown>) => {
+    if (event.key === "Enter" && !event.repeat) startSkip(control);
+  };
+
+  $effect(() => endSkip);
 </script>
 
 <svelte:window onkeydown={onKeyDown} />
@@ -90,12 +121,24 @@
   {#each remote.controls.actions as control (control.id)}
     <button
       type="button"
-      class={["control", { primary: isPrimary(control), waiting: control.waiting !== null }]}
+      class={[
+        "control",
+        { primary: isPrimary(control), waiting: control.waiting !== null, held: heldNow(control) },
+      ]}
       data-control={control.id}
       data-remote
-      title={control.waiting?.[locale]}
-      onclick={() => press(pressOf(control))}
+      aria-disabled={heldNow(control) ? "true" : undefined}
+      title={heldNow(control) ? m.game_hold_skip_hint() : control.waiting?.[locale]}
+      onclick={() => pressUnlessHeld(control)}
+      onpointerdown={() => startSkip(control)}
+      onpointerup={endSkip}
+      onpointerleave={endSkip}
+      onkeydown={(event) => onControlKey(event, control)}
+      onkeyup={endSkip}
     >
+      {#if heldNow(control) && control.hold !== null}
+        <HoldRing until={control.hold.until} />
+      {/if}
       {control.label[locale]}
     </button>
   {/each}
@@ -131,7 +174,8 @@
     box-shadow: var(--bar-face);
   }
 
-  .waiting {
+  .waiting,
+  .held {
     opacity: 0.6;
   }
 

@@ -15,6 +15,9 @@ const renderGame = (model: BoardModel, playerCount = 4) => {
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 
+// How long the host holds a counting-down button to skip the wait (HoldButton).
+const LONG_PRESS_MS = 600;
+
 describe("BoardGame", () => {
   test("lets the host open the board once two players are in", async () => {
     const onAction = renderGame(boardSetup);
@@ -47,10 +50,16 @@ describe("BoardGame", () => {
     expect(onAction).toHaveBeenCalledWith(boardActions.judge(false));
   });
 
-  test("lets the host go back to the board after the answer is shown", async () => {
+  test("holds Back to the board while the answer is up; a long press goes at once", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const onAction = renderGame(boardRevealed);
-    await fireEvent.click(button("Back to the board"));
-    expect(onAction).toHaveBeenCalledWith(boardActions.continue());
+    const back = button("Back to the board");
+    await fireEvent.click(back);
+    expect(onAction).not.toHaveBeenCalled();
+    await fireEvent.pointerDown(back);
+    vi.advanceTimersByTime(LONG_PRESS_MS);
+    expect(onAction).toHaveBeenCalledWith(boardActions.continueEarly());
+    vi.useRealTimers();
   });
 
   test("sends a bid only when it is within the bounds", async () => {

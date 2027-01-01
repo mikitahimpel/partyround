@@ -1439,6 +1439,19 @@
   "game_quiz_reveal_next": "Следующий вопрос",
   "game_quiz_reveal_results": "Итоги раунда",
   "game_quiz_reveal_board": "К сетке тем",
+  "game_hold_skip_hint": "Игроки ещё читают. Удержи кнопку, чтобы перейти сразу.",
+  "game_hold_seconds": [
+    {
+      "declarations": ["input seconds", "local secondsPlural = seconds: plural"],
+      "selectors": ["secondsPlural"],
+      "match": {
+        "secondsPlural=one": "Осталась {seconds} секунда",
+        "secondsPlural=few": "Осталось {seconds} секунды",
+        "secondsPlural=many": "Осталось {seconds} секунд",
+        "secondsPlural=*": "Осталось {seconds} секунды"
+      }
+    }
+  ],
   "game_quiz_reveal_waiting": "Ведущий продолжит, когда все посмотрят.",
   "nav_account": "Аккаунт",
   "account_head_title": "Аккаунт · PartyRound",

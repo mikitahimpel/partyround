@@ -81,7 +81,7 @@ export function usePlayPause(remote: HostRemote, press: (press: HostPress) => vo
   const onRemote = useCallback(
     (event: TVRemoteEvent) => {
       if (event.eventType !== PLAY_PAUSE_EVENT) return;
-      const primary = playPausePress(remote.controls);
+      const primary = playPausePress(remote.controls, Date.now());
       if (primary !== null) press(primary);
     },
     [press, remote.controls],
