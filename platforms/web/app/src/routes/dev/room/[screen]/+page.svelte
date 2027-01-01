@@ -70,7 +70,6 @@
       backHref="/dev/room"
       backLabel="All previews"
       statusLabel="Room status"
-      onNameTap={() => (menuOpen = true)}
     >
       {#snippet actions()}
         <PairDisplayDialog roomCode={PREVIEW_ROOM_CODE} />

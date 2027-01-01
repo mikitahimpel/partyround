@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import { BackButton } from "$lib/components/layout";
   import { LiveBadge, StatusBadge, type BadgeVariant } from "@partyround/ui/badge";
   import type { MarkName } from "@partyround/display-model";
@@ -22,7 +21,6 @@
     /** The room has not arrived yet: the mark's place is held by a placeholder. */
     markPending?: boolean;
     /** A tap on the name opens the room's sheet, where the whole name stands. */
-    onNameTap?: () => void;
   };
 
   let {
@@ -36,7 +34,6 @@
     actions,
     mark,
     markPending = false,
-    onNameTap,
   }: Props = $props();
 
   const SIGNAL_BADGE = {
@@ -64,17 +61,8 @@
     <span class="room-band__dot" data-signal={signal} aria-hidden="true"></span>
   </span>
   <div class="room-band__text">
-    <h1 class="room-band__name" title={name}>
-      {#if onNameTap}
-        <!-- Pressable at a glance: a chevron beside the name and a plate under the pointer. -->
-        <button type="button" class="room-band__name-button" onclick={onNameTap}>
-          <span class="room-band__name-text">{name}</span>
-          <ChevronDown class="room-band__name-chevron" aria-hidden="true" />
-        </button>
-      {:else}
-        {name}
-      {/if}
-    </h1>
+    <!-- The name is text: the room's menu opens from ⋯ alone, and shows the name in full. -->
+    <h1 class="room-band__name" title={name}>{name}</h1>
     <p class="room-band__meta">
       {#each meta as item, index (index)}
         <span class="room-band__item"
@@ -225,54 +213,6 @@
     line-height: var(--text-callout--line-height);
   }
 
-  /* The name as a button keeps the heading's look; the text, not the button, takes the
-     ellipsis, so the focus ring (drawn inside) is never cut. It opens the room's sheet. */
-  /* The heading still clips: anything past its edge (the audit's long words) never widens
-     the page. The button sits inside it, its ring drawn inside, so nothing of it is cut. */
-  .room-band__name:has(.room-band__name-button) {
-    display: flex;
-    min-width: 0;
-  }
-
-  .room-band__name-button {
-    --focus-ring-offset: var(--focus-ring-inset);
-    display: inline-flex;
-    flex: 0 1 auto;
-    align-items: center;
-    gap: var(--space-1);
-    min-width: 0;
-    max-width: 100%;
-    padding: 0 var(--space-1_5);
-    border: 0;
-    border-radius: var(--control-inner-radius);
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    background: none;
-    cursor: pointer;
-    transition: background-color var(--duration-fast) ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .room-band__name-button:hover {
-      background: var(--color-fill-hover);
-    }
-  }
-
-  .room-band__name-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .room-band__name-button :global(.room-band__name-chevron) {
-    flex-shrink: 0;
-    width: var(--space-4);
-    height: var(--space-4);
-    color: var(--color-foreground-muted);
-  }
-
   .room-band__mark {
     position: relative;
     display: grid;
@@ -332,7 +272,7 @@
     }
 
     /* The bar's one exception to two-line titles: the name on one line with an ellipsis and
-       the game under it, which is what fits 52px; a tap on the name shows it whole. */
+       the game under it, which is what fits 52px; the ⋯ sheet shows it whole. */
     .room-band__name {
       font-size: var(--text-base);
       line-height: var(--space-5);
@@ -341,11 +281,6 @@
     .room-band__meta {
       font-size: var(--text-xs);
       line-height: var(--space-4);
-    }
-
-    /* Under a name that is a button, the game's line starts where the name's text does. */
-    .room-band__text:has(.room-band__name-button) .room-band__meta {
-      padding-inline-start: var(--space-1_5);
     }
 
     /* The name and the game take the text column's whole width: the name shortens only when
