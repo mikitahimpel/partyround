@@ -102,8 +102,8 @@
         </div>
       {/if}
     </Dialog.Body>
-    <Dialog.Footer>
-      <Button disabled={packId === null || startSession.isRunning} onclick={start}>
+    <Dialog.Footer class="next-game__footer">
+      <Button size="lg" disabled={packId === null || startSession.isRunning} onclick={start}>
         {m.next_game_start()}
       </Button>
     </Dialog.Footer>
@@ -111,6 +111,12 @@
 </Dialog.Root>
 
 <style>
+  /* The sheet's one decision spans its foot at the docked bar's button height. */
+  :global(.next-game__footer > .btn) {
+    --btn-height: var(--control-height-xl);
+    flex: 1;
+  }
+
   .next-game {
     display: grid;
     gap: var(--space-4);

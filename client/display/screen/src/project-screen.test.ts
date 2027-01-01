@@ -131,13 +131,13 @@ describe("roomCardOf", () => {
     expect(quiz).toMatchObject({ seatLimit: 9, hostPresents: false });
   });
 
-  it("speaks the loaded pack's language, else the host's", () => {
+  it("speaks the host's language, whatever language the loaded pack is in", () => {
     expect(roomCardOf(links, stored, title).language).toBe("ru");
     const withPack = {
       ...stored,
       settings: { ...stored.settings, pack: { ...pack, language: "en" as const } },
     };
-    expect(roomCardOf(links, withPack, title).language).toBe("en");
+    expect(roomCardOf(links, withPack, title).language).toBe("ru");
     const unnamed = { ...stored, settings: { maxPlayers: 9 } };
     expect(roomCardOf(links, unnamed, title).language).toBeUndefined();
   });
