@@ -7,6 +7,8 @@ export { Arrive } from "./stage/arrive.tsx";
 export { Eyebrow } from "./stage/eyebrow.tsx";
 export { AccentDot, FacePill, inkOn, type PillFace } from "./stage/face-pill.tsx";
 export { Material, materialShadow } from "./stage/material.tsx";
+// The shared shapes and materials, for screens built in the app from the same pieces.
+export { nativeTokens } from "@partyround/tokens";
 export {
   celebrateEnter,
   itemEnter,

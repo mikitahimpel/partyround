@@ -1,5 +1,13 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { QrCode, stageColors, stageType, tvSafeArea, TV_QR_SIZE } from "@partyround/tvos-ui";
+import {
+  Material,
+  nativeTokens,
+  QrCode,
+  stageColors,
+  StageText,
+  tvSafeArea,
+  TV_QR_SIZE,
+} from "@partyround/tvos-ui";
 import { uiLocales } from "@partyround/schema";
 import Constants from "expo-constants";
 import { useCallback, useEffect, useState } from "react";
@@ -8,7 +16,6 @@ import {
   BackHandler,
   ScrollView,
   StyleSheet,
-  Text,
   TVEventControl,
   TVFocusGuideView,
   View,
@@ -28,6 +35,10 @@ import { type LanguageChoice, systemLocaleOf } from "./tv-settings.ts";
 const WEBSITE_URL = "https://partyround.day";
 // Wide enough for the longest Russian row; the game stays in view to its left.
 const PANEL_WIDTH = 860;
+// The panel stands on the stage as a hero card, inside the safe area, not as an edge-to-edge
+// slab: the same raised material and corner as the room's main card.
+const PANEL_INSET = 40;
+const PANEL_PADDING = 48;
 const SLIDE_MS = 260;
 // Long enough to read who signed in before the list comes back.
 const SIGNED_IN_NOTICE_MS = 2_500;
@@ -165,7 +176,9 @@ function MainPage(props: MainPageProps) {
       </SettingsSection>
       <View style={styles.website}>
         <QrCode value={WEBSITE_URL} size={TV_QR_SIZE} />
-        <Text style={styles.websiteNote}>{copy.websiteFooter}</Text>
+        <StageText role="lead" color={stageColors.textMuted} style={styles.websiteNote}>
+          {copy.websiteFooter}
+        </StageText>
       </View>
     </>
   );
@@ -223,25 +236,35 @@ function OpenSheet({ pairedRoom, account, onClose, onPairAgain, onSignOut }: Ope
   return (
     <View style={styles.backdrop} pointerEvents="box-none">
       <Animated.View entering={panelEnter} exiting={panelExit} style={styles.panel}>
-        <TVFocusGuideView autoFocus trapFocusUp trapFocusDown trapFocusLeft trapFocusRight>
-          <Text style={styles.title}>{titleOf(page, tvCopy)}</Text>
-          <ScrollView contentContainerStyle={styles.list}>
-            {page === "settings" ? (
-              <MainPage
-                pairedRoom={pairedRoom}
-                account={account}
-                onLanguage={() => setPage("language")}
-                onSignIn={() => setPage("signIn")}
-                onSignOut={signOut}
-                onPairAgain={pairAgain}
-              />
-            ) : null}
-            {page === "language" ? <LanguagePage /> : null}
-            {page === "signIn" && account.display !== null ? (
-              <SignInPage display={account.display} owner={account.owner} />
-            ) : null}
-          </ScrollView>
-        </TVFocusGuideView>
+        <Material
+          name="raised"
+          radius={nativeTokens.radius.hero}
+          fill={stageColors.card}
+          style={styles.card}
+          contentStyle={styles.cardContent}
+        >
+          <TVFocusGuideView autoFocus trapFocusUp trapFocusDown trapFocusLeft trapFocusRight>
+            <StageText role="title" style={styles.title}>
+              {titleOf(page, tvCopy)}
+            </StageText>
+            <ScrollView contentContainerStyle={styles.list}>
+              {page === "settings" ? (
+                <MainPage
+                  pairedRoom={pairedRoom}
+                  account={account}
+                  onLanguage={() => setPage("language")}
+                  onSignIn={() => setPage("signIn")}
+                  onSignOut={signOut}
+                  onPairAgain={pairAgain}
+                />
+              ) : null}
+              {page === "language" ? <LanguagePage /> : null}
+              {page === "signIn" && account.display !== null ? (
+                <SignInPage display={account.display} owner={account.owner} />
+              ) : null}
+            </ScrollView>
+          </TVFocusGuideView>
+        </Material>
       </Animated.View>
     </View>
   );
@@ -260,26 +283,15 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill, flexDirection: "row", justifyContent: "flex-end" },
   panel: {
     width: PANEL_WIDTH,
-    backgroundColor: stageColors.card,
-    borderLeftWidth: 2,
-    borderLeftColor: stageColors.cardBorder,
     paddingTop: tvSafeArea.top,
     paddingBottom: tvSafeArea.bottom,
-    paddingLeft: 56,
     paddingRight: tvSafeArea.horizontal,
   },
-  title: {
-    ...stageType.title,
-    color: stageColors.text,
-    paddingHorizontal: 28,
-    marginBottom: 36,
-  },
-  list: { gap: 40, paddingVertical: 12 },
-  website: { flexDirection: "row", alignItems: "center", gap: 32, paddingHorizontal: 28 },
-  websiteNote: {
-    flex: 1,
-    fontSize: 26,
-    lineHeight: 35,
-    color: stageColors.textMuted,
-  },
+  card: { flex: 1, marginLeft: PANEL_INSET },
+  cardContent: { padding: PANEL_PADDING },
+  title: { marginBottom: 32 },
+  // Room at the ends for a focused row's lift, so it is never clipped by the scroll view.
+  list: { gap: 40, paddingVertical: 12, paddingHorizontal: 8 },
+  website: { flexDirection: "row", alignItems: "center", gap: 32 },
+  websiteNote: { flex: 1 },
 });
