@@ -35,7 +35,7 @@ export function OpenSeatChip({ label }: { readonly label: string }) {
   return (
     <View style={[styles.chip, styles.open]}>
       <View style={[styles.dot, { backgroundColor: stageColors.textFaint }]} />
-      <StageText role="chip" color={stageColors.textFaint} numberOfLines={1}>
+      <StageText role="chip" color={stageColors.textMuted} numberOfLines={1}>
         {label}
       </StageText>
     </View>

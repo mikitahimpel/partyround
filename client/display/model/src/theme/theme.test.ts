@@ -2,7 +2,12 @@ import { describe, expect, it } from "@effect/vitest";
 
 import { playerColor, seatColors, tvColors } from "./colors.ts";
 import { answerColor, answerColors, answerInk, stageColors } from "./stage.ts";
-import { stageType, TV_MIN_FONT_SIZE } from "./stage-type.ts";
+import {
+  stageType,
+  TV_MIN_FONT_SIZE,
+  TV_PRIMARY_MIN_SIZE,
+  TV_SECONDARY_MIN_SIZE,
+} from "./stage-type.ts";
 
 const HEX_COLOR = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
 
@@ -53,5 +58,28 @@ describe("display theme", () => {
     // Gold is light enough that cream text on it would be faint; blue is dark enough for cream.
     expect(answerInk(2)).toBe(stageColors.ink);
     expect(answerInk(3)).toBe(stageColors.cream);
+  });
+});
+
+describe("reading from the sofa", () => {
+  // What a screen says: questions, answers, names, steps, rows.
+  const PRIMARY = ["hero", "headline", "title", "label", "chip", "lead"] as const;
+  // What goes with it: notes, captions, eyebrows, the wordmark.
+  const SECONDARY = ["brand", "body", "caption", "eyebrow"] as const;
+
+  it("sets every primary role at 36 pt or more", () => {
+    for (const role of PRIMARY) {
+      expect(stageType[role].fontSize).toBeGreaterThanOrEqual(TV_PRIMARY_MIN_SIZE);
+    }
+  });
+
+  it("sets every secondary role at 28 pt or more", () => {
+    for (const role of SECONDARY) {
+      expect(stageType[role].fontSize).toBeGreaterThanOrEqual(TV_SECONDARY_MIN_SIZE);
+    }
+  });
+
+  it("names every role as one or the other", () => {
+    expect([...PRIMARY, ...SECONDARY].sort()).toEqual(Object.keys(stageType).sort());
   });
 });
