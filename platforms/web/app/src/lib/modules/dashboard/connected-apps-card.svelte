@@ -34,9 +34,6 @@
       ? m.dashboard_connected_apps_unused()
       : m.dashboard_connected_apps_used({ date: usedOn(app.lastUsedAt) });
 
-  const detailOf = (app: ConnectedApp) =>
-    `${m.dashboard_connected_apps_since({ date: dayOf(app.connectedAt) })} · ${lastUsed(app)}`;
-
   function handleRevoke(app: ConnectedApp) {
     if (revoke.isRunning) return;
     const confirmed = window.confirm(
@@ -59,9 +56,15 @@
       {#each connected as app (app.clientId)}
         <Row
           title={app.name}
-          detail={detailOf(app)}
+          wrapDetail
           indented
         >
+          {#snippet detail()}
+            <span class="connected__line">
+              {m.dashboard_connected_apps_since({ date: dayOf(app.connectedAt) })}
+            </span>
+            <span class="connected__line">{lastUsed(app)}</span>
+          {/snippet}
           {#snippet trailing()}
             <Button
               variant="secondary"
@@ -93,6 +96,11 @@
     color: var(--color-foreground-muted);
     font-size: var(--text-callout);
     line-height: var(--text-callout--line-height);
+  }
+
+  /* Connected and last used each take a line: side by side they run out of room on a phone. */
+  .connected__line {
+    display: block;
   }
 
   .connected__empty {
