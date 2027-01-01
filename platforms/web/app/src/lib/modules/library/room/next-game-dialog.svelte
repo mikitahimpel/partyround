@@ -6,6 +6,7 @@
   import type { GameModeId, Room } from "@partyround/schema";
   import { Button } from "@partyround/ui/button";
   import * as Dialog from "@partyround/ui/dialog";
+  import { Sparkles } from "@lucide/svelte";
   import { Row, RowList } from "@partyround/ui/row";
   import { SegmentedControl } from "@partyround/ui/segmented-control";
   import { toast } from "@partyround/ui/toast";
@@ -13,6 +14,7 @@
   import { causeMessage } from "$lib/core";
   import { gameCatalog } from "$lib/modules/game-catalog";
   import * as m from "$lib/paraglide/messages";
+  import NewQuizSheet from "./new-quiz-sheet.svelte";
 
   type Props = { room: Room };
 
@@ -22,6 +24,7 @@
   const startSession = useAtomAction(startSessionAtom);
 
   let open = $state(false);
+  let newQuizOpen = $state(false);
   // svelte-ignore state_referenced_locally
   let gameId = $state<GameModeId>(room.mode);
   let packId = $state<string | null>(null);
@@ -36,6 +39,12 @@
   function chooseMode(next: string) {
     gameId = next as GameModeId;
     packId = null;
+  }
+
+  // A new quiz is made in the room, in the AI sheet, which takes this sheet's place.
+  function makeNewQuiz() {
+    open = false;
+    newQuizOpen = true;
   }
 
   // The next game starts in this room: the same code, players and TV; only the game changes.
@@ -81,9 +90,12 @@
           />
           <RowList label={m.next_game_packs()}>
             {#if gameId === "quiz"}
-              <Row title={m.next_game_new_quiz()} href="/app/library/new?game=quiz">
-                {#snippet leading()}<Mark name="quiz" size="var(--space-10)" />{/snippet}
-              </Row>
+              <li class="next-game__pack">
+                <button type="button" class="next-game__choice" onclick={makeNewQuiz}>
+                  <span class="next-game__icon"><Sparkles aria-hidden="true" /></span>
+                  <span class="next-game__title">{m.next_game_new_quiz()}</span>
+                </button>
+              </li>
             {/if}
             {#each list as pack (pack.id)}
               <li class="next-game__pack">
@@ -109,6 +121,7 @@
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
+<NewQuizSheet {room} bind:open={newQuizOpen} withTrigger={false} />
 
 <style>
   /* The sheet's one decision spans its foot at the docked bar's button height. */
@@ -135,6 +148,21 @@
     padding: 0 var(--space-3);
     border-radius: var(--row-radius);
     cursor: pointer;
+  }
+
+  button.next-game__choice {
+    width: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  .next-game__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--space-9);
+    height: var(--space-9);
   }
 
   .next-game__choice.is-on {

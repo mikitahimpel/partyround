@@ -8,6 +8,7 @@
     generateQuizAtom,
     loadPackAtom,
     roomAtom,
+    startSessionAtom,
   } from "@partyround/client-session";
   import type { QuizQuestion, Room } from "@partyround/schema";
   import { Button } from "@partyround/ui/button";
@@ -21,9 +22,14 @@
   import { quizTopicsFor } from "./new-quiz-topics";
   import { packQuestionOf } from "./new-quiz";
 
-  type Props = { room: Room };
+  type Props = {
+    room: Room;
+    open?: boolean;
+    /** Off when another control opens the sheet (the Next game sheet's New quiz row). */
+    withTrigger?: boolean;
+  };
 
-  let { room }: Props = $props();
+  let { room, open = $bindable(false), withTrigger = true }: Props = $props();
 
   // The server makes 3–30 questions; a dozen is a good round for a party.
   const MIN_QUESTIONS = 3;
@@ -40,11 +46,11 @@
   const generate = useAtomAction(generateQuizAtom);
   const createPack = useAtomAction(createPackAtom);
   const loadPack = useAtomAction(loadPackAtom);
+  const startSession = useAtomAction(startSessionAtom);
 
   const locale = getLocale();
   const topics = quizTopicsFor(locale);
 
-  let open = $state(false);
   // The first theme is chosen when the sheet opens, so its main action is ready at once.
   let topic = $state(topics[0] ?? "");
   let difficulty = $state<Difficulty>("medium");
@@ -111,13 +117,21 @@
     return exit.value;
   }
 
+  // A quiz room loads the pack; a room playing another game starts a quiz as its next game.
+  async function putInRoom(packId: string) {
+    const round = { gameId: "quiz" as const, settings: { topicGrid: false } };
+    const params = { code: room.code };
+    if (room.mode === "quiz") {
+      return (await loadPack.trigger({ params, payload: { packId, round } })).pipe(Exit.asVoid);
+    }
+    const payload = { gameId: "quiz" as const, packId, round };
+    return (await startSession.trigger({ params, payload })).pipe(Exit.asVoid);
+  }
+
   async function play() {
     const pack = await savePack();
     if (!pack) return;
-    const exit = await loadPack.trigger({
-      params: { code: room.code },
-      payload: { packId: pack.id, round: { gameId: "quiz", settings: { topicGrid: false } } },
-    });
+    const exit = await putInRoom(pack.id);
     if (Exit.isFailure(exit)) {
       toast.error(causeMessage(exit.cause, m.library_request_failed()));
       return;
@@ -143,13 +157,15 @@
 </script>
 
 <Dialog.Root bind:open onOpenChange={(next) => (next ? null : (questions = null))}>
-  <Dialog.Trigger>
-    {#snippet child({ props })}
-      <Button {...props} variant="outline">
-        <Sparkles aria-hidden="true" />{m.room_new_quiz_open()}
-      </Button>
-    {/snippet}
-  </Dialog.Trigger>
+  {#if withTrigger}
+    <Dialog.Trigger>
+      {#snippet child({ props })}
+        <Button {...props} variant="outline">
+          <Sparkles aria-hidden="true" />{m.room_new_quiz_open()}
+        </Button>
+      {/snippet}
+    </Dialog.Trigger>
+  {/if}
   <Dialog.Content size="md" closeLabel={m.ui_close()}>
     {#if questions}
       <Dialog.Header>
