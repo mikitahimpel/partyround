@@ -18,6 +18,9 @@ export const room = sqliteTable("room", {
   coverImageUrl: text("cover_image_url"),
   settings: text("settings", { mode: "json" }),
   plan: text("plan", { mode: "json" }),
+  // The game being played or last played here, a row of `room_session`. `mode` keeps naming
+  // that game for clients that read only the room.
+  currentSessionId: text("current_session_id"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });

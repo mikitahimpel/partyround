@@ -1,12 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { Effect, Layer } from "effect";
 import { RoomService } from "@partyround/server-room-contract";
+import { fakeSessionService } from "@partyround/server-room-contract/testing";
 import { RoomServiceLive } from "./room-service";
 import { RoomRepository } from "./room-repository";
 
+// The room repository over these rooms, with the room's sessions kept in memory.
 const makeRoomRepoLayer = (initialRooms: any[] = []) => {
   const rooms = [...initialRooms];
-  return Layer.sync(RoomRepository, () => ({
+  const repository = Layer.sync(RoomRepository, () => ({
     insert: (values: any) => {
       rooms.push(values);
       return Effect.succeed(values as any);
@@ -21,6 +23,7 @@ const makeRoomRepoLayer = (initialRooms: any[] = []) => {
       return Effect.succeed(rooms[idx] as any);
     },
   }));
+  return Layer.mergeAll(repository, fakeSessionService());
 };
 
 describe("RoomService", () => {
