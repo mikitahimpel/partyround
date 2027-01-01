@@ -154,21 +154,53 @@ describe("board round", () => {
   it("ends the round when its board is empty, then plays the next pack round", () => {
     let state = withTeams(true);
     for (const id of ["film-100", "film-200", "music-100", "music-200"]) {
-      state = play(state, HOST, pick(id));
+      if (state._tag === "Choosing") state = play(state, HOST, pick(id));
       state = play(play(play(state, HOST, right(id)), "fay", right(id)), HOST, NEXT);
     }
     expect(state).toMatchObject({ _tag: "RoundOver", round: 1 });
     const next = play(state, HOST, { _tag: "NextRound" });
-    expect(next).toMatchObject({ _tag: "Choosing", round: 2, board: { chooser: "owls" } });
+    expect(next).toMatchObject({ _tag: "Answering", round: 2, board: { chooser: "owls" } });
     const wrong: QuizAction = {
       _tag: "SubmitAnswer",
       questionId: "final",
       selectedOptionIds: ["b"],
     };
-    const opened = play(play(next, "oleg", pick("final")), HOST, right("final"));
+    const opened = play(next, HOST, right("final"));
     const final = play(play(opened, "fyo", wrong), HOST, NEXT);
     expect(final).toMatchObject({ _tag: "RoundOver", round: 2 });
     expect(play(final, HOST, { _tag: "NextRound" })).toMatchObject({ _tag: "Planning", round: 3 });
+  });
+
+  it("opens the last cell of the board by itself, for the side on turn", () => {
+    let state = withTeams(true);
+    for (const id of ["film-100", "film-200", "music-100"]) {
+      state = play(state, HOST, pick(id));
+      state = play(play(play(state, HOST, right(id)), "fay", right(id)), HOST, NEXT);
+    }
+    expect(state).toMatchObject({
+      _tag: "Answering",
+      index: 3,
+      board: { chooser: "foxes", played: ["film-100", "film-200", "music-100", "music-200"] },
+    });
+  });
+
+  it("reports the forced pick as a picked cell", () => {
+    let state = withTeams(true);
+    for (const id of ["film-100", "film-200"]) {
+      state = play(state, HOST, pick(id));
+      state = play(play(play(state, HOST, right(id)), "fay", right(id)), HOST, NEXT);
+    }
+    state = play(state, HOST, pick("music-100"));
+    state = play(play(state, HOST, right("music-100")), "fay", right("music-100"));
+    const closed = run(state, HOST, NEXT);
+    expect(closed.events).toEqual([
+      { _tag: "CellPicked", questionId: "music-200", chooser: "foxes" },
+    ]);
+  });
+
+  it("opens a one-question board at once", () => {
+    const state = withTeams(true, BOARD.slice(4));
+    expect(state).toMatchObject({ _tag: "Answering", board: { played: ["final"] } });
   });
 
   it("takes turns player by player without teams", () => {

@@ -80,17 +80,14 @@ const checkBoardOnEveryPhone = (seats: ReadonlyArray<QuizSeat>, chooser: QuizSea
     }
   });
 
-/** The chooser opens a cell, the given players answer, and the question closes. */
-const playCell = (
+/** An open cell reaches every phone and the TV, the given players answer, and it closes. */
+const answerCell = (
   table: GridTable,
   seats: ReadonlyArray<QuizSeat>,
   questionId: string,
   answers: ReadonlyArray<readonly [QuizSeat, boolean]>,
 ) =>
   Effect.gen(function* () {
-    const chooser = yield* chooserOf(table, seats);
-    yield* checkBoardOnEveryPhone(seats, chooser);
-    yield* chooser.play({ _tag: "PickCell", questionId });
     for (const seat of seats) {
       yield* seat.until(`cell ${questionId} open`, phaseIs("Answering", questionId));
     }
@@ -102,7 +99,35 @@ const playCell = (
       yield* seat.until(`cell ${questionId} closed`, phaseIs("Revealed", questionId));
     }
     yield* table.host.play({ _tag: "NextQuestion" });
+  });
+
+/** The chooser opens a cell, the given players answer, and the question closes. */
+const playCell = (
+  table: GridTable,
+  seats: ReadonlyArray<QuizSeat>,
+  questionId: string,
+  answers: ReadonlyArray<readonly [QuizSeat, boolean]>,
+) =>
+  Effect.gen(function* () {
+    const chooser = yield* chooserOf(table, seats);
+    yield* checkBoardOnEveryPhone(seats, chooser);
+    yield* chooser.play({ _tag: "PickCell", questionId });
+    yield* answerCell(table, seats, questionId, answers);
     return chooser;
+  });
+
+/** The side on turn once the last cell opened by itself, as the host's phone shows it. */
+const openedFor = (table: GridTable, seats: ReadonlyArray<QuizSeat>, questionId: string) =>
+  Effect.gen(function* () {
+    const room = yield* table.host.until(
+      `cell ${questionId} open`,
+      phaseIs("Answering", questionId),
+    );
+    const view = viewOf(room);
+    const chooser = view?._tag === "Answering" ? (view.board?.chooser ?? "") : "";
+    const seat = seats.find((candidate) => candidate.key.playerId === chooser);
+    if (seat === undefined) return yield* failWith(`nobody at the table is chooser ${chooser}`);
+    return seat;
   });
 
 const award = (scores: Map<QuizSeat, number>, seat: QuizSeat, points: number) =>
@@ -110,7 +135,8 @@ const award = (scores: Map<QuizSeat, number>, seat: QuizSeat, points: number) =>
 
 /**
  * «Сетка тем»: a host and two guests play a 2×2 topic grid started from a game night, taking
- * turns to pick; the last cell closes on its clock with two players silent.
+ * turns to pick; the last cell opens without a pick and closes on its clock with two players
+ * silent.
  */
 export const playQuizGrid = (host: Account) =>
   Effect.gen(function* () {
@@ -144,9 +170,11 @@ export const playQuizGrid = (host: Account) =>
     for (const seat of seats) award(scores, seat, seat === c3 ? 200 : 200 * OFF_TURN_SHARE);
     yield* check(new Set([c1, c2, c3]).size === seats.length, "every side should pick in turn");
 
-    // The pick comes round again; only the chooser answers and the clock closes the cell.
-    const c4 = yield* playCell(table, seats, "food-200", [[c1, true]]);
-    yield* check(c4 === c1, `${c4.name} picked the fourth cell, expected ${c1.name}`);
+    // The last cell is no choice: it opens by itself on the first side's turn. Only that side
+    // answers and the clock closes the cell.
+    const c4 = yield* openedFor(table, seats, "food-200");
+    yield* check(c4 === c1, `the fourth cell opened for ${c4.name}, expected ${c1.name}`);
+    yield* answerCell(table, seats, "food-200", [[c1, true]]);
     award(scores, c1, 200);
 
     for (const seat of seats) yield* seat.until("the round's end", phaseIs("RoundOver"));
