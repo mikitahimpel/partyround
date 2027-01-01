@@ -36,8 +36,10 @@ export const roomSocketUrl = (config: SessionConfigShape, key: RoomKey): string 
   ]);
 
 // Browsers cannot set headers on a WebSocket handshake, so the token rides in the query string.
+// A display without an id watches the room by its code alone: the room sends it the TV's
+// public view, read only.
 export const displaySocketUrl = (config: SessionConfigShape, key: DisplayKey): string =>
   socketUrl(config, `/ws/room/${encodeURIComponent(key.roomCode)}/display`, [
-    ["displayId", key.displayId],
-    ["token", key.token],
+    ["displayId", key.displayId || null],
+    ["token", key.token || null],
   ]);

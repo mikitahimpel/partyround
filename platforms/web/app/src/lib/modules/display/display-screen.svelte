@@ -43,24 +43,31 @@
     beat: number | null;
     /** The host's room to pair with on its own, when the host opened this tab from it. */
     pairRoom: string | null;
+    /** A room shown by its code alone, read only, with no pairing. */
+    watchRoom: string | null;
     onSelfPaired: () => void;
     /** Where the pairing screen's demo link and the demo's way out lead. */
     demoUrl: string;
     liveUrl: string;
   };
-  let { origin, mode, beat, pairRoom, onSelfPaired, demoUrl, liveUrl }: Props = $props();
+  let { origin, mode, beat, pairRoom, watchRoom, onSelfPaired, demoUrl, liveUrl }: Props =
+    $props();
 
   const registry = getAtomRegistry();
   const looks = statusLooksFor(browserSurface, getLocale());
   // The API's address is fixed for the page's life, so the stages read pictures from it once.
   setPictures(picturesFor(registry.get(sessionConfigAtom)));
-  const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin)));
+  const liveScreenAtom = $derived(makeLiveScreenAtom(linksOf(origin), watchRoom));
   const screenAtom = $derived(mode._tag === "Demo" ? demoScreenAtom : liveScreenAtom);
   const playing = $derived(fromAtom(screenAtom, registry));
   // The demo never pairs, so it never reads the pairing the host's remote depends on.
   const noRemoteAtom = Atom.make<HostRemote | null>(null);
   const remote = $derived(
-    fromAtom(mode._tag === "Demo" || beat !== null ? noRemoteAtom : hostRemoteAtom, registry),
+    // A room watched by its code has no host rights on this screen.
+    fromAtom(
+      mode._tag === "Demo" || beat !== null || watchRoom !== null ? noRemoteAtom : hostRemoteAtom,
+      registry,
+    ),
   );
 
   // The host's steps from this display: the bar under the stage and the board's cells.
@@ -107,9 +114,14 @@
     };
   });
 
-  const exit = $derived(
-    mode._tag === "Demo" ? { href: liveUrl, label: m.display_demo_exit() } : undefined,
-  );
+  const exitOf = () => {
+    if (mode._tag === "Demo") return { href: liveUrl, label: m.display_demo_exit({}, { locale }) };
+    if (watchRoom !== null) {
+      return { href: liveUrl, label: m.display_room_code_exit({}, { locale }) };
+    }
+    return undefined;
+  };
+  const exit = $derived(exitOf());
 </script>
 
 {#if !showOnPhone}
@@ -131,6 +143,8 @@
       {now}
       {looks}
       demoUrl={mode._tag === "Demo" ? null : demoUrl}
+      {liveUrl}
+      {watchRoom}
       remote={remote.current}
     />
   </DisplayCanvas>
