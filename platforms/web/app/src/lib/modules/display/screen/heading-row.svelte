@@ -34,6 +34,17 @@
   // A title given lines fits them by shrinking, as the TV's does natively: measured here, it
   // takes the largest size whose lines hold it and whose longest word fits whole, down to 48.
   let titleWidth = $state(0);
+  // The title box's width, kept current as the stage resizes. Where there is no ResizeObserver
+  // (a test's DOM) it is read once, which is all a still screen needs.
+  const measureTitle = (node: HTMLElement) => {
+    titleWidth = node.clientWidth;
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      titleWidth = node.clientWidth;
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  };
   const titleFit = $derived(
     heading.lines === undefined
       ? { fontSize: stageType[heading.scale].fontSize, lines: undefined }
@@ -83,13 +94,13 @@
     {/if}
   {/if}
   {#if heading.detail === undefined}
-    <div class="title" bind:clientWidth={titleWidth}>
+    <div class="title" {@attach measureTitle}>
       <StageText role={heading.scale} lines={titleFit.lines} style={titleStyle}>
         {heading.title}
       </StageText>
     </div>
   {:else}
-    <div class="copy" bind:clientWidth={titleWidth}>
+    <div class="copy" {@attach measureTitle}>
       <StageText role={heading.scale} lines={titleFit.lines} style={titleStyle}>
         {heading.title}
       </StageText>
