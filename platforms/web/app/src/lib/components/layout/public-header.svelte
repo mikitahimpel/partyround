@@ -68,43 +68,38 @@
 </header>
 
 <style>
-  /* One height in every state: nothing about its box changes on scroll, and the solid page
-     colour stands behind it. A translucent bar showed the hero title through the buttons on
-     iPhone (Telegram's in-app browser often draws no backdrop blur), and animating the material
-     made it jump while the browser's toolbar collapsed. */
+  /* Fixed to the window's top, the safe area inside its own solid box, one height in every
+     state. A sticky bar jumped and left a strip of page showing above it in iPhone web views
+     (Telegram's in-app browser) whenever the view resized as its toolbars collapsed; a fixed
+     one is laid out against the window, not the scrolling page. PublicStage keeps the page
+     clear of it. */
   .public-header {
-    position: sticky;
-    top: var(--safe-top);
-    z-index: 40;
-    background: var(--color-background);
-  }
-
-  /* The strip above it, under the status bar when the page runs edge to edge, is the same
-     colour, so content scrolling up never shows there either. */
-  .public-header::before {
-    position: absolute;
+    position: fixed;
+    top: 0;
     right: 0;
-    bottom: 100%;
     left: 0;
-    height: var(--safe-top);
+    z-index: 40;
+    padding-top: var(--safe-top);
     background: var(--color-background);
-    content: "";
   }
 
-  /* Only the shadow follows the scroll: it paints below the bar and moves nothing. */
-  @supports (animation-timeline: scroll()) {
-    .public-header {
-      animation: public-header-scrolled linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 var(--space-6);
-    }
-
-    @keyframes public-header-scrolled {
-      from {
-        box-shadow: none;
+  /* With a mouse, a shadow follows the first pixels of scroll; it paints below the bar and
+     moves nothing. A phone gets no scroll-driven animation on its bar at all. */
+  @media (hover: hover) and (pointer: fine) {
+    @supports (animation-timeline: scroll()) {
+      .public-header {
+        animation: public-header-scrolled linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 var(--space-6);
       }
-      to {
-        box-shadow: var(--chrome-shadow);
+
+      @keyframes public-header-scrolled {
+        from {
+          box-shadow: none;
+        }
+        to {
+          box-shadow: var(--chrome-shadow);
+        }
       }
     }
   }

@@ -98,6 +98,7 @@
   /* The app's bar height, as the /app layout sets it, for the room's band to dock under. */
   .preview-shell.has-app-bar {
     --app-header-height: calc(var(--space-14) + var(--safe-top));
+    padding-top: var(--app-header-height);
   }
 
   .preview-shell {

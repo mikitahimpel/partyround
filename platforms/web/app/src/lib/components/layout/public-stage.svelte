@@ -33,13 +33,16 @@
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    /* The header sticks at the safe-area inset; starting the page there too keeps it from
-       covering the top of the page at rest and from shifting once scrolling starts. Its own
-       strip fills the inset above it. */
-    padding-top: var(--safe-top);
+    /* The header is fixed over the page's top: its bar and the safe area above it. */
+    padding-top: calc(var(--public-header-height) + var(--safe-top));
     overflow-x: clip;
     color: var(--color-foreground);
     background: var(--color-background);
+  }
+
+  /* A jump to an anchor stops below the fixed header, not under it. */
+  :global(html:has(.public-stage)) {
+    scroll-padding-top: calc(var(--space-14) + var(--safe-top));
   }
 
   .public-stage__main {
