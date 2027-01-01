@@ -9,12 +9,15 @@
     onSubmit: (value: string) => void;
     placeholder?: string;
     disabled?: boolean;
+    /** The field's own send button; off where the step bar below sends the answer. */
+    withButton?: boolean;
   };
   let {
     value = $bindable(""),
     onSubmit,
     placeholder = m.game_quiz_text_input_placeholder(),
     disabled = false,
+    withButton = true,
   }: Props = $props();
 </script>
 
@@ -36,14 +39,16 @@
     autocomplete="off"
     class="quiz-text-answer__input"
   />
-  <Button
-    type="submit"
-    size="lg"
-    disabled={disabled || !value.trim()}
-    class="quiz-text-answer__submit"
-  >
-    {m.game_quiz_text_input_submit()}
-  </Button>
+  {#if withButton}
+    <Button
+      type="submit"
+      size="lg"
+      disabled={disabled || !value.trim()}
+      class="quiz-text-answer__submit"
+    >
+      {m.game_quiz_text_input_submit()}
+    </Button>
+  {/if}
 </form>
 
 <style>

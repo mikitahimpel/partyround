@@ -51,14 +51,28 @@
     submittedAnswer?.selectedOptionIds?.[0] ?? selectedOption,
   );
   const displaySelectedOptions = $derived(submittedAnswer?.selectedOptionIds ?? selectedOptions);
-  const progressLabel = $derived(
-    m.game_quiz_playing_progress_value({ answered: answeredCount, total: totalPlayers }),
+  // The picked answer as the player reads it: the option's label, several joined, or the typed text.
+  const answerLabel = $derived.by(() => {
+    if (!currentQuestion) return undefined;
+    if (currentQuestion.controlType === "text-input") {
+      return (submittedAnswer?.textAnswer ?? textAnswer).trim() || undefined;
+    }
+    const ids =
+      currentQuestion.controlType === "multi-select"
+        ? displaySelectedOptions
+        : [displaySelectedOption].filter((id) => id !== null);
+    const labels = currentQuestion.options
+      .filter((option) => ids.includes(option.id))
+      .map((option) => option.label.trim());
+    return labels.length > 0 ? labels.join(", ") : undefined;
+  });
+  const waitingCount = $derived(Math.max(0, totalPlayers - answeredCount));
+  // Several picked answers are counted rather than named.
+  const answerCount = $derived(
+    currentQuestion?.controlType === "multi-select" ? displaySelectedOptions.length : 1,
   );
   const hasAnswer = $derived(answerPresent());
   const isTyped = $derived(currentQuestion?.controlType === "text-input");
-  const submitHint = $derived(
-    hasAnswer ? m.game_quiz_playing_submit_ready_hint() : m.game_quiz_playing_progress_waiting(),
-  );
   const doneTitle = $derived(
     answeredBy === undefined ? undefined : m.game_quiz_team_answered({ name: answeredBy }),
   );
@@ -107,10 +121,11 @@
   <SubmitBar
     submitted={isSubmitted}
     {doneTitle}
-    hint={submitHint}
-    {progressLabel}
+    {answerLabel}
+    {answerCount}
+    {waitingCount}
     canSubmit={hasAnswer}
-    onSubmit={submitChoice}
+    onSubmit={isTyped ? submitTextInput : submitChoice}
   />
 {/snippet}
 
@@ -123,7 +138,6 @@
     difficulty={currentQuestion.difficulty}
     points={currentQuestion.points}
     image={currentQuestion.image}
-    footer={isTyped && !isSubmitted ? undefined : submitFooter}
   >
     {#snippet status()}
       <AnswerProgress answered={answeredCount} total={totalPlayers} />
@@ -148,10 +162,13 @@
         bind:value={textAnswer}
         onSubmit={submitTextInput}
         disabled={isSubmitted}
+        withButton={false}
       />
     {/if}
 
   </QuestionCard>
+  <!-- Every answer sends from the step bar; a typed one also sends on Enter. -->
+  {@render submitFooter()}
 {:else}
   <LoadingState>{m.game_quiz_playing_waiting_questions()}</LoadingState>
 {/if}

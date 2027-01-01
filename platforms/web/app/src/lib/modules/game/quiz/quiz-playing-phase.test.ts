@@ -37,17 +37,18 @@ describe("QuizPlayingPhase", () => {
     const submit = screen.getByRole("button", { name: "Submit answer" });
 
     expect(submit).toHaveProperty("disabled", true);
-    expect(screen.getAllByText("Waiting for your answer").length).toBeGreaterThan(0);
+    expect(screen.getByText("Pick an answer to send")).toBeTruthy();
   });
 
   test("enables submit after selection and shows submitted state after click", async () => {
     const onSubmitAnswer = renderPhase();
 
     await fireEvent.click(screen.getByRole("radio", { name: /4/ }));
-    const submit = screen.getByRole("button", { name: "Submit answer" });
+    // The button names the picked answer; the pick hint is gone.
+    const submit = screen.getByRole("button", { name: "Send “4”" });
 
     expect(submit).toHaveProperty("disabled", false);
-    expect(screen.getByText("Ready to lock in your answer.")).toBeTruthy();
+    expect(screen.queryByText("Pick an answer to send")).toBeNull();
 
     await fireEvent.click(submit);
 
@@ -55,8 +56,9 @@ describe("QuizPlayingPhase", () => {
       questionId: "q1",
       selectedOptionIds: ["b"],
     });
-    expect(screen.queryByRole("button", { name: "Submit answer" })).toBeNull();
-    expect(screen.getAllByText("Answer submitted").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Send “4”" })).toBeNull();
+    expect(screen.getByText("Answer “4” sent")).toBeTruthy();
+    expect(screen.getByText("Waiting for 2 more players")).toBeTruthy();
     expect(screen.getByRole("radio", { name: /4/ })).toHaveProperty("disabled", true);
   });
 
@@ -79,5 +81,6 @@ describe("QuizPlayingPhase", () => {
 
     expect(screen.queryByRole("button", { name: "Submit answer" })).toBeNull();
     expect(screen.getAllByText("Answer submitted").length).toBeGreaterThan(0);
+    expect(screen.getByText("Waiting for 1 more player")).toBeTruthy();
   });
 });

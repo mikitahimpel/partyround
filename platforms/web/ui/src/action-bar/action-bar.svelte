@@ -164,6 +164,10 @@
         var(--action-bar-padding) + var(--action-bar-inset) + env(safe-area-inset-bottom, 0px)
       );
       border-radius: var(--action-bar-radius) var(--action-bar-radius) 0 0;
+      /* Its own material, not the page's: a raised surface, lit along its top edge, casting
+         its shadow up over the content, so the step in it reads as live in both themes. */
+      background: var(--color-surface-raised);
+      box-shadow: var(--shadow-dock);
     }
     /* The status sits on the first line, under the rounded top corners: it keeps the curve's
        radius from the side, while the buttons below line up with the cards. */
@@ -175,6 +179,11 @@
     }
     .action-bar__primary > :global(*) {
       flex: 1;
+    }
+    /* Every button of a docked bar is the main step's height: neighbours share one height. */
+    /* Any .btn, whatever data-slot a library gives it (a menu's trigger says its own). */
+    .action-bar-slot > .action-bar :global(.btn) {
+      --btn-height: var(--control-height-xl);
     }
     /* Two or more quieter buttons (Delete, Save) share a row of their own in equal parts, and
        the main step takes the full row under them: one bar of two even rows, not buttons at

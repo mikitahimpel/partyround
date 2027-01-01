@@ -406,6 +406,42 @@
   "game_quiz_planning_attendee_title": "The host is building the quiz.",
   "game_quiz_planning_attendee_copy": "Generating questions can take a few seconds. Stay on this screen — the game will start automatically once the host kicks off the round.",
   "game_quiz_playing_submit_answer": "Submit answer",
+  "game_quiz_submit_pick": "Pick an answer to send",
+  "game_quiz_submit_send": "Send",
+  "game_quiz_quote_open": "“",
+  "game_quiz_quote_close": "”",
+  "game_quiz_submitted_named": "Answer “{answer}” sent",
+  "game_quiz_everyone_answered": "Everyone has answered",
+  "game_quiz_submit_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Send {count} answer",
+        "countPlural=*": "Send {count} answers"
+      }
+    }
+  ],
+  "game_quiz_submitted_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} answer sent",
+        "countPlural=*": "{count} answers sent"
+      }
+    }
+  ],
+  "game_quiz_waiting_more": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Waiting for {count} more player",
+        "countPlural=*": "Waiting for {count} more players"
+      }
+    }
+  ],
   "game_quiz_playing_progress_submitted": "Answer submitted",
   "game_quiz_playing_progress_waiting": "Waiting for your answer",
   "game_quiz_playing_submit_ready_hint": "Ready to lock in your answer.",
