@@ -11,6 +11,8 @@ export type QuizDraftRequest = {
   readonly locale: string;
   /** The room the quiz is for, whose games count as played as well as the owner's. */
   readonly roomId?: string | undefined;
+  /** False when the caller shows no cover, so none is drawn (it costs time and an image). */
+  readonly cover?: boolean | undefined;
 };
 
 export type QuizDraft = {
