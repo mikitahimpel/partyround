@@ -16,6 +16,7 @@ export * from "./atoms/account-atoms";
 export * from "./atoms/connected-apps-atoms";
 export * from "./atoms/room-session-atoms";
 export * from "./atoms/room-sessions";
+export * from "./atoms/room-game-atoms";
 export * from "./atoms/session-config";
 export * from "./atoms/session-runtime";
 export * from "./socket/link-input";

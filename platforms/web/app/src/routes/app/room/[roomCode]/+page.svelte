@@ -38,7 +38,7 @@
 {#if room && roomKey}
   {#if !inLobby}<RoomHostTools {room} {roomKey} {isHost} />{/if}
   {#key roomKey}
-    <RoomGameSwitch {room} {roomKey} />
+    <RoomGameSwitch {roomKey} />
     {#if room.mode === "quiz"}
       <QuizRoom {roomKey} maxPlayers={room.maxPlayers} teamMode={room.settings.teamMode ?? "ffa"} />
     {:else if room.mode === "who-am-i"}
