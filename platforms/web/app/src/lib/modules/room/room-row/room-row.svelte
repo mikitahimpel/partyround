@@ -1,7 +1,6 @@
 <script lang="ts" module>
   import type { BadgeVariant } from "@partyround/ui/badge";
   import type { Room } from "@partyround/schema";
-  import { boardName } from "$lib/modules/game/board/name";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
 
@@ -32,11 +31,11 @@
     return m.room_row_status_ended_on({ date: formatted });
   }
 
-  const MODE_LABEL = {
-    "who-am-i": m.room_layout_mode_whoami,
-    quiz: m.room_layout_mode_quiz,
-    board: boardName,
-  } as const satisfies Record<Room["mode"], () => string>;
+  // A room is a place, not a game: its row says how many games it has played, never which.
+  function gamesLabel(room: Room): string {
+    const played = room.gamesPlayed ?? 0;
+    return played === 0 ? m.room_row_no_games() : m.room_row_games_played({ count: played });
+  }
 
   function isClosed(status: Room["status"]) {
     return status === "completed" || status === "archived";
@@ -59,9 +58,8 @@
   let { room }: Props = $props();
 
   const closed = $derived(isClosed(room.status));
-  // A room whose last game ended is still there: its host can open it and play again. Only a
-  // room put away in the archive stops being a link.
-  const enterable = $derived(room.status !== "archived");
+  // An ended room opens on its evening's summary; any other on the room itself.
+  const href = $derived(closed ? `/app/room/${room.code}/summary` : `/app/room/${room.code}`);
   const badge = $derived(STATUS_BADGE[room.status]);
   const label = $derived(statusLabel(room));
   const actionLabel = $derived(room.status === "active" ? m.room_row_rejoin() : m.room_row_open());
@@ -70,26 +68,22 @@
 <!-- A saved room: a link while it can be entered, a dimmed line once it has ended. -->
 <Row
   title={room.name}
-  href={enterable ? `/app/room/${room.code}` : undefined}
+  {href}
   muted={closed}
 >
-  {#snippet leading()}<Mark name={room.mode} size="var(--space-10)" muted={closed} />{/snippet}
+  {#snippet leading()}<Mark name="partyround" size="var(--space-10)" muted={closed} />{/snippet}
   {#snippet detail()}
     <span class="room-row__code">{room.code}</span>
     <span class="room-row__sep" aria-hidden="true">·</span>
-    <span>{MODE_LABEL[room.mode]()}</span>
-    <span class="room-row__sep" aria-hidden="true">·</span>
-    <span>{m.room_row_seats({ count: room.maxPlayers })}</span>
+    <span>{gamesLabel(room)}</span>
     <span class="room-row__status room-row__status--below">{@render status()}</span>
   {/snippet}
   {#snippet trailing()}
     <span class="room-row__status room-row__status--beside">{@render status()}</span>
-    {#if enterable}
-      <span class="room-row__action">
-        <span class="room-row__action-label">{actionLabel}</span>
-        <ChevronRight aria-hidden="true" />
-      </span>
-    {/if}
+    <span class="room-row__action">
+      <span class="room-row__action-label">{actionLabel}</span>
+      <ChevronRight aria-hidden="true" />
+    </span>
   {/snippet}
 </Row>
 

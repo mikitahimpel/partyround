@@ -14,7 +14,7 @@
     roomAtom,
     roomViewAtom,
   } from "@partyround/client-session";
-  import type { GameModeId } from "@partyround/schema";
+  import { hasGameChosen, type GameModeId, type Room } from "@partyround/schema";
   import {
     RoomFrame,
     RoomLoadError,
@@ -110,17 +110,30 @@
   // The room's sheet, from ⋯ or a tap on the room's name.
   let menuOpen = $state(false);
 
-  const meta = $derived(
-    room && !inLobby
-      ? [modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]
-      : [modeLabel],
-  );
+  // The bar speaks for the room, not for one of its games: where the room stands, and the game
+  // on its table only as part of that.
+  const roomStatus = $derived(roomStatusLabel(room, knownPhase, modeLabel));
+  const meta = $derived([roomStatus]);
+  const ended = $derived(room !== null && isRoomOver(room));
 
   function signalLabel(value: RoomSignal) {
     if (value === "live") return m.room_layout_signal_live();
     if (value === "reconnecting") return m.room_layout_reconnecting();
     if (value === "offline") return m.room_layout_signal_offline();
     return m.room_layout_signal_syncing();
+  }
+
+  function isRoomOver(current: Room) {
+    return current.status === "completed" || current.status === "archived";
+  }
+
+  function roomStatusLabel(current: Room | null, phase: string | null, game: string) {
+    if (current === null) return m.room_layout_mode_loading();
+    if (isRoomOver(current)) return m.room_status_over();
+    if (!hasGameChosen(current)) return m.room_status_pick_game();
+    if (phase === "Playing" || phase === "Starting") return m.room_status_playing({ game });
+    if (phase === "Finished") return m.room_status_results({ game });
+    return m.room_status_lobby({ game });
   }
 
   function roomModeLabel(mode: GameModeId | undefined) {
@@ -133,7 +146,7 @@
 
 <RoomFrame
   name={room?.name ?? roomCode}
-  mark={room?.mode}
+  mark="partyround"
   markPending={room === null}
   stage={inLobby}
   night={room?.plan !== undefined}
@@ -175,8 +188,9 @@
   <RoomMenuSheet
     bind:open={menuOpen}
     name={room.name}
-    meta={[modeLabel, roomCapacityLabel(room.mode, room.maxPlayers)]}
+    meta={[roomStatus, roomCapacityLabel(room.mode, room.maxPlayers)]}
     leaveHref={backHref}
+    summaryHref={ended ? `/app/room/${room.code}/summary` : undefined}
   >
     {#if isOwner && !inLobby && roomKey}
       {#key `${room.mode}:${roomKey.roomCode}`}

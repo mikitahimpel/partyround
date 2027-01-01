@@ -7,19 +7,12 @@ vi.mock("$app/navigation", () => ({
 }));
 
 describe("RoomCreateForm", () => {
-  test("renders game mode buttons", () => {
+  test("asks only how many the room holds, never for a game", () => {
     render(RoomCreateFormWrapper);
 
-    expect(screen.getByText("Who Am I")).toBeTruthy();
-    expect(screen.getByText("Quiz")).toBeTruthy();
-    expect(screen.getByText("Board")).toBeTruthy();
-  });
-
-  test("renders mode and seats section heads", () => {
-    render(RoomCreateFormWrapper);
-
-    expect(screen.getByRole("heading", { name: "Mode" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Seats" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Mode" })).toBeNull();
+    expect(screen.queryByText("Who Am I")).toBeNull();
   });
 
   test("renders seat stepper input", () => {

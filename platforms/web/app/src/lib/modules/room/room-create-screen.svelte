@@ -13,25 +13,27 @@
   import { Alert } from "@partyround/ui/alert";
   import { Field } from "@partyround/ui/field";
   import RoomCreateForm from "./room-create-form/room-create-form.svelte";
-  import type { GameModeId, QuizTeamMode } from "@partyround/schema";
+  import type { GameModeId } from "@partyround/schema";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
 
   const DEFAULT_SEATS = 8;
-  const DEFAULT_MODE: GameModeId = "who-am-i";
 
   type Props = {
-    /** From the dashboard's Quick create: the name and game typed there. */
+    /** From the dashboard's Quick create: the name typed there. */
     initialName?: string;
+    /**
+     * A link that starts a room for one game (a game's page, ⌘K): the room opens with it
+     * chosen. Without it the host picks the first game in the room's lobby.
+     */
     initialMode?: GameModeId;
   };
 
-  let { initialName = "", initialMode = DEFAULT_MODE }: Props = $props();
+  let { initialName = "", initialMode }: Props = $props();
 
   let name = $state(untrack(() => initialName));
-  let mode = $state<GameModeId>(untrack(() => initialMode));
+  const firstGame = untrack(() => initialMode);
   let maxPlayers = $state(DEFAULT_SEATS);
-  let teamMode = $state<QuizTeamMode>("ffa");
 
   const registry = getAtomRegistry();
   const createRoom = useAtomAction(createRoomAtom);
@@ -49,12 +51,8 @@
     const exit = await createRoom.trigger({
       payload: {
         name,
-        mode,
-        settings: {
-          maxPlayers,
-          language: getLocale(),
-          ...(mode === "quiz" ? { teamMode } : {}),
-        },
+        ...(firstGame === undefined ? {} : { mode: firstGame }),
+        settings: { maxPlayers, language: getLocale() },
       },
       reactivityKeys: [ROOMS_KEY],
     });
@@ -91,14 +89,7 @@
         {/snippet}
       </Field>
 
-      <RoomCreateForm
-        {mode}
-        {maxPlayers}
-        {teamMode}
-        onModeChange={(next) => (mode = next)}
-        onMaxPlayersChange={(next) => (maxPlayers = next)}
-        onTeamModeChange={(next) => (teamMode = next)}
-      />
+      <RoomCreateForm {maxPlayers} onMaxPlayersChange={(next) => (maxPlayers = next)} />
 
       {#if AsyncResult.isFailure(createRoom.result)}
         <Alert variant="error">{m.room_create_form_submit_error()}</Alert>

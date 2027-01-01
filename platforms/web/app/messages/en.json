@@ -330,6 +330,24 @@
       }
     }
   ],
+  "room_row_games_played": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} game played",
+        "countPlural=*": "{count} games played"
+      }
+    }
+  ],
+  "room_row_no_games": "No games yet",
+  "room_status_pick_game": "Lobby · no game yet",
+  "room_status_lobby": "Lobby · {game} next",
+  "room_status_playing": "Playing: {game}",
+  "room_status_results": "{game} · results",
+  "room_status_over": "Night over",
+  "room_create_section_seats_caption_room": "Up to {max} people; each game says how many it takes",
+  "room_menu_summary": "Night results",
   "room_invite_share_title": "Join my game!",
   "room_invite_link_copied_toast": "Invite link copied!",
   "room_invite_copied": "Copied",

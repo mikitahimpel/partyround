@@ -11,6 +11,5 @@ export {
 } from "./room-frame/room-layout";
 export { default as RoomLoadError } from "./room-frame/room-load-error.svelte";
 export { default as RoomCreateScreen } from "./room-create-screen.svelte";
-export { createModes, type CreateMode } from "./room-create-form/create-modes";
 export { roomCapacityLabel } from "./room-create-form/seat-bounds";
 export { default as RoomMenuSheet } from "./room-frame/room-menu-sheet.svelte";
