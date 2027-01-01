@@ -1,10 +1,11 @@
 import { Data } from "effect";
-import type { BoardModel } from "@partyround/game-board";
+import type { BoardScreenModel } from "$lib/modules/game/board";
 import type { QuizModel } from "@partyround/game-quiz";
 import type { WhoAmIModel } from "@partyround/game-who-am-i";
 import type { QuizTeamMode } from "@partyround/schema";
 import type { RoomSignal } from "$lib/modules/room";
 import * as board from "./board-fixtures";
+import * as hostless from "./board-hostless-fixtures";
 import * as quiz from "./quiz-fixtures";
 import * as whoAmI from "./who-am-i-fixtures";
 
@@ -27,7 +28,7 @@ export type PreviewBody = Data.TaggedEnum<{
     readonly isAdmin: boolean;
     readonly teamMode: QuizTeamMode;
   };
-  Board: { readonly model: BoardModel };
+  Board: { readonly model: BoardScreenModel };
 }>;
 
 export const PreviewBody = Data.taggedEnum<PreviewBody>();
@@ -73,7 +74,7 @@ const quizScreen = (
   }),
 });
 
-const boardScreen = (id: string, title: string, model: BoardModel): PreviewScreen => ({
+const boardScreen = (id: string, title: string, model: BoardScreenModel): PreviewScreen => ({
   id,
   title,
   mode: "Board",
@@ -168,6 +169,40 @@ export const PREVIEW_SCREENS: ReadonlyArray<PreviewScreen> = [
   boardScreen("board-final-answer", "Board: final answer", board.boardFinalAnswer),
   boardScreen("board-final-judging", "Board: host judges the final", board.boardFinalJudging),
   boardScreen("board-finished", "Board: final scores", board.boardFinished),
+  boardScreen("board-hostless-setup", "Board, no host: setup", hostless.boardSetupHostless),
+  boardScreen(
+    "board-hostless-reading",
+    "Board, no host: question read",
+    hostless.boardReadingHostless,
+  ),
+  boardScreen("board-hostless-buzzing", "Board, no host: buzz", hostless.boardBuzzingHostless),
+  boardScreen("board-hostless-typing", "Board, no host: you type", hostless.boardTypingHostless),
+  boardScreen(
+    "board-hostless-typing-other",
+    "Board, no host: another player types",
+    hostless.boardTypingOtherHostless,
+  ),
+  boardScreen(
+    "board-hostless-checking",
+    "Board, no host: checking",
+    hostless.boardCheckingHostless,
+  ),
+  boardScreen("board-hostless-voting", "Board, no host: vote", hostless.boardVotingHostless),
+  boardScreen(
+    "board-hostless-voted",
+    "Board, no host: the table decides",
+    hostless.boardVotedHostless,
+  ),
+  boardScreen(
+    "board-hostless-verdict",
+    "Board, no host: verdict by vote",
+    hostless.boardVerdictHostless,
+  ),
+  boardScreen(
+    "board-hostless-verdict-wrong",
+    "Board, no host: wrong, checked by AI",
+    hostless.boardVerdictWrongHostless,
+  ),
 ];
 
 export const previewScreenById = (id: string): PreviewScreen | undefined =>

@@ -23,7 +23,8 @@
   import { causeMessage } from "$lib/core";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
-  import { barControls, confirmText } from "./host-bar";
+  import { ConfirmDialog, ConfirmPrompt } from "$lib/components/confirm-dialog";
+  import { barControls } from "./host-bar";
 
   type Props = {
     room: Room;
@@ -52,9 +53,17 @@
   );
   let busy = $state(false);
 
-  // The browser's own alert, Cancel included, and a toast for a step that waits or was refused.
+  // The app's confirmation, Cancel included, and a toast for a step that waits or was refused.
+  const prompt = new ConfirmPrompt();
   const dialog: HostDialogShape = {
-    confirm: (confirm) => Effect.sync(() => window.confirm(confirmText(confirm, locale))),
+    confirm: (confirm) =>
+      Effect.promise(() =>
+        prompt.ask({
+          title: confirm.title[locale],
+          message: confirm.message[locale],
+          action: confirm.action[locale],
+        }),
+      ),
     tell: (_title, message) => Effect.sync(() => void toast(message[locale])),
   };
 
@@ -105,6 +114,8 @@
     {/each}
   </div>
 {/if}
+
+<ConfirmDialog {prompt} />
 
 <style>
   /* The menu's trigger is a square capsule, as tall as the header's other controls. */

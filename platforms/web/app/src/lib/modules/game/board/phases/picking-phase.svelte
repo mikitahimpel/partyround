@@ -9,6 +9,7 @@
     type GridTheme,
   } from "@partyround/game-board";
   import { Button } from "@partyround/ui/button";
+  import { ConfirmDialog, ConfirmPrompt } from "$lib/components/confirm-dialog";
   import { haptic, TopicGrid, type TopicGridColumn } from "$lib/modules/game/core";
   import * as m from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
@@ -59,12 +60,19 @@
     onAction(boardActions.pick(picked.cell));
   }
 
-  // The questions left are lost for good, so the host confirms in the system dialog, with the
+  const prompt = new ConfirmPrompt();
+
+  // The questions left are lost for good, so the host confirms in the app's dialog, with the
   // same words the TV remote uses.
-  function endRound() {
+  async function endRound() {
     const ask = endRoundConfirm(unplayedCount(model.grid));
     const locale = getLocale();
-    if (!window.confirm(`${ask.title[locale]}\n${ask.message[locale]}`)) return;
+    const confirmed = await prompt.ask({
+      title: ask.title[locale],
+      message: ask.message[locale],
+      action: ask.action[locale],
+    });
+    if (!confirmed) return;
     haptic("commit");
     onAction(boardActions.endRound());
   }
@@ -87,3 +95,5 @@
     {/if}
   {/snippet}
 </PhaseFrame>
+
+<ConfirmDialog {prompt} />

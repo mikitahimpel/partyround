@@ -13,6 +13,7 @@
   import { DelayedLoading } from "$lib/components/delayed-loading";
   import * as m from "$lib/paraglide/messages";
   import BoardGame from "./board-game.svelte";
+  import { isHostlessAction, type HostlessAction } from "./hostless/model";
 
   type Props = {
     roomKey: RoomKey;
@@ -32,8 +33,10 @@
   // Every avatar in the room wears its seat's colour, unique while there are colours enough.
   providePlayerSeats(() => room?.seats.map((seat) => seat.name) ?? []);
 
-  async function play(action: BoardAction) {
+  async function play(action: BoardAction | HostlessAction) {
     if (gameAction.isRunning) return;
+    // The engine has no game without a host yet, so it never shows the screens that send these.
+    if (isHostlessAction(action)) return;
     const exit = await gameAction.trigger(action);
     if (Exit.isSuccess(exit)) return;
     haptic("failure");
