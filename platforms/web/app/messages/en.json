@@ -348,6 +348,8 @@
   "room_status_over": "Night over",
   "room_create_section_seats_caption_room": "Up to {max} people; each game says how many it takes",
   "room_menu_summary": "Night results",
+  "room_status_game_lobby": "Lobby · {game}",
+  "room_row_first_game_on": "First game on",
   "room_invite_share_title": "Join my game!",
   "room_invite_link_copied_toast": "Invite link copied!",
   "room_invite_copied": "Copied",
