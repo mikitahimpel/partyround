@@ -5,8 +5,8 @@ import { DisplayKey, RoomKey } from "@partyround/client-session";
 import { PartyRoundApi } from "@partyround/protocol";
 import type { CreatePackPayload, GameNightDraft } from "@partyround/protocol-library";
 import type { CreateRoomPayload } from "@partyround/protocol-room";
-import type { GameModeId } from "@partyround/schema";
-import { during } from "./playtest-failed";
+import type { GameModeId, Room } from "@partyround/schema";
+import { during, failWith } from "./playtest-failed";
 
 /**
  * Where the table plays: the API the web app calls (`apiUrl`, the Worker itself locally,
@@ -200,3 +200,21 @@ export const archiveRoom = (host: Account, roomCode: string) =>
     ),
     during(`archiving room ${roomCode}`),
   );
+
+// The room saves its status in the background after a phase changes; the list catches up
+// within a moment.
+const SAVED_STATUS_ATTEMPTS = 40;
+const SAVED_STATUS_PAUSE = "100 millis";
+
+/** Waits until the host's room list says the room is in this state, as the dashboard reads it. */
+export const savedStatusBecomes = (host: Account, roomCode: string, status: Room["status"]) =>
+  Effect.gen(function* () {
+    const api = yield* apiAs(host.token);
+    for (let attempt = 0; attempt < SAVED_STATUS_ATTEMPTS; attempt += 1) {
+      const rooms = yield* api.rooms.list();
+      const saved = rooms.find((room) => room.code === roomCode)?.status;
+      if (saved === status) return;
+      yield* Effect.sleep(SAVED_STATUS_PAUSE);
+    }
+    return yield* failWith(`room ${roomCode} never listed as ${status}`);
+  }).pipe(during(`waiting for room ${roomCode} to list as ${status}`));

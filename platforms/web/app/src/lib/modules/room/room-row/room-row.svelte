@@ -59,6 +59,9 @@
   let { room }: Props = $props();
 
   const closed = $derived(isClosed(room.status));
+  // A room whose last game ended is still there: its host can open it and play again. Only a
+  // room put away in the archive stops being a link.
+  const enterable = $derived(room.status !== "archived");
   const badge = $derived(STATUS_BADGE[room.status]);
   const label = $derived(statusLabel(room));
   const actionLabel = $derived(room.status === "active" ? m.room_row_rejoin() : m.room_row_open());
@@ -67,7 +70,7 @@
 <!-- A saved room: a link while it can be entered, a dimmed line once it has ended. -->
 <Row
   title={room.name}
-  href={closed ? undefined : `/app/room/${room.code}`}
+  href={enterable ? `/app/room/${room.code}` : undefined}
   muted={closed}
 >
   {#snippet leading()}<Mark name={room.mode} size="var(--space-10)" muted={closed} />{/snippet}
@@ -81,7 +84,7 @@
   {/snippet}
   {#snippet trailing()}
     <span class="room-row__status room-row__status--beside">{@render status()}</span>
-    {#if !closed}
+    {#if enterable}
       <span class="room-row__action">
         <span class="room-row__action-label">{actionLabel}</span>
         <ChevronRight aria-hidden="true" />

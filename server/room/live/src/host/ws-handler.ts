@@ -129,6 +129,13 @@ export const fireDueTimers = Effect.fn("fireDueTimers")(function* () {
   return due.length;
 });
 
+/** The room's phase (Lobby, Starting, Playing, Finished), or none before it has opened. */
+export const currentPhase = Effect.fn("currentPhase")(function* () {
+  const store = yield* RoomStore;
+  const stored = yield* store.load();
+  return Option.map(stored, (room) => room.record.room._tag);
+});
+
 export const getAdmission = Effect.fn("getAdmission")(function* (
   opening: RoomOpening,
   request: Omit<AdmissionRequest, "playerId">,
