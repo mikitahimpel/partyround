@@ -51,14 +51,24 @@
     submittedAnswer?.selectedOptionIds?.[0] ?? selectedOption,
   );
   const displaySelectedOptions = $derived(submittedAnswer?.selectedOptionIds ?? selectedOptions);
-  const progressLabel = $derived(
-    m.game_quiz_playing_progress_value({ answered: answeredCount, total: totalPlayers }),
-  );
+  // The picked answer as the player reads it: the option's label, several joined, or the typed text.
+  const answerLabel = $derived.by(() => {
+    if (!currentQuestion) return undefined;
+    if (currentQuestion.controlType === "text-input") {
+      return (submittedAnswer?.textAnswer ?? textAnswer).trim() || undefined;
+    }
+    const ids =
+      currentQuestion.controlType === "multi-select"
+        ? displaySelectedOptions
+        : [displaySelectedOption].filter((id) => id !== null);
+    const labels = currentQuestion.options
+      .filter((option) => ids.includes(option.id))
+      .map((option) => option.label);
+    return labels.length > 0 ? labels.join(", ") : undefined;
+  });
+  const waitingCount = $derived(Math.max(0, totalPlayers - answeredCount));
   const hasAnswer = $derived(answerPresent());
   const isTyped = $derived(currentQuestion?.controlType === "text-input");
-  const submitHint = $derived(
-    hasAnswer ? m.game_quiz_playing_submit_ready_hint() : m.game_quiz_playing_progress_waiting(),
-  );
   const doneTitle = $derived(
     answeredBy === undefined ? undefined : m.game_quiz_team_answered({ name: answeredBy }),
   );
@@ -107,8 +117,8 @@
   <SubmitBar
     submitted={isSubmitted}
     {doneTitle}
-    hint={submitHint}
-    {progressLabel}
+    {answerLabel}
+    {waitingCount}
     canSubmit={hasAnswer}
     onSubmit={submitChoice}
   />

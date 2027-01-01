@@ -6,22 +6,35 @@
 
   type Props = {
     submitted: boolean;
-    hint: string;
-    /** Shown under the confirmation once the answer is in, e.g. "4/6 answered". */
-    progressLabel: string;
+    /** The picked answer as the player reads it, named in the button and the confirmation. */
+    answerLabel?: string;
+    /** Players still to answer, said under the confirmation. */
+    waitingCount: number;
     canSubmit?: boolean;
-    /** The confirmation once the answer is in; "Answer submitted" unless a teammate sent it. */
+    /** The confirmation when a teammate sent the answer instead. */
     doneTitle?: string;
     onSubmit: () => void;
   };
   let {
     submitted,
-    hint,
-    progressLabel,
+    answerLabel,
+    waitingCount,
     canSubmit = false,
-    doneTitle = m.game_quiz_playing_progress_submitted(),
+    doneTitle,
     onSubmit,
   }: Props = $props();
+
+  const confirmation = $derived(
+    doneTitle ??
+      (answerLabel
+        ? m.game_quiz_submitted_named({ answer: answerLabel })
+        : m.game_quiz_playing_progress_submitted()),
+  );
+  const waiting = $derived(
+    waitingCount > 0
+      ? m.game_quiz_waiting_more({ count: waitingCount })
+      : m.game_quiz_everyone_answered(),
+  );
 </script>
 
 <!-- The answer's step: on a phone a bar docked to the screen's foot, on a wider screen in the
@@ -33,22 +46,35 @@
       <div class="submit-bar__done" role="status">
         <span class="submit-bar__icon" aria-hidden="true"><Check strokeWidth={2.5} /></span>
         <span class="submit-bar__copy">
-          <strong>{doneTitle}</strong>
-          <span>{progressLabel}</span>
+          <strong>{confirmation}</strong>
+          <span>{waiting}</span>
         </span>
       </div>
-    {:else}
-      <p id="quiz-submit-hint" class="submit-bar__hint" aria-live="polite">{hint}</p>
+    {:else if !canSubmit}
+      <p id="quiz-submit-hint" class="submit-bar__hint" aria-live="polite">
+        {m.game_quiz_submit_pick()}
+      </p>
     {/if}
   {/snippet}
   {#if !submitted}
     <Button
       size="lg"
       disabled={!canSubmit}
-      aria-describedby="quiz-submit-hint"
+      aria-describedby={canSubmit ? undefined : "quiz-submit-hint"}
       onclick={onSubmit}
     >
-      {m.game_quiz_playing_submit_answer()}
+      {#if canSubmit && answerLabel}
+        <!-- The answer's name shortens inside its quotes, so the quotes always close. -->
+        <span class="submit-bar__send">
+          {m.game_quiz_submit_send()}
+          <span class="submit-bar__quoted"
+            >{m.game_quiz_quote_open()}<span class="submit-bar__answer">{answerLabel}</span
+            >{m.game_quiz_quote_close()}</span
+          >
+        </span>
+      {:else}
+        {m.game_quiz_playing_submit_answer()}
+      {/if}
     </Button>
   {/if}
 </ActionBar>
@@ -94,7 +120,31 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .submit-bar__send {
+    display: inline-flex;
+    gap: 0.3em;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .submit-bar__quoted {
+    display: inline-flex;
+    min-width: 0;
+  }
+
+  .submit-bar__answer {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A long answer's confirmation takes two lines at most. */
   .submit-bar__copy strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     color: var(--color-foreground);
     font-size: var(--text-body);
     font-weight: var(--font-weight-semibold);

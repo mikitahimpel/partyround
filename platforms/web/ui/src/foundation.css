@@ -13,6 +13,8 @@
   --chrome-control-height: var(--space-8);
   --control-height-md: var(--space-9);
   --control-height-lg: var(--space-11);
+  /* The main step in a bar docked to a phone's foot: the largest target on the screen. */
+  --control-height-xl: calc(var(--space-12) + var(--space-1));
   /* The smallest area a finger can hit reliably; a smaller control reaches it invisibly. */
   --touch-target: var(--control-height-lg);
   /* A field for an amount (a bid, a count): wide enough for a few digits, not the card. */

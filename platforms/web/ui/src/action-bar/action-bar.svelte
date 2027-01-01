@@ -180,6 +180,9 @@
     .action-bar__primary > :global(*) {
       flex: 1;
     }
+    .action-bar-slot > .action-bar .action-bar__primary :global(.btn[data-slot="button"]) {
+      --btn-height: var(--control-height-xl);
+    }
     /* Two or more quieter buttons (Delete, Save) share a row of their own in equal parts, and
        the main step takes the full row under them: one bar of two even rows, not buttons at
        three heights. A lone quieter button (a "…") keeps its own size beside the main one. */
