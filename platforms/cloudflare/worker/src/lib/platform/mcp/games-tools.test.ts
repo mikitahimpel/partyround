@@ -65,7 +65,8 @@ describe("prepare_game_night prompt", () => {
       });
       const text = JSON.stringify(prompt.messages);
 
-      expect(text).toContain("Prepare 3 PartyRound game night(s) for a 20-person design team");
+      expect(text).toContain("Prepare 3 PartyRound room(s) for a 20-person design team");
+      expect(text).toContain("create_room");
       expect(text).toContain("list_games");
     }).pipe(Effect.scoped),
   );

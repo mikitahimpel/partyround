@@ -1,12 +1,6 @@
 import { DateTime, Effect, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
-import {
-  type GameNight,
-  type GameNightDraft,
-  GameNightId,
-  type NightRound,
-  type PackDraftInput,
-} from "@partyround/protocol-library";
+import { type GameNight, type GameNightDraft, GameNightId } from "@partyround/protocol-library";
 import {
   GameNightService,
   PackPictures,
@@ -19,8 +13,6 @@ import {
   NightInputFields,
   NightSummary,
   NightView,
-  type PackSummary,
-  type RoundInput,
   SavedNight,
   StartedNightResult,
 } from "./library-tool-schemas";
@@ -28,12 +20,14 @@ import { LibraryToolFailure } from "./mcp-errors";
 import { McpLinks, type McpLinksShape } from "./mcp-links";
 import { McpPrincipal } from "./mcp-principal";
 import { McpQuota } from "./mcp-quota";
-import { fromMcp, packSummary } from "./pack-tools";
+import { makeRoundResolver, type ResolvedRound } from "./round-packs";
 
 const NightRef = { id: GameNightId.annotate({ description: "The game night's id" }) };
 
 export const ListGameNights = Tool.make("list_game_nights", {
-  description: "Lists the user's game nights with their date and games.",
+  description:
+    "Deprecated: rooms replace game nights; use list_rooms. Lists the user's saved game " +
+    "nights with their date and games.",
   success: Schema.Struct({ nights: Schema.Array(NightSummary) }),
   failure: LibraryToolFailure,
   dependencies: [McpPrincipal],
@@ -43,7 +37,8 @@ export const ListGameNights = Tool.make("list_game_nights", {
   .annotate(Tool.Idempotent, true);
 
 export const GetGameNight = Tool.make("get_game_night", {
-  description: "Returns one game night with its rounds in play order.",
+  description:
+    "Deprecated: use get_room. Returns one saved game night with its rounds in play order.",
   parameters: Schema.Struct(NightRef),
   success: NightView,
   failure: LibraryToolFailure,
@@ -55,6 +50,7 @@ export const GetGameNight = Tool.make("get_game_night", {
 
 export const CreateGameNight = Tool.make("create_game_night", {
   description:
+    "Deprecated: use create_room with `games`, which makes a room with its games queued. " +
     "Saves a game night: a title, an optional date and notes, and rounds played in order. " +
     "Each round names a saved pack ({ gameId, packId }) or brings a new one " +
     "({ gameId, newPack: { title, language, content } }), which is saved to the library first.",
@@ -66,6 +62,7 @@ export const CreateGameNight = Tool.make("create_game_night", {
 
 export const UpdateGameNight = Tool.make("update_game_night", {
   description:
+    "Deprecated: use queue_game, reorder_queue and remove_queued_game on the room. " +
     "Replaces a game night's title, date, notes and rounds; rounds take saved or new packs " +
     "as in create_game_night.",
   parameters: Schema.Struct({ ...NightRef, ...NightInputFields }),
@@ -75,7 +72,7 @@ export const UpdateGameNight = Tool.make("update_game_night", {
 }).annotate(Tool.Title, "Update a game night");
 
 export const DeleteGameNight = Tool.make("delete_game_night", {
-  description: "Deletes a game night. Its packs stay in the library.",
+  description: "Deprecated: rooms replace game nights. Deletes a saved game night.",
   parameters: Schema.Struct(NightRef),
   success: Deleted,
   failure: LibraryToolFailure,
@@ -86,7 +83,8 @@ export const DeleteGameNight = Tool.make("delete_game_night", {
 
 export const StartGameNight = Tool.make("start_game_night", {
   description:
-    "Opens a room for a game night with its first game loaded. Returns the join code and " +
+    "Deprecated: use start_next on a room made with create_room. Opens a room named after a " +
+    "saved game night, with its games queued and the first one started. Returns the join code and " +
     "links for the host, the players and pairing a TV.",
   parameters: Schema.Struct(NightRef),
   success: StartedNightResult,
@@ -127,14 +125,6 @@ const nightSummary = (links: McpLinksShape, night: GameNight): NightSummary => (
 
 type NightInput = Schema.Struct.Type<typeof NightInputFields>;
 
-interface ResolvedRound {
-  readonly round: NightRound;
-  readonly saved: PackSummary | undefined;
-}
-
-const withSettings = (round: RoundInput) =>
-  round.settings === undefined ? {} : { settings: round.settings };
-
 const ownerId = McpPrincipal.useSync((principal) => principal.userId);
 
 export const GameNightReadToolkitLive = GameNightReadToolkit.toLayer(
@@ -171,23 +161,7 @@ export const GameNightWriteToolkitLive = GameNightWriteToolkit.toLayer(
     const writing = <A, E, R>(change: (owner: string) => Effect.Effect<A, E, R>) =>
       quota.consume("writes").pipe(Effect.andThen(ownerId), Effect.flatMap(change), asToolOutcome);
 
-    // The parameters already checked the new pack against its game, so the input is whole; the
-    // cast only joins `gameId` back to the content it picked. Pictures to draw are drawn first.
-    const saveNewPack = (owner: string, round: Extract<RoundInput, { newPack: unknown }>) => {
-      const input = { ...round.newPack, gameId: round.gameId } as PackDraftInput;
-      return pictures.resolve(owner, input).pipe(
-        Effect.flatMap((draft) => packs.create(owner, fromMcp(draft))),
-        Effect.map((pack): ResolvedRound => ({
-          round: { gameId: round.gameId, packId: pack.id, ...withSettings(round) } as NightRound,
-          saved: packSummary(links, pack),
-        })),
-      );
-    };
-
-    const resolveRound = (owner: string, round: RoundInput) =>
-      "newPack" in round
-        ? saveNewPack(owner, round)
-        : Effect.succeed<ResolvedRound>({ round: round as NightRound, saved: undefined });
+    const resolveRound = makeRoundResolver(packs, pictures, links);
 
     const draftOf = (input: NightInput, rounds: ReadonlyArray<ResolvedRound>): GameNightDraft => ({
       title: input.title,

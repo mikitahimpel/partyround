@@ -19,5 +19,6 @@ export { McpPrincipal, principalFromClaims, type McpPrincipalShape } from "./mcp
 export { MCP_QUOTAS, McpQuota, type McpQuotaBucket } from "./mcp-quota";
 export { CanReadLibrary, CanWriteLibrary } from "./mcp-scopes";
 export * from "./pack-tools";
+export * from "./room-tools";
 export { PrepareGameNightPrompt } from "./prepare-game-night-prompt";
 export { CheckQuestions, QuestionCheckToolkit, QuestionCheckToolkitLive } from "./question-tools";

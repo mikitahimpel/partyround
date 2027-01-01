@@ -41,7 +41,7 @@ export const mcpLibrary = (
 ) =>
   libraryServices(packs, nights, QuestionIndexLive.pipe(Layer.provide(memoryDatabase()))).pipe(
     Layer.provideMerge(images),
-    Layer.provide(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: STARTED_ROOM_CODE }])),
+    Layer.provideMerge(fakeRoomService([lobbyRoom, { ...lobbyRoom, code: STARTED_ROOM_CODE }])),
     Layer.provide(fakeRoomGateway()),
     // The pack generator is built with the library, though no MCP tool asks it.
     Layer.provide(fakeAiGateway(Option.none())),

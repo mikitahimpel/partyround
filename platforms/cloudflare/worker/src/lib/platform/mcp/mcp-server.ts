@@ -5,6 +5,10 @@ import {
   CanWriteLibrary,
   GameNightReadToolkit,
   GameNightReadToolkitLive,
+  RoomReadToolkit,
+  RoomReadToolkitLive,
+  RoomWriteToolkit,
+  RoomWriteToolkitLive,
   GameNightWriteToolkit,
   GameNightWriteToolkitLive,
   gameRulesResources,
@@ -32,7 +36,9 @@ const SERVER_VERSION = "1.0.0";
 const INSTRUCTIONS =
   "PartyRound runs party games (Who Am I, Quiz, Board) in the browser. With these tools you " +
   "prepare content for the user's account: start with list_games, save content packs per game, " +
-  "assemble game nights, and start one when the user wants to play. Items can carry pictures: " +
+  "and create a room with its games queued (create_room); a room plays any number of games one " +
+  "after another with the same code, players and TV. Start them with start_next when the user " +
+  "wants to play. Items can carry pictures: " +
   "upload_image stores one, or { generate: prompt } in a pack draws one. Every result carries a " +
   "link to the item in the PartyRound web app; share it with the user.";
 
@@ -52,12 +58,14 @@ const GamesTools = McpServer.toolkit(GamesToolkit).pipe(
 
 const ReadTools = Layer.mergeAll(
   McpServer.toolkit(PackReadToolkit).pipe(Layer.provide(PackReadToolkitLive)),
+  McpServer.toolkit(RoomReadToolkit).pipe(Layer.provide(RoomReadToolkitLive)),
   McpServer.toolkit(GameNightReadToolkit).pipe(Layer.provide(GameNightReadToolkitLive)),
   McpServer.toolkit(QuestionCheckToolkit).pipe(Layer.provide(QuestionCheckToolkitLive)),
 ).pipe(Layer.provide(CanReadLibrary.layer));
 
 const WriteTools = Layer.mergeAll(
   McpServer.toolkit(PackWriteToolkit).pipe(Layer.provide(PackWriteToolkitLive)),
+  McpServer.toolkit(RoomWriteToolkit).pipe(Layer.provide(RoomWriteToolkitLive)),
   McpServer.toolkit(GameNightWriteToolkit).pipe(Layer.provide(GameNightWriteToolkitLive)),
   McpServer.toolkit(ImageToolkit).pipe(Layer.provide(ImageToolkitLive)),
 ).pipe(Layer.provide(CanWriteLibrary.layer));

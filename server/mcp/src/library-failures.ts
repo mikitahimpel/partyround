@@ -7,6 +7,11 @@ import {
   PackNotFoundError,
 } from "@partyround/server-library-contract";
 import {
+  RoomGatewayError,
+  RoomNotFoundError,
+  RoomPackRefusedError,
+} from "@partyround/server-room-contract";
+import {
   LibraryToolFailure,
   McpItemNotFound,
   McpRateLimited,
@@ -21,6 +26,9 @@ const ExplainedError = Schema.Union([
   McpRateLimited,
   ImageRejectedError,
   ImageFetchError,
+  RoomNotFoundError,
+  RoomPackRefusedError,
+  RoomGatewayError,
 ]);
 type ExplainedError = typeof ExplainedError.Type;
 
@@ -41,6 +49,11 @@ const explain = (error: ExplainedError): LibraryToolFailure =>
     ImageRejectedError: ({ message }) => new McpRequestRejected({ message }),
     ImageFetchError: ({ message }) =>
       new McpRequestRejected({ message: `Could not fetch the picture: ${message}` }),
+    RoomNotFoundError: ({ code }) =>
+      new McpItemNotFound({ message: `No room "${code}" in this account` }),
+    RoomPackRefusedError: ({ message }) => new McpRequestRejected({ message }),
+    RoomGatewayError: () =>
+      new McpRequestRejected({ message: "The room did not answer; try again in a moment" }),
     McpRateLimited: ({ retryAfterSeconds }) =>
       new McpRequestRejected({
         message: `Too many changes; try again in ${retryAfterSeconds} seconds`,
