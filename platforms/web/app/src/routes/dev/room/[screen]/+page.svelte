@@ -98,6 +98,14 @@
   /* The app's bar height, as the /app layout sets it, for the room's band to dock under. */
   .preview-shell.has-app-bar {
     --app-header-height: calc(var(--space-14) + var(--safe-top));
+    padding-top: var(--app-header-height);
+  }
+
+  /* As in /app: a phone's room hides the app's bar and leaves the top to the room's own. */
+  @media (max-width: 639px) {
+    .preview-shell.has-app-bar:has(:global(.room-page)) {
+      padding-top: 0;
+    }
   }
 
   .preview-shell {

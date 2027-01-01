@@ -112,16 +112,26 @@
 <style>
   /* The header and the pages share the --page-* column, on every page. */
   .app-shell {
-    /* The sticky header's height; the room's own header docks right under it. */
+    /* The fixed header's height: the page starts below it, and the room's own header docks
+       right under it. The header is out of the flow, so the page is the grid's one row. */
     --app-header-height: calc(var(--space-14) + var(--safe-top));
     display: grid;
     min-height: 100svh;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: var(--app-header-height);
     background: var(--color-background);
     color: var(--color-foreground);
   }
 
   .app-main {
     min-width: 0;
+  }
+
+  /* A phone's room hides the app's bar (header.svelte), so the page keeps no room for it; the
+     room's own fixed bar takes the top instead. */
+  @media (max-width: 639px) {
+    .app-shell:has(:global(.room-page)) {
+      padding-top: 0;
+    }
   }
 </style>
