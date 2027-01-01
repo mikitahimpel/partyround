@@ -1,5 +1,6 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import { RESULTS_HOLD_MS } from "@partyround/game-sdk";
 import { WhoAmI } from "./definition";
 import type { WhoAmIAction, WhoAmIState } from "./schema";
 import {
@@ -8,6 +9,7 @@ import {
   context,
   guessing,
   HOST,
+  NOW,
   PLAYERS,
   rejectionOf,
   roleNameFor,
@@ -54,9 +56,12 @@ const expectedOutcome: Record<WhoAmIState["_tag"], Record<WhoAmIAction["_tag"], 
     WriteRole: "WrongPhase",
     DealRoles: "WrongPhase",
     Guess: "WrongPhase",
-    NextRound: "Accepted",
+    // Sent the moment the results show: they stay up a while first (see the hold test below).
+    NextRound: "Invalid",
   },
 };
+
+const afterResults = { now: NOW + RESULTS_HOLD_MS };
 
 describe("Who Am I transition", () => {
   for (const [phase, makeState] of Object.entries(phases)) {
@@ -143,10 +148,20 @@ describe("Who Am I transition", () => {
 
   it("lets only the host start the next round", () => {
     expect(rejectionOf(roundOver(), "ben", actions.NextRound)).toBe("NotHost");
-    expect(applyOk(roundOver(), HOST, actions.NextRound)).toMatchObject({
+    expect(applyOk(roundOver(), HOST, actions.NextRound, afterResults)).toMatchObject({
       _tag: "Writing",
       round: 2,
     });
+  });
+
+  it("keeps the round's results up for the hold, unless the host holds the button down", () => {
+    const over = roundOver();
+    expect(over).toMatchObject({ _tag: "RoundOver", heldUntil: NOW + RESULTS_HOLD_MS });
+    const justBefore = { now: NOW + RESULTS_HOLD_MS - 1 };
+    expect(rejectionOf(over, HOST, actions.NextRound, justBefore)).toBe("Invalid");
+    const early = { _tag: "NextRound", early: true } as const;
+    expect(applyOk(over, HOST, early)).toMatchObject({ _tag: "Writing", round: 2 });
+    expect(WhoAmI.projectDisplay(over)).toMatchObject({ heldUntil: NOW + RESULTS_HOLD_MS });
   });
 
   it("refuses timer-driven actions", () => {

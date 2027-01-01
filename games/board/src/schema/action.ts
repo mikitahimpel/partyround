@@ -26,7 +26,8 @@ export const BoardAction = Schema.TaggedUnion({
   // The host, judging and moving the game on.
   Judge: { correct: Schema.Boolean },
   Reveal: {},
-  Continue: {},
+  // `early`: the host held the button down to skip the time players get to read the answer.
+  Continue: { early: Schema.optional(Schema.Boolean) },
   EndRound: {},
   JudgeFinal: { correct: Schema.Boolean },
   PlayAgain: {},

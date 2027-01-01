@@ -154,12 +154,13 @@ const project = (state: BoardState, audience: Audience): BoardView =>
         attempts,
         ...hostAnswer(table, cell, audience),
       }),
-    Revealed: ({ table, cell, attempts }) =>
+    Revealed: ({ table, cell, attempts, heldUntil }) =>
       BoardView.cases.Revealed.make({
         ...onBoard(table),
         prompt: promptOf(table, cell),
         answer: answerOf(table, cell),
         attempts,
+        ...(heldUntil === undefined ? {} : { heldUntil }),
       }),
     FinalWagers: (wagers) =>
       BoardView.cases.FinalWagers.make({

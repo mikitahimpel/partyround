@@ -118,7 +118,13 @@ export const BoardView = Schema.TaggedUnion({
     ...hostAnswer,
   },
   Unanswered: { ...onBoard, prompt: Prompt, attempts: Attempts, ...hostAnswer },
-  Revealed: { ...onBoard, prompt: Prompt, answer: Schema.String, attempts: Attempts },
+  Revealed: {
+    ...onBoard,
+    prompt: Prompt,
+    answer: Schema.String,
+    attempts: Attempts,
+    heldUntil: Schema.optional(Schema.Number),
+  },
   FinalWagers: {
     ...spoken,
     scores: Scores,

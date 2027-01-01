@@ -6,8 +6,10 @@ import type { WhoAmIAction, WhoAmIState } from "./schema";
 export const PLAYERS = ["ana", "ben", "cleo"] as const;
 export const HOST = "ana";
 
+export const NOW = 1_000;
+
 export const context = (overrides: Partial<GameContext> = {}): GameContext => ({
-  now: 1_000,
+  now: NOW,
   seed: 42,
   players: PLAYERS,
   ...overrides,
@@ -19,14 +21,27 @@ export const actor = (playerId: string): Actor => ({
   role: playerId === HOST ? "host" : "guest",
 });
 
-export const apply = (state: WhoAmIState, playerId: string, action: WhoAmIAction) =>
-  WhoAmI.transition(state, { actor: actor(playerId), action }, context());
+export const apply = (
+  state: WhoAmIState,
+  playerId: string,
+  action: WhoAmIAction,
+  overrides: Partial<GameContext> = {},
+) => WhoAmI.transition(state, { actor: actor(playerId), action }, context(overrides));
 
-export const applyOk = (state: WhoAmIState, playerId: string, action: WhoAmIAction) =>
-  Result.getOrThrow(apply(state, playerId, action)).state;
+export const applyOk = (
+  state: WhoAmIState,
+  playerId: string,
+  action: WhoAmIAction,
+  overrides: Partial<GameContext> = {},
+) => Result.getOrThrow(apply(state, playerId, action, overrides)).state;
 
-export const rejectionOf = (state: WhoAmIState, playerId: string, action: WhoAmIAction) => {
-  const result = apply(state, playerId, action);
+export const rejectionOf = (
+  state: WhoAmIState,
+  playerId: string,
+  action: WhoAmIAction,
+  overrides: Partial<GameContext> = {},
+) => {
+  const result = apply(state, playerId, action, overrides);
   return Result.isFailure(result) ? result.failure.reason : "Accepted";
 };
 

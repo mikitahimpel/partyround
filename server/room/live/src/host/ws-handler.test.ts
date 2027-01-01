@@ -1,7 +1,7 @@
 import { Effect, Exit, Option } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
-import { START_COUNTDOWN_MS } from "@partyround/game-sdk";
+import { ANSWER_HOLD_MS, START_COUNTDOWN_MS } from "@partyround/game-sdk";
 import { makeRoomHost, room, runIn } from "./room-host.test-support";
 import { RoomStore } from "./room-store";
 import { connect, disconnect, fireDueTimers, getAdmission, receive } from "./ws-handler";
@@ -198,6 +198,8 @@ describe("room host", () => {
       yield* send("ana", answer);
       yield* send("ben", answer);
       const shown = host.lastSnapshot("ben");
+      // Next opens once the answer has been up for its hold.
+      yield* TestClock.adjust(ANSWER_HOLD_MS);
       yield* send("ana", game({ _tag: "NextQuestion" }));
       return { shown, state: yield* storedRoom };
     });

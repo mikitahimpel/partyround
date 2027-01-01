@@ -122,7 +122,8 @@ const judge = (table: BoardTable, correct: boolean) => table.host.play({ _tag: "
 const continueToBoard = (table: BoardTable, seats: ReadonlyArray<BoardSeat>) =>
   Effect.gen(function* () {
     yield* inPhase(seats, "the answer", "Revealed");
-    yield* table.host.play({ _tag: "Continue" });
+    // The host holds the button down: a playtest does not wait out the time players get to read.
+    yield* table.host.play({ _tag: "Continue", early: true });
     yield* inPhase(seats, "the board", "Picking");
   });
 
@@ -325,7 +326,7 @@ const skipCell = (
     yield* inPhase(seats, "the question read out", "Reading", "Buzzing");
     yield* table.host.play({ _tag: "Reveal" });
     yield* inPhase(seats, "the answer", "Revealed");
-    yield* table.host.play({ _tag: "Continue" });
+    yield* table.host.play({ _tag: "Continue", early: true });
   });
 
 /**
@@ -354,7 +355,7 @@ export const playBoardLastCell = (host: Account) =>
     yield* table.screen.until("the last cell", (view) => isReadingCell(last)(view.room));
     yield* table.host.play({ _tag: "Reveal" });
     yield* inPhase(everyone, "the answer", "Revealed");
-    yield* table.host.play({ _tag: "Continue" });
+    yield* table.host.play({ _tag: "Continue", early: true });
     yield* inPhase(everyone, "the standings", "GameOver");
     yield* finishGame(table);
     return { roomCode: room.code };

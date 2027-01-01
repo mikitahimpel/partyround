@@ -1,5 +1,6 @@
 import {
   gridCellKey,
+  heldControl,
   hostGameStep,
   type HostControls,
   type HostPick,
@@ -42,7 +43,10 @@ const CLOSE_CONFIRM = {
 /** The view slice the controls read: the phase, and where a shown answer leads. */
 type HostView =
   | Exclude<QuizView, { _tag: "Revealed" }>
-  | Pick<Extract<QuizView, { _tag: "Revealed" }>, "_tag" | "index" | "questions" | "board">;
+  | Pick<
+      Extract<QuizView, { _tag: "Revealed" }>,
+      "_tag" | "index" | "questions" | "board" | "heldUntil"
+    >;
 
 type Choosing = Extract<HostView, { _tag: "Choosing" }>;
 
@@ -93,12 +97,14 @@ export const quizHostControls = (view: HostView): HostControls<QuizAction> => {
       afterRevealLabel(view),
       hostGameStep(QuizAction.cases.NextQuestion.make({})),
     );
-    return { actions: [next], picks: [], note: null };
+    const skip = hostGameStep(QuizAction.cases.NextQuestion.make({ early: true }));
+    return { actions: [heldControl(next, view.heldUntil, skip)], picks: [], note: null };
   }
   const nextRound = primaryControl(
     "next-round",
     NEXT_ROUND,
     hostGameStep(QuizAction.cases.NextRound.make({})),
   );
-  return { actions: [nextRound], picks: [], note: null };
+  const skip = hostGameStep(QuizAction.cases.NextRound.make({ early: true }));
+  return { actions: [heldControl(nextRound, view.heldUntil, skip)], picks: [], note: null };
 };

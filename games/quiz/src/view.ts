@@ -55,6 +55,7 @@ export const QuizView = Schema.TaggedUnion({
     board: Schema.optional(BoardView),
     reveal: RevealView,
     earlier: Schema.optional(Earlier),
+    heldUntil: Schema.optional(Schema.Number),
   },
   RoundOver: {
     round: Schema.Number,
@@ -63,6 +64,7 @@ export const QuizView = Schema.TaggedUnion({
     answers: Answers,
     board: Schema.optional(BoardView),
     earlier: Schema.optional(Earlier),
+    heldUntil: Schema.optional(Schema.Number),
   },
 });
 export type QuizView = typeof QuizView.Type;

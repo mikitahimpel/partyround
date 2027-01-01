@@ -3,6 +3,7 @@ import { NOBODY } from "@partyround/game-sdk/screen";
 import { projectQuizClient } from "./client";
 import { Quiz } from "./definition";
 import {
+  AFTER_RESULTS_HOLD,
   answering,
   applyOk,
   HOST,
@@ -29,10 +30,14 @@ const scoresOf = (state: QuizState) =>
 
 // Round one: both answer both questions right (20 + 10 each). Round two: only Ana gets q1.
 const secondRoundOver = () => {
-  const second = applyOk(applyOk(roundOver(), HOST, { _tag: "NextRound" }), HOST, {
-    _tag: "Configure",
-    questions: QUESTIONS,
-  });
+  const second = applyOk(
+    applyOk(roundOver(), HOST, { _tag: "NextRound" }, { now: AFTER_RESULTS_HOLD }),
+    HOST,
+    {
+      _tag: "Configure",
+      questions: QUESTIONS,
+    },
+  );
   const q1 = { _tag: "SubmitAnswer", questionId: "q1", selectedOptionIds: ["a"] } as const;
   const firstShown = applyOk(applyOk(second, HOST, q1), "ben", { ...q1, selectedOptionIds: ["b"] });
   const q2 = { _tag: "SubmitAnswer", questionId: "q2", textAnswer: "Rome" } as const;
@@ -51,7 +56,14 @@ describe("quiz rounds", () => {
   });
 
   it("still counts them once the host opens the next round", () => {
-    const planning = applyOk(secondRoundOver(), HOST, { _tag: "NextRound" });
+    const planning = applyOk(
+      secondRoundOver(),
+      HOST,
+      { _tag: "NextRound" },
+      {
+        now: AFTER_RESULTS_HOLD,
+      },
+    );
     expect(planning).toMatchObject({ _tag: "Planning", round: 3 });
     expect(scoresOf(planning)).toEqual([
       [HOST, 50, 3, 4],

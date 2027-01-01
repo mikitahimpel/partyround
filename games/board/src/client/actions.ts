@@ -18,6 +18,7 @@ export const boardActions = {
   judge: (correct: boolean) => cases.Judge.make({ correct }),
   reveal: () => cases.Reveal.make({}),
   continue: () => cases.Continue.make({}),
+  continueEarly: () => cases.Continue.make({ early: true }),
   endRound: () => cases.EndRound.make({}),
   judgeFinal: (correct: boolean) => cases.JudgeFinal.make({ correct }),
   playAgain: () => cases.PlayAgain.make({}),

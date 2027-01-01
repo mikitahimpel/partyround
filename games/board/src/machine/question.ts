@@ -1,4 +1,5 @@
 import {
+  ANSWER_HOLD_MS,
   cancel,
   reject,
   schedule,
@@ -123,15 +124,22 @@ export const buzzWindowClosed = (state: Buzzing, at: number): BoardTransition =>
   ]);
 };
 
+// The answer stays up for a while before the host can move on, so everyone can read it.
 const revealed = (
   table: Table,
   cell: Cell,
   attempts: ReadonlyArray<Attempt>,
   events: ReadonlyArray<BoardEvent>,
+  context: GameContext,
   timers: Timers = [],
 ): BoardTransition =>
   step(
-    BoardState.cases.Revealed.make({ table, cell, attempts }),
+    BoardState.cases.Revealed.make({
+      table,
+      cell,
+      attempts,
+      heldUntil: context.now + ANSWER_HOLD_MS,
+    }),
     [...events, BoardEvent.cases.AnswerRevealed.make({ cell })],
     timers,
   );
@@ -146,7 +154,7 @@ const afterWrongAnswer = (
   judged: BoardEvent,
   context: GameContext,
 ): BoardTransition => {
-  if (state.solo) return revealed(table, state.cell, attempts, [judged]);
+  if (state.solo) return revealed(table, state.cell, attempts, [judged], context);
   if (everyoneTried(table, attempts)) {
     const unanswered = BoardState.cases.Unanswered.make({ table, cell: state.cell, attempts });
     return step(unanswered, [judged]);
@@ -169,19 +177,20 @@ export const judge = (
   const attempts = [...state.attempts, { playerId, points }];
   const judged = BoardEvent.cases.Judged.make({ playerId, correct, points });
   if (correct) {
-    return revealed({ ...scored, chooserId: playerId }, state.cell, attempts, [judged]);
+    const inControl = { ...scored, chooserId: playerId };
+    return revealed(inControl, state.cell, attempts, [judged], context);
   }
   return afterWrongAnswer(scored, state, attempts, judged, context);
 };
 
 /** The host shows the answer: nobody got it, or the host moves on. */
-export const reveal = (state: Reading | Buzzing | Unanswered): BoardTransition => {
+export const reveal = (
+  state: Reading | Buzzing | Unanswered,
+  context: GameContext,
+): BoardTransition => {
   const attempts = state._tag === "Reading" ? [] : state.attempts;
-  return revealed(
-    state.table,
-    state.cell,
-    attempts,
-    [],
-    [cancel(OPEN_TIMER_ID), cancel(BUZZ_TIMER_ID)],
-  );
+  return revealed(state.table, state.cell, attempts, [], context, [
+    cancel(OPEN_TIMER_ID),
+    cancel(BUZZ_TIMER_ID),
+  ]);
 };

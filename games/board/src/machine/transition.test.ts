@@ -1,5 +1,6 @@
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import { ANSWER_HOLD_MS } from "@partyround/game-sdk";
 import { BoardAction } from "../schema/action";
 import type { BoardState } from "../schema/state";
 import { builtInSet } from "../sets";
@@ -11,12 +12,14 @@ import {
   bidding,
   buzzing,
   CLOCK,
+  expectPhase,
   finalAnswers,
   finalJudging,
   finalWagers,
   gameOver,
   gifting,
   HOST,
+  NOW,
   outcomeOf,
   picking,
   PLAIN,
@@ -146,6 +149,22 @@ describe("Board roles", () => {
 
   it("refuses a player who joined mid-game", () => {
     expect(outcomeOf(apply(buzzing(), "dan", act.buzz))).toBe("NotSeated");
+  });
+
+  it("keeps a revealed answer up for the hold, unless the host holds the button down", () => {
+    const shown = expectPhase(revealed(), "Revealed");
+    expect(shown.heldUntil).toBe(NOW + ANSWER_HOLD_MS);
+    const justBefore = { now: NOW + ANSWER_HOLD_MS - 1 };
+    expect(outcomeOf(apply(shown, HOST, act.waitOn, justBefore))).toBe("Invalid");
+    expect(outcomeOf(apply(shown, HOST, act.waitOn, { now: NOW + ANSWER_HOLD_MS }))).toBe(
+      "Accepted",
+    );
+    expect(outcomeOf(apply(shown, HOST, act.continue))).toBe("Accepted");
+  });
+
+  it("moves on at once from a game saved before answers were held", () => {
+    const { heldUntil: _heldUntil, ...saved } = expectPhase(revealed(), "Revealed");
+    expect(outcomeOf(apply(saved, HOST, act.waitOn))).toBe("Accepted");
   });
 
   it("refuses to pick a cell twice", () => {

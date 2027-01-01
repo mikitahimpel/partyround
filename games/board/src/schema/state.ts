@@ -101,7 +101,14 @@ export const BoardState = Schema.TaggedUnion({
     attempts: Attempts,
   },
   Unanswered: { table: Table, cell: Cell, attempts: Attempts },
-  Revealed: { table: Table, cell: Cell, attempts: Attempts },
+  // `heldUntil`: the answer stays up until then before a plain Continue goes (absent in games
+  // saved before answers were held).
+  Revealed: {
+    table: Table,
+    cell: Cell,
+    attempts: Attempts,
+    heldUntil: Schema.optional(Schema.Number),
+  },
   FinalWagers: {
     table: Table,
     finalists: Schema.Array(PlayerId),

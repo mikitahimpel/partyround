@@ -59,7 +59,44 @@ export interface HostControl<Action> {
    * host learns what is missing; pressing it explains instead of sending.
    */
   readonly waiting: Localized | null;
+  /** A moment that stays up for a while first: the step waits, a long press skips the wait. */
+  readonly hold: HostHold<Action> | null;
 }
+
+/**
+ * Players asked for time to read a revealed answer and a round's results before a quick host
+ * moves on. Until `until` the control counts down; a long press sends `skip` instead, which the
+ * game accepts early. The screens and the game read the same moment, so they agree.
+ */
+export interface HostHold<Action> {
+  /** When the plain step may go, on the room's clock (ms). */
+  readonly until: number;
+  /** The same step marked early, for a host who holds the button down. */
+  readonly skip: HostStep<Action>;
+}
+
+/** Long enough to read a revealed answer, its explanation and who got it. */
+export const ANSWER_HOLD_MS = 4_000;
+/** Long enough to find yourself in a round's table of names and points. */
+export const RESULTS_HOLD_MS = 6_000;
+
+/** Whether a plain step comes too soon: before the hold ends, and not marked early. */
+export const isTooSoon = (
+  heldUntil: number | undefined,
+  early: boolean | undefined,
+  now: number,
+): boolean => heldUntil !== undefined && early !== true && now < heldUntil;
+
+/** Whether the control is still counting down at `now`. */
+export const isHeld = (control: HostControl<unknown>, now: number): boolean =>
+  control.hold !== null && now < control.hold.until;
+
+/** The control with a hold; as it was when the moment has none (a game saved before holds). */
+export const heldControl = <Action>(
+  control: HostControl<Action>,
+  until: number | undefined,
+  skip: HostStep<Action>,
+): HostControl<Action> => (until === undefined ? control : { ...control, hold: { until, skip } });
 
 /** A cell the host picks on the stage itself, such as a question on a board. */
 export interface HostPick<Action> {
@@ -109,14 +146,30 @@ export const primaryControl = <Action>(
   label: Localized,
   step: HostStep<Action>,
   waiting: Localized | null = null,
-): HostControl<Action> => ({ id, label, step, emphasis: "primary", confirm: null, waiting });
+): HostControl<Action> => ({
+  id,
+  label,
+  step,
+  emphasis: "primary",
+  confirm: null,
+  waiting,
+  hold: null,
+});
 
 export const secondaryControl = <Action>(
   id: string,
   label: Localized,
   step: HostStep<Action>,
   confirm: HostConfirm | null = null,
-): HostControl<Action> => ({ id, label, step, emphasis: "secondary", confirm, waiting: null });
+): HostControl<Action> => ({
+  id,
+  label,
+  step,
+  emphasis: "secondary",
+  confirm,
+  waiting: null,
+  hold: null,
+});
 
 /** The control Play/Pause presses: the primary one, when it can go and asks nothing. */
 export const playPauseControl = <Action>(

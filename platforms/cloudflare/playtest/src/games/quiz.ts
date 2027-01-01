@@ -104,7 +104,8 @@ const checkRevealed = (table: QuizTable, seats: ReadonlyArray<QuizSeat>, questio
 
 const nextQuestion = (table: QuizTable, seats: ReadonlyArray<QuizSeat>, questionId: string) =>
   Effect.gen(function* () {
-    yield* table.host.play({ _tag: "NextQuestion" });
+    // The host holds the button down: a playtest does not wait out the time players get to read.
+    yield* table.host.play({ _tag: "NextQuestion", early: true });
     for (const seat of seats) {
       yield* seat.until(`question ${questionId}`, phaseIs("Answering", questionId));
     }
@@ -224,14 +225,14 @@ export const playQuiz = (host: Account) =>
     yield* answer(ari, "ice", true);
     yield* answer(bo, "ice", false);
     yield* checkRevealed(table, players, "ice");
-    yield* hana.play({ _tag: "NextQuestion" });
+    yield* hana.play({ _tag: "NextQuestion", early: true });
     for (const seat of players) yield* seat.until("the round's end", phaseIs("RoundOver"));
     yield* table.screen.until("the round's end", (shown) => phaseIs("RoundOver")(shown.room));
     const totals = { [hana.name]: 20, Ari: 30, Bo: 10, Cy: 20 };
     yield* checkScores(players, totals);
 
     // The host opens a next round and then ends the game: the points so far are kept.
-    yield* hana.play({ _tag: "NextRound" });
+    yield* hana.play({ _tag: "NextRound", early: true });
     for (const seat of players) yield* seat.until("the next round", phaseIs("Planning"));
     yield* checkScores(players, totals);
 
