@@ -15,9 +15,11 @@
     now: number;
     looks: StatusLooks;
     demoUrl: string | null;
+    /** The display's own address, for the pairing screen's room-code field. */
+    liveUrl?: string;
     remote?: HostRemote | null;
   };
-  let { screen, now, looks, demoUrl, remote = null }: Props = $props();
+  let { screen, now, looks, demoUrl, liveUrl = "/display", remote = null }: Props = $props();
 
   // Pairing and the room draw their own screens; every other moment is a status look.
   const statusOf: (screen: TvScreen) => StatusLook | null = TvScreen.$match({
@@ -42,6 +44,7 @@
     expiresAt={screen.expiresAt}
     {now}
     {demoUrl}
+    {liveUrl}
   />
 {:else if screen._tag === "InRoom"}
   <RoomScreen

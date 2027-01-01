@@ -13,6 +13,11 @@ describe("socket URLs", () => {
     );
   });
 
+  it("dials a room by its code alone, with no display id or token, for the read-only view", () => {
+    const key = new DisplayKey({ roomCode: "ABCD", displayId: "", token: "" });
+    expect(displaySocketUrl(config, key)).toBe("wss://party.test/api/ws/room/ABCD/display?");
+  });
+
   it("dials a local API over ws and leaves out a missing token", () => {
     const key = new RoomKey({ roomCode: "ABC", playerId: "ana", mode: "quiz", token: null });
     expect(roomSocketUrl({ apiUrl: "http://localhost:5173/api" }, key)).toBe(
